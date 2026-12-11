@@ -49,18 +49,14 @@ async function selectMessageText(page: Page, content: string): Promise<void> {
 }
 
 async function selectComposerModel(page: Page, displayName: RegExp): Promise<void> {
-  const form = page.locator('.message-form');
-  if (await form.getByRole('button', { name: displayName }).isVisible()) {
-    return;
-  }
-  await form
-    .getByRole('button', { name: /Qwen|Llama|GPT|Gemini|Claude|Mistral/i })
-    .first()
-    .click();
+  const trigger = page.locator('.message-form__model');
+  await expect(trigger).toBeVisible();
+  if (displayName.test(await trigger.innerText())) return;
+  await trigger.click();
   const selector = page.getByRole('listbox', { name: /pick your ai model/i });
   await expect(selector).toBeVisible();
   await selector.getByRole('option', { name: displayName }).first().click();
-  await expect(form.getByRole('button', { name: displayName }).first()).toBeVisible();
+  await expect(trigger).toContainText(displayName);
 }
 
 test.describe('persona walkthrough: Thomas — solo employment lawyer', () => {

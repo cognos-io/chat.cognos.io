@@ -22,6 +22,11 @@ test('picking a model persists as the default and survives a reload', async ({
   await captureGeneratedAccountKey(page);
   await acknowledgeAccountKey(page);
   await createEncryptedBackup(page);
+  // The first token can predate verification. Wait for the periodic auth
+  // refresh to unlock the composer before checking the model picker.
+  await expect(page.getByText('Confirm your email to start chatting')).toBeHidden({
+    timeout: 25_000,
+  });
 
   // The composer shows the active model. Open the picker and choose a different
   // eligible model.
