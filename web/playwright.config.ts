@@ -16,7 +16,8 @@ export default defineConfig({
   webServer: process.env.WEB_E2E_SKIP_SERVER
     ? undefined
     : {
-        command: 'pnpm build && pnpm exec astro preview --host 127.0.0.1 --port 4321',
+        command:
+          'pnpm build && pnpm exec astro preview --ignore-lock --host 127.0.0.1 --port 4321',
         url: BASE_URL,
         reuseExistingServer: !process.env.CI,
         timeout: 180_000,

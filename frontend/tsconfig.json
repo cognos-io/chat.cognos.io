@@ -7,7 +7,6 @@
   },
   "compileOnSave": false,
   "compilerOptions": {
-    "baseUrl": "./src",
     "declaration": false,
     "esModuleInterop": true,
     "experimentalDecorators": true,
@@ -23,14 +22,14 @@
     "outDir": "./dist/out-tsc",
     "resolveJsonModule": true,
     "paths": {
-      "@app/*": ["app/*"],
-      "@components/*": ["app/components/*"],
-      "@cognos/ui-angular": ["../../packages/ui-angular/src/public-api.ts"],
-      "@environments/*": ["environments/*"],
-      "@guards/*": ["app/guards/*"],
-      "@interfaces/*": ["app/interfaces/*"],
-      "@pages/*": ["app/pages/*"],
-      "@services/*": ["app/services/*"]
+      "@app/*": ["./src/app/*"],
+      "@components/*": ["./src/app/components/*"],
+      "@cognos/ui-angular": ["../packages/ui-angular/src/public-api.ts"],
+      "@environments/*": ["./src/environments/*"],
+      "@guards/*": ["./src/app/guards/*"],
+      "@interfaces/*": ["./src/app/interfaces/*"],
+      "@pages/*": ["./src/app/pages/*"],
+      "@services/*": ["./src/app/services/*"]
     },
     "skipLibCheck": true,
     "sourceMap": true,

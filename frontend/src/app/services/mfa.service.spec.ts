@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import {
   HttpTestingController,
   provideHttpClientTesting,
@@ -28,7 +28,7 @@ describe('MfaService', () => {
     TestBed.configureTestingModule({
       providers: [
         MfaService,
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideHttpClientTesting(),
         { provide: PocketBase, useValue: pocketbase },
       ],

@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import {
   HttpTestingController,
   provideHttpClientTesting,
@@ -23,7 +23,7 @@ describe('CognosApiService', () => {
   it('posts explicit completion stops with auth', () => {
     TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideHttpClientTesting(),
         CognosApiService,
         {
@@ -111,7 +111,7 @@ describe('CognosApiService', () => {
 
       TestBed.configureTestingModule({
         providers: [
-          provideHttpClient(),
+          provideHttpClient(withXhr()),
           provideHttpClientTesting(),
           CognosApiService,
           {
@@ -177,7 +177,7 @@ describe('organisation caller_role wire mapping (issue B1)', () => {
   function setup(): { service: CognosApiService; http: HttpTestingController } {
     TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideHttpClientTesting(),
         CognosApiService,
         {

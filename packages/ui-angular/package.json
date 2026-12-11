@@ -36,6 +36,7 @@
     "@angular/compiler-cli": "catalog:",
     "@angular/core": "catalog:",
     "@angular/forms": "catalog:",
+    "@angular/localize": "catalog:",
     "@angular/platform-browser": "catalog:",
     "@angular/platform-browser-dynamic": "catalog:",
     "@eslint/js": "catalog:",

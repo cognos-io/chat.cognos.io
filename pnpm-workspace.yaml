@@ -16,42 +16,46 @@ allowBuilds:
   unrs-resolver: true
 
 catalog:
-  '@angular-devkit/build-angular': ^21.2.19
-  '@angular/build': ^21.2.19
-  '@angular/cdk': ^21.2.14
-  '@angular/cli': ^21.2.19
-  '@angular/common': ^21.2.18
-  '@angular/compiler': ^21.2.18
-  '@angular/compiler-cli': ^21.2.18
-  '@angular/core': ^21.2.18
-  '@angular/forms': ^21.2.18
-  '@angular/platform-browser': ^21.2.18
-  '@angular/platform-browser-dynamic': ^21.2.18
-  '@axe-core/playwright': ^4.12.1
+  '@angular-devkit/build-angular': ^22.3.1
+  '@angular/build': ^22.3.1
+  '@angular/cdk': ^22.3.3
+  '@angular/cli': ^22.3.1
+  '@angular/common': ^22.3.3
+  '@angular/compiler': ^22.3.3
+  '@angular/compiler-cli': ^22.3.3
+  '@angular/core': ^22.3.3
+  '@angular/forms': ^22.3.3
+  '@angular/localize': ^22.3.3
+  '@angular/platform-browser': ^22.3.3
+  '@angular/platform-browser-dynamic': ^22.3.3
+  '@axe-core/playwright': ^4.14.1
   '@eslint/js': ^10.0.1
-  '@playwright/test': ^1.61.1
-  '@storybook/angular': ^10.5.2
-  '@types/node': ^26.1.1
-  angular-eslint: ^21.4.0
+  '@playwright/test': ^1.65.2
+  '@storybook/angular': ^11.0.4
+  '@types/node': ^26.6.12
+  angular-eslint: ^22.8.0
   blakejs: ^1.2.1
-  eslint: ^10.8.0
-  eslint-config-prettier: ^10.1.8
-  fast-check: ^4.9.0
-  globals: ^16.0.0
-  jsdom: ^29.1.1
-  lucide: ^1.25.0
-  rxjs: ~7.8.0
-  storybook: ^10.5.2
-  tslib: ^2.8.1
+  eslint: ^10.16.0
+  eslint-config-prettier: ^10.2.0
+  fast-check: ^4.11.0
+  globals: ^17.15.0
+  jsdom: ^31.1.0
+  lucide: ^1.89.0
+  rxjs: ~7.8.2
+  storybook: ^11.0.4
+  tslib: ^2.9.1
   tweetnacl: ^1.0.3
-  typescript: ~5.9.3
-  typescript-eslint: ^8.64.0
-  vitest: ^4.1.10
-  zone.js: ~0.16.2
+  typescript: ~6.0.3
+  typescript-eslint: ^8.75.0
+  vitest: ^5.1.2
+  zone.js: ~0.16.4
 
 # NB: settings must sit at the top level of this file (like allowBuilds and
 # catalog above) — a nested `pnpm:` block is silently ignored by pnpm 10+.
 overrides:
+  # Angular's optional Oxc parser pins alpha.6, outside its WASM runtime's peer range.
+  '@oxc-parser/binding-wasm32-wasi@0.158.0>@emnapi/core': 2.0.0-beta.3
+  '@oxc-parser/binding-wasm32-wasi@0.158.0>@emnapi/runtime': 2.0.0-beta.3
   # minimatch 5.x/9.x depend on brace-expansion ^2, which has no patched
   # release for CVE-2026-14257; 10.2.3+ moves to the fixed 5.x line and also
   # covers CVE-2026-26996/27903/27904.
@@ -63,8 +67,6 @@ overrides:
   postcss@<8.5.18: '>=8.5.18'
   # GHSA-r292-9mhp-454m: stack-overflow DoS via crafted long-path tar.
   tar@>=7.0.0 <7.5.21: '>=7.5.21'
-  # GHSA-f5vj-f2hx-8m93 / GHSA-m28w-2pqf-7qgj: CSRF + Host-header DoS.
-  webpack-dev-server@>=5.0.0 <5.2.6: '>=5.2.6 <6'
   axios@<1.18.0: '>=1.18.0'
   js-yaml@>=4.0.0 <4.3.0: '>=4.3.0'
   sharp@<0.35.0: '>=0.35.0'

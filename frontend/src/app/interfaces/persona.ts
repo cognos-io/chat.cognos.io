@@ -71,8 +71,8 @@ export function coercePersonaColor(value: unknown): PersonaColor {
 
 // Unknown/missing/legacy icon and colour values coerce to a safe default so
 // payloads written before these fields existed still parse.
-const PersonaIconValue = z.unknown().transform(coercePersonaIcon);
-const PersonaColorValue = z.unknown().transform(coercePersonaColor);
+const PersonaIconValue = z.unknown().optional().transform(coercePersonaIcon);
+const PersonaColorValue = z.unknown().optional().transform(coercePersonaColor);
 
 export const Persona = z.object({
   id: z.string(),

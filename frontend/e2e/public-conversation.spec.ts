@@ -131,7 +131,8 @@ test('renders shared message content as markdown, not raw text', async ({ page }
   const message = buildMessageRecordFixture(conversation, {
     id: 'msg_md',
     created: '2026-06-14T10:00:00Z',
-    content: '## Heading\n\nThis is **bold** and `inline code`.\n\n- one\n- two',
+    content:
+      '## Heading\n\nThis is **bold** and `inline code`.\n\n$x^2$\n\n- one\n- two',
   });
 
   await routePublicEndpoints(page, share.token, share.publicConversationResponse, [
@@ -147,6 +148,7 @@ test('renders shared message content as markdown, not raw text', async ({ page }
   await expect(messages.locator('h2')).toHaveText('Heading');
   await expect(messages.locator('strong')).toHaveText('bold');
   await expect(messages.locator('code')).toHaveText('inline code');
+  await expect(messages.locator('math msup')).toHaveText('x2');
   // Scope the list assertion to the rendered markdown body, not the outer
   // per-message <li> wrappers.
   await expect(messages.locator('.public-conversation__text li')).toHaveCount(2);
