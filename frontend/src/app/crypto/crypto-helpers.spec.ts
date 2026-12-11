@@ -1,9 +1,9 @@
 import fc from 'fast-check';
-import nacl from 'tweetnacl';
 import { describe, expect, it } from 'vitest';
 
+import vectors from '../../../../backend/internal/crypto/testdata/hpke.json';
 import { hashBytes } from './hash';
-import { createSealedBox, openSealedBox } from './sealed-box';
+import { createSealedBox, newKeyPair, openSealedBox } from './sealed-box';
 import { openSecretBox, randomSecretKey, secretBox } from './secret-box';
 
 const bytes = (value: string): Uint8Array =>
@@ -44,30 +44,48 @@ describe('crypto helpers (worker-shared)', () => {
   });
 
   describe('sealed box', () => {
-    it('round-trips to a recipient key pair', () => {
-      const recipient = nacl.box.keyPair();
-      const sealed = createSealedBox(bytes('manifest json'), recipient.publicKey);
+    it('opens the Go HPKE fixture using the same X-Wing seed', () => {
+      const pair = newKeyPair(new Uint8Array(32));
+      const sealed = Uint8Array.from(atob(vectors.goEnvelope), (char) =>
+        char.charCodeAt(0),
+      );
+      expect(text(openSealedBox(sealed, pair, 'message'))).toBe(
+        'Cognos interoperability',
+      );
+    });
 
-      expect(text(openSealedBox(sealed, recipient))).toBe('manifest json');
+    it('round-trips to a recipient key pair', () => {
+      const recipient = newKeyPair();
+      const sealed = createSealedBox(
+        bytes('manifest json'),
+        recipient.publicKey,
+        'manifest',
+      );
+
+      expect(text(openSealedBox(sealed, recipient, 'manifest'))).toBe('manifest json');
     });
 
     it('cannot be opened by a different key pair', () => {
-      const recipient = nacl.box.keyPair();
-      const stranger = nacl.box.keyPair();
-      const sealed = createSealedBox(bytes('manifest json'), recipient.publicKey);
+      const recipient = newKeyPair();
+      const stranger = newKeyPair();
+      const sealed = createSealedBox(
+        bytes('manifest json'),
+        recipient.publicKey,
+        'manifest',
+      );
 
-      expect(() => openSealedBox(sealed, stranger)).toThrow();
+      expect(() => openSealedBox(sealed, stranger, 'manifest')).toThrow();
     });
 
     // Property: sealed boxes open only for the intended recipient key pair.
     it('round-trips arbitrary payloads to the intended recipient only', () => {
       fc.assert(
         fc.property(fc.uint8Array({ minLength: 0, maxLength: 128 }), (payload) => {
-          const recipient = nacl.box.keyPair();
-          const stranger = nacl.box.keyPair();
-          const sealed = createSealedBox(payload, recipient.publicKey);
-          expect(openSealedBox(sealed, recipient)).toEqual(payload);
-          expect(() => openSealedBox(sealed, stranger)).toThrow();
+          const recipient = newKeyPair();
+          const stranger = newKeyPair();
+          const sealed = createSealedBox(payload, recipient.publicKey, 'manifest');
+          expect(openSealedBox(sealed, recipient, 'manifest')).toEqual(payload);
+          expect(() => openSealedBox(sealed, stranger, 'manifest')).toThrow();
         }),
       );
     });

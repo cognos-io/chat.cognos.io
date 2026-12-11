@@ -68,7 +68,7 @@ export class ScopedMemoryService {
     return this._api.listUserMemory().pipe(
       map((records) => {
         const memory = this.decryptNewest(records, (data) =>
-          this._crypto.openSealedBox(Base64.toUint8Array(data), keyPair),
+          this._crypto.openSealedBox(Base64.toUint8Array(data), keyPair, 'memory'),
         );
         this._userMemory.set(memory);
         return memory;
@@ -248,7 +248,7 @@ export class ScopedMemoryService {
 
   private sealUser(payload: ScopedMemoryPayload, publicKey: Uint8Array): string {
     return Base64.fromUint8Array(
-      this._crypto.createSealedBox(this.encode(payload), publicKey),
+      this._crypto.createSealedBox(this.encode(payload), publicKey, 'memory'),
     );
   }
 

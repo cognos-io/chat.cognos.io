@@ -21,7 +21,6 @@ describe('PersonaService', () => {
     publicKey: new Uint8Array([1, 2, 3]),
     secretKey: new Uint8Array([4, 5, 6]),
   };
-  const sharedKey = new Uint8Array([7, 8, 9]);
   const ciphertext = new Uint8Array([10, 11, 12]);
 
   let service: PersonaService;
@@ -33,9 +32,8 @@ describe('PersonaService', () => {
     deletePersona: ReturnType<typeof vi.fn>;
   };
   let cryptoService: {
-    sharedKey: ReturnType<typeof vi.fn>;
-    box: ReturnType<typeof vi.fn>;
-    openBox: ReturnType<typeof vi.fn>;
+    sealPrivate: ReturnType<typeof vi.fn>;
+    openPrivate: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(() => {
@@ -57,9 +55,8 @@ describe('PersonaService', () => {
       deletePersona: vi.fn(),
     };
     cryptoService = {
-      sharedKey: vi.fn().mockReturnValue(sharedKey),
-      box: vi.fn().mockReturnValue(ciphertext),
-      openBox: vi.fn().mockReturnValue(
+      sealPrivate: vi.fn().mockReturnValue(ciphertext),
+      openPrivate: vi.fn().mockReturnValue(
         new TextEncoder().encode(
           JSON.stringify({
             version: '1',
@@ -144,7 +141,9 @@ describe('PersonaService', () => {
     expect(api.createPersona).toHaveBeenCalledWith({
       data: Base64.fromUint8Array(ciphertext),
     });
-    const plaintext = new TextDecoder().decode(cryptoService.box.mock.calls[0][0]);
+    const plaintext = new TextDecoder().decode(
+      cryptoService.sealPrivate.mock.calls[0][0],
+    );
     expect(plaintext).toContain('Private prompt');
     expect(api.createPersona.mock.calls[0][0].data).not.toContain('Private prompt');
   });

@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { Base64 } from 'js-base64';
 
+import { mapCryptoBatch } from '@app/crypto/batch';
 import {
   Conversation,
   ConversationData,
@@ -14,6 +15,7 @@ import { AuthService } from '@app/services/auth.service';
 import { CognosApiService } from '@app/services/cognos-api.service';
 import { ConversationService } from '@app/services/conversation.service';
 import { CryptoService } from '@app/services/crypto.service';
+import { VaultService } from '@app/services/vault.service';
 import { uniqueClientIds } from '@app/utils/client-id';
 
 import { ImportSource, ImportedConversation } from './import-types';
@@ -26,13 +28,25 @@ export class ConversationImportPersistence {
   private readonly _auth = inject(AuthService);
   private readonly _conversations = inject(ConversationService);
   private readonly _crypto = inject(CryptoService);
+  private readonly _vault = inject(VaultService);
 
   async persist(
     source: ImportSource,
     imported: ImportedConversation,
   ): Promise<Conversation> {
     const ownerId = this._auth.user()?.['id'] as string | undefined;
-    if (!ownerId) throw new Error('not_authenticated');
+    const vaultKeys = this._vault.keyPair();
+    if (!ownerId || !vaultKeys) throw new Error('not_authenticated');
+    // Sealing yields to the browser. An intervening lock or Account switch
+    // must cancel the upload and prevent publishing into a different Vault.
+    const checkVault = () => {
+      if (
+        this._auth.user()?.['id'] !== ownerId ||
+        this._vault.keyPair() !== vaultKeys
+      ) {
+        throw new Error('not_authenticated');
+      }
+    };
     const ids = uniqueClientIds(imported.messages.length + 1);
     const conversationId = ids[0];
     const messageIds = ids.slice(1);
@@ -42,11 +56,13 @@ export class ConversationImportPersistence {
       ConversationData.parse({ title: imported.title }),
       keyPair,
     );
-    const messages = imported.messages.map((message, index) => {
+    const messages = await mapCryptoBatch(imported.messages, (message, index) => {
+      checkVault();
       const parentMessage = index === 0 ? '' : messageIds[index - 1];
       const payload: MessageData = {
         version: '1',
         content: message.text,
+        message_id: messageIds[index],
         conversation_id: conversationId,
         ...(parentMessage ? { parent_message_id: parentMessage } : {}),
         created_at: message.createdAt,
@@ -59,6 +75,7 @@ export class ConversationImportPersistence {
           this._crypto.createSealedBox(
             new TextEncoder().encode(JSON.stringify(payload)),
             keyPair.publicKey,
+            'message',
           ),
         ),
       };
@@ -69,7 +86,9 @@ export class ConversationImportPersistence {
       conversation: { id: conversationId, ...keyMaterial, expiry_duration: '' },
       messages,
     } as const;
+    checkVault();
     const response = await firstValueFrom(this._api.importConversation(request));
+    checkVault();
     const record: ConversationRecord = {
       id: response.conversation.id,
       created: response.conversation.created,

@@ -540,6 +540,7 @@ interface ApiProjectConversationCreateRequest {
 
 interface ApiConversationProjectUpdateRequest {
   project_id: string;
+  public_key_signature?: string;
   wrapped_conversation_secret_key?: string;
   wrapped_secret_key?: string;
 }

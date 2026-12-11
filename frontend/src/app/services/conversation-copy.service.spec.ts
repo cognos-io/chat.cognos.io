@@ -22,6 +22,7 @@ import {
   CannotDuplicateProjectError,
   ConversationCopyService,
   ConversationTooLargeError,
+  UserKeyPairMissingError,
 } from './conversation-copy.service';
 import { ConversationService } from './conversation.service';
 import { CryptoService } from './crypto.service';
@@ -38,8 +39,7 @@ import { VaultService } from './vault.service';
 
 const crypto = new CryptoService();
 
-// Coerce into this realm's Uint8Array — tweetnacl rejects TextEncoder output
-// from jsdom's realm (same reason the services use a helper).
+// Coerce TextEncoder output into this realm's Uint8Array.
 function bytes(value: string): Uint8Array {
   return Uint8Array.from(new TextEncoder().encode(value));
 }
@@ -167,6 +167,7 @@ function seedMessages(
   api.messages = messages.map((m) => {
     const payload = {
       content: m.content,
+      message_id: m.id,
       conversation_id: api.sourceConversationId,
       parent_message_id: m.parent ?? '',
       created_at: '2026-06-24T00:00:00Z',
@@ -179,7 +180,11 @@ function seedMessages(
       conversation: api.sourceConversationId,
       parent_message: m.parent ?? '',
       data: Base64.fromUint8Array(
-        crypto.createSealedBox(bytes(JSON.stringify(payload)), sourceKeyPair.publicKey),
+        crypto.createSealedBox(
+          bytes(JSON.stringify(payload)),
+          sourceKeyPair.publicKey,
+          'message',
+        ),
       ),
     } satisfies MessageRecord;
   });
@@ -188,7 +193,7 @@ function seedMessages(
 function decryptDup(dataB64: string, keyPair: KeyPair): Record<string, unknown> {
   return JSON.parse(
     new TextDecoder().decode(
-      crypto.openSealedBox(Base64.toUint8Array(dataB64), keyPair),
+      crypto.openSealedBox(Base64.toUint8Array(dataB64), keyPair, 'message'),
     ),
   );
 }
@@ -241,6 +246,9 @@ describe('ConversationCopyService — standalone happy path', () => {
     const aPayload = decryptDup(dupA.data, duplicate.keyPair);
     const bPayload = decryptDup(dupB.data, duplicate.keyPair);
 
+    expect(rootPayload['message_id']).toBe(dupRoot.id);
+    expect(aPayload['message_id']).toBe(dupA.id);
+    expect(bPayload['message_id']).toBe(dupB.id);
     expect(rootPayload['parent_message_id']).toBe('');
     expect(aPayload['parent_message_id']).toBe(dupRoot.id);
     expect(bPayload['parent_message_id']).toBe(dupRoot.id);
@@ -267,31 +275,36 @@ describe('ConversationCopyService — standalone happy path', () => {
     expect(decryptDup(data, duplicate.keyPair)['content']).toBe('secret answer');
     // …and never with the stale source key.
     expect(() =>
-      crypto.openSealedBox(Base64.toUint8Array(data), sourceKeyPair),
+      crypto.openSealedBox(Base64.toUint8Array(data), sourceKeyPair, 'message'),
     ).toThrow();
   });
 
-  it('walks every page so conversations larger than one page (100) copy fully', async () => {
-    // 150 messages spans two pages at the endpoint's 100 cap. A single-page
-    // fetch would silently truncate to 100 and the backend would reject the
-    // count mismatch — so the service must paginate.
-    const seeded: SeededMessage[] = Array.from({ length: 150 }, (_, i) => ({
-      id: `srcmsg${String(i).padStart(9, '0')}`,
-      content: `message ${i}`,
-    }));
-    seedMessages(seeded);
+  it(
+    'walks every page so conversations larger than one page (100) copy fully',
+    { timeout: 20_000 },
+    async () => {
+      // 150 messages spans two pages at the endpoint's 100 cap. A single-page
+      // fetch would silently truncate to 100 and the backend would reject the
+      // count mismatch — so the service must paginate.
+      const seeded: SeededMessage[] = Array.from({ length: 150 }, (_, i) => ({
+        id: `srcmsg${String(i).padStart(9, '0')}`,
+        content: `message ${i}`,
+      }));
+      seedMessages(seeded);
 
-    await service.duplicate(makeSource());
-    const request = api.copyRequests[0];
+      let yielded = false;
+      setTimeout(() => {
+        yielded = true;
+      }, 0);
+      await service.duplicate(makeSource());
+      const request = api.copyRequests[0];
 
-    expect(request.messages).toHaveLength(150);
-    const copiedSources = new Set(request.messages.map((m) => m.source_id));
-    for (const m of seeded) {
-      expect(copiedSources.has(m.id)).toBe(true);
-    }
-    // All duplicate ids are still distinct across the whole (multi-page) set.
-    expect(new Set(request.messages.map((m) => m.id)).size).toBe(150);
-  });
+      expect(yielded).toBe(true);
+      expect(request.messages.map((m) => m.source_id)).toEqual(seeded.map((m) => m.id));
+      // All duplicate ids are still distinct across the whole (multi-page) set.
+      expect(new Set(request.messages.map((m) => m.id)).size).toBe(150);
+    },
+  );
 
   it('never puts plaintext message content in the request', async () => {
     seedMessages([{ id: 'srcmsg000000001', content: 'PLAINTEXT_NEEDLE_42' }]);
@@ -303,6 +316,26 @@ describe('ConversationCopyService — standalone happy path', () => {
 });
 
 describe('ConversationCopyService — fail closed', () => {
+  it('cancels an in-flight copy if the unlocked Vault changes', async () => {
+    seedMessages([{ id: 'srcmsg000000001', content: 'private' }]);
+    const pending = service.duplicate(makeSource());
+    userKeyPair = crypto.newKeyPair();
+    await expect(pending).rejects.toBe(UserKeyPairMissingError);
+    expect(api.copyRequests).toHaveLength(0);
+  });
+
+  it.each([
+    { message_id: 'srcmsg000000002' },
+    { message_id: undefined },
+    { conversation_id: 'different' },
+    { parent_message_id: 'srcmsg000000002' },
+  ])('refuses a source with invalid record bindings %j', async (bindings) => {
+    seedMessages([{ id: 'srcmsg000000001', content: 'root' }], bindings);
+
+    await expect(service.duplicate(makeSource())).rejects.toThrow(/binding mismatch/i);
+    expect(api.copyRequests).toHaveLength(0);
+  });
+
   it('refuses project conversations before any work', async () => {
     await expect(
       service.duplicate(makeSource({ project: 'proj0000000001' })),
@@ -343,7 +376,11 @@ describe('ConversationCopyService — PII redaction', () => {
     api.redactionKey = {
       public_key: Base64.fromUint8Array(sourceRedactionKeyPair.publicKey),
       wrapped_secret_key: Base64.fromUint8Array(
-        crypto.createSealedBox(sourceRedactionKeyPair.secretKey, userKeyPair.publicKey),
+        crypto.createSealedBox(
+          sourceRedactionKeyPair.secretKey,
+          userKeyPair.publicKey,
+          'redaction-key',
+        ),
       ),
       key_version: 1,
     };
@@ -354,6 +391,7 @@ describe('ConversationCopyService — PII redaction', () => {
           crypto.createSealedBox(
             bytes(JSON.stringify({ token: '[[PII_EMAIL_X]]', original, type: 'auto' })),
             sourceRedactionKeyPair.publicKey,
+            'redaction',
           ),
         ),
         key_version: 1,
@@ -383,18 +421,27 @@ describe('ConversationCopyService — PII redaction', () => {
       secretKey: crypto.openSealedBox(
         Base64.toUint8Array(redaction.wrapped_secret_key),
         userKeyPair,
+        'redaction-key',
       ),
     };
     const decrypted = JSON.parse(
       new TextDecoder().decode(
-        crypto.openSealedBox(Base64.toUint8Array(entry.data), dupRedactionKeyPair),
+        crypto.openSealedBox(
+          Base64.toUint8Array(entry.data),
+          dupRedactionKeyPair,
+          'redaction',
+        ),
       ),
     ) as { original: string };
     expect(decrypted.original).toBe(original);
 
     // The stale source redaction key must NOT open the duplicate entry.
     expect(() =>
-      crypto.openSealedBox(Base64.toUint8Array(entry.data), sourceRedactionKeyPair),
+      crypto.openSealedBox(
+        Base64.toUint8Array(entry.data),
+        sourceRedactionKeyPair,
+        'redaction',
+      ),
     ).toThrow();
   });
 

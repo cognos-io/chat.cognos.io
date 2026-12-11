@@ -206,12 +206,8 @@ export const processAttachment = async (
     created_at: new Date().toISOString(),
   };
 
-  // Uint8Array.from guarantees a same-realm typed array for tweetnacl (some test
-  // environments hand back a foreign Uint8Array from TextEncoder).
-  const manifestBytes = Uint8Array.from(
-    new TextEncoder().encode(JSON.stringify(manifest)),
-  );
-  const sealed = createSealedBox(manifestBytes, input.ownerPublicKey);
+  const manifestBytes = new TextEncoder().encode(JSON.stringify(manifest));
+  const sealed = createSealedBox(manifestBytes, input.ownerPublicKey, 'manifest');
 
   return {
     clientAttachmentId,

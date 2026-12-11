@@ -110,6 +110,7 @@ export class ProjectSharingService {
         const wrapped = this._crypto.createSealedBox(
           project.contentKey,
           Base64.toUint8Array(response.public_key),
+          'project-key',
         );
         return this._api.addProjectParticipant(project.record.id, {
           user_id: userId,
@@ -235,7 +236,7 @@ export class ProjectSharingService {
             const wrappedProjectKeys = participantKeys.map(({ userId, publicKey }) => ({
               user_id: userId,
               wrapped_project_key: Base64.fromUint8Array(
-                this._crypto.createSealedBox(newKey, publicKey),
+                this._crypto.createSealedBox(newKey, publicKey, 'project-key'),
               ),
             }));
             const rewrappedConversationKeys = conversations.map((conversation) => {

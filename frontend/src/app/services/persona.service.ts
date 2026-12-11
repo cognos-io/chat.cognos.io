@@ -305,12 +305,11 @@ export class PersonaService {
       throw new Error('User key pair not found');
     }
 
-    const sharedKey = this._cryptoService.sharedKey(
-      userKeyPair.publicKey,
-      userKeyPair.secretKey,
+    return this._cryptoService.sealPrivate(
+      serializePersonaData(data),
+      userKeyPair,
+      'persona',
     );
-
-    return this._cryptoService.box(serializePersonaData(data), sharedKey);
   }
 
   private decryptPersonaRecord(record: PersonasResponse): Persona {
@@ -319,12 +318,12 @@ export class PersonaService {
       throw new Error('User key pair not found');
     }
 
-    const sharedKey = this._cryptoService.sharedKey(
-      userKeyPair.publicKey,
-      userKeyPair.secretKey,
-    );
     const data = parsePersonaData(
-      this._cryptoService.openBox(Base64.toUint8Array(record.data), sharedKey),
+      this._cryptoService.openPrivate(
+        Base64.toUint8Array(record.data),
+        userKeyPair,
+        'persona',
+      ),
     );
 
     return Persona.parse({

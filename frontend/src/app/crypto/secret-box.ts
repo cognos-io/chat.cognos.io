@@ -1,5 +1,7 @@
 import nacl from 'tweetnacl';
 
+import { localBytes } from './hash';
+
 /**
  * Framework-free secretbox helpers shared by {@link CryptoService} and the
  * attachment Web Worker. Layout is `nonce || ciphertext`, matching the backend
@@ -18,7 +20,7 @@ export const randomSecretKey = (): Uint8Array =>
  */
 export const secretBox = (message: Uint8Array, key: Uint8Array): Uint8Array => {
   const nonce = nacl.randomBytes(nacl.secretbox.nonceLength);
-  const ciphertext = nacl.secretbox(message, nonce, key);
+  const ciphertext = nacl.secretbox(localBytes(message), nonce, localBytes(key));
 
   const fullMessage = new Uint8Array(nonce.length + ciphertext.length);
   fullMessage.set(nonce);
@@ -33,7 +35,11 @@ export const secretBox = (message: Uint8Array, key: Uint8Array): Uint8Array => {
 export const openSecretBox = (fullMessage: Uint8Array, key: Uint8Array): Uint8Array => {
   const nonce = fullMessage.slice(0, nacl.secretbox.nonceLength);
   const ciphertext = fullMessage.slice(nacl.secretbox.nonceLength);
-  const decrypted = nacl.secretbox.open(ciphertext, nonce, key);
+  const decrypted = nacl.secretbox.open(
+    localBytes(ciphertext),
+    localBytes(nonce),
+    localBytes(key),
+  );
 
   if (decrypted === null) {
     throw new Error('Could not open secret box');

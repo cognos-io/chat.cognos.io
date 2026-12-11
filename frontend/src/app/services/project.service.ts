@@ -249,6 +249,7 @@ export class ProjectService {
     const wrappedKey = this._cryptoService.createSealedBox(
       contentKey,
       userKeyPair.publicKey,
+      'project-key',
     );
 
     const organisation = this._workspaces.isOrgWorkspace()
@@ -306,6 +307,7 @@ export class ProjectService {
         const contentKey = this._cryptoService.openSealedBox(
           Base64.toUint8Array(record.wrapped_project_key),
           userKeyPair,
+          'project-key',
         );
         const decryptedData = parseProjectData(
           this._cryptoService.openSecretBox(

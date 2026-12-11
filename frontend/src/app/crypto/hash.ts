@@ -11,4 +11,17 @@ import { blake2b } from 'blakejs';
  * end-to-end integrity hash (blake2b-256 of each artifact's plaintext).
  */
 export const hashBytes = (message: Uint8Array, outputLength = 32): Uint8Array =>
-  blake2b(message, undefined, outputLength);
+  blake2b(localBytes(message), undefined, outputLength);
+
+// blakejs and TweetNaCl check instanceof, including for bytes from other realms.
+export function localBytes(bytes: Uint8Array): Uint8Array {
+  return bytes instanceof Uint8Array ? bytes : Uint8Array.from(bytes);
+}
+
+export function macBytes(
+  message: Uint8Array,
+  key: Uint8Array,
+  outputLength = 32,
+): Uint8Array {
+  return blake2b(localBytes(message), localBytes(key), outputLength);
+}

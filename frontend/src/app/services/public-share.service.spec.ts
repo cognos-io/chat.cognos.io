@@ -116,6 +116,7 @@ describe('PublicShareService', () => {
     const recoveredConvSecret = crypto.openSealedBox(
       Base64.toUint8Array(request!.wrapped_conversation_secret_key),
       publicShareKeyPair,
+      'conversation-key',
     );
     expect(Array.from(recoveredConvSecret)).toEqual(
       Array.from(conversation.keyPair.secretKey),
@@ -126,6 +127,7 @@ describe('PublicShareService', () => {
     const recoveredShareSecret = crypto.openSealedBox(
       Base64.toUint8Array(request!.share_secret),
       conversation.keyPair,
+      'share-secret',
     );
     expect(Array.from(recoveredShareSecret)).toEqual(Array.from(fragmentSecret));
   });
@@ -136,6 +138,7 @@ describe('PublicShareService', () => {
     const shareSecret = crypto.createSealedBox(
       publicShareKeyPair.secretKey,
       conversation.keyPair.publicKey,
+      'share-secret',
     );
     api.getResponse = {
       token: 'tok999',
@@ -160,6 +163,19 @@ describe('PublicShareService', () => {
 
     await firstValueFrom(service.revoke(conversation));
     expect(api.deletedConversationId).toBe(conversation.record.id);
+  });
+
+  it('rejects a stored link whose public key does not match its fragment', async () => {
+    const conversation = buildConversation(crypto);
+    await firstValueFrom(service.share(conversation));
+    api.getResponse = {
+      token: 'tok999',
+      public_key: Base64.fromUint8Array(crypto.newKeyPair().publicKey),
+      share_secret: api.lastCreateRequest!.share_secret,
+      key_version: 1,
+      mode: 'redacted_only',
+    };
+    await expect(firstValueFrom(service.existingShare(conversation))).rejects.toThrow();
   });
 
   it('returns null when the conversation is not shared (404)', async () => {

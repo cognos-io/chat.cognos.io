@@ -177,6 +177,7 @@ export class AttachmentLibraryService {
     const sealed = this._crypto.createSealedBox(
       Uint8Array.from(new TextEncoder().encode(JSON.stringify(manifest))),
       keyPair.publicKey,
+      'manifest',
     );
     return this._upload
       .updateManifest(file.id, Base64.fromUint8Array(sealed))
@@ -248,6 +249,7 @@ export class AttachmentLibraryService {
       const manifestBytes = this._crypto.openSealedBox(
         Base64.toUint8Array(record.data),
         keyPair,
+        'manifest',
       );
       const manifest = JSON.parse(
         new TextDecoder().decode(manifestBytes),

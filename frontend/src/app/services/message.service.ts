@@ -42,6 +42,7 @@ import { collectPathAttachmentRefs } from '@app/attachments/attachment-selection
 import { AttachmentUploadService } from '@app/attachments/attachment-upload.service';
 import { AttachmentManifestV1 } from '@app/attachments/attachment.types';
 import { MessageAttachmentChip } from '@app/components/chat/message-attachment-chip/message-attachment-chip.component';
+import { mapCryptoBatch } from '@app/crypto/batch';
 import { COG_DOC_INSTRUCTION } from '@app/documents/cog-doc/cog-doc-instruction';
 import { CompletionBillingRestriction } from '@app/interfaces/billing';
 import { Conversation } from '@app/interfaces/conversation';
@@ -50,8 +51,8 @@ import {
   MessageAttachment,
   MessageData,
   assertMessageBindings,
+  decryptMessageData,
   isMessageFromUser,
-  parseMessageData,
 } from '@app/interfaces/message';
 import {
   generateConversationPersonaId,
@@ -161,6 +162,7 @@ export const DELETED_MESSAGE_MARKER = '[message deleted]';
 export const buildDeletedMessageData = (existing: MessageData): MessageData => ({
   version: existing.version,
   content: null,
+  message_id: existing.message_id,
   conversation_id: existing.conversation_id,
   parent_message_id: existing.parent_message_id,
   created_at: existing.created_at,
@@ -1068,7 +1070,7 @@ export class MessageService {
             this.state.resetState();
 
             const currentPage = 1;
-            return this.loadMessages(conversation.record.id, currentPage).pipe(
+            return this.loadMessages(conversation, currentPage).pipe(
               catchError(() => {
                 this.state.setStatus(MessageStatus.ErrorFetching);
                 return EMPTY;
@@ -1303,7 +1305,7 @@ export class MessageService {
             }
             const currentPage = state().currentPage + 1;
 
-            return this.loadMessages(conversation.record.id, currentPage).pipe(
+            return this.loadMessages(conversation, currentPage).pipe(
               catchError(() => {
                 this.state.setStatus(MessageStatus.ErrorFetching);
                 return EMPTY;
@@ -1466,31 +1468,12 @@ export class MessageService {
     return this._api.listConversationMessages(conversationId, page, this.pageSize);
   }
 
-  private decryptMessage(record: MessageRecord): Message {
-    const base64EncryptedData = record.data;
-    const conversation = this._conversationService.conversation();
-
-    if (!conversation) {
-      throw new Error('No conversation selected');
-    }
-
-    let decryptedData: Message['decryptedData'];
-
-    try {
-      decryptedData = parseMessageData(
-        this._cryptoService.openSealedBox(
-          Base64.toUint8Array(base64EncryptedData),
-          conversation.keyPair,
-        ),
-      );
-      assertMessageBindings(decryptedData, record);
-    } catch (error) {
-      // Show to the user the message failed to decrypt
-      console.error('Message decryption failed', error);
-      decryptedData = {
-        content: this._transloco.translate('chat.message.decryptFailed'),
-      };
-    }
+  private decryptMessage(record: MessageRecord, conversation: Conversation): Message {
+    const decryptedData = decryptMessageData(
+      record,
+      conversation.keyPair,
+      this._cryptoService.openSealedBox.bind(this._cryptoService),
+    ) ?? { content: this._transloco.translate('chat.message.decryptFailed') };
 
     return {
       record_id: record.id,
@@ -1504,7 +1487,7 @@ export class MessageService {
   }
 
   private loadMessages(
-    conversationId: string,
+    conversation: Conversation,
     page: number,
   ): Observable<{
     page: number;
@@ -1513,21 +1496,26 @@ export class MessageService {
     totalPages: number;
     items: Message[];
   }> {
+    const conversationId = conversation.record.id;
+    const stillSelected = () =>
+      this._conversationService.conversation()?.record.id === conversationId;
     if (page === 1) {
       // Load the conversation's encrypted compactions once, on first page, so
       // the planner can reuse them without blocking message rendering.
       this.loadCompactions(conversationId);
     }
     return this.fetchMessages(conversationId, page).pipe(
+      filter(stillSelected),
       tap(() => {
         this.state.setStatus(MessageStatus.Decrypting);
       }),
-      map((response) => {
-        return {
-          ...response,
-          items: response.items.map((record) => this.decryptMessage(record)),
-        };
-      }),
+      switchMap(async (response) => ({
+        ...response,
+        items: await mapCryptoBatch(response.items, (record) =>
+          this.decryptMessage(record, conversation),
+        ),
+      })),
+      filter(stillSelected),
     );
   }
 
@@ -2146,6 +2134,7 @@ export class MessageService {
         const symmetricKey = this._cryptoService.openSealedBox(
           Base64.toUint8Array(attachment.sealed_key),
           conversation.keyPair,
+          'attachment-key',
         );
         const imageBytes = this._cryptoService.openSecretBox(ciphertext, symmetricKey);
         const blob = new Blob([imageBytes as BlobPart], {
@@ -2257,6 +2246,7 @@ export class MessageService {
       const manifestBytes = this._cryptoService.openSealedBox(
         Base64.toUint8Array(record.data),
         keyPair,
+        'manifest',
       );
       const manifest = JSON.parse(
         new TextDecoder().decode(manifestBytes),
@@ -3080,7 +3070,13 @@ export class MessageService {
       return EMPTY;
     }
 
-    const tombstone = buildDeletedMessageData(message.decryptedData);
+    const conversation = this._conversationService.conversation();
+    const tombstone = buildDeletedMessageData({
+      ...message.decryptedData,
+      message_id: recordId,
+      conversation_id: conversation?.record.id,
+      parent_message_id: message.parentMessageId,
+    });
 
     const applyLocal = (): Partial<MessageState> => ({
       messages: this.state().messages.map((msg) =>
@@ -3090,7 +3086,6 @@ export class MessageService {
       ),
     });
 
-    const conversation = this._conversationService.conversation();
     if (!conversation) {
       // Temporary (non-persisted) conversation: tombstone in memory only.
       return of(applyLocal());
@@ -3099,6 +3094,7 @@ export class MessageService {
     const sealed = this._cryptoService.createSealedBox(
       new TextEncoder().encode(JSON.stringify(tombstone)),
       conversation.keyPair.publicKey,
+      'message',
     );
 
     return this._api.softDeleteMessage(recordId, Base64.fromUint8Array(sealed)).pipe(

@@ -9,12 +9,12 @@ import {
   AttachmentLibraryService,
   LibraryFile,
 } from '@app/attachments/attachment-library.service';
+import { mapCryptoBatch } from '@app/crypto/batch';
 import { Conversation } from '@app/interfaces/conversation';
 import {
   MessageAttachment,
-  MessageData,
+  decryptMessageData,
   isMessageFromUser,
-  parseMessageData,
 } from '@app/interfaces/message';
 import { saveBlob } from '@app/utils/save-blob';
 
@@ -286,8 +286,15 @@ export class ExportService {
       );
       totalPages = response.totalPages;
 
-      for (const record of response.items) {
-        const data = this.decrypt(record.data, conversation);
+      const pageMessages = await mapCryptoBatch(response.items, (record) => ({
+        record,
+        data: decryptMessageData(
+          record,
+          conversation.keyPair,
+          this._crypto.openSealedBox.bind(this._crypto),
+        ) ?? { content: null },
+      }));
+      for (const { record, data } of pageMessages) {
         messages.push({
           record_id: record.id,
           parent_message_id: data.parent_message_id,
@@ -367,6 +374,7 @@ export class ExportService {
       const symmetricKey = this._crypto.openSealedBox(
         Base64.toUint8Array(attachment.sealed_key),
         conversation.keyPair,
+        'attachment-key',
       );
       return this._crypto.openSecretBox(ciphertext, symmetricKey);
     } catch {
@@ -511,19 +519,6 @@ export class ExportService {
       manifest.push(entry);
     }
     return manifest;
-  }
-
-  private decrypt(base64Data: string, conversation: Conversation): MessageData {
-    try {
-      return parseMessageData(
-        this._crypto.openSealedBox(
-          Base64.toUint8Array(base64Data),
-          conversation.keyPair,
-        ),
-      );
-    } catch {
-      return { content: null };
-    }
   }
 
   // Filename for a single chat: a slug of its title (falling back to the id)

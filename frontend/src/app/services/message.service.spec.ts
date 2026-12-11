@@ -432,6 +432,7 @@ describe('buildDeletedMessageData', () => {
     const tombstone = buildDeletedMessageData({
       version: '1',
       content: 'secret reply',
+      message_id: 'assistant-1',
       conversation_id: 'conv-1',
       parent_message_id: 'user-1',
       created_at: '2026-01-02T03:04:05.000Z',
@@ -443,6 +444,7 @@ describe('buildDeletedMessageData', () => {
     expect(tombstone).toEqual({
       version: '1',
       content: null,
+      message_id: 'assistant-1',
       conversation_id: 'conv-1',
       parent_message_id: 'user-1',
       created_at: '2026-01-02T03:04:05.000Z',
@@ -1059,26 +1061,29 @@ describe('buildCompletionMessageContext', () => {
 });
 
 describe('assertMessageBindings', () => {
-  it('accepts payloads with no declared bindings', () => {
-    // The server-side encrypted payload may legitimately omit
-    // conversation_id / parent_message_id for legacy rows. Those records must
-    // not fail the binding check — only present-but-mismatched values should.
+  it('rejects stored payloads with no Message ID', () => {
     expect(() =>
-      assertMessageBindings({}, { conversation: 'c-1', parent_message: 'm-1' }),
-    ).not.toThrow();
+      assertMessageBindings(
+        {},
+        { id: 'm-2', conversation: 'c-1', parent_message: 'm-1' },
+      ),
+    ).toThrow('Message ID binding mismatch');
   });
 
   it('accepts a matching conversation_id', () => {
     expect(() =>
-      assertMessageBindings({ conversation_id: 'c-1' }, { conversation: 'c-1' }),
+      assertMessageBindings(
+        { message_id: 'm-2', conversation_id: 'c-1' },
+        { id: 'm-2', conversation: 'c-1' },
+      ),
     ).not.toThrow();
   });
 
   it('rejects a mismatched conversation_id', () => {
     expect(() =>
       assertMessageBindings(
-        { conversation_id: 'attacker-conv' },
-        { conversation: 'real-conv' },
+        { message_id: 'm-2', conversation_id: 'attacker-conv' },
+        { id: 'm-2', conversation: 'real-conv' },
       ),
     ).toThrow('Message conversation binding mismatch');
   });
@@ -1086,8 +1091,8 @@ describe('assertMessageBindings', () => {
   it('accepts a matching parent_message_id', () => {
     expect(() =>
       assertMessageBindings(
-        { parent_message_id: 'm-1' },
-        { conversation: 'c-1', parent_message: 'm-1' },
+        { message_id: 'm-2', parent_message_id: 'm-1' },
+        { id: 'm-2', conversation: 'c-1', parent_message: 'm-1' },
       ),
     ).not.toThrow();
   });
@@ -1095,8 +1100,8 @@ describe('assertMessageBindings', () => {
   it('rejects a mismatched parent_message_id', () => {
     expect(() =>
       assertMessageBindings(
-        { parent_message_id: 'attacker-parent' },
-        { conversation: 'c-1', parent_message: 'real-parent' },
+        { message_id: 'm-2', parent_message_id: 'attacker-parent' },
+        { id: 'm-2', conversation: 'c-1', parent_message: 'real-parent' },
       ),
     ).toThrow('Message parent binding mismatch');
   });
@@ -1107,8 +1112,8 @@ describe('assertMessageBindings', () => {
     // participates in the equality check and fails against a real parent.
     expect(() =>
       assertMessageBindings(
-        { parent_message_id: '' },
-        { conversation: 'c-1', parent_message: 'm-1' },
+        { message_id: 'm-2', parent_message_id: '' },
+        { id: 'm-2', conversation: 'c-1', parent_message: 'm-1' },
       ),
     ).toThrow('Message parent binding mismatch');
   });
@@ -1118,7 +1123,10 @@ describe('assertMessageBindings', () => {
     // about which conversation it belongs to. The check is gated on a truthy
     // decrypted value, so this is an accept path — pin it so the gate stays.
     expect(() =>
-      assertMessageBindings({ conversation_id: '' }, { conversation: 'real-conv' }),
+      assertMessageBindings(
+        { message_id: 'm-2', conversation_id: '' },
+        { id: 'm-2', conversation: 'real-conv' },
+      ),
     ).not.toThrow();
   });
 });

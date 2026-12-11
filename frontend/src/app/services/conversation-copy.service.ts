@@ -4,12 +4,14 @@ import { firstValueFrom } from 'rxjs';
 
 import { Base64 } from 'js-base64';
 
+import { mapCryptoBatch } from '../crypto/batch';
 import {
   Conversation,
   ConversationData,
   ConversationRecord,
 } from '../interfaces/conversation';
 import { KeyPair } from '../interfaces/key-pair';
+import { assertMessageBindings } from '../interfaces/message';
 import { uniqueClientIds } from '../utils/client-id';
 import {
   ApiCopyConversationRequest,
@@ -156,15 +158,17 @@ export class ConversationCopyService {
   ): Promise<DecryptedSourceMessage[]> {
     const records = await this.loadAllSourceMessageRecords(source.record.id);
 
-    return records.map((record) => {
+    return mapCryptoBatch(records, (record) => {
       const plaintext = this._crypto.openSealedBox(
         Base64.toUint8Array(record.data),
         source.keyPair,
+        'message',
       );
       const payload = JSON.parse(new TextDecoder().decode(plaintext)) as Record<
         string,
         unknown
       >;
+      assertMessageBindings(payload, record);
 
       // v1: attachments fail closed — re-sealing attachment keys is deferred.
       const attachments = payload['attachments'];
@@ -219,19 +223,20 @@ export class ConversationCopyService {
     // Unwrap the source redaction secret with the user's personal key, exactly
     // as RedactionService does (the secret is sealed to the user, not the
     // conversation, so holding the conversation key alone never unlocks it).
-    const sourceRedactionKeyPair: KeyPair = {
-      publicKey: Base64.toUint8Array(keyResponse.public_key),
-      secretKey: this._crypto.openSealedBox(
+    const sourceRedactionKeyPair = this._crypto.keyPairFromSecretKey(
+      this._crypto.openSealedBox(
         Base64.toUint8Array(keyResponse.wrapped_secret_key),
         userKeyPair,
+        'redaction-key',
       ),
-    };
+      Base64.toUint8Array(keyResponse.public_key),
+    );
 
     const entriesResponse = await firstValueFrom(
       this._api.listRedactionEntries(conversationId),
     );
 
-    const entries: DecryptedRedactionEntry[] = entriesResponse.items.map((item) => {
+    const entries = await mapCryptoBatch(entriesResponse.items, (item) => {
       // Decrypt to opaque plaintext; we re-seal the same bytes to the duplicate
       // redaction key, so this never has to understand the entry's shape. A
       // failure here means we'd lose PII hydration — fail closed.
@@ -240,6 +245,7 @@ export class ConversationCopyService {
         plaintext = this._crypto.openSealedBox(
           Base64.toUint8Array(item.data),
           sourceRedactionKeyPair,
+          'redaction',
         );
       } catch {
         throw RedactionCopyError;
@@ -275,25 +281,30 @@ export class ConversationCopyService {
 
     const duplicateKeyPair = this._crypto.newKeyPair();
 
-    const messages: ApiCopyMessageInput[] = sourceMessages.map((m, i) => {
-      const payload = { ...m.payload };
-      payload['conversation_id'] = conversationId;
-      const sourceParent = m.record.parent_message;
-      payload['parent_message_id'] = sourceParent
-        ? (idMap.get(sourceParent) ?? '')
-        : '';
+    const messages: ApiCopyMessageInput[] = await mapCryptoBatch(
+      sourceMessages,
+      (m, i) => {
+        const payload = { ...m.payload };
+        payload['message_id'] = messageIds[i];
+        payload['conversation_id'] = conversationId;
+        const sourceParent = m.record.parent_message;
+        payload['parent_message_id'] = sourceParent
+          ? (idMap.get(sourceParent) ?? '')
+          : '';
 
-      const data = this._crypto.createSealedBox(
-        encodeUtf8(JSON.stringify(payload)),
-        duplicateKeyPair.publicKey,
-      );
+        const data = this._crypto.createSealedBox(
+          encodeUtf8(JSON.stringify(payload)),
+          duplicateKeyPair.publicKey,
+          'message',
+        );
 
-      return {
-        id: messageIds[i],
-        source_id: m.record.id,
-        data: Base64.fromUint8Array(data),
-      };
-    });
+        return {
+          id: messageIds[i],
+          source_id: m.record.id,
+          data: Base64.fromUint8Array(data),
+        };
+      },
+    );
 
     const keyMaterial = this._conversations.buildNewConversationKeyMaterial(
       conversationId,
@@ -311,58 +322,54 @@ export class ConversationCopyService {
     };
 
     if (redaction) {
-      request.redaction = this.buildRedactionInput(redaction, idMap, userKeyPair);
+      request.redaction = await this.buildRedactionInput(redaction, idMap, userKeyPair);
     }
 
+    if (this._vault.keyPair() !== userKeyPair) {
+      throw UserKeyPairMissingError;
+    }
     const response = await firstValueFrom(
       this._api.copyConversation(source.record.id, request),
     );
 
-    // The response carries the full duplicate record — use it directly.
-    const record: ConversationRecord = {
-      id: response.conversation.id,
-      created: response.conversation.created,
-      updated: response.conversation.updated,
-      last_activity_at: response.conversation.last_activity_at,
-      data: response.conversation.data,
-      creator: response.conversation.creator,
-      expiry_duration: response.conversation.expiry_duration,
-    };
-
-    return { record, keyPair: duplicateKeyPair };
+    return { record: response.conversation, keyPair: duplicateKeyPair };
   }
 
-  private buildRedactionInput(
+  private async buildRedactionInput(
     redaction: DecryptedRedaction,
     idMap: Map<string, string>,
     userKeyPair: KeyPair,
-  ): ApiCopyRedactionInput {
+  ): Promise<ApiCopyRedactionInput> {
     const duplicateRedactionKeyPair = this._crypto.newKeyPair();
 
-    const entries: ApiRedactionEntry[] = redaction.entries.map((entry) => {
-      let sourceId = entry.sourceId;
-      if (entry.sourceKind === 'message') {
-        const mapped = idMap.get(entry.sourceId);
-        if (!mapped) {
-          // The entry anchors to a message that isn't in the copy set — we
-          // would orphan it. Fail closed rather than lose hydration.
-          throw RedactionCopyError;
+    const entries: ApiRedactionEntry[] = await mapCryptoBatch(
+      redaction.entries,
+      (entry) => {
+        let sourceId = entry.sourceId;
+        if (entry.sourceKind === 'message') {
+          const mapped = idMap.get(entry.sourceId);
+          if (!mapped) {
+            // The entry anchors to a message that isn't in the copy set — we
+            // would orphan it. Fail closed rather than lose hydration.
+            throw RedactionCopyError;
+          }
+          sourceId = mapped;
         }
-        sourceId = mapped;
-      }
 
-      return {
-        token: entry.token,
-        data: Base64.fromUint8Array(
-          this._crypto.createSealedBox(
-            entry.plaintext,
-            duplicateRedactionKeyPair.publicKey,
+        return {
+          token: entry.token,
+          data: Base64.fromUint8Array(
+            this._crypto.createSealedBox(
+              entry.plaintext,
+              duplicateRedactionKeyPair.publicKey,
+              'redaction',
+            ),
           ),
-        ),
-        source_kind: entry.sourceKind,
-        source_id: sourceId,
-      };
-    });
+          source_kind: entry.sourceKind,
+          source_id: sourceId,
+        };
+      },
+    );
 
     return {
       // Wrap the duplicate redaction secret for the copying user only (v1:
@@ -372,6 +379,7 @@ export class ConversationCopyService {
         this._crypto.createSealedBox(
           duplicateRedactionKeyPair.secretKey,
           userKeyPair.publicKey,
+          'redaction-key',
         ),
       ),
       entries,
@@ -379,10 +387,7 @@ export class ConversationCopyService {
   }
 }
 
-// encodeUtf8 coerces TextEncoder output into the current realm's Uint8Array.
-// tweetnacl rejects typed arrays from another realm (jsdom/TextEncoder hands
-// back its own constructor under test), so callers normalise before sealing —
-// mirrors redaction.service.ts. A no-op cost in a real single-realm browser.
+// Normalise TextEncoder output across browser and test realms.
 function encodeUtf8(value: string): Uint8Array {
   return Uint8Array.from(new TextEncoder().encode(value));
 }

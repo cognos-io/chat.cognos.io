@@ -2,6 +2,8 @@ import { TestBed } from '@angular/core/testing';
 
 import { of } from 'rxjs';
 
+import { Base64 } from 'js-base64';
+
 import { AuthService } from '@app/services/auth.service';
 import {
   ApiConversationImportRequest,
@@ -9,31 +11,25 @@ import {
 } from '@app/services/cognos-api.service';
 import { ConversationService } from '@app/services/conversation.service';
 import { CryptoService } from '@app/services/crypto.service';
+import { VaultService } from '@app/services/vault.service';
 
 import { ConversationImportPersistence } from './conversation-import-persistence';
+import { emptyWarnings } from './import-types';
 
 describe('ConversationImportPersistence', () => {
   let service: ConversationImportPersistence;
   let request: ApiConversationImportRequest | undefined;
-  const sealedPayloads: Record<string, unknown>[] = [];
-  const cryptoService = {
-    newKeyPair: () => ({
-      publicKey: new Uint8Array(32).fill(1),
-      secretKey: new Uint8Array(32).fill(2),
-    }),
-    createSealedBox: (plaintext: Uint8Array) => {
-      sealedPayloads.push(JSON.parse(new TextDecoder().decode(plaintext)));
-      return new Uint8Array(64).fill(sealedPayloads.length);
-    },
-  };
+  const cryptoService = new CryptoService();
+  const vault = { keyPair: vi.fn() };
 
   beforeEach(() => {
     request = undefined;
-    sealedPayloads.length = 0;
+    vault.keyPair.mockReturnValue(cryptoService.newKeyPair());
     TestBed.configureTestingModule({
       providers: [
         { provide: AuthService, useValue: { user: () => ({ id: 'account-a' }) } },
         { provide: CryptoService, useValue: cryptoService },
+        { provide: VaultService, useValue: vault },
         {
           provide: ConversationService,
           useValue: {
@@ -72,6 +68,20 @@ describe('ConversationImportPersistence', () => {
     service = TestBed.inject(ConversationImportPersistence);
   });
 
+  it('cancels before upload if the Vault locks while sealing a batch', async () => {
+    const importing = service.persist('claude', {
+      sourceId: 'source',
+      title: 'Synthetic title',
+      messages: [
+        { sourceId: 'one', parentSourceId: null, role: 'user', text: 'hello' },
+      ],
+      warnings: emptyWarnings(),
+    });
+    vault.keyPair.mockReturnValue(null);
+    await expect(importing).rejects.toThrow('not_authenticated');
+    expect(request).toBeUndefined();
+  });
+
   it('seals content and preserves encrypted parent bindings', async () => {
     const marker = 'PRIVATE-IMPORT-MARKER-65aef29c';
     const conversation = await service.persist('claude', {
@@ -97,12 +107,22 @@ describe('ConversationImportPersistence', () => {
 
     expect(JSON.stringify(request)).not.toContain(marker);
     expect(request?.messages[1].parent_message).toBe(request?.messages[0].id);
-    expect(conversation.keyPair.publicKey).toEqual(new Uint8Array(32).fill(1));
+    const sealedPayloads = request!.messages.map(({ data }) => {
+      const plaintext = cryptoService.openSealedBox(
+        Base64.toUint8Array(data),
+        conversation.keyPair,
+        'message',
+      );
+      return JSON.parse(new TextDecoder().decode(plaintext)) as Record<string, unknown>;
+    });
     expect(sealedPayloads.map((message) => message['content'])).toEqual([
       marker,
       'Synthetic answer',
     ]);
     expect(sealedPayloads[0]['owner_id']).toBe('account-a');
+    expect(sealedPayloads.map((message) => message['message_id'])).toEqual(
+      request!.messages.map((record) => record.id),
+    );
     expect(sealedPayloads[1]['owner_id']).toBeUndefined();
   });
 });

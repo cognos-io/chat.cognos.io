@@ -478,10 +478,11 @@ export class ConversationService {
     data: ConversationData,
     conversationKeyPair: KeyPair,
   ): Uint8Array {
-    const plaintextData = serializeConversationData(data);
-    const sharedSecret = this.sharedKey(conversationKeyPair);
-
-    return this._cryptoService.box(plaintextData, sharedSecret);
+    return this._cryptoService.sealPrivate(
+      serializeConversationData(data),
+      conversationKeyPair,
+      'conversation-data',
+    );
   }
 
   /**
@@ -496,25 +497,12 @@ export class ConversationService {
     record: ConversationRecord,
     conversationKeyPair: KeyPair,
   ): ConversationData {
-    const sharedSecret = this.sharedKey(conversationKeyPair);
-    const decryptedData = this._cryptoService.openBox(
+    const decryptedData = this._cryptoService.openPrivate(
       Base64.toUint8Array(record.data),
-      sharedSecret,
+      conversationKeyPair,
+      'conversation-data',
     );
     return parseConversationData(decryptedData);
-  }
-
-  /**
-   * sharedKey - Generates a shared key for the given conversation.
-   *
-   * @param conversationKeyPair (KeyPair) - the conversation's key pair
-   * @returns (Uint8Array) - the shared key
-   */
-  private sharedKey(conversationKeyPair: KeyPair): Uint8Array {
-    return this._cryptoService.sharedKey(
-      conversationKeyPair.publicKey,
-      conversationKeyPair.secretKey,
-    );
   }
 
   /**
@@ -559,7 +547,7 @@ export class ConversationService {
         const publicKey = Base64.toUint8Array(record.public_key);
         // Verify the public key BEFORE fetching the wrapped secret key so a
         // bad/missing signature short-circuits without the extra request.
-        const userSecretKey = this.verifyConversationPublicKey(
+        const userKeyPair = this.verifyConversationPublicKey(
           conversationId,
           publicKey,
           record.public_key_signature
@@ -568,14 +556,9 @@ export class ConversationService {
         );
 
         return this.fetchConversationSecretKey(conversationId).pipe(
-          map((wrappedSecretKey) => ({
-            publicKey,
-            secretKey: this.unwrapConversationSecretKey(
-              publicKey,
-              wrappedSecretKey,
-              userSecretKey,
-            ),
-          })),
+          map((wrappedSecretKey) =>
+            this.unwrapConversationKeyPair(publicKey, wrappedSecretKey, userKeyPair),
+          ),
         );
       }),
     );
@@ -601,34 +584,27 @@ export class ConversationService {
     publicKeySignature: Uint8Array | null,
     wrappedSecretKey: Uint8Array,
   ): KeyPair {
-    const userSecretKey = this.verifyConversationPublicKey(
+    const userKeyPair = this.verifyConversationPublicKey(
       conversationId,
       publicKey,
       publicKeySignature,
     );
-    return {
-      publicKey,
-      secretKey: this.unwrapConversationSecretKey(
-        publicKey,
-        wrappedSecretKey,
-        userSecretKey,
-      ),
-    };
+    return this.unwrapConversationKeyPair(publicKey, wrappedSecretKey, userKeyPair);
   }
 
   /**
    * verifyConversationPublicKey - checks the stored MAC over a conversation
    * public key against one recomputed from the user's secret key. Returns the
-   * user secret key on success so the caller can unwrap; throws on a missing
+   * Vault key pair on success so the caller can unwrap. Throws on a missing
    * or mismatched signature.
    */
   private verifyConversationPublicKey(
     conversationId: string,
     publicKey: Uint8Array,
     publicKeySignature: Uint8Array | null,
-  ): Uint8Array {
-    const userSecretKey = this._vaultService.keyPair()?.secretKey;
-    if (!userSecretKey) {
+  ): KeyPair {
+    const userKeyPair = this._vaultService.keyPair();
+    if (!userKeyPair) {
       throw UserSecretKeyNotFoundError;
     }
     if (!publicKeySignature) {
@@ -638,27 +614,27 @@ export class ConversationService {
     const expectedSignature = this.computeConversationPublicKeySignature(
       conversationId,
       publicKey,
-      userSecretKey,
+      userKeyPair.secretKey,
     );
     if (!this._cryptoService.equalBytes(expectedSignature, publicKeySignature)) {
       throw new Error('Conversation public key signature mismatch');
     }
 
-    return userSecretKey;
+    return userKeyPair;
   }
 
-  /**
-   * unwrapConversationSecretKey - opens the per-user wrapped conversation
-   * secret key with the shared key derived from the conversation public key
-   * and the user secret key.
-   */
-  private unwrapConversationSecretKey(
+  private unwrapConversationKeyPair(
     publicKey: Uint8Array,
     wrappedSecretKey: Uint8Array,
-    userSecretKey: Uint8Array,
-  ): Uint8Array {
-    const sharedKey = this._cryptoService.sharedKey(publicKey, userSecretKey);
-    return this._cryptoService.openBox(wrappedSecretKey, sharedKey);
+    userKeyPair: KeyPair,
+  ): KeyPair {
+    const seed = this._cryptoService.openSealedBox(
+      wrappedSecretKey,
+      userKeyPair,
+      'conversation-key',
+    );
+    // Only accept a seed that reproduces the MAC-verified public key.
+    return this._cryptoService.keyPairFromSecretKey(seed, publicKey);
   }
 
   /**
@@ -709,43 +685,48 @@ export class ConversationService {
     conversationId: string,
     conversationKeyPair: KeyPair,
   ): Observable<KeyPair> {
-    const userSecretKey = this._vaultService.keyPair()?.secretKey;
-    if (!userSecretKey) {
-      throw UserSecretKeyNotFoundError;
-    }
-
+    const material = this.wrapConversationKey(conversationId, conversationKeyPair);
     return this._api
       .createConversationPublicKey(conversationId, {
         public_key: Base64.fromUint8Array(conversationKeyPair.publicKey),
-        public_key_signature: Base64.fromUint8Array(
-          this.computeConversationPublicKeySignature(
-            conversationId,
-            conversationKeyPair.publicKey,
-            userSecretKey,
-          ),
-        ),
+        public_key_signature: material.public_key_signature,
       })
       .pipe(
-        switchMap(() => {
-          const sharedKey = this._cryptoService.sharedKey(
-            conversationKeyPair.publicKey,
-            userSecretKey,
-          );
-          const encryptedSecretKey = this._cryptoService.box(
-            conversationKeyPair.secretKey,
-            sharedKey,
-          );
-          return this._api
-            .createConversationSecretKey(conversationId, {
-              secret_key: Base64.fromUint8Array(encryptedSecretKey),
-            })
-            .pipe(
-              switchMap(() => {
-                return of(conversationKeyPair);
-              }),
-            );
-        }),
+        switchMap(() =>
+          this._api.createConversationSecretKey(conversationId, {
+            secret_key: material.wrapped_secret_key,
+          }),
+        ),
+        map(() => conversationKeyPair),
       );
+  }
+
+  // Both standalone creation and moving out of a Project need a Vault wrap
+  // and a signature over the same Conversation key.
+  wrapConversationKey(
+    conversationId: string,
+    conversationKeyPair: KeyPair,
+  ): { public_key_signature: string; wrapped_secret_key: string } {
+    const userKeyPair = this._vaultService.keyPair();
+    if (!userKeyPair) {
+      throw UserSecretKeyNotFoundError;
+    }
+    return {
+      public_key_signature: Base64.fromUint8Array(
+        this.computeConversationPublicKeySignature(
+          conversationId,
+          conversationKeyPair.publicKey,
+          userKeyPair.secretKey,
+        ),
+      ),
+      wrapped_secret_key: Base64.fromUint8Array(
+        this._cryptoService.createSealedBox(
+          conversationKeyPair.secretKey,
+          userKeyPair.publicKey,
+          'conversation-key',
+        ),
+      ),
+    };
   }
 
   /**
@@ -856,31 +837,12 @@ export class ConversationService {
     public_key_signature: string;
     wrapped_secret_key: string;
   } {
-    const userSecretKey = this._vaultService.keyPair()?.secretKey;
-    if (!userSecretKey) {
-      throw UserSecretKeyNotFoundError;
-    }
-
-    const sharedKey = this._cryptoService.sharedKey(
-      conversationKeyPair.publicKey,
-      userSecretKey,
-    );
-
     return {
+      ...this.wrapConversationKey(conversationId, conversationKeyPair),
       data: Base64.fromUint8Array(
         this.encryptConversationData(data, conversationKeyPair),
       ),
       public_key: Base64.fromUint8Array(conversationKeyPair.publicKey),
-      public_key_signature: Base64.fromUint8Array(
-        this.computeConversationPublicKeySignature(
-          conversationId,
-          conversationKeyPair.publicKey,
-          userSecretKey,
-        ),
-      ),
-      wrapped_secret_key: Base64.fromUint8Array(
-        this._cryptoService.box(conversationKeyPair.secretKey, sharedKey),
-      ),
     };
   }
 

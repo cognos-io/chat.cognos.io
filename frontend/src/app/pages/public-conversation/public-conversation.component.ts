@@ -31,11 +31,16 @@ import {
 
 import { MessageAttachmentChipComponent } from '@app/components/chat/message-attachment-chip/message-attachment-chip.component';
 import { CognosLogoComponent } from '@app/components/cognos-logo/cognos-logo.component';
+import { mapCryptoBatch } from '@app/crypto/batch';
 import { parseConversationData } from '@app/interfaces/conversation';
 import { KeyPair } from '@app/interfaces/key-pair';
-import { Message, isMessageFromUser, parseMessageData } from '@app/interfaces/message';
+import {
+  Message,
+  decryptMessageData,
+  isMessageFromUser,
+} from '@app/interfaces/message';
 import { RedactionEntry } from '@app/redaction';
-import { CognosApiService } from '@app/services/cognos-api.service';
+import { CognosApiService, MessageRecord } from '@app/services/cognos-api.service';
 import { CryptoService } from '@app/services/crypto.service';
 import { parseBackendDate } from '@app/utils/timestamp';
 
@@ -553,6 +558,7 @@ export class PublicConversationComponent implements OnInit {
         const symmetricKey = this._crypto.openSealedBox(
           Base64.toUint8Array(attachment.sealed_key),
           keyPair,
+          'attachment-key',
         );
         const imageBytes = this._crypto.openSecretBox(ciphertext, symmetricKey);
         const blob = new Blob([imageBytes as BlobPart], {
@@ -648,17 +654,18 @@ export class PublicConversationComponent implements OnInit {
           const conversationSecretKey = this._crypto.openSealedBox(
             Base64.toUint8Array(conv.wrapped_conversation_secret_key),
             publicShareKeyPair,
+            'conversation-key',
           );
-          const conversationKeyPair: KeyPair = {
-            publicKey: Base64.toUint8Array(conv.conversation_public_key),
-            secretKey: conversationSecretKey,
-          };
-          const sharedKey = this._crypto.sharedKey(
-            conversationKeyPair.publicKey,
-            conversationKeyPair.secretKey,
+          const conversationKeyPair = this._crypto.keyPairFromSecretKey(
+            conversationSecretKey,
+            Base64.toUint8Array(conv.conversation_public_key),
           );
           const conversationData = parseConversationData(
-            this._crypto.openBox(Base64.toUint8Array(conv.data), sharedKey),
+            this._crypto.openPrivate(
+              Base64.toUint8Array(conv.data),
+              conversationKeyPair,
+              'conversation-data',
+            ),
           );
           this._rawTitle.set(conversationData.title);
 
@@ -672,13 +679,14 @@ export class PublicConversationComponent implements OnInit {
             conv.redaction_public_key
           ) {
             try {
-              this._redactionKeyPair = {
-                publicKey: Base64.toUint8Array(conv.redaction_public_key),
-                secretKey: this._crypto.openSealedBox(
+              this._redactionKeyPair = this._crypto.keyPairFromSecretKey(
+                this._crypto.openSealedBox(
                   Base64.toUint8Array(conv.wrapped_redaction_secret_key),
                   publicShareKeyPair,
+                  'redaction-key',
                 ),
-              };
+                Base64.toUint8Array(conv.redaction_public_key),
+              );
               this.canRevealSensitive.set(true);
             } catch {
               // Bad key material → no reveal offered; placeholders stay.
@@ -686,8 +694,8 @@ export class PublicConversationComponent implements OnInit {
           }
 
           return this._api.listPublicConversationMessages(token).pipe(
-            switchMap((list) => {
-              const messages = this.decryptMessages(list.items, conversationKeyPair);
+            switchMap((list) => this.decryptMessages(list.items, conversationKeyPair)),
+            switchMap((messages) => {
               this._conversationKeyPair = conversationKeyPair;
               this._messages.set(messages);
               this.hydrateImages(messages);
@@ -845,6 +853,7 @@ export class PublicConversationComponent implements OnInit {
       const plaintext = this._crypto.openSealedBox(
         Base64.toUint8Array(dataB64),
         keyPair,
+        'redaction',
       );
       return JSON.parse(new TextDecoder().decode(plaintext)) as RedactionEntry;
     } catch {
@@ -852,32 +861,24 @@ export class PublicConversationComponent implements OnInit {
     }
   }
 
-  private decryptMessages(
-    items: { id: string; data: string; created: string; parent_message?: string }[],
+  private async decryptMessages(
+    items: MessageRecord[],
     conversationKeyPair: KeyPair,
-  ): Message[] {
-    const messages: Message[] = [];
-
-    for (const item of items) {
-      try {
-        const decryptedData = parseMessageData(
-          this._crypto.openSealedBox(
-            Base64.toUint8Array(item.data),
-            conversationKeyPair,
-          ),
-        );
-        messages.push({
-          record_id: item.id,
-          decryptedData,
-          createdAt: parseBackendDate(decryptedData.created_at ?? item.created),
-          parentMessageId: decryptedData.parent_message_id ?? item.parent_message,
-        });
-      } catch {
-        // A single undecryptable row shouldn't blank the whole view.
-        continue;
-      }
-    }
-
-    return messages;
+  ): Promise<Message[]> {
+    const messages = await mapCryptoBatch(items, (item): Message | null => {
+      const decryptedData = decryptMessageData(
+        item,
+        conversationKeyPair,
+        this._crypto.openSealedBox.bind(this._crypto),
+      );
+      if (!decryptedData) return null;
+      return {
+        record_id: item.id,
+        decryptedData,
+        createdAt: parseBackendDate(decryptedData.created_at ?? item.created),
+        parentMessageId: decryptedData.parent_message_id ?? item.parent_message,
+      };
+    });
+    return messages.filter((message) => message !== null);
   }
 }

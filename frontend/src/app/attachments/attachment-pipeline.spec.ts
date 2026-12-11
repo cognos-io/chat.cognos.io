@@ -1,8 +1,7 @@
 import { Base64 } from 'js-base64';
-import nacl from 'tweetnacl';
 
 import { hashBytes } from '../crypto/hash';
-import { openSealedBox } from '../crypto/sealed-box';
+import { newKeyPair, openSealedBox } from '../crypto/sealed-box';
 import { openSecretBox } from '../crypto/secret-box';
 import { processAttachment } from './attachment-pipeline';
 import { AttachmentManifestV1, AttachmentProcessingError } from './attachment.types';
@@ -12,7 +11,7 @@ const bytes = (value: string): Uint8Array =>
 const text = (value: Uint8Array): string => new TextDecoder().decode(value);
 
 describe('processAttachment', () => {
-  const keyPair = nacl.box.keyPair();
+  const keyPair = newKeyPair();
 
   const run = (fileName: string, content: string, mime = 'text/plain') =>
     processAttachment({
@@ -21,6 +20,13 @@ describe('processAttachment', () => {
       bytes: bytes(content),
       ownerPublicKey: keyPair.publicKey,
     });
+
+  it('limits the manifest to its owner and purpose', async () => {
+    const draft = await run('private.txt', 'owner only');
+    const sealed = Base64.toUint8Array(draft.manifestB64);
+    expect(() => openSealedBox(sealed, newKeyPair(), 'manifest')).toThrow();
+    expect(() => openSealedBox(sealed, keyPair, 'message')).toThrow();
+  });
 
   it('encrypts the original + extracted text and seals the manifest', async () => {
     const draft = await run('secret-notes.txt', 'TOP SECRET CONTENT');
@@ -35,6 +41,7 @@ describe('processAttachment', () => {
     const manifestBytes = openSealedBox(
       Base64.toUint8Array(draft.manifestB64),
       keyPair,
+      'manifest',
     );
     const manifest = JSON.parse(text(manifestBytes)) as AttachmentManifestV1;
     expect(manifest.kind).toBe('library_file');
@@ -82,6 +89,7 @@ describe('processAttachment', () => {
     const manifestBytes = openSealedBox(
       Base64.toUint8Array(draft.manifestB64),
       keyPair,
+      'manifest',
     );
     const manifest = JSON.parse(text(manifestBytes)) as AttachmentManifestV1;
     expect(manifest.redactions).toHaveLength(1);

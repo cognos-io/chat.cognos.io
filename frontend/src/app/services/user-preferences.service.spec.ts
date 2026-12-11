@@ -33,9 +33,8 @@ describe('UserPreferencesService', () => {
   };
 
   const cryptoService = {
-    box: vi.fn((data: Uint8Array) => data),
-    openBox: vi.fn((data: Uint8Array) => data),
-    sharedKey: vi.fn(() => new Uint8Array([1, 2, 3])),
+    sealPrivate: vi.fn((data: Uint8Array) => data),
+    openPrivate: vi.fn((data: Uint8Array) => data),
   };
 
   const errorService = {
@@ -63,9 +62,8 @@ describe('UserPreferencesService', () => {
     api.createUserPreferences.mockReset();
     api.getUserPreferences.mockReset();
     api.updateUserPreferences.mockReset();
-    cryptoService.box.mockClear();
-    cryptoService.openBox.mockClear();
-    cryptoService.sharedKey.mockClear();
+    cryptoService.sealPrivate.mockClear();
+    cryptoService.openPrivate.mockClear();
     errorService.alert.mockReset();
 
     TestBed.configureTestingModule({

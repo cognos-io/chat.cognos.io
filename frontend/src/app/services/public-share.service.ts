@@ -60,10 +60,12 @@ export class PublicShareService {
     const wrappedConversationSecretKey = this._crypto.createSealedBox(
       conversation.keyPair.secretKey,
       publicShareKeyPair.publicKey,
+      'conversation-key',
     );
     const shareSecret = this._crypto.createSealedBox(
       publicShareKeyPair.secretKey,
       conversation.keyPair.publicKey,
+      'share-secret',
     );
 
     const base = {
@@ -89,6 +91,7 @@ export class PublicShareService {
               const wrappedRedactionSecretKey = this._crypto.createSealedBox(
                 redactionKeyPair.secretKey,
                 publicShareKeyPair.publicKey,
+                'redaction-key',
               );
               return this._api.createPublicShare(conversation.record.id, {
                 ...base,
@@ -108,24 +111,26 @@ export class PublicShareService {
     return create$.pipe(
       // Adoption only — never the token, URL, or mode of a specific share.
       tap(() => this._analytics.track('share_created')),
-      map(
-        (res): PublicShareLink => ({
-          url: this.buildShareUrl(res.token, publicShareKeyPair.secretKey),
-          mode: res.mode,
-        }),
-      ),
+      map((res): PublicShareLink => ({
+        url: this.buildShareUrl(res.token, publicShareKeyPair.secretKey),
+        mode: res.mode,
+      })),
     );
   }
 
   existingShare(conversation: Conversation): Observable<PublicShareLink | null> {
     return this._api.getPublicShare(conversation.record.id).pipe(
       map((res): PublicShareLink => {
-        const publicShareSecretKey = this._crypto.openSealedBox(
-          Base64.toUint8Array(res.share_secret),
-          conversation.keyPair,
+        const shareKeyPair = this._crypto.keyPairFromSecretKey(
+          this._crypto.openSealedBox(
+            Base64.toUint8Array(res.share_secret),
+            conversation.keyPair,
+            'share-secret',
+          ),
+          Base64.toUint8Array(res.public_key),
         );
         return {
-          url: this.buildShareUrl(res.token, publicShareSecretKey),
+          url: this.buildShareUrl(res.token, shareKeyPair.secretKey),
           mode: res.mode,
         };
       }),

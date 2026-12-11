@@ -12,9 +12,9 @@ import {
   buildEmergencyKitText,
 } from './vault-password-dialog.component';
 
-describe('buildEmergencyKitText', () => {
-  const key = 'ABCD-EF12-3456-7890'; // gitleaks:allow — fake test value
+const key = Array(4).fill('ABCD-EF12-3456-7890').join('-');
 
+describe('buildEmergencyKitText', () => {
   const strings = (account?: string): EmergencyKitStrings => ({
     title: 'COGNOS EMERGENCY KIT',
     intro: 'Your Account Key is the only thing that can unlock your data.',
@@ -150,8 +150,7 @@ describe('VaultPasswordDialogComponent', () => {
     const logoutButton = Array.from(
       fixture.nativeElement.querySelectorAll('button'),
     ).find((el) => (el as HTMLElement).textContent?.trim() === 'Log out') as
-      | HTMLButtonElement
-      | undefined;
+      HTMLButtonElement | undefined;
 
     expect(logoutButton).toBeTruthy();
 
@@ -171,8 +170,7 @@ describe('VaultPasswordDialogComponent', () => {
     const revealButton = Array.from(
       fixture.nativeElement.querySelectorAll('button'),
     ).find((el) => (el as HTMLElement).textContent?.trim() === 'Show') as
-      | HTMLButtonElement
-      | undefined;
+      HTMLButtonElement | undefined;
     expect(revealButton).toBeTruthy();
 
     revealButton!.click();
@@ -195,8 +193,9 @@ describe('VaultPasswordDialogComponent', () => {
 
   it('requires the full Account Key acknowledgement before creating a backup', () => {
     isNewKeyPair.set(true);
-    generatedAccountKey.set('ABCD-EF12-3456-7890');
+    generatedAccountKey.set(key);
     fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('code').textContent).toContain(key);
 
     const submitButton = fixture.nativeElement.querySelector(
       'button[type="submit"]',
@@ -215,14 +214,12 @@ describe('VaultPasswordDialogComponent', () => {
 
   it('shows a toast after copying the Account Key', async () => {
     isNewKeyPair.set(true);
-    generatedAccountKey.set('ABCD-EF12-3456-7890');
+    generatedAccountKey.set(key);
     fixture.detectChanges();
 
     await component.copyAccountKey();
 
-    expect(globalThis.navigator.clipboard.writeText).toHaveBeenCalledWith(
-      'ABCD-EF12-3456-7890',
-    );
+    expect(globalThis.navigator.clipboard.writeText).toHaveBeenCalledWith(key);
     expect(toastService.notify).toHaveBeenCalledWith({
       title: 'Account Key copied',
       msg: 'Store it somewhere safe before you continue.',
@@ -261,7 +258,11 @@ describe('VaultPasswordDialogComponent', () => {
   });
 
   it('unlocks with the Account Key alone (no password needed)', () => {
-    component.vaultForm.controls.accountKey.setValue('test-account-key');
+    const input = fixture.nativeElement.querySelector(
+      '#account-key',
+    ) as HTMLInputElement;
+    input.value = key;
+    input.dispatchEvent(new Event('input'));
 
     // The form is valid with just the key because the password is not part of it.
     expect(component.vaultForm.valid).toBe(true);
@@ -269,7 +270,7 @@ describe('VaultPasswordDialogComponent', () => {
     component.submit();
 
     expect(unlockRequest$.next).toHaveBeenCalledWith({
-      accountKey: 'test-account-key',
+      accountKey: key,
       trustDevice: true,
     });
   });

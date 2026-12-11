@@ -62,8 +62,12 @@ describe('project crypto round-trip', () => {
     const userKeyPair = crypto.newKeyPair();
     const contentKey = crypto.randomKey();
 
-    const wrapped = crypto.createSealedBox(contentKey, userKeyPair.publicKey);
-    const unwrapped = crypto.openSealedBox(wrapped, userKeyPair);
+    const wrapped = crypto.createSealedBox(
+      contentKey,
+      userKeyPair.publicKey,
+      'project-key',
+    );
+    const unwrapped = crypto.openSealedBox(wrapped, userKeyPair, 'project-key');
 
     expect(unwrapped).toEqual(contentKey);
 
@@ -84,7 +88,7 @@ describe('project crypto round-trip', () => {
     const attacker = crypto.newKeyPair();
     const contentKey = crypto.randomKey();
 
-    const wrapped = crypto.createSealedBox(contentKey, owner.publicKey);
-    expect(() => crypto.openSealedBox(wrapped, attacker)).toThrow();
+    const wrapped = crypto.createSealedBox(contentKey, owner.publicKey, 'project-key');
+    expect(() => crypto.openSealedBox(wrapped, attacker, 'project-key')).toThrow();
   });
 });

@@ -411,6 +411,7 @@ export class CompactionService {
     const sealed = this._cryptoService.createSealedBox(
       new TextEncoder().encode(JSON.stringify(payload)),
       keyPair.publicKey,
+      'compaction',
     );
     return this._api
       .updateCompaction(compaction.recordId, Base64.fromUint8Array(sealed))
@@ -468,6 +469,7 @@ export class CompactionService {
     const sealed = this._cryptoService.createSealedBox(
       new TextEncoder().encode(JSON.stringify(payload)),
       keyPair.publicKey,
+      'compaction',
     );
     return this._api
       .createManualCompaction(conversationId, Base64.fromUint8Array(sealed))
@@ -541,6 +543,7 @@ export class CompactionService {
       const plaintext = this._cryptoService.openSealedBox(
         Base64.toUint8Array(record.data),
         keyPair,
+        'compaction',
       );
       const payload = CompactionPayload.parse(
         JSON.parse(new TextDecoder().decode(plaintext)),
