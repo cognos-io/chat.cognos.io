@@ -127,7 +127,7 @@ func googleOAuthAuthorizeHandler() http.HandlerFunc {
 		query.Set("code", googleCode(googleProfile(r)))
 		query.Set("state", state)
 		redirectURL.RawQuery = query.Encode()
-		http.Redirect(w, r, redirectURL.String(), http.StatusFound)
+		http.Redirect(w, r, redirectURL.String(), http.StatusFound) // #nosec G710 -- the E2E callback's protocol, local host and path are allowlisted above.
 	}
 }
 

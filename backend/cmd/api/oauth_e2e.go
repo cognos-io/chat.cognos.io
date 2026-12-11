@@ -62,7 +62,7 @@ func configureE2EGoogleOAuth(app core.App, rawBaseURL string, devMode bool) erro
 			providers = append(providers, provider)
 		}
 	}
-	providers = append(providers, core.OAuth2ProviderConfig{
+	providers = append(providers, core.OAuth2ProviderConfig{ // #nosec G101 -- fixed dummy client credentials for the dev-only loopback OAuth fixture.
 		Name:         pbauth.NameGoogle,
 		ClientId:     "e2e-google-client",
 		ClientSecret: "e2e-google-secret", // gitleaks:allow

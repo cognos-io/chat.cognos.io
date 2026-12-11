@@ -18,13 +18,6 @@ import (
 	"time"
 )
 
-// contentTypesByPath covers extensionless files Bunny would otherwise store as
-// application/octet-stream. With nosniff on the edge, those would never run as
-// HTML, so the W3C change-password meta-refresh must be uploaded as text/html.
-var contentTypesByPath = map[string]string{
-	".well-known/change-password": "text/html; charset=utf-8",
-}
-
 var (
 	hashedAsset = regexp.MustCompile(`(?i)[.-][a-z0-9_-]{8,}\.(css|js|mjs|map|woff2?|png|jpe?g|gif|svg|webp|avif)$`)
 	htmlFile    = regexp.MustCompile(`(?i)\.html$`)
@@ -163,8 +156,10 @@ func compareDeploymentFiles(left, right string) int {
 }
 
 func contentTypeFor(relativePath string) string {
-	if contentType, ok := contentTypesByPath[filepath.ToSlash(relativePath)]; ok {
-		return contentType
+	// Bunny would store this extensionless redirect as binary. With nosniff,
+	// the W3C change-password page needs the HTML content type to run.
+	if filepath.ToSlash(relativePath) == ".well-known/change-password" {
+		return "text/html; charset=utf-8"
 	}
 	return "application/octet-stream"
 }
