@@ -7,6 +7,11 @@ import {
   newAnonymousApi,
   provisionApiUser,
 } from './api-helpers';
+import {
+  conversationDataFixture,
+  generateKeyPair,
+  sealedFixture,
+} from './crypto-helpers';
 import { upsertOrgBilling } from './persona-helpers';
 
 // OP-001 regression: Account deletion must never wipe Organisation content,
@@ -65,7 +70,7 @@ async function createOrgProject(
   const res = await creator.api.post('/api/v1/projects', {
     data: {
       data: randomBase64(48),
-      wrapped_project_key: randomBase64(48),
+      wrapped_project_key: sealedFixture('project-key'),
       organisation: orgId,
     },
   });
@@ -81,8 +86,8 @@ async function createOrgConversation(
 ): Promise<string> {
   const res = await creator.api.post(`/api/v1/projects/${projectId}/conversations`, {
     data: {
-      data: randomBase64(48),
-      public_key: randomBase64(32),
+      data: conversationDataFixture('Project Conversation'),
+      public_key: generateKeyPair().publicKey,
       wrapped_conversation_secret_key: randomBase64(48),
     },
   });
@@ -102,7 +107,7 @@ async function addProjectParticipant(
     data: {
       user_id: userId,
       role,
-      wrapped_project_key: randomBase64(48),
+      wrapped_project_key: sealedFixture('project-key'),
     },
   });
   expect(
@@ -238,7 +243,7 @@ test.describe('Account deletion + Organisation safety (OP-001)', () => {
       const personalProjectRes = await member.api.post('/api/v1/projects', {
         data: {
           data: randomBase64(48),
-          wrapped_project_key: randomBase64(48),
+          wrapped_project_key: sealedFixture('project-key'),
         },
       });
       expect(personalProjectRes.status()).toBe(201);
@@ -248,7 +253,7 @@ test.describe('Account deletion + Organisation safety (OP-001)', () => {
 
       const personalConvRes = await member.api.post('/api/v1/conversations', {
         data: {
-          data: randomBase64(48),
+          data: conversationDataFixture('Personal Conversation'),
           expiry_duration: '',
         },
       });
@@ -352,7 +357,7 @@ test.describe('Account deletion + Organisation safety (OP-001)', () => {
 
       const personalConvRes = await member.api.post('/api/v1/conversations', {
         data: {
-          data: randomBase64(48),
+          data: conversationDataFixture('Personal Conversation'),
           expiry_duration: '',
         },
       });

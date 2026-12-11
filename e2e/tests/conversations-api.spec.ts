@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { newAnonymousApi, provisionApiUser } from './api-helpers';
+import { conversationDataFixture } from './crypto-helpers';
 
 interface ConversationResponse {
   id: string;
@@ -27,15 +28,8 @@ interface MessageListResponse {
   }[];
 }
 
-// Conversation/message ciphertext is base64 from the API's perspective —
-// the encryption envelope is verified by the backend integration tests. Any
-// non-empty base64 string works for these contract assertions.
-const CONVERSATION_DATA = Buffer.from(
-  JSON.stringify({ title: 'CRUD contract' }),
-).toString('base64');
-const UPDATED_CONVERSATION_DATA = Buffer.from(
-  JSON.stringify({ title: 'CRUD contract (renamed)' }),
-).toString('base64');
+const CONVERSATION_DATA = conversationDataFixture('CRUD contract');
+const UPDATED_CONVERSATION_DATA = conversationDataFixture('CRUD contract (renamed)');
 
 test.describe('conversations CRUD API', () => {
   test('auth gate covers every conversation mutation', async () => {
@@ -77,6 +71,34 @@ test.describe('conversations CRUD API', () => {
       expect(body.data).toBe(CONVERSATION_DATA);
       expect(body.expiry_duration).toBe('24h');
       expect(body.key_version).toBe(1);
+    } finally {
+      await user.api.dispose();
+    }
+  });
+
+  test('rejects unencrypted Conversation metadata on create and update', async () => {
+    const user = await provisionApiUser();
+    try {
+      const unencrypted = Buffer.from(
+        JSON.stringify({ title: 'placeholder' }),
+      ).toString('base64');
+      const rejected = await user.api.post('/api/v1/conversations', {
+        data: { data: unencrypted, expiry_duration: '' },
+      });
+      expect(rejected.status()).toBe(400);
+      const created = await user.api.post('/api/v1/conversations', {
+        data: { data: CONVERSATION_DATA, expiry_duration: '' },
+      });
+      expect(created.status()).toBe(201);
+      const { id } = (await created.json()) as ConversationResponse;
+      const patch = await user.api.patch(`/api/v1/conversations/${id}`, {
+        data: { data: unencrypted, expiry_duration: '' },
+      });
+      expect(patch.status()).toBe(400);
+      const list = await user.api.get('/api/v1/conversations');
+      const conversations = (await list.json()) as ConversationResponse[];
+      expect(conversations).toHaveLength(1);
+      expect(conversations[0].data).toBe(CONVERSATION_DATA);
     } finally {
       await user.api.dispose();
     }

@@ -2,21 +2,17 @@ import { expect, test } from '@playwright/test';
 
 import { provisionApiUser } from './api-helpers';
 import {
+  conversationDataFixture,
   decryptMessage,
   encryptMessage,
   generateConversationSecret,
   generateKeyPair,
-  openSealed,
-  sealFor,
+  unwrapConversationKey,
   utf8,
+  wrapConversationKey,
 } from './crypto-helpers';
 
-// Conversation data is base64-encoded ciphertext in production; the API
-// doesn't enforce the inner shape, so a constant placeholder works for the
-// access-control behaviour we're proving here.
-const CONVERSATION_DATA_B64 = Buffer.from(
-  JSON.stringify({ title: 'E2E participants suite' }),
-).toString('base64');
+const CONVERSATION_DATA_B64 = conversationDataFixture('E2E participants suite');
 
 test.describe('participants + rotation API', () => {
   test('admin can list, add, revoke participants and rotate the conversation key', async () => {
@@ -78,9 +74,9 @@ test.describe('participants + rotation API', () => {
       //    value is the v1 conversation secret sealed for the guest's
       //    public key — the guest must be able to unwrap it back to the
       //    original bytes.
-      const wrappedForGuestV1 = sealFor(
+      const wrappedForGuestV1 = wrapConversationKey(
         guestKeys.publicKey,
-        utf8.encode(conversationSecretV1),
+        conversationSecretV1,
       );
       const addRes = await admin.api.post(
         `/api/v1/conversations/${conversation.id}/participants`,
@@ -108,8 +104,9 @@ test.describe('participants + rotation API', () => {
         key_version: number;
       };
       expect(guestSecretV1Body.key_version).toBe(1);
-      const guestRecoveredV1 = utf8.decode(
-        openSealed(guestKeys, guestSecretV1Body.secret_key),
+      const guestRecoveredV1 = unwrapConversationKey(
+        guestKeys,
+        guestSecretV1Body.secret_key,
       );
       expect(guestRecoveredV1).toBe(conversationSecretV1);
 
@@ -147,9 +144,9 @@ test.describe('participants + rotation API', () => {
           data: {
             user_id: admin.userId,
             role: 'Viewer',
-            wrapped_secret_key: sealFor(
+            wrapped_secret_key: wrapConversationKey(
               adminKeys.publicKey,
-              utf8.encode(conversationSecretV1),
+              conversationSecretV1,
             ),
           },
         },
@@ -168,9 +165,9 @@ test.describe('participants + rotation API', () => {
             wrapped_secret_keys: [
               {
                 user_id: guest.userId,
-                secret_key: sealFor(
+                secret_key: wrapConversationKey(
                   guestKeys.publicKey,
-                  utf8.encode(conversationSecretV1),
+                  conversationSecretV1,
                 ),
               },
             ],
@@ -193,16 +190,16 @@ test.describe('participants + rotation API', () => {
             wrapped_secret_keys: [
               {
                 user_id: admin.userId,
-                secret_key: sealFor(
+                secret_key: wrapConversationKey(
                   adminKeys.publicKey,
-                  utf8.encode(conversationSecretV2),
+                  conversationSecretV2,
                 ),
               },
               {
                 user_id: guest.userId,
-                secret_key: sealFor(
+                secret_key: wrapConversationKey(
                   guestKeys.publicKey,
-                  utf8.encode(conversationSecretV2),
+                  conversationSecretV2,
                 ),
               },
             ],
@@ -231,8 +228,9 @@ test.describe('participants + rotation API', () => {
       // Wrapped bytes change every rotation (fresh ephemeral key + fresh
       // conversation secret), so we can't compare to the wire value — we
       // verify by unwrapping and matching the conversation secret.
-      const guestRecoveredV2 = utf8.decode(
-        openSealed(guestKeys, guestSecretKeyBody.secret_key),
+      const guestRecoveredV2 = unwrapConversationKey(
+        guestKeys,
+        guestSecretKeyBody.secret_key,
       );
       expect(guestRecoveredV2).toBe(conversationSecretV2);
 
@@ -259,9 +257,9 @@ test.describe('participants + rotation API', () => {
             wrapped_secret_keys: [
               {
                 user_id: admin.userId,
-                secret_key: sealFor(
+                secret_key: wrapConversationKey(
                   adminKeys.publicKey,
-                  utf8.encode(conversationSecretV2),
+                  conversationSecretV2,
                 ),
               },
             ],
@@ -286,9 +284,9 @@ test.describe('participants + rotation API', () => {
             wrapped_secret_keys: [
               {
                 user_id: admin.userId,
-                secret_key: sealFor(
+                secret_key: wrapConversationKey(
                   adminKeys.publicKey,
-                  utf8.encode(conversationSecretV3),
+                  conversationSecretV3,
                 ),
               },
             ],
@@ -331,7 +329,10 @@ test.describe('participants + rotation API', () => {
             wrapped_secret_keys: [
               {
                 user_id: admin.userId,
-                secret_key: sealFor(adminKeys.publicKey, utf8.encode('x')),
+                secret_key: wrapConversationKey(
+                  adminKeys.publicKey,
+                  generateConversationSecret(),
+                ),
               },
             ],
           },
@@ -370,9 +371,9 @@ test.describe('participants + rotation API', () => {
           data: {
             user_id: stranger.userId,
             role: 'Editor',
-            wrapped_secret_key: sealFor(
+            wrapped_secret_key: wrapConversationKey(
               strangerKeys.publicKey,
-              utf8.encode(conversationSecret),
+              conversationSecret,
             ),
           },
         },
@@ -389,9 +390,9 @@ test.describe('participants + rotation API', () => {
             wrapped_secret_keys: [
               {
                 user_id: owner.userId,
-                secret_key: sealFor(
+                secret_key: wrapConversationKey(
                   ownerKeys.publicKey,
-                  utf8.encode(conversationSecret),
+                  conversationSecret,
                 ),
               },
             ],
@@ -457,7 +458,7 @@ test.describe('participants + rotation API', () => {
       ).toBe(true);
       const body = (await res.json()) as { secret_key: string; key_version: number };
       expect(body.key_version).toBe(expectedKeyVersion);
-      const unwrapped = utf8.decode(openSealed(keys[i], body.secret_key));
+      const unwrapped = unwrapConversationKey(keys[i], body.secret_key);
       const recovered = utf8.decode(decryptMessage(unwrapped, ciphertext));
       expect(recovered).toBe(plaintext);
     }
@@ -481,7 +482,7 @@ test.describe('participants + rotation API', () => {
         `/api/v1/conversations/${conversationId}/secret-key`,
         {
           data: {
-            secret_key: sealFor(keys[0].publicKey, utf8.encode(conversationSecret)),
+            secret_key: wrapConversationKey(keys[0].publicKey, conversationSecret),
           },
         },
       );
@@ -495,9 +496,9 @@ test.describe('participants + rotation API', () => {
             data: {
               user_id: users[i].userId,
               role: 'Editor',
-              wrapped_secret_key: sealFor(
+              wrapped_secret_key: wrapConversationKey(
                 keys[i].publicKey,
-                utf8.encode(conversationSecret),
+                conversationSecret,
               ),
             },
           },
@@ -523,7 +524,7 @@ test.describe('participants + rotation API', () => {
             public_key: generateKeyPair().publicKey,
             wrapped_secret_keys: [0, 1, 2, 3].map((i) => ({
               user_id: users[i].userId,
-              secret_key: sealFor(keys[i].publicKey, utf8.encode(conversationSecret)),
+              secret_key: wrapConversationKey(keys[i].publicKey, conversationSecret),
             })),
           },
         },
@@ -555,7 +556,7 @@ test.describe('participants + rotation API', () => {
             public_key: generateKeyPair().publicKey,
             wrapped_secret_keys: [0, 1].map((i) => ({
               user_id: users[i].userId,
-              secret_key: sealFor(keys[i].publicKey, utf8.encode(conversationSecret)),
+              secret_key: wrapConversationKey(keys[i].publicKey, conversationSecret),
             })),
           },
         },
@@ -594,9 +595,9 @@ test.describe('participants + rotation API', () => {
             data: {
               user_id: users[i].userId,
               role: 'Editor',
-              wrapped_secret_key: sealFor(
+              wrapped_secret_key: wrapConversationKey(
                 keys[i].publicKey,
-                utf8.encode(conversationSecret),
+                conversationSecret,
               ),
             },
           },
@@ -623,7 +624,7 @@ test.describe('participants + rotation API', () => {
             public_key: generateKeyPair().publicKey,
             wrapped_secret_keys: [0, 2, 4].map((i) => ({
               user_id: users[i].userId,
-              secret_key: sealFor(keys[i].publicKey, utf8.encode(conversationSecret)),
+              secret_key: wrapConversationKey(keys[i].publicKey, conversationSecret),
             })),
           },
         },

@@ -71,7 +71,27 @@ test('imports a Claude export locally and sends only ciphertext to Cognos', asyn
   await expect(page.getByText('Synthetic private planning')).toBeVisible();
   expect(requestBodies.join('\n')).not.toContain(privateMarker);
 
+  const importRequest = page.waitForRequest(
+    (request) =>
+      request.method() === 'POST' &&
+      new URL(request.url()).pathname === '/api/v1/conversation-imports',
+  );
   await page.getByRole('button', { name: 'Encrypt and import 1' }).click();
+  const batch = (await importRequest).postDataJSON() as {
+    conversation: { public_key: string; wrapped_secret_key: string; data: string };
+    messages: { data: string }[];
+  };
+  expect(Buffer.from(batch.conversation.public_key, 'base64')).toHaveLength(1216);
+  expect(batch.messages.length).toBeGreaterThan(0);
+  expect(Buffer.from(batch.conversation.data, 'base64').toString('ascii', 0, 4)).toBe(
+    'CGS1',
+  );
+  for (const data of [
+    batch.conversation.wrapped_secret_key,
+    ...batch.messages.map((message) => message.data),
+  ]) {
+    expect(Buffer.from(data, 'base64').toString('ascii', 0, 4)).toBe('CGH1');
+  }
 
   await expect(page).toHaveURL(/\/c\/[^/]+$/);
   await expect(page.getByText(privateMarker)).toBeVisible();

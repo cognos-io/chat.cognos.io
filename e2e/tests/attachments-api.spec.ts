@@ -3,14 +3,17 @@ import type { APIResponse } from '@playwright/test';
 import { randomBytes } from 'node:crypto';
 
 import { newAnonymousApi, provisionApiUser } from './api-helpers';
+import {
+  conversationDataFixture,
+  generateKeyPair,
+  openSealed,
+  sealedFixture,
+  utf8,
+} from './crypto-helpers';
 
 const APPROVED_MODEL_ID = 'llama-3-3-infomaniak';
 const DEFAULT_PERSONA_ID = 'cognos:simple-assistant';
 const DEFAULT_SYSTEM_PROMPT = 'You are a helpful test persona.';
-
-const CONVERSATION_DATA = Buffer.from(
-  JSON.stringify({ title: 'attachments contract' }),
-).toString('base64');
 
 interface AttachmentResponse {
   id: string;
@@ -31,9 +34,13 @@ interface MessageListResponse {
 
 async function createConversationWithKey(
   user: Awaited<ReturnType<typeof provisionApiUser>>,
+  keys = generateKeyPair(),
 ): Promise<string> {
   const res = await user.api.post('/api/v1/conversations', {
-    data: { data: CONVERSATION_DATA, expiry_duration: '' },
+    data: {
+      data: conversationDataFixture('attachments contract', keys),
+      expiry_duration: '',
+    },
   });
   expect(res.ok(), `conv: ${res.status()} ${await res.text()}`).toBe(true);
   const conversationID = ((await res.json()) as { id: string }).id;
@@ -42,7 +49,7 @@ async function createConversationWithKey(
     `/api/v1/conversations/${conversationID}/public-key`,
     {
       data: {
-        public_key: randomBytes(32).toString('base64'),
+        public_key: keys.publicKey,
         public_key_signature: randomBytes(32).toString('base64'),
       },
     },
@@ -115,7 +122,7 @@ test.describe('attachment library API', () => {
     const user = await provisionApiUser();
     try {
       const ciphertext = randomBytes(64);
-      const manifest = randomBytes(48).toString('base64');
+      const manifest = sealedFixture('manifest');
 
       const created = await uploadAttachment(user, ciphertext, manifest);
       expect(created.id).toBeTruthy();
@@ -141,7 +148,7 @@ test.describe('attachment library API', () => {
       const created = await uploadAttachment(
         owner,
         randomBytes(32),
-        randomBytes(16).toString('base64'),
+        sealedFixture('manifest'),
       );
 
       const list = await stranger.api.get('/api/v1/attachments');
@@ -165,7 +172,7 @@ test.describe('attachment library API', () => {
       const created = await uploadAttachment(
         owner,
         randomBytes(32),
-        randomBytes(16).toString('base64'),
+        sealedFixture('manifest'),
       );
 
       // The owner can read usages (none yet) — proves the endpoint works.
@@ -200,11 +207,12 @@ test.describe('attachment library API', () => {
   test('completion wraps attachment context as untrusted and links the attachment', async () => {
     const user = await provisionApiUser();
     try {
-      const conversationID = await createConversationWithKey(user);
+      const keys = generateKeyPair();
+      const conversationID = await createConversationWithKey(user, keys);
       const created = await uploadAttachment(
         user,
         randomBytes(32),
-        randomBytes(16).toString('base64'),
+        sealedFixture('manifest'),
       );
 
       const docBody = 'ATTACHMENT_DOC_BODY_12345';
@@ -253,8 +261,18 @@ test.describe('attachment library API', () => {
         `/api/v1/conversations/${conversationID}/messages?page=1&page_size=50`,
       );
       const messages = (await msgRes.json()) as MessageListResponse;
+      expect(messages.items.length).toBeGreaterThan(0);
       for (const message of messages.items) {
+        expect(Buffer.from(message.data, 'base64').toString('ascii', 0, 4)).toBe(
+          'CGH1',
+        );
         expect(message.data).not.toContain(docBody);
+        const payload = JSON.parse(
+          utf8.decode(openSealed(keys, message.data, 'message')),
+        );
+        expect(payload.conversation_id).toBe(conversationID);
+        expect(payload.message_id).toBe(message.id);
+        expect(() => openSealed(keys, message.data, 'attachment-key')).toThrow();
       }
     } finally {
       await user.api.dispose();
@@ -269,7 +287,7 @@ test.describe('attachment library API', () => {
       const foreign = await uploadAttachment(
         owner,
         randomBytes(16),
-        randomBytes(16).toString('base64'),
+        sealedFixture('manifest'),
       );
 
       const res = await stranger.api.post(

@@ -3,12 +3,12 @@ import { randomBytes, randomUUID } from 'node:crypto';
 
 import { newAnonymousApi, provisionApiUser } from './api-helpers';
 import {
-  authBox,
+  encryptConversationData,
   generateKeyPair,
-  openAuthBox,
   openSealed,
   sealFor,
   utf8,
+  wrapConversationKey,
 } from './crypto-helpers';
 
 const PATH = '/api/v1/conversation-imports';
@@ -44,17 +44,15 @@ test.describe('conversation import API', () => {
       source: 'claude',
       conversation: {
         id: conversationId,
-        data: authBox(
-          conversationKeys.publicKey,
-          conversationKeys.secretKey,
+        data: encryptConversationData(
+          conversationKeys,
           utf8.encode(JSON.stringify({ title: 'Synthetic imported Conversation' })),
         ),
         public_key: conversationKeys.publicKey,
         public_key_signature: randomBytes(32).toString('base64'),
-        wrapped_secret_key: authBox(
-          conversationKeys.publicKey,
-          ownerKeys.secretKey,
-          Buffer.from(conversationKeys.secretKey, 'base64'),
+        wrapped_secret_key: wrapConversationKey(
+          ownerKeys.publicKey,
+          conversationKeys.secretKey,
         ),
         expiry_duration: '',
       },
@@ -68,10 +66,12 @@ test.describe('conversation import API', () => {
                 version: '1',
                 content: rawMarker,
                 conversation_id: conversationId,
+                message_id: firstId,
                 parent_message_id: '',
-                owner_id: owner.id,
+                owner_id: owner.userId,
               }),
             ),
+            'message',
           ),
         },
         {
@@ -84,9 +84,11 @@ test.describe('conversation import API', () => {
                 version: '1',
                 content: 'Synthetic assistant answer',
                 conversation_id: conversationId,
+                message_id: secondId,
                 parent_message_id: firstId,
               }),
             ),
+            'message',
           ),
         },
       ],
@@ -116,7 +118,10 @@ test.describe('conversation import API', () => {
       };
       expect(records.items).toHaveLength(2);
       const plaintext = records.items.map((record) =>
-        JSON.parse(utf8.decode(openSealed(conversationKeys, record.data))),
+        JSON.parse(utf8.decode(openSealed(conversationKeys, record.data, 'message'))),
+      );
+      expect(plaintext.map((message) => message.message_id)).toEqual(
+        records.items.map((record) => record.id),
       );
       expect(plaintext.map((message) => message.content)).toEqual([
         rawMarker,
@@ -130,9 +135,9 @@ test.describe('conversation import API', () => {
       const wrapped = ((await secretResponse.json()) as { secret_key: string })
         .secret_key;
       expect(
-        Buffer.from(
-          openAuthBox(conversationKeys.publicKey, ownerKeys.secretKey, wrapped),
-        ).toString('base64'),
+        Buffer.from(openSealed(ownerKeys, wrapped, 'conversation-key')).toString(
+          'base64',
+        ),
       ).toBe(conversationKeys.secretKey);
 
       const denied = await outsider.api.get(

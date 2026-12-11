@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { randomBytes } from 'node:crypto';
 
+import { openSecretBox } from '../../frontend/src/app/crypto/secret-box';
 import { newAnonymousApi, provisionApiUser } from './api-helpers';
+import { conversationDataFixture, generateKeyPair, openSealed } from './crypto-helpers';
 
 // gemini-2-5-flash-image is seeded + whitelisted as image-capable
 // (chat_completions transport) by migration 1760000049; the mock AI provider
@@ -49,25 +51,23 @@ const TEXT_FALLBACK_PROMPT = 'draw a fox but reply text-only';
 const TEXT_FALLBACK_REPLY =
   "I can't create that image, but here's a description instead.";
 
-const CONVERSATION_DATA = Buffer.from(
-  JSON.stringify({ title: 'image generation e2e' }),
-).toString('base64');
-
-// Persisted image generation needs a conversation_public_keys row so the
-// backend can encrypt the attachment. Key bytes aren't validated (decryption is
-// client-side), so a random placeholder is enough — mirrors completions-api.
+// The API seals each generated image key to the Conversation public key.
 async function createConversationWithKey(
   user: Awaited<ReturnType<typeof provisionApiUser>>,
+  keys = generateKeyPair(),
 ): Promise<string> {
   const res = await user.api.post('/api/v1/conversations', {
-    data: { data: CONVERSATION_DATA, expiry_duration: '' },
+    data: {
+      data: conversationDataFixture('image generation e2e', keys),
+      expiry_duration: '',
+    },
   });
   expect(res.ok(), `conv: ${res.status()} ${await res.text()}`).toBe(true);
   const { id } = (await res.json()) as { id: string };
 
   const keyRes = await user.api.post(`/api/v1/conversations/${id}/public-key`, {
     data: {
-      public_key: randomBytes(32).toString('base64'),
+      public_key: keys.publicKey,
       public_key_signature: randomBytes(32).toString('base64'),
     },
   });
@@ -102,7 +102,8 @@ test.describe('image generation API', () => {
 
   test('generates and persists an encrypted image attachment', async () => {
     const user = await provisionApiUser();
-    const conversationID = await createConversationWithKey(user);
+    const keys = generateKeyPair();
+    const conversationID = await createConversationWithKey(user, keys);
 
     const res = await user.api.post(`/api/v1/conversations/${conversationID}/image`, {
       data: {
@@ -116,6 +117,7 @@ test.describe('image generation API', () => {
 
     expect(body.assistant_message.id).toBeTruthy();
     const attachment = body.assistant_message.attachment;
+    if (!attachment) throw new Error('Missing generated image attachment');
     expect(attachment.kind).toBe('generated_image');
     expect(attachment.mime_type).toBe('image/png');
     expect(attachment.file_name).toMatch(/\.enc$/);
@@ -132,6 +134,10 @@ test.describe('image generation API', () => {
     expect(bytes.equals(MOCK_PNG), 'stored attachment must be encrypted').toBe(false);
     // PNG magic header must not appear — the file starts with a secretbox nonce.
     expect(bytes.subarray(0, 4).equals(MOCK_PNG.subarray(0, 4))).toBe(false);
+    const fileKey = openSealed(keys, attachment.sealed_key, 'attachment-key');
+    expect(fileKey).toHaveLength(32);
+    expect(Buffer.from(openSecretBox(bytes, fileKey)).equals(MOCK_PNG)).toBe(true);
+    expect(() => openSealed(keys, attachment.sealed_key, 'message')).toThrow();
   });
 
   test('falls back to a text message when the model returns text, not an image', async () => {

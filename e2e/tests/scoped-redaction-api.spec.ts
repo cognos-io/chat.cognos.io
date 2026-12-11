@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { randomBytes } from 'node:crypto';
 
 import { provisionApiUser } from './api-helpers';
+import { generateKeyPair, sealedFixture } from './crypto-helpers';
 
 const b64 = (s: string) => Buffer.from(s).toString('base64');
 const TOKEN = '[[PII_EMAIL_ABC123]]';
@@ -16,7 +16,7 @@ test.describe('user redaction entries API', () => {
     const other = await provisionApiUser();
     try {
       const res = await owner.api.post('/api/v1/user-redaction-entries', {
-        data: { entries: [{ token: TOKEN, data: b64('sealed-original') }] },
+        data: { entries: [{ token: TOKEN, data: sealedFixture('redaction') }] },
       });
       expect(res.ok(), `create: ${res.status()} ${await res.text()}`).toBe(true);
       expect(((await res.json()) as { created: string[] }).created).toContain(TOKEN);
@@ -56,7 +56,7 @@ test.describe('project redaction key + entries API', () => {
     const res = await user.api.post('/api/v1/projects', {
       data: {
         data: b64(JSON.stringify({ name: 'Redaction project' })),
-        wrapped_project_key: randomBytes(48).toString('base64'),
+        wrapped_project_key: sealedFixture('project-key'),
       },
     });
     expect(res.ok(), `project: ${res.status()} ${await res.text()}`).toBe(true);
@@ -74,11 +74,11 @@ test.describe('project redaction key + entries API', () => {
         `/api/v1/projects/${projectID}/redaction-key`,
         {
           data: {
-            public_key: randomBytes(32).toString('base64'),
+            public_key: generateKeyPair().publicKey,
             keys: [
               {
                 user_id: owner.userId,
-                wrapped_secret_key: randomBytes(48).toString('base64'),
+                wrapped_secret_key: sealedFixture('redaction-key'),
               },
             ],
           },
@@ -91,11 +91,11 @@ test.describe('project redaction key + entries API', () => {
       // Create-once per generation.
       const dupe = await owner.api.post(`/api/v1/projects/${projectID}/redaction-key`, {
         data: {
-          public_key: randomBytes(32).toString('base64'),
+          public_key: generateKeyPair().publicKey,
           keys: [
             {
               user_id: owner.userId,
-              wrapped_secret_key: randomBytes(48).toString('base64'),
+              wrapped_secret_key: sealedFixture('redaction-key'),
             },
           ],
         },
@@ -110,7 +110,7 @@ test.describe('project redaction key + entries API', () => {
       // Entries round-trip for the member.
       const entryRes = await owner.api.post(
         `/api/v1/projects/${projectID}/redaction-entries`,
-        { data: { entries: [{ token: TOKEN, data: b64('sealed-original') }] } },
+        { data: { entries: [{ token: TOKEN, data: sealedFixture('redaction') }] } },
       );
       expect(entryRes.status()).toBe(201);
       const list = (await (
@@ -132,7 +132,7 @@ test.describe('project redaction key + entries API', () => {
       expect(
         (
           await outsider.api.post(`/api/v1/projects/${projectID}/redaction-entries`, {
-            data: { entries: [{ token: TOKEN, data: b64('x') }] },
+            data: { entries: [{ token: TOKEN, data: sealedFixture('redaction') }] },
           })
         ).status(),
       ).toBe(404);
@@ -149,11 +149,11 @@ test.describe('project redaction key + entries API', () => {
       const projectID = await createProject(owner);
       const res = await owner.api.post(`/api/v1/projects/${projectID}/redaction-key`, {
         data: {
-          public_key: randomBytes(32).toString('base64'),
+          public_key: generateKeyPair().publicKey,
           keys: [
             {
               user_id: stranger.userId,
-              wrapped_secret_key: randomBytes(48).toString('base64'),
+              wrapped_secret_key: sealedFixture('redaction-key'),
             },
           ],
         },

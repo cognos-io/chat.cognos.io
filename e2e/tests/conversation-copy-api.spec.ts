@@ -3,13 +3,13 @@ import { randomBytes } from 'node:crypto';
 
 import { ProvisionedApiUser, newAnonymousApi, provisionApiUser } from './api-helpers';
 import {
-  KeyPairB64,
-  authBox,
+  type KeyPairB64,
+  encryptConversationData,
   generateKeyPair,
-  openAuthBox,
   openSealed,
   sealFor,
   utf8,
+  wrapConversationKey,
 } from './crypto-helpers';
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -89,7 +89,7 @@ function clientId(): string {
 }
 
 // createKeyedConversation seeds a real, decryptable conversation: conversation
-// `data` is an authBox to its own keypair, the public key is stored so the
+// `data` is encrypted with the Conversation keypair, the public key is stored so the
 // server can seal messages to it, and the conversation secret is wrapped to the
 // owner's user keypair exactly as the frontend does.
 async function createKeyedConversation(
@@ -99,9 +99,8 @@ async function createKeyedConversation(
 ): Promise<{ conversationId: string; conversationKeys: KeyPairB64 }> {
   const conversationKeys = generateKeyPair();
 
-  const data = authBox(
-    conversationKeys.publicKey,
-    conversationKeys.secretKey,
+  const data = encryptConversationData(
+    conversationKeys,
     utf8.encode(JSON.stringify({ title })),
   );
 
@@ -129,10 +128,9 @@ async function createKeyedConversation(
     `/api/v1/conversations/${conversationId}/secret-key`,
     {
       data: {
-        secret_key: authBox(
-          conversationKeys.publicKey,
-          ownerKeys.secretKey,
-          Buffer.from(conversationKeys.secretKey, 'base64'),
+        secret_key: wrapConversationKey(
+          ownerKeys.publicKey,
+          conversationKeys.secretKey,
         ),
       },
     },
@@ -207,35 +205,37 @@ function prepareCopyBundle(
   }
 
   const messages = sourceMessages.map((m) => {
-    const plaintext = JSON.parse(utf8.decode(openSealed(sourceKeys, m.data))) as Record<
-      string,
-      unknown
-    >;
+    const plaintext = JSON.parse(
+      utf8.decode(openSealed(sourceKeys, m.data, 'message')),
+    ) as Record<string, unknown>;
     plaintext['conversation_id'] = duplicateConversationId;
+    plaintext['message_id'] = idMap.get(m.id);
     const dupParent = m.parent_message ? idMap.get(m.parent_message) : '';
     plaintext['parent_message_id'] = dupParent ?? '';
 
     return {
       id: idMap.get(m.id),
       source_id: m.id,
-      data: sealFor(duplicateKeys.publicKey, utf8.encode(JSON.stringify(plaintext))),
+      data: sealFor(
+        duplicateKeys.publicKey,
+        utf8.encode(JSON.stringify(plaintext)),
+        'message',
+      ),
     };
   });
 
   const body: Record<string, unknown> = {
     conversation: {
       id: duplicateConversationId,
-      data: authBox(
-        duplicateKeys.publicKey,
-        duplicateKeys.secretKey,
+      data: encryptConversationData(
+        duplicateKeys,
         utf8.encode(JSON.stringify({ title })),
       ),
       public_key: duplicateKeys.publicKey,
       public_key_signature: randomBytes(32).toString('base64'),
-      wrapped_secret_key: authBox(
-        duplicateKeys.publicKey,
-        callerKeys.secretKey,
-        Buffer.from(duplicateKeys.secretKey, 'base64'),
+      wrapped_secret_key: wrapConversationKey(
+        callerKeys.publicKey,
+        duplicateKeys.secretKey,
       ),
       expiry_duration: '',
     },
@@ -265,7 +265,7 @@ async function recoverDuplicateKeys(
   const wrapped = ((await sec.json()) as { secret_key: string }).secret_key;
 
   const secretKey = Buffer.from(
-    openAuthBox(publicKey, callerKeys.secretKey, wrapped),
+    openSealed(callerKeys, wrapped, 'conversation-key'),
   ).toString('base64');
   return { publicKey, secretKey };
 }
@@ -449,18 +449,22 @@ test.describe('conversation copy API — standalone happy path', () => {
       // The headline guarantee: duplicate ciphertext opens with the recovered
       // duplicate keypair, and the decrypted binding matches the duplicate row.
       const contents = dupMessages.map((m) => {
-        const payload = JSON.parse(utf8.decode(openSealed(duplicateKeys, m.data))) as {
+        const payload = JSON.parse(
+          utf8.decode(openSealed(duplicateKeys, m.data, 'message')),
+        ) as {
           content: string | null;
           conversation_id?: string;
+          message_id: string;
         };
         expect(payload.conversation_id).toBe(prepared.duplicateConversationId);
+        expect(payload.message_id).toBe(m.id);
         return payload.content;
       });
       expect(contents).toContain(userMessage);
 
       // And the stale source keypair must NOT open the duplicate ciphertext.
       for (const m of dupMessages) {
-        expect(() => openSealed(conversationKeys, m.data)).toThrow();
+        expect(() => openSealed(conversationKeys, m.data, 'message')).toThrow();
       }
     } finally {
       await owner.api.dispose();
@@ -491,10 +495,12 @@ test.describe('conversation copy API — standalone happy path', () => {
             wrapped_conversation_secret_key: sealFor(
               shareKeys.publicKey,
               Buffer.from(conversationKeys.secretKey, 'base64'),
+              'conversation-key',
             ),
             share_secret: sealFor(
               conversationKeys.publicKey,
               Buffer.from(shareKeys.secretKey, 'base64'),
+              'share-secret',
             ),
           },
         },
@@ -638,6 +644,7 @@ test.describe('conversation copy API — PII redaction', () => {
                 wrapped_secret_key: sealFor(
                   ownerKeys.publicKey,
                   Buffer.from(sourceRedactionKeys.secretKey, 'base64'),
+                  'redaction-key',
                 ),
               },
             ],
@@ -656,6 +663,7 @@ test.describe('conversation copy API — PII redaction', () => {
                 data: sealFor(
                   sourceRedactionKeys.publicKey,
                   utf8.encode(JSON.stringify({ token, original })),
+                  'redaction',
                 ),
                 source_kind: 'message',
                 source_id: anchorMessageId,
@@ -681,6 +689,7 @@ test.describe('conversation copy API — PII redaction', () => {
         wrapped_secret_key: sealFor(
           ownerKeys.publicKey,
           Buffer.from(dupRedactionKeys.secretKey, 'base64'),
+          'redaction-key',
         ),
         entries: [
           {
@@ -688,6 +697,7 @@ test.describe('conversation copy API — PII redaction', () => {
             data: sealFor(
               dupRedactionKeys.publicKey,
               utf8.encode(JSON.stringify({ token, original })),
+              'redaction',
             ),
             source_kind: 'message',
             source_id: prepared.idMap.get(anchorMessageId),
@@ -722,12 +732,12 @@ test.describe('conversation copy API — PII redaction', () => {
 
       // It decrypts with the DUPLICATE redaction key back to the original...
       const decrypted = JSON.parse(
-        utf8.decode(openSealed(dupRedactionKeys, entry.data)),
+        utf8.decode(openSealed(dupRedactionKeys, entry.data, 'redaction')),
       ) as { original: string };
       expect(decrypted.original).toBe(original);
 
       // ...and NOT with the stale source redaction key.
-      expect(() => openSealed(sourceRedactionKeys, entry.data)).toThrow();
+      expect(() => openSealed(sourceRedactionKeys, entry.data, 'redaction')).toThrow();
     } finally {
       await owner.api.dispose();
     }

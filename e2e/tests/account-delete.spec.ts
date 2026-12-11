@@ -2,6 +2,7 @@ import { Page, expect, test } from '@playwright/test';
 import { randomBytes } from 'node:crypto';
 
 import { provisionApiUser } from './api-helpers';
+import { sealedFixture } from './crypto-helpers';
 import { fillLoginForm, gotoLogin, submitLogin } from './helpers';
 import {
   apiLogin,
@@ -117,7 +118,7 @@ test.describe('Account deletion + Organisation safety (browser)', () => {
       const personalProjectRes = await memberApi.api.post('/api/v1/projects', {
         data: {
           data: randomBase64(48),
-          wrapped_project_key: randomBase64(48),
+          wrapped_project_key: sealedFixture('project-key'),
         },
       });
       expect(personalProjectRes.status()).toBe(201);

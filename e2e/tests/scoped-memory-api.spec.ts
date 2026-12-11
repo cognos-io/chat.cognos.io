@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { randomBytes } from 'node:crypto';
 
 import { newAnonymousApi, provisionApiUser } from './api-helpers';
+import { sealedFixture } from './crypto-helpers';
 
 const b64 = (s: string) => Buffer.from(s).toString('base64');
 
@@ -17,9 +17,11 @@ test.describe('user memory API', () => {
   test('owner can create/list/update/delete; another user cannot see or touch it', async () => {
     const owner = await provisionApiUser();
     const other = await provisionApiUser();
+    const initial = sealedFixture('memory');
+    const updated = sealedFixture('memory');
     try {
       const createRes = await owner.api.post('/api/v1/user-memory', {
-        data: { data: b64('user-memory-v1') },
+        data: { data: initial },
       });
       expect(
         createRes.ok(),
@@ -27,7 +29,7 @@ test.describe('user memory API', () => {
       ).toBe(true);
       const created = (await createRes.json()) as MemoryRecord;
       expect(created.id).toBeTruthy();
-      expect(created.data).toBe(b64('user-memory-v1'));
+      expect(created.data).toBe(initial);
 
       // Owner sees it; the other user's list is scoped to themselves.
       const ownerList = (await (
@@ -43,7 +45,7 @@ test.describe('user memory API', () => {
       expect(
         (
           await other.api.patch(`/api/v1/user-memory/${created.id}`, {
-            data: { data: b64('hijacked') },
+            data: { data: sealedFixture('memory') },
           })
         ).status(),
       ).toBe(404);
@@ -53,12 +55,10 @@ test.describe('user memory API', () => {
 
       // Owner updates then deletes.
       const patchRes = await owner.api.patch(`/api/v1/user-memory/${created.id}`, {
-        data: { data: b64('user-memory-v2') },
+        data: { data: updated },
       });
       expect(patchRes.ok()).toBe(true);
-      expect(((await patchRes.json()) as MemoryRecord).data).toBe(
-        b64('user-memory-v2'),
-      );
+      expect(((await patchRes.json()) as MemoryRecord).data).toBe(updated);
 
       expect(
         (await owner.api.delete(`/api/v1/user-memory/${created.id}`)).status(),
@@ -88,7 +88,7 @@ test.describe('project memory API', () => {
     const res = await user.api.post('/api/v1/projects', {
       data: {
         data: b64(JSON.stringify({ name: 'Memory project' })),
-        wrapped_project_key: randomBytes(48).toString('base64'),
+        wrapped_project_key: sealedFixture('project-key'),
       },
     });
     expect(res.ok(), `project: ${res.status()} ${await res.text()}`).toBe(true);

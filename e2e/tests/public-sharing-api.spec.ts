@@ -3,14 +3,15 @@ import { randomBytes } from 'node:crypto';
 
 import { ProvisionedApiUser, newAnonymousApi, provisionApiUser } from './api-helpers';
 import {
-  KeyPairB64,
-  authBox,
+  type KeyPairB64,
+  decryptConversationData,
+  encryptConversationData,
   generateKeyPair,
   keyPairFromSecret,
-  openAuthBox,
   openSealed,
   sealFor,
   utf8,
+  wrapConversationKey,
 } from './crypto-helpers';
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -82,9 +83,8 @@ async function createKeyedConversation(
 ): Promise<{ conversationId: string; conversationKeys: KeyPairB64 }> {
   const conversationKeys = generateKeyPair();
 
-  const data = authBox(
-    conversationKeys.publicKey,
-    conversationKeys.secretKey,
+  const data = encryptConversationData(
+    conversationKeys,
     utf8.encode(JSON.stringify({ title })),
   );
 
@@ -120,11 +120,9 @@ async function createKeyedConversation(
     `/api/v1/conversations/${conversationId}/secret-key`,
     {
       data: {
-        secret_key: authBox(
-          conversationKeys.publicKey,
-          ownerKeys.secretKey,
-          // Conversation secret = the conversation keypair's secret key.
-          Buffer.from(conversationKeys.secretKey, 'base64'),
+        secret_key: wrapConversationKey(
+          ownerKeys.publicKey,
+          conversationKeys.secretKey,
         ),
       },
     },
@@ -181,11 +179,13 @@ async function shareConversationPublicly(
         wrapped_conversation_secret_key: sealFor(
           publicShareKeys.publicKey,
           Buffer.from(conversationKeys.secretKey, 'base64'),
+          'conversation-key',
         ),
         // Participants recover the fragment with the conversation keypair.
         share_secret: sealFor(
           conversationKeys.publicKey,
           Buffer.from(publicShareKeys.secretKey, 'base64'),
+          'share-secret',
         ),
       },
     },
@@ -216,7 +216,11 @@ async function readPublicly(
 
     // Recover the conversation secret key from the sealed wrapper.
     const conversationSecretKey = Buffer.from(
-      openSealed(publicShareKeys, conv.wrapped_conversation_secret_key),
+      openSealed(
+        publicShareKeys,
+        conv.wrapped_conversation_secret_key,
+        'conversation-key',
+      ),
     ).toString('base64');
     const conversationKeys: KeyPairB64 = {
       publicKey: conv.conversation_public_key,
@@ -225,9 +229,7 @@ async function readPublicly(
 
     // Decrypt the conversation data (title).
     const decryptedData = JSON.parse(
-      utf8.decode(
-        openAuthBox(conversationKeys.publicKey, conversationKeys.secretKey, conv.data),
-      ),
+      utf8.decode(decryptConversationData(conversationKeys, conv.data)),
     ) as { title: string };
 
     const msgRes = await anon.get(`/api/v1/public/conversations/${token}/messages`);
@@ -238,7 +240,9 @@ async function readPublicly(
     const messages = (await msgRes.json()) as PublicMessagesResponse;
 
     const messageContents = messages.items.map((item) => {
-      const payload = JSON.parse(utf8.decode(openSealed(conversationKeys, item.data)));
+      const payload = JSON.parse(
+        utf8.decode(openSealed(conversationKeys, item.data, 'message')),
+      );
       return payload.content as string;
     });
 
@@ -418,6 +422,7 @@ test.describe('public sharing API', () => {
                 secret_key: sealFor(
                   ownerKeys.publicKey,
                   Buffer.from(newConversationKeys.secretKey, 'base64'),
+                  'conversation-key',
                 ),
               },
             ],
@@ -467,6 +472,7 @@ test.describe('public sharing API', () => {
             wrapped_secret_key: sealFor(
               participantKeys.publicKey,
               Buffer.from(conversationKeys.secretKey, 'base64'),
+              'conversation-key',
             ),
           },
         },
@@ -488,7 +494,7 @@ test.describe('public sharing API', () => {
       expect(secretRes.ok()).toBe(true);
       const secretBody = (await secretRes.json()) as { secret_key: string };
       const recoveredConversationSecret = Buffer.from(
-        openSealed(participantKeys, secretBody.secret_key),
+        openSealed(participantKeys, secretBody.secret_key, 'conversation-key'),
       ).toString('base64');
       const participantConversationKeys: KeyPairB64 = {
         publicKey: conversationKeys.publicKey,
@@ -508,7 +514,11 @@ test.describe('public sharing API', () => {
       // the conversation keypair they just rebuilt — never the creator's
       // private material.
       const recoveredFragmentSecret = Buffer.from(
-        openSealed(participantConversationKeys, participantShare.share_secret),
+        openSealed(
+          participantConversationKeys,
+          participantShare.share_secret,
+          'share-secret',
+        ),
       ).toString('base64');
 
       // It must be byte-identical to the creator's fragment, i.e. the SAME
@@ -547,6 +557,7 @@ test.describe('public sharing API', () => {
             wrapped_secret_key: sealFor(
               editorKeys.publicKey,
               Buffer.from(conversationKeys.secretKey, 'base64'),
+              'conversation-key',
             ),
           },
         },
@@ -562,10 +573,12 @@ test.describe('public sharing API', () => {
             wrapped_conversation_secret_key: sealFor(
               editorShareKeys.publicKey,
               Buffer.from(conversationKeys.secretKey, 'base64'),
+              'conversation-key',
             ),
             share_secret: sealFor(
               conversationKeys.publicKey,
               Buffer.from(editorShareKeys.secretKey, 'base64'),
+              'share-secret',
             ),
           },
         },

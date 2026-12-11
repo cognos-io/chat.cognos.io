@@ -1,5 +1,9 @@
+import type { Page } from '@playwright/test';
 import { blake2b } from 'blakejs';
 import nacl from 'tweetnacl';
+
+import { createSealedBox, newKeyPair, sealPrivate } from '../src/app/crypto/sealed-box';
+import type { KeyPair } from '../src/app/interfaces/key-pair';
 
 type AuthState = {
   token: string;
@@ -39,7 +43,7 @@ export type VaultFixture = {
   vaultSession: {
     wrap_key: string;
   };
-  userKeyPair: nacl.BoxKeyPair;
+  userKeyPair: KeyPair;
 };
 
 export type ConversationFixture = {
@@ -60,7 +64,7 @@ export type ConversationFixture = {
     id: string;
     secret_key: string;
   };
-  conversationKeyPair: nacl.BoxKeyPair;
+  conversationKeyPair: KeyPair;
 };
 
 export type MessageRecordFixture = {
@@ -86,15 +90,6 @@ const buildToken = (userId: string): string => {
   ).toString('base64url');
 
   return `${header}.${payload}.sig`;
-};
-
-const box = (message: Uint8Array, sharedKey: Uint8Array): Uint8Array => {
-  const nonce = nacl.randomBytes(nacl.box.nonceLength);
-  const ciphertext = nacl.box.after(message, nonce, sharedKey);
-  const fullMessage = new Uint8Array(nonce.length + ciphertext.length);
-  fullMessage.set(nonce);
-  fullMessage.set(ciphertext, nonce.length);
-  return fullMessage;
 };
 
 const secretBox = (message: Uint8Array, key: Uint8Array): Uint8Array => {
@@ -153,9 +148,9 @@ const conversationPublicKeySignature = (
 };
 
 export const buildVaultFixture = (userId: string, email: string): VaultFixture => {
-  const unlockScheme = 'password_account_key_v1';
+  const unlockScheme = 'account_key_v2';
   const passwordSalt = base64(nacl.randomBytes(16));
-  const userKeyPair = nacl.box.keyPair();
+  const userKeyPair = newKeyPair();
   const unlockKey = nacl.randomBytes(nacl.secretbox.keyLength);
   const encryptedSecretKey = secretBox(userKeyPair.secretKey, unlockKey);
   const publicKeyBase64 = base64(userKeyPair.publicKey);
@@ -220,25 +215,17 @@ export const buildConversationFixture = (
   conversationId: string,
   title: string,
 ): ConversationFixture => {
-  const conversationKeyPair = nacl.box.keyPair();
-  const sharedConversationKey = nacl.box.before(
-    conversationKeyPair.publicKey,
-    conversationKeyPair.secretKey,
-  );
-  const encryptedConversationData = box(
+  const conversationKeyPair = newKeyPair();
+  const encryptedConversationData = sealPrivate(
     textEncoder.encode(JSON.stringify({ title })),
-    sharedConversationKey,
+    conversationKeyPair,
+    'conversation-data',
   );
-
-  const sharedUserKey = nacl.box.before(
-    conversationKeyPair.publicKey,
-    userFixture.userKeyPair.secretKey,
-  );
-  const encryptedConversationSecretKey = box(
+  const encryptedConversationSecretKey = createSealedBox(
     conversationKeyPair.secretKey,
-    sharedUserKey,
+    userFixture.userKeyPair.publicKey,
+    'conversation-key',
   );
-
   const now = new Date().toISOString();
 
   return {
@@ -266,29 +253,6 @@ export const buildConversationFixture = (
   };
 };
 
-const sealedBox = (message: Uint8Array, recipientPublicKey: Uint8Array): Uint8Array => {
-  const ephemeralKeyPair = nacl.box.keyPair();
-  const keys = new Uint8Array(
-    ephemeralKeyPair.publicKey.length + recipientPublicKey.length,
-  );
-  keys.set(ephemeralKeyPair.publicKey);
-  keys.set(recipientPublicKey, ephemeralKeyPair.publicKey.length);
-  const nonce = blake2b(keys, undefined, nacl.secretbox.nonceLength);
-  const ciphertext = nacl.box(
-    message,
-    nonce,
-    recipientPublicKey,
-    ephemeralKeyPair.secretKey,
-  );
-
-  const fullMessage = new Uint8Array(
-    ephemeralKeyPair.publicKey.length + ciphertext.length,
-  );
-  fullMessage.set(ephemeralKeyPair.publicKey);
-  fullMessage.set(ciphertext, ephemeralKeyPair.publicKey.length);
-  return fullMessage;
-};
-
 export type ImageAttachmentFixture = {
   sealedKeyBase64: string;
   ciphertext: Uint8Array;
@@ -304,9 +268,10 @@ export const buildImageAttachmentFixture = (
 ): ImageAttachmentFixture => {
   const symmetricKey = nacl.randomBytes(nacl.secretbox.keyLength);
   const ciphertext = secretBox(imageBytes, symmetricKey);
-  const sealedKey = sealedBox(
+  const sealedKey = createSealedBox(
     symmetricKey,
     conversationFixture.conversationKeyPair.publicKey,
+    'attachment-key',
   );
   return { sealedKeyBase64: base64(sealedKey), ciphertext };
 };
@@ -335,6 +300,7 @@ export const buildMessageRecordFixture = (
 ): MessageRecordFixture => {
   const payload = {
     content: record.content,
+    message_id: record.id,
     conversation_id: conversationFixture.conversationRecord.id,
     ...(record.reasoning ? { reasoning: record.reasoning } : {}),
     ...(record.ownerId ? { owner_id: record.ownerId } : {}),
@@ -349,9 +315,10 @@ export const buildMessageRecordFixture = (
     created: record.created,
     updated: record.created,
     data: base64(
-      sealedBox(
+      createSealedBox(
         textEncoder.encode(JSON.stringify(payload)),
         conversationFixture.conversationKeyPair.publicKey,
+        'message',
       ),
     ),
     conversation: conversationFixture.conversationRecord.id,
@@ -381,9 +348,10 @@ export const buildCompactionRecordFixture = (
   id: record.id,
   conversation: conversationFixture.conversationRecord.id,
   data: base64(
-    sealedBox(
+    createSealedBox(
       textEncoder.encode(JSON.stringify(record.payload)),
       conversationFixture.conversationKeyPair.publicKey,
+      'compaction',
     ),
   ),
   created: record.created,
@@ -411,7 +379,7 @@ export const buildUserMemoryRecordFixture = (
   id: record.id,
   user: userFixture.authState.model.id,
   data: base64(
-    sealedBox(
+    createSealedBox(
       textEncoder.encode(
         JSON.stringify({
           version: '1',
@@ -422,6 +390,7 @@ export const buildUserMemoryRecordFixture = (
         }),
       ),
       userFixture.userKeyPair.publicKey,
+      'memory',
     ),
   ),
   created: record.created,
@@ -442,10 +411,11 @@ export const buildPublicShareFixture = (
   // entries are sealed to the redaction public key.
   options?: { redactionEntries?: RedactionEntrySeed[] },
 ) => {
-  const publicShareKeyPair = nacl.box.keyPair();
-  const wrappedConversationSecretKey = sealedBox(
+  const publicShareKeyPair = newKeyPair();
+  const wrappedConversationSecretKey = createSealedBox(
     conversationFixture.conversationKeyPair.secretKey,
     publicShareKeyPair.publicKey,
+    'conversation-key',
   );
 
   const publicConversationResponse: Record<string, unknown> = {
@@ -468,10 +438,14 @@ export const buildPublicShareFixture = (
   } = { items: [] };
 
   if (options?.redactionEntries?.length) {
-    const redactionKeyPair = nacl.box.keyPair();
+    const redactionKeyPair = newKeyPair();
     publicConversationResponse['mode'] = 'include_sensitive';
     publicConversationResponse['wrapped_redaction_secret_key'] = base64(
-      sealedBox(redactionKeyPair.secretKey, publicShareKeyPair.publicKey),
+      createSealedBox(
+        redactionKeyPair.secretKey,
+        publicShareKeyPair.publicKey,
+        'redaction-key',
+      ),
     );
     publicConversationResponse['redaction_public_key'] = base64(
       redactionKeyPair.publicKey,
@@ -480,7 +454,7 @@ export const buildPublicShareFixture = (
       items: options.redactionEntries.map((entry) => ({
         token: entry.token,
         data: base64(
-          sealedBox(
+          createSealedBox(
             textEncoder.encode(
               JSON.stringify({
                 version: '1',
@@ -492,6 +466,7 @@ export const buildPublicShareFixture = (
               }),
             ),
             redactionKeyPair.publicKey,
+            'redaction',
           ),
         ),
         key_version: 1,
@@ -518,7 +493,7 @@ export type RedactionEntrySeed = {
 };
 
 export type RedactionFixture = {
-  redactionKeyPair: nacl.BoxKeyPair;
+  redactionKeyPair: KeyPair;
   // Shape of GET /conversations/{id}/redaction-key.
   redactionKeyResponse: {
     public_key: string;
@@ -546,10 +521,11 @@ export const buildRedactionFixture = (
   userFixture: VaultFixture,
   entries: RedactionEntrySeed[],
 ): RedactionFixture => {
-  const redactionKeyPair = nacl.box.keyPair();
-  const wrappedSecret = sealedBox(
+  const redactionKeyPair = newKeyPair();
+  const wrappedSecret = createSealedBox(
     redactionKeyPair.secretKey,
     userFixture.userKeyPair.publicKey,
+    'redaction-key',
   );
 
   return {
@@ -563,7 +539,7 @@ export const buildRedactionFixture = (
       items: entries.map((entry) => ({
         token: entry.token,
         data: base64(
-          sealedBox(
+          createSealedBox(
             textEncoder.encode(
               JSON.stringify({
                 version: '1',
@@ -575,6 +551,7 @@ export const buildRedactionFixture = (
               }),
             ),
             redactionKeyPair.publicKey,
+            'redaction',
           ),
         ),
         key_version: 1,
@@ -616,7 +593,11 @@ export const buildProjectFixture = (
     ),
     contentKey,
   );
-  const wrappedProjectKey = sealedBox(contentKey, userFixture.userKeyPair.publicKey);
+  const wrappedProjectKey = createSealedBox(
+    contentKey,
+    userFixture.userKeyPair.publicKey,
+    'project-key',
+  );
   const now = new Date().toISOString();
 
   return {
@@ -645,7 +626,7 @@ export type ProjectConversationFixture = {
     project_key_version: number;
     wrapped_conversation_secret_key: string;
   };
-  conversationKeyPair: nacl.BoxKeyPair;
+  conversationKeyPair: KeyPair;
 };
 
 // buildProjectConversationFixture mirrors what ProjectConversationService
@@ -657,12 +638,12 @@ export const buildProjectConversationFixture = (
   title: string,
   lastActivityAt?: string,
 ): ProjectConversationFixture => {
-  const conversationKeyPair = nacl.box.keyPair();
-  const sharedKey = nacl.box.before(
-    conversationKeyPair.publicKey,
-    conversationKeyPair.secretKey,
+  const conversationKeyPair = newKeyPair();
+  const encryptedData = sealPrivate(
+    textEncoder.encode(JSON.stringify({ title })),
+    conversationKeyPair,
+    'conversation-data',
   );
-  const encryptedData = box(textEncoder.encode(JSON.stringify({ title })), sharedKey);
   const wrappedSecretKey = secretBox(
     conversationKeyPair.secretKey,
     projectFixture.contentKey,
@@ -686,20 +667,27 @@ export const buildProjectConversationFixture = (
 };
 
 export const seedAuthenticatedUnlockState = async (
-  page: { addInitScript: (...args: unknown[]) => Promise<void> },
+  page: Pick<Page, 'addInitScript'>,
   fixture: VaultFixture,
 ) => {
-  await page.addInitScript(({ authState, trustedUnlockBlob, trustedUserContext }) => {
-    localStorage.setItem('pocketbase_auth', JSON.stringify(authState));
-    localStorage.setItem(
-      `cognos:vault-session:${authState.model.id}`,
-      JSON.stringify(trustedUnlockBlob),
-    );
-    localStorage.setItem(
-      `cognos:trusted-user-key:${authState.model.id}`,
-      JSON.stringify(trustedUserContext),
-    );
-  }, fixture);
+  await page.addInitScript(
+    ({ authState, trustedUnlockBlob, trustedUserContext }) => {
+      localStorage.setItem('pocketbase_auth', JSON.stringify(authState));
+      localStorage.setItem(
+        `cognos:vault-session:${authState.model.id}`,
+        JSON.stringify(trustedUnlockBlob),
+      );
+      localStorage.setItem(
+        `cognos:trusted-user-key:${authState.model.id}`,
+        JSON.stringify(trustedUserContext),
+      );
+    },
+    {
+      authState: fixture.authState,
+      trustedUnlockBlob: fixture.trustedUnlockBlob,
+      trustedUserContext: fixture.trustedUserContext,
+    },
+  );
 };
 
 export type OrgWorkspaceFixture = {
@@ -780,7 +768,7 @@ export const buildOrgWorkspaceFixture = (
 });
 
 export const seedOrgWorkspace = async (
-  page: { addInitScript: (...args: unknown[]) => Promise<void> },
+  page: Pick<Page, 'addInitScript'>,
   userId: string,
   orgId: string,
 ) => {
