@@ -259,11 +259,13 @@ describe('AuthService', () => {
       password: NEW_PASSWORD,
       passwordConfirm: 'a-new-strong-pw',
     });
-    // Re-auth with the new password refreshes the now-rotated token.
+    // PocketBase rejects the previous token once the password has changed.
     expect(authWithPassword).toHaveBeenCalledWith(
       'person@example.com',
       'a-new-strong-pw',
+      { headers: { Authorization: '' } },
     );
+    expect(clear).not.toHaveBeenCalled();
   });
 
   it('propagates the error and does not re-auth when the current password is wrong', async () => {
