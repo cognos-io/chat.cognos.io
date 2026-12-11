@@ -677,6 +677,7 @@ export class RedactionService {
       const wrapped = this._crypto.createSealedBox(
         redactionKeyPair.secretKey,
         userKeyPair.publicKey,
+        'redaction-key',
       );
       return this._api
         .createProjectRedactionKey(projectId, {
@@ -740,6 +741,7 @@ export class RedactionService {
       const wrapped = this._crypto.createSealedBox(
         redactionKeyPair.secretKey,
         userKeyPair.publicKey,
+        'redaction-key',
       );
       return this._api
         .createRedactionKey(conversation.record.id, {
@@ -784,16 +786,18 @@ export class RedactionService {
     const secretKey = this._crypto.openSealedBox(
       Base64.toUint8Array(wrappedSecretB64),
       userKeyPair,
+      'redaction-key',
     );
-    return { publicKey: Base64.toUint8Array(publicKeyB64), secretKey };
+    return this._crypto.keyPairFromSecretKey(
+      secretKey,
+      Base64.toUint8Array(publicKeyB64),
+    );
   }
 
   private sealEntry(entry: RedactionEntry, keyPair: KeyPair): string {
-    // Coerce into the current realm's Uint8Array — tweetnacl rejects typed
-    // arrays from another realm (e.g. TextEncoder output under jsdom).
-    const payload = new Uint8Array(new TextEncoder().encode(JSON.stringify(entry)));
+    const payload = new TextEncoder().encode(JSON.stringify(entry));
     return Base64.fromUint8Array(
-      this._crypto.createSealedBox(payload, keyPair.publicKey),
+      this._crypto.createSealedBox(payload, keyPair.publicKey, 'redaction'),
     );
   }
 
@@ -804,6 +808,7 @@ export class RedactionService {
       const plaintext = this._crypto.openSealedBox(
         Base64.toUint8Array(dataB64),
         keyPair,
+        'redaction',
       );
       return JSON.parse(new TextDecoder().decode(plaintext)) as RedactionEntry;
     } catch {

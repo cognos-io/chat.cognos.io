@@ -137,7 +137,7 @@ func providerKey(id string, value string) schemas.Key {
 	return schemas.Key{
 		ID:     id + "-key",
 		Name:   id + "-key",
-		Value:  *schemas.NewEnvVar(strings.TrimSpace(value)),
+		Value:  *schemas.NewSecretVar(strings.TrimSpace(value)),
 		Models: schemas.WhiteList{"*"},
 		Weight: defaultProviderWeight,
 	}

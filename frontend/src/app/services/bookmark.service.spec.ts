@@ -100,6 +100,7 @@ describe('BookmarkService', () => {
 
     // The sealed payload carries the anchor + note + kind/version.
     expect(createSealedBox).toHaveBeenCalledTimes(1);
+    expect(createSealedBox.mock.calls[0][2]).toBe('bookmark');
     const sealed = JSON.parse(
       new TextDecoder().decode(createSealedBox.mock.calls[0][0] as Uint8Array),
     );

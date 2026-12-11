@@ -1,35 +1,24 @@
 package compaction
 
 import (
-	"encoding/base64"
-	"encoding/json"
-
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/crypto"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 const collectionName = "conversation_compactions"
 
 // EncryptPayload seals a compaction payload to the conversation public key,
-// returning base64(SealAnonymous(publicKey, json)). Mirrors message encryption:
+// returning a base64 hybrid envelope. As with message encryption,
 // the server can write it but never read it back without the conversation key.
-func EncryptPayload(payload Payload, conversationPublicKey [32]byte) (string, error) {
-	payloadBytes, err := json.Marshal(payload)
-	if err != nil {
-		return "", err
-	}
-	ciphertext, err := crypto.AsymmetricEncrypt(conversationPublicKey, payloadBytes)
-	if err != nil {
-		return "", err
-	}
-	return base64.StdEncoding.EncodeToString(ciphertext), nil
+func EncryptPayload(payload Payload, conversationPublicKey crypto.PublicKey) (string, error) {
+	return crypto.SealJSON(conversationPublicKey, payload, "compaction")
 }
 
 // Repo persists and lists encrypted compaction records. It deliberately exposes
 // only ciphertext + the conversation relation — no plaintext payload field ever
 // touches the database.
 type Repo interface {
-	Create(conversationID string, conversationPublicKey [32]byte, payload Payload) (*core.Record, error)
+	Create(conversationID string, conversationPublicKey crypto.PublicKey, payload Payload) (*core.Record, error)
 	CreateCiphertext(conversationID string, data string) (*core.Record, error)
 	ListByConversation(conversationID string) ([]*core.Record, error)
 	ByID(id string) (*core.Record, error)
@@ -54,7 +43,7 @@ func NewPocketBaseRepo(app core.App) *PocketBaseRepo {
 // the ciphertext).
 func (r *PocketBaseRepo) Create(
 	conversationID string,
-	conversationPublicKey [32]byte,
+	conversationPublicKey crypto.PublicKey,
 	payload Payload,
 ) (*core.Record, error) {
 	data, err := EncryptPayload(payload, conversationPublicKey)

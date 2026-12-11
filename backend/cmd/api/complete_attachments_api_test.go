@@ -7,12 +7,13 @@ import (
 	"strings"
 	"testing"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tests"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/billing"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/chat"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/crypto"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/gateway"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tests"
 )
 
 // TestConversationCompleteWithAttachment verifies the end-to-end attachment
@@ -39,7 +40,7 @@ func TestConversationCompleteWithAttachment(t *testing.T) {
 	conversationID := "convcompatt0001"
 	attachmentID := "attcompatt00001"
 	manifest := base64.StdEncoding.EncodeToString([]byte("sealed-manifest"))
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 
 	scenario := tests.ApiScenario{
 		Name:   "completion with attachment wraps context and links the attachment",
@@ -145,7 +146,7 @@ func TestConversationCompleteRejectsAttachmentOfAnotherUser(t *testing.T) {
 	targetConversationID := "convcompatt0002"
 	foreignAttachmentID := "attforeign00001"
 	manifest := base64.StdEncoding.EncodeToString([]byte("sealed"))
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 
 	scenario := tests.ApiScenario{
 		Name:   "completion rejects an attachment id owned by another user",

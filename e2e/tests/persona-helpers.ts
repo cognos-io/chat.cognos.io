@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 
 import { POCKETBASE_URL } from './api-helpers';
 import {
-  encryptMessage,
+  encryptProjectData,
   generateConversationSecret,
   generateKeyPair,
   sealFor,
@@ -236,10 +236,14 @@ export async function createOrgProjectViaApi(
     instructions: '',
     defaultModelId: '',
   };
-  const data = encryptMessage(contentKeyB64, utf8.encode(JSON.stringify(projectData)));
+  const data = encryptProjectData(
+    contentKeyB64,
+    utf8.encode(JSON.stringify(projectData)),
+  );
   const wrappedKey = sealFor(
     recipientPublicKeyB64,
     new Uint8Array(Buffer.from(contentKeyB64, 'base64')),
+    'project-key',
   );
 
   const res = await api.post('/api/v1/projects', {
@@ -259,6 +263,7 @@ export async function createOrgProjectViaApi(
     const adminWrappedKey = sealFor(
       additionalAdmin.publicKeyB64,
       new Uint8Array(Buffer.from(contentKeyB64, 'base64')),
+      'project-key',
     );
     const added = await api.post(`/api/v1/projects/${body.id}/participants`, {
       data: {

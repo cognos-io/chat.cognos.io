@@ -51,6 +51,7 @@ describe('ExportService', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    openSealedBox.mockReset();
     // Reset defaults (individual tests override as needed).
     customPersonas.mockReturnValue([]);
     projects.mockReturnValue([]);
@@ -97,8 +98,8 @@ describe('ExportService', () => {
         totalItems: 2,
         totalPages: 1,
         items: [
-          { id: 'm2', data: 'AQ==' },
-          { id: 'm1', data: 'AQ==' },
+          { id: 'm2', conversation: 'conv-1', parent_message: 'm1', data: 'AQ==' },
+          { id: 'm1', conversation: 'conv-1', data: 'AQ==' },
         ],
       }),
     );
@@ -106,6 +107,8 @@ describe('ExportService', () => {
       .mockReturnValueOnce(
         encode({
           content: 'The numbers look good.',
+          message_id: 'm2',
+          conversation_id: 'conv-1',
           parent_message_id: 'm1',
           created_at: '2026-01-01T00:00:02Z',
           model_id: 'eu-model',
@@ -115,6 +118,8 @@ describe('ExportService', () => {
       .mockReturnValueOnce(
         encode({
           content: 'Summarise Q1.',
+          message_id: 'm1',
+          conversation_id: 'conv-1',
           owner_id: 'user-1',
           created_at: '2026-01-01T00:00:01Z',
         }),
@@ -145,6 +150,19 @@ describe('ExportService', () => {
     });
   });
 
+  it('discards content from a payload bound to another record', async () => {
+    listConversationMessages.mockReturnValue(
+      of({
+        totalPages: 1,
+        items: [
+          { id: 'other', conversation: 'conv-1', parent_message: 'm1', data: 'AQ==' },
+        ],
+      }),
+    );
+    const payload = await service.buildConversationExport(conversation, new Date());
+    expect(payload.conversations[0].messages[0].content).toBeNull();
+  });
+
   it('includes parent_message_id in the full data export too', async () => {
     const payload = await service.buildExport(new Date('2026-06-21T00:00:00Z'));
 
@@ -161,7 +179,7 @@ describe('ExportService', () => {
         perPage: 100,
         totalItems: 1,
         totalPages: 1,
-        items: [{ id: 'img1', data: 'AQ==' }],
+        items: [{ id: 'img1', conversation: 'conv-1', data: 'AQ==' }],
       }),
     );
     openSealedBox.mockReset();
@@ -170,6 +188,8 @@ describe('ExportService', () => {
       .mockReturnValueOnce(
         encode({
           content: '',
+          message_id: 'img1',
+          conversation_id: 'conv-1',
           created_at: '2026-01-01T00:00:03Z',
           model_id: 'gemini-2-5-flash-image',
           attachments: [

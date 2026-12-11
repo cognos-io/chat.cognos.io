@@ -4,8 +4,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
-	m "github.com/pocketbase/pocketbase/migrations"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	m "ganigeorgiev.com/pocketbase/pocketbase/migrations"
 )
 
 // Account deletion detaches user_billing by nulling user_id. A full UNIQUE
@@ -14,7 +14,7 @@ import (
 // covers attached (non-empty) user_ids — one billing row per live Account,
 // many detached historical rows allowed.
 const (
-	userBillingUserIDUniqueIndex = "CREATE UNIQUE INDEX idx_user_billing_user_id ON user_billing (user_id)"
+	userBillingUserIDUniqueIndex        = "CREATE UNIQUE INDEX idx_user_billing_user_id ON user_billing (user_id)"
 	userBillingUserIDPartialUniqueIndex = "CREATE UNIQUE INDEX `idx_user_billing_user_id` ON `user_billing` (`user_id`) WHERE `user_id` IS NOT NULL AND `user_id` != ''"
 )
 

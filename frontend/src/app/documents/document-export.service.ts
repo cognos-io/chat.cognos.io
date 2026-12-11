@@ -284,6 +284,7 @@ export class DocumentExportService {
       const symmetricKey = this._crypto.openSealedBox(
         Base64.toUint8Array(attachment.sealed_key),
         conversation.keyPair,
+        'attachment-key',
       );
       return this._crypto.openSecretBox(ciphertext, symmetricKey);
     } catch {

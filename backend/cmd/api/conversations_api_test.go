@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tests"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tests"
 )
 
 func TestConversationsRequireAuth(t *testing.T) {
@@ -31,7 +31,7 @@ func TestConversationsRequireAuth(t *testing.T) {
 func TestConversationCreate(t *testing.T) {
 	t.Parallel()
 
-	encodedData := base64.StdEncoding.EncodeToString([]byte(`{"title":"New Conversation"}`))
+	encodedData := fixtureConversationData(`{"title":"New Conversation"}`)
 
 	scenario := tests.ApiScenario{
 		Name:   "create conversation",
@@ -177,7 +177,7 @@ func TestMessageContentMutationBumpsConversationLastActivity(t *testing.T) {
 		Name:            "soft delete message bumps conversation last activity",
 		Method:          http.MethodPatch,
 		URL:             "/api/v1/messages/" + messageID,
-		Body:            strings.NewReader(`{"data":"` + base64.StdEncoding.EncodeToString([]byte(`deleted-ciphertext`)) + `"}`),
+		Body:            strings.NewReader(`{"data":"` + fixtureEnvelope("deleted-ciphertext") + `"}`),
 		ExpectedStatus:  http.StatusOK,
 		ExpectedContent: []string{`"id":"` + messageID + `"`},
 		TestAppFactory:  setupTestApp,
@@ -240,7 +240,7 @@ func TestConversationUpdate(t *testing.T) {
 	t.Parallel()
 
 	conversationID := "ownedconv000003"
-	updatedData := base64.StdEncoding.EncodeToString([]byte(`{"title":"Updated Conversation"}`))
+	updatedData := fixtureConversationData(`{"title":"Updated Conversation"}`)
 
 	scenario := tests.ApiScenario{
 		Name:   "update conversation",
@@ -369,7 +369,7 @@ func TestConversationMessagesAndMutations(t *testing.T) {
 		Name:           "replace message data with a re-encrypted tombstone",
 		Method:         http.MethodPatch,
 		URL:            "/api/v1/messages/" + messageID,
-		Body:           strings.NewReader(`{"data":"dG9tYnN0b25l"}`),
+		Body:           strings.NewReader(`{"data":"` + fixtureEnvelope("tombstone") + `"}`),
 		ExpectedStatus: http.StatusOK,
 		ExpectedContent: []string{
 			`"id":"` + messageID + `"`,
@@ -385,7 +385,7 @@ func TestConversationMessagesAndMutations(t *testing.T) {
 			if err != nil {
 				t.Fatalf("FindRecordById(messages, %q) error = %v", messageID, err)
 			}
-			if got := record.GetString("data"); got != "dG9tYnN0b25l" {
+			if got := record.GetString("data"); got != fixtureEnvelope("tombstone") {
 				t.Fatalf("messages[%q].data = %q, want the tombstone ciphertext", messageID, got)
 			}
 		},
@@ -501,7 +501,7 @@ func TestConversationMessagesAccessibleToNonCreatorParticipant(t *testing.T) {
 func TestConversationCreateRegistersCreatorParticipant(t *testing.T) {
 	t.Parallel()
 
-	encodedData := base64.StdEncoding.EncodeToString([]byte(`{"title":"With Participant"}`))
+	encodedData := fixtureConversationData(`{"title":"With Participant"}`)
 
 	scenario := tests.ApiScenario{
 		Name:   "creating a conversation seeds an Admin participant for the creator",

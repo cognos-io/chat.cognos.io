@@ -7,12 +7,12 @@ import (
 	"slices"
 	"strings"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/auth"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/chat"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/gateway"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // Attachment storage limits. These bound abuse and keep a single record's
@@ -142,6 +142,9 @@ func LibraryAttachmentCreate(params AttachmentHandlerParams) func(e *core.Reques
 			return apis.NewBadRequestError("Manifest data is required", nil)
 		}
 
+		if !validHybridPayload(data) {
+			return apis.NewBadRequestError("Invalid encrypted manifest", nil)
+		}
 		maxFile := params.maxFileBytes()
 		var total int64
 		for _, f := range files {
@@ -296,6 +299,9 @@ func LibraryAttachmentRename(params AttachmentHandlerParams) func(e *core.Reques
 		record, err := ownedAttachment(params.App, attachmentID, owner.ID)
 		if err != nil {
 			return err
+		}
+		if !validHybridPayload(data) {
+			return apis.NewBadRequestError("Invalid encrypted manifest", nil)
 		}
 		record.Set("data", data)
 		if err := params.App.Save(record); err != nil {

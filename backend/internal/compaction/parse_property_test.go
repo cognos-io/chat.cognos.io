@@ -26,7 +26,7 @@ func TestParseDelimitedRoundTripProperties(t *testing.T) {
 				"items": items,
 			},
 			"rolling_narrative": narrative,
-			"citations":        []string{knownAlias, "M99"},
+			"citations":         []string{knownAlias, "M99"},
 		})
 		if err != nil {
 			t.Fatalf("marshal: %v", err)

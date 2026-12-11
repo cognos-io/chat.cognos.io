@@ -1,16 +1,22 @@
 package handler
 
 import (
+	"crypto/hpke"
+	"encoding/base64"
 	"testing"
 	"time"
 )
 
-// validData/validKey are placeholder ciphertext: the pure validators only check
-// presence and shape, never decrypt.
-const (
-	validData = "QUJD"
-	validKey  = "a2V5"
-)
+var validData = framedPayload(3)
+var validKey = validPublicKey()
+
+func validPublicKey() string {
+	key, err := hpke.MLKEM768X25519().GenerateKey()
+	if err != nil {
+		panic(err)
+	}
+	return base64.StdEncoding.EncodeToString(key.PublicKey().Bytes())
+}
 
 func okMessage(dupID, sourceID string) copyMessageInput {
 	return copyMessageInput{ID: dupID, SourceID: sourceID, Data: validData}
@@ -163,10 +169,10 @@ func TestValidateCopyConversationInput(t *testing.T) {
 
 	valid := copyConversationInput{
 		ID:                 "dupconv00000001",
-		Data:               validData,
+		Data:               framedConversationData(),
 		PublicKey:          validKey,
-		PublicKeySignature: validKey,
-		WrappedSecretKey:   validKey,
+		PublicKeySignature: "QUJD",
+		WrappedSecretKey:   framedPayload(32),
 		ExpiryDuration:     "",
 	}
 
@@ -185,6 +191,7 @@ func TestValidateCopyConversationInput(t *testing.T) {
 		{name: "valid with allowed expiry", input: mutate(func(c *copyConversationInput) { c.ExpiryDuration = "168h" })},
 		{name: "missing id", input: mutate(func(c *copyConversationInput) { c.ID = " " }), wantErr: true},
 		{name: "missing data", input: mutate(func(c *copyConversationInput) { c.Data = "" }), wantErr: true},
+		{name: "public envelope as private metadata", input: mutate(func(c *copyConversationInput) { c.Data = validData }), wantErr: true},
 		{name: "missing public_key", input: mutate(func(c *copyConversationInput) { c.PublicKey = "" }), wantErr: true},
 		{name: "missing signature", input: mutate(func(c *copyConversationInput) { c.PublicKeySignature = "" }), wantErr: true},
 		{name: "missing wrapped secret", input: mutate(func(c *copyConversationInput) { c.WrappedSecretKey = "" }), wantErr: true},
@@ -216,7 +223,7 @@ func TestValidateCopyRedaction(t *testing.T) {
 		{
 			name: "valid message-anchored entry remapped to a copied id",
 			input: &copyRedactionInput{
-				PublicKey: validKey, WrappedSecretKey: validKey,
+				PublicKey: validKey, WrappedSecretKey: framedPayload(32),
 				Entries: []copyRedactionEntryInput{
 					{Token: "[[PII_EMAIL_X]]", Data: validData, SourceKind: "message", SourceID: "dup1"},
 				},
@@ -225,12 +232,12 @@ func TestValidateCopyRedaction(t *testing.T) {
 		{
 			name: "valid with no entries (key only)",
 			input: &copyRedactionInput{
-				PublicKey: validKey, WrappedSecretKey: validKey,
+				PublicKey: validKey, WrappedSecretKey: framedPayload(32),
 			},
 		},
 		{
 			name:    "missing public_key",
-			input:   &copyRedactionInput{WrappedSecretKey: validKey},
+			input:   &copyRedactionInput{WrappedSecretKey: framedPayload(32)},
 			wantErr: true,
 		},
 		{
@@ -241,7 +248,7 @@ func TestValidateCopyRedaction(t *testing.T) {
 		{
 			name: "entry missing token",
 			input: &copyRedactionInput{
-				PublicKey: validKey, WrappedSecretKey: validKey,
+				PublicKey: validKey, WrappedSecretKey: framedPayload(32),
 				Entries: []copyRedactionEntryInput{
 					{Token: "", Data: validData, SourceKind: "message", SourceID: "dup1"},
 				},
@@ -251,7 +258,7 @@ func TestValidateCopyRedaction(t *testing.T) {
 		{
 			name: "invalid source_kind",
 			input: &copyRedactionInput{
-				PublicKey: validKey, WrappedSecretKey: validKey,
+				PublicKey: validKey, WrappedSecretKey: framedPayload(32),
 				Entries: []copyRedactionEntryInput{
 					{Token: "[[PII_EMAIL_X]]", Data: validData, SourceKind: "nonsense", SourceID: "dup1"},
 				},
@@ -261,7 +268,7 @@ func TestValidateCopyRedaction(t *testing.T) {
 		{
 			name: "message entry source_id not remapped to a copied id",
 			input: &copyRedactionInput{
-				PublicKey: validKey, WrappedSecretKey: validKey,
+				PublicKey: validKey, WrappedSecretKey: framedPayload(32),
 				Entries: []copyRedactionEntryInput{
 					// Still points at the SOURCE id — the client forgot to remap.
 					{Token: "[[PII_EMAIL_X]]", Data: validData, SourceKind: "message", SourceID: "src1"},

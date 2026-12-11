@@ -20,17 +20,19 @@
 package main
 
 import (
+	"crypto/hpke"
 	"crypto/rand"
+	"encoding/base64"
 	"fmt"
 	"io"
 	"net/http"
 	"strings"
 	"testing"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tests"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/billing"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/config"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tests"
 	"golang.org/x/crypto/argon2"
 )
 
@@ -81,6 +83,18 @@ var testUsers = []struct {
 	},
 }
 
+const fixtureKeySignature = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+
+// These records exercise the API and collection rules. Only public keys are
+// needed, and each test Account must have a distinct one.
+func fixturePublicKey() string {
+	key, err := hpke.MLKEM768X25519().GenerateKey()
+	if err != nil {
+		panic(err)
+	}
+	return base64.StdEncoding.EncodeToString(key.PublicKey().Bytes())
+}
+
 var testUserKeyPairs = []struct {
 	ID           string
 	UserID       string
@@ -93,7 +107,7 @@ var testUserKeyPairs = []struct {
 	{
 		ID:        "3gtr36mn54ldo53",
 		UserID:    "uvi8zmr78j9y5hz",
-		PublicKey: "FaTq77hDYWu9pNLMwBlQ4Ks54BAfwz1Y7/nmyZTLkTE=",
+		PublicKey: fixturePublicKey(),
 		SecretKey: strings.Join([]string{
 			"xi1EQyn4P+UgOuMK",
 			"CL3RPtUEMZ43VnHT",
@@ -109,7 +123,7 @@ var testUserKeyPairs = []struct {
 	{
 		ID:        "nekxd2byk1j1cof",
 		UserID:    "xq9ndvc2kbrvrng",
-		PublicKey: "O0juXdZBDWNKqMQrShgh7wUyijMUwboM0a7hJyQvXhU=",
+		PublicKey: fixturePublicKey(),
 		SecretKey: strings.Join([]string{
 			"xLWVkHakuYt4QhUI",
 			"OdWznCX4VH+9n+xm",
@@ -125,7 +139,7 @@ var testUserKeyPairs = []struct {
 	{
 		ID:        "auylg0nr6ey77ex",
 		UserID:    "j8prcx3dum2l3kc",
-		PublicKey: "ylqC6oLD2rHUl0QkaxTlvLoHHIKp8AK42qd7jlaHqhQ=",
+		PublicKey: fixturePublicKey(),
 		SecretKey: strings.Join([]string{
 			"vrS5BEQaboI26xYI",
 			"7xvc6koppYWWL3aO",
@@ -280,10 +294,10 @@ func TestUserKeyPairFilterRules(t *testing.T) {
 		// Seeded by setupTestApp.
 		userEmail              = "test1@example.com"
 		userId                 = "uvi8zmr78j9y5hz"
-		userPublicKey          = "FaTq77hDYWu9pNLMwBlQ4Ks54BAfwz1Y7/nmyZTLkTE="
 		userEncryptedSecretKey = "xi1EQyn4P+UgOuMKCL3RPtUEMZ43VnHT6XVxH++Dw0Y+OH+gihK/axp4sR7jxWWQzs0BIrq1L77tem6KSZaJGqFNjtjTt89x"
 	)
 
+	userPublicKey := testUserKeyPairs[0].PublicKey
 	url := fmt.Sprintf("/api/collections/%s/records", collectionName)
 	withUserToken := withRecordAuth("users", userEmail)
 

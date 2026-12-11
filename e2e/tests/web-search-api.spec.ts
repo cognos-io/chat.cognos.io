@@ -3,7 +3,12 @@ import type { APIResponse } from '@playwright/test';
 import { randomBytes } from 'node:crypto';
 
 import { provisionApiUser, setModelFlag } from './api-helpers';
-import { type KeyPairB64, generateKeyPair, openSealed } from './crypto-helpers';
+import {
+  type KeyPairB64,
+  conversationDataFixture,
+  generateKeyPair,
+  openSealed,
+} from './crypto-helpers';
 
 // A Requesty (EU bedrock) model. Web search ships off in prod, so the suite
 // flips supports_web_search on at runtime via the superuser (beforeAll). No
@@ -111,9 +116,8 @@ async function readWebSearchStream(res: APIResponse): Promise<WebSearchStream> {
 async function createConversationWithRealKey(
   user: Awaited<ReturnType<typeof provisionApiUser>>,
 ): Promise<{ conversationID: string; keyPair: KeyPairB64 }> {
-  const convData = Buffer.from(JSON.stringify({ title: 'web search' })).toString(
-    'base64',
-  );
+  const keyPair = generateKeyPair();
+  const convData = conversationDataFixture('web search', keyPair);
   const conv = await user.api.post('/api/v1/conversations', {
     data: { data: convData, expiry_duration: '' },
   });
@@ -122,7 +126,6 @@ async function createConversationWithRealKey(
 
   // Register a real keypair's public half so the backend seals the assistant
   // message to it and the test can decrypt what was persisted.
-  const keyPair = generateKeyPair();
   const keyRes = await user.api.post(
     `/api/v1/conversations/${conversationID}/public-key`,
     {
@@ -189,7 +192,7 @@ async function decryptMessages(
   return list.items.map((item) => ({
     raw: item.data,
     decoded: JSON.parse(
-      new TextDecoder().decode(openSealed(keyPair, item.data)),
+      new TextDecoder().decode(openSealed(keyPair, item.data, 'message')),
     ) as PersistedMessage,
   }));
 }

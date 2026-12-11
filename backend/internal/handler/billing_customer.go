@@ -1,6 +1,6 @@
 package handler
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // customerIDForUser resolves the caller's Paddle customer id. It reads the id
 // persisted on the users record first; for subscriptions created before that

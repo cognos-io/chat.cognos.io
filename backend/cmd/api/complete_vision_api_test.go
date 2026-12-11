@@ -6,12 +6,13 @@ import (
 	"strings"
 	"testing"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tests"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/billing"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/chat"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/crypto"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/gateway"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tests"
 )
 
 // enableModelVision flips supports_vision on a seeded model so the completion
@@ -63,7 +64,7 @@ func TestConversationCompleteSendsFileToFileCapableModel(t *testing.T) {
 	}
 
 	conversationID := "convfile0000001"
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 
 	scenario := tests.ApiScenario{
 		Name:   "raw file is sent to a file-capable model",
@@ -128,7 +129,7 @@ func TestConversationCompleteRejectsFileForNonFileModel(t *testing.T) {
 	}
 
 	conversationID := "convfile0000002"
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 
 	scenario := tests.ApiScenario{
 		Name:   "raw file is rejected for a model without native file input",
@@ -193,7 +194,7 @@ func TestConversationCompleteSendsImageToVisionModel(t *testing.T) {
 	}
 
 	conversationID := "convvision00001"
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 
 	scenario := tests.ApiScenario{
 		Name:   "image attachment is sent to a vision-capable model",
@@ -257,7 +258,7 @@ func TestConversationCompleteRejectsImageForNonVisionModel(t *testing.T) {
 	}
 
 	conversationID := "convvision00002"
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 
 	scenario := tests.ApiScenario{
 		Name:   "image attachment is rejected for a non-vision model",

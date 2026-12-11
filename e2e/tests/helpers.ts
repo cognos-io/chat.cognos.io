@@ -81,7 +81,7 @@ export async function captureGeneratedAccountKey(page: Page): Promise<string> {
   const value = await page
     .locator('.vault-password-dialog__account-key-value')
     .textContent();
-  expect(value?.trim()).toBeTruthy();
+  expect(/^(?:[A-F0-9]{4}-){15}[A-F0-9]{4}$/.test(value?.trim() ?? '')).toBe(true);
   return value!.trim();
 }
 

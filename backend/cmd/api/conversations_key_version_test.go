@@ -1,14 +1,13 @@
 package main
 
 import (
-	"encoding/base64"
 	"net/http"
 	"strings"
 	"testing"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tests"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tests"
 )
 
 func TestConversationsKeyVersionFieldExists(t *testing.T) {
@@ -30,7 +29,7 @@ func TestConversationsKeyVersionFieldExists(t *testing.T) {
 func TestConversationCreateAssignsKeyVersionOne(t *testing.T) {
 	t.Parallel()
 
-	encodedData := base64.StdEncoding.EncodeToString([]byte(`{"title":"With Key Version"}`))
+	encodedData := fixtureConversationData(`{"title":"With Key Version"}`)
 
 	scenario := tests.ApiScenario{
 		Name:   "create conversation responds with key_version 1",

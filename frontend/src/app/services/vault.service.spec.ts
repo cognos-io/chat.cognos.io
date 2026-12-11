@@ -4,6 +4,7 @@ import { NEVER, Subject, of, throwError } from 'rxjs';
 
 import { Base64 } from 'js-base64';
 
+import { Collections, UserKeyPairsResponse } from '../types/pocketbase-types';
 import { Analytics } from './analytics/analytics';
 import { AuthService } from './auth.service';
 import { CognosApiService } from './cognos-api.service';
@@ -45,19 +46,12 @@ describe('buildUnlockSecretMaterial', () => {
 
 describe('VaultService', () => {
   let service: VaultService;
-  let cryptoService: {
-    equalBytes: ReturnType<typeof vi.fn>;
-    mac: ReturnType<typeof vi.fn>;
-    openSecretBox: ReturnType<typeof vi.fn>;
-  };
+  let cryptoService: CryptoService;
   let analytics: { track: ReturnType<typeof vi.fn>; page: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
-    cryptoService = {
-      equalBytes: vi.fn().mockReturnValue(true),
-      mac: vi.fn().mockReturnValue(new Uint8Array([1, 2, 3])),
-      openSecretBox: vi.fn().mockReturnValue(new Uint8Array([4, 5, 6])),
-    };
+    cryptoService = new CryptoService();
+    vi.spyOn(cryptoService, 'openSecretBox');
     analytics = { track: vi.fn(), page: vi.fn() };
 
     TestBed.configureTestingModule({
@@ -101,6 +95,37 @@ describe('VaultService', () => {
     TestBed.resetTestingModule();
   });
 
+  it('recovers the hybrid key pair from the encrypted seed and checks the stored public key', () => {
+    const pair = cryptoService.newKeyPair();
+    const unlockKey = cryptoService.randomKey();
+    const record: UserKeyPairsResponse = {
+      id: 'kp-1',
+      collectionId: 'key-pairs',
+      collectionName: Collections.UserKeyPairs,
+      created: '',
+      updated: '',
+      user: 'user-1',
+      public_key: Base64.fromUint8Array(pair.publicKey),
+      secret_key: Base64.fromUint8Array(
+        cryptoService.secretBox(pair.secretKey, unlockKey),
+      ),
+      password_salt: Base64.fromUint8Array(new Uint8Array(16)),
+      unlock_scheme: UNLOCK_SCHEME_ACCOUNT_KEY,
+      record_mac: Base64.fromUint8Array(new Uint8Array([1, 2, 3])),
+    };
+    vi.spyOn(cryptoService, 'mac').mockReturnValue(new Uint8Array([1, 2, 3]));
+
+    expect(service.unpackKeyPairRecord(record, unlockKey)).toEqual(pair);
+    expect(pair.publicKey).toHaveLength(1216);
+    expect(pair.secretKey).toHaveLength(32);
+
+    // Simulate a valid record MAC over a mismatched public key and seed.
+    record.public_key = Base64.fromUint8Array(cryptoService.newKeyPair().publicKey);
+    expect(() => service.unpackKeyPairRecord(record, unlockKey)).toThrowError(
+      'Hybrid key pair mismatch',
+    );
+  });
+
   it('rejects user key pair records without a record mac', () => {
     const keyPairRecord = {
       id: 'kp-1',
@@ -138,8 +163,7 @@ describe('VaultService', () => {
   });
 
   it('rejects user key pair records when the record mac does not match', () => {
-    cryptoService.mac.mockReturnValue(new Uint8Array([9, 9, 9]));
-    cryptoService.equalBytes.mockReturnValue(false);
+    vi.spyOn(cryptoService, 'mac').mockReturnValue(new Uint8Array([9, 9, 9]));
 
     const keyPairRecord = {
       id: 'kp-1',
@@ -203,6 +227,9 @@ describe('VaultService rebinds to the authenticated user', () => {
     await flush();
 
     expect(service.isNewKeyPair()).toBe(true);
+    const key = service.generatedAccountKey() ?? '';
+    expect(key).toMatch(/^[0-9A-F]{4}(?:-[0-9A-F]{4}){15}$/);
+    expect(buildUnlockSecretMaterial(UNLOCK_SCHEME_ACCOUNT_KEY, key)).toHaveLength(64);
     sub.unsubscribe();
   });
 

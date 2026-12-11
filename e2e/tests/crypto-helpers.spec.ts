@@ -14,26 +14,26 @@ test.describe('crypto-helpers', () => {
   test('sealFor → openSealed round-trips the original bytes', () => {
     const alice = generateKeyPair();
     const conversationSecret = generateConversationSecret();
-    const sealed = sealFor(alice.publicKey, utf8.encode(conversationSecret));
-    const opened = utf8.decode(openSealed(alice, sealed));
+    const sealed = sealFor(alice.publicKey, utf8.encode(conversationSecret), 'message');
+    const opened = utf8.decode(openSealed(alice, sealed, 'message'));
     expect(opened).toBe(conversationSecret);
   });
 
   test('openSealed throws for the wrong recipient', () => {
     const alice = generateKeyPair();
     const mallory = generateKeyPair();
-    const sealed = sealFor(alice.publicKey, utf8.encode('secret-payload'));
-    expect(() => openSealed(mallory, sealed)).toThrow(/openSealed failed/);
+    const sealed = sealFor(alice.publicKey, utf8.encode('secret-payload'), 'message');
+    expect(() => openSealed(mallory, sealed, 'message')).toThrow();
   });
 
   test('sealFor is non-deterministic (fresh ephemeral key per call)', () => {
     const alice = generateKeyPair();
     const payload = utf8.encode('same-payload');
-    const a = sealFor(alice.publicKey, payload);
-    const b = sealFor(alice.publicKey, payload);
+    const a = sealFor(alice.publicKey, payload, 'message');
+    const b = sealFor(alice.publicKey, payload, 'message');
     expect(a).not.toBe(b);
-    expect(utf8.decode(openSealed(alice, a))).toBe('same-payload');
-    expect(utf8.decode(openSealed(alice, b))).toBe('same-payload');
+    expect(utf8.decode(openSealed(alice, a, 'message'))).toBe('same-payload');
+    expect(utf8.decode(openSealed(alice, b, 'message'))).toBe('same-payload');
   });
 
   test('encryptMessage → decryptMessage round-trips the original bytes', () => {
@@ -48,10 +48,10 @@ test.describe('crypto-helpers', () => {
     const correct = generateConversationSecret();
     const wrong = generateConversationSecret();
     const ciphertext = encryptMessage(correct, utf8.encode('payload'));
-    expect(() => decryptMessage(wrong, ciphertext)).toThrow(/decryptMessage failed/);
+    expect(() => decryptMessage(wrong, ciphertext)).toThrow();
   });
 
-  test('encryptMessage uses a fresh nonce each call', () => {
+  test('encryptMessage uses a fresh encapsulation each call', () => {
     const secret = generateConversationSecret();
     const payload = utf8.encode('same-plaintext');
     const a = encryptMessage(secret, payload);
@@ -61,12 +61,11 @@ test.describe('crypto-helpers', () => {
 
   test('generateKeyPair produces base64 public keys of the expected length', () => {
     const kp = generateKeyPair();
-    // Curve25519 public keys are 32 bytes → 44-char base64 with one '=' pad.
-    expect(Buffer.from(kp.publicKey, 'base64').length).toBe(32);
+    expect(Buffer.from(kp.publicKey, 'base64').length).toBe(1216);
     expect(Buffer.from(kp.secretKey, 'base64').length).toBe(32);
   });
 
-  test('generateConversationSecret produces a 32-byte symmetric key', () => {
+  test('generateConversationSecret produces a 32-byte X-Wing seed', () => {
     const secret = generateConversationSecret();
     expect(Buffer.from(secret, 'base64').length).toBe(32);
   });

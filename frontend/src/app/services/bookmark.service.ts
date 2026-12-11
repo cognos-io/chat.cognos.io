@@ -168,6 +168,7 @@ export class BookmarkService {
       const plaintext = this._crypto.openSealedBox(
         Base64.toUint8Array(record.data),
         keyPair,
+        'bookmark',
       );
       if (!plaintext) {
         return null;
@@ -196,6 +197,7 @@ export class BookmarkService {
       this._crypto.createSealedBox(
         new TextEncoder().encode(JSON.stringify(payload)),
         publicKey,
+        'bookmark',
       ),
     );
   }

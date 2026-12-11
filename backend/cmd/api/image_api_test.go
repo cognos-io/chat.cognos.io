@@ -1,18 +1,24 @@
 package main
 
 import (
+	"bytes"
 	"context"
+	"crypto/hpke"
+	"encoding/base64"
 	"io"
 	"net/http"
 	"strings"
 	"testing"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tests"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/billing"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/chat"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/crypto"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/crypto/cryptotest"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/gateway"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tests"
+	"golang.org/x/crypto/nacl/secretbox"
 )
 
 // fakeImageBytes is the "decoded image" the mock gateway returns. The test
@@ -54,7 +60,7 @@ func TestConversationMessageAttachmentMissingReturnsNotFound(t *testing.T) {
 	t.Parallel()
 
 	conversationID := "convimgmiss0001"
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 
 	scenario := tests.ApiScenario{
 		Name:            "attachment download 404s for a non-existent message",
@@ -84,7 +90,7 @@ func TestConversationImageRejectsNonImageModelBeforeGateway(t *testing.T) {
 	}
 
 	conversationID := "convimgreject01"
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 
 	scenario := tests.ApiScenario{
 		Name:           "image generation rejects a text-only model before the gateway call",
@@ -129,7 +135,7 @@ func TestConversationImageRegenerateParentsToExistingMessage(t *testing.T) {
 
 	conversationID := "convimgregen001"
 	parentID := "parentmsgimg001"
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 
 	scenario := tests.ApiScenario{
 		Name:   "image regenerate parents to an existing message without a new user turn",
@@ -215,7 +221,7 @@ func TestConversationImageGenerationParentsPromptToActiveLeaf(t *testing.T) {
 
 	conversationID := "convimgparent01"
 	priorAssistantID := "priorassistant1"
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 
 	scenario := tests.ApiScenario{
 		Name:   "image generation parents the new prompt to the active text leaf",
@@ -316,7 +322,7 @@ func TestConversationImageGenerationPersistsEncryptedAttachment(t *testing.T) {
 	}
 
 	conversationID := "convimgok000001"
-	var conversationPublicKey [32]byte
+	conversationPublicKey, recipient := cryptotest.KeyPair(t)
 
 	scenario := tests.ApiScenario{
 		Name:   "image generation persists an encrypted attachment",
@@ -347,7 +353,7 @@ func TestConversationImageGenerationPersistsEncryptedAttachment(t *testing.T) {
 		},
 		BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
 			withRecordAuth("users", "test1@example.com")(t, app, e)
-			conversationPublicKey = seedConversationRecord(t, app, conversationID)
+			seedOwnedConversation(t, app, conversationID, "test1@example.com")
 		},
 		AfterTestFunc: func(t testing.TB, app *tests.TestApp, _ *http.Response) {
 			records, err := app.FindRecordsByFilter(
@@ -400,14 +406,35 @@ func TestConversationImageGenerationPersistsEncryptedAttachment(t *testing.T) {
 			if err != nil {
 				t.Fatalf("read attachment error = %v", err)
 			}
-			if len(stored) == 0 {
-				t.Fatal("stored attachment is empty")
+			if len(stored) < 24+secretbox.Overhead {
+				t.Fatal("stored attachment is too short for a secretbox")
 			}
 			if strings.Contains(string(stored), string(fakeImageBytes)) {
 				t.Fatal("stored attachment contains the plaintext image bytes")
 			}
+			assertStoredImage(t, assistant, recipient, stored)
 		},
 	}
 
 	scenario.Test(t)
+}
+
+func assertStoredImage(t testing.TB, assistant *core.Record, recipient hpke.PrivateKey, stored []byte) {
+	t.Helper()
+	message := openStoredMessage(t, assistant, recipient)
+	if len(message.Attachments) != 1 {
+		t.Fatalf("got %d attachments, want 1", len(message.Attachments))
+	}
+	wrapped, err := base64.StdEncoding.DecodeString(message.Attachments[0].SealedKey)
+	if err != nil {
+		t.Fatalf("decoding attachment key: %v", err)
+	}
+	key, err := cryptotest.Open(recipient, wrapped, "attachment-key")
+	if err != nil || len(key) != 32 {
+		t.Fatalf("opening attachment key: got %d bytes, err = %v", len(key), err)
+	}
+	image, ok := secretbox.Open(nil, stored[24:], (*[24]byte)(stored), (*[32]byte)(key))
+	if !ok || !bytes.Equal(image, fakeImageBytes) {
+		t.Fatal("decrypted attachment did not match the generated image")
+	}
 }

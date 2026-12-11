@@ -9,12 +9,12 @@ import (
 	"strings"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/auth"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/organisations"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/projectparticipants"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 type projectParticipantResponse struct {
@@ -190,6 +190,9 @@ func ProjectParticipantsAdd(app core.App) func(e *core.RequestEvent) error {
 			return apis.NewForbiddenError("Target user is not a member of the owning organisation", nil)
 		}
 
+		if !validHybridKeyWrap(req.WrappedProjectKey) {
+			return apis.NewBadRequestError("Invalid wrapped key", nil)
+		}
 		keyVersion := project.GetInt("key_version")
 		if keyVersion < 1 {
 			keyVersion = 1

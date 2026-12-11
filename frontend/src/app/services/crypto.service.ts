@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
 
-import { blake2b } from 'blakejs';
-import nacl from 'tweetnacl';
-
+import { hashBytes, macBytes } from '../crypto/hash';
 import {
-  createSealedBox as createSealedBoxHelper,
-  openSealedBox as openSealedBoxHelper,
+  createSealedBox,
+  newKeyPair,
+  openPrivate,
+  openSealedBox,
+  sealPrivate,
 } from '../crypto/sealed-box';
 import {
   openSecretBox as openSecretBoxHelper,
@@ -14,23 +15,17 @@ import {
 } from '../crypto/secret-box';
 import { KeyPair } from '../interfaces/key-pair';
 
-/**
- * CryptoService is the Angular-injectable surface for the app's NaCl crypto. The
- * actual sealed-box / secretbox primitives live in framework-free helpers under
- * `app/crypto/` so they can be reused inside the attachment Web Worker (which has
- * no Angular DI). This service delegates to those helpers; its existing tests
- * keep their behaviour pinned.
- */
+// Keep primitives framework-free so the attachment worker can use the same format.
 @Injectable({
   providedIn: 'root',
 })
 export class CryptoService {
   hash(message: Uint8Array, outputLength = 32): Uint8Array {
-    return blake2b(message, undefined, outputLength);
+    return hashBytes(message, outputLength);
   }
 
   mac(message: Uint8Array, key: Uint8Array, outputLength = 32): Uint8Array {
-    return blake2b(message, key, outputLength);
+    return macBytes(message, key, outputLength);
   }
 
   equalBytes(left: Uint8Array, right: Uint8Array): boolean {
@@ -47,7 +42,7 @@ export class CryptoService {
   }
 
   newKeyPair(): KeyPair {
-    return nacl.box.keyPair();
+    return newKeyPair();
   }
 
   /**
@@ -58,60 +53,12 @@ export class CryptoService {
     return randomSecretKey();
   }
 
-  /**
-   * keyPairFromSecretKey - rebuilds the full key pair from a secret key alone.
-   * Used by the public-sharing reader, which only receives the secret half in
-   * the URL fragment and must recover the matching public key to open sealed
-   * boxes addressed to it.
-   */
-  keyPairFromSecretKey(secretKey: Uint8Array): KeyPair {
-    return nacl.box.keyPair.fromSecretKey(secretKey);
-  }
-
-  /**
-   * sharedKey - Generates a shared key from a public key and a secret key.
-   */
-  sharedKey(publicKey: Uint8Array, secretKey: Uint8Array): Uint8Array {
-    return nacl.box.before(publicKey, secretKey);
-  }
-
-  /**
-   * box - Encrypts a message using the
-   * receiver's public key and the sender's secret key.
-   *
-   * @param message
-   * @param sharedKey
-   * @returns
-   */
-  box(message: Uint8Array, sharedKey: Uint8Array): Uint8Array {
-    const nonce = nacl.randomBytes(nacl.box.nonceLength);
-    const ciphertext = nacl.box.after(message, nonce, sharedKey);
-
-    const fullMessage = new Uint8Array(nonce.length + ciphertext.length);
-    fullMessage.set(nonce);
-    fullMessage.set(ciphertext, nonce.length);
-
-    return fullMessage;
-  }
-
-  /**
-   * openBox - Decrypts a message using the sender's
-   * public key and the receiver's secret key.
-   *
-   * @param fullMessage
-   * @param sharedKey
-   * @returns
-   */
-  openBox(fullMessage: Uint8Array, sharedKey: Uint8Array): Uint8Array {
-    const nonce = fullMessage.slice(0, nacl.box.nonceLength);
-    const ciphertext = fullMessage.slice(nacl.box.nonceLength);
-    const decrypted = nacl.box.open.after(ciphertext, nonce, sharedKey);
-
-    if (decrypted === null) {
-      throw new Error('Could not open box');
+  keyPairFromSecretKey(secretKey: Uint8Array, expectedPublicKey?: Uint8Array): KeyPair {
+    const pair = newKeyPair(secretKey);
+    if (expectedPublicKey && !this.equalBytes(pair.publicKey, expectedPublicKey)) {
+      throw new Error('Hybrid key pair mismatch');
     }
-
-    return decrypted;
+    return pair;
   }
 
   /**
@@ -138,30 +85,23 @@ export class CryptoService {
     return openSecretBoxHelper(fullMessage, key);
   }
 
-  /**
-   * openSealedBox - Decrypts a sealed box message using the receiver's key pair.
-   *
-   * @param sealedBox (Uint8Array) - The encrypted message (ciphertext) including the nonce and the public key (nacl.box.publicKeyLength)
-   * @param myKeyPair (KeyPair) - The key pair of the receiver (publicKey and secretKey
-   * @returns (Uint8Array) - The decrypted message (plaintext)
-   */
-  /**
-   * createSealedBox - Encrypts a message to a recipient public key without a
-   * persistent sender identity (anonymous sender), matching the backend's
-   * AsymmetricEncrypt and the inverse of openSealedBox.
-   *
-   * Layout: ephemeral_pk ‖ box(m, recipient_pk, ephemeral_sk,
-   * nonce=blake2b(ephemeral_pk ‖ recipient_pk)).
-   *
-   * @param message (Uint8Array) - The plaintext to encrypt
-   * @param recipientPublicKey (Uint8Array) - The recipient's public key
-   * @returns (Uint8Array) - The sealed box (ephemeral public key + ciphertext)
-   */
-  createSealedBox(message: Uint8Array, recipientPublicKey: Uint8Array): Uint8Array {
-    return createSealedBoxHelper(message, recipientPublicKey);
+  createSealedBox(
+    message: Uint8Array,
+    publicKey: Uint8Array,
+    purpose: string,
+  ): Uint8Array {
+    return createSealedBox(message, publicKey, purpose);
   }
 
-  openSealedBox(sealedBox: Uint8Array, myKeyPair: KeyPair): Uint8Array {
-    return openSealedBoxHelper(sealedBox, myKeyPair);
+  openSealedBox(sealed: Uint8Array, pair: KeyPair, purpose: string): Uint8Array {
+    return openSealedBox(sealed, pair, purpose);
+  }
+
+  sealPrivate(message: Uint8Array, pair: KeyPair, purpose: string): Uint8Array {
+    return sealPrivate(message, pair, purpose);
+  }
+
+  openPrivate(sealed: Uint8Array, pair: KeyPair, purpose: string): Uint8Array {
+    return openPrivate(sealed, pair, purpose);
   }
 }

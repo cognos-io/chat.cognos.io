@@ -3,7 +3,7 @@ package billing
 import (
 	"time"
 
-	"github.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/dbx"
 )
 
 // Transaction is a single ledger row exposed via the billing API. It mirrors

@@ -9,6 +9,7 @@ type MessageRecordData struct {
 	// the model exposes it. It is encrypted at rest alongside Content and is
 	// never written to plaintext columns, logs, analytics, or billing records.
 	Reasoning       string `json:"reasoning,omitempty"`
+	MessageID       string `json:"message_id,omitempty"`
 	ConversationID  string `json:"conversation_id,omitempty"`
 	ParentMessageID string `json:"parent_message_id,omitempty"`
 	// CreatedAt is an RFC 3339 timestamp of when the message was created.
@@ -96,8 +97,8 @@ type MessageAttachment struct {
 	// MimeType is the decrypted media type, e.g. "image/png". For user uploads
 	// it is the detected type, carried as a display hint.
 	MimeType string `json:"mime_type,omitempty"`
-	// SealedKey is base64(SealAnonymous(conversationPublicKey, fileSymKey)) — the
-	// per-attachment symmetric key sealed to the conversation public key. Used by
+	// SealedKey is the base64 HPKE envelope for the per-attachment symmetric
+	// key, sealed to the Conversation public key. Used by
 	// generated images; empty for user uploads, whose keys live in the encrypted
 	// user_attachments (library) manifest sealed to the owner's key.
 	SealedKey string `json:"sealed_key,omitempty"`

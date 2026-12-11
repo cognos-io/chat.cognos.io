@@ -3,9 +3,9 @@ package migrations
 import (
 	"slices"
 
-	"github.com/pocketbase/pocketbase/core"
-	m "github.com/pocketbase/pocketbase/migrations"
-	"github.com/pocketbase/pocketbase/tools/types"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	m "ganigeorgiev.com/pocketbase/pocketbase/migrations"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/types"
 )
 
 const conversationPublicKeysUniqueConversationIndex = "CREATE UNIQUE INDEX `idx_conversation_public_keys_conversation_unique` ON `conversation_public_keys` (`conversation`)"

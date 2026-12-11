@@ -10,10 +10,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tests"
-	"github.com/pocketbase/pocketbase/tools/filesystem"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tests"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/filesystem"
 )
 
 // buildAttachmentMultipart assembles a multipart/form-data body with a base64
@@ -129,10 +129,27 @@ func TestLibraryAttachmentCreateRequiresAuth(t *testing.T) {
 	scenario.Test(t)
 }
 
+func TestLibraryAttachmentRejectsLegacyManifest(t *testing.T) {
+	t.Parallel()
+	body, contentType := buildAttachmentMultipart(t, base64.StdEncoding.EncodeToString([]byte("legacy")), [][]byte{[]byte("opaque")})
+	scenario := tests.ApiScenario{
+		Name:            "legacy manifests cannot be persisted",
+		Method:          http.MethodPost,
+		URL:             "/api/v1/attachments",
+		Body:            body,
+		Headers:         map[string]string{"Content-Type": contentType},
+		ExpectedStatus:  http.StatusBadRequest,
+		ExpectedContent: []string{"Invalid encrypted manifest"},
+		TestAppFactory:  setupTestApp,
+		BeforeTestFunc:  withRecordAuth("users", "test1@example.com"),
+	}
+	scenario.Test(t)
+}
+
 func TestLibraryAttachmentCreatePersistsCiphertext(t *testing.T) {
 	t.Parallel()
 
-	manifest := base64.StdEncoding.EncodeToString([]byte("sealed-manifest-ciphertext"))
+	manifest := fixtureEnvelope("sealed-manifest-ciphertext")
 	original := []byte("ciphertext-original-bytes")
 	extracted := []byte("ciphertext-extracted-text")
 	body, contentType := buildAttachmentMultipart(t, manifest, [][]byte{original, extracted})
@@ -202,7 +219,7 @@ func TestLibraryAttachmentCreatePersistsCiphertext(t *testing.T) {
 func TestLibraryAttachmentDownloadReturnsCiphertext(t *testing.T) {
 	t.Parallel()
 
-	manifest := base64.StdEncoding.EncodeToString([]byte("sealed"))
+	manifest := fixtureEnvelope("sealed")
 	original := []byte("the-encrypted-original-ciphertext")
 
 	scenario := tests.ApiScenario{
@@ -228,7 +245,7 @@ func TestLibraryAttachmentDownloadReturnsCiphertext(t *testing.T) {
 func TestLibraryAttachmentDownloadNonOwner404(t *testing.T) {
 	t.Parallel()
 
-	manifest := base64.StdEncoding.EncodeToString([]byte("sealed"))
+	manifest := fixtureEnvelope("sealed")
 
 	scenario := tests.ApiScenario{
 		Name:            "a user cannot download another user's library file",
@@ -248,8 +265,8 @@ func TestLibraryAttachmentDownloadNonOwner404(t *testing.T) {
 func TestLibraryAttachmentListReturnsOwnRecordsOnly(t *testing.T) {
 	t.Parallel()
 
-	mine := base64.StdEncoding.EncodeToString([]byte("sealed-mine"))
-	theirs := base64.StdEncoding.EncodeToString([]byte("sealed-theirs"))
+	mine := fixtureEnvelope("sealed-mine")
+	theirs := fixtureEnvelope("sealed-theirs")
 
 	scenario := tests.ApiScenario{
 		Name:           "list returns only the caller's library files",
@@ -277,7 +294,7 @@ func TestLibraryAttachmentListReturnsOwnRecordsOnly(t *testing.T) {
 func TestLibraryAttachmentCreateOversizeRejected(t *testing.T) {
 	t.Parallel()
 
-	manifest := base64.StdEncoding.EncodeToString([]byte("sealed"))
+	manifest := fixtureEnvelope("sealed")
 	// 32 bytes against an injected 16-byte per-file cap.
 	body, contentType := buildAttachmentMultipart(t, manifest, [][]byte{bytes.Repeat([]byte("x"), 32)})
 
@@ -308,7 +325,7 @@ func TestLibraryAttachmentCreateOversizeRejected(t *testing.T) {
 func TestLibraryAttachmentCreateQuotaRejected(t *testing.T) {
 	t.Parallel()
 
-	manifest := base64.StdEncoding.EncodeToString([]byte("sealed"))
+	manifest := fixtureEnvelope("sealed")
 	body, contentType := buildAttachmentMultipart(t, manifest, [][]byte{bytes.Repeat([]byte("y"), 40)})
 
 	scenario := tests.ApiScenario{
@@ -340,8 +357,8 @@ func TestLibraryAttachmentCreateQuotaRejected(t *testing.T) {
 func TestLibraryAttachmentRenameReplacesManifestOnly(t *testing.T) {
 	t.Parallel()
 
-	original := base64.StdEncoding.EncodeToString([]byte("sealed-old-name"))
-	renamed := base64.StdEncoding.EncodeToString([]byte("sealed-new-name"))
+	original := fixtureEnvelope("sealed-old-name")
+	renamed := fixtureEnvelope("sealed-new-name")
 
 	scenario := tests.ApiScenario{
 		Name:            "owner renames a library file by replacing its sealed manifest",
@@ -376,7 +393,7 @@ func TestLibraryAttachmentRenameReplacesManifestOnly(t *testing.T) {
 func TestLibraryAttachmentRenameNonOwner404(t *testing.T) {
 	t.Parallel()
 
-	renamed := base64.StdEncoding.EncodeToString([]byte("sealed-new-name"))
+	renamed := fixtureEnvelope("sealed-new-name")
 
 	scenario := tests.ApiScenario{
 		Name:            "a user cannot rename another user's library file",
@@ -403,7 +420,7 @@ func TestLibraryAttachmentDeleteRemovesFileAndUsagesKeepsMessage(t *testing.T) {
 
 	conversationID := "convattdel00001"
 	messageID := "msgattdel000001"
-	manifest := base64.StdEncoding.EncodeToString([]byte("sealed"))
+	manifest := fixtureEnvelope("sealed")
 
 	scenario := tests.ApiScenario{
 		Name:           "owner deletes a referenced library file; message survives as a tombstone",

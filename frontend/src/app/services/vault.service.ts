@@ -80,7 +80,7 @@ const argon2idMemory = 65536; // 64MiB
 const argon2idIterationCount = 3;
 const argon2idParallelism = 1;
 const passwordSaltBytes = 16;
-const accountKeyBytes = 16;
+const accountKeyBytes = 32;
 const simdWasmSHA384 =
   'lq17elS4aq0P0DV4bzHHzZGjjkz7/DwuX9RRNjhsw3xCqN8G5oyXjlcacOxhXZxJ';
 const noSimdWasmSHA384 =
@@ -364,10 +364,7 @@ export class VaultService {
     const encryptedSecretKey = Base64.toUint8Array(keyPairRecord.secret_key);
     const decryptedSecretKey = this.decryptSecretKey(encryptedSecretKey, unlockKey);
 
-    return {
-      publicKey,
-      secretKey: decryptedSecretKey,
-    };
+    return this._cryptoService.keyPairFromSecretKey(decryptedSecretKey, publicKey);
   }
 
   clearUnlockError() {

@@ -8,11 +8,11 @@ import (
 	"strings"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/auth"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/participants"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 const maxImportMessages = 10_000
@@ -107,8 +107,8 @@ func validateConversationImport(req conversationImportRequest) error {
 	for _, message := range req.Messages {
 		id := strings.TrimSpace(message.ID)
 		parent := strings.TrimSpace(message.ParentMessage)
-		if id == "" || strings.TrimSpace(message.Data) == "" || seen[id] {
-			return apis.NewBadRequestError("each message requires a unique id and data", nil)
+		if id == "" || !validHybridPayload(message.Data) || seen[id] {
+			return apis.NewBadRequestError("each message requires a unique id and valid encrypted data", nil)
 		}
 		if parent != "" && !seen[parent] {
 			return apis.NewBadRequestError("message parent must precede its child", nil)

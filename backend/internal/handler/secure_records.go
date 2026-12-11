@@ -4,12 +4,13 @@ import (
 	"net/http"
 	"strings"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/forms"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/types"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/auth"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/forms"
-	"github.com/pocketbase/pocketbase/tools/types"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/crypto"
 )
 
 type userKeyPairRecordResponse struct {
@@ -131,6 +132,13 @@ type upsertVaultSessionRequest struct {
 	WrapKey string `json:"wrap_key"`
 }
 
+func validateHybridPublicKey(encoded string) error {
+	if _, err := crypto.ParsePublicKey(encoded); err != nil {
+		return apis.NewBadRequestError("Invalid hybrid public key", nil)
+	}
+	return nil
+}
+
 func UserKeyPairGet(app core.App) func(e *core.RequestEvent) error {
 	return func(e *core.RequestEvent) error {
 		record, err := ownedUserKeyPairRecord(app, e, "")
@@ -155,6 +163,9 @@ func UserKeyPairCreate(app core.App) func(e *core.RequestEvent) error {
 		}
 		if strings.TrimSpace(req.PublicKey) == "" || strings.TrimSpace(req.SecretKey) == "" {
 			return apis.NewBadRequestError("public_key and secret_key are required", nil)
+		}
+		if err := validateHybridPublicKey(req.PublicKey); err != nil {
+			return err
 		}
 
 		collection, err := app.FindCollectionByNameOrId("user_key_pairs")
@@ -235,6 +246,9 @@ func ConversationPublicKeyCreate(app core.App) func(e *core.RequestEvent) error 
 		}
 		if strings.TrimSpace(req.PublicKey) == "" {
 			return apis.NewBadRequestError("public_key is required", nil)
+		}
+		if err := validateHybridPublicKey(req.PublicKey); err != nil {
+			return err
 		}
 
 		collection, err := app.FindCollectionByNameOrId("conversation_public_keys")
@@ -325,6 +339,9 @@ func ConversationSecretKeyCreate(app core.App) func(e *core.RequestEvent) error 
 			return apis.NewBadRequestError("secret_key is required", nil)
 		}
 
+		if !validHybridKeyWrap(req.SecretKey) {
+			return apis.NewBadRequestError("Invalid wrapped key", nil)
+		}
 		collection, err := app.FindCollectionByNameOrId("conversation_secret_keys")
 		if err != nil {
 			return apis.NewApiError(http.StatusInternalServerError, "Failed to load conversation secret keys collection", err)

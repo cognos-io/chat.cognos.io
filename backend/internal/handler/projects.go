@@ -6,14 +6,14 @@ import (
 	"strings"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/forms"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/auth"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/billing"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/organisations"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/projectparticipants"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/forms"
 )
 
 // projectKeyWrappingsCollection is the collection holding the symmetric
@@ -146,6 +146,9 @@ func ProjectsCreate(app core.App) func(e *core.RequestEvent) error {
 			}
 		}
 
+		if !validHybridKeyWrap(req.WrappedProjectKey) {
+			return apis.NewBadRequestError("Invalid wrapped key", nil)
+		}
 		projectsCollection, err := app.FindCollectionByNameOrId("projects")
 		if err != nil {
 			return apis.NewApiError(http.StatusInternalServerError, "Failed to load projects collection", err)

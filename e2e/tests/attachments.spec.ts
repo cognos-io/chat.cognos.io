@@ -1,4 +1,5 @@
 import { Page, expect, test } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 
 import { makeTestAccount } from './fixtures';
 import {
@@ -7,10 +8,16 @@ import {
   copyAccountKey,
   createEncryptedBackup,
   expectAccountKeyDialogForNewUser,
+  expectUnlockDialog,
+  fillLoginForm,
   fillRegisterForm,
+  gotoLogin,
   gotoRegister,
+  submitLogin,
   submitRegister,
+  unlockAccount,
 } from './helpers';
+import { apiLogin } from './persona-helpers';
 
 const COMPOSER_LABEL =
   'Message Cognos — stored encrypted; sent to your provider to reply';
@@ -141,7 +148,7 @@ test.describe('composer attachments', () => {
     await expect(send).toBeEnabled();
     await send.click();
 
-    await expect(page.getByText('Mocked assistant reply')).toBeVisible();
+    await expect(page.getByText('Mocked assistant reply').nth(1)).toBeVisible();
 
     // The extracted text reached the provider as placeholders, never raw values.
     const text = sentContexts?.[0]?.text_context ?? '';
@@ -182,7 +189,7 @@ test.describe('composer attachments', () => {
     await expect(send).toBeEnabled();
     await send.click();
 
-    await expect(page.getByText('Mocked assistant reply')).toBeVisible();
+    await expect(page.getByText('Mocked assistant reply').nth(1)).toBeVisible();
 
     const content = sentMessages?.at(-1)?.content ?? '';
     expect(content).not.toContain(email);
@@ -279,12 +286,25 @@ test.describe('composer attachments', () => {
     );
   });
 
-  test('the message file chip downloads the decrypted file', async ({ page }) => {
-    await provisionUnlockedAccount(page);
+  test('a second device recovers a Message, private upload and generated image', async ({
+    page,
+    browser,
+    baseURL,
+  }) => {
+    const { account, accountKey } = await provisionUnlockedAccount(page);
     await expect(page.getByTestId('attach-button')).toBeVisible();
 
     const body = 'the quick brown fox';
+    const upload = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'POST' &&
+        new URL(response.url()).pathname === '/api/v1/attachments',
+    );
     await setComposerFile(page, 'cognos_test.txt', 'text/plain', body);
+    const response = await upload;
+    expect(response.ok()).toBe(true);
+    const { data } = (await response.json()) as { data: string };
+    expect(Buffer.from(data, 'base64').toString('ascii', 0, 4)).toBe('CGH1');
     await expect(page.getByTestId('attachment-chip')).toContainText('cognos_test.txt');
 
     await page.getByLabel(COMPOSER_LABEL).fill('whats in the file?');
@@ -293,14 +313,56 @@ test.describe('composer attachments', () => {
     await send.click();
     await expect(page.getByText('Mocked assistant reply')).toBeVisible();
 
-    const chip = page.getByTestId('message-attachment-chip');
-    await expect(chip).toContainText('cognos_test.txt');
+    await expect(page).toHaveURL(/\/c\//);
+    const chatUrl = page.url();
+    const id = new URL(chatUrl).pathname.split('/').at(-1);
+    const { api } = await apiLogin(account);
+    try {
+      const history = await api.get(`/api/v1/conversations/${id}/messages`);
+      expect(history.ok()).toBe(true);
+      const { items } = (await history.json()) as {
+        items: { id: string; parent_message?: string }[];
+      };
+      const reply = items.find((item) => item.parent_message);
+      expect(reply).toBeDefined();
+      const image = await api.post(`/api/v1/conversations/${id}/image`, {
+        data: {
+          model_id: 'gemini-2-5-flash-image',
+          prompt: 'A lighthouse',
+          prompt_parent_message_id: reply!.id,
+          request_id: 'vault-recovery-image',
+        },
+      });
+      expect(image.ok()).toBe(true);
+    } finally {
+      await api.dispose();
+    }
 
-    // Clicking the chip downloads the decrypted original bytes.
-    const downloadPromise = page.waitForEvent('download');
-    await chip.click();
-    const download = await downloadPromise;
-    expect(download.suggestedFilename()).toBe('cognos_test.txt');
+    const device = await browser.newContext({ baseURL, ignoreHTTPSErrors: true });
+    try {
+      const recovered = await device.newPage();
+      await gotoLogin(recovered);
+      await fillLoginForm(recovered, account);
+      await submitLogin(recovered);
+      await expectUnlockDialog(recovered);
+      await unlockAccount(recovered, accountKey);
+      await expect(recovered.getByLabel(COMPOSER_LABEL)).toBeVisible();
+      await recovered.goto(chatUrl);
+      await expect(recovered.getByText('Mocked assistant reply')).toBeVisible();
+      await expect(recovered.locator('cog-image-grid img').first()).toHaveAttribute(
+        'src',
+        /^blob:/,
+      );
+      const chip = recovered.getByTestId('message-attachment-chip');
+      await expect(chip).toContainText('cognos_test.txt');
+      const downloadPromise = recovered.waitForEvent('download');
+      await chip.click();
+      const download = await downloadPromise;
+      expect(download.suggestedFilename()).toBe('cognos_test.txt');
+      expect(await readFile(await download.path(), 'utf8')).toBe(body);
+    } finally {
+      await device.close();
+    }
   });
 
   test('attaches a previously uploaded file from the library', async ({ page }) => {

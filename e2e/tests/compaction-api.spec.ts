@@ -7,6 +7,11 @@ import {
   provisionApiUser,
   readOrgCompactionAccounting,
 } from './api-helpers';
+import {
+  conversationDataFixture,
+  generateKeyPair,
+  sealedFixture,
+} from './crypto-helpers';
 import { upsertOrgBilling } from './persona-helpers';
 
 const APPROVED_MODEL_ID = 'llama-3-3-infomaniak';
@@ -58,9 +63,7 @@ interface CreateCompactionResponse extends CompactionRecord {
 
 type ApiUser = Awaited<ReturnType<typeof provisionApiUser>>;
 
-const CONVERSATION_DATA = Buffer.from(
-  JSON.stringify({ title: 'compaction contract' }),
-).toString('base64');
+const CONVERSATION_DATA = conversationDataFixture('compaction contract');
 
 async function createConversationWithKey(user: ApiUser): Promise<string> {
   const res = await user.api.post('/api/v1/conversations', {
@@ -71,7 +74,7 @@ async function createConversationWithKey(user: ApiUser): Promise<string> {
 
   const keyRes = await user.api.post(`/api/v1/conversations/${body.id}/public-key`, {
     data: {
-      public_key: randomBytes(32).toString('base64'),
+      public_key: generateKeyPair().publicKey,
       public_key_signature: randomBytes(32).toString('base64'),
     },
   });
@@ -134,7 +137,7 @@ test.describe('conversation compaction API', () => {
       const projectRes = await actor.api.post('/api/v1/projects', {
         data: {
           data: randomBytes(48).toString('base64'),
-          wrapped_project_key: randomBytes(48).toString('base64'),
+          wrapped_project_key: sealedFixture('project-key'),
           organisation: organisationId,
         },
       });
@@ -146,7 +149,7 @@ test.describe('conversation compaction API', () => {
         {
           data: {
             data: CONVERSATION_DATA,
-            public_key: randomBytes(32).toString('base64'),
+            public_key: generateKeyPair().publicKey,
             wrapped_conversation_secret_key: randomBytes(48).toString('base64'),
           },
         },
@@ -265,7 +268,7 @@ test.describe('conversation compaction API', () => {
       expect(createRes.ok()).toBe(true);
       const created = (await createRes.json()) as CreateCompactionResponse;
 
-      const newData = Buffer.from('re-encrypted-edited-memory').toString('base64');
+      const newData = sealedFixture('compaction');
 
       // Outsider cannot update.
       const outsiderPatch = await outsider.api.patch(
@@ -301,7 +304,7 @@ test.describe('conversation compaction API', () => {
     const outsider = await provisionApiUser();
     try {
       const conversationID = await createConversationWithKey(owner);
-      const data = Buffer.from('client-encrypted-manual-memory').toString('base64');
+      const data = sealedFixture('compaction');
 
       const outsiderRes = await outsider.api.post(
         `/api/v1/conversations/${conversationID}/compactions/manual`,

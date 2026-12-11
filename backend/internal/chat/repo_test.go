@@ -1,26 +1,90 @@
 package chat
 
 import (
-	"crypto/rand"
 	"encoding/base64"
 	"encoding/json"
 	"reflect"
 	"strings"
 	"testing"
 
-	"golang.org/x/crypto/nacl/box"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tests"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/crypto/cryptotest"
 )
+
+func newMessageTestApp(t *testing.T) *tests.TestApp {
+	t.Helper()
+	app, err := tests.NewTestApp(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(app.Cleanup)
+	collection := core.NewBaseCollection("messages")
+	collection.Fields.Add(
+		&core.TextField{Name: "data", Required: true},
+		&core.TextField{Name: "conversation", Required: true},
+		&core.TextField{Name: "parent_message"},
+		&core.FileField{Name: "attachment", MaxSelect: 1},
+	)
+	if err := app.Save(collection); err != nil {
+		t.Fatal(err)
+	}
+	return app
+}
+
+func TestPersistedMessageBindsRecordIdentity(t *testing.T) {
+	t.Parallel()
+	app := newMessageTestApp(t)
+	repo := NewPocketBaseMessageRepo(app)
+	pub, priv := cryptotest.KeyPair(t)
+	conversation := Conversation{ID: "conversation1", PublicKey: pub}
+	message := MessageRecordData{Content: "test", MessageID: "stale", ConversationID: "stale", ParentMessageID: "stale"}
+	check := func(record *core.Record, parent string) {
+		t.Helper()
+		saved, err := app.FindRecordById("messages", record.Id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ciphertext, err := base64.StdEncoding.DecodeString(saved.GetString("data"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		plaintext, err := cryptotest.Open(priv, ciphertext, "message")
+		if err != nil {
+			t.Fatal(err)
+		}
+		var fields MessageRecordData
+		if err := json.Unmarshal(plaintext, &fields); err != nil {
+			t.Fatal(err)
+		}
+		if saved.GetString("conversation") != conversation.ID || saved.GetString("parent_message") != parent {
+			t.Fatal("wrong stored Conversation or parent")
+		}
+		if fields.MessageID != saved.Id || fields.ConversationID != conversation.ID || fields.ParentMessageID != parent {
+			t.Error("decrypted identity differs from the stored Message, Conversation or parent")
+		}
+	}
+
+	err, text := repo.EncryptAndPersistMessage(conversation, "", message)
+	if err != nil {
+		t.Fatalf("persisting text: %v", err)
+	}
+	check(text, "")
+	err, image := repo.EncryptAndPersistImageMessage(conversation, text.Id, message, []byte("image ciphertext"))
+	if err != nil {
+		t.Fatalf("persisting image: %v", err)
+	}
+	check(image, text.Id)
+}
 
 func TestEncryptMessageDataRoundTrip(t *testing.T) {
 	t.Parallel()
 
-	recipientPub, recipientPriv, err := box.GenerateKey(rand.Reader)
-	if err != nil {
-		t.Fatalf("box.GenerateKey() err = %v, want nil", err)
-	}
+	recipientPub, recipientPriv := cryptotest.KeyPair(t)
 
 	message := MessageRecordData{
 		Version:         "1",
+		MessageID:       "message-123",
 		Content:         "hello world",
 		ConversationID:  "conv-123",
 		ParentMessageID: "parent-456",
@@ -38,7 +102,7 @@ func TestEncryptMessageDataRoundTrip(t *testing.T) {
 		},
 	}
 
-	encoded, err := EncryptMessageData(message, *recipientPub)
+	encoded, err := EncryptMessageData(message, recipientPub)
 	if err != nil {
 		t.Fatalf("EncryptMessageData() err = %v, want nil", err)
 	}
@@ -51,9 +115,9 @@ func TestEncryptMessageDataRoundTrip(t *testing.T) {
 		t.Fatalf("base64 decode of ciphertext failed: %v", err)
 	}
 
-	plaintext, ok := box.OpenAnonymous(nil, ciphertext, recipientPub, recipientPriv)
-	if !ok {
-		t.Fatal("box.OpenAnonymous(...) ok = false, want true")
+	plaintext, err := cryptotest.Open(recipientPriv, ciphertext, "message")
+	if err != nil {
+		t.Fatalf("opening message: %v", err)
 	}
 
 	var got MessageRecordData
@@ -69,18 +133,15 @@ func TestEncryptMessageDataRoundTrip(t *testing.T) {
 func TestEncryptMessageDataNonDeterministicCiphertext(t *testing.T) {
 	t.Parallel()
 
-	recipientPub, _, err := box.GenerateKey(rand.Reader)
-	if err != nil {
-		t.Fatalf("box.GenerateKey() err = %v, want nil", err)
-	}
+	recipientPub, _ := cryptotest.KeyPair(t)
 
 	message := MessageRecordData{Content: "repeat"}
 
-	a, err := EncryptMessageData(message, *recipientPub)
+	a, err := EncryptMessageData(message, recipientPub)
 	if err != nil {
 		t.Fatalf("first EncryptMessageData() err = %v, want nil", err)
 	}
-	b, err := EncryptMessageData(message, *recipientPub)
+	b, err := EncryptMessageData(message, recipientPub)
 	if err != nil {
 		t.Fatalf("second EncryptMessageData() err = %v, want nil", err)
 	}
@@ -93,14 +154,11 @@ func TestEncryptMessageDataNonDeterministicCiphertext(t *testing.T) {
 func TestEncryptMessageDataOmitsEmptyFields(t *testing.T) {
 	t.Parallel()
 
-	recipientPub, recipientPriv, err := box.GenerateKey(rand.Reader)
-	if err != nil {
-		t.Fatalf("box.GenerateKey() err = %v, want nil", err)
-	}
+	recipientPub, recipientPriv := cryptotest.KeyPair(t)
 
 	message := MessageRecordData{Content: "minimal"}
 
-	encoded, err := EncryptMessageData(message, *recipientPub)
+	encoded, err := EncryptMessageData(message, recipientPub)
 	if err != nil {
 		t.Fatalf("EncryptMessageData() err = %v, want nil", err)
 	}
@@ -109,13 +167,13 @@ func TestEncryptMessageDataOmitsEmptyFields(t *testing.T) {
 	if err != nil {
 		t.Fatalf("base64 decode of ciphertext failed: %v", err)
 	}
-	plaintext, ok := box.OpenAnonymous(nil, ciphertext, recipientPub, recipientPriv)
-	if !ok {
-		t.Fatal("box.OpenAnonymous(...) ok = false, want true")
+	plaintext, err := cryptotest.Open(recipientPriv, ciphertext, "message")
+	if err != nil {
+		t.Fatalf("opening message: %v", err)
 	}
 
 	for _, field := range []string{
-		"version", "conversation_id", "parent_message_id", "created_at", "owner_id", "persona_id", "model_id",
+		"version", "message_id", "conversation_id", "parent_message_id", "created_at", "owner_id", "persona_id", "model_id",
 		"served_model_name", "served_provider_name", "served_provider_id",
 		"served_privacy_tier", "served_hosting_country", "served_hosting_region",
 	} {
@@ -128,16 +186,10 @@ func TestEncryptMessageDataOmitsEmptyFields(t *testing.T) {
 func TestEncryptMessageDataCannotBeOpenedByWrongRecipient(t *testing.T) {
 	t.Parallel()
 
-	recipientPub, _, err := box.GenerateKey(rand.Reader)
-	if err != nil {
-		t.Fatalf("recipient box.GenerateKey() err = %v, want nil", err)
-	}
-	wrongPub, wrongPriv, err := box.GenerateKey(rand.Reader)
-	if err != nil {
-		t.Fatalf("wrong box.GenerateKey() err = %v, want nil", err)
-	}
+	recipientPub, _ := cryptotest.KeyPair(t)
+	_, wrongPriv := cryptotest.KeyPair(t)
 
-	encoded, err := EncryptMessageData(MessageRecordData{Content: "secret"}, *recipientPub)
+	encoded, err := EncryptMessageData(MessageRecordData{Content: "secret"}, recipientPub)
 	if err != nil {
 		t.Fatalf("EncryptMessageData() err = %v, want nil", err)
 	}
@@ -146,7 +198,7 @@ func TestEncryptMessageDataCannotBeOpenedByWrongRecipient(t *testing.T) {
 		t.Fatalf("base64 decode of ciphertext failed: %v", err)
 	}
 
-	if _, ok := box.OpenAnonymous(nil, ciphertext, wrongPub, wrongPriv); ok {
-		t.Error("box.OpenAnonymous(...) with wrong recipient ok = true, want false")
+	if _, err := cryptotest.Open(wrongPriv, ciphertext, "message"); err == nil {
+		t.Error("opened message with wrong recipient key")
 	}
 }

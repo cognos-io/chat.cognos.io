@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { randomBytes } from 'node:crypto';
 
 import { newAnonymousApi, provisionApiUser } from './api-helpers';
+import { generateKeyPair } from './crypto-helpers';
 
 interface UserKeyPairResponse {
   id: string;
@@ -32,7 +33,7 @@ function randomBase64(bytes: number): string {
 }
 
 const VALID_USER_KEY_PAIR_BODY = () => ({
-  public_key: randomBase64(32),
+  public_key: generateKeyPair().publicKey,
   secret_key: randomBase64(64),
   password_salt: randomBase64(16),
   unlock_scheme: 'account_key_v2',

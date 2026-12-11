@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tests"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tests"
 )
 
 // These tests pin the authorization boundaries of the bookmarks routes.
@@ -22,9 +22,10 @@ const (
 	bmkOwnerRecID   = "bkmkrec00000001"
 	bmkOtherRecID   = "bkmkrec00000002"
 	bmkMessageID    = "bkmkmsg00000001"
-	bmkDataB64      = "Ym9va21hcmtjaXBo"
 	bmkOtherDataB64 = "b3RoZXJib29rbWtj"
 )
+
+var bmkDataB64 = fixtureEnvelope("bookmark")
 
 func seedBookmark(
 	t testing.TB,

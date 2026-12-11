@@ -653,7 +653,7 @@ describe('resolveDefaultModel', () => {
     const defaults = [
       makeModel({ id: 'gemini-3-5-flash', privacyTier: 'eu' }),
       makeModel({
-        id: 'qwen-qwen3-5-122b-a10b-fp8-infomaniak',
+        id: 'moonshotai-kimi-k2-6-infomaniak',
         privacyTier: 'ch_only',
       }),
       makeModel({ id: 'plain' }),
@@ -663,7 +663,7 @@ describe('resolveDefaultModel', () => {
       'gemini-3-5-flash',
     );
     expect(resolveDefaultModel({ models: defaults, privacyTier: 'ch_only' })?.id).toBe(
-      'qwen-qwen3-5-122b-a10b-fp8-infomaniak',
+      'moonshotai-kimi-k2-6-infomaniak',
     );
   });
 

@@ -1,9 +1,10 @@
 package hooks
 
 import (
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/crypto"
 )
 
 func EnforceSingleUserKeyPair(app core.App) {
@@ -26,6 +27,9 @@ func EnforceSingleUserKeyPair(app core.App) {
 		}
 		if len(records) > 0 {
 			return apis.NewBadRequestError("user key pair already exists", nil)
+		}
+		if _, err := crypto.ParsePublicKey(e.Record.GetString("public_key")); err != nil {
+			return apis.NewBadRequestError("Invalid hybrid public key", nil)
 		}
 
 		return e.Next()

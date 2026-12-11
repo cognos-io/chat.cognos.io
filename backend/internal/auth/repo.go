@@ -1,12 +1,11 @@
 package auth
 
 import (
-	"encoding/base64"
 	"errors"
-	"fmt"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/crypto"
 )
 
 var (
@@ -22,8 +21,8 @@ type KeyPair struct {
 }
 
 type KeyPairRepo interface {
-	ConversationPublicKey(conversationID string) ([32]byte, error)
-	UserPublicKey(userID string) ([32]byte, error)
+	ConversationPublicKey(conversationID string) (crypto.PublicKey, error)
+	UserPublicKey(userID string) (crypto.PublicKey, error)
 }
 
 type PocketBaseKeyPairRepo struct {
@@ -37,7 +36,7 @@ type PocketBaseKeyPairRepo struct {
 // rotation immediately invalidates the previous wrapping key.
 func (r *PocketBaseKeyPairRepo) ConversationPublicKey(
 	conversationID string,
-) ([32]byte, error) {
+) (crypto.PublicKey, error) {
 	const collectionName = "conversation_public_keys"
 
 	records, err := r.app.FindRecordsByFilter(collectionName,
@@ -48,32 +47,18 @@ func (r *PocketBaseKeyPairRepo) ConversationPublicKey(
 		dbx.Params{"conversation_id": conversationID}, // params
 	)
 	if err != nil {
-		return [32]byte{}, err
+		return crypto.PublicKey{}, err
 	}
 
 	if len(records) == 0 {
-		return [32]byte{}, ErrNoKeyPair
+		return crypto.PublicKey{}, ErrNoKeyPair
 	}
 
-	key_pair := records[0]
-	public_key := key_pair.GetString("public_key")
-
-	public_key_slice, err := base64.StdEncoding.DecodeString(public_key)
-	if err != nil {
-		return [32]byte{}, err
-	}
-	if len(public_key_slice) != 32 {
-		return [32]byte{}, fmt.Errorf("invalid conversation public key length: %d", len(public_key_slice))
-	}
-
-	var public_key_bytes [32]byte
-	copy(public_key_bytes[:], public_key_slice)
-
-	return public_key_bytes, nil
+	return crypto.ParsePublicKey(records[0].GetString("public_key"))
 }
 
 // UserPublicKey returns the public key for the given user.
-func (r *PocketBaseKeyPairRepo) UserPublicKey(userID string) ([32]byte, error) {
+func (r *PocketBaseKeyPairRepo) UserPublicKey(userID string) (crypto.PublicKey, error) {
 	const collectionName = "user_key_pairs"
 
 	records, err := r.app.FindRecordsByFilter(collectionName,
@@ -84,31 +69,17 @@ func (r *PocketBaseKeyPairRepo) UserPublicKey(userID string) ([32]byte, error) {
 		dbx.Params{"user_id": userID}, // params
 	)
 	if err != nil {
-		return [32]byte{}, err
+		return crypto.PublicKey{}, err
 	}
 
 	if len(records) == 0 {
-		return [32]byte{}, ErrNoKeyPair
+		return crypto.PublicKey{}, ErrNoKeyPair
 	}
 	if len(records) > 1 {
-		return [32]byte{}, ErrMultipleUserKeyPair
+		return crypto.PublicKey{}, ErrMultipleUserKeyPair
 	}
 
-	key_pair := records[0]
-	public_key := key_pair.GetString("public_key")
-
-	public_key_slice, err := base64.StdEncoding.DecodeString(public_key)
-	if err != nil {
-		return [32]byte{}, err
-	}
-	if len(public_key_slice) != 32 {
-		return [32]byte{}, fmt.Errorf("invalid user public key length: %d", len(public_key_slice))
-	}
-
-	var public_key_bytes [32]byte
-	copy(public_key_bytes[:], public_key_slice)
-
-	return public_key_bytes, nil
+	return crypto.ParsePublicKey(records[0].GetString("public_key"))
 }
 
 func NewPocketBaseKeyPairRepo(app core.App) *PocketBaseKeyPairRepo {

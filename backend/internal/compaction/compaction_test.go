@@ -1,12 +1,11 @@
 package compaction
 
 import (
-	"crypto/rand"
 	"encoding/base64"
 	"encoding/json"
 	"testing"
 
-	"golang.org/x/crypto/nacl/box"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/crypto/cryptotest"
 )
 
 func TestParseExtractsDelimitedJSONAndResolvesCitations(t *testing.T) {
@@ -160,10 +159,7 @@ func TestAssembleSetsMetadataAndLevel(t *testing.T) {
 func TestEncryptPayloadRoundTrips(t *testing.T) {
 	t.Parallel()
 
-	pub, priv, err := box.GenerateKey(rand.Reader)
-	if err != nil {
-		t.Fatalf("keygen: %v", err)
-	}
+	pub, priv := cryptotest.KeyPair(t)
 
 	payload := Payload{
 		Version:          PayloadVersion,
@@ -171,7 +167,7 @@ func TestEncryptPayloadRoundTrips(t *testing.T) {
 		ConversationID:   "conv1",
 		RollingNarrative: "secret summary",
 	}
-	sealed, err := EncryptPayload(payload, *pub)
+	sealed, err := EncryptPayload(payload, pub)
 	if err != nil {
 		t.Fatalf("EncryptPayload: %v", err)
 	}
@@ -185,9 +181,9 @@ func TestEncryptPayloadRoundTrips(t *testing.T) {
 	if err != nil {
 		t.Fatalf("base64 decode: %v", err)
 	}
-	opened, ok := box.OpenAnonymous(nil, ciphertext, pub, priv)
-	if !ok {
-		t.Fatal("failed to open sealed box")
+	opened, err := cryptotest.Open(priv, ciphertext, "compaction")
+	if err != nil {
+		t.Fatalf("opening compaction: %v", err)
 	}
 	var decoded Payload
 	if err := json.Unmarshal(opened, &decoded); err != nil {

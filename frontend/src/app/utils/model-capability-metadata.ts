@@ -42,7 +42,7 @@ export const EMPTY_MODEL_CAPABILITY_METADATA: ModelCapabilityMetadata = {
 // curated judgements, never inferred from name or price.
 //
 // Seed decisions (2026-06): recommended default for EU/global users is
-// gemini-3-5-flash; the Swiss (ch_only) recommended default is Qwen3.5 122B
+// gemini-3-5-flash; the Swiss (ch_only) recommended default is Kimi K2.6
 // on Infomaniak; the image default is gemini-2-5-flash-image.
 export const MODEL_CAPABILITY_METADATA: Readonly<
   Record<string, Partial<ModelCapabilityMetadata>>

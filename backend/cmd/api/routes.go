@@ -7,6 +7,9 @@ import (
 	"sync"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/hook"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/analytics"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/auth"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/billing"
@@ -20,9 +23,6 @@ import (
 	"github.com/cognos-io/chat.cognos.io/backend/internal/oauth"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/organisations"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/paddle"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/hook"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/collectors"
 	"github.com/prometheus/client_golang/prometheus/promauto"
@@ -409,6 +409,8 @@ func addPocketBaseRoutes(
 		"/api/v1/conversation-imports",
 		handler.ConversationImport(app),
 	).Bind(
+		// Up to 10,000 base64-encoded hybrid envelopes add about 15 MiB.
+		apis.BodyLimit(48<<20),
 		apis.RequireAuth(),
 		rateLimiterMiddleware(app),
 	)

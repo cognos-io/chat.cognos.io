@@ -1,6 +1,6 @@
 package hooks
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // ConfigureRateLimits applies our rate-limit policy. It defers the actual
 // mutation until OnServe so the settings PocketBase loads from the database at

@@ -745,9 +745,13 @@ export class AuthService implements OnDestroy {
     ).pipe(
       switchMap(() =>
         from(
+          // The update invalidated the token the SDK would attach automatically.
+          // Override it for this sign-in without clearing the unlocked vault.
           this._pb
             .collection(this._authCollection)
-            .authWithPassword(email, newPassword),
+            .authWithPassword(email, newPassword, {
+              headers: { Authorization: '' },
+            }),
         ),
       ),
       map((authData) => authData.record as AuthUser),

@@ -4,10 +4,10 @@ import (
 	"net/http"
 	"strings"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/auth"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // Redaction handlers back the browser PII-redaction feature
@@ -135,6 +135,9 @@ func ConversationRedactionKeyCreate(app core.App) func(e *core.RequestEvent) err
 		if req.PublicKey == "" {
 			return apis.NewBadRequestError("public_key is required", nil)
 		}
+		if err := validateHybridPublicKey(req.PublicKey); err != nil {
+			return err
+		}
 		if len(req.Keys) == 0 {
 			return apis.NewBadRequestError("at least one wrapped key is required", nil)
 		}
@@ -165,6 +168,9 @@ func ConversationRedactionKeyCreate(app core.App) func(e *core.RequestEvent) err
 			}
 			if !active {
 				return apis.NewBadRequestError("wrapped key targets a non-participant", nil)
+			}
+			if !validHybridKeyWrap(req.Keys[i].WrappedSecretKey) {
+				return apis.NewBadRequestError("Invalid wrapped key", nil)
 			}
 			if req.Keys[i].UserID == caller.ID {
 				callerIncluded = true
@@ -265,6 +271,9 @@ func ConversationRedactionEntriesCreate(app core.App) func(e *core.RequestEvent)
 			req.Entries[i].SourceID = strings.TrimSpace(req.Entries[i].SourceID)
 			if req.Entries[i].Token == "" || req.Entries[i].Data == "" {
 				return apis.NewBadRequestError("each entry requires token and data", nil)
+			}
+			if !validHybridPayload(req.Entries[i].Data) {
+				return apis.NewBadRequestError("Invalid encrypted redaction", nil)
 			}
 			if !validRedactionSourceKinds[req.Entries[i].SourceKind] {
 				return apis.NewBadRequestError("invalid source_kind", nil)

@@ -3,8 +3,8 @@ package handler
 import (
 	"net/http"
 
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/tools/router"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/router"
 )
 
 // upstreamError builds the 502 we return when a third-party call (Paddle, a

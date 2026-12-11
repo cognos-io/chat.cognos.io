@@ -2,6 +2,11 @@ import { expect, test } from '@playwright/test';
 import { randomBytes } from 'node:crypto';
 
 import { newAnonymousApi, provisionApiUser } from './api-helpers';
+import {
+  conversationDataFixture,
+  generateKeyPair,
+  sealedFixture,
+} from './crypto-helpers';
 import { setOrgPastDue, upsertOrgBilling } from './persona-helpers';
 
 // ---------------------------------------------------------------------------
@@ -32,6 +37,7 @@ type OrgMembersResponse = OrgMember[];
 
 interface OrgInviteCreateResponse {
   token: string;
+  invited_email?: string;
 }
 
 interface OrgInviteListItem {
@@ -65,7 +71,7 @@ function randomBase64(bytes: number): string {
 
 function makeUserKeyPairBody(): UserKeyPairBody {
   return {
-    public_key: randomBase64(32),
+    public_key: generateKeyPair().publicKey,
     secret_key: randomBase64(64),
     password_salt: randomBase64(16),
     unlock_scheme: 'account_key_v2',
@@ -91,7 +97,7 @@ test.describe('organisations API lifecycle', () => {
       const projectRes = await owner.api.post('/api/v1/projects', {
         data: {
           data: randomBase64(48),
-          wrapped_project_key: randomBase64(48),
+          wrapped_project_key: sealedFixture('project-key'),
           organisation: orgId,
         },
       });
@@ -102,8 +108,8 @@ test.describe('organisations API lifecycle', () => {
         `/api/v1/projects/${projectId}/conversations`,
         {
           data: {
-            data: randomBase64(48),
-            public_key: randomBase64(32),
+            data: conversationDataFixture('Project Conversation'),
+            public_key: generateKeyPair().publicKey,
             wrapped_conversation_secret_key: randomBase64(48),
           },
         },
@@ -124,7 +130,7 @@ test.describe('organisations API lifecycle', () => {
       const blockedCreateRes = await owner.api.post('/api/v1/projects', {
         data: {
           data: randomBase64(48),
-          wrapped_project_key: randomBase64(48),
+          wrapped_project_key: sealedFixture('project-key'),
           organisation: orgId,
         },
       });
@@ -141,8 +147,8 @@ test.describe('organisations API lifecycle', () => {
         }),
         await owner.api.post(`/api/v1/projects/${projectId}/conversations`, {
           data: {
-            data: randomBase64(48),
-            public_key: randomBase64(32),
+            data: conversationDataFixture('Project Conversation'),
+            public_key: generateKeyPair().publicKey,
             wrapped_conversation_secret_key: randomBase64(48),
           },
         }),
@@ -165,7 +171,10 @@ test.describe('organisations API lifecycle', () => {
       }
 
       const personalRes = await owner.api.post('/api/v1/projects', {
-        data: { data: randomBase64(48), wrapped_project_key: randomBase64(48) },
+        data: {
+          data: randomBase64(48),
+          wrapped_project_key: sealedFixture('project-key'),
+        },
       });
       expect(personalRes.status()).toBe(201);
       const { id: personalId } = (await personalRes.json()) as { id: string };
@@ -195,7 +204,7 @@ test.describe('organisations API lifecycle', () => {
       const projectRes = await owner.api.post('/api/v1/projects', {
         data: {
           data: randomBase64(48),
-          wrapped_project_key: randomBase64(48),
+          wrapped_project_key: sealedFixture('project-key'),
           organisation: orgId,
         },
       });
@@ -359,7 +368,7 @@ test.describe('organisations API lifecycle', () => {
         const pending = (await listRes.json()) as OrgInviteListItem[];
         const linkInvite = pending.find((invite) => !invite.invited_email);
         expect(linkInvite).toBeTruthy();
-        expect((linkInvite as Record<string, unknown>).token).toBeUndefined();
+        expect(linkInvite).not.toHaveProperty('token');
       });
 
       await test.step('A creates a member invite → token returned once', async () => {
@@ -390,8 +399,8 @@ test.describe('organisations API lifecycle', () => {
         expect(emailInvite!.role).toBe('member');
         expect(emailInvite!.consumed_at).toBeUndefined();
         // Token must NOT appear in list response
-        expect((emailInvite as Record<string, unknown>).token).toBeUndefined();
-        expect((emailInvite as Record<string, unknown>).token_hash).toBeUndefined();
+        expect(emailInvite).not.toHaveProperty('token');
+        expect(emailInvite).not.toHaveProperty('token_hash');
       });
 
       await test.step('B accepts invite → 200 with org + role', async () => {
@@ -459,7 +468,8 @@ test.describe('organisations API lifecycle', () => {
       await test.step('owner can read the empty usage summary before activation', async () => {
         const res = await userA.api.get(`/api/v1/orgs/${orgId}/usage`);
         expect(res.ok(), `usage: ${res.status()} ${await res.text()}`).toBe(true);
-        expect(await res.json()).toMatchObject({ total_rappen: 0, members: null });
+        // PocketBase encodes empty usage as an array, matching OrgUsageRecord.
+        expect(await res.json()).toMatchObject({ total_rappen: 0, members: [] });
       });
 
       await test.step('org billing GET for owner → inactive/missing shape', async () => {
@@ -491,7 +501,7 @@ test.describe('organisations API lifecycle', () => {
         const projectRes = await userA.api.post('/api/v1/projects', {
           data: {
             data: randomBase64(48),
-            wrapped_project_key: randomBase64(48),
+            wrapped_project_key: sealedFixture('project-key'),
             organisation: orgId,
           },
         });
@@ -523,9 +533,7 @@ test.describe('organisations API lifecycle', () => {
             data: Buffer.from(JSON.stringify({ name: 'Org Project' })).toString(
               'base64',
             ),
-            wrapped_project_key: Buffer.from(
-              'org-project-key-material-0000000000000000',
-            ).toString('base64'),
+            wrapped_project_key: sealedFixture('project-key'),
             organisation: orgId,
           },
         });
@@ -541,9 +549,7 @@ test.describe('organisations API lifecycle', () => {
         // (metadata + key wrapping change together, like the app does).
         const convRes = await userA.api.post('/api/v1/conversations', {
           data: {
-            data: Buffer.from(JSON.stringify({ title: 'Billing gate test' })).toString(
-              'base64',
-            ),
+            data: conversationDataFixture('Billing gate test'),
             expiry_duration: '',
           },
         });
@@ -559,7 +565,7 @@ test.describe('organisations API lifecycle', () => {
           `/api/v1/conversations/${conversationId}/public-key`,
           {
             data: {
-              public_key: randomBase64(32),
+              public_key: generateKeyPair().publicKey,
               public_key_signature: randomBase64(32),
             },
           },

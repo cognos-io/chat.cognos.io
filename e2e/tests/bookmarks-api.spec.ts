@@ -2,13 +2,15 @@ import { expect, test } from '@playwright/test';
 import { randomBytes } from 'node:crypto';
 
 import { newAnonymousApi, provisionApiUser } from './api-helpers';
+import {
+  conversationDataFixture,
+  generateKeyPair,
+  sealedFixture,
+} from './crypto-helpers';
 
-// A bookmark's `data` is chat content sealed CLIENT-SIDE; the server stores only
-// opaque base64. Here we round-trip an arbitrary base64 blob to prove the wire
-// contract (owner-scoped CRUD + conversation-access gate + cross-user 404); the
-// crypto itself is the client's job.
+// Seal synthetic bookmark data through the same helper as the client.
 const sealed = (payload: unknown) =>
-  Buffer.from(JSON.stringify(payload)).toString('base64');
+  sealedFixture('bookmark', new TextEncoder().encode(JSON.stringify(payload)));
 
 type ApiUser = Awaited<ReturnType<typeof provisionApiUser>>;
 
@@ -22,9 +24,7 @@ interface BookmarkList {
   items: BookmarkRecord[];
 }
 
-const CONVERSATION_DATA = Buffer.from(
-  JSON.stringify({ title: 'bookmark contract' }),
-).toString('base64');
+const CONVERSATION_DATA = conversationDataFixture('bookmark contract');
 
 // Creates a conversation (with a public key) the user is an Admin participant of,
 // so it is accessible for bookmark creation.
@@ -37,7 +37,7 @@ async function createConversation(user: ApiUser): Promise<string> {
 
   const keyRes = await user.api.post(`/api/v1/conversations/${id}/public-key`, {
     data: {
-      public_key: randomBytes(32).toString('base64'),
+      public_key: generateKeyPair().publicKey,
       public_key_signature: randomBytes(32).toString('base64'),
     },
   });

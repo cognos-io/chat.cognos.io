@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 
 	"github.com/cognos-io/chat.cognos.io/backend/internal/auth"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/projectparticipants"
@@ -73,6 +73,9 @@ func UserMemoryCreate(app core.App) func(e *core.RequestEvent) error {
 			return err
 		}
 
+		if !validHybridPayload(data) {
+			return apis.NewBadRequestError("Invalid encrypted memory", nil)
+		}
 		collection, err := app.FindCollectionByNameOrId(userMemoryCollection)
 		if err != nil {
 			return apis.NewApiError(http.StatusInternalServerError, "Failed to load collection", err)
@@ -123,6 +126,9 @@ func UserMemoryUpdate(app core.App) func(e *core.RequestEvent) error {
 		data, err := bindMemoryData(e)
 		if err != nil {
 			return err
+		}
+		if !validHybridPayload(data) {
+			return apis.NewBadRequestError("Invalid encrypted memory", nil)
 		}
 		record.Set("data", data)
 		if err := app.Save(record); err != nil {

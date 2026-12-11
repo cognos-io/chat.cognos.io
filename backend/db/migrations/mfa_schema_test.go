@@ -3,7 +3,7 @@ package migrations
 import (
 	"testing"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Sunny path: the MFA migrations add the hidden user bookkeeping fields and

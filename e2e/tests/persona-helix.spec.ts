@@ -7,12 +7,12 @@ import { join } from 'node:path';
 
 import { newAnonymousApi, provisionApiUser } from './api-helpers';
 import {
-  authBox,
+  encryptConversationData,
   generateKeyPair,
-  openAuthBox,
   openSealed,
   sealFor,
   utf8,
+  wrapConversationKey,
 } from './crypto-helpers';
 import {
   pinWorkerHasNoNetworkConsoleOrPersistence,
@@ -133,7 +133,7 @@ async function uploadClaudeJson(
 }
 
 function buildImportBody(
-  owner: { id: string },
+  owner: { userId: string },
   ownerKeys: ReturnType<typeof generateKeyPair>,
   importId: string,
   marker: string,
@@ -147,17 +147,15 @@ function buildImportBody(
     source: 'claude' as const,
     conversation: {
       id: conversationId,
-      data: authBox(
-        conversationKeys.publicKey,
-        conversationKeys.secretKey,
+      data: encryptConversationData(
+        conversationKeys,
         utf8.encode(JSON.stringify({ title: 'Helix receipt isolation' })),
       ),
       public_key: conversationKeys.publicKey,
       public_key_signature: randomBytes(32).toString('base64'),
-      wrapped_secret_key: authBox(
-        conversationKeys.publicKey,
-        ownerKeys.secretKey,
-        Buffer.from(conversationKeys.secretKey, 'base64'),
+      wrapped_secret_key: wrapConversationKey(
+        ownerKeys.publicKey,
+        conversationKeys.secretKey,
       ),
       expiry_duration: '',
     },
@@ -171,10 +169,12 @@ function buildImportBody(
               version: '1',
               content: marker,
               conversation_id: conversationId,
+              message_id: firstId,
               parent_message_id: '',
-              owner_id: owner.id,
+              owner_id: owner.userId,
             }),
           ),
+          'message',
         ),
       },
       {
@@ -187,9 +187,11 @@ function buildImportBody(
               version: '1',
               content: 'Helix assistant line',
               conversation_id: conversationId,
+              message_id: secondId,
               parent_message_id: firstId,
             }),
           ),
+          'message',
         ),
       },
     ],
@@ -473,7 +475,9 @@ test.describe('persona: Helix — import API (PER-004)', () => {
       const ownerPlaintext = (
         (await ownerMessages.json()) as { items: { data: string }[] }
       ).items.map((record) =>
-        JSON.parse(utf8.decode(openSealed(ownerBody.conversationKeys, record.data))),
+        JSON.parse(
+          utf8.decode(openSealed(ownerBody.conversationKeys, record.data, 'message')),
+        ),
       );
       expect(ownerPlaintext.map((message) => message.content)).toContain(ownerMarker);
       expect(ownerPlaintext.map((message) => message.content)).not.toContain(
@@ -492,7 +496,11 @@ test.describe('persona: Helix — import API (PER-004)', () => {
       const outsiderPlaintext = (
         (await outsiderMessages.json()) as { items: { data: string }[] }
       ).items.map((record) =>
-        JSON.parse(utf8.decode(openSealed(outsiderBody.conversationKeys, record.data))),
+        JSON.parse(
+          utf8.decode(
+            openSealed(outsiderBody.conversationKeys, record.data, 'message'),
+          ),
+        ),
       );
       expect(outsiderPlaintext.map((message) => message.content)).toContain(
         outsiderMarker,

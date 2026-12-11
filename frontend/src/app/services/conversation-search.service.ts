@@ -19,6 +19,7 @@ import {
 
 import { type AnyOrama, remove } from '@orama/orama';
 
+import { mapCryptoBatch } from '@app/crypto/batch';
 import { Conversation, sortConversationsByUpdated } from '@app/interfaces/conversation';
 import { decryptMessageData } from '@app/interfaces/message';
 
@@ -318,14 +319,18 @@ export class ConversationSearchService {
     const id = conversation.record.id;
     const cacheKey = searchCacheKey(conversation.record);
     return this._api.listConversationMessages(id, 1, 100).pipe(
-      map((response) => {
+      switchMap((response) =>
+        mapCryptoBatch(response.items, (record) =>
+          decryptMessageData(
+            record,
+            conversation.keyPair,
+            this._crypto.openSealedBox.bind(this._crypto),
+          ),
+        ),
+      ),
+      map((decrypted) => {
         // response.items arrive newest-first (backend sorts created desc).
-        const messages = response.items
-          .map((record) =>
-            decryptMessageData(record, conversation.keyPair, (bytes, keyPair) =>
-              this._crypto.openSealedBox(bytes, keyPair),
-            ),
-          )
+        const messages = decrypted
           .filter((data): data is NonNullable<typeof data> => data !== null)
           .map((data) => ({ content: data.content, deleted: data.deleted }));
 

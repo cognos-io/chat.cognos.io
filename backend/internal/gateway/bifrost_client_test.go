@@ -709,8 +709,13 @@ func TestBifrostClientCompleteLogsStructuredErrorFields(t *testing.T) {
 				Message: "provider API error: {\"error\":\"not found\"}",
 			},
 			ExtraFields: schemas.BifrostErrorExtraFields{
-				OriginalModelRequested: "google/gemma-4-31B-it",
-				ResolvedModelUsed:      "google/gemma-4-31B-it",
+				RoutingInfo: schemas.RoutingInfo{
+					Model:            "backup",
+					IsFallback:       true,
+					PrimaryModel:     new("google/gemma-4-31B-it"),
+					ResolvedKeyAlias: &schemas.ResolvedKeyAlias{ModelID: "backup-v2"},
+					Key:              "private-key-name",
+				},
 			},
 		},
 	}
@@ -728,7 +733,8 @@ func TestBifrostClientCompleteLogsStructuredErrorFields(t *testing.T) {
 		"\"status_code\":404",
 		"\"error_type\":\"provider_error\"",
 		"\"error_code\":\"not_found\"",
-		"\"resolved_model_used\":\"google/gemma-4-31B-it\"",
+		"\"original_model_requested\":\"google/gemma-4-31B-it\"",
+		"\"resolved_model_used\":\"backup-v2\"",
 	} {
 		if !strings.Contains(logBuf.String(), want) {
 			t.Fatalf("log output = %s, want substring %s", logBuf.String(), want)
@@ -737,7 +743,7 @@ func TestBifrostClientCompleteLogsStructuredErrorFields(t *testing.T) {
 
 	// The provider's free-text message (which can contain plaintext user
 	// content) must never be logged.
-	for _, notWant := range []string{"error_message", "provider API error", "not found"} {
+	for _, notWant := range []string{"error_message", "provider API error", "not found", "private-key-name"} {
 		if strings.Contains(logBuf.String(), notWant) {
 			t.Fatalf("log output = %s, must not contain %q", logBuf.String(), notWant)
 		}

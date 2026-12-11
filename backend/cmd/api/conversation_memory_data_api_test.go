@@ -1,20 +1,17 @@
 package main
 
 import (
-	"encoding/base64"
 	"net/http"
 	"strings"
 	"testing"
 
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tests"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tests"
 )
 
 // The per-chat memory switch flips a flag INSIDE the client-encrypted data, so
 // the wire payload is just the re-encrypted blob. The server stores it verbatim.
-var memoryDataBlob = base64.StdEncoding.EncodeToString(
-	[]byte(`{"title":"Seeded","memoryDisabled":true}`),
-)
+var memoryDataBlob = fixtureConversationData(`{"title":"Seeded","memoryDisabled":true}`)
 
 func TestConversationMemoryDataUpdate(t *testing.T) {
 	t.Parallel()

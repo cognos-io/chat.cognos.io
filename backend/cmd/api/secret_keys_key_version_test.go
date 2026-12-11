@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tests"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tests"
 )
 
 func TestConversationSecretKeysKeyVersionFieldExists(t *testing.T) {
@@ -61,7 +61,7 @@ func TestConversationSecretKeyCreateStampsConversationKeyVersion(t *testing.T) {
 		Method: http.MethodPost,
 		URL:    "/api/v1/conversations/" + conversationID + "/secret-key",
 		Body: strings.NewReader(`{
-			"secret_key": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD="
+			"secret_key": "` + fixtureKeyWrap(2) + `"
 		}`),
 		ExpectedStatus: http.StatusCreated,
 		ExpectedContent: []string{
@@ -147,7 +147,7 @@ func TestConversationSecretKeyCreateDefaultsToVersionOne(t *testing.T) {
 		Method: http.MethodPost,
 		URL:    "/api/v1/conversations/" + conversationID + "/secret-key",
 		Body: strings.NewReader(`{
-			"secret_key": "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE="
+			"secret_key": "` + fixtureKeyWrap(1) + `"
 		}`),
 		ExpectedStatus: http.StatusCreated,
 		ExpectedContent: []string{

@@ -2,10 +2,13 @@ package crypto
 
 import (
 	"bytes"
-	"crypto/rand"
+	"crypto/hpke"
+	"encoding/base64"
+	"encoding/json"
+	"os"
 	"testing"
 
-	"golang.org/x/crypto/nacl/box"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/crypto/cryptotest"
 	"golang.org/x/crypto/nacl/secretbox"
 )
 
@@ -59,17 +62,99 @@ func TestNewSymmetricKeyReturns32RandomBytes(t *testing.T) {
 	}
 }
 
+func TestStorageInteroperability(t *testing.T) {
+	t.Parallel()
+	// Both implementations seal to the same synthetic, all-zero X-Wing seed.
+	// The matching browser test consumes the same checked-in envelopes.
+	fixture, err := os.ReadFile("testdata/hpke.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var vectors struct {
+		Go      []byte `json:"goEnvelope"`
+		Browser []byte `json:"browserEnvelope"`
+	}
+	if err := json.Unmarshal(fixture, &vectors); err != nil {
+		t.Fatal(err)
+	}
+	private, err := hpke.MLKEM768X25519().NewPrivateKey(make([]byte, 32))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, envelope := range map[string][]byte{"go": vectors.Go, "browser": vectors.Browser} {
+		t.Run(name, func(t *testing.T) {
+			const want = "Cognos interoperability"
+			if len(envelope) != EnvelopeOverhead+len(want) {
+				t.Fatalf("envelope size = %d, want %d", len(envelope), EnvelopeOverhead+len(want))
+			}
+			got, err := cryptotest.Open(private, envelope, "message")
+			if err != nil || string(got) != want {
+				t.Fatalf("Open() = %q, %v, want %q, nil", got, err, want)
+			}
+		})
+	}
+}
+
+func TestParsePublicKey(t *testing.T) {
+	t.Parallel()
+	valid, _ := cryptotest.KeyPair(t)
+	missingCurve := valid
+	clear(missingCurve[len(missingCurve)-32:])
+	encoded := base64.StdEncoding.EncodeToString(valid[:])
+	if got, err := ParsePublicKey(encoded); err != nil || got != valid {
+		t.Fatalf("ParsePublicKey(valid) err = %v, matching key = %v", err, got == valid)
+	}
+	for name, input := range map[string]string{
+		"malformed":            "!",
+		"legacy":               base64.StdEncoding.EncodeToString(valid[:32]),
+		"truncated":            base64.StdEncoding.EncodeToString(valid[:1215]),
+		"oversized":            base64.StdEncoding.EncodeToString(append(valid[:], 0)),
+		"non-canonical ML-KEM": base64.StdEncoding.EncodeToString(bytes.Repeat([]byte{255}, len(valid))),
+		"missing X25519":       base64.StdEncoding.EncodeToString(missingCurve[:]),
+		"line breaks":          encoded + "\n",
+		"empty":                "",
+	} {
+		t.Run(name, func(t *testing.T) {
+			if _, err := ParsePublicKey(input); err == nil {
+				t.Fatal("ParsePublicKey() err = nil, want error")
+			}
+		})
+	}
+}
+
+func TestAsymmetricEncryptAuthenticatesPurposeAndPayload(t *testing.T) {
+	t.Parallel()
+	pub, priv := cryptotest.KeyPair(t)
+	if _, err := AsymmetricEncrypt(pub, nil, ""); err == nil {
+		t.Error("AsymmetricEncrypt(empty purpose) err = nil, want error")
+	}
+	sealed, err := AsymmetricEncrypt(pub, []byte("payload"), "message")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := cryptotest.Open(priv, sealed, "attachment-key"); err == nil {
+		t.Fatal("message opened as attachment key")
+	}
+	for _, offset := range []int{0, 4, len(sealed) - 1} {
+		corrupt := bytes.Clone(sealed)
+		corrupt[offset] ^= 1
+		if _, err := cryptotest.Open(priv, corrupt, "message"); err == nil {
+			t.Errorf("opened envelope modified at byte %d", offset)
+		}
+	}
+	if _, err := AsymmetricEncrypt(PublicKey{}, nil, "message"); err == nil {
+		t.Error("AsymmetricEncrypt(zero key) err = nil, want error")
+	}
+}
+
 func TestAsymmetricEncryptRoundTrip(t *testing.T) {
 	t.Parallel()
 
-	recipientPub, recipientPriv, err := box.GenerateKey(rand.Reader)
-	if err != nil {
-		t.Fatalf("box.GenerateKey() err = %v, want nil", err)
-	}
+	recipientPub, recipientPriv := cryptotest.KeyPair(t)
 
 	message := []byte("the quick brown fox jumps over the lazy dog")
 
-	ciphertext, err := AsymmetricEncrypt(*recipientPub, message)
+	ciphertext, err := AsymmetricEncrypt(recipientPub, message, "message")
 	if err != nil {
 		t.Fatalf("AsymmetricEncrypt() err = %v, want nil", err)
 	}
@@ -77,9 +162,9 @@ func TestAsymmetricEncryptRoundTrip(t *testing.T) {
 		t.Fatal("AsymmetricEncrypt() ciphertext equals plaintext")
 	}
 
-	plaintext, ok := box.OpenAnonymous(nil, ciphertext, recipientPub, recipientPriv)
-	if !ok {
-		t.Fatal("box.OpenAnonymous(...) ok = false, want true")
+	plaintext, err := cryptotest.Open(recipientPriv, ciphertext, "message")
+	if err != nil {
+		t.Fatalf("opening message: %v", err)
 	}
 	if !bytes.Equal(plaintext, message) {
 		t.Errorf("decrypted plaintext = %q, want %q", plaintext, message)
@@ -89,18 +174,15 @@ func TestAsymmetricEncryptRoundTrip(t *testing.T) {
 func TestAsymmetricEncryptIsNonDeterministic(t *testing.T) {
 	t.Parallel()
 
-	recipientPub, _, err := box.GenerateKey(rand.Reader)
-	if err != nil {
-		t.Fatalf("box.GenerateKey() err = %v, want nil", err)
-	}
+	recipientPub, _ := cryptotest.KeyPair(t)
 
 	message := []byte("repeat me")
 
-	a, err := AsymmetricEncrypt(*recipientPub, message)
+	a, err := AsymmetricEncrypt(recipientPub, message, "message")
 	if err != nil {
 		t.Fatalf("first AsymmetricEncrypt() err = %v, want nil", err)
 	}
-	b, err := AsymmetricEncrypt(*recipientPub, message)
+	b, err := AsymmetricEncrypt(recipientPub, message, "message")
 	if err != nil {
 		t.Fatalf("second AsymmetricEncrypt() err = %v, want nil", err)
 	}
@@ -113,22 +195,16 @@ func TestAsymmetricEncryptIsNonDeterministic(t *testing.T) {
 func TestAsymmetricEncryptCannotBeOpenedByWrongRecipient(t *testing.T) {
 	t.Parallel()
 
-	recipientPub, _, err := box.GenerateKey(rand.Reader)
-	if err != nil {
-		t.Fatalf("recipient box.GenerateKey() err = %v, want nil", err)
-	}
-	wrongPub, wrongPriv, err := box.GenerateKey(rand.Reader)
-	if err != nil {
-		t.Fatalf("wrong box.GenerateKey() err = %v, want nil", err)
-	}
+	recipientPub, _ := cryptotest.KeyPair(t)
+	_, wrongPriv := cryptotest.KeyPair(t)
 
-	ciphertext, err := AsymmetricEncrypt(*recipientPub, []byte("secret"))
+	ciphertext, err := AsymmetricEncrypt(recipientPub, []byte("secret"), "message")
 	if err != nil {
 		t.Fatalf("AsymmetricEncrypt() err = %v, want nil", err)
 	}
 
-	if _, ok := box.OpenAnonymous(nil, ciphertext, wrongPub, wrongPriv); ok {
-		t.Error("box.OpenAnonymous(...) with wrong recipient ok = true, want false")
+	if _, err := cryptotest.Open(wrongPriv, ciphertext, "message"); err == nil {
+		t.Error("opened message with wrong recipient key")
 	}
 }
 

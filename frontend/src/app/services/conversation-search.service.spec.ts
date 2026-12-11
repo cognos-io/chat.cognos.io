@@ -75,7 +75,7 @@ describe('ConversationSearchService', () => {
   const decryptsTo = (conversationId: string, content: string): void => {
     openSealedBox.mockReturnValue(
       new TextEncoder().encode(
-        JSON.stringify({ content, conversation_id: conversationId }),
+        JSON.stringify({ content, message_id: 'm1', conversation_id: conversationId }),
       ),
     );
   };

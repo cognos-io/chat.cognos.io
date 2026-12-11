@@ -22,10 +22,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tests"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tests"
 
 	"github.com/cognos-io/chat.cognos.io/backend/internal/config"
 )
@@ -573,7 +573,7 @@ func TestOrgAuditEventRecordedOnParticipantAdd(t *testing.T) {
 	// The wrapped key is a base64 blob — the pin below proves it never
 	// leaks into the audit row.
 	body := `{"user_id":"` + auditTestUser2ID + `","role":"Editor","wrapped_project_key":"` +
-		strings.Repeat("QWJjZDEyMzQ", 4) + `"}`
+		fixtureKeyWrap(1) + `"}`
 
 	scenario := tests.ApiScenario{
 		Name:            "project participant add records org.project.participant_added",
@@ -633,7 +633,7 @@ func TestOrgAuditEventRecordedOnProjectRotate(t *testing.T) {
 	t.Parallel()
 
 	body := `{"new_key_version":2,"wrapped_project_keys":[{"user_id":"` + auditTestUser1ID +
-		`","wrapped_project_key":"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN="}],"rewrapped_conversation_keys":[]}`
+		`","wrapped_project_key":"` + fixtureKeyWrap(2) + `"}],"rewrapped_conversation_keys":[]}`
 
 	scenario := tests.ApiScenario{
 		Name:            "project key rotation records org.project.rotated",

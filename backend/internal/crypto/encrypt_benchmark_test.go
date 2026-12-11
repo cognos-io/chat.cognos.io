@@ -4,7 +4,7 @@ import (
 	"crypto/rand"
 	"testing"
 
-	"golang.org/x/crypto/nacl/box"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/crypto/cryptotest"
 )
 
 // Assumption:
@@ -13,21 +13,18 @@ import (
 //  - Average message size = 1024 tokens = 2048 bytes
 
 func benchmarkAsymmetricEncrypt(dataSizeKB int, b *testing.B) {
-	recipientPublicKey, _, err := box.GenerateKey(rand.Reader)
-	if err != nil {
-		b.Fatal(err)
-	}
+	recipientPublicKey, _ := cryptotest.KeyPair(b)
 
 	// Generate a random message of dataSizeKB KB
 	message := make([]byte, dataSizeKB*1024)
-	_, err = rand.Read(message)
+	_, err := rand.Read(message)
 	if err != nil {
 		b.Fatal(err)
 	}
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_, err := AsymmetricEncrypt(*recipientPublicKey, message)
+		_, err := AsymmetricEncrypt(recipientPublicKey, message, "message")
 		if err != nil {
 			b.Fatal(err)
 		}
@@ -35,14 +32,11 @@ func benchmarkAsymmetricEncrypt(dataSizeKB int, b *testing.B) {
 }
 
 func benchmarkSymmetricEncrypt(dataSizeKB int, b *testing.B) {
-	recipientPublicKey, _, err := box.GenerateKey(rand.Reader)
-	if err != nil {
-		b.Fatal(err)
-	}
+	recipientPublicKey, _ := cryptotest.KeyPair(b)
 
 	// Generate a random message of dataSizeKB KB
 	message := make([]byte, dataSizeKB*1024)
-	_, err = rand.Read(message)
+	_, err := rand.Read(message)
 	if err != nil {
 		b.Fatal(err)
 	}
@@ -54,7 +48,7 @@ func benchmarkSymmetricEncrypt(dataSizeKB int, b *testing.B) {
 			b.Fatal(err)
 		}
 		// Need to benchmark both encrypting the message and encrypting the symmetric key
-		_, err = AsymmetricEncrypt(*recipientPublicKey, symmetricKey[:])
+		_, err = AsymmetricEncrypt(recipientPublicKey, symmetricKey[:], "attachment-key")
 		if err != nil {
 			b.Fatal(err)
 		}

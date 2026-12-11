@@ -2,8 +2,9 @@ package main
 
 import (
 	"context"
-	"crypto/rand"
+	"crypto/hpke"
 	"encoding/base64"
+	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
@@ -12,15 +13,16 @@ import (
 	"testing"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tests"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/analytics"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/billing"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/chat"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/crypto"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/crypto/cryptotest"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/gateway"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tests"
-	"golang.org/x/crypto/nacl/box"
 )
 
 type stubConversationRepo struct {
@@ -308,6 +310,23 @@ func TestCompletionReasoningBudgetFitsWithinOutputCeiling(t *testing.T) {
 	scenario.Test(t)
 }
 
+func openStoredMessage(t testing.TB, record *core.Record, recipient hpke.PrivateKey) chat.MessageRecordData {
+	t.Helper()
+	ciphertext, err := base64.StdEncoding.DecodeString(record.GetString("data"))
+	if err != nil {
+		t.Fatalf("decoding stored message: %v", err)
+	}
+	plaintext, err := cryptotest.Open(recipient, ciphertext, "message")
+	if err != nil {
+		t.Fatalf("opening stored message: %v", err)
+	}
+	var message chat.MessageRecordData
+	if err := json.Unmarshal(plaintext, &message); err != nil {
+		t.Fatalf("unmarshalling stored message: %v", err)
+	}
+	return message
+}
+
 func TestConversationCompletePersistsEncryptedMessages(t *testing.T) {
 	t.Parallel()
 
@@ -340,7 +359,7 @@ func TestConversationCompletePersistsEncryptedMessages(t *testing.T) {
 	}
 
 	conversationID := "convcomp0000001"
-	var conversationPublicKey [32]byte
+	conversationPublicKey, recipient := cryptotest.KeyPair(t)
 
 	scenario := tests.ApiScenario{
 		Name:   "conversation complete persists encrypted user and assistant messages",
@@ -373,7 +392,7 @@ func TestConversationCompletePersistsEncryptedMessages(t *testing.T) {
 		},
 		BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
 			withRecordAuth("users", "test1@example.com")(t, app, e)
-			conversationPublicKey = seedConversationRecord(t, app, conversationID)
+			seedOwnedConversation(t, app, conversationID, "test1@example.com")
 		},
 		AfterTestFunc: func(t testing.TB, app *tests.TestApp, _ *http.Response) {
 			records, err := app.FindRecordsByFilter(
@@ -390,11 +409,13 @@ func TestConversationCompletePersistsEncryptedMessages(t *testing.T) {
 			if len(records) != 2 {
 				t.Fatalf("FindRecordsByFilter(messages) len = %d, want %d", len(records), 2)
 			}
+			want := map[string]bool{"hello there": true, "hello back": true}
 			for i, record := range records {
-				ciphertext := record.GetString("data")
-				if strings.Contains(ciphertext, "hello there") || strings.Contains(ciphertext, "hello back") {
-					t.Fatalf("messages[%d].data contains plaintext, got %q", i, ciphertext)
+				message := openStoredMessage(t, record, recipient)
+				if message.ConversationID != conversationID || !want[message.Content] {
+					t.Fatalf("message %d did not match the expected conversation and content", i)
 				}
+				delete(want, message.Content)
 			}
 		},
 	}
@@ -423,7 +444,7 @@ func TestConversationCompleteStreamPersistsEncryptedMessages(t *testing.T) {
 	}
 
 	conversationID := "convstream00001"
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 
 	scenario := tests.ApiScenario{
 		Name:           "conversation complete stream persists encrypted messages",
@@ -535,7 +556,7 @@ func TestConversationCompleteStreamPersistsAndBillsAfterClientDisconnect(t *test
 
 	ledgerRepo := &recordingLedgerRepo{}
 	conversationID := "convdisc0000001"
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 
 	gatewayClient := &gateway.MockClient{
 		CompleteStreamFunc: func(_ context.Context, req gateway.CompleteRequest) (<-chan gateway.CompleteStreamEvent, error) {
@@ -634,7 +655,7 @@ func TestConversationCompleteStreamPersistsAndBillsAfterClientDisconnect(t *test
 func TestConversationCompleteStopCancelsUpstreamAndPersistsPartial(t *testing.T) {
 	conversationID := "convstop0000001"
 	requestID := "req-stop-1"
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 
 	started := make(chan struct{})
 	ctxCancelled := make(chan struct{})
@@ -1486,7 +1507,7 @@ func TestConversationCompleteCleansUpRequestMessageOnProviderError(t *testing.T)
 			return gateway.CompleteResponse{}, errors.New("provider down")
 		},
 	}
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 
 	scenario := tests.ApiScenario{
 		Name:   "conversation complete cleans up request message on provider error",
@@ -1553,7 +1574,7 @@ func TestConversationRegeneratePersistsAssistantSibling(t *testing.T) {
 
 	conversationID := "convregen000001"
 	parentMessageID := "msgregenparent1"
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 
 	scenario := tests.ApiScenario{
 		Name:   "regenerate persists an assistant sibling with no new user message",
@@ -1636,7 +1657,7 @@ func TestConversationRegenerateRejectsForeignParentMessage(t *testing.T) {
 	conversationID := "convregen000002"
 	otherConversationID := "convregen000003"
 	foreignMessageID := "msgforeignparen"
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 
 	scenario := tests.ApiScenario{
 		Name:   "regenerate rejects a parent message from another conversation",
@@ -1675,7 +1696,7 @@ func TestConversationRegenerateRejectsForeignParentMessage(t *testing.T) {
 	scenario.Test(t)
 }
 
-func seedConversationRecord(t testing.TB, app *tests.TestApp, conversationID string) [32]byte {
+func seedConversationRecord(t testing.TB, app *tests.TestApp, conversationID string) crypto.PublicKey {
 	t.Helper()
 
 	userRecord, err := app.FindAuthRecordByEmail("users", "test1@example.com")
@@ -1683,10 +1704,7 @@ func seedConversationRecord(t testing.TB, app *tests.TestApp, conversationID str
 		t.Fatalf("FindAuthRecordByEmail(users, test1@example.com) error = %v", err)
 	}
 
-	publicKey, _, err := box.GenerateKey(rand.Reader)
-	if err != nil {
-		t.Fatalf("GenerateKey() error = %v", err)
-	}
+	publicKey, _ := cryptotest.KeyPair(t)
 
 	conversationCollection, err := app.FindCollectionByNameOrId("conversations")
 	if err != nil {
@@ -1706,7 +1724,7 @@ func seedConversationRecord(t testing.TB, app *tests.TestApp, conversationID str
 	// conversation.
 	seedParticipant(t, app, conversationID, userRecord.Id, "Admin")
 
-	return *publicKey
+	return publicKey
 }
 
 func TestConversationCompleteRejectsNonParticipant(t *testing.T) {
@@ -1724,7 +1742,7 @@ func TestConversationCompleteRejectsNonParticipant(t *testing.T) {
 			return gateway.CompleteResponse{}, nil
 		},
 	}
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 
 	scenario := tests.ApiScenario{
 		Name:   "non-participant cannot complete against another user's conversation",

@@ -275,14 +275,28 @@ describe('decryptMessageData', () => {
   } as never;
 
   it('returns the parsed data on a clean decrypt + binding (happy path)', () => {
-    const open = () => enc({ content: 'hi', conversation_id: 'c1' });
+    const open = () => enc({ message_id: 'm1', content: 'hi', conversation_id: 'c1' });
     const result = decryptMessageData(
-      { data: 'AAAA', conversation: 'c1' },
+      { id: 'm1', data: 'AAAA', conversation: 'c1' },
       keyPair,
       open,
     );
     expect(result?.content).toBe('hi');
   });
+
+  it.each([undefined, '', 'other', 42])(
+    'rejects an invalid stored Message ID %s',
+    (message_id) => {
+      const open = () => enc({ content: 'hi', message_id, conversation_id: 'c1' });
+      expect(
+        decryptMessageData(
+          { id: 'm1', data: 'AAAA', conversation: 'c1' },
+          keyPair,
+          open,
+        ),
+      ).toBeNull();
+    },
+  );
 
   it('returns null when the decrypted payload fails schema validation', () => {
     // Bad citations type → MessageData.parse throws → decryptMessageData swallows
@@ -290,14 +304,15 @@ describe('decryptMessageData', () => {
     // indexing junk or surfacing a decrypt-failed placeholder.
     const open = () => enc({ content: 'hi', citations: 'not-an-array' });
     expect(
-      decryptMessageData({ data: 'AAAA', conversation: 'c1' }, keyPair, open),
+      decryptMessageData({ id: 'm1', data: 'AAAA', conversation: 'c1' }, keyPair, open),
     ).toBeNull();
   });
 
   it('returns null on a conversation binding mismatch', () => {
-    const open = () => enc({ content: 'hi', conversation_id: 'OTHER' });
+    const open = () =>
+      enc({ message_id: 'm1', content: 'hi', conversation_id: 'OTHER' });
     expect(
-      decryptMessageData({ data: 'AAAA', conversation: 'c1' }, keyPair, open),
+      decryptMessageData({ id: 'm1', data: 'AAAA', conversation: 'c1' }, keyPair, open),
     ).toBeNull();
   });
 });

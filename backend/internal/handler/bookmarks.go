@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 
 	"github.com/cognos-io/chat.cognos.io/backend/internal/auth"
 )
@@ -96,6 +96,9 @@ func BookmarkCreate(app core.App) func(e *core.RequestEvent) error {
 			return apis.NewNotFoundError("Conversation not found", nil)
 		}
 
+		if !validHybridPayload(data) {
+			return apis.NewBadRequestError("Invalid encrypted bookmark", nil)
+		}
 		collection, err := app.FindCollectionByNameOrId(bookmarksCollection)
 		if err != nil {
 			return apis.NewApiError(http.StatusInternalServerError, "Failed to load collection", err)

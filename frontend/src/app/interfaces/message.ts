@@ -15,12 +15,10 @@ export type MessageDataVersion = z.infer<typeof MessageDataVersion>;
 export const MessageAttachment = z.object({
   kind: z.string(), // e.g. "generated_image" or "user_upload"
   mime_type: z.string(),
-  // base64(SealAnonymous(conversationPublicKey, fileSymKey)) — unsealed with the
-  // conversation secret key to recover the symmetric key that decrypts the file.
-  // Present for generated images; absent for user uploads, whose keys live in the
-  // encrypted conversation_attachments manifest (backend omits it via omitempty).
+  // A generated image's symmetric key, sealed to the Conversation with hybrid
+  // HPKE. Uploaded file keys live in the owner's encrypted Library manifest.
   sealed_key: z.string().optional(),
-  // References a conversation_attachments record for user uploads. Absent for
+  // References a user_attachments record for user uploads. Absent for
   // generated images, whose bytes live on the message record itself.
   attachment_id: z.string().optional(),
   // The protected file's name on the message record (used to fetch the bytes).
@@ -72,6 +70,8 @@ export const MessageData = z.object({
   // exposes it. Encrypted at rest alongside content; mirrors the backend's
   // MessageRecordData.Reasoning. Optional and absent for most messages.
   reasoning: z.string().optional(),
+  // Streaming and temporary Messages may have no persisted ID yet.
+  message_id: z.string().optional(),
   conversation_id: z.string().optional(),
   parent_message_id: z.string().optional(),
   // RFC 3339 timestamp set by the backend inside the encrypted blob, so no
@@ -152,17 +152,19 @@ export const isMessageFromUser = (messageData: MessageData): boolean => {
   return messageData.owner_id !== undefined && messageData.owner_id.trim() !== '';
 };
 
-// assertMessageBindings is the second-line defence after sealed-box decryption.
-// Even if a sealed box opens (the keypair is correct), the decrypted payload
-// must still claim to belong to the conversation and parent we read it from —
-// otherwise an attacker who swaps ciphertext across rows could rebind a message
-// into a different thread. Throwing here forces the caller to discard it rather
-// than trust it. Shared by MessageService (display) and the search index so both
-// apply the identical binding rule.
+// The encrypted ID ties a persisted Message to its row, even between siblings
+// that share a Conversation key and parent.
 export const assertMessageBindings = (
-  decrypted: { conversation_id?: string; parent_message_id?: string },
-  record: { conversation: string; parent_message?: string },
+  decrypted: {
+    message_id?: string;
+    conversation_id?: string;
+    parent_message_id?: string;
+  },
+  record: { id: string; conversation: string; parent_message?: string },
 ): void => {
+  if (!decrypted.message_id || decrypted.message_id !== record.id) {
+    throw new Error('Message ID binding mismatch');
+  }
   if (decrypted.conversation_id && decrypted.conversation_id !== record.conversation) {
     throw new Error('Message conversation binding mismatch');
   }
@@ -174,21 +176,19 @@ export const assertMessageBindings = (
   }
 };
 
-// decryptMessageData is the stateless decrypt+verify path used by the search
-// index. It does NOT touch any active-conversation state (unlike
-// MessageService.decryptMessage), so search hydration can decrypt arbitrary
-// conversations without mutating the open chat. Returns null on any failure
-// (bad keypair, parse error, binding mismatch) so callers index nothing rather
-// than the "Failed to decrypt message" placeholder. `openSealedBox` is injected
-// to keep this module free of the Angular CryptoService dependency.
+// Every reader discards invalid data before displaying, indexing or exporting it.
 export const decryptMessageData = (
-  record: { data: string; conversation: string; parent_message?: string },
+  record: { id: string; data: string; conversation: string; parent_message?: string },
   keyPair: KeyPair,
-  openSealedBox: (sealedBox: Uint8Array, keyPair: KeyPair) => Uint8Array,
+  openSealedBox: (
+    sealedBox: Uint8Array,
+    keyPair: KeyPair,
+    purpose: 'message',
+  ) => Uint8Array,
 ): MessageData | null => {
   try {
     const decrypted = parseMessageData(
-      openSealedBox(Base64.toUint8Array(record.data), keyPair),
+      openSealedBox(Base64.toUint8Array(record.data), keyPair, 'message'),
     );
     assertMessageBindings(decrypted, record);
     return decrypted;

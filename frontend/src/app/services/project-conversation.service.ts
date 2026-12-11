@@ -5,12 +5,12 @@ import {
   EMPTY,
   Observable,
   catchError,
+  defer,
   forkJoin,
   map,
   of,
   switchMap,
   tap,
-  throwError,
 } from 'rxjs';
 
 import { Base64 } from 'js-base64';
@@ -18,6 +18,7 @@ import { Base64 } from 'js-base64';
 import {
   Conversation,
   ConversationData,
+  ConversationRecord,
   parseConversationData,
   serializeConversationData,
   sortConversationsByUpdated,
@@ -27,7 +28,6 @@ import { CognosApiService } from './cognos-api.service';
 import { ConversationService } from './conversation.service';
 import { CryptoService } from './crypto.service';
 import { ProjectService } from './project.service';
-import { VaultService } from './vault.service';
 
 /**
  * ProjectConversationService owns the conversations that live inside a project.
@@ -48,7 +48,6 @@ export class ProjectConversationService {
   private readonly _api = inject(CognosApiService);
   private readonly _conversations = inject(ConversationService);
   private readonly _projects = inject(ProjectService);
-  private readonly _vault = inject(VaultService);
 
   // Driven by ProjectService: whenever the decrypted projects change we
   // (re)load their conversations and merge them into ConversationService, so
@@ -109,8 +108,11 @@ export class ProjectConversationService {
    */
   create(project: Project, data: ConversationData): Observable<Conversation> {
     const keyPair = this._crypto.newKeyPair();
-    const sharedKey = this._crypto.sharedKey(keyPair.publicKey, keyPair.secretKey);
-    const encryptedData = this._crypto.box(serializeConversationData(data), sharedKey);
+    const encryptedData = this._crypto.sealPrivate(
+      serializeConversationData(data),
+      keyPair,
+      'conversation-data',
+    );
     const wrappedSecretKey = this._crypto.secretBox(
       keyPair.secretKey,
       project.contentKey,
@@ -150,56 +152,34 @@ export class ProjectConversationService {
         wrapped_conversation_secret_key: Base64.fromUint8Array(wrappedSecretKey),
       })
       .pipe(
-        map((record) => {
-          const moved: Conversation = {
-            record: {
-              ...conversation.record,
-              ...record,
-              project: project.record.id,
-            },
-            decryptedData: conversation.decryptedData,
-            keyPair: conversation.keyPair,
-          };
-          this._conversations.upsertConversations([moved]);
-          return moved;
-        }),
+        map((record) => this.applyProjectMove(conversation, record, project.record.id)),
       );
   }
 
   removeFromProject(conversation: Conversation): Observable<Conversation> {
-    const userSecretKey = this._vault.keyPair()?.secretKey;
-    if (!userSecretKey) {
-      return throwError(() => new Error('User key pair not found'));
-    }
-    const sharedKey = this._crypto.sharedKey(
-      conversation.keyPair.publicKey,
-      userSecretKey,
-    );
-    const wrappedSecretKey = this._crypto.box(
-      conversation.keyPair.secretKey,
-      sharedKey,
-    );
-
-    return this._api
-      .updateConversationProject(conversation.record.id, {
+    return defer(() =>
+      this._api.updateConversationProject(conversation.record.id, {
         project_id: '',
-        wrapped_secret_key: Base64.fromUint8Array(wrappedSecretKey),
-      })
-      .pipe(
-        map((record) => {
-          const moved: Conversation = {
-            record: {
-              ...conversation.record,
-              ...record,
-              project: undefined,
-            },
-            decryptedData: conversation.decryptedData,
-            keyPair: conversation.keyPair,
-          };
-          this._conversations.upsertConversations([moved]);
-          return moved;
-        }),
-      );
+        ...this._conversations.wrapConversationKey(
+          conversation.record.id,
+          conversation.keyPair,
+        ),
+      }),
+    ).pipe(map((record) => this.applyProjectMove(conversation, record)));
+  }
+
+  private applyProjectMove(
+    conversation: Conversation,
+    record: ConversationRecord,
+    project?: string,
+  ): Conversation {
+    const moved: Conversation = {
+      record: { ...conversation.record, ...record, project },
+      decryptedData: conversation.decryptedData,
+      keyPair: conversation.keyPair,
+    };
+    this._conversations.upsertConversations([moved]);
+    return moved;
   }
 
   private fetchForProject(project: Project): Observable<Conversation[]> {
@@ -228,9 +208,12 @@ export class ProjectConversationService {
         project.contentKey,
       );
       const keyPair = this._crypto.keyPairFromSecretKey(conversationSecretKey);
-      const sharedKey = this._crypto.sharedKey(keyPair.publicKey, keyPair.secretKey);
       const decryptedData = parseConversationData(
-        this._crypto.openBox(Base64.toUint8Array(record.data), sharedKey),
+        this._crypto.openPrivate(
+          Base64.toUint8Array(record.data),
+          keyPair,
+          'conversation-data',
+        ),
       );
       return { record: projectConversationRecord(record), decryptedData, keyPair };
     } catch (error) {

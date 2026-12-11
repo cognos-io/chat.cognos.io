@@ -6,12 +6,12 @@ import (
 	"sort"
 	"strings"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/auth"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/participants"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
 )
 
 // publicShareCollectionName is the collection backing public-link sharing.
@@ -83,6 +83,49 @@ type publicConversationResponse struct {
 	RedactionPublicKey        string `json:"redaction_public_key,omitempty"`
 }
 
+func (req *createPublicShareRequest) validate() error {
+	req.PublicKey = strings.TrimSpace(req.PublicKey)
+	req.WrappedConversationSecretKey = strings.TrimSpace(req.WrappedConversationSecretKey)
+	req.ShareSecret = strings.TrimSpace(req.ShareSecret)
+	if req.PublicKey == "" || req.WrappedConversationSecretKey == "" || req.ShareSecret == "" {
+		return apis.NewBadRequestError(
+			"public_key, wrapped_conversation_secret_key and share_secret are required",
+			nil,
+		)
+	}
+	if err := validateHybridPublicKey(req.PublicKey); err != nil {
+		return err
+	}
+
+	if !validHybridKeyWrap(req.WrappedConversationSecretKey) || !validHybridKeyWrap(req.ShareSecret) {
+		return apis.NewBadRequestError("Invalid wrapped key", nil)
+	}
+	// Default to the safe mode. Include-sensitive must carry the redaction
+	// key material the anonymous reader needs to hydrate placeholders.
+	if req.Mode == "" {
+		req.Mode = shareModeRedactedOnly
+	}
+	req.WrappedRedactionSecretKey = strings.TrimSpace(req.WrappedRedactionSecretKey)
+	req.RedactionPublicKey = strings.TrimSpace(req.RedactionPublicKey)
+	if req.Mode == shareModeIncludeSensitive {
+		if req.WrappedRedactionSecretKey == "" || req.RedactionPublicKey == "" {
+			return apis.NewBadRequestError(
+				"include_sensitive shares require wrapped_redaction_secret_key and redaction_public_key",
+				nil,
+			)
+		}
+		if !validHybridKeyWrap(req.WrappedRedactionSecretKey) {
+			return apis.NewBadRequestError("Invalid wrapped key", nil)
+		}
+		if err := validateHybridPublicKey(req.RedactionPublicKey); err != nil {
+			return err
+		}
+	} else if req.Mode != shareModeRedactedOnly {
+		return apis.NewBadRequestError("invalid mode", nil)
+	}
+	return nil
+}
+
 // ConversationPublicShareCreate publishes a public link for the conversation.
 // Admin-only, matching participant-add and key-rotation. The client computes
 // all the crypto; the server mints the random token and stamps the current
@@ -120,31 +163,8 @@ func ConversationPublicShareCreate(app core.App) func(e *core.RequestEvent) erro
 		if err := e.BindBody(&req); err != nil {
 			return apis.NewBadRequestError("Failed to read request data", err)
 		}
-		req.PublicKey = strings.TrimSpace(req.PublicKey)
-		req.WrappedConversationSecretKey = strings.TrimSpace(req.WrappedConversationSecretKey)
-		req.ShareSecret = strings.TrimSpace(req.ShareSecret)
-		if req.PublicKey == "" || req.WrappedConversationSecretKey == "" || req.ShareSecret == "" {
-			return apis.NewBadRequestError(
-				"public_key, wrapped_conversation_secret_key and share_secret are required",
-				nil,
-			)
-		}
-
-		// Default to the safe mode. Include-sensitive must carry the redaction
-		// key material the anonymous reader needs to hydrate placeholders.
-		mode := shareModeRedactedOnly
-		req.WrappedRedactionSecretKey = strings.TrimSpace(req.WrappedRedactionSecretKey)
-		req.RedactionPublicKey = strings.TrimSpace(req.RedactionPublicKey)
-		if req.Mode == shareModeIncludeSensitive {
-			mode = shareModeIncludeSensitive
-			if req.WrappedRedactionSecretKey == "" || req.RedactionPublicKey == "" {
-				return apis.NewBadRequestError(
-					"include_sensitive shares require wrapped_redaction_secret_key and redaction_public_key",
-					nil,
-				)
-			}
-		} else if req.Mode != "" && req.Mode != shareModeRedactedOnly {
-			return apis.NewBadRequestError("invalid mode", nil)
+		if err := req.validate(); err != nil {
+			return err
 		}
 
 		collection, err := app.FindCollectionByNameOrId(publicShareCollectionName)
@@ -172,11 +192,11 @@ func ConversationPublicShareCreate(app core.App) func(e *core.RequestEvent) erro
 		record.Set("wrapped_conversation_secret_key", req.WrappedConversationSecretKey)
 		record.Set("share_secret", req.ShareSecret)
 		record.Set("key_version", keyVersion)
-		record.Set("mode", mode)
+		record.Set("mode", req.Mode)
 		// Redaction material only ever lives on include-sensitive shares; clear
 		// it when (re)creating a redacted-only share so a downgrade can't leave
 		// stale key material behind.
-		if mode == shareModeIncludeSensitive {
+		if req.Mode == shareModeIncludeSensitive {
 			record.Set("wrapped_redaction_secret_key", req.WrappedRedactionSecretKey)
 			record.Set("redaction_public_key", req.RedactionPublicKey)
 		} else {
@@ -191,7 +211,7 @@ func ConversationPublicShareCreate(app core.App) func(e *core.RequestEvent) erro
 		return e.JSON(http.StatusCreated, createPublicShareResponse{
 			Token:      token,
 			KeyVersion: keyVersion,
-			Mode:       mode,
+			Mode:       req.Mode,
 		})
 	}
 }

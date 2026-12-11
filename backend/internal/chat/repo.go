@@ -2,44 +2,19 @@ package chat
 
 import (
 	"database/sql"
-	"encoding/base64"
-	"encoding/json"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/forms"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/filesystem"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/list"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/crypto"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/forms"
-	"github.com/pocketbase/pocketbase/tools/filesystem"
-	"github.com/pocketbase/pocketbase/tools/list"
 )
 
-// EncryptMessageData encrypts a plain text message using symmetric and asymmetric encryption.
-// It takes the plain text message and the receiver's public key as input parameters.
-// The function returns the base64 encoded encrypted message and the base64 encoded encrypted symmetric key.
-// If an error occurs during the encryption process, it returns an empty string and the error.
-func EncryptMessageData(
-	message MessageRecordData,
-	receiverPublicKey [32]byte,
-) (base64EncryptedMessage string, err error) {
-	// Turn our message into bytes of the JSON representation
-	messageBytes, err := json.Marshal(message)
-	if err != nil {
-		return
-	}
-
-	// This is essentially a NaCl sealed box which includes the ephemeral public key
-	cipherText, err := crypto.AsymmetricEncrypt(
-		receiverPublicKey,
-		messageBytes,
-	)
-	if err != nil {
-		return
-	}
-
-	// Return the base64 encoded encrypted message
-	base64EncryptedMessage = base64.StdEncoding.EncodeToString(cipherText)
-	return
+// EncryptMessageData returns the base64 hybrid envelope stored in messages.data.
+func EncryptMessageData(message MessageRecordData, receiverPublicKey crypto.PublicKey) (string, error) {
+	return crypto.SealJSON(receiverPublicKey, message, "message")
 }
 
 type MessageRepo interface {
@@ -62,78 +37,59 @@ type PocketBaseMessageRepo struct {
 	collection *core.Collection
 }
 
-// EncryptAndPersistMessage persists a message in the repository.
-// It takes the receiver's public key and the plain text message as parameters.
-// The receiver public key can be a conversation key or a user's public key.
-// Returns an error if there was a problem persisting the message.
+// Allocate the ID before sealing so the reader can verify all three routing
+// fields against the authenticated payload, including on generated images.
+func (r *PocketBaseMessageRepo) persistMessage(
+	conversation Conversation,
+	parentMessageID string,
+	message MessageRecordData,
+	attachment *filesystem.File,
+) (error, *core.Record) {
+	record := core.NewRecord(r.collection)
+	record.Id = core.GenerateDefaultRandomId()
+	message.MessageID = record.Id
+	message.ConversationID = conversation.ID
+	message.ParentMessageID = parentMessageID
+
+	data, err := EncryptMessageData(message, conversation.PublicKey)
+	if err != nil {
+		return err, nil
+	}
+	record.Set("data", data)
+	record.Set("conversation", conversation.ID)
+	record.Set("parent_message", parentMessageID)
+	if conversation.ExpiryDuration != 0 {
+		record.Set("expires", time.Now().UTC().Add(conversation.ExpiryDuration))
+	}
+	if attachment != nil {
+		record.Set("attachment", attachment)
+		return r.app.Save(record), record
+	}
+	return forms.NewRecordUpsert(r.app, record).Submit(), record
+}
+
 func (r *PocketBaseMessageRepo) EncryptAndPersistMessage(
 	conversation Conversation,
 	parentMessageID string,
 	message MessageRecordData,
 ) (error, *core.Record) {
-	message.ConversationID = conversation.ID
-	message.ParentMessageID = parentMessageID
-
-	base64EncryptedMessage, err := EncryptMessageData(
-		message,
-		conversation.PublicKey,
-	)
-	if err != nil {
-		return err, nil
-	}
-
-	formData := map[string]any{
-		"data":           base64EncryptedMessage,
-		"conversation":   conversation.ID,
-		"parent_message": parentMessageID,
-	}
-
-	if conversation.ExpiryDuration != 0 {
-		formData["expires"] = time.Now().UTC().Add(conversation.ExpiryDuration)
-	}
-
-	record := core.NewRecord(r.collection)
-	form := forms.NewRecordUpsert(r.app, record)
-	form.Load(formData)
-
-	return form.Submit(), record
+	return r.persistMessage(conversation, parentMessageID, message, nil)
 }
 
-// EncryptAndPersistImageMessage persists an assistant message that carries an
-// encrypted image attachment. The message data (with the sealed per-attachment
-// key) is encrypted to the conversation public key exactly like any message,
-// and the already-encrypted image ciphertext is stored in the record's
-// protected `attachment` file field. The server never holds the attachment
-// plaintext or the conversation secret key.
+// EncryptAndPersistImageMessage saves the encrypted image in the protected
+// attachment field and the sealed image key inside the encrypted Message.
 func (r *PocketBaseMessageRepo) EncryptAndPersistImageMessage(
 	conversation Conversation,
 	parentMessageID string,
 	message MessageRecordData,
 	attachmentCiphertext []byte,
 ) (error, *core.Record) {
-	message.ConversationID = conversation.ID
-	message.ParentMessageID = parentMessageID
-
-	base64EncryptedMessage, err := EncryptMessageData(message, conversation.PublicKey)
-	if err != nil {
-		return err, nil
-	}
-
 	attachmentFile, err := filesystem.NewFileFromBytes(attachmentCiphertext, "image.enc")
 	if err != nil {
 		return err, nil
 	}
 
-	record := core.NewRecord(r.collection)
-	record.Set("data", base64EncryptedMessage)
-	record.Set("conversation", conversation.ID)
-	record.Set("parent_message", parentMessageID)
-	if conversation.ExpiryDuration != 0 {
-		record.Set("expires", time.Now().UTC().Add(conversation.ExpiryDuration))
-	}
-	record.Set("attachment", attachmentFile)
-
-	return r.app.Save(record), record
+	return r.persistMessage(conversation, parentMessageID, message, attachmentFile)
 }
 
 // DeleteMessage deletes a message from the repository.

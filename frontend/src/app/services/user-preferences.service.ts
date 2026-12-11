@@ -598,12 +598,11 @@ export class UserPreferencesService {
       throw new Error('User key pair not found');
     }
 
-    const sharedKey = this._cryptoService.sharedKey(
-      userKeyPair.publicKey,
-      userKeyPair.secretKey,
+    return this._cryptoService.sealPrivate(
+      serializeUserPreferencesData(data),
+      userKeyPair,
+      'preferences',
     );
-
-    return this._cryptoService.box(serializeUserPreferencesData(data), sharedKey);
   }
 
   private decryptUserPreferencesData(data: Uint8Array): UserPreferencesData {
@@ -613,12 +612,9 @@ export class UserPreferencesService {
       throw new Error('User key pair not found');
     }
 
-    const sharedKey = this._cryptoService.sharedKey(
-      userKeyPair.publicKey,
-      userKeyPair.secretKey,
+    return parseUserPreferencesData(
+      this._cryptoService.openPrivate(data, userKeyPair, 'preferences'),
     );
-
-    return parseUserPreferencesData(this._cryptoService.openBox(data, sharedKey));
   }
 
   private fetchUserPreferences(): Observable<UserPreferencesData> {

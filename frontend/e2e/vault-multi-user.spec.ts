@@ -167,7 +167,7 @@ const registerAndCaptureKey = async (
   const keyEl = page.locator('.vault-password-dialog__account-key-value');
   await expect(keyEl).toBeVisible();
   const accountKey = ((await keyEl.textContent()) ?? '').trim();
-  expect(accountKey.replace(/[^A-Za-z0-9]/g, '').length).toBe(32);
+  expect(accountKey.replace(/[^A-Za-z0-9]/g, '').length).toBe(64);
 
   // v2 backup creation: acknowledge the Account Key (no password), then create
   // the encrypted backup (browser runs argon2).

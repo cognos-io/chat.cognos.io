@@ -2,6 +2,11 @@ import { expect, test } from '@playwright/test';
 import { randomBytes } from 'node:crypto';
 
 import { newAnonymousApi, provisionApiUser } from './api-helpers';
+import {
+  conversationDataFixture,
+  generateKeyPair,
+  sealedFixture,
+} from './crypto-helpers';
 
 interface ConversationCreateResponse {
   id: string;
@@ -24,9 +29,7 @@ interface ConversationSecretKeyResponse {
   key_version: number;
 }
 
-const CONVERSATION_DATA = Buffer.from(
-  JSON.stringify({ title: 'key endpoints' }),
-).toString('base64');
+const CONVERSATION_DATA = conversationDataFixture('key endpoints');
 
 function randomBase64(bytes: number): string {
   return randomBytes(bytes).toString('base64');
@@ -53,7 +56,7 @@ test.describe('conversation public-key API', () => {
       expect(
         (
           await api.post('/api/v1/conversations/anyconv00000001/public-key', {
-            data: { public_key: randomBase64(32) },
+            data: { public_key: generateKeyPair().publicKey },
           })
         ).status(),
       ).toBe(401);
@@ -75,7 +78,7 @@ test.describe('conversation public-key API', () => {
     try {
       const conversationID = await createConversation(user);
       const body = {
-        public_key: randomBase64(32),
+        public_key: generateKeyPair().publicKey,
         public_key_signature: randomBase64(32),
       };
 
@@ -103,6 +106,39 @@ test.describe('conversation public-key API', () => {
     }
   });
 
+  test('rejects legacy keys and truncated wraps before publishing a generation', async () => {
+    const user = await provisionApiUser();
+    try {
+      const id = await createConversation(user);
+      const base = `/api/v1/conversations/${id}`;
+      const legacy = await user.api.post(`${base}/public-key`, {
+        data: { public_key: randomBase64(32) },
+      });
+      expect(legacy.status()).toBe(400);
+      const publicKey = await user.api.post(`${base}/public-key`, {
+        data: { public_key: generateKeyPair().publicKey },
+      });
+      expect(publicKey.status()).toBe(201);
+
+      const wrapped = sealedFixture('conversation-key');
+      const truncated = Buffer.from(wrapped, 'base64')
+        .subarray(0, -1)
+        .toString('base64');
+      for (const secret_key of [randomBase64(72), truncated]) {
+        const response = await user.api.post(`${base}/secret-key`, {
+          data: { secret_key },
+        });
+        expect(response.status()).toBe(400);
+      }
+      const valid = await user.api.post(`${base}/secret-key`, {
+        data: { secret_key: wrapped },
+      });
+      expect(valid.status()).toBe(201);
+    } finally {
+      await user.api.dispose();
+    }
+  });
+
   test('POST rejects a second public key for the same conversation', async () => {
     // The PocketBase create hook enforces "one public_key row per
     // conversation via this endpoint" — rotation is the only path that
@@ -112,13 +148,13 @@ test.describe('conversation public-key API', () => {
       const conversationID = await createConversation(user);
       const first = await user.api.post(
         `/api/v1/conversations/${conversationID}/public-key`,
-        { data: { public_key: randomBase64(32) } },
+        { data: { public_key: generateKeyPair().publicKey } },
       );
       expect(first.ok()).toBe(true);
 
       const second = await user.api.post(
         `/api/v1/conversations/${conversationID}/public-key`,
-        { data: { public_key: randomBase64(32) } },
+        { data: { public_key: generateKeyPair().publicKey } },
       );
       expect(second.ok()).toBe(false);
       expect(second.status()).toBeGreaterThanOrEqual(400);
@@ -133,7 +169,7 @@ test.describe('conversation public-key API', () => {
     try {
       const conversationID = await createConversation(owner);
       await owner.api.post(`/api/v1/conversations/${conversationID}/public-key`, {
-        data: { public_key: randomBase64(32) },
+        data: { public_key: generateKeyPair().publicKey },
       });
 
       const get = await outsider.api.get(
@@ -157,7 +193,7 @@ test.describe('conversation public-key API', () => {
         `/api/v1/conversations/${conversationID}/public-key`,
         {
           data: {
-            public_key: randomBase64(32),
+            public_key: generateKeyPair().publicKey,
             public_key_signature: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=',
           },
         },
@@ -188,7 +224,7 @@ test.describe('conversation secret-key API', () => {
       expect(
         (
           await api.post('/api/v1/conversations/anyconv00000001/secret-key', {
-            data: { secret_key: randomBase64(64) },
+            data: { secret_key: sealedFixture('conversation-key') },
           })
         ).status(),
       ).toBe(401);
@@ -202,7 +238,7 @@ test.describe('conversation secret-key API', () => {
     try {
       const conversationID = await createConversation(user);
 
-      const wrappedKey = randomBase64(64);
+      const wrappedKey = sealedFixture('conversation-key');
       const post = await user.api.post(
         `/api/v1/conversations/${conversationID}/secret-key`,
         { data: { secret_key: wrappedKey } },
@@ -232,7 +268,7 @@ test.describe('conversation secret-key API', () => {
     try {
       const conversationID = await createConversation(owner);
       await owner.api.post(`/api/v1/conversations/${conversationID}/secret-key`, {
-        data: { secret_key: randomBase64(64) },
+        data: { secret_key: sealedFixture('conversation-key') },
       });
 
       // Outsider has never been added as a participant; the lookup
@@ -276,9 +312,9 @@ test.describe('conversation list key embedding', () => {
     const user = await provisionApiUser();
     try {
       const conversationID = await createConversation(user);
-      const publicKey = randomBase64(32);
+      const publicKey = generateKeyPair().publicKey;
       const publicKeySignature = randomBase64(32);
-      const wrappedSecretKey = randomBase64(64);
+      const wrappedSecretKey = sealedFixture('conversation-key');
 
       await user.api.post(`/api/v1/conversations/${conversationID}/public-key`, {
         data: { public_key: publicKey, public_key_signature: publicKeySignature },
@@ -308,9 +344,12 @@ test.describe('conversation list key embedding', () => {
     const outsider = await provisionApiUser();
     try {
       const conversationID = await createConversation(owner);
-      const wrappedSecretKey = randomBase64(64);
+      const wrappedSecretKey = sealedFixture('conversation-key');
       await owner.api.post(`/api/v1/conversations/${conversationID}/public-key`, {
-        data: { public_key: randomBase64(32), public_key_signature: randomBase64(32) },
+        data: {
+          public_key: generateKeyPair().publicKey,
+          public_key_signature: randomBase64(32),
+        },
       });
       await owner.api.post(`/api/v1/conversations/${conversationID}/secret-key`, {
         data: { secret_key: wrappedSecretKey },

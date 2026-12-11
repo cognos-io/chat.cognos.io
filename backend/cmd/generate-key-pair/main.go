@@ -1,8 +1,11 @@
 package main
 
 import (
+	"crypto/hpke"
 	"crypto/rand"
 	"encoding/base64"
+	"encoding/hex"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"io"
@@ -10,13 +13,17 @@ import (
 	"strings"
 
 	"golang.org/x/crypto/argon2"
-	"golang.org/x/crypto/nacl/box"
+	"golang.org/x/crypto/blake2b"
 	"golang.org/x/crypto/nacl/secretbox"
 )
 
-const accountKeyBytes = 16
+const (
+	accountKeyBytes = 32
+	unlockScheme    = "account_key_v2"
+)
 
 func main() {
+	userID := flag.String("user-id", "", "Development Account ID to include in the Vault record MAC")
 	accountKey := flag.String(
 		"account-key",
 		"",
@@ -31,9 +38,9 @@ func main() {
 			log.Fatal(err)
 		}
 		resolvedAccountKey = normalizeAccountKey(generatedAccountKey)
-		log.Printf("Account Key: %s\n", generatedAccountKey)
-	} else {
-		log.Printf("Account Key: %s\n", formatAccountKey(resolvedAccountKey))
+		fmt.Printf("Account Key: %s\n", generatedAccountKey)
+	} else if _, err := hex.DecodeString(resolvedAccountKey); err != nil || len(resolvedAccountKey) != 2*accountKeyBytes {
+		log.Fatal("expected 64 hexadecimal digits in the Account Key")
 	}
 
 	passwordSalt := make([]byte, 16)
@@ -41,44 +48,59 @@ func main() {
 		log.Fatal(err)
 	}
 
-	// account_key_v2: the unlock key derives from the Account Key alone.
-	secretMaterial := []byte(resolvedAccountKey)
-	hashedPassword := argon2.IDKey(
-		secretMaterial,
-		passwordSalt,
-		2,
-		19*1024,
-		1,
-		32,
-	)
-	var unlockKey [32]byte
-	copy(unlockKey[:], hashedPassword)
+	// Keep the Argon2id parameters in sync with VaultService.hashSecretMaterial.
+	unlockKey := [32]byte(argon2.IDKey([]byte(resolvedAccountKey), passwordSalt, 3, 64*1024, 1, 32))
 
-	pubKeyBytes, secKeyBytes, err := box.GenerateKey(rand.Reader)
+	private, err := hpke.MLKEM768X25519().GenerateKey()
+	if err != nil {
+		log.Fatal(err)
+	}
+	seed, err := private.Bytes()
 	if err != nil {
 		log.Fatal(err)
 	}
 
 	var nonce [24]byte
 	if _, err := io.ReadFull(rand.Reader, nonce[:]); err != nil {
-		panic(err)
+		log.Fatal(err)
 	}
 
 	encryptedSecKeyBytes := secretbox.Seal(
 		nonce[:],
-		secKeyBytes[:],
+		seed,
 		&nonce,
 		&unlockKey,
 	)
 
-	pubKeyString := base64.StdEncoding.EncodeToString(pubKeyBytes[:])
+	pubKeyString := base64.StdEncoding.EncodeToString(private.PublicKey().Bytes())
 	encryptedSecKeyString := base64.StdEncoding.EncodeToString(encryptedSecKeyBytes)
 	passwordSaltString := base64.StdEncoding.EncodeToString(passwordSalt)
 
-	log.Printf("Unlock Scheme: account_key_v2\n")
-	log.Printf("Password Salt: %s\n", passwordSaltString)
-	log.Printf("Public Key: %s\n", pubKeyString)
-	log.Printf("Encrypted Secret Key: %s\n", encryptedSecKeyString)
+	fmt.Printf("Unlock Scheme: %s\n", unlockScheme)
+	fmt.Printf("Password Salt: %s\n", passwordSaltString)
+	fmt.Printf("Public Key: %s\n", pubKeyString)
+	fmt.Printf("Encrypted Secret Key: %s\n", encryptedSecKeyString)
+	if *userID != "" {
+		mac, err := recordMAC(unlockKey, *userID, passwordSaltString, pubKeyString, encryptedSecKeyString)
+		if err != nil {
+			log.Fatal(err)
+		}
+		fmt.Printf("Record MAC: %s\n", mac)
+	}
+}
+
+// recordMAC mirrors VaultService.computeUserKeyPairRecordMAC.
+func recordMAC(key [32]byte, userID, salt, public, encrypted string) (string, error) {
+	payload, err := json.Marshal([]string{"user_key_pair_record_v1", userID, unlockScheme, salt, public, encrypted})
+	if err != nil {
+		return "", err
+	}
+	mac, err := blake2b.New256(key[:])
+	if err != nil {
+		return "", err
+	}
+	mac.Write(payload)
+	return base64.StdEncoding.EncodeToString(mac.Sum(nil)), nil
 }
 
 func generateAccountKey() (string, error) {
@@ -87,12 +109,7 @@ func generateAccountKey() (string, error) {
 		return "", err
 	}
 
-	parts := make([]string, 0, len(buf)/2)
-	for i := 0; i+1 < len(buf); i += 2 {
-		parts = append(parts, fmt.Sprintf("%02X%02X", buf[i], buf[i+1]))
-	}
-
-	return strings.Join(parts, "-"), nil
+	return formatAccountKey(strings.ToUpper(hex.EncodeToString(buf))), nil
 }
 
 func normalizeAccountKey(accountKey string) string {

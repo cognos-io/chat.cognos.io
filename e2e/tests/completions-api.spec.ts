@@ -3,6 +3,7 @@ import type { APIResponse } from '@playwright/test';
 import { randomBytes } from 'node:crypto';
 
 import { newAnonymousApi, provisionApiUser } from './api-helpers';
+import { conversationDataFixture, generateKeyPair } from './crypto-helpers';
 
 interface ConversationResponse {
   id: string;
@@ -92,9 +93,7 @@ async function readCompleteStream(res: APIResponse): Promise<CompleteResponse> {
   return final;
 }
 
-const CONVERSATION_DATA = Buffer.from(
-  JSON.stringify({ title: 'completion contract' }),
-).toString('base64');
+const CONVERSATION_DATA = conversationDataFixture('completion contract');
 
 async function createConversation(
   user: Awaited<ReturnType<typeof provisionApiUser>>,
@@ -107,13 +106,7 @@ async function createConversation(
   return body.id;
 }
 
-/**
- * Persisted completion needs a `conversation_public_keys` row so the
- * backend can encrypt the assistant reply. The handler doesn't validate
- * the key bytes (decryption is client-side), so we drop a 32-byte random
- * placeholder in via the first-party endpoint. Mirrors what the frontend
- * does during its full unlock flow.
- */
+// The backend seals the reply to this Conversation public key.
 async function createConversationWithKey(
   user: Awaited<ReturnType<typeof provisionApiUser>>,
 ): Promise<string> {
@@ -123,7 +116,7 @@ async function createConversationWithKey(
     `/api/v1/conversations/${conversationID}/public-key`,
     {
       data: {
-        public_key: randomBytes(32).toString('base64'),
+        public_key: generateKeyPair().publicKey,
         public_key_signature: randomBytes(32).toString('base64'),
       },
     },

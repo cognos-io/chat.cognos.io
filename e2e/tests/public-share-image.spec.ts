@@ -2,7 +2,12 @@ import { expect, test } from '@playwright/test';
 import { randomBytes } from 'node:crypto';
 
 import { provisionApiUser } from './api-helpers';
-import { authBox, generateKeyPair, sealFor, utf8 } from './crypto-helpers';
+import {
+  encryptConversationData,
+  generateKeyPair,
+  sealFor,
+  utf8,
+} from './crypto-helpers';
 
 // gemini-2-5-flash-image is seeded image-capable; the mock provider returns an
 // inline image for any model id containing "image".
@@ -28,9 +33,8 @@ test.describe('public share images', () => {
       // 1. A conversation with real crypto so the anonymous reader can decrypt
       //    the title, and a public key the server seals the image to.
       const conversationKeys = generateKeyPair();
-      const data = authBox(
-        conversationKeys.publicKey,
-        conversationKeys.secretKey,
+      const data = encryptConversationData(
+        conversationKeys,
         utf8.encode(JSON.stringify({ title: 'Generated art' })),
       );
       const createConv = await owner.api.post('/api/v1/conversations', {
@@ -84,10 +88,12 @@ test.describe('public share images', () => {
             wrapped_conversation_secret_key: sealFor(
               publicShareKeys.publicKey,
               Buffer.from(conversationKeys.secretKey, 'base64'),
+              'conversation-key',
             ),
             share_secret: sealFor(
               conversationKeys.publicKey,
               Buffer.from(publicShareKeys.secretKey, 'base64'),
+              'share-secret',
             ),
           },
         },

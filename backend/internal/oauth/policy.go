@@ -19,6 +19,6 @@ const (
 
 	// CreateData keys passed through PocketBase authWithOAuth2 createData.
 	// They must never be real users-collection fields.
-	CreateDataLinkIntent        = "cognosLinkIntent"
-	CreateDataStepUpChallenge   = "cognosStepUpChallenge"
+	CreateDataLinkIntent      = "cognosLinkIntent"
+	CreateDataStepUpChallenge = "cognosStepUpChallenge"
 )
