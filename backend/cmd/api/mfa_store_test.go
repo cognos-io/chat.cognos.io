@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/pocketbase/pocketbase/tests"
-	"github.com/pocketbase/pocketbase/tools/types"
+	"ganigeorgiev.com/pocketbase/pocketbase/tests"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/types"
 
 	"github.com/cognos-io/chat.cognos.io/backend/internal/mfa"
 )

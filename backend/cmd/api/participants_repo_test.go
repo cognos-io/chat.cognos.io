@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/tests"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/participants"
-	"github.com/pocketbase/pocketbase/tests"
 )
 
 func TestParticipantsRepoIsActiveFalseForNonParticipant(t *testing.T) {

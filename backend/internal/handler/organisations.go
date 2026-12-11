@@ -7,18 +7,16 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	// Match PocketBase's validation errors so invalid input returns 400 instead of 500.
+	validation "ganigeorgiev.com/pocketbase/ozzo-validation/v4"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 
 	"github.com/cognos-io/chat.cognos.io/backend/internal/auth"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/billing"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/organisations"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/paddle"
-	// PocketBase 0.39 raises schema-validation failures from its own
-	// ozzo-validation fork; matching against go-ozzo would silently miss
-	// them and turn 400s into 500s.
-	validation "github.com/pocketbase/ozzo-validation/v4"
 )
 
 // Organisation handlers (/api/v1/orgs). Access model, per

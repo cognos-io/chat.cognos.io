@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"testing"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/tests"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/buildinfo"
-	"github.com/pocketbase/pocketbase/tests"
 )
 
 func TestHealthExposesCommit(t *testing.T) {

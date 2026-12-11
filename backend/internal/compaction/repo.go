@@ -4,8 +4,8 @@ import (
 	"encoding/base64"
 	"encoding/json"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/crypto"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 const collectionName = "conversation_compactions"

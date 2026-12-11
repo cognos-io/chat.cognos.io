@@ -1,7 +1,7 @@
 package organisations
 
 import (
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // AuditCollectionName is the content-free organisation audit log collection

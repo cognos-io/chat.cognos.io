@@ -3,7 +3,7 @@ package main
 import (
 	"testing"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 func TestUsersMinPasswordLengthIs12(t *testing.T) {

@@ -3,9 +3,9 @@ package main
 import (
 	"testing"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/billing"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/config"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 func TestPocketBaseBillingRepoEnsureTrialStateCreatesDefaultTrialRecord(t *testing.T) {

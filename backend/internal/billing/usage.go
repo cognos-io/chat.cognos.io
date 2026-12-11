@@ -3,7 +3,7 @@ package billing
 import (
 	"time"
 
-	"github.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/dbx"
 )
 
 // pbDateLayout is how PocketBase stores DateTime values in SQLite. Formatting

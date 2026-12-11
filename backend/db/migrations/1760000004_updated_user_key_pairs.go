@@ -3,8 +3,8 @@ package migrations
 import (
 	"slices"
 
-	"github.com/pocketbase/pocketbase/core"
-	m "github.com/pocketbase/pocketbase/migrations"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	m "ganigeorgiev.com/pocketbase/pocketbase/migrations"
 )
 
 const userKeyPairsUniqueUserIndex = "CREATE UNIQUE INDEX `idx_user_key_pairs_user_unique` ON `user_key_pairs` (`user`)"

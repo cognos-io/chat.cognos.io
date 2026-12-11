@@ -3,7 +3,7 @@ package billing
 import (
 	"time"
 
-	"github.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/dbx"
 )
 
 // DefaultFairUseAlertRappen is the rolling-30-day user-cost at which an

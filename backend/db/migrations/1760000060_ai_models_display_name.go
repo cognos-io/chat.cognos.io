@@ -1,9 +1,9 @@
 package migrations
 
 import (
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	m "ganigeorgiev.com/pocketbase/pocketbase/migrations"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/catalogue"
-	"github.com/pocketbase/pocketbase/core"
-	m "github.com/pocketbase/pocketbase/migrations"
 )
 
 // display_name is the user-facing model name shown in the composer/model

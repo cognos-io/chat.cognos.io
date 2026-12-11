@@ -5,7 +5,7 @@ import (
 	"sort"
 	"time"
 
-	"github.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/dbx"
 )
 
 // DefaultModelCostAlertRappen is the rolling-30-day Provider cost at which a

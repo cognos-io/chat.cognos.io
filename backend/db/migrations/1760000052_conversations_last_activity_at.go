@@ -3,8 +3,8 @@ package migrations
 import (
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
-	m "github.com/pocketbase/pocketbase/migrations"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	m "ganigeorgiev.com/pocketbase/pocketbase/migrations"
 )
 
 // Add an explicit conversation activity timestamp for sidebar ordering.

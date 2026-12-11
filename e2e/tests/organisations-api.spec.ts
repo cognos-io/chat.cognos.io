@@ -459,7 +459,8 @@ test.describe('organisations API lifecycle', () => {
       await test.step('owner can read the empty usage summary before activation', async () => {
         const res = await userA.api.get(`/api/v1/orgs/${orgId}/usage`);
         expect(res.ok(), `usage: ${res.status()} ${await res.text()}`).toBe(true);
-        expect(await res.json()).toMatchObject({ total_rappen: 0, members: null });
+        // PocketBase encodes empty usage as an array, matching OrgUsageRecord.
+        expect(await res.json()).toMatchObject({ total_rappen: 0, members: [] });
       });
 
       await test.step('org billing GET for owner → inactive/missing shape', async () => {

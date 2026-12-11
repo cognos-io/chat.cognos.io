@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/auth"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 func TestUserPublicKeyRejectsInvalidKeyLength(t *testing.T) {

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	pbauth "github.com/pocketbase/pocketbase/tools/auth"
+	pbauth "ganigeorgiev.com/pocketbase/pocketbase/tools/auth"
 )
 
 func TestConfigureE2EGoogleOAuth(t *testing.T) {

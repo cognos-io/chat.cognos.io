@@ -740,14 +740,23 @@ func (c *BifrostClient) logProviderError(providerID, modelID string, bifrostErr 
 		return
 	}
 
+	route := bifrostErr.ExtraFields.RoutingInfo
+	requested, resolved := route.Model, route.Model
+	if route.IsFallback && route.PrimaryModel != nil && *route.PrimaryModel != "" {
+		requested = *route.PrimaryModel
+	}
+	if alias := route.ResolvedKeyAlias; alias != nil && alias.ModelID != "" {
+		resolved = alias.ModelID
+	}
+
 	attrs := []any{
 		"provider", strings.TrimSpace(providerID),
 		"model", strings.TrimSpace(modelID),
 		"status_code", derefInt(bifrostErr.StatusCode),
 		"error_type", derefString(bifrostErrorType(bifrostErr)),
 		"error_code", derefString(bifrostErrorCode(bifrostErr)),
-		"original_model_requested", bifrostErr.ExtraFields.OriginalModelRequested,
-		"resolved_model_used", bifrostErr.ExtraFields.ResolvedModelUsed,
+		"original_model_requested", requested,
+		"resolved_model_used", resolved,
 	}
 	c.logger.Error("bifrost request failed", attrs...)
 }

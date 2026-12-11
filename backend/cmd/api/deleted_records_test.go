@@ -4,9 +4,9 @@ import (
 	"testing"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/types"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/hooks"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/types"
 )
 
 func TestDeletedRecordCleanupDeletesExpiredCopies(t *testing.T) {
