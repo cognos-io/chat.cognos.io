@@ -11,6 +11,16 @@ const seed = async (
   fixture: ReturnType<typeof buildVaultFixture>,
 ) => {
   await seedAuthenticatedUnlockState(page, fixture);
+  // The SDK clears auth on a 401. The real test backend does not recognise
+  // this fixture's token, so the SDK's auth-method lookup must stay mocked.
+  await page.route(
+    (url) =>
+      url.origin === API && url.pathname === '/api/collections/users/auth-methods',
+    (route) =>
+      route.fulfill({
+        json: { password: { enabled: true, identityFields: ['email'] } },
+      }),
+  );
   await page.route(`${API}/api/v1/user-key-pair`, (r) =>
     r.fulfill({ json: fixture.userKeyPairRecord }),
   );
