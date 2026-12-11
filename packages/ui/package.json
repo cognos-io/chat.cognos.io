@@ -40,8 +40,8 @@
     "lint": "eslint --cache --fix \"**/*.js\""
   },
   "dependencies": {
-    "@fontsource-variable/noto-sans": "^5.2.10",
-    "@fontsource-variable/reddit-mono": "^5.2.8",
+    "@fontsource-variable/noto-sans": "^5.3.1",
+    "@fontsource-variable/reddit-mono": "^5.3.1",
     "lucide": "catalog:"
   },
   "devDependencies": {

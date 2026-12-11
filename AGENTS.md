@@ -23,7 +23,7 @@ knowledge because that is how you can make the best decisions.
 ## Project structure
 
 - `backend/` the Go API. Powered by Pocketbase,
-- `frontend/` an Angular v21 application. The chat interface that decrypts messages, sends to the
+- `frontend/` an Angular v22 application. The chat interface that decrypts messages, sends to the
   backend etc.
 - `packages/ui-angular/` the shared Angular component library (`@cognos/ui-angular`). **Before
   building frontend UI, check `packages/ui-angular/COMPONENTS.md`** for an existing component to

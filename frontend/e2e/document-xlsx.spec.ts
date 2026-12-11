@@ -292,7 +292,25 @@ test.describe('XLSX document card', () => {
     expect(allXmlText).toContain('Hosting');
 
     const stylesXml = decodeXml(archive, 'xl/styles.xml');
-    expect(stylesXml).toContain('#,##0.00');
+    // write-excel-file now uses Excel's built-in format 4 for #,##0.00.
+    // Check the style applied to each amount and the total in the downloaded file.
+    const formats = await page.evaluate(
+      ({ sheetXml, stylesXml }) => {
+        const parser = new DOMParser();
+        const sheet = parser.parseFromString(sheetXml, 'application/xml');
+        const styles = parser.parseFromString(stylesXml, 'application/xml');
+        const cellStyles = styles.querySelectorAll('cellXfs > xf');
+        return ['B2', 'B3', 'B4'].map((address) => {
+          const index = sheet.querySelector(`c[r="${address}"]`)?.getAttribute('s');
+          const style = index ? cellStyles[Number(index)] : undefined;
+          return style?.getAttribute('applyNumberFormat') === '1'
+            ? style.getAttribute('numFmtId')
+            : null;
+        });
+      },
+      { sheetXml, stylesXml },
+    );
+    expect(formats).toEqual(['4', '4', '4']);
 
     const workbookXml = decodeXml(archive, 'xl/workbook.xml');
     expect(workbookXml).toContain('name="Budget"');

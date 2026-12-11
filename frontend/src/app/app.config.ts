@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { ApplicationConfig } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 
@@ -16,7 +16,7 @@ import { provideAppTheme } from './theme/theme.providers';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes, withComponentInputBinding()),
-    provideHttpClient(),
+    provideHttpClient(withXhr()),
     provideMarkdown({
       sanitize: { provide: SANITIZE, useValue: sanitizeMarkdown },
       // GitHub/Obsidian-flavoured syntax that LLMs commonly emit. GFM task

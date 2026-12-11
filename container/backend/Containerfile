@@ -16,9 +16,11 @@ RUN CGO_ENABLED=0 GOOS=linux go build -trimpath \
     -ldflags="-s -w -X github.com/cognos-io/chat.cognos.io/backend/internal/buildinfo.Commit=${GIT_COMMIT}" \
     -o /out/cognos-api ./cmd/api
 
-FROM alpine:3.23.5@sha256:fd791d74b68913cbb027c6546007b3f0d3bc45125f797758156952bc2d6daf40
+FROM alpine:3.23.8@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2
 
-RUN apk add --no-cache ca-certificates tzdata && \
+# Apply Alpine security updates published after the pinned base was built.
+RUN apk upgrade --no-cache && \
+    apk add --no-cache ca-certificates tzdata && \
     addgroup -g 1001 -S cognos && \
     adduser -u 1001 -S -D -H -G cognos -h /app cognos && \
     mkdir -p /app/db /app/configs /app/pb_data /run/cognos /tmp && \

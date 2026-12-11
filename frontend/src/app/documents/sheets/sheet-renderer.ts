@@ -45,19 +45,6 @@ const defaultLoader: SheetLoader = () => import('write-excel-file/browser');
 type LibSheet = WriteExcelFileModule.Sheet<Blob>;
 type LibCell = WriteExcelFileModule.CellObject;
 
-const scalarConstructor = (
-  value: string | number | boolean,
-): StringConstructor | NumberConstructor | BooleanConstructor => {
-  switch (typeof value) {
-    case 'string':
-      return String;
-    case 'number':
-      return Number;
-    default:
-      return Boolean;
-  }
-};
-
 // isAllStringHeaderRow drives the "bold header row" rule (spec): a
 // first row where every cell resolves to a string reads as a header even
 // without an explicit `freezeHeader` flag.
@@ -106,23 +93,19 @@ function mapCell(
     };
   }
 
-  if (isValueCell(cell)) {
-    const isString = typeof cell.v === 'string';
-    return {
-      type: scalarConstructor(cell.v),
-      value: cell.v,
-      format: cell.numFmt ?? columnFormatFor(colIndex, columns, isString),
-      fontWeight: cell.bold || headerBold ? 'bold' : undefined,
-    };
+  const { v: value, numFmt, bold } = isValueCell(cell) ? cell : { v: cell };
+  const style = {
+    format: numFmt ?? columnFormatFor(colIndex, columns, typeof value === 'string'),
+    fontWeight: bold || headerBold ? 'bold' : undefined,
+  } as const;
+  switch (typeof value) {
+    case 'string':
+      return { type: String, value, ...style };
+    case 'number':
+      return { type: Number, value, ...style };
+    default:
+      return { type: Boolean, value, ...style };
   }
-
-  const isString = typeof cell === 'string';
-  return {
-    type: scalarConstructor(cell),
-    value: cell,
-    format: columnFormatFor(colIndex, columns, isString),
-    fontWeight: headerBold ? 'bold' : undefined,
-  };
 }
 
 function mapSheet(sheet: SheetDef): LibSheet {

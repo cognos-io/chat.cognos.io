@@ -11,6 +11,16 @@ const seed = async (
   fixture: ReturnType<typeof buildVaultFixture>,
 ) => {
   await seedAuthenticatedUnlockState(page, fixture);
+  // The SDK clears auth on a 401. The real test backend does not recognise
+  // this fixture's token, so the SDK's auth-method lookup must stay mocked.
+  await page.route(
+    (url) =>
+      url.origin === API && url.pathname === '/api/collections/users/auth-methods',
+    (route) =>
+      route.fulfill({
+        json: { password: { enabled: true, identityFields: ['email'] } },
+      }),
+  );
   await page.route(`${API}/api/v1/user-key-pair`, (r) =>
     r.fulfill({ json: fixture.userKeyPairRecord }),
   );
@@ -42,6 +52,15 @@ const seed = async (
 
 test('the Account page lets a user set their display name', async ({ page }) => {
   const fixture = buildVaultFixture('user_e2e_prof01', 'profile@example.com');
+  // This Account already set its preferences. First-run preference writes
+  // use the same PocketBase record and can cancel an overlapping update.
+  const account = {
+    ...fixture.authState.model,
+    preferred_language: 'en',
+    preferred_theme: 'system',
+    display_name: '',
+  };
+  fixture.authState.model = account;
   await seed(page, fixture);
 
   let patchedDisplayName: string | undefined;
@@ -52,10 +71,11 @@ test('the Account page lets a user set their display name', async ({ page }) => 
         return route.fallback();
       }
       const body = JSON.parse(route.request().postData() ?? '{}');
-      patchedDisplayName = body.display_name;
-      await route.fulfill({
-        json: { ...fixture.authState.model, display_name: body.display_name },
-      });
+      if (typeof body.display_name === 'string') {
+        patchedDisplayName = body.display_name;
+      }
+      Object.assign(account, body);
+      await route.fulfill({ json: account });
     },
   );
 
@@ -71,5 +91,7 @@ test('the Account page lets a user set their display name', async ({ page }) => 
 
   // The display name was sent to the backend and the sidebar reflects it.
   await expect.poll(() => patchedDisplayName).toBe('Ada Lovelace');
-  await expect(page.getByText('Ada Lovelace').first()).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Account & billing' })).toContainText(
+    'Ada Lovelace',
+  );
 });

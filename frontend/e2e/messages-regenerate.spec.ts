@@ -200,7 +200,8 @@ test('regenerating an answer creates a sibling branch the user can switch betwee
 
     const assistant = page.locator('.message-list-item__assistant');
     await assistant.hover();
-    await page.getByRole('button', { name: 'Regenerate response' }).click();
+    const regenerate = page.getByRole('button', { name: 'Regenerate response' });
+    await regenerate.click();
 
     // The new branch becomes the active response.
     await expect(page.getByText('A regenerated answer.')).toBeVisible();
@@ -223,6 +224,9 @@ test('regenerating an answer creates a sibling branch the user can switch betwee
     await assistant.hover();
     const pager = page.locator('.cog-branch-switcher__label');
     await expect(pager).toHaveText('2 / 2');
+    // The first streamed text arrives before the final response selects its branch.
+    // Regenerate becomes available again once that response has been saved.
+    await expect(regenerate).toBeVisible();
 
     await page.getByRole('button', { name: 'Previous response' }).click();
     await expect(page.getByText('The original answer.')).toBeVisible();

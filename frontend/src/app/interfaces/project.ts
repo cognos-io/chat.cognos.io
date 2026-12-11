@@ -60,8 +60,8 @@ export function coerceProjectColor(value: unknown): ProjectColor {
 
 // Unknown/missing/legacy icon and colour values coerce to a safe default so
 // projects created before these fields existed still parse.
-const ProjectIconValue = z.unknown().transform(coerceProjectIcon);
-const ProjectColorValue = z.unknown().transform(coerceProjectColor);
+const ProjectIconValue = z.unknown().optional().transform(coerceProjectIcon);
+const ProjectColorValue = z.unknown().optional().transform(coerceProjectColor);
 
 /**
  * ProjectData is the decrypted metadata of a project. It is encrypted
