@@ -5,60 +5,38 @@ name: message-encryption
 
 # Message Encryption
 
-Every persisted message row has its `data` column populated with the
-**base64 of a NaCl sealed box** of the JSON-encoded `MessageRecordData`,
-encrypted against the conversation's current public key
-(`box.SealAnonymous`, ephemeral sender keys).
+When an Account holder sends a Message in a saved Conversation, the backend
+encrypts each Message with **hybrid HPKE** for the Conversation's current public key.
+An authorised reader opens it in the browser with the corresponding Conversation key.
+See the [storage format](../security-model.md#hybrid-storage-format).
 
-Pipeline (per message):
+## Saving a Completion
 
-```mermaid
-flowchart LR
-  P[plaintext MessageRecordData] --> J[json.Marshal]
-  J --> S[box.SealAnonymous<br/>recipient = conversation public key]
-  S --> B[base64 stdenc]
-  B --> D[INSERT messages.data]
-```
+1. The backend encrypts and saves the Account holder's Message before calling the Provider.
+2. It encrypts the assistant's reply before saving it under the same Conversation.
+3. The browser opens each envelope with the `message` purpose. It rejects ciphertext
+   that fails authentication, including ciphertext sealed for a different purpose.
+4. The browser checks the encrypted Message ID against the stored row before display,
+   search or export. A copied Message receives its new ID before encryption.
 
-Properties this gives us:
+The browser also uses this format when editing, importing or copying Messages.
+The server stores the encrypted payload as base64 in `messages.data`. It needs
+only the public key to encrypt new Messages.
 
-- **No plaintext at rest.** The server stores only ciphertext bound to the
-  conversation's recipient public key.
-- **Forward access loss on rotation.** Once
-  [conversation-key-rotation](./conversation-key-rotation.md) bumps the
-  generation, new messages encrypt against the new public key — revoked
-  participants can no longer decrypt them even if they kept the old wrapped
-  secret key.
-- **No sender keys to manage server-side.** SealAnonymous mints an
-  ephemeral keypair per message; only the conversation's secret key
-  (held by participants) can decrypt.
+## Failure and revocation
 
-Persistence is done by `chat.PocketBaseMessageRepo.EncryptAndPersistMessage`,
-called twice per completion (user message before gateway, assistant message
-after). If the gateway call fails after the user message lands, the handler
-deletes the user message to keep the conversation history clean.
+- If encryption fails, the write fails. The backend never saves a plaintext fallback.
+- If the Provider request fails, the backend attempts to remove the newly saved Message.
+- After [Conversation key rotation](./conversation-key-rotation.md), new Messages use
+  the new public key. A revoked Participant's old key cannot decrypt them.
 
 ## What lives in the blob vs. plaintext columns
 
-Anything the **server** doesn't need to query goes inside the encrypted
-`MessageRecordData` blob, so no extra metadata leaks at rest:
-
-- `created_at` — an RFC 3339 display timestamp set by the backend and encrypted
-  into the blob. Message **ordering** uses the `parent_message` linked list, not
-  this value. PocketBase still stores its system `created` and `updated` fields
-  in plaintext on each row, so the server and a database observer can infer
-  Message timing even though the display value is encrypted.
-- `expires` — by contrast, stays a **plaintext column**. The expiry-cleanup
-  job (`FindExpiredMessages`) has to query it server-side, so it cannot be
-  hidden in the blob. It carries only an expiry instant, not a send time.
-- `attachments` — references to files on the message live **inside** the blob:
-  `user_upload` (kind + library `attachment_id` + display mime) and
-  `generated_image` (sealed key + mime). So the message never reveals to the
-  server which library file it used; the separate plaintext `attachment_usages`
-  join records `(conversation, message, attachment)` for the library's "used in"
-  view and the removed-file tombstone (see
-  [attachment-processing](./attachment-processing.md)).
-
-`MessageRecordData` (backend `internal/chat/messaging.go`) and the frontend
-`MessageData` zod schema must stay in sync — both carry `created_at` as an
-optional field so messages written before it existed still decrypt.
+- The encrypted payload contains the optional RFC 3339 display timestamp `created_at`.
+  PocketBase exposes its own creation and update timestamps. The `parent_message`
+  chain determines Message order.
+- The server reads the plaintext `expires` column to remove expired Messages.
+- Encrypted Attachment references carry the Library ID and display MIME type for uploads,
+  or the sealed image key and MIME type for generated images. The separate
+  `attachment_usages` rows link Conversation, Message and Attachment IDs for the
+  [Library's usage and removal cues](./attachment-processing.md).

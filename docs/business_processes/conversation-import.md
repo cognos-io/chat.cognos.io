@@ -11,6 +11,7 @@ links.
 
 For each selected Conversation the browser generates a fresh Conversation key, encrypts metadata
 and every Message, then sends one `POST /api/v1/conversation-imports` request.
+The request limit is 48 MiB to allow for the hybrid envelope on each Message.
 
 The backend:
 

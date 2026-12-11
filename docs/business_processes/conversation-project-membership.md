@@ -34,6 +34,8 @@ Rules:
 - Moving between Projects requires **Admin** on the source and target Projects.
 - Removing from a Project requires source Project **Admin**.
 - Removing creates one standalone Participant: the caller, as **Admin**.
+- On removal the browser authenticates the current Conversation public key with the
+  caller's Vault key. The backend saves the MAC with the new wrapped seed in one transaction.
 - The browser re-wraps the existing Conversation secret key. Plaintext never
   reaches the backend.
 - A Project Conversation has no Conversation Participant rows.

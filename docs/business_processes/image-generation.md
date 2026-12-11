@@ -10,7 +10,7 @@ result is an image, persisted with the same no-plaintext-at-rest rule as
 messages: the bytes are encrypted before any durable write and only the holder
 of the conversation key can decrypt them.
 
-`POST /api/v1/conversations/{id}/image` — `{ prompt, model_id, messages?, parent_message_id? }`.
+`POST /api/v1/conversations/{id}/image` - `{ prompt, model_id, messages?, parent_message_id? }`.
 Capability, privacy tier and billing are all enforced **before** the provider is
 called (same gates as the [completion pipeline](./completion-pipeline.md)). `messages`
 is the prior conversation context (redacted, same shape completions send) so a
@@ -21,16 +21,16 @@ persisted.
 
 The catalogue records `image_generation_transport` (backend-only) per model:
 
-- **`images_api`** — OpenAI `gpt-image-*`. Bifrost's `/v1/images/generations`;
+- **`images_api`** - OpenAI `gpt-image-*`. Bifrost's `/v1/images/generations`;
   returns `data[].b64_json`.
-- **`chat_completions`** — Google Gemini `*-flash-image-*` (the ZDR/EU models).
+- **`chat_completions`** - Google Gemini `*-flash-image-*` (the ZDR/EU models).
   Sends the prior turns (`messages`) so the model keeps context. Bifrost's chat
   endpoint returns the image inline at `choices[].message.images[]`. Bifrost
   doesn't model that field, so the gateway enables raw-response capture **for
   this request only** and parses the data URI out of the raw JSON. It also reads
   `choices[].message.content`: if the model replies with **text and no image**
   (a refusal or clarifying question), that text is surfaced and saved as a normal
-  assistant message instead of failing — see the diagram below.
+  assistant message instead of failing - see the diagram below.
 
 The frontend only sees `supports_image_generation`; it never picks the transport.
 
@@ -68,15 +68,14 @@ sequenceDiagram
   end
 ```
 
-## Encryption (reuses the message scheme)
+## Encrypting a generated image
 
-The server holds only the conversation **public** key — it encrypts, never
-decrypts (see [message-encryption](./message-encryption.md)). For an image:
-
-1. random per-file symmetric key → `secretbox` the bytes;
-2. seal that key to the conversation public key (anonymous box);
-3. store the ciphertext in the message's protected `attachment` file;
-4. the sealed key + mime live inside the encrypted assistant message payload.
+1. The server encrypts the image with `secretbox` under a fresh 256-bit key.
+2. It seals that key to the Conversation public key using hybrid HPKE with the
+   `attachment-key` purpose.
+3. It stores the encrypted bytes in the Message's protected `attachment` file.
+4. It stores the sealed key and MIME type inside the
+   [encrypted assistant Message](./message-encryption.md).
 
 ## Retrieval
 
