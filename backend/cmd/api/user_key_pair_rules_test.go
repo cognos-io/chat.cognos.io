@@ -16,13 +16,13 @@ func TestUserKeyPairRulesRequireIntegrityMetadata(t *testing.T) {
 	const (
 		userID         = "c1tempuserpair1"
 		userEmail      = "c1-temp@example.com"
-		publicKey      = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
-		secretKey      = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
 		passwordSalt   = "AAAAAAAAAAAAAAAAAAAAAA=="
 		recordMAC      = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
 		collectionPath = "/api/collections/user_key_pairs/records"
 	)
 
+	publicKey := fixturePublicKey()
+	secretKey := testUserKeyPairs[0].SecretKey
 	withUserToken := func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
 		users, err := app.FindCollectionByNameOrId("users")
 		if err != nil {
@@ -46,6 +46,23 @@ func TestUserKeyPairRulesRequireIntegrityMetadata(t *testing.T) {
 	}
 
 	for _, scenario := range []tests.ApiScenario{
+		{
+			Name:   "create a hybrid key on the collection route",
+			Method: http.MethodPost,
+			URL:    collectionPath,
+			Body: strings.NewReader(fmt.Sprintf(`{
+				"user": %q,
+				"public_key": %q,
+				"secret_key": %q,
+				"password_salt": %q,
+				"unlock_scheme": "account_key_v2",
+				"record_mac": %q
+			}`, userID, publicKey, secretKey, passwordSalt, recordMAC)),
+			ExpectedStatus:  http.StatusOK,
+			ExpectedContent: []string{publicKey},
+			TestAppFactory:  setupTestApp,
+			BeforeTestFunc:  withUserToken,
+		},
 		{
 			Name:   "create user key pair without password salt",
 			Method: http.MethodPost,
@@ -102,6 +119,23 @@ func TestUserKeyPairRulesRequireIntegrityMetadata(t *testing.T) {
 			BeforeTestFunc: withUserToken,
 		},
 		{
+			Name:   "reject a classical key on the collection route",
+			Method: http.MethodPost,
+			URL:    collectionPath,
+			Body: strings.NewReader(fmt.Sprintf(`{
+				"user": %q,
+				"public_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+				"secret_key": %q,
+				"password_salt": %q,
+				"unlock_scheme": "account_key_v2",
+				"record_mac": %q
+			}`, userID, secretKey, passwordSalt, recordMAC)),
+			ExpectedStatus:  http.StatusBadRequest,
+			ExpectedContent: []string{"Invalid hybrid public key"},
+			TestAppFactory:  setupTestApp,
+			BeforeTestFunc:  withUserToken,
+		},
+		{
 			Name:   "create user key pair with invalid public key",
 			Method: http.MethodPost,
 			URL:    collectionPath,
@@ -113,13 +147,10 @@ func TestUserKeyPairRulesRequireIntegrityMetadata(t *testing.T) {
 				"unlock_scheme": "account_key_v2",
 				"record_mac": %q
 			}`, userID, secretKey, passwordSalt, recordMAC)),
-			ExpectedStatus: http.StatusBadRequest,
-			ExpectedContent: []string{
-				`"data":{"public_key":`,
-				`"message":"Must be at least 32 character(s)."`,
-			},
-			TestAppFactory: setupTestApp,
-			BeforeTestFunc: withUserToken,
+			ExpectedStatus:  http.StatusBadRequest,
+			ExpectedContent: []string{"Invalid hybrid public key"},
+			TestAppFactory:  setupTestApp,
+			BeforeTestFunc:  withUserToken,
 		},
 	} {
 		scenario.Test(t)

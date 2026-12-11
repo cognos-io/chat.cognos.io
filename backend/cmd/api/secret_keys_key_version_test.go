@@ -61,7 +61,7 @@ func TestConversationSecretKeyCreateStampsConversationKeyVersion(t *testing.T) {
 		Method: http.MethodPost,
 		URL:    "/api/v1/conversations/" + conversationID + "/secret-key",
 		Body: strings.NewReader(`{
-			"secret_key": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD="
+			"secret_key": "` + fixtureKeyWrap(2) + `"
 		}`),
 		ExpectedStatus: http.StatusCreated,
 		ExpectedContent: []string{
@@ -147,7 +147,7 @@ func TestConversationSecretKeyCreateDefaultsToVersionOne(t *testing.T) {
 		Method: http.MethodPost,
 		URL:    "/api/v1/conversations/" + conversationID + "/secret-key",
 		Body: strings.NewReader(`{
-			"secret_key": "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE="
+			"secret_key": "` + fixtureKeyWrap(1) + `"
 		}`),
 		ExpectedStatus: http.StatusCreated,
 		ExpectedContent: []string{

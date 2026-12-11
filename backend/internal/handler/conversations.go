@@ -188,8 +188,8 @@ func ConversationsCreate(app core.App) func(e *core.RequestEvent) error {
 			return apis.NewBadRequestError("Failed to read request data", err)
 		}
 
-		if strings.TrimSpace(req.Data) == "" {
-			return apis.NewBadRequestError("Conversation data is required", nil)
+		if err := validateConversationData(req.Data); err != nil {
+			return err
 		}
 		if !isValidExpiryDuration(req.ExpiryDuration) {
 			return apis.NewBadRequestError("Invalid expiry duration", nil)
@@ -249,8 +249,8 @@ func ConversationsUpdate(app core.App) func(e *core.RequestEvent) error {
 			return apis.NewBadRequestError("Failed to read request data", err)
 		}
 
-		if strings.TrimSpace(req.Data) == "" {
-			return apis.NewBadRequestError("Conversation data is required", nil)
+		if err := validateConversationData(req.Data); err != nil {
+			return err
 		}
 		if !isValidExpiryDuration(req.ExpiryDuration) {
 			return apis.NewBadRequestError("Invalid expiry duration", nil)
@@ -327,8 +327,8 @@ func ConversationMemoryDataUpdate(app core.App) func(e *core.RequestEvent) error
 		if err := e.BindBody(&req); err != nil {
 			return apis.NewBadRequestError("Failed to read request data", err)
 		}
-		if strings.TrimSpace(req.Data) == "" {
-			return apis.NewBadRequestError("Conversation data is required", nil)
+		if err := validateConversationData(req.Data); err != nil {
+			return err
 		}
 
 		form := forms.NewRecordUpsert(app, record)
@@ -596,6 +596,9 @@ func ConversationParticipantsAdd(app core.App) func(e *core.RequestEvent) error 
 			keyVersion = 1
 		}
 
+		if !validHybridKeyWrap(req.WrappedSecretKey) {
+			return apis.NewBadRequestError("Invalid wrapped key", nil)
+		}
 		secretKeyCollection, err := app.FindCollectionByNameOrId("conversation_secret_keys")
 		if err != nil {
 			return apis.NewApiError(http.StatusInternalServerError, "Failed to load conversation secret keys collection", err)
@@ -703,6 +706,9 @@ func ConversationKeyRotate(app core.App) func(e *core.RequestEvent) error {
 		if req.PublicKey == "" {
 			return apis.NewBadRequestError("public_key is required", nil)
 		}
+		if err := validateHybridPublicKey(req.PublicKey); err != nil {
+			return err
+		}
 		if len(req.WrappedSecretKeys) == 0 {
 			return apis.NewBadRequestError("wrapped_secret_keys is required", nil)
 		}
@@ -764,6 +770,9 @@ func ConversationKeyRotate(app core.App) func(e *core.RequestEvent) error {
 			}
 			if _, dup := seen[userID]; dup {
 				return apis.NewBadRequestError("wrapped_secret_keys contains a duplicate user_id", nil)
+			}
+			if !validHybridKeyWrap(secret) {
+				return apis.NewBadRequestError("Invalid wrapped key", nil)
 			}
 			seen[userID] = secret
 		}
@@ -891,6 +900,9 @@ func MessagesUpdate(app core.App) func(e *core.RequestEvent) error {
 			update["expires"] = nil
 		}
 		if req.Data != "" {
+			if !validHybridPayload(req.Data) {
+				return apis.NewBadRequestError("Invalid encrypted message", nil)
+			}
 			update["data"] = req.Data
 		}
 

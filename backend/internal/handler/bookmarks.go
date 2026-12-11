@@ -96,6 +96,9 @@ func BookmarkCreate(app core.App) func(e *core.RequestEvent) error {
 			return apis.NewNotFoundError("Conversation not found", nil)
 		}
 
+		if !validHybridPayload(data) {
+			return apis.NewBadRequestError("Invalid encrypted bookmark", nil)
+		}
 		collection, err := app.FindCollectionByNameOrId(bookmarksCollection)
 		if err != nil {
 			return apis.NewApiError(http.StatusInternalServerError, "Failed to load collection", err)

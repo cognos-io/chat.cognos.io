@@ -31,7 +31,7 @@ func TestProjectCreate(t *testing.T) {
 	t.Parallel()
 
 	encodedData := base64.StdEncoding.EncodeToString([]byte(`{"version":"1","name":"Acme launch"}`))
-	wrappedKey := base64.StdEncoding.EncodeToString([]byte("wrapped-project-key"))
+	wrappedKey := fixtureKeyWrap(1)
 
 	scenario := tests.ApiScenario{
 		Name:   "create project",

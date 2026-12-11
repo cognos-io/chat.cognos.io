@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"crypto/rand"
 	"encoding/base64"
 	"io"
 	"net/http"
@@ -14,16 +13,17 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/tests"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/billing"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/chat"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/crypto"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/crypto/cryptotest"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/gateway"
-	"golang.org/x/crypto/nacl/box"
 )
 
 func TestProjectConversationCreate(t *testing.T) {
 	t.Parallel()
 
 	projectID := "projconvown0001"
-	encodedData := base64.StdEncoding.EncodeToString([]byte(`{"title":"Kickoff"}`))
-	publicKey := base64.StdEncoding.EncodeToString([]byte("0123456789012345678901234567890A"))
+	encodedData := fixtureConversationData(`{"title":"Kickoff"}`)
+	publicKey := fixturePublicKey()
 	wrappedSecret := base64.StdEncoding.EncodeToString([]byte("wrapped-conv-secret"))
 
 	scenario := tests.ApiScenario{
@@ -112,8 +112,8 @@ func TestProjectConversationCreateNonMemberReturnsNotFound(t *testing.T) {
 	t.Parallel()
 
 	projectID := "projconvown0002"
-	encodedData := base64.StdEncoding.EncodeToString([]byte(`{"title":"Sneaky"}`))
-	publicKey := base64.StdEncoding.EncodeToString([]byte("0123456789012345678901234567890A"))
+	encodedData := fixtureConversationData(`{"title":"Sneaky"}`)
+	publicKey := fixturePublicKey()
 	wrappedSecret := base64.StdEncoding.EncodeToString([]byte("wrapped"))
 
 	scenario := tests.ApiScenario{
@@ -141,8 +141,8 @@ func TestProjectConversationCreateViewerForbidden(t *testing.T) {
 	t.Parallel()
 
 	projectID := "projconvown0003"
-	encodedData := base64.StdEncoding.EncodeToString([]byte(`{"title":"ReadOnly"}`))
-	publicKey := base64.StdEncoding.EncodeToString([]byte("0123456789012345678901234567890A"))
+	encodedData := fixtureConversationData(`{"title":"ReadOnly"}`)
+	publicKey := fixturePublicKey()
 	wrappedSecret := base64.StdEncoding.EncodeToString([]byte("wrapped"))
 
 	scenario := tests.ApiScenario{
@@ -357,7 +357,8 @@ func TestConversationProjectUpdateRemovesProjectConversation(t *testing.T) {
 
 	projectID := "projmove0000002"
 	conversationID := "moveconv0000002"
-	wrappedAccountSecret := base64.StdEncoding.EncodeToString([]byte("wrapped-for-account"))
+	wrappedAccountSecret := fixtureKeyWrap(1)
+	accountMAC := base64.StdEncoding.EncodeToString(make([]byte, 32))
 
 	scenario := tests.ApiScenario{
 		Name:   "remove a conversation from a project",
@@ -365,6 +366,7 @@ func TestConversationProjectUpdateRemovesProjectConversation(t *testing.T) {
 		URL:    "/api/v1/conversations/" + conversationID + "/project",
 		Body: strings.NewReader(`{
 			"project_id":"",
+			"public_key_signature":"` + accountMAC + `",
 			"wrapped_secret_key":"` + wrappedAccountSecret + `"
 		}`),
 		ExpectedStatus: http.StatusOK,
@@ -381,6 +383,15 @@ func TestConversationProjectUpdateRemovesProjectConversation(t *testing.T) {
 			conversation, err := app.FindRecordById("conversations", conversationID)
 			if err != nil {
 				t.Fatalf("FindRecordById(conversations, %q) error = %v", conversationID, err)
+			}
+			publicKey, err := app.FindFirstRecordByFilter(
+				"conversation_public_keys", "conversation = {:c} && key_version = 1", dbx.Params{"c": conversationID},
+			)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := publicKey.GetString("public_key_signature"); got != accountMAC {
+				t.Fatalf("public key MAC after removal = %q, want %q", got, accountMAC)
 			}
 			if got := conversation.GetString("project"); got != "" {
 				t.Fatalf("conversations.project after removal = %q, want empty", got)
@@ -469,7 +480,7 @@ func TestProjectConversationCompleteRejectsNonMember(t *testing.T) {
 			return gateway.CompleteResponse{}, nil
 		},
 	}
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 
 	scenario := tests.ApiScenario{
 		Name:   "a non-member cannot complete against a project conversation",
@@ -523,7 +534,7 @@ func TestProjectConversationCompleteAllowsProjectMember(t *testing.T) {
 			}, nil
 		},
 	}
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 
 	scenario := tests.ApiScenario{
 		Name:   "a project member can complete against a project conversation",
@@ -616,7 +627,7 @@ func seedProjectConversation(
 	t testing.TB,
 	app *tests.TestApp,
 	projectID, conversationID, creatorEmail string,
-) [32]byte {
+) crypto.PublicKey {
 	t.Helper()
 
 	userRecord, err := app.FindAuthRecordByEmail("users", creatorEmail)
@@ -624,10 +635,7 @@ func seedProjectConversation(
 		t.Fatalf("FindAuthRecordByEmail(users, %q) error = %v", creatorEmail, err)
 	}
 
-	publicKey, _, err := box.GenerateKey(rand.Reader)
-	if err != nil {
-		t.Fatalf("GenerateKey() error = %v", err)
-	}
+	publicKey, _ := cryptotest.KeyPair(t)
 
 	conversationCollection, err := app.FindCollectionByNameOrId("conversations")
 	if err != nil {
@@ -669,5 +677,5 @@ func seedProjectConversation(
 		t.Fatalf("Save(project conversation key) error = %v", err)
 	}
 
-	return *publicKey
+	return publicKey
 }

@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"encoding/base64"
 	"net/http"
 	"sort"
 	"strconv"
@@ -58,6 +59,8 @@ type updateConversationProjectRequest struct {
 	// WrappedSecretKey is required when removing from a project. It is the
 	// existing conversation secret key wrapped for the caller's Account key.
 	WrappedSecretKey string `json:"wrapped_secret_key"`
+	// A standalone Conversation authenticates its public key under the caller's Vault.
+	PublicKeySignature string `json:"public_key_signature,omitempty"`
 }
 
 // ProjectConversationsList returns the conversations inside a project the
@@ -161,6 +164,15 @@ func ConversationProjectUpdate(app core.App) func(e *core.RequestEvent) error {
 			}
 		}
 
+		if targetProjectID == "" {
+			if !validHybridKeyWrap(wrappedCallerSecretKey) {
+				return apis.NewBadRequestError("Invalid wrapped key", nil)
+			}
+			mac, err := base64.StdEncoding.Strict().DecodeString(req.PublicKeySignature)
+			if err != nil || len(mac) != 32 || len(req.PublicKeySignature) != base64.StdEncoding.EncodedLen(32) {
+				return apis.NewBadRequestError("Invalid public key signature", nil)
+			}
+		}
 		keyVersion := conversation.GetInt("key_version")
 		if keyVersion < 1 {
 			keyVersion = 1
@@ -199,6 +211,18 @@ func ConversationProjectUpdate(app core.App) func(e *core.RequestEvent) error {
 			}
 
 			if err := upsertCallerAdminParticipant(txApp, conversationID, caller.ID); err != nil {
+				return err
+			}
+			publicKey, err := txApp.FindFirstRecordByFilter(
+				"conversation_public_keys",
+				"conversation = {:c} && key_version = {:v}",
+				dbx.Params{"c": conversationID, "v": keyVersion},
+			)
+			if err != nil {
+				return err
+			}
+			publicKey.Set("public_key_signature", req.PublicKeySignature)
+			if err := txApp.Save(publicKey); err != nil {
 				return err
 			}
 			collection, err := txApp.FindCollectionByNameOrId("conversation_secret_keys")
@@ -253,11 +277,14 @@ func ProjectConversationsCreate(app core.App) func(e *core.RequestEvent) error {
 		req.Data = strings.TrimSpace(req.Data)
 		req.PublicKey = strings.TrimSpace(req.PublicKey)
 		req.WrappedConversationSecretKey = strings.TrimSpace(req.WrappedConversationSecretKey)
-		if req.Data == "" {
-			return apis.NewBadRequestError("Conversation data is required", nil)
+		if err := validateConversationData(req.Data); err != nil {
+			return err
 		}
 		if req.PublicKey == "" {
 			return apis.NewBadRequestError("public_key is required", nil)
+		}
+		if err := validateHybridPublicKey(req.PublicKey); err != nil {
+			return err
 		}
 		if req.WrappedConversationSecretKey == "" {
 			return apis.NewBadRequestError("wrapped_conversation_secret_key is required", nil)

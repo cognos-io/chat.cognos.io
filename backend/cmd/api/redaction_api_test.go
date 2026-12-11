@@ -24,10 +24,9 @@ const (
 	redactionTest1ID        = "uvi8zmr78j9y5hz"
 	redactionTest2ID        = "xq9ndvc2kbrvrng"
 	redactionToken          = "[[PII_EMAIL_ABC123]]"
-	// 32-byte values base64-encode to 44 chars; the handlers never inspect the
-	// bytes, so one valid placeholder serves every key/blob column.
-	redactionB64 = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
 )
+
+var redactionPublicKey = fixturePublicKey()
 
 // seedRedactionConversation builds a conversation owned by test1 (Admin) with
 // test2 as an active Editor — the membership fixtures the redaction endpoints
@@ -48,8 +47,8 @@ func seedRedactionKey(t testing.TB, app *tests.TestApp, userID string) {
 	record.Set("conversation", redactionConversationID)
 	record.Set("user", userID)
 	record.Set("key_version", 1)
-	record.Set("public_key", redactionB64)
-	record.Set("wrapped_secret_key", redactionB64)
+	record.Set("public_key", redactionPublicKey)
+	record.Set("wrapped_secret_key", fixtureKeyWrap(1))
 	if err := app.Save(record); err != nil {
 		t.Fatalf("Save(conversation_redaction_keys) = %v", err)
 	}
@@ -65,7 +64,7 @@ func seedRedactionEntry(t testing.TB, app *tests.TestApp, token string) {
 	record.Set("conversation", redactionConversationID)
 	record.Set("token", token)
 	record.Set("key_version", 1)
-	record.Set("data", redactionB64)
+	record.Set("data", fixtureEnvelope("redaction"))
 	record.Set("source_kind", "message")
 	record.Set("source_id", "msg_seed")
 	if err := app.Save(record); err != nil {
@@ -76,8 +75,8 @@ func seedRedactionEntry(t testing.TB, app *tests.TestApp, token string) {
 func TestConversationRedactionKeyAccess(t *testing.T) {
 	t.Parallel()
 
-	createBody := `{"public_key":"` + redactionB64 + `","keys":[` +
-		`{"user_id":"` + redactionTest1ID + `","wrapped_secret_key":"` + redactionB64 + `"}]}`
+	createBody := `{"public_key":"` + fixturePublicKey() + `","keys":[` +
+		`{"user_id":"` + redactionTest1ID + `","wrapped_secret_key":"` + fixtureKeyWrap(1) + `"}]}`
 
 	scenarios := []tests.ApiScenario{
 		{
@@ -98,8 +97,8 @@ func TestConversationRedactionKeyAccess(t *testing.T) {
 			URL:            "/api/v1/conversations/" + redactionConversationID + "/redaction-key",
 			ExpectedStatus: http.StatusOK,
 			ExpectedContent: []string{
-				`"public_key":"` + redactionB64 + `"`,
-				`"wrapped_secret_key":"` + redactionB64 + `"`,
+				`"public_key":"` + redactionPublicKey + `"`,
+				`"wrapped_secret_key":"` + fixtureKeyWrap(1) + `"`,
 				`"key_version":1`,
 			},
 			TestAppFactory: setupTestApp,
@@ -174,9 +173,9 @@ func TestConversationRedactionKeyAccess(t *testing.T) {
 			Name:   "rejects a wrapped key for a non-participant",
 			Method: http.MethodPost,
 			URL:    "/api/v1/conversations/" + redactionConversationID + "/redaction-key",
-			Body: strings.NewReader(`{"public_key":"` + redactionB64 + `","keys":[` +
-				`{"user_id":"` + redactionTest1ID + `","wrapped_secret_key":"` + redactionB64 + `"},` +
-				`{"user_id":"notaparticipant","wrapped_secret_key":"` + redactionB64 + `"}]}`),
+			Body: strings.NewReader(`{"public_key":"` + fixturePublicKey() + `","keys":[` +
+				`{"user_id":"` + redactionTest1ID + `","wrapped_secret_key":"` + fixtureKeyWrap(1) + `"},` +
+				`{"user_id":"notaparticipant","wrapped_secret_key":"` + fixtureKeyWrap(1) + `"}]}`),
 			ExpectedStatus:  http.StatusBadRequest,
 			ExpectedContent: []string{`"status":400`},
 			TestAppFactory:  setupTestApp,
@@ -189,8 +188,8 @@ func TestConversationRedactionKeyAccess(t *testing.T) {
 			Name:   "rejects creation that omits the caller",
 			Method: http.MethodPost,
 			URL:    "/api/v1/conversations/" + redactionConversationID + "/redaction-key",
-			Body: strings.NewReader(`{"public_key":"` + redactionB64 + `","keys":[` +
-				`{"user_id":"` + redactionTest2ID + `","wrapped_secret_key":"` + redactionB64 + `"}]}`),
+			Body: strings.NewReader(`{"public_key":"` + fixturePublicKey() + `","keys":[` +
+				`{"user_id":"` + redactionTest2ID + `","wrapped_secret_key":"` + fixtureKeyWrap(1) + `"}]}`),
 			ExpectedStatus:  http.StatusBadRequest,
 			ExpectedContent: []string{`"status":400`},
 			TestAppFactory:  setupTestApp,
@@ -210,7 +209,7 @@ func TestConversationRedactionEntriesAccess(t *testing.T) {
 	t.Parallel()
 
 	createBody := `{"entries":[{"token":"` + redactionToken +
-		`","data":"` + redactionB64 + `","source_kind":"message","source_id":"msg_1"}]}`
+		`","data":"` + fixtureEnvelope("redaction") + `","source_kind":"message","source_id":"msg_1"}]}`
 
 	scenarios := []tests.ApiScenario{
 		{
@@ -236,7 +235,7 @@ func TestConversationRedactionEntriesAccess(t *testing.T) {
 				if err != nil || row == nil {
 					t.Fatalf("expected stored entry, err=%v rec=%v", err, row)
 				}
-				if got := row.GetString("data"); got != redactionB64 {
+				if got := row.GetString("data"); got != fixtureEnvelope("redaction") {
 					t.Fatalf("data = %q, want ciphertext placeholder", got)
 				}
 			},
@@ -264,7 +263,7 @@ func TestConversationRedactionEntriesAccess(t *testing.T) {
 			ExpectedStatus: http.StatusOK,
 			ExpectedContent: []string{
 				`"token":"` + redactionToken + `"`,
-				`"data":"` + redactionB64 + `"`,
+				`"data":"` + fixtureEnvelope("redaction") + `"`,
 				`"source_kind":"message"`,
 			},
 			TestAppFactory: setupTestApp,

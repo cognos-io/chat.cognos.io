@@ -90,7 +90,7 @@ func TestParticipantsAddSucceedsForAdmin(t *testing.T) {
 		Body: strings.NewReader(`{
 			"user_id": "xq9ndvc2kbrvrng",
 			"role": "Editor",
-			"wrapped_secret_key": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD="
+			"wrapped_secret_key": "` + fixtureKeyWrap(1) + `"
 		}`),
 		ExpectedStatus: http.StatusCreated,
 		ExpectedContent: []string{
@@ -129,7 +129,7 @@ func TestParticipantsAddSucceedsForAdmin(t *testing.T) {
 			if got := secretKey.GetInt("key_version"); got != 1 {
 				t.Fatalf("secret_keys.key_version = %d, want 1", got)
 			}
-			if got := secretKey.GetString("secret_key"); got != "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD=" {
+			if got := secretKey.GetString("secret_key"); got != fixtureKeyWrap(1) {
 				t.Fatalf("secret_keys.secret_key = %q, want the wrapped value", got)
 			}
 		},
@@ -150,7 +150,7 @@ func TestParticipantsAddRejectsNonAdmin(t *testing.T) {
 		Body: strings.NewReader(`{
 			"user_id": "j8prcx3dum2l3kc",
 			"role": "Viewer",
-			"wrapped_secret_key": "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE="
+			"wrapped_secret_key": "` + fixtureKeyWrap(1) + `"
 		}`),
 		ExpectedStatus: http.StatusForbidden,
 		ExpectedContent: []string{
@@ -214,7 +214,7 @@ func TestParticipantsAddRejectsNonParticipant(t *testing.T) {
 		Body: strings.NewReader(`{
 			"user_id": "j8prcx3dum2l3kc",
 			"role": "Viewer",
-			"wrapped_secret_key": "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF="
+			"wrapped_secret_key": "` + fixtureKeyWrap(1) + `"
 		}`),
 		ExpectedStatus: http.StatusNotFound,
 		ExpectedContent: []string{
@@ -245,7 +245,7 @@ func TestParticipantsAddValidatesBody(t *testing.T) {
 		{
 			name:   "missing user_id",
 			convID: "convpartadd0040",
-			body:   `{"role":"Editor","wrapped_secret_key":"AAA="}`,
+			body:   `{"role":"Editor","wrapped_secret_key":"` + fixtureKeyWrap(1) + `"}`,
 			// PocketBase's apis.NewBadRequestError auto-capitalizes the
 			// first letter of the message when serialized, hence the
 			// "User_id" / "Wrapped_secret_key" expectations below.
@@ -262,14 +262,14 @@ func TestParticipantsAddValidatesBody(t *testing.T) {
 		{
 			name:   "invalid role",
 			convID: "convpartadd0042",
-			body:   `{"user_id":"xq9ndvc2kbrvrng","role":"Sysadmin","wrapped_secret_key":"AAA="}`,
+			body:   `{"user_id":"xq9ndvc2kbrvrng","role":"Sysadmin","wrapped_secret_key":"` + fixtureKeyWrap(1) + `"}`,
 			status: http.StatusBadRequest,
 			errMsg: `"message":"Role must be one of Admin/Editor/Viewer."`,
 		},
 		{
 			name:   "unknown user",
 			convID: "convpartadd0043",
-			body:   `{"user_id":"does-not-exist","role":"Editor","wrapped_secret_key":"AAA="}`,
+			body:   `{"user_id":"does-not-exist","role":"Editor","wrapped_secret_key":"` + fixtureKeyWrap(1) + `"}`,
 			status: http.StatusNotFound,
 			errMsg: `"message":"Target user not found."`,
 		},
@@ -313,7 +313,7 @@ func TestParticipantsAddReactivatesSoftRevokedRow(t *testing.T) {
 		Body: strings.NewReader(`{
 			"user_id": "` + targetUser + `",
 			"role": "Viewer",
-			"wrapped_secret_key": "RE-ADDED-WRAPPED-SECRET====================="
+			"wrapped_secret_key": "` + fixtureKeyWrap(1) + `"
 		}`),
 		ExpectedStatus: http.StatusCreated,
 		ExpectedContent: []string{
@@ -365,7 +365,7 @@ func TestParticipantsAddRejectsAlreadyActive(t *testing.T) {
 		Body: strings.NewReader(`{
 			"user_id": "` + targetUser + `",
 			"role": "Editor",
-			"wrapped_secret_key": "ANYTHING===================================="
+			"wrapped_secret_key": "` + fixtureKeyWrap(1) + `"
 		}`),
 		ExpectedStatus: http.StatusBadRequest,
 		ExpectedContent: []string{

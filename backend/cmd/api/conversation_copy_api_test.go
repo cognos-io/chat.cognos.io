@@ -18,12 +18,7 @@ import (
 // The crypto/graph happy path is proven end-to-end in
 // e2e/tests/conversation-copy-api.spec.ts.
 
-const copyValidCiphertext = "Y2lwaGVydGV4dA==" // base64("ciphertext")
-
-// copyValidKey is base64 of 32 zero bytes (44 chars). The key collections
-// enforce a 32-char minimum on public_key / signature / wrapped-secret fields,
-// so placeholder key material must clear that bar.
-const copyValidKey = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+var copyValidCiphertext = fixtureEnvelope("ciphertext")
 
 // copyBody marshals a copy request body. Most fail-closed paths reject before
 // the message bundle is read, so the messages slice is often empty.
@@ -40,10 +35,10 @@ func copyBody(t testing.TB, conversation map[string]any, messages []map[string]a
 func validCopyConversationInput(id string) map[string]any {
 	return map[string]any{
 		"id":                   id,
-		"data":                 copyValidKey,
-		"public_key":           copyValidKey,
-		"public_key_signature": copyValidKey,
-		"wrapped_secret_key":   copyValidKey,
+		"data":                 fixtureConversationData("copy"),
+		"public_key":           fixturePublicKey(),
+		"public_key_signature": fixtureKeySignature,
+		"wrapped_secret_key":   fixtureKeyWrap(1),
 		"expiry_duration":      "",
 	}
 }
@@ -206,11 +201,11 @@ func TestConversationCopyRollsBackOnMessageFailure(t *testing.T) {
 		Method: http.MethodPost,
 		URL:    "/api/v1/conversations/" + sourceID + "/copies",
 		// The bundle is graph-valid (one message matching the one source row)
-		// but the message ciphertext is not base64, so the message Save fails
+		// but its invalid PocketBase message ID causes the message Save to fail
 		// AFTER the conversation/keys/participant rows are written in the same
 		// transaction. The whole thing must roll back.
 		Body: copyBody(t, validCopyConversationInput(dupID), []map[string]any{
-			{"id": "dupcopymsg00001", "source_id": "srccopymsg00001", "data": "!!! not base64 !!!"},
+			{"id": "invalid-id!", "source_id": "srccopymsg00001", "data": copyValidCiphertext},
 		}),
 		ExpectedStatus:  http.StatusBadRequest,
 		ExpectedContent: []string{"Failed to duplicate conversation"},

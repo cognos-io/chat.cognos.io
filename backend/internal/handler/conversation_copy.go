@@ -157,22 +157,28 @@ func ConversationCopy(app core.App) func(e *core.RequestEvent) error {
 	}
 }
 
+func validateCopyKeys(publicKey, wrappedSecret string) error {
+	if err := validateHybridPublicKey(publicKey); err != nil {
+		return err
+	}
+	if !validHybridKeyWrap(wrappedSecret) {
+		return apis.NewBadRequestError("Invalid wrapped key", nil)
+	}
+	return nil
+}
+
 func validateCopyConversationInput(c copyConversationInput) error {
 	if strings.TrimSpace(c.ID) == "" {
 		return apis.NewBadRequestError("conversation.id is required", nil)
 	}
-	if strings.TrimSpace(c.Data) == "" {
-		return apis.NewBadRequestError("conversation.data is required", nil)
-	}
-	if strings.TrimSpace(c.PublicKey) == "" {
-		return apis.NewBadRequestError("conversation.public_key is required", nil)
+	if err := validateConversationData(c.Data); err != nil {
+		return err
 	}
 	if strings.TrimSpace(c.PublicKeySignature) == "" {
 		return apis.NewBadRequestError("conversation.public_key_signature is required", nil)
 	}
-	// Standalone duplicates carry the conversation secret wrapped for the caller.
-	if strings.TrimSpace(c.WrappedSecretKey) == "" {
-		return apis.NewBadRequestError("conversation.wrapped_secret_key is required", nil)
+	if err := validateCopyKeys(c.PublicKey, c.WrappedSecretKey); err != nil {
+		return err
 	}
 	if !isValidExpiryDuration(c.ExpiryDuration) {
 		return apis.NewBadRequestError("Invalid expiry duration", nil)
@@ -231,6 +237,9 @@ func buildCopyIDMap(
 		if strings.TrimSpace(m.Data) == "" {
 			return nil, apis.NewBadRequestError("each message requires data", nil)
 		}
+		if !validHybridPayload(m.Data) {
+			return nil, apis.NewBadRequestError("Invalid encrypted message", nil)
+		}
 		if !sourceByID[sourceMsgID] {
 			return nil, apis.NewBadRequestError("source_id is not in the source conversation", nil)
 		}
@@ -263,15 +272,15 @@ func validateCopyRedaction(r *copyRedactionInput, idMap map[string]string) error
 	if r == nil {
 		return nil
 	}
-	if strings.TrimSpace(r.PublicKey) == "" {
-		return apis.NewBadRequestError("redaction.public_key is required", nil)
-	}
-	if strings.TrimSpace(r.WrappedSecretKey) == "" {
-		return apis.NewBadRequestError("redaction.wrapped_secret_key is required", nil)
+	if err := validateCopyKeys(r.PublicKey, r.WrappedSecretKey); err != nil {
+		return err
 	}
 	for _, entry := range r.Entries {
 		if strings.TrimSpace(entry.Token) == "" || strings.TrimSpace(entry.Data) == "" {
 			return apis.NewBadRequestError("each redaction entry requires token and data", nil)
+		}
+		if !validHybridPayload(entry.Data) {
+			return apis.NewBadRequestError("Invalid encrypted redaction", nil)
 		}
 		if !validRedactionSourceKinds[entry.SourceKind] {
 			return apis.NewBadRequestError("invalid redaction source_kind", nil)

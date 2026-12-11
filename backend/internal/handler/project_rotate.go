@@ -114,6 +114,9 @@ func ProjectKeyRotate(app core.App) func(e *core.RequestEvent) error {
 			if _, dup := seenWrappings[userID]; dup {
 				return apis.NewBadRequestError("wrapped_project_keys contains a duplicate user_id", nil)
 			}
+			if !validHybridKeyWrap(wrapped) {
+				return apis.NewBadRequestError("Invalid wrapped key", nil)
+			}
 			seenWrappings[userID] = wrapped
 		}
 		if len(seenWrappings) != len(active) {

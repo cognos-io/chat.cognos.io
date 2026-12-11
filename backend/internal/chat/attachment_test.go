@@ -2,11 +2,10 @@ package chat
 
 import (
 	"bytes"
-	"crypto/rand"
 	"encoding/base64"
 	"testing"
 
-	"golang.org/x/crypto/nacl/box"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/crypto/cryptotest"
 	"golang.org/x/crypto/nacl/secretbox"
 )
 
@@ -17,15 +16,12 @@ func TestEncryptAttachmentRoundTrip(t *testing.T) {
 	t.Parallel()
 
 	// The conversation keypair. Only the public key is available server-side.
-	conversationPublicKey, conversationSecretKey, err := box.GenerateKey(rand.Reader)
-	if err != nil {
-		t.Fatalf("generate conversation keypair: %v", err)
-	}
+	conversationPublicKey, conversationSecretKey := cryptotest.KeyPair(t)
 
 	plaintext := []byte("\x89PNG\r\n\x1a\n pretend these are decrypted image bytes")
 
 	// Server side: encrypt with the public key only.
-	att, err := EncryptAttachment(plaintext, *conversationPublicKey)
+	att, err := EncryptAttachment(plaintext, conversationPublicKey)
 	if err != nil {
 		t.Fatalf("EncryptAttachment: %v", err)
 	}
@@ -38,9 +34,9 @@ func TestEncryptAttachmentRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatalf("decode sealed key: %v", err)
 	}
-	keyBytes, ok := box.OpenAnonymous(nil, sealedKey, conversationPublicKey, conversationSecretKey)
-	if !ok {
-		t.Fatal("failed to open sealed symmetric key")
+	keyBytes, err := cryptotest.Open(conversationSecretKey, sealedKey, "attachment-key")
+	if err != nil {
+		t.Fatalf("opening attachment-key: %v", err)
 	}
 	if len(keyBytes) != 32 {
 		t.Fatalf("symmetric key length = %d, want 32", len(keyBytes))
@@ -67,17 +63,14 @@ func TestEncryptAttachmentRoundTrip(t *testing.T) {
 func TestEncryptAttachmentUsesFreshKeyPerCall(t *testing.T) {
 	t.Parallel()
 
-	publicKey, _, err := box.GenerateKey(rand.Reader)
-	if err != nil {
-		t.Fatalf("generate keypair: %v", err)
-	}
+	publicKey, _ := cryptotest.KeyPair(t)
 
 	plaintext := []byte("same bytes both times")
-	first, err := EncryptAttachment(plaintext, *publicKey)
+	first, err := EncryptAttachment(plaintext, publicKey)
 	if err != nil {
 		t.Fatalf("first EncryptAttachment: %v", err)
 	}
-	second, err := EncryptAttachment(plaintext, *publicKey)
+	second, err := EncryptAttachment(plaintext, publicKey)
 	if err != nil {
 		t.Fatalf("second EncryptAttachment: %v", err)
 	}

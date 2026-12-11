@@ -409,6 +409,8 @@ func addPocketBaseRoutes(
 		"/api/v1/conversation-imports",
 		handler.ConversationImport(app),
 	).Bind(
+		// Up to 10,000 base64-encoded hybrid envelopes add about 15 MiB.
+		apis.BodyLimit(48<<20),
 		apis.RequireAuth(),
 		rateLimiterMiddleware(app),
 	)

@@ -8,12 +8,13 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/apis"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/auth"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/crypto"
 )
 
 type Conversation struct {
-	ID             string        `json:"id"`
-	PublicKey      [32]byte      `json:"public_key"`
-	ExpiryDuration time.Duration `json:"expiry_duration"`
+	ID             string           `json:"id"`
+	PublicKey      crypto.PublicKey `json:"public_key"`
+	ExpiryDuration time.Duration    `json:"expiry_duration"`
 }
 
 type ActivityReason string

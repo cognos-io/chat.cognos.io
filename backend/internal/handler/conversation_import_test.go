@@ -7,10 +7,10 @@ func TestValidateConversationImport(t *testing.T) {
 		ImportID: "import_token_123456789",
 		Source:   "chatgpt",
 		Conversation: copyConversationInput{
-			ID: "conversation123", Data: "ciphertext", PublicKey: "public",
-			PublicKeySignature: "signature", WrappedSecretKey: "wrapped",
+			ID: "conversation123", Data: framedConversationData(), PublicKey: validKey,
+			PublicKeySignature: "signature", WrappedSecretKey: framedPayload(32),
 		},
-		Messages: []importMessageInput{{ID: "message1", Data: "ciphertext"}},
+		Messages: []importMessageInput{{ID: "message1", Data: validData}},
 	}
 	tests := []struct {
 		name    string
@@ -18,6 +18,8 @@ func TestValidateConversationImport(t *testing.T) {
 		wantErr bool
 	}{
 		{name: "valid", mutate: func(*conversationImportRequest) {}},
+		{name: "legacy message", mutate: func(r *conversationImportRequest) { r.Messages[0].Data = "QUJD" }, wantErr: true},
+		{name: "wrong wrapped seed size", mutate: func(r *conversationImportRequest) { r.Conversation.WrappedSecretKey = framedPayload(31) }, wantErr: true},
 		{name: "unknown source", mutate: func(r *conversationImportRequest) { r.Source = "other" }, wantErr: true},
 		{name: "duplicate id", mutate: func(r *conversationImportRequest) { r.Messages = append(r.Messages, r.Messages[0]) }, wantErr: true},
 		{name: "forward parent", mutate: func(r *conversationImportRequest) { r.Messages[0].ParentMessage = "later" }, wantErr: true},

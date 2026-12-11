@@ -17,10 +17,11 @@ import (
 
 const (
 	pubRedConversationID = "convpubred00001"
-	pubRedB64            = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
 	pubRedToken          = "pubredincludetoken00000000000001"
 	pubRedOnlyToken      = "pubredredactedonlytoken000000001"
 )
+
+var publicShareRedactionKey = fixturePublicKey()
 
 // seedPublicRedactionShare builds a conversation with a v1 public key, one
 // redaction entry, and a public share in the given mode.
@@ -34,8 +35,8 @@ func seedPublicRedactionShare(t testing.TB, app *tests.TestApp, token, mode stri
 	}
 	pk := core.NewRecord(pkCollection)
 	pk.Set("conversation", pubRedConversationID)
-	pk.Set("public_key", pubRedB64)
-	pk.Set("public_key_signature", pubRedB64)
+	pk.Set("public_key", fixturePublicKey())
+	pk.Set("public_key_signature", fixtureKeySignature)
 	pk.Set("key_version", 1)
 	if err := app.Save(pk); err != nil {
 		t.Fatalf("Save(public key) = %v", err)
@@ -49,7 +50,7 @@ func seedPublicRedactionShare(t testing.TB, app *tests.TestApp, token, mode stri
 	entry.Set("conversation", pubRedConversationID)
 	entry.Set("token", "[[PII_EMAIL_PUB001]]")
 	entry.Set("key_version", 1)
-	entry.Set("data", pubRedB64)
+	entry.Set("data", fixtureEnvelope("redaction"))
 	entry.Set("source_kind", "message")
 	if err := app.Save(entry); err != nil {
 		t.Fatalf("Save(redaction entry) = %v", err)
@@ -62,14 +63,14 @@ func seedPublicRedactionShare(t testing.TB, app *tests.TestApp, token, mode stri
 	share := core.NewRecord(shareCollection)
 	share.Set("conversation", pubRedConversationID)
 	share.Set("token", token)
-	share.Set("public_key", pubRedB64)
-	share.Set("wrapped_conversation_secret_key", pubRedB64)
-	share.Set("share_secret", pubRedB64)
+	share.Set("public_key", fixturePublicKey())
+	share.Set("wrapped_conversation_secret_key", fixtureKeyWrap(1))
+	share.Set("share_secret", fixtureKeyWrap(2))
 	share.Set("key_version", 1)
 	share.Set("mode", mode)
 	if mode == "include_sensitive" {
-		share.Set("wrapped_redaction_secret_key", pubRedB64)
-		share.Set("redaction_public_key", pubRedB64)
+		share.Set("wrapped_redaction_secret_key", fixtureKeyWrap(3))
+		share.Set("redaction_public_key", publicShareRedactionKey)
 	}
 	if err := app.Save(share); err != nil {
 		t.Fatalf("Save(public share) = %v", err)
@@ -87,8 +88,8 @@ func TestPublicRedactionShareModes(t *testing.T) {
 			ExpectedStatus: http.StatusOK,
 			ExpectedContent: []string{
 				`"mode":"include_sensitive"`,
-				`"wrapped_redaction_secret_key":"` + pubRedB64 + `"`,
-				`"redaction_public_key":"` + pubRedB64 + `"`,
+				`"wrapped_redaction_secret_key":"` + fixtureKeyWrap(3) + `"`,
+				`"redaction_public_key":"` + publicShareRedactionKey + `"`,
 			},
 			TestAppFactory: func(t testing.TB) *tests.TestApp {
 				app := setupTestApp(t)
@@ -103,7 +104,7 @@ func TestPublicRedactionShareModes(t *testing.T) {
 			ExpectedStatus: http.StatusOK,
 			ExpectedContent: []string{
 				`"token":"[[PII_EMAIL_PUB001]]"`,
-				`"data":"` + pubRedB64 + `"`,
+				`"data":"` + fixtureEnvelope("redaction") + `"`,
 			},
 			TestAppFactory: func(t testing.TB) *tests.TestApp {
 				app := setupTestApp(t)
@@ -155,9 +156,9 @@ func TestPublicShareIncludeSensitiveRequiresKeyMaterial(t *testing.T) {
 		Name:   "include-sensitive create without redaction key material is rejected",
 		Method: http.MethodPost,
 		URL:    "/api/v1/conversations/" + pubRedConversationID + "/public-share",
-		Body: strings.NewReader(`{"public_key":"` + pubRedB64 +
-			`","wrapped_conversation_secret_key":"` + pubRedB64 +
-			`","share_secret":"` + pubRedB64 +
+		Body: strings.NewReader(`{"public_key":"` + fixturePublicKey() +
+			`","wrapped_conversation_secret_key":"` + fixtureKeyWrap(1) +
+			`","share_secret":"` + fixtureKeyWrap(2) +
 			`","mode":"include_sensitive"}`),
 		ExpectedStatus:  http.StatusBadRequest,
 		ExpectedContent: []string{`"status":400`},

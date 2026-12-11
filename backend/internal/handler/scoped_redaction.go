@@ -164,6 +164,9 @@ func ProjectRedactionKeyCreate(app core.App) func(e *core.RequestEvent) error {
 		if req.PublicKey == "" {
 			return apis.NewBadRequestError("public_key is required", nil)
 		}
+		if err := validateHybridPublicKey(req.PublicKey); err != nil {
+			return err
+		}
 		if len(req.Keys) == 0 {
 			return apis.NewBadRequestError("at least one wrapped key is required", nil)
 		}
@@ -191,6 +194,9 @@ func ProjectRedactionKeyCreate(app core.App) func(e *core.RequestEvent) error {
 			}
 			if !active {
 				return apis.NewBadRequestError("wrapped key targets a non-member", nil)
+			}
+			if !validHybridKeyWrap(req.Keys[i].WrappedSecretKey) {
+				return apis.NewBadRequestError("Invalid wrapped key", nil)
 			}
 			if req.Keys[i].UserID == callerID {
 				callerIncluded = true
@@ -296,6 +302,9 @@ func bindRedactionEntries(e *core.RequestEvent) ([]redactionEntryInput, error) {
 	for i := range req.Entries {
 		req.Entries[i].Token = strings.TrimSpace(req.Entries[i].Token)
 		req.Entries[i].Data = strings.TrimSpace(req.Entries[i].Data)
+		if !validHybridPayload(req.Entries[i].Data) {
+			return nil, apis.NewBadRequestError("Invalid encrypted redaction", nil)
+		}
 		if req.Entries[i].Token == "" || req.Entries[i].Data == "" {
 			return nil, apis.NewBadRequestError("each entry requires token and data", nil)
 		}

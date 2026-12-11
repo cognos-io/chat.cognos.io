@@ -460,6 +460,9 @@ func CompactionCreateManual(params CompactionHandlerParams) func(e *core.Request
 			return apis.NewBadRequestError("Data is required", nil)
 		}
 
+		if !validHybridPayload(req.Data) {
+			return apis.NewBadRequestError("Invalid encrypted compaction", nil)
+		}
 		record, err := params.CompactionRepo.CreateCiphertext(conversationID, req.Data)
 		if err != nil {
 			return apis.NewBadRequestError("Failed to save memory", err)
@@ -506,6 +509,9 @@ func CompactionUpdate(params CompactionHandlerParams) func(e *core.RequestEvent)
 			return apis.NewBadRequestError("Data is required", nil)
 		}
 
+		if !validHybridPayload(req.Data) {
+			return apis.NewBadRequestError("Invalid encrypted compaction", nil)
+		}
 		record.Set("data", req.Data)
 		if err := params.App.Save(record); err != nil {
 			// A malformed (non-base64 / oversized) blob fails the field validation.

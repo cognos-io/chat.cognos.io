@@ -11,6 +11,7 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/tests"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/billing"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/chat"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/crypto"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/gateway"
 )
 
@@ -104,7 +105,7 @@ func seedOrgConversationFixture(
 	t testing.TB,
 	app *tests.TestApp,
 	orgID, orgName, projectID, conversationID, ownerEmail string,
-) [32]byte {
+) crypto.PublicKey {
 	t.Helper()
 
 	seedOrganisation(t, app, orgID, orgName, ownerEmail)
@@ -120,7 +121,7 @@ func TestOrgBillingGateBlocksDirectContentWrites(t *testing.T) {
 	t.Parallel()
 
 	encodedData := "eyJ0aXRsZSI6IkNoYW5nZWQifQ=="
-	publicKey := "MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MEE="
+	publicKey := fixturePublicKey()
 	cases := []struct {
 		name           string
 		method         string
@@ -410,7 +411,7 @@ func TestOrgCompletionFailsClosedWithoutFallingBackToPersonalBalance(t *testing.
 	t.Parallel()
 
 	conversationID := "orgfailclosedcv"
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 	const seedBalanceRappen = 500
 
 	gatewayClient := &gateway.MockClient{
@@ -496,7 +497,7 @@ func TestOrgCompactionAttributesUsageWithoutDebitingPersonalBalance(t *testing.T
 		anchorID       = "orgcompactmsg01"
 		seedBalance    = int64(500)
 	)
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 	providerCostUSD := 0.10
 	gatewayClient := &gateway.MockClient{
 		CompleteFunc: func(context.Context, gateway.CompleteRequest) (gateway.CompleteResponse, error) {
@@ -570,7 +571,7 @@ func TestPersonalCompactionStillDebitsPersonalBalance(t *testing.T) {
 		anchorID       = "personalcmpmsg1"
 		seedBalance    = int64(500)
 	)
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 	providerCostUSD := 0.10
 	gatewayClient := &gateway.MockClient{
 		CompleteFunc: func(context.Context, gateway.CompleteRequest) (gateway.CompleteResponse, error) {
@@ -626,7 +627,7 @@ func TestOrgCompletionBlockedWhileProjectKeyRotationPending(t *testing.T) {
 	t.Parallel()
 
 	conversationID := "orgrotationcv01"
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 	gatewayClient := &gateway.MockClient{
 		CompleteFunc: func(context.Context, gateway.CompleteRequest) (gateway.CompleteResponse, error) {
 			t.Fatal("Complete() must not be called while Project key rotation is pending")
@@ -684,7 +685,7 @@ func TestOrgCompletionPastDueFailsClosed(t *testing.T) {
 	t.Parallel()
 
 	conversationID := "orgpastduecv001"
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 
 	gatewayClient := &gateway.MockClient{
 		CompleteFunc: func(context.Context, gateway.CompleteRequest) (gateway.CompleteResponse, error) {
@@ -741,7 +742,7 @@ func TestOrgCompletionRecordsOrgAttributedUsage(t *testing.T) {
 	t.Parallel()
 
 	conversationID := "orgusagecv00001"
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 	const seedBalanceRappen = 500
 
 	gatewayClient := &gateway.MockClient{
@@ -831,7 +832,7 @@ func TestOrgCompletionRevokedMembershipStillBillsOrg(t *testing.T) {
 	t.Parallel()
 
 	conversationID := "orgrevokedcv001"
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 	const seedBalanceRappen = 500
 
 	gatewayClient := &gateway.MockClient{
@@ -916,7 +917,7 @@ func TestOrgImageGenerationFailsClosed(t *testing.T) {
 	t.Parallel()
 
 	conversationID := "orgimagecv00001"
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 
 	gatewayClient := &gateway.MockClient{
 		GenerateImageFunc: func(context.Context, gateway.ImageRequest) (gateway.ImageResponse, error) {
@@ -971,7 +972,7 @@ func TestPersonalCompletionKeepsLedgerOrganisationEmpty(t *testing.T) {
 	t.Parallel()
 
 	conversationID := "personalpincv01"
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 	const seedBalanceRappen = 500
 
 	gatewayClient := &gateway.MockClient{

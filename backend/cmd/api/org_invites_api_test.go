@@ -1164,7 +1164,7 @@ func TestUserPublicKeySharedOrg(t *testing.T) {
 			if !strings.Contains(string(body), `"public_key"`) {
 				t.Fatalf("response missing public_key: %s", string(body))
 			}
-			if !strings.Contains(string(body), "O0juXdZBDWNKqMQrShgh7wUyijMUwboM0a7hJyQvXhU=") {
+			if !strings.Contains(string(body), testUserKeyPairs[1].PublicKey) {
 				t.Fatalf("response missing test2 public key: %s", string(body))
 			}
 		},
@@ -1189,7 +1189,7 @@ func TestUserPublicKeyCallerIsTarget(t *testing.T) {
 			if err != nil {
 				t.Fatalf("ReadAll error = %v", err)
 			}
-			if !strings.Contains(string(body), "FaTq77hDYWu9pNLMwBlQ4Ks54BAfwz1Y7/nmyZTLkTE=") {
+			if !strings.Contains(string(body), testUserKeyPairs[0].PublicKey) {
 				t.Fatalf("response missing test1 public key: %s", string(body))
 			}
 		},

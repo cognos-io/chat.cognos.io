@@ -14,17 +14,18 @@ func TestConversationKeyRotateBumpsVersionAndPersistsNewKeys(t *testing.T) {
 	t.Parallel()
 
 	const conversationID = "convrotate00001"
+	publicKey := fixturePublicKey()
 
 	scenario := tests.ApiScenario{
 		Name:   "rotate bumps key_version and installs new public + secret keys",
 		Method: http.MethodPost,
 		URL:    "/api/v1/conversations/" + conversationID + "/rotate",
 		Body: strings.NewReader(`{
-			"public_key": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP=",
+			"public_key": "` + publicKey + `",
 			"public_key_signature": "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS=",
 			"wrapped_secret_keys": [
-				{"user_id":"uvi8zmr78j9y5hz","secret_key":"NEW-FOR-T1============================="},
-				{"user_id":"xq9ndvc2kbrvrng","secret_key":"NEW-FOR-T2============================="}
+				{"user_id":"uvi8zmr78j9y5hz","secret_key":"` + fixtureKeyWrap(1) + `"},
+				{"user_id":"xq9ndvc2kbrvrng","secret_key":"` + fixtureKeyWrap(2) + `"}
 			]
 		}`),
 		ExpectedStatus: http.StatusOK,
@@ -60,14 +61,14 @@ func TestConversationKeyRotateBumpsVersionAndPersistsNewKeys(t *testing.T) {
 			if err != nil || len(publicKeys) != 1 {
 				t.Fatalf("expected 1 public_keys row at v2, got len=%d err=%v", len(publicKeys), err)
 			}
-			if got := publicKeys[0].GetString("public_key"); got != "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP=" {
+			if got := publicKeys[0].GetString("public_key"); got != publicKey {
 				t.Fatalf("new public_key not persisted, got %q", got)
 			}
 
 			// New secret_keys rows for both participants, at v2.
 			for _, expected := range []struct{ user, key string }{
-				{"uvi8zmr78j9y5hz", "NEW-FOR-T1============================="},
-				{"xq9ndvc2kbrvrng", "NEW-FOR-T2============================="},
+				{"uvi8zmr78j9y5hz", fixtureKeyWrap(1)},
+				{"xq9ndvc2kbrvrng", fixtureKeyWrap(2)},
 			} {
 				row, err := app.FindFirstRecordByFilter(
 					"conversation_secret_keys",
@@ -97,10 +98,10 @@ func TestConversationKeyRotateRejectsNonAdmin(t *testing.T) {
 		Method: http.MethodPost,
 		URL:    "/api/v1/conversations/" + conversationID + "/rotate",
 		Body: strings.NewReader(`{
-			"public_key": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP=",
+			"public_key": "` + fixturePublicKey() + `",
 			"wrapped_secret_keys": [
-				{"user_id":"uvi8zmr78j9y5hz","secret_key":"x"},
-				{"user_id":"xq9ndvc2kbrvrng","secret_key":"y"}
+				{"user_id":"uvi8zmr78j9y5hz","secret_key":"` + fixtureKeyWrap(1) + `"},
+				{"user_id":"xq9ndvc2kbrvrng","secret_key":"` + fixtureKeyWrap(2) + `"}
 			]
 		}`),
 		ExpectedStatus: http.StatusForbidden,
@@ -144,9 +145,9 @@ func TestConversationKeyRotateRequiresFullParticipantCoverage(t *testing.T) {
 		Method: http.MethodPost,
 		URL:    "/api/v1/conversations/" + conversationID + "/rotate",
 		Body: strings.NewReader(`{
-			"public_key": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP=",
+			"public_key": "` + fixturePublicKey() + `",
 			"wrapped_secret_keys": [
-				{"user_id":"uvi8zmr78j9y5hz","secret_key":"x"}
+				{"user_id":"uvi8zmr78j9y5hz","secret_key":"` + fixtureKeyWrap(1) + `"}
 			]
 		}`),
 		ExpectedStatus: http.StatusBadRequest,
@@ -183,10 +184,10 @@ func TestConversationKeyRotateRejectsNonParticipantEntry(t *testing.T) {
 		Method: http.MethodPost,
 		URL:    "/api/v1/conversations/" + conversationID + "/rotate",
 		Body: strings.NewReader(`{
-			"public_key": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP=",
+			"public_key": "` + fixturePublicKey() + `",
 			"wrapped_secret_keys": [
-				{"user_id":"uvi8zmr78j9y5hz","secret_key":"x"},
-				{"user_id":"j8prcx3dum2l3kc","secret_key":"y"}
+				{"user_id":"uvi8zmr78j9y5hz","secret_key":"` + fixtureKeyWrap(1) + `"},
+				{"user_id":"j8prcx3dum2l3kc","secret_key":"` + fixtureKeyWrap(2) + `"}
 			]
 		}`),
 		ExpectedStatus: http.StatusBadRequest,
@@ -218,9 +219,9 @@ func TestConversationKeyRotateLayersNewPublicKeyOnTopOfV1(t *testing.T) {
 		Method: http.MethodPost,
 		URL:    "/api/v1/conversations/" + conversationID + "/rotate",
 		Body: strings.NewReader(`{
-			"public_key": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP=",
+			"public_key": "` + fixturePublicKey() + `",
 			"wrapped_secret_keys": [
-				{"user_id":"uvi8zmr78j9y5hz","secret_key":"WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW="}
+				{"user_id":"uvi8zmr78j9y5hz","secret_key":"` + fixtureKeyWrap(1) + `"}
 			]
 		}`),
 		ExpectedStatus:  http.StatusOK,
@@ -273,9 +274,9 @@ func TestConversationKeyRotateRevokesAndRotatesAtomically(t *testing.T) {
 		URL:    "/api/v1/conversations/" + conversationID + "/rotate",
 		Body: strings.NewReader(`{
 			"revoked_user_ids": ["` + revokedUser + `"],
-			"public_key": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP=",
+			"public_key": "` + fixturePublicKey() + `",
 			"wrapped_secret_keys": [
-				{"user_id":"` + adminUser + `","secret_key":"NEW-FOR-ADMIN========================="}
+				{"user_id":"` + adminUser + `","secret_key":"` + fixtureKeyWrap(1) + `"}
 			]
 		}`),
 		ExpectedStatus: http.StatusOK,
@@ -351,9 +352,9 @@ func TestConversationKeyRotateBulkRevokesMultipleUsers(t *testing.T) {
 		URL:    "/api/v1/conversations/" + conversationID + "/rotate",
 		Body: strings.NewReader(`{
 			"revoked_user_ids": ["` + revokedA + `", "` + revokedB + `"],
-			"public_key": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP=",
+			"public_key": "` + fixturePublicKey() + `",
 			"wrapped_secret_keys": [
-				{"user_id":"` + adminUser + `","secret_key":"NEW-FOR-ADMIN========================="}
+				{"user_id":"` + adminUser + `","secret_key":"` + fixtureKeyWrap(1) + `"}
 			]
 		}`),
 		ExpectedStatus: http.StatusOK,
@@ -410,9 +411,9 @@ func TestConversationKeyRotateRejectsSelfInRevokedSet(t *testing.T) {
 		URL:    "/api/v1/conversations/" + conversationID + "/rotate",
 		Body: strings.NewReader(`{
 			"revoked_user_ids": ["` + adminUser + `"],
-			"public_key": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP=",
+			"public_key": "` + fixturePublicKey() + `",
 			"wrapped_secret_keys": [
-				{"user_id":"` + adminUser + `","secret_key":"x"}
+				{"user_id":"` + adminUser + `","secret_key":"` + fixtureKeyWrap(1) + `"}
 			]
 		}`),
 		ExpectedStatus: http.StatusBadRequest,
@@ -462,9 +463,9 @@ func TestConversationKeyRotateRejectsAlreadyInactiveTarget(t *testing.T) {
 		URL:    "/api/v1/conversations/" + conversationID + "/rotate",
 		Body: strings.NewReader(`{
 			"revoked_user_ids": ["` + ghostUser + `"],
-			"public_key": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP=",
+			"public_key": "` + fixturePublicKey() + `",
 			"wrapped_secret_keys": [
-				{"user_id":"` + adminUser + `","secret_key":"x"}
+				{"user_id":"` + adminUser + `","secret_key":"` + fixtureKeyWrap(1) + `"}
 			]
 		}`),
 		ExpectedStatus: http.StatusNotFound,
@@ -505,10 +506,10 @@ func TestConversationKeyRotateRejectsRevokedAndWrappedOverlap(t *testing.T) {
 		URL:    "/api/v1/conversations/" + conversationID + "/rotate",
 		Body: strings.NewReader(`{
 			"revoked_user_ids": ["` + overlapUser + `"],
-			"public_key": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP=",
+			"public_key": "` + fixturePublicKey() + `",
 			"wrapped_secret_keys": [
-				{"user_id":"` + adminUser + `","secret_key":"x"},
-				{"user_id":"` + overlapUser + `","secret_key":"y"}
+				{"user_id":"` + adminUser + `","secret_key":"` + fixtureKeyWrap(1) + `"},
+				{"user_id":"` + overlapUser + `","secret_key":"` + fixtureKeyWrap(2) + `"}
 			]
 		}`),
 		ExpectedStatus: http.StatusBadRequest,
@@ -559,9 +560,9 @@ func TestConversationKeyRotateRejectsDuplicateInRevokedSet(t *testing.T) {
 		URL:    "/api/v1/conversations/" + conversationID + "/rotate",
 		Body: strings.NewReader(`{
 			"revoked_user_ids": ["` + repeatedUser + `", "` + repeatedUser + `"],
-			"public_key": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP=",
+			"public_key": "` + fixturePublicKey() + `",
 			"wrapped_secret_keys": [
-				{"user_id":"` + adminUser + `","secret_key":"x"}
+				{"user_id":"` + adminUser + `","secret_key":"` + fixtureKeyWrap(1) + `"}
 			]
 		}`),
 		ExpectedStatus: http.StatusBadRequest,
@@ -604,9 +605,9 @@ func TestConversationKeyRotateEmptyRevokedSetBehavesAsPureRotation(t *testing.T)
 		Method: http.MethodPost,
 		URL:    "/api/v1/conversations/" + conversationID + "/rotate",
 		Body: strings.NewReader(`{
-			"public_key": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP=",
+			"public_key": "` + fixturePublicKey() + `",
 			"wrapped_secret_keys": [
-				{"user_id":"uvi8zmr78j9y5hz","secret_key":"NEW========================="}
+				{"user_id":"uvi8zmr78j9y5hz","secret_key":"` + fixtureKeyWrap(1) + `"}
 			]
 		}`),
 		ExpectedStatus: http.StatusOK,
@@ -628,18 +629,16 @@ func TestConversationKeyRotateInvalidatesPreviousSecretKey(t *testing.T) {
 
 	const conversationID = "convrotate00005"
 
-	// Sanity check the read-side rotation contract: rotate the key, then
-	// hit GET /secret-key — the response must carry the NEW wrapped key
-	// (the v1 row stays in the DB as audit data but is no longer
-	// reachable through the API per the current-version read filter).
+	// Keep distinct wraps in each generation. The read gate is exercised
+	// separately by the secret-key endpoint tests.
 	rotateScenario := tests.ApiScenario{
-		Name:   "rotate then GET secret-key returns the new wrapped value",
+		Name:   "rotation installs a distinct wrap and preserves the prior generation",
 		Method: http.MethodPost,
 		URL:    "/api/v1/conversations/" + conversationID + "/rotate",
 		Body: strings.NewReader(`{
-			"public_key": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP=",
+			"public_key": "` + fixturePublicKey() + `",
 			"wrapped_secret_keys": [
-				{"user_id":"uvi8zmr78j9y5hz","secret_key":"VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV="}
+				{"user_id":"uvi8zmr78j9y5hz","secret_key":"` + fixtureKeyWrap(2) + `"}
 			]
 		}`),
 		ExpectedStatus:  http.StatusOK,
@@ -666,6 +665,11 @@ func TestConversationKeyRotateInvalidatesPreviousSecretKey(t *testing.T) {
 			}
 			if len(rows) != 2 {
 				t.Fatalf("expected 2 secret_keys rows (v1 audit + v2 active), got %d", len(rows))
+			}
+			for i, row := range rows {
+				if row.GetInt("key_version") != i+1 || row.GetString("secret_key") != fixtureKeyWrap(byte(i+1)) {
+					t.Errorf("unexpected key material for generation %d", i+1)
+				}
 			}
 		},
 	}

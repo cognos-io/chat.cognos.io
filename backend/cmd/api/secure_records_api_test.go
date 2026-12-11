@@ -87,7 +87,7 @@ func TestUserKeyPairCreateCreatesOwnedRecord(t *testing.T) {
 		URL:    "/api/v1/user-key-pair",
 		Body: strings.NewReader(`{
 			"password_salt": "AAAAAAAAAAAAAAAAAAAAAA==",
-			"public_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+			"public_key": "` + fixturePublicKey() + `",
 			"record_mac": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
 			"secret_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
 			"unlock_scheme": "account_key_v2"
@@ -104,6 +104,33 @@ func TestUserKeyPairCreateCreatesOwnedRecord(t *testing.T) {
 	scenario.Test(t)
 }
 
+func TestConversationPublicKeyRejectsInvalidHybridKeys(t *testing.T) {
+	t.Parallel()
+
+	const conversationID = "convkeys0000001"
+	for name, encoded := range map[string]string{
+		"classical": base64.StdEncoding.EncodeToString(make([]byte, 32)),
+		"malformed": strings.Repeat("!", 1624),
+	} {
+		t.Run(name, func(t *testing.T) {
+			scenario := tests.ApiScenario{
+				Name:            name,
+				Method:          http.MethodPost,
+				URL:             "/api/v1/conversations/" + conversationID + "/public-key",
+				Body:            strings.NewReader(fmt.Sprintf(`{"public_key":%q,"public_key_signature":"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB="}`, encoded)),
+				ExpectedStatus:  http.StatusBadRequest,
+				ExpectedContent: []string{"Invalid hybrid public key"},
+				TestAppFactory:  setupTestApp,
+				BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
+					seedOwnedConversation(t, app, conversationID, "test1@example.com")
+					withRecordAuth("users", "test1@example.com")(t, app, e)
+				},
+			}
+			scenario.Test(t)
+		})
+	}
+}
+
 func TestConversationKeyRoutes(t *testing.T) {
 	t.Parallel()
 
@@ -114,7 +141,7 @@ func TestConversationKeyRoutes(t *testing.T) {
 		Method: http.MethodPost,
 		URL:    "/api/v1/conversations/" + conversationID + "/public-key",
 		Body: strings.NewReader(`{
-			"public_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+			"public_key": "` + fixturePublicKey() + `",
 			"public_key_signature": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB="
 		}`),
 		ExpectedStatus: http.StatusCreated,
@@ -137,7 +164,7 @@ func TestConversationKeyRoutes(t *testing.T) {
 		ExpectedStatus: http.StatusOK,
 		ExpectedContent: []string{
 			`"conversation":"` + conversationID + `"`,
-			`"public_key":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="`,
+			`"public_key":"` + seededConversationPublicKey + `"`,
 		},
 		TestAppFactory: setupTestApp,
 		BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
@@ -153,7 +180,7 @@ func TestConversationKeyRoutes(t *testing.T) {
 		Method: http.MethodPost,
 		URL:    "/api/v1/conversations/" + conversationID + "/secret-key",
 		Body: strings.NewReader(`{
-			"secret_key": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC="
+			"secret_key": "` + fixtureKeyWrap(1) + `"
 		}`),
 		ExpectedStatus: http.StatusCreated,
 		ExpectedContent: []string{
@@ -175,7 +202,7 @@ func TestConversationKeyRoutes(t *testing.T) {
 		ExpectedStatus: http.StatusOK,
 		ExpectedContent: []string{
 			`"conversation":"` + conversationID + `"`,
-			`"secret_key":"CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC="`,
+			`"secret_key":"` + fixtureKeyWrap(1) + `"`,
 		},
 		TestAppFactory: setupTestApp,
 		BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
@@ -268,6 +295,8 @@ func TestUserPreferencesRoutes(t *testing.T) {
 	updateScenario.Test(t)
 }
 
+var seededConversationPublicKey = fixturePublicKey()
+
 func seedConversationPublicKey(t testing.TB, app *tests.TestApp, conversationID string) {
 	t.Helper()
 	seedConversationPublicKeyWithID(t, app, "convpubkey00000", conversationID)
@@ -284,7 +313,7 @@ func seedConversationPublicKeyWithID(t testing.TB, app *tests.TestApp, recordID,
 	record := core.NewRecord(collection)
 	record.Id = recordID
 	record.Set("conversation", conversationID)
-	record.Set("public_key", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=")
+	record.Set("public_key", seededConversationPublicKey)
 	record.Set("public_key_signature", "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=")
 	// Stamp the row with the default conversation generation. Without
 	// this, PocketBase's number-field default leaves key_version at 0,
@@ -307,7 +336,7 @@ func seedConversationSecretKey(t testing.TB, app *tests.TestApp, conversationID,
 	record := core.NewRecord(collection)
 	record.Id = "convseckey00001"
 	record.Set("conversation", conversationID)
-	record.Set("secret_key", "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC=")
+	record.Set("secret_key", fixtureKeyWrap(1))
 	record.Set("user", userID)
 	record.Set("key_version", 1)
 	if err := app.Save(record); err != nil {

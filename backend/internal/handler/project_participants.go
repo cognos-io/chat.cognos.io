@@ -190,6 +190,9 @@ func ProjectParticipantsAdd(app core.App) func(e *core.RequestEvent) error {
 			return apis.NewForbiddenError("Target user is not a member of the owning organisation", nil)
 		}
 
+		if !validHybridKeyWrap(req.WrappedProjectKey) {
+			return apis.NewBadRequestError("Invalid wrapped key", nil)
+		}
 		keyVersion := project.GetInt("key_version")
 		if keyVersion < 1 {
 			keyVersion = 1

@@ -146,6 +146,9 @@ func ProjectsCreate(app core.App) func(e *core.RequestEvent) error {
 			}
 		}
 
+		if !validHybridKeyWrap(req.WrappedProjectKey) {
+			return apis.NewBadRequestError("Invalid wrapped key", nil)
+		}
 		projectsCollection, err := app.FindCollectionByNameOrId("projects")
 		if err != nil {
 			return apis.NewApiError(http.StatusInternalServerError, "Failed to load projects collection", err)

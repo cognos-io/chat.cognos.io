@@ -21,10 +21,9 @@ const (
 	shareConversationID = "cpsapitest00001"
 	shareToken          = "publicsharetokenabcdef0123456789"
 	shareMessageID      = "cpsapimsg000001"
-	// 32-byte values base64-encode to 44 chars; reuse a valid placeholder for
-	// every key/blob column (the handlers never inspect the bytes).
-	shareB64 = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
 )
+
+var shareConversationPublicKey = fixturePublicKey()
 
 // seedPublicShareScenarioApp builds a conversation owned by test1 (Admin) with
 // test2 as an active Editor, a conversation public key at v1, a public-share
@@ -49,8 +48,8 @@ func seedPublicShareScenarioApp(t testing.TB) *tests.TestApp {
 	}
 	pk := core.NewRecord(publicKeyCollection)
 	pk.Set("conversation", shareConversationID)
-	pk.Set("public_key", shareB64)
-	pk.Set("public_key_signature", shareB64)
+	pk.Set("public_key", shareConversationPublicKey)
+	pk.Set("public_key_signature", fixtureKeySignature)
 	pk.Set("key_version", 1)
 	if err := app.Save(pk); err != nil {
 		t.Fatalf("Save(conversation_public_keys) = %v", err)
@@ -63,9 +62,9 @@ func seedPublicShareScenarioApp(t testing.TB) *tests.TestApp {
 	share := core.NewRecord(shareCollection)
 	share.Set("conversation", shareConversationID)
 	share.Set("token", shareToken)
-	share.Set("public_key", shareB64)
-	share.Set("wrapped_conversation_secret_key", shareB64)
-	share.Set("share_secret", shareB64)
+	share.Set("public_key", fixturePublicKey())
+	share.Set("wrapped_conversation_secret_key", fixtureKeyWrap(1))
+	share.Set("share_secret", fixtureKeyWrap(2))
 	share.Set("key_version", 1)
 	if err := app.Save(share); err != nil {
 		t.Fatalf("Save(conversation_public_shares) = %v", err)
@@ -154,7 +153,7 @@ func TestPublicConversationEndpointsNoAuth(t *testing.T) {
 			ExpectedStatus: http.StatusOK,
 			ExpectedContent: []string{
 				`"conversation_id":"` + shareConversationID + `"`,
-				`"conversation_public_key":"` + shareB64 + `"`,
+				`"conversation_public_key":"` + shareConversationPublicKey + `"`,
 				`"key_version":1`,
 			},
 			TestAppFactory: seedPublicShareScenarioApp,
@@ -196,9 +195,9 @@ func TestPublicConversationEndpointsNoAuth(t *testing.T) {
 func TestConversationPublicShareAuthz(t *testing.T) {
 	t.Parallel()
 
-	createBody := `{"public_key":"` + shareB64 +
-		`","wrapped_conversation_secret_key":"` + shareB64 +
-		`","share_secret":"` + shareB64 + `"}`
+	createBody := `{"public_key":"` + fixturePublicKey() +
+		`","wrapped_conversation_secret_key":"` + fixtureKeyWrap(1) +
+		`","share_secret":"` + fixtureKeyWrap(2) + `"}`
 
 	scenarios := []tests.ApiScenario{
 		{
@@ -208,7 +207,7 @@ func TestConversationPublicShareAuthz(t *testing.T) {
 			ExpectedStatus: http.StatusOK,
 			ExpectedContent: []string{
 				`"token":"` + shareToken + `"`,
-				`"share_secret":"` + shareB64 + `"`,
+				`"share_secret":"` + fixtureKeyWrap(2) + `"`,
 			},
 			TestAppFactory: seedPublicShareScenarioApp,
 			BeforeTestFunc: withRecordAuth("users", "test1@example.com"),

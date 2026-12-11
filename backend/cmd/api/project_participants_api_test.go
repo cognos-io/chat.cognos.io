@@ -127,7 +127,7 @@ func TestProjectParticipantsAddSucceedsForAdmin(t *testing.T) {
 		Body: strings.NewReader(`{
 			"user_id": "xq9ndvc2kbrvrng",
 			"role": "Editor",
-			"wrapped_project_key": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD="
+			"wrapped_project_key": "` + fixtureKeyWrap(1) + `"
 		}`),
 		ExpectedStatus: http.StatusCreated,
 		ExpectedContent: []string{
@@ -166,7 +166,7 @@ func TestProjectParticipantsAddSucceedsForAdmin(t *testing.T) {
 			if got := wrapping.GetInt("key_version"); got != 1 {
 				t.Fatalf("project_key_wrappings.key_version = %d, want 1", got)
 			}
-			if got := wrapping.GetString("wrapped_project_key"); got != "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD=" {
+			if got := wrapping.GetString("wrapped_project_key"); got != fixtureKeyWrap(1) {
 				t.Fatalf("project_key_wrappings.wrapped_project_key = %q, want the wrapped value", got)
 			}
 		},
@@ -189,7 +189,7 @@ func TestProjectParticipantsAddByOrgAdminNotParticipant(t *testing.T) {
 		Body: strings.NewReader(`{
 			"user_id": "j8prcx3dum2l3kc",
 			"role": "Viewer",
-			"wrapped_project_key": "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE="
+			"wrapped_project_key": "` + fixtureKeyWrap(1) + `"
 		}`),
 		ExpectedStatus: http.StatusCreated,
 		ExpectedContent: []string{
@@ -223,7 +223,7 @@ func TestProjectParticipantsAddRejectsNonAdmin(t *testing.T) {
 		Body: strings.NewReader(`{
 			"user_id": "j8prcx3dum2l3kc",
 			"role": "Viewer",
-			"wrapped_project_key": "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF="
+			"wrapped_project_key": "` + fixtureKeyWrap(1) + `"
 		}`),
 		ExpectedStatus: http.StatusForbidden,
 		ExpectedContent: []string{
@@ -274,7 +274,7 @@ func TestProjectParticipantsAddRejectsNonMember(t *testing.T) {
 		Body: strings.NewReader(`{
 			"user_id": "j8prcx3dum2l3kc",
 			"role": "Viewer",
-			"wrapped_project_key": "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG="
+			"wrapped_project_key": "` + fixtureKeyWrap(1) + `"
 		}`),
 		ExpectedStatus: http.StatusForbidden,
 		ExpectedContent: []string{
@@ -306,7 +306,7 @@ func TestProjectParticipantsAddRejectsPersonalProject(t *testing.T) {
 		Body: strings.NewReader(`{
 			"user_id": "xq9ndvc2kbrvrng",
 			"role": "Viewer",
-			"wrapped_project_key": "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH="
+			"wrapped_project_key": "` + fixtureKeyWrap(1) + `"
 		}`),
 		ExpectedStatus: http.StatusForbidden,
 		ExpectedContent: []string{
@@ -336,7 +336,7 @@ func TestProjectParticipantsAddReactivatesSoftRevokedRow(t *testing.T) {
 		Body: strings.NewReader(`{
 			"user_id": "` + targetUser + `",
 			"role": "Viewer",
-			"wrapped_project_key": "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH="
+			"wrapped_project_key": "` + fixtureKeyWrap(1) + `"
 		}`),
 		ExpectedStatus: http.StatusCreated,
 		ExpectedContent: []string{
@@ -499,7 +499,7 @@ func TestProjectKeyRotateBumpsVersionAndPersistsNewKeys(t *testing.T) {
 		Body: strings.NewReader(`{
 			"new_key_version": 2,
 			"wrapped_project_keys": [
-				{"user_id":"uvi8zmr78j9y5hz","wrapped_project_key":"JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ="}
+				{"user_id":"uvi8zmr78j9y5hz","wrapped_project_key":"` + fixtureKeyWrap(1) + `"}
 			],
 			"rewrapped_conversation_keys": []
 		}`),
@@ -543,7 +543,7 @@ func TestProjectKeyRotateBumpsVersionAndPersistsNewKeys(t *testing.T) {
 			if err != nil || wrapping == nil {
 				t.Fatalf("missing v2 wrapping for admin: err=%v rec=%v", err, wrapping)
 			}
-			if got := wrapping.GetString("wrapped_project_key"); got != "JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ=" {
+			if got := wrapping.GetString("wrapped_project_key"); got != fixtureKeyWrap(1) {
 				t.Fatalf("v2 wrapping = %q, want new value", got)
 			}
 		},
@@ -565,7 +565,7 @@ func TestProjectKeyRotateRejectsNonAdmin(t *testing.T) {
 		Body: strings.NewReader(`{
 			"new_key_version": 2,
 			"wrapped_project_keys": [
-				{"user_id":"uvi8zmr78j9y5hz","wrapped_project_key":"x"}
+				{"user_id":"uvi8zmr78j9y5hz","wrapped_project_key":"` + fixtureKeyWrap(1) + `"}
 			],
 			"rewrapped_conversation_keys": []
 		}`),
@@ -612,7 +612,7 @@ func TestProjectKeyRotateRejectsWrongVersion(t *testing.T) {
 		Body: strings.NewReader(`{
 			"new_key_version": 5,
 			"wrapped_project_keys": [
-				{"user_id":"uvi8zmr78j9y5hz","wrapped_project_key":"x"}
+				{"user_id":"uvi8zmr78j9y5hz","wrapped_project_key":"` + fixtureKeyWrap(1) + `"}
 			],
 			"rewrapped_conversation_keys": []
 		}`),
@@ -645,7 +645,7 @@ func TestProjectKeyRotateRequiresFullParticipantCoverage(t *testing.T) {
 		Body: strings.NewReader(`{
 			"new_key_version": 2,
 			"wrapped_project_keys": [
-				{"user_id":"uvi8zmr78j9y5hz","wrapped_project_key":"x"}
+				{"user_id":"uvi8zmr78j9y5hz","wrapped_project_key":"` + fixtureKeyWrap(1) + `"}
 			],
 			"rewrapped_conversation_keys": []
 		}`),
@@ -681,7 +681,7 @@ func TestProjectKeyRotateRequiresFullConversationCoverage(t *testing.T) {
 		Body: strings.NewReader(`{
 			"new_key_version": 2,
 			"wrapped_project_keys": [
-				{"user_id":"uvi8zmr78j9y5hz","wrapped_project_key":"x"}
+				{"user_id":"uvi8zmr78j9y5hz","wrapped_project_key":"` + fixtureKeyWrap(1) + `"}
 			],
 			"rewrapped_conversation_keys": []
 		}`),
@@ -715,7 +715,7 @@ func TestProjectKeyRotateRewrapsConversations(t *testing.T) {
 		Body: strings.NewReader(`{
 			"new_key_version": 2,
 			"wrapped_project_keys": [
-				{"user_id":"uvi8zmr78j9y5hz","wrapped_project_key":"KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK="}
+				{"user_id":"uvi8zmr78j9y5hz","wrapped_project_key":"` + fixtureKeyWrap(1) + `"}
 			],
 			"rewrapped_conversation_keys": [
 				{"conversation_id":"` + conversationID + `","wrapped_secret_key":"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL="}
@@ -821,7 +821,7 @@ func TestProjectsCreateWithOrganisation(t *testing.T) {
 				URL:    "/api/v1/projects",
 				Body: strings.NewReader(`{
 					"data": "eyJ2ZXJzaW9uIjoiMSJ9",
-					"wrapped_project_key": "MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM=",
+					"wrapped_project_key": "` + fixtureKeyWrap(1) + `",
 					"organisation": "` + orgID + `"
 				}`),
 				ExpectedStatus:  c.wantStatus,

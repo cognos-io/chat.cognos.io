@@ -94,7 +94,7 @@ func TestConversationPublicKeyCreateStampsConversationKeyVersion(t *testing.T) {
 		Method: http.MethodPost,
 		URL:    "/api/v1/conversations/" + conversationID + "/public-key",
 		Body: strings.NewReader(`{
-			"public_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+			"public_key": "` + fixturePublicKey() + `",
 			"public_key_signature": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB="
 		}`),
 		ExpectedStatus: http.StatusCreated,

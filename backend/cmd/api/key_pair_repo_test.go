@@ -9,6 +9,7 @@ import (
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/auth"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/crypto/cryptotest"
 )
 
 func TestUserPublicKeyRejectsInvalidKeyLength(t *testing.T) {
@@ -33,7 +34,7 @@ func TestUserPublicKeyRejectsInvalidKeyLength(t *testing.T) {
 	}
 
 	_, err = repo.UserPublicKey(userRecord.Id)
-	if err == nil || !strings.Contains(err.Error(), "invalid user public key length: 31") {
+	if err == nil || !strings.Contains(err.Error(), "invalid public key length: 31") {
 		t.Fatalf("UserPublicKey() error = %v, want invalid key length error", err)
 	}
 }
@@ -74,7 +75,7 @@ func TestConversationPublicKeyRejectsInvalidKeyLength(t *testing.T) {
 	}
 
 	_, err = repo.ConversationPublicKey(conversationRecord.Id)
-	if err == nil || !strings.Contains(err.Error(), "invalid conversation public key length: 31") {
+	if err == nil || !strings.Contains(err.Error(), "invalid public key length: 31") {
 		t.Fatalf("ConversationPublicKey() error = %v, want invalid key length error", err)
 	}
 }
@@ -90,7 +91,7 @@ func TestUserPublicKeyHappyPath(t *testing.T) {
 		t.Fatalf("UserPublicKey() error = %v, want nil", err)
 	}
 
-	want, err := base64.StdEncoding.DecodeString("FaTq77hDYWu9pNLMwBlQ4Ks54BAfwz1Y7/nmyZTLkTE=")
+	want, err := base64.StdEncoding.DecodeString(testUserKeyPairs[0].PublicKey)
 	if err != nil {
 		t.Fatalf("decode seed public key: %v", err)
 	}
@@ -120,7 +121,8 @@ func TestConversationPublicKeyHappyPath(t *testing.T) {
 	repo := auth.NewPocketBaseKeyPairRepo(app)
 	seedOwnedConversation(t, app, conversationID, "test1@example.com")
 
-	wantBytes := bytes.Repeat([]byte{7}, 32)
+	publicKey, _ := cryptotest.KeyPair(t)
+	wantBytes := publicKey[:]
 	wantB64 := base64.StdEncoding.EncodeToString(wantBytes)
 
 	conversationKeyCollection, err := app.FindCollectionByNameOrId("conversation_public_keys")
@@ -170,8 +172,9 @@ func TestConversationPublicKeyReturnsCurrentGeneration(t *testing.T) {
 	repo := auth.NewPocketBaseKeyPairRepo(app)
 	seedOwnedConversation(t, app, conversationID, "test1@example.com")
 
-	v1Bytes := bytes.Repeat([]byte{1}, 32)
-	v2Bytes := bytes.Repeat([]byte{2}, 32)
+	v1, _ := cryptotest.KeyPair(t)
+	v2, _ := cryptotest.KeyPair(t)
+	v1Bytes, v2Bytes := v1[:], v2[:]
 
 	conversationKeyCollection, err := app.FindCollectionByNameOrId("conversation_public_keys")
 	if err != nil {

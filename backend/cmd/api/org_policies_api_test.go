@@ -12,6 +12,7 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/tests"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/billing"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/chat"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/crypto"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/gateway"
 )
 
@@ -259,7 +260,7 @@ func TestOrgMFARequiredBlocksCompletion(t *testing.T) {
 		},
 	}
 
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 
 	scenario := tests.ApiScenario{
 		Name:   "member without mfa is blocked from completion in org project",
@@ -320,7 +321,7 @@ func TestOrgMFARequiredPassesWithMFA(t *testing.T) {
 		},
 	}
 
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 
 	scenario := tests.ApiScenario{
 		Name:   "member with mfa passes the org mfa gate",
@@ -381,7 +382,7 @@ func TestOrgPrivacyTierCeilingBlocksCompletion(t *testing.T) {
 		},
 	}
 
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 
 	scenario := tests.ApiScenario{
 		Name:   "org ch_only ceiling blocks eu/global model completion",
@@ -468,7 +469,7 @@ func TestOrgPrivacyTierPersonalUnaffected(t *testing.T) {
 		},
 	}
 
-	var conversationPublicKey [32]byte
+	var conversationPublicKey crypto.PublicKey
 
 	scenario := tests.ApiScenario{
 		Name:   "personal conversation is unaffected by org privacy tier ceiling",
@@ -540,8 +541,8 @@ func TestOrgRetentionDefaultOnConversationCreate(t *testing.T) {
 	orgID := "orgretcreate001"
 	projectID := "orgretcreatepj1"
 
-	encodedData := base64.StdEncoding.EncodeToString([]byte(`{"title":"Org chat"}`))
-	publicKey := base64.StdEncoding.EncodeToString([]byte("0123456789012345678901234567890A"))
+	encodedData := fixtureConversationData(`{"title":"Org chat"}`)
+	publicKey := fixturePublicKey()
 	wrappedSecret := base64.StdEncoding.EncodeToString([]byte("wrapped-conv-secret"))
 
 	scenario := tests.ApiScenario{

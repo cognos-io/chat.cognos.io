@@ -142,6 +142,9 @@ func LibraryAttachmentCreate(params AttachmentHandlerParams) func(e *core.Reques
 			return apis.NewBadRequestError("Manifest data is required", nil)
 		}
 
+		if !validHybridPayload(data) {
+			return apis.NewBadRequestError("Invalid encrypted manifest", nil)
+		}
 		maxFile := params.maxFileBytes()
 		var total int64
 		for _, f := range files {
@@ -296,6 +299,9 @@ func LibraryAttachmentRename(params AttachmentHandlerParams) func(e *core.Reques
 		record, err := ownedAttachment(params.App, attachmentID, owner.ID)
 		if err != nil {
 			return err
+		}
+		if !validHybridPayload(data) {
+			return apis.NewBadRequestError("Invalid encrypted manifest", nil)
 		}
 		record.Set("data", data)
 		if err := params.App.Save(record); err != nil {
