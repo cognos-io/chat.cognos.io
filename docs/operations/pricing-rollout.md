@@ -1,0 +1,170 @@
+# Implement the launch Plans
+
+OP-040 · Working checklist · 15 December 2026
+
+The [accepted price and entitlement table](../launch-pricing.md) defines the outcome. This
+checklist proposes how to deliver it. Prices are locked. Engineering work and payment migration
+are pending. Tick each slice once its tests pass.
+
+## Delivery order
+
+1. Use the locked prices and confirm the proposed defaults below.
+2. Prove the catalogue, Usage and entitlements against local fixtures. Build the app and site
+   against that contract. Keep new purchases off while the payment path is incomplete.
+3. Switch payment collection to Mollie in a separate change. Reuse the same six offers and
+   tests. Release the matching app, checkout and marketing copy together.
+
+Keep the current Paddle path working for existing test flows until cutover. Avoid building six
+new Paddle offers that would immediately be replaced. No live payment, catalogue, tax or
+customer changes belong in this planning step.
+
+### Proposed defaults to confirm before implementation
+
+These details affect customer bills or access. They are separate from the agreed prices.
+
+| Question               | Proposed behaviour                                                                                                                                                                                              |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Trial features         | Preview Pro within the existing one-time Trial credit. Never incur overage.                                                                                                                                     |
+| Monthly boundary       | Anchor to the original Subscription date in UTC. Clamp short months to month end and return to the original day afterwards.                                                                                     |
+| Changes within a month | Start upgrades and Seat additions on confirmation. Prorate extra fee and allowance for the remaining time. Apply downgrades and Seat billing reductions at renewal. Revoke removed members' access immediately. |
+| Annual billing         | Close Usage monthly, collect excess monthly and preserve the paid annual term. Confirm how unused annual Seat time is handled before offering mid-term reductions.                                              |
+| Cap                    | Limit additional monthly spend above the allowance. Zero forbids extras, unset permits metered extras. Account holders control personal caps and Owners control pooled caps.                                    |
+| Downgrade              | Let the Account holder choose which three Projects and custom Personas stay active. Preserve excess items read-only, allow export and deletion, and restore access on upgrade.                                  |
+| Documents              | Reserve the guided document generator for Pro and Business. Preserve ordinary downloads of existing work and Account export.                                                                                    |
+
+## 1. Pin the contract in tests first
+
+- [ ] Start with failing Playwright cases in `e2e/tests/billing-api.spec.ts` and
+  `e2e/tests/organisations-api.spec.ts`. Add browser journeys alongside
+  `frontend/e2e/billing-pricing.spec.ts`, `billing-dashboard.spec.ts` and
+  `org-billing-gate.spec.ts`. Add a public pricing journey under `web/e2e/`.
+- [ ] Use synthetic Accounts, a controllable clock and a fake payment adapter. Test all three
+  Plans on both intervals, the Trial, invalid offers and the old Unlimited checkout key.
+  Exercise the four invoice examples in the [price lock](../launch-pricing.md#usage-and-spending).
+- [ ] Test a one-person Organisation with no personal Subscription, a second Seat joining,
+  a member leaving, two Organisations using separate pools, and a past-due Organisation.
+  Check that an unrelated Account cannot inspect Usage, change a cap or use someone else's Plan.
+- [ ] Capture the current behaviour in existing pin tests before changing expectations. Keep
+  the initial red cases with their fixes in each reviewable change.
+
+## 2. Separate prices, allowances and access in Go
+
+- [ ] Create one versioned, provider-independent catalogue. Store stable Plan and interval
+  keys, billing subject, fee and monthly allowance in integer rappen, Seat rules and feature
+  limits. Generate or validate the Angular and Astro views from its public fields in CI.
+  Keep payment IDs and internal costs private. A browser supplies an offer key, never a price.
+- [ ] In `backend/internal/billing/`, separate Plan identity from access state in
+  `plan_type.go`, `subject.go` and `repo.go`. Model Trial, active, past due and inactive states
+  independently of monthly or annual payment. Change `MinOrgSeatQuantity` in `org_seats.go`
+  to one. Include Owner checkout, invite acceptance, removals, reconciliation and dissolution.
+- [ ] Add forward migrations in `backend/db/migrations/`. Inventory legacy PAYG, Unlimited and
+  Organisation records first. Test both empty and populated databases. Preserve historical
+  invoices, ledger entries and Trial balances. Explicitly map test fixtures, reject unknown
+  price IDs and investigate any real subscriptions before conversion. Never silently reprice.
+- [ ] Extend the existing billing, Usage and Organisation responses with Plan, interval, effective
+  entitlements, allowance, consumed amount, overage, cap, next reset and renewal. Resolve the
+  subject from authenticated ownership and membership. Reuse checkout and change-plan routes.
+  Update [API permissions](../api-permissions.md), route guards and denial tests for changes.
+- [ ] Test the public catalogue against all six offers. Cover signed-out, read-only and expired
+  states in `backend/cmd/api/`. Keep legacy webhook replay independent of new checkout choices.
+
+## 3. Meter and settle each month exactly once
+
+- [ ] Trace `gateway/bifrost_client.go` through `billing.Service.CalculateCost` and
+  `EstimateUpperBoundCost`. Compare a synthetic Requesty invoice and reported total against
+  catalogue rates. Establish whether each input includes the fee before normalising it.
+  Keep supplier cost separate from the list-price basis. Apply 2,500 basis points once.
+  Check config overrides, cached tokens, images, compaction and web search, including the
+  existing search floor and open points OP-029 and OP-030.
+- [ ] Replace the shared minimum-commit assumption in `billing/payg.go`.
+  Pass the period's allowance into `ComputeCycleSummary` and `ComputeOrgCycleSummary`.
+  Persist period boundaries, price version and Seat changes. Aggregate micro-rappen before
+  rounding under the existing currency rules. Test exact allowance, one rappen above,
+  fractional amounts, FX, year boundaries, leap days and no carry-over.
+- [ ] Move period close out of renewal-only logic in `handler/paddle_webhook.go`,
+  `billing_change_plan.go` and `organisations.go` into a shared billing operation. An annual
+  Subscription produces twelve monthly Usage periods and one base fee. Close the final
+  period on termination. Persist one charge intent per subject and period. Retry failures
+  without duplicating charges. Test missed jobs, replay, out-of-order events and refunds.
+- [ ] Extend `billing/payg_soft_alert.go` to record each threshold once per subject and period,
+  including a single request crossing both. Enforce caps in `EvaluateAccess` and
+  `EvaluateOrgAccess` before chargeable work. Reserve the upper bound atomically across
+  concurrent requests, settle actual cost and release unused reservations. Handle retries,
+  interrupted streams, cancellations and failures. Block unbounded work under a hard cap.
+- [ ] Add Go table and property tests for charges, threshold resets and concurrent pooled spend.
+  Reconcile subscription revenue separately from overage, supplier cost and payment fees.
+  Retire Unlimited-specific alerts while retaining cost monitoring.
+
+## 4. Enforce entitlements where the work happens
+
+- [ ] Use one server-side resolver for Account and Organisation access. In `ProjectsCreate`
+  and `PersonasCreate`, enforce quotas atomically, including duplicate, import and restore
+  paths. Exclude built-in Personas and Organisation Projects from Personal counts. Test
+  the third and fourth item and concurrent creation. Keep custom Personas Account-owned
+  even when a Business Seat grants access.
+- [ ] Gate Project memory writes and automatic use in `handler/scoped_memory.go` and
+  `scoped-memory.service.ts`. Keep personal memory available. Test access after downgrade,
+  Seat removal and Workspace changes. Preserve encrypted records, retrieval and deletion.
+- [ ] Document rendering runs [inside the browser](../business_processes/document-generation.md).
+  Gate the creation tool, instruction injection and new document cards in Angular. Test old
+  Conversations and Account export. Local rendering cannot provide a server-enforced download
+  restriction. Keep documents on device.
+- [ ] Test entitlement checks alongside membership, roles, Model restrictions and Privacy
+  tiers. A Business Seat grants no access to another member's private content. Personal work
+  never consumes pooled funds. Log only content-free operational data.
+
+## 5. Update the Angular app
+
+- [ ] Check `packages/ui-angular/COMPONENTS.md` first. Replace `BILLING_PRICES` in
+  `frontend/src/app/billing/pricing.ts` with the catalogue view. Update `interfaces/billing.ts`,
+  `BillingService`, `CognosApiService` and Organisation billing context. Refresh after payment,
+  Plan changes, Seat removal and Workspace switches. Never infer payment success from a redirect.
+- [ ] Update pricing cards, interval toggle, switch modal, Account billing, Organisation
+  creation and billing. Explain Pro's extra CHF 10 and route Business to Organisation setup
+  from one Seat. Show annual total, monthly allowance reset, Seat quantity, automatic overage
+  and applicable VAT before confirmation.
+- [ ] Replace minimum-spend cards and banners with allowance used, remaining funds, excess
+  due, rates, estimates, alerts and cap controls. Explain which Workspace pays. Distinguish
+  an exhausted Trial, a feature limit, a spending cap and a payment problem. Preserve drafts
+  and make existing work accessible after downgrade.
+- [ ] Cover Project, Persona, memory and document interactions with Vitest and browser tests.
+  Use shared design tokens and accessible controls. Check keyboard focus, screen reader
+  announcements, mobile layouts and translated errors across all six locales.
+
+## 6. Update Astro and customer documentation
+
+- [ ] Replace the two cards in `web/src/components/Audience.astro` and the design-partner
+  pricing in `BusinessPage.astro`. Include the one-Seat option, a pooled invoice example,
+  the Trial and a comparison of Personal and Pro. Link to customer Model rates, cap settings
+  and the correct sign-up path. Carry the selected offer and interval through sign-up.
+- [ ] Update `web/src/i18n/locales/` and `frontend/src/assets/i18n/` together for en, de,
+  fr, es, pt and it. Check key and placeholder parity, regional wording and accessible names.
+  Refresh guides, billing screenshots, FAQs, metadata, Terms and refund wording. Keep privacy
+  promises consistent with the [security model](../security-model.md).
+- [ ] Update `web/src/lib/md-routes.ts`, Markdown twins, llms output, analytics allowlists
+  and marketing contract tests. Verify rendered pages against the public catalogue in both
+  intervals and every language. Check for stale PAYG, Unlimited, CHF 45 minimum and three-Seat
+  claims without banning legitimate examples or historical invoices.
+- [ ] Update `CONTEXT.md`, current business processes, billing and deployment runbooks,
+  overage validation, configuration examples and support guides as behaviour ships.
+
+## 7. Verify and hand off payment collection
+
+- [ ] Run `just go-test`, `just e2e-api` and `just e2e` on the isolated stack. Run the affected
+  frontend Playwright suite separately. Run `pnpm --dir frontend lint`,
+  `pnpm --dir frontend test --watch=false`, `pnpm --dir frontend build`, and
+  `pnpm --dir web` with each of `check`, `build`, `test` and `test:e2e`. Use non-standard
+  local ports. Retain synthetic invoice comparisons and accessibility results.
+- [ ] **Pricing handoff.** All six offers agree across Go, Angular and Astro. The fake adapter
+  proves lifecycle and monthly settlement, including annual Plans. Stop here for the pricing
+  change. Leave public checkout disabled for the new offers.
+- [ ] **Subsequent Mollie work.** Map the same offers, verify monthly collection on annual
+  Plans, mandates, taxes, invoices, credits, refunds, retries, cancellation and payment
+  confirmation. Revisit OP-005 and OP-013 for the new provider. Confirm actual fees against
+  the margin model. Replace Paddle-specific launch evidence with equivalent verified
+  evidence before accepting payments. Never run two collectors for the same period.
+- [ ] **Release.** Check a complete synthetic purchase through overage, renewal and
+  cancellation. If prices or entitlements diverge, pause new purchases and affected charge
+  submissions, retain the ledger and reconcile before retrying. Preserve paid access.
+  Close OP-040, move lasting rules into current business processes and remove this checklist
+  and its links when complete.

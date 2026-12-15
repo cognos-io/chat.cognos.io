@@ -22,6 +22,7 @@ turning every deliberate limitation into backlog.
 | OP-004 | P0 external | Restore and incident response are documented but not evidenced as rehearsed.                              | Run and date the [restore drill](./operations/restore-drill.md) and [incident tabletop](./operations/incident-response.md).                                                      |
 | OP-005 | P0 external | Live Paddle checkout, webhook, refund and first-cycle overage behaviour still need production proof.      | Complete the [billing smoke tests](./billing-ops-runbook.md#14-go-live-smoke-test) and [real PAYG overage gate](./billing-ops-runbook.md#11-first-real-payg-overage-cycle-gate). |
 | OP-011 | P0 external | Plausible is provisioned and emission is enabled, but the content-free production smoke is not evidenced. | Run the live [analytics dashboard checklist](./operations/analytics-dashboard.md) and record sign-off.                                                                           |
+| OP-040 | P0          | Current PAYG, Unlimited and three-Seat billing diverge from the [launch decision](./launch-pricing.md).   | Complete the [pricing rollout](./operations/pricing-rollout.md) before selling the new Plans. Carry payment verification into the separate Mollie migration.                     |
 
 ## Product and security risks
 
