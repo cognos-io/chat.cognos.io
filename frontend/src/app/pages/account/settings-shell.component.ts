@@ -1,5 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DOCUMENT,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   NavigationEnd,
@@ -45,19 +51,18 @@ interface SettingsNavItem {
   flag?: FeatureFlag;
 }
 
-// SettingsShellComponent composes the shared ui-angular app shell
+// SettingsFrameComponent composes the shared ui-angular app shell
 // (cog-desktop-shell / cog-mobile-shell) with the Settings nav, account
 // actions, and profile footer. The chat view uses the same shells — this is the
 // single source of truth for the frame. Each settings page renders its own
 // breadcrumb + title in the content, so the shell's built-in header is off.
 @Component({
-  selector: 'app-settings-shell',
+  selector: 'app-settings-frame',
   standalone: true,
   imports: [
     CommonModule,
     RouterLink,
     RouterLinkActive,
-    RouterOutlet,
     CognosDesktopShellComponent,
     CognosMobileShellComponent,
     CognosIconComponent,
@@ -68,18 +73,21 @@ interface SettingsNavItem {
     SidebarBrandComponent,
     TranslocoModule,
   ],
-  // Prompt for the Account Key when the vault is locked on any settings route
-  // (e.g. Projects needs it to decrypt) — the chat shell carries the same gate.
-  hostDirectives: [VaultUnlockGateDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ng-container *transloco="let t">
+      <ng-template #page><ng-content /></ng-template>
+
       <ng-template #brand>
         <app-sidebar-brand />
       </ng-template>
 
       <ng-template #back>
-        <a class="settings__back" routerLink="/">
+        <a
+          class="settings__back"
+          [routerLink]="backLink"
+          (click)="focusShortcuts($event)"
+        >
           <cog-icon name="chevron-left" [size]="16" tone="current" />
           {{ t('settings.backToChats') }}
         </a>
@@ -127,7 +135,7 @@ interface SettingsNavItem {
         >
           <app-cognos-logo cogMobileBrand class="settings__logo" />
 
-          <router-outlet></router-outlet>
+          <ng-container *ngTemplateOutlet="page"></ng-container>
 
           <div cogMobileDrawer class="settings__drawer">
             <ng-container *ngTemplateOutlet="back"></ng-container>
@@ -159,13 +167,17 @@ interface SettingsNavItem {
           <!-- The shell's main area is overflow:hidden under fillViewport, so the
              settings content needs its own scroll container or long pages clip. -->
           <div class="settings__content">
-            <router-outlet></router-outlet>
+            <ng-container *ngTemplateOutlet="page"></ng-container>
           </div>
         </cog-desktop-shell>
       }
     </ng-container>
   `,
   styles: `
+    :host {
+      display: contents;
+    }
+
     .settings__content {
       height: 100%;
       overflow-y: auto;
@@ -237,8 +249,25 @@ interface SettingsNavItem {
     }
   `,
 })
-export class SettingsShellComponent {
+class SettingsFrameComponent {
+  private readonly _document = inject(DOCUMENT);
+
+  // Return keyboard users to the history shortcut. One Tab offers the editor.
+  protected focusShortcuts(event: MouseEvent): void {
+    if (event.detail === 0) this._document.getElementById('skip-to-main')?.focus();
+  }
+
   private readonly _router = inject(Router);
+  // Keep the entry route as the reader moves between Settings sections.
+  private readonly _origin =
+    this._router.currentNavigation()?.previousNavigation?.finalUrl?.root.children[
+      'primary'
+    ]?.segments;
+  protected readonly backLink =
+    this._origin?.[0]?.path === 'c' && this._origin[1]
+      ? ['/c', this._origin[1].path]
+      : ['/'];
+
   public readonly billing = inject(BillingService);
   public readonly device = inject(DeviceService);
 
@@ -310,3 +339,19 @@ export class SettingsShellComponent {
     this.drawerOpen.set(false);
   }
 }
+
+// Keep the active settings page mounted when moving between the mobile and
+// desktop shells. Recreating the outlet would discard edits and one-time links.
+@Component({
+  selector: 'app-settings-shell',
+  imports: [SettingsFrameComponent, RouterOutlet],
+  hostDirectives: [VaultUnlockGateDirective],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <app-settings-frame>
+      <div class="settings-page"><router-outlet /></div>
+    </app-settings-frame>
+  `,
+  styles: '.settings-page { display: contents; }',
+})
+export class SettingsShellComponent {}

@@ -1,7 +1,8 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
-import { NEVER, of, throwError } from 'rxjs';
+import { NEVER, Subject, of, throwError } from 'rxjs';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -10,6 +11,7 @@ import { CognosToastService } from '@cognos/ui-angular';
 import { OrgInviteRecord, OrganisationRecord } from '@app/interfaces/organisation';
 import { CognosApiService } from '@app/services/cognos-api.service';
 import { ErrorService } from '@app/services/error.service';
+import { OrganisationService } from '@app/services/organisation.service';
 
 import { OrgInvitesComponent } from './org-invites.component';
 
@@ -51,6 +53,8 @@ describe('OrgInvitesComponent', () => {
     await TestBed.configureTestingModule({
       imports: [OrgInvitesComponent],
       providers: [
+        provideRouter([]),
+        { provide: OrganisationService, useValue: { setActiveWorkspace: vi.fn() } },
         {
           provide: CognosApiService,
           useValue: { listOrgInvites, createOrgInvite, revokeOrgInvite },
@@ -131,10 +135,41 @@ describe('OrgInvitesComponent', () => {
 
   // ---- Create invite + shown-once token -------------------------------------
 
+  it('opens Projects in the managed Organisation workspace', async () => {
+    await render();
+    const link: HTMLAnchorElement = fixture.nativeElement.querySelector('a');
+    link.addEventListener('click', (e) => e.preventDefault());
+    link.dispatchEvent(new MouseEvent('click', { ctrlKey: true, cancelable: true }));
+    expect(TestBed.inject(OrganisationService).setActiveWorkspace).toHaveBeenCalledWith(
+      'org_1',
+    );
+  });
+
+  it('stops a batch and clears its addresses when the managed Organisation changes', async () => {
+    const response = new Subject<OrgInviteRecord>();
+    createOrgInvite.mockReturnValue(response);
+    await render();
+    const input = fixture.nativeElement.querySelector('input');
+    input.value = 'a@example.test b@example.test';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    component['create']();
+    fixture.detectChanges();
+    expect(createOrgInvite).toHaveBeenCalledTimes(1);
+    fixture.componentRef.setInput('org', { ...makeOrg(), id: 'org_2' });
+    fixture.detectChanges();
+    response.next(makeInvite());
+    response.complete();
+    expect(createOrgInvite).toHaveBeenCalledTimes(1);
+    expect(component['createdInvites']()).toEqual([]);
+    expect(component['recipients']()).toEqual([]);
+    expect(input.value).toBe('');
+  });
+
   it('creates an invite and shows the shareable link once', async () => {
     await render();
 
-    component['email'].set('new@example.com');
+    component['email'].setValue('new@example.com');
     component['setRole']('admin');
     component['create']();
 
@@ -156,7 +191,7 @@ describe('OrgInvitesComponent', () => {
   it('dismissing the link clears it from DOM and recreates the form', async () => {
     await render();
 
-    component['email'].set('new@example.com');
+    component['email'].setValue('new@example.com');
     component['create']();
     fixture.detectChanges();
     const linkBefore = fixture.nativeElement.querySelector(
@@ -176,10 +211,49 @@ describe('OrgInvitesComponent', () => {
     expect(fixture.nativeElement.querySelector('form')).not.toBeNull();
   });
 
-  it('creates a link invite when email is empty', async () => {
+  it('keeps invalid addresses editable and prevents an accidental generic invite', async () => {
+    await render();
+    component['create']();
+    const input = fixture.nativeElement.querySelector('input');
+    input.value = 'alex@example.test, invalid';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('focusout', { bubbles: true }));
+    fixture.detectChanges();
+    expect(input.value).toBe('invalid');
+    expect(fixture.nativeElement.textContent).toContain('Enter a valid email address.');
+    component['create']();
+    expect(createOrgInvite).not.toHaveBeenCalled();
+  });
+
+  it('creates separate links for unique addresses and retains only failed recipients for retry', async () => {
+    createOrgInvite.mockImplementation((_org, { email }) =>
+      email === 'c@example.test'
+        ? throwError(() => new Error('failed'))
+        : of({ ...makeInvite({ id: email, invited_email: email }), token: email[0] }),
+    );
+    await render();
+    const input = fixture.nativeElement.querySelector('input');
+    input.value = 'a@example.test, b@example.test A@example.test c@example.test ';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    expect(input.value).toBe('');
+    component['create']();
+    fixture.detectChanges();
+    expect(createOrgInvite).toHaveBeenCalledTimes(3);
+    expect(
+      Array.from(
+        fixture.nativeElement.querySelectorAll('input[readonly]'),
+        (i: HTMLInputElement) => i.value.split('token=')[1],
+      ),
+    ).toEqual(['a', 'b']);
+    component['dismissToken']();
+    expect(component['recipients']()).toEqual(['c@example.test']);
+  });
+
+  it('creates a generic link only in explicit link mode', async () => {
     await render();
 
-    component['email'].set('');
+    component['setMode']('link');
     component['setRole']('member');
     component['create']();
 
@@ -189,11 +263,11 @@ describe('OrgInvitesComponent', () => {
   it('copies the invite link to clipboard and shows toast', async () => {
     await render();
 
-    component['email'].set('x@y');
+    component['email'].setValue('x@y');
     component['create']();
     fixture.detectChanges();
 
-    await component['copyLink']();
+    await component['copyLink'](component['createdInvites']()[0]);
 
     expect(writeText).toHaveBeenCalledWith(
       expect.stringMatching(/\/invite\?token=tok_abc123$/),
@@ -205,9 +279,9 @@ describe('OrgInvitesComponent', () => {
     writeText.mockRejectedValueOnce(new Error('clipboard denied'));
     await render();
 
-    component['email'].set('x@y');
+    component['email'].setValue('x@y');
     component['create']();
-    await component['copyLink']();
+    await component['copyLink'](component['createdInvites']()[0]);
 
     expect(errorAlert).toHaveBeenCalledWith(
       'Could not copy the invite link. Select it and copy it manually.',
@@ -221,6 +295,8 @@ describe('OrgInvitesComponent', () => {
     await TestBed.configureTestingModule({
       imports: [OrgInvitesComponent],
       providers: [
+        provideRouter([]),
+        { provide: OrganisationService, useValue: { setActiveWorkspace: vi.fn() } },
         {
           provide: CognosApiService,
           useValue: { listOrgInvites, createOrgInvite, revokeOrgInvite },
@@ -240,7 +316,7 @@ describe('OrgInvitesComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    component['email'].set('x@y');
+    component['email'].setValue('x@y');
     component['create']();
 
     expect(errorAlert).toHaveBeenCalled();
@@ -249,7 +325,7 @@ describe('OrgInvitesComponent', () => {
   it('does not copy when the invite link is empty', async () => {
     await render();
 
-    await component['copyLink']();
+    await component['copyLink'](component['createdInvites']()[0]);
 
     expect(writeText).not.toHaveBeenCalled();
   });
@@ -291,6 +367,8 @@ describe('OrgInvitesComponent', () => {
     await TestBed.configureTestingModule({
       imports: [OrgInvitesComponent],
       providers: [
+        provideRouter([]),
+        { provide: OrganisationService, useValue: { setActiveWorkspace: vi.fn() } },
         {
           provide: CognosApiService,
           useValue: { listOrgInvites, createOrgInvite, revokeOrgInvite },
