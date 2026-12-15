@@ -33,7 +33,9 @@ import { CognosIconComponent } from '../../icon/icon.component';
               </span>
             }
             @if (meta()) {
-              <cog-icon name="lock" [size]="12" tone="text-subtlest" />
+              @if (encrypted()) {
+                <cog-icon name="lock" [size]="12" tone="text-subtlest" />
+              }
               <span>{{ meta() }}</span>
             }
           }
@@ -77,17 +79,17 @@ import { CognosIconComponent } from '../../icon/icon.component';
         display: flex;
         justify-content: flex-end;
         margin-top: var(--cog-space-050);
-        opacity: 0;
-        transition: opacity var(--cog-dur-fast) var(--cog-ease-standard);
       }
 
       .cog-user-message__actions:empty {
         display: none;
       }
 
-      .cog-user-message:hover .cog-user-message__actions,
-      .cog-user-message:focus-within .cog-user-message__actions {
-        opacity: 1;
+      @media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+        .cog-user-message:not(:hover):not(:focus-within) .cog-user-message__actions {
+          opacity: 0;
+          pointer-events: none;
+        }
       }
 
       .cog-user-message__meta {
@@ -146,6 +148,7 @@ import { CognosIconComponent } from '../../icon/icon.component';
   ],
 })
 export class CognosUserMessageComponent {
+  readonly encrypted = input(true);
   readonly meta = input('');
   readonly securing = input(false);
   readonly securingLabel = input('Securing…');

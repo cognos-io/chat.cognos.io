@@ -12,7 +12,11 @@ import { CognosLozengeComponent } from '../../primitives/lozenge/lozenge.compone
   template: `
     <article class="cog-assistant-message">
       <span class="cog-assistant-message__avatar">
-        <cog-icon name="lock" [size]="16" tone="current" />
+        <cog-icon
+          [name]="encrypted() ? 'lock' : 'message-square'"
+          [size]="16"
+          tone="current"
+        />
       </span>
 
       <div class="cog-assistant-message__content">
@@ -38,8 +42,8 @@ import { CognosLozengeComponent } from '../../primitives/lozenge/lozenge.compone
 
           @if (showActions()) {
             <div class="cog-assistant-message__actions">
-              <cog-icon-button name="copy" [title]="copyLabel()" />
-              <cog-icon-button name="rotate-cw" [title]="regenerateLabel()" />
+              <cog-icon-button size="lg" name="copy" [title]="copyLabel()" />
+              <cog-icon-button size="lg" name="rotate-cw" [title]="regenerateLabel()" />
             </div>
           }
         </header>
@@ -144,13 +148,14 @@ import { CognosLozengeComponent } from '../../primitives/lozenge/lozenge.compone
       .cog-assistant-message__actions {
         display: flex;
         gap: var(--cog-space-050);
-        opacity: 0;
-        transition: opacity var(--cog-dur-fast) var(--cog-ease-standard);
       }
 
-      .cog-assistant-message:hover .cog-assistant-message__actions,
-      .cog-assistant-message:focus-within .cog-assistant-message__actions {
-        opacity: 1;
+      @media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+        .cog-assistant-message:not(:hover):not(:focus-within)
+          .cog-assistant-message__actions {
+          opacity: 0;
+          pointer-events: none;
+        }
       }
 
       .cog-assistant-message__body {
@@ -162,17 +167,18 @@ import { CognosLozengeComponent } from '../../primitives/lozenge/lozenge.compone
       .cog-assistant-message__footer {
         display: flex;
         justify-content: flex-end;
-        opacity: 0;
-        transition: opacity var(--cog-dur-fast) var(--cog-ease-standard);
       }
 
       .cog-assistant-message__footer:empty {
         display: none;
       }
 
-      .cog-assistant-message:hover .cog-assistant-message__footer,
-      .cog-assistant-message:focus-within .cog-assistant-message__footer {
-        opacity: 1;
+      @media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+        .cog-assistant-message:not(:hover):not(:focus-within)
+          .cog-assistant-message__footer {
+          opacity: 0;
+          pointer-events: none;
+        }
       }
 
       .cog-assistant-message__typing {
