@@ -13,8 +13,6 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import {
   CognosButtonComponent,
   CognosDialogSurfaceComponent,
-  CognosIconComponent,
-  CognosLozengeComponent,
   CognosToastService,
 } from '@cognos/ui-angular';
 
@@ -100,8 +98,6 @@ const validateUnlockForm = (
     ReactiveFormsModule,
     CognosDialogSurfaceComponent,
     CognosButtonComponent,
-    CognosIconComponent,
-    CognosLozengeComponent,
     LanguageSwitcherComponent,
     TranslocoModule,
   ],
@@ -119,23 +115,6 @@ const validateUnlockForm = (
 
       <div class="vault-password-dialog">
         <div class="vault-password-dialog__copy">
-          @if (!vaultService.isNewKeyPair() && vaultService.wasLocked()) {
-            <div class="vault-password-dialog__status-card">
-              <span class="vault-password-dialog__status-badge">
-                <cog-icon name="lock" [size]="16" tone="brand"></cog-icon>
-              </span>
-              <div class="vault-password-dialog__status-copy">
-                <div class="vault-password-dialog__status-title">
-                  <cog-lozenge tone="blue">{{
-                    t('dialogs.vaultPassword.lockedBadge')
-                  }}</cog-lozenge>
-                  <span>{{ t('dialogs.vaultPassword.lockedOnDevice') }}</span>
-                </div>
-                <p>{{ t('dialogs.vaultPassword.lockedBody') }}</p>
-              </div>
-            </div>
-          }
-
           @if (vaultService.isNewKeyPair()) {
             <p>{{ t('dialogs.vaultPassword.newIntro') }}</p>
             <div class="vault-password-dialog__account-key-card">
@@ -148,6 +127,7 @@ const validateUnlockForm = (
               <div class="vault-password-dialog__account-key-actions">
                 <cog-button
                   appearance="default"
+                  size="lg"
                   type="button"
                   (click)="copyAccountKey()"
                 >
@@ -155,6 +135,7 @@ const validateUnlockForm = (
                 </cog-button>
                 <cog-button
                   appearance="default"
+                  size="lg"
                   type="button"
                   (click)="downloadEmergencyKit()"
                 >
@@ -162,9 +143,13 @@ const validateUnlockForm = (
                 </cog-button>
               </div>
             </div>
-            <p>{{ t('dialogs.vaultPassword.newWarning') }}</p>
           } @else {
-            <p>{{ t('dialogs.vaultPassword.unlockIntro') }}</p>
+            <p>
+              {{ t('dialogs.vaultPassword.unlockIntro') }}
+              @if (vaultService.wasLocked()) {
+                {{ t('dialogs.vaultPassword.lockedBody') }}
+              }
+            </p>
             <p>{{ t('dialogs.vaultPassword.unlockBody') }}</p>
           }
         </div>
@@ -229,23 +214,16 @@ const validateUnlockForm = (
               class="vault-password-dialog__checkbox-row vault-password-dialog__checkbox-row--acknowledge"
               [class.vault-password-dialog__checkbox-row--disabled]="!savedActionDone()"
             >
-              <input
-                formControlName="accountKeySaved"
-                type="checkbox"
-                [attr.disabled]="savedActionDone() ? null : true"
-              />
+              <input formControlName="accountKeySaved" type="checkbox" />
               <span>{{ t('dialogs.vaultPassword.acknowledge') }}</span>
             </label>
-            @if (!savedActionDone()) {
-              <span class="vault-password-dialog__hint">{{
-                t('dialogs.vaultPassword.saveFirstHint')
-              }}</span>
-            }
-            @if (vaultForm.hasError('accountKeySavedRequired')) {
-              <span class="vault-password-dialog__error">{{
-                t('dialogs.vaultPassword.acknowledgeRequired')
-              }}</span>
-            }
+            <span class="vault-password-dialog__hint" role="status">
+              @if (!savedActionDone()) {
+                {{ t('dialogs.vaultPassword.saveFirstHint') }}
+              } @else if (saveAction() === 'download') {
+                {{ t('dialogs.vaultPassword.kitDownloadedMsg') }}
+              }
+            </span>
           }
 
           @if (vaultService.unlockError()) {
@@ -294,46 +272,6 @@ const validateUnlockForm = (
       font-size: var(--cog-fs-body);
       line-height: var(--cog-lh-body);
       text-wrap: pretty;
-    }
-
-    .vault-password-dialog__status-card {
-      display: grid;
-      grid-template-columns: auto 1fr;
-      gap: var(--cog-space-150);
-      border: var(--cog-border-width) solid var(--cog-border);
-      border-radius: var(--cog-radius-sm);
-      background: var(--cog-surface-raised);
-      padding: var(--cog-space-150);
-    }
-
-    .vault-password-dialog__status-badge {
-      display: inline-flex;
-      width: var(--cog-space-400);
-      height: var(--cog-space-400);
-      align-items: center;
-      justify-content: center;
-      border-radius: var(--cog-radius-pill);
-      background: var(--cog-info-bg);
-    }
-
-    .vault-password-dialog__status-copy {
-      display: grid;
-      gap: var(--cog-space-050);
-    }
-
-    .vault-password-dialog__status-copy p {
-      margin: 0;
-    }
-
-    .vault-password-dialog__status-title {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--cog-space-075);
-      color: var(--cog-text);
-      font-size: var(--cog-fs-body-sm);
-      font-weight: var(--cog-fw-semibold);
-      line-height: var(--cog-lh-body-sm);
     }
 
     .vault-password-dialog__account-key-card {
@@ -480,15 +418,11 @@ export class VaultPasswordDialogComponent {
   // Resolve only the i18n *key* here; the template translates it with the
   // `*transloco` `t` function so the title re-localises live alongside the body
   // when the language changes in the dialog.
-  readonly titleKey = computed(() => {
-    if (this.vaultService.isNewKeyPair()) {
-      return 'dialogs.vaultPassword.titleNew';
-    }
-
-    return this.vaultService.wasLocked()
-      ? 'dialogs.vaultPassword.titleLocked'
-      : 'dialogs.vaultPassword.titleUnlock';
-  });
+  readonly titleKey = computed(() =>
+    this.vaultService.isNewKeyPair()
+      ? 'dialogs.vaultPassword.titleNew'
+      : 'dialogs.vaultPassword.titleUnlock',
+  );
   readonly generatedAccountKey = computed(
     () => this.vaultService.generatedAccountKey() ?? '',
   );
@@ -503,18 +437,24 @@ export class VaultPasswordDialogComponent {
   // let the user tick "I've saved it" until they have actually copied it or
   // downloaded the Emergency Kit at least once. A single rushed click here is
   // otherwise the difference between a customer and an unrecoverable account.
-  readonly savedActionDone = signal(false);
+  readonly saveAction = signal<'copy' | 'download' | null>(null);
+  readonly savedActionDone = computed(() => this.saveAction() !== null);
 
   readonly vaultForm = this.fb.group(
     {
       accountKey: [''],
-      accountKeySaved: [false],
+      accountKeySaved: [{ value: false, disabled: true }],
     },
     {
       validators: (control) =>
         validateUnlockForm(control, this.vaultService.isNewKeyPair()),
     },
   );
+
+  private recordSaveAction(action: 'copy' | 'download'): void {
+    this.saveAction.set(action);
+    this.vaultForm.controls.accountKeySaved.enable();
+  }
 
   // Download the Account Key as a plain-text Emergency Kit the user can store
   // in a password manager or print. Generated entirely client-side.
@@ -542,12 +482,12 @@ export class VaultPasswordDialogComponent {
     document.body.appendChild(anchor);
     anchor.click();
     document.body.removeChild(anchor);
-    URL.revokeObjectURL(url);
-    this.savedActionDone.set(true);
+    // Allow the browser to start reading the file before revoking its URL.
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    this.recordSaveAction('download');
 
     this.toastService.notify({
       title: this._transloco.translate('dialogs.vaultPassword.kitDownloadedTitle'),
-      msg: this._transloco.translate('dialogs.vaultPassword.kitDownloadedMsg'),
       tone: 'success',
       icon: 'download',
       duration: 3200,
@@ -572,7 +512,7 @@ export class VaultPasswordDialogComponent {
       return;
     }
 
-    this.savedActionDone.set(true);
+    this.recordSaveAction('copy');
 
     this.toastService.notify({
       title: this._transloco.translate('dialogs.vaultPassword.copiedTitle'),

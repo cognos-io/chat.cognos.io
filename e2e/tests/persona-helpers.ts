@@ -338,9 +338,6 @@ export function makeShooter(
   };
 }
 
-/** The composer textarea (same accessible name across the app). */
 export function composer(page: Page) {
-  return page.getByLabel(
-    'Message Cognos — stored encrypted; sent to your provider to reply',
-  );
+  return page.getByRole('textbox', { name: /^Message Cognos/ });
 }

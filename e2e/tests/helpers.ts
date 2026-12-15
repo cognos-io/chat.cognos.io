@@ -50,9 +50,9 @@ export async function submitLogin(page: Page): Promise<void> {
 
 export async function expectAccountKeyDialogForNewUser(page: Page): Promise<void> {
   await expect(
-    page.getByRole('heading', { name: /secure your encrypted backup/i }),
+    page.getByRole('heading', { name: /save your account key/i }),
   ).toBeVisible();
-  await expect(page.getByText(/generated a one-time account key/i)).toBeVisible();
+  await expect(page.getByText(/Cognos can’t recover your chats/i)).toBeVisible();
   await expect(page.getByRole('button', { name: /copy account key/i })).toBeVisible();
   await expect(
     page.getByRole('button', { name: /download emergency kit/i }),
@@ -63,18 +63,17 @@ export async function expectAccountKeyDialogForNewUser(page: Page): Promise<void
 }
 
 export async function expectUnlockDialog(page: Page): Promise<void> {
-  await expect(page.getByRole('heading', { name: /unlock backup/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /unlock your chats/i })).toBeVisible();
   // v2 unlock asks for the Account Key alone — there is no password field.
   await expect(page.getByLabel('Account password')).toHaveCount(0);
   await expect(page.getByLabel('Account Key')).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: /unlock encrypted backup/i }),
-  ).toBeVisible();
+  await expect(page.getByRole('button', { name: /unlock chats/i })).toBeVisible();
 }
 
 export async function expectLockedDialog(page: Page): Promise<void> {
-  await expect(page.getByRole('heading', { name: /account locked/i })).toBeVisible();
-  await expect(page.getByText(/account locked on this device/i)).toBeVisible();
+  await expectUnlockDialog(page);
+  await expect(page.getByText(/you’re still signed in on this device/i)).toBeVisible();
+  await expect(page.getByText(/cognos-emergency-kit\.txt/i)).toBeVisible();
 }
 
 export async function captureGeneratedAccountKey(page: Page): Promise<string> {
@@ -94,14 +93,10 @@ export async function copyAccountKey(page: Page): Promise<void> {
 }
 
 export async function acknowledgeAccountKey(page: Page): Promise<void> {
-  // Match a stable prefix of the label so minor copy tweaks (e.g.
-  // "acknowledge" → "understand") don't silently break account provisioning
-  // across the whole browser suite.
-  await page
-    .getByRole('checkbox', {
-      name: /i have copied my account key to a safe place/i,
-    })
-    .check();
+  const checkbox = page.getByRole('checkbox', { name: /I’ve saved my Account Key/i });
+  // Some journeys skip the explicit copy step during provisioning.
+  if (await checkbox.isDisabled()) await copyAccountKey(page);
+  await checkbox.check();
 }
 
 // Creating the v2 backup needs no password (the acknowledgement enables the
@@ -113,7 +108,7 @@ export async function createEncryptedBackup(page: Page): Promise<void> {
   ).toBeEnabled();
   await page.getByRole('button', { name: /create encrypted backup/i }).click();
   await expect(
-    page.getByRole('heading', { name: /secure your encrypted backup/i }),
+    page.getByRole('heading', { name: /save your account key/i }),
   ).toBeHidden();
   await expect(page).toHaveURL(/\/$/);
 }
@@ -122,9 +117,8 @@ export async function unlockAccount(page: Page, accountKey: string): Promise<voi
   const accountKeyField = page.getByLabel('Account Key');
   await accountKeyField.click();
   await accountKeyField.fill(accountKey);
-  await page.getByRole('button', { name: /unlock encrypted backup/i }).click();
-  await expect(page.getByRole('heading', { name: /unlock backup/i })).toBeHidden();
-  await expect(page.getByRole('heading', { name: /account locked/i })).toBeHidden();
+  await page.getByRole('button', { name: /unlock chats/i }).click();
+  await expect(page.getByRole('heading', { name: /unlock your chats/i })).toBeHidden();
   await expect(page).toHaveURL(/\/$/);
 }
 

@@ -181,17 +181,17 @@ describe('VaultPasswordDialogComponent', () => {
     expect(component.showAccountKey()).toBe(true);
   });
 
-  it('shows a locked title when the account was explicitly locked', () => {
+  it('explains that locking preserves the session', () => {
     wasLocked.set(true);
 
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.textContent).toContain(
-      'Account locked on this device',
+    expect(fixture.nativeElement.textContent.replace(/\s+/g, ' ')).toContain(
+      'Enter your Account Key. You’re still signed in on this device.',
     );
   });
 
-  it('requires the full Account Key acknowledgement before creating a backup', () => {
+  it('requires saving and acknowledging the Account Key before creating a backup', async () => {
     isNewKeyPair.set(true);
     generatedAccountKey.set(key);
     fixture.detectChanges();
@@ -201,12 +201,22 @@ describe('VaultPasswordDialogComponent', () => {
       'button[type="submit"]',
     ) as HTMLButtonElement;
 
+    expect(fixture.nativeElement.textContent).toContain('I’ve saved my Account Key');
+    expect(fixture.nativeElement.textContent).not.toContain('Please confirm');
     expect(fixture.nativeElement.textContent).toContain(
-      'I have copied my Account Key to a safe place and understand that if I lose it, Cognos cannot recover my encrypted chats.',
+      'Copy your Account Key or download',
     );
     expect(submitButton.disabled).toBe(true);
 
-    component.vaultForm.controls.accountKeySaved.setValue(true);
+    const checkbox = fixture.nativeElement.querySelector(
+      'input[type="checkbox"]',
+    ) as HTMLInputElement;
+    expect(checkbox.disabled).toBe(true);
+    await component.copyAccountKey();
+    fixture.detectChanges();
+    expect(checkbox.disabled).toBe(false);
+    expect(submitButton.disabled).toBe(true);
+    checkbox.click();
     fixture.detectChanges();
 
     expect(submitButton.disabled).toBe(false);

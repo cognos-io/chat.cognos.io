@@ -171,9 +171,8 @@ const registerAndCaptureKey = async (
 
   // v2 backup creation: acknowledge the Account Key (no password), then create
   // the encrypted backup (browser runs argon2).
-  await page
-    .locator('.vault-password-dialog__checkbox-row input[type="checkbox"]')
-    .check();
+  await page.getByRole('button', { name: 'Copy Account Key' }).click();
+  await page.getByRole('checkbox', { name: 'I’ve saved my Account Key' }).check();
   await page.getByRole('button', { name: 'Create encrypted backup' }).click();
 
   // Backup created → unlocked → chat shell.
@@ -204,15 +203,13 @@ const loginAndUnlock = async (
   await page.getByRole('button', { name: 'Log in' }).click();
 
   // Existing backup → unlock flow (never the other user's, never "new key").
-  await expect(
-    page.getByRole('button', { name: 'Unlock encrypted backup' }),
-  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Unlock chats' })).toBeVisible();
   // v2 unlock asks for the Account Key alone — no password field.
   // The Account Key input is readonly until focused (anti-autofill), so click to
   // make it editable before filling.
   await page.locator('#account-key').click();
   await page.locator('#account-key').fill(accountKey);
-  await page.getByRole('button', { name: 'Unlock encrypted backup' }).click();
+  await page.getByRole('button', { name: 'Unlock chats' }).click();
 
   await expect(page.getByRole('button', { name: 'New chat' })).toBeVisible({
     timeout: 30000,

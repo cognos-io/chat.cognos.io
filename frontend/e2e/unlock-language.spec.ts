@@ -49,20 +49,18 @@ test('the unlock dialog localises when the language is switched', async ({ page 
   await page.goto('/');
 
   // English by default.
-  await expect(page.getByRole('heading', { name: 'Unlock backup' })).toBeVisible();
-  await expect(
-    page.getByText('Enter your Account Key to unlock this device.'),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Unlock your chats' })).toBeVisible();
+  await expect(page.getByText('Enter your Account Key.')).toBeVisible();
 
   // Switch to German from the picker in the dialog's title row.
   await page.getByRole('button', { name: 'Language' }).click();
   await page.getByRole('menuitem', { name: 'Deutsch' }).click();
 
   // Both the title and the body re-localise without closing the dialog.
-  await expect(page.getByRole('heading', { name: 'Backup entsperren' })).toBeVisible();
   await expect(
-    page.getByText('Gib deinen Account-Schlüssel ein, um dieses Gerät zu entsperren.'),
+    page.getByRole('heading', { name: 'Entsperre deine Chats' }),
   ).toBeVisible();
+  await expect(page.getByText('Gib deinen Account-Schlüssel ein.')).toBeVisible();
 
   // The choice is remembered locally (it cannot be encrypted before unlock).
   expect(await page.evaluate(() => localStorage.getItem('cognos:lang'))).toBe('de');

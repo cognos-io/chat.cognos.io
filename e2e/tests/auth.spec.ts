@@ -43,6 +43,7 @@ test.describe('auth + account key flow', () => {
   }) => {
     await gotoRegister(page);
 
+    await expect(page.getByText(/Next, you’ll save an Account Key/)).toBeVisible();
     await expect(page.getByLabel('Confirm password')).toHaveCount(0);
 
     await page.getByLabel('Email').fill('single-pw@cognos-e2e.test');
@@ -129,6 +130,9 @@ test.describe('auth + account key flow', () => {
 
     await expectUnlockDialog(page);
     await unlockAccount(page, accountKey);
+    await page.goto('/account/security');
+    await expect(page.getByText(/check your password manager/i)).toBeVisible();
+    await expect(page.getByText(/Download a fresh copy/i)).toHaveCount(0);
   });
 
   test('change the password in account settings, then sign in with the new one', async ({
@@ -204,8 +208,18 @@ test.describe('auth + account key flow', () => {
 
     await expectAccountKeyDialogForNewUser(page);
 
-    await captureGeneratedAccountKey(page);
-    await acknowledgeAccountKey(page);
+    const checkbox = page.getByRole('checkbox', { name: /I’ve saved my Account Key/i });
+    await expect(checkbox).toBeDisabled();
+    const pending = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download Emergency Kit' }).click();
+    const kit = await pending;
+    expect(kit.suggestedFilename()).toBe('cognos-emergency-kit.txt');
+    expect(await kit.failure()).toBeNull();
+    await expect(
+      page.getByRole('dialog').getByText(/cognos-emergency-kit\.txt/),
+    ).toBeVisible();
+    await expect(checkbox).toBeEnabled();
+    await checkbox.check();
     await createEncryptedBackup(page);
 
     // Reaching the composer proves the backup POST succeeded and the vault
@@ -243,10 +257,11 @@ test.describe('auth + account key flow', () => {
     await page.reload();
 
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByRole('heading', { name: /unlock backup/i })).toBeHidden();
-    await expect(page.getByRole('heading', { name: /account locked/i })).toBeHidden();
     await expect(
-      page.getByRole('heading', { name: /secure your encrypted backup/i }),
+      page.getByRole('heading', { name: /unlock your chats/i }),
+    ).toBeHidden();
+    await expect(
+      page.getByRole('heading', { name: /save your account key/i }),
     ).toBeHidden();
     await expect(
       page.getByLabel(
@@ -258,7 +273,9 @@ test.describe('auth + account key flow', () => {
     const newPage = await page.context().newPage();
     await newPage.goto('/');
     await expect(newPage).toHaveURL(/\/$/);
-    await expect(newPage.getByRole('heading', { name: /unlock backup/i })).toBeHidden();
+    await expect(
+      newPage.getByRole('heading', { name: /unlock your chats/i }),
+    ).toBeHidden();
     await expect(
       newPage.getByLabel(
         'Message Cognos — stored encrypted; sent to your provider to reply',
