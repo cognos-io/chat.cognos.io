@@ -11,8 +11,9 @@ are pending. Tick each slice once its tests pass.
 1. Use the locked prices and confirm the proposed defaults below.
 2. Prove the catalogue, Usage and entitlements against local fixtures. Build the app and site
    against that contract. Keep new purchases off while the payment path is incomplete.
-3. Follow the [Mollie and GoodVat rollout](./mollie-rollout.md) in a separate change. Reuse the six
-   offers and tests. Release the matching app, checkout and marketing copy together.
+3. Follow the [Mollie and GoodVat rollout](./mollie-rollout.md) in a separate change. The
+   [Creem assessment](./mollie-rollout.md#creem-reassessment-for-eur) records the outstanding
+   privacy and billing questions. Release matching app, checkout and marketing copy together.
 
 Cognos has no live customers. Breaking changes are acceptable. Replace existing test fixtures
 and skip Paddle compatibility, new Paddle offers and customer migration.
@@ -40,6 +41,10 @@ These details affect customer bills or access. They are separate from the agreed
 - [ ] Use synthetic Accounts, a controllable clock and a fake payment adapter. Test all three
   Plans on both intervals, the Trial, invalid offers and the old Unlimited checkout key.
   Exercise the four invoice examples in the [price lock](../launch-pricing.md#usage-and-spending).
+- [ ] Pin the EUR catalogue in cents. Personal is 2,900 monthly or 29,000 annually with
+  1,000 included each month. Pro is 3,900 or 39,000 with 1,500 included. Business is
+  5,500 or 55,000 per Seat with 2,000 pooled per Seat each month. Reject non-EUR payments
+  and mismatched amounts even when a legacy price or currency is submitted directly.
 - [ ] Test a one-person Organisation with no personal Subscription, a second Seat joining,
   a member leaving, two Organisations using separate pools, and a past-due Organisation.
   Check that an unrelated Account cannot inspect Usage, change a cap or use someone else's Plan.
@@ -49,7 +54,7 @@ These details affect customer bills or access. They are separate from the agreed
 ## 2. Separate prices, allowances and access in Go
 
 - [ ] Create one versioned, provider-independent catalogue. Store stable Plan and interval
-  keys, billing subject, fee and monthly allowance in integer rappen, Seat rules and feature
+  keys, billing subject, fee and monthly allowance in integer euro cents, Seat rules and feature
   limits. Generate or validate the Angular and Astro views from its public fields in CI.
   Keep payment IDs and internal costs private. A browser supplies an offer key, never a price.
 - [ ] In `backend/internal/billing/`, separate Plan identity from access state in
@@ -59,6 +64,10 @@ These details affect customer bills or access. They are separate from the agreed
 - [ ] Add forward migrations in `backend/db/migrations/`. Test both fresh installs
   and the current development schema. Replace legacy billing fixtures and preserve unrelated
   Account and Organisation data. Reject unknown offers.
+- [ ] Tag prices, Usage periods, balances and statements with EUR. Replace CHF-specific
+  fields in storage, APIs, fixtures and generated types. Never relabel CHF ledger entries as
+  euros or mix currencies in a pool. Set explicit EUR values for Trial credit, search fees,
+  caps and alerts. Verify them against the Model catalogue before rollout.
 - [ ] Extend the existing billing, Usage and Organisation responses with Plan, interval, effective
   entitlements, allowance, consumed amount, overage, cap, next reset and renewal. Resolve the
   subject from authenticated ownership and membership. Reuse checkout and change-plan routes.
@@ -68,6 +77,12 @@ These details affect customer bills or access. They are separate from the agreed
 
 ## 3. Meter and settle each month exactly once
 
+- [ ] Replace `USDToCHF` in `backend/internal/billing/fx_rate.go` with a USD-to-EUR rate.
+  Update the live feed, cache, fallback configuration and deployment examples together.
+  Record the EUR per USD rate with each charge. Use it for reconciliation without repricing
+  old Usage. Test stale and inverted quotes, missing rates and estimates at the spending cap.
+  With USD 1 of list cost and €0.92 per dollar, 25% markup yields €1.15 of metered Usage.
+  Keep fixed Plan fees in EUR and convert MRR to CHF separately for reporting.
 - [ ] Trace `gateway/bifrost_client.go` through `billing.Service.CalculateCost` and
   `EstimateUpperBoundCost`. Compare a synthetic Requesty invoice and reported total against
   catalogue rates. Establish whether each input includes the fee before normalising it.
@@ -76,8 +91,8 @@ These details affect customer bills or access. They are separate from the agreed
   existing search floor and open points OP-029 and OP-030.
 - [ ] Replace the shared minimum-commit assumption in `billing/payg.go`.
   Pass the period's allowance into `ComputeCycleSummary` and `ComputeOrgCycleSummary`.
-  Persist period boundaries, price version and Seat changes. Aggregate micro-rappen before
-  rounding under the existing currency rules. Test exact allowance, one rappen above,
+  Persist period boundaries, price version and Seat changes. Aggregate millionths of a cent before
+  rounding under the existing currency rules. Test exact allowance, one cent above,
   fractional amounts, FX, year boundaries, leap days and no carry-over.
 - [ ] Move period close out of renewal-only logic in `handler/paddle_webhook.go`,
   `billing_change_plan.go` and `organisations.go` into a shared billing operation. An annual
@@ -118,9 +133,12 @@ These details affect customer bills or access. They are separate from the agreed
   `BillingService`, `CognosApiService` and Organisation billing context. Refresh after payment,
   Plan changes, Seat removal and Workspace switches. Never infer payment success from a redirect.
 - [ ] Update pricing cards, interval toggle, switch modal, Account billing, Organisation
-  creation and billing. Explain Pro's extra CHF 10 and route Business to Organisation setup
+  creation and billing. Explain Pro's extra €10 and route Business to Organisation setup
   from one Seat. Show annual total, monthly allowance reset, Seat quantity, automatic overage
   and applicable VAT before confirmation.
+- [ ] Format EUR using the selected locale across Angular and Astro. Verify Swiss and
+  non-European addresses still see euro prices. Check fractional Usage, caps, statements,
+  email and downloads for stale CHF formatting. Keep the currency fixed when language changes.
 - [ ] Replace minimum-spend cards and banners with allowance used, remaining funds, excess
   due, rates, estimates, alerts and cap controls. Explain which Workspace pays. Distinguish
   an exhausted Trial, a feature limit, a spending cap and a payment problem. Preserve drafts
@@ -141,7 +159,7 @@ These details affect customer bills or access. They are separate from the agreed
   promises consistent with the [security model](../security-model.md).
 - [ ] Update `web/src/lib/md-routes.ts`, Markdown twins, llms output, analytics allowlists
   and marketing contract tests. Verify rendered pages against the public catalogue in both
-  intervals and every language. Check for stale PAYG, Unlimited, CHF 45 minimum and three-Seat
+  intervals and every language. Check for stale PAYG, Unlimited, CHF prices and three-Seat
   claims without banning legitimate examples or historical invoices.
 - [ ] Update `CONTEXT.md`, current business processes, billing and deployment runbooks,
   overage validation, configuration examples and support guides as behaviour ships.
@@ -157,7 +175,7 @@ These details affect customer bills or access. They are separate from the agreed
   proves lifecycle and monthly settlement, including annual Plans. Stop here for the pricing
   change. Leave public checkout disabled for the new offers.
 - [ ] **Payment and tax handoff.** Complete the [Mollie and GoodVat rollout](./mollie-rollout.md)
-  under OP-005. Prove GoodVat can quote tax in CHF before Mollie collects payment. Verify
+  under OP-005. Prove GoodVat can quote tax in EUR before Mollie collects payment. Verify
   invoice and credit note sync, then confirm managed EU non-Union OSS and UK VAT filings.
 - [ ] **Release.** Check a complete synthetic purchase through overage, renewal and
   cancellation. If prices or entitlements diverge, pause new purchases and affected charge

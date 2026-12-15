@@ -5,13 +5,16 @@
 today. Track delivery in the [rollout checklist](./operations/pricing-rollout.md) under OP-040.
 Changing payment providers leaves this agreement intact.
 
-## Prices in CHF
+## Prices in EUR
 
 | Plan     | Monthly | Annual | Included Usage each month | Who pays                                 |
 | -------- | ------: | -----: | ------------------------: | ---------------------------------------- |
-| Personal |      25 |    250 |                        10 | One Account                              |
-| Pro      |      35 |    350 |                        15 | One Account                              |
-| Business |      50 |    500 |                        20 | Per Seat, pooled within one Organisation |
+| Personal |     €29 |   €290 |                       €10 | One Account                              |
+| Pro      |     €39 |   €390 |                       €15 | One Account                              |
+| Business |     €55 |   €550 |                       €20 | Per Seat, pooled within one Organisation |
+
+Bill in EUR worldwide, including Usage, adjustments and refunds. Prices in the table and the
+examples exclude applicable VAT. Language and billing country do not change the currency.
 
 Annual subscribers pay for ten months and receive twelve monthly allowances. Unused allowance
 expires each month. Business starts at **one Seat**, including the Owner. A sole trader can work
@@ -33,7 +36,7 @@ published rates used to draw down the allowance.
 | Generate Word, PDF and Excel documents              | No             | Yes                       | Yes                               |
 | Shared Projects, administration and central billing | No             | No                        | Yes                               |
 
-The extra CHF 10 for Pro buys CHF 5 more monthly Usage, room for more Projects and custom
+The extra €10 for Pro buys €5 more monthly Usage, room for more Projects and custom
 Personas, and tools for recurring work. Business adds ownership and administration even for
 a single Seat. Personas stay private to their creator.
 
@@ -55,19 +58,19 @@ must preserve existing work and the ability to retrieve it.
   the allowance. Offer an optional hard spending cap. Explain automatic overage before checkout.
 - For a full month, excess Usage is `max(0, metered Usage - monthly allowance)`. Multiply the
   Business allowance by billed Seats before subtracting. Keep each Organisation separate.
-- A Personal Account using CHF 6 owes CHF 25. A Pro Account using CHF 23 owes CHF 43.
-  Two Business Seats using CHF 35 and CHF 12 share CHF 40 and owe CHF 107 together. An annual
-  Pro Account with the same CHF 23 of Usage owes only CHF 8 extra for that month.
+- A Personal Account using €6 owes €29. A Pro Account using €23 owes €47.
+  Two Business Seats using €35 and €12 share €40 and owe €117 together. An annual
+  Pro Account with the same €23 of Usage owes only €8 extra for that month.
 
 ### Internal margin check
 
-For CHF 100 of list-price consumption above the allowance, charge CHF 125. With CHF 105 of
-supplier cost including a 5% Requesty fee and CHF 6.25 of variable payment fees, CHF 13.75
-remains. That is **11% contribution on overage revenue**. The 8–12% target is a planning range.
-Separate payment charges, taxes on the fee base, FX and refunds can change the result.
-Recalculate with actual settlement costs after the Mollie switch. Never add Requesty's fee
-twice or use the target margin as the markup.
+For €100 of list-price consumption above the allowance, charge €125. At €105 of supplier
+cost including a 5% Requesty fee, €20 remains before collection costs. An illustrative 5%
+variable payment fee leaves €13.75, or 11% of overage revenue. The 8–12% target is a
+planning range. Check actual fees, VAT on the fee base, FX and refunds after settlement.
+Never add Requesty's fee twice or use the target margin as the markup.
 
-Count only recurring fees towards the CHF 10,000 MRR goal. Divide annual fees by twelve and
-report overage separately. At monthly list prices, 25 Organisations with eight Seats each
-reach the goal before overages.
+Keep the **CHF 10,000 MRR goal** for internal reporting. Count recurring EUR fees before
+tax, divide annual fees by twelve and exclude overage. Translate the total at the recorded
+reporting rate. At monthly list prices, 25 Organisations with eight Seats each generate
+€11,000 MRR. At an illustrative CHF 0.93 per euro, that is CHF 10,230.
