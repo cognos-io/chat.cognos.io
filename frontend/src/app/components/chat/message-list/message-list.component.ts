@@ -127,7 +127,8 @@ import { expiringDurations } from '../temporary-message-dialog/temporary-message
       flex-direction: column;
       flex-grow: 1;
       overflow-y: auto;
-      padding-block: var(--cog-space-100);
+      overflow-anchor: none;
+      padding-block: var(--cog-space-050);
     }
 
     .message-list__empty-shell {
@@ -137,7 +138,7 @@ import { expiringDurations } from '../temporary-message-dialog/temporary-message
       flex: 1;
       grid-template-rows: 1fr;
       gap: var(--cog-space-300);
-      padding: var(--cog-space-300) 0;
+      padding: var(--cog-space-075) 0;
     }
 
     .message-list__empty {
@@ -237,6 +238,27 @@ export class MessageListComponent implements AfterViewInit, OnDestroy {
     effect(() => {
       this.atBottom.emit(this._atBottom());
     });
+  }
+
+  followReply(): void {
+    if (!this.messages.length) return;
+    const wrapper = this._wrapper()?.nativeElement as HTMLElement | undefined;
+    const reply = wrapper?.querySelector(
+      'app-message-list-item:last-of-type cog-assistant-message',
+    );
+    if (
+      wrapper &&
+      reply &&
+      reply.getBoundingClientRect().height > wrapper.clientHeight
+    ) {
+      const offset =
+        reply.getBoundingClientRect().top - wrapper.getBoundingClientRect().top;
+      // A streamed reply can grow past the top between frames. Align its
+      // start only while the reader is still following the new answer.
+      wrapper.scrollTop += offset;
+      return;
+    }
+    this.scrollToBottom(false);
   }
 
   scrollToBottom(smooth: boolean = true): void {

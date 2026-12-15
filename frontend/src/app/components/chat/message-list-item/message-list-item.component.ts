@@ -215,7 +215,7 @@ import {
                 [title]="
                   downloadFailed()
                     ? t('chat.message.documentRenderFailed')
-                    : t('chat.message.download')
+                    : t('chat.message.downloadReply')
                 "
                 [selected]="downloadMenuOpen()"
                 [disabled]="exporting()"
@@ -678,7 +678,7 @@ import {
     .message-list-item {
       display: grid;
       gap: var(--cog-space-100);
-      padding-block: var(--cog-space-100);
+      padding-block: var(--cog-space-075);
     }
 
     .message-list-item__assistant,
@@ -1828,7 +1828,9 @@ export class MessageListItemComponent implements OnChanges {
   // Open the full per-chat privacy panel (rendered once, in the chat header).
   openPrivacyPanelFromPopover(): void {
     this.privacyPopoverOpen.set(false);
-    this._privacyPanel.open();
+    this._privacyPanel.open(
+      resolveServedModel(this.message?.decryptedData, this.model),
+    );
   }
 
   userMeta() {

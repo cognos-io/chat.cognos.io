@@ -134,12 +134,15 @@ import {
                   {{ t('chat.empty.temporaryChat') }}
                 </button>
               }
-              @if (temporary()) {
-                <strong>{{ t('chat.empty.noHistory') }}</strong>
-              }
-              <span class="conversation-detail__disclosure">{{
-                t('chat.empty.live')
-              }}</span>
+              <span class="conversation-detail__disclosure">
+                {{ t('chat.empty.live') }}
+                {{
+                  t(temporary() ? 'chat.empty.outcomeTemp' : 'chat.empty.outcomeSaved')
+                }}
+                @if (temporary()) {
+                  <strong>{{ t('chat.empty.lockWarning') }}</strong>
+                }
+              </span>
             </div>
           }
           <app-message-form></app-message-form>
@@ -411,7 +414,7 @@ export class ConversationDetailComponent {
     this.messageService.messages$.pipe(takeUntilDestroyed()).subscribe(() => {
       if (this.messagesAtBottom()) {
         setTimeout(() => {
-          if (this.messagesAtBottom()) this.messageListEl()?.scrollToBottom(false);
+          if (this.messagesAtBottom()) this.messageListEl()?.followReply();
         }, 0);
       }
     });

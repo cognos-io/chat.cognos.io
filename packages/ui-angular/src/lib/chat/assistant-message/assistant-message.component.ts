@@ -2,35 +2,22 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 import { CognosIconComponent } from '../../icon/icon.component';
 import { CognosIconButtonComponent } from '../../primitives/icon-button/icon-button.component';
-import { CognosLozengeComponent } from '../../primitives/lozenge/lozenge.component';
 
 @Component({
   selector: 'cog-assistant-message',
   standalone: true,
-  imports: [CognosIconComponent, CognosIconButtonComponent, CognosLozengeComponent],
+  imports: [CognosIconComponent, CognosIconButtonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article class="cog-assistant-message">
       <span class="cog-assistant-message__avatar">
-        <cog-icon
-          [name]="encrypted() ? 'lock' : 'message-square'"
-          [size]="16"
-          tone="current"
-        />
+        <cog-icon name="message-square" [size]="16" tone="current" />
       </span>
 
       <div class="cog-assistant-message__content">
         <header class="cog-assistant-message__header">
           <div class="cog-assistant-message__heading">
             <span class="cog-assistant-message__model">{{ model() }}</span>
-
-            @if (encrypted()) {
-              <cog-lozenge tone="green">{{ encryptedLabel() }}</cog-lozenge>
-            }
-
-            @if (time()) {
-              <span class="cog-assistant-message__time">{{ time() }}</span>
-            }
 
             @if (branchCount() > 1) {
               <span class="cog-assistant-message__branch" [title]="versionsTitle()">
@@ -65,6 +52,18 @@ import { CognosLozengeComponent } from '../../primitives/lozenge/lozenge.compone
           </button>
         }
 
+        @if (time() || (encrypted() && encryptedLabel())) {
+          <div class="cog-assistant-message__time">
+            @if (encrypted() && encryptedLabel()) {
+              <cog-icon name="lock" [size]="12" tone="text-subtlest" />
+              {{ encryptedLabel() }}
+              @if (time()) {
+                ·
+              }
+            }
+            {{ time() }}
+          </div>
+        }
         <div class="cog-assistant-message__footer">
           <ng-content select="[cogMessageActions]" />
         </div>
@@ -91,8 +90,8 @@ import { CognosLozengeComponent } from '../../primitives/lozenge/lozenge.compone
         align-items: center;
         justify-content: center;
         border-radius: var(--cog-radius-pill);
-        background: var(--cog-brand);
-        color: var(--cog-on-brand);
+        background: var(--cog-input-bg);
+        color: var(--cog-text-subtle);
       }
 
       .cog-assistant-message__content {
@@ -123,13 +122,16 @@ import { CognosLozengeComponent } from '../../primitives/lozenge/lozenge.compone
       }
 
       .cog-assistant-message__model {
-        color: var(--cog-text);
-        font-size: var(--cog-fs-body);
-        font-weight: var(--cog-fw-semibold);
+        color: var(--cog-text-subtle);
+        font-size: var(--cog-fs-body-sm);
+        font-weight: var(--cog-fw-medium);
         line-height: var(--cog-lh-body);
       }
 
       .cog-assistant-message__time {
+        display: flex;
+        gap: var(--cog-space-050);
+        align-items: center;
         color: var(--cog-text-subtlest);
         font-size: var(--cog-fs-caption);
         line-height: var(--cog-lh-caption);

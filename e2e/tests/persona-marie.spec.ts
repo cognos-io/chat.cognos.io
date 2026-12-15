@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+import { lockFromDrawer, unlockAccount } from './helpers';
 import {
   apiLogin,
   composer,
@@ -39,7 +40,7 @@ test.describe('persona walkthrough: Marie — privacy-conscious individual', () 
 
     await test.step('first-value starter hints in the composer without sending', async () => {
       await expect(
-        page.getByRole('heading', { name: 'What would you like to do first?' }),
+        page.getByRole('heading', { name: 'What would you like to write?' }),
       ).toBeVisible();
 
       await expect(
@@ -199,7 +200,7 @@ test.describe('persona walkthrough: Marie — privacy-conscious individual', () 
     const shot = makeShooter(page, 'marie');
     const ephemeral = 'Marie therapy note — must not land in Recent';
 
-    await provisionUnlockedAccount(page);
+    const { accountKey } = await provisionUnlockedAccount(page);
     await page.goto('/');
     await page.getByRole('button', { name: /new chat/i }).click();
 
@@ -227,6 +228,20 @@ test.describe('persona walkthrough: Marie — privacy-conscious individual', () 
     );
     await expect(composer(page)).toHaveAccessibleName(/not saved to history/i);
     await shot('temporary-reply-visible');
+    await expect(page.getByText(/Locking ends this temporary chat/)).toBeVisible();
+    await page.getByRole('button', { name: 'Security & keys' }).click();
+    const panel = page.getByRole('dialog');
+    await expect(panel.getByText('Germany', { exact: true })).toBeVisible();
+    await expect(panel.getByText('Allowed model regions')).toBeVisible();
+    await expect(panel.getByText(/This chat won’t appear/)).toBeVisible();
+    await expect(panel.getByText(/Auto-delete|Encrypted on this device/)).toHaveCount(
+      0,
+    );
+    await panel.getByRole('button', { name: 'Close' }).first().click();
+    await lockFromDrawer(page);
+    await unlockAccount(page, accountKey);
+    await expect(page.getByText(/Your temporary chat ended/)).toBeVisible();
+    await expect(temporarySwitch).toHaveAttribute('aria-checked', 'false');
 
     await page.goto('/');
     await expect(page.getByRole('link', { name: ephemeral })).toHaveCount(0);
