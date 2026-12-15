@@ -146,9 +146,6 @@ const MODEL_REGION_BADGE_KEY: Record<PrivacyTier, string> = {
                   count: modelCountForTier(tier.id),
                 })
               }}</cog-lozenge>
-              <span class="data-processing__tier-note">{{
-                t('account.dataProcessing.tiers.' + tier.id + '.note')
-              }}</span>
             </span>
           </button>
         }
@@ -298,7 +295,7 @@ const MODEL_REGION_BADGE_KEY: Record<PrivacyTier, string> = {
             {{
               expanded()
                 ? t('account.dataProcessing.showLess')
-                : t('account.dataProcessing.showMore', { count: hiddenCount() })
+                : t('account.dataProcessing.showMore', remainingModels())
             }}
           </button>
         }
@@ -449,11 +446,6 @@ const MODEL_REGION_BADGE_KEY: Record<PrivacyTier, string> = {
       letter-spacing: var(--cog-ls-overline);
       text-transform: uppercase;
       color: var(--cog-text);
-    }
-
-    .data-processing__tier-note {
-      color: var(--cog-text-subtlest);
-      font-size: var(--cog-fs-caption);
     }
 
     .data-processing__retention {
@@ -786,9 +778,11 @@ export class DataProcessingComponent {
       ? this.orderedModels()
       : this.orderedModels().slice(0, this.collapsedLimit),
   );
-  protected readonly hiddenCount = computed(() =>
-    Math.max(0, this.orderedModels().length - this.collapsedLimit),
-  );
+  protected readonly remainingModels = computed(() => {
+    const remaining = this.orderedModels().slice(this.collapsedLimit);
+    const available = remaining.filter((model) => model.isEligible).length;
+    return { available, locked: remaining.length - available };
+  });
 
   // Count of models the user has actively hidden (drives the reset control).
   protected readonly hiddenModelsCount = computed(

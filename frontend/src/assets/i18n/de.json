@@ -76,23 +76,20 @@
       "tiers": {
         "ch_only": {
           "blurb": "Nur KI-Modelle verwenden, die in der Schweiz laufen.",
-          "name": "Nur Schweiz",
-          "note": "Strengste Datenresidenz"
+          "name": "Nur Schweiz"
         },
         "eu": {
           "blurb": "Nutze Modelle in der EU, im EWR, in Grossbritannien oder der Schweiz.",
-          "name": "Europa + Schweiz + UK",
-          "note": "Angemessenheitskonform"
+          "name": "Europa + Schweiz + UK"
         },
         "global": {
           "blurb": "Nutze zugelassene Modelle weltweit.",
-          "name": "Global",
-          "note": "Jedes Modell"
+          "name": "Global"
         }
       },
       "title": "Datenverarbeitung",
       "showLess": "Weniger anzeigen",
-      "showMore": "{{ count }} weitere anzeigen",
+      "showMore": "Weitere anzeigen ({{ available }} verfügbar, {{ locked }} gesperrt)",
       "hideModel": "Ausblenden",
       "unhideModel": "Einblenden",
       "resetHidden": "Ausgeblendete zurücksetzen",
@@ -768,7 +765,7 @@
     "empty": {
       "disappearingMessages": "Verschwindende Nachrichten:",
       "disappearingOff": "Aus",
-      "incognitoBody": "Deine Nachrichten bleiben in diesem Browser und werden nicht im Verlauf gespeichert.",
+      "incognitoBody": "Cognos verarbeitet deine Nachrichten in Deutschland und sendet sie für jede Antwort an den KI-Anbieter. Dieser Chat erscheint nicht in deinem Verlauf.",
       "incognitoTitle": "Temporärer Chat",
       "secureBody": "Beginne, indem du unten im Eingabefeld eine Nachricht sendest.",
       "secureTitle": "Sichere KI-Nachrichten",
@@ -1224,7 +1221,7 @@
     "preview": {
       "title": "Nachricht und Dateien ansehen",
       "scope": "Lokale Vorschau dieser Nachricht und des extrahierten Texts. Noch wurde nichts davon ans Modell gesendet. Platzhalter können sich ändern. Prüfe, ob etwas übersehen wurde. Frühere Nachrichten und Systemanweisungen fehlen in der Vorschau.",
-      "filename": "Dateiname in der Anfrage",
+      "filename": "Name anstelle des ursprünglichen Dateinamens",
       "binary": "Das Bild oder die Originaldatei wird mitgesendet. Diese Vorschau kann den Inhalt weder anzeigen noch schwärzen.",
       "failed": "Vorschau nicht verfügbar. Schliesse das Fenster und prüfe deine Nachricht vor dem Senden."
     }
@@ -1306,7 +1303,8 @@
     },
     "removeTitle": "{{ name }} entfernen?",
     "removeFile": "Datei entfernen",
-    "reviewUnused": "Ungenutzte Dateien prüfen"
+    "reviewUnused": "Ungenutzte Dateien prüfen",
+    "removed": "Datei aus der Bibliothek entfernt"
   },
   "dialogs": {
     "confirm": {
@@ -1371,19 +1369,19 @@
       "accountKeyRequired": "Account-Schlüssel ist erforderlich",
       "acknowledge": "Ich habe meinen Account-Schlüssel gespeichert",
       "saveFirstHint": "Kopiere deinen Schlüssel oder lade das Notfallpaket herunter.",
-      "copiedMsg": "Speichere ihn an einem sicheren Ort, bevor du fortfährst.",
+      "copiedMsg": "Füge ihn in einen Passwortmanager ein, bevor du fortfährst.",
       "copiedTitle": "Account-Schlüssel kopiert",
       "copyAccountKey": "Account-Schlüssel kopieren",
-      "copyFailedMsg": "Wähle den Account-Schlüssel aus und speichere ihn manuell, bevor du fortfährst.",
+      "copyFailedMsg": "Versuche es erneut oder lade das Notfallkit herunter.",
       "copyFailedTitle": "Account-Schlüssel konnte nicht kopiert werden",
       "createBackup": "Einrichtung abschliessen",
       "downloadKit": "Notfall-Kit herunterladen",
       "hide": "Verbergen",
-      "kitDownloadedMsg": "Prüfe, ob du cognos-emergency-kit.txt an einem sicheren Ort gespeichert hast.",
+      "kitDownloadedMsg": "Suche cognos-emergency-kit.txt unter Downloads und bewahre die Datei sicher auf.",
       "kitDownloadedTitle": "Download des Notfall-Kits gestartet",
       "lockedBody": "Du bist auf diesem Gerät noch angemeldet.",
       "logOut": "Abmelden",
-      "newIntro": "Du brauchst ihn, um deine Chats auf einem neuen Gerät zu öffnen. Halte ihn geheim. Wenn du ihn verlierst, kann Cognos deine Chats nicht wiederherstellen.",
+      "newIntro": "Halte ihn geheim. Wenn du ihn verlierst, kann Cognos deine Chats nicht wiederherstellen.",
       "show": "Anzeigen",
       "titleNew": "Speichere deinen Account-Schlüssel",
       "titleUnlock": "Entsperre deine Chats",
@@ -1400,7 +1398,7 @@
         "footer": "Cognos · https://cognos.io"
       },
       "cantFindKey": "Du findest deinen Account-Schlüssel nicht? Suche nach der Datei cognos-emergency-kit.txt, die du bei der Registrierung gespeichert hast.",
-      "backupHint": "Cognos speichert zum Abschluss eine Sicherung des Schlüssels für deine Chats. Dein Kontoschlüssel verschlüsselt die Sicherung und bleibt bei dir."
+      "backupHint": "Cognos speichert eine verschlüsselte Sicherung deines Chat-Schlüssels. Auf einem neuen Gerät kannst du sie nur mit deinem Kontoschlüssel öffnen."
     },
     "retention": {
       "title": "Diesen Chat automatisch löschen",
@@ -1965,7 +1963,7 @@
       "send": "Einladung senden",
       "sendMany": "{{ count }} Einladungen senden",
       "sent": "Einladung an {{ email }} gesendet.",
-      "unsent": "E-Mail an {{ email }} konnte nicht gesendet werden. Kopiere und teile den Link selbst."
+      "unsent": "Die E-Mail an {{ email }} konnte nicht gesendet werden. Kopiere diesen Link, bevor du auf «Fertig» klickst. Er wird nur einmal angezeigt."
     },
     "billing": {
       "heading": "Abrechnung & Nutzung",

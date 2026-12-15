@@ -234,7 +234,11 @@ test.describe('persona walkthrough: Sophie — team lead / org Owner', () => {
             .click();
 
           // The isolated stack has no SMTP transport. Manual sharing is available.
-          await expect(page.getByText(/Email could not be sent/)).toBeVisible();
+          await expect(
+            page.getByText(
+              /Email could not be sent.*Copy this link before selecting Done/,
+            ),
+          ).toBeVisible();
           const linkField = page.getByRole('textbox', { name: 'Invite link' });
           await expect(linkField).toBeVisible();
           const inviteLink = await linkField.inputValue();

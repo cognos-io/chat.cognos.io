@@ -99,6 +99,16 @@ describe('DataProcessingComponent', () => {
     fixture.detectChanges();
   });
 
+  it('splits the remaining models into available and locked counts', () => {
+    modelList.set([
+      ...Array.from({ length: 9 }, (_, i) => model(String(i), 'ch_only')),
+      { ...model('other', 'global'), isEligible: false },
+    ]);
+    expect(component['remainingModels']()).toEqual({ available: 4, locked: 1 });
+    modelList.set([{ ...model('other', 'global'), isEligible: false }]);
+    expect(component['remainingModels']()).toEqual({ available: 0, locked: 0 });
+  });
+
   it('counts models cumulatively by residency (ch_only ⊆ eu ⊆ global)', () => {
     modelList.set([
       model('ch-1', 'ch_only'),

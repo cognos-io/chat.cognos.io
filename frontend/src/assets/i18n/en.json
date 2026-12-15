@@ -76,23 +76,20 @@
       "tiers": {
         "ch_only": {
           "blurb": "Only use AI models that run in Switzerland.",
-          "name": "Switzerland only",
-          "note": "Strictest residency"
+          "name": "Switzerland only"
         },
         "eu": {
           "blurb": "Use models hosted in the EU/EEA, the UK or Switzerland.",
-          "name": "Europe + Switzerland + UK",
-          "note": "Adequacy-aligned"
+          "name": "Europe + Switzerland + UK"
         },
         "global": {
           "blurb": "Use approved models worldwide.",
-          "name": "Global",
-          "note": "Every model"
+          "name": "Global"
         }
       },
       "title": "Data processing",
       "showLess": "Show less",
-      "showMore": "Show {{ count }} more",
+      "showMore": "Show more ({{ available }} available, {{ locked }} locked)",
       "hideModel": "Hide",
       "unhideModel": "Unhide",
       "resetHidden": "Reset hidden models",
@@ -768,7 +765,7 @@
     "empty": {
       "disappearingMessages": "Disappearing messages:",
       "disappearingOff": "Off",
-      "incognitoBody": "Messages stay in this browser and are not saved as a Conversation. Cognos and your selected Provider still process them in readable form while generating each reply.",
+      "incognitoBody": "Cognos processes your messages in Germany and sends them to the AI provider for each reply. This chat stays out of your history.",
       "incognitoTitle": "Temporary conversation",
       "secureBody": "Get started by sending a message using the composer below.",
       "secureTitle": "Secure AI messaging",
@@ -1224,7 +1221,7 @@
     "preview": {
       "title": "Preview message and files",
       "scope": "Local preview of this message and extracted text. Nothing has been sent to the model yet. Placeholder codes may change. Check for missed details. Earlier messages and system instructions are excluded.",
-      "filename": "Filename included in the request",
+      "filename": "Name sent instead of the original filename",
       "binary": "The image or original file is included. This preview cannot show or redact its contents.",
       "failed": "Preview unavailable. Close this window and check your message before sending."
     }
@@ -1306,7 +1303,8 @@
     },
     "removeTitle": "Remove {{ name }}?",
     "removeFile": "Remove file",
-    "reviewUnused": "Review unused files"
+    "reviewUnused": "Review unused files",
+    "removed": "File removed from Library"
   },
   "dialogs": {
     "confirm": {
@@ -1371,19 +1369,19 @@
       "accountKeyRequired": "Account Key is required",
       "acknowledge": "I’ve saved my Account Key",
       "saveFirstHint": "Copy your key or download the Emergency Kit.",
-      "copiedMsg": "Store it somewhere safe before you continue.",
+      "copiedMsg": "Paste it into a password manager before you continue.",
       "copiedTitle": "Account Key copied",
       "copyAccountKey": "Copy Account Key",
-      "copyFailedMsg": "Select and store the Account Key manually before you continue.",
+      "copyFailedMsg": "Try again or download the Emergency Kit.",
       "copyFailedTitle": "Could not copy Account Key",
       "createBackup": "Finish setup",
       "downloadKit": "Download Emergency Kit",
       "hide": "Hide",
-      "kitDownloadedMsg": "Check that you’ve saved cognos-emergency-kit.txt somewhere safe.",
+      "kitDownloadedMsg": "Find cognos-emergency-kit.txt in Downloads and store it somewhere private.",
       "kitDownloadedTitle": "Emergency Kit download started",
       "lockedBody": "You’re still signed in on this device.",
       "logOut": "Log out",
-      "newIntro": "You’ll need it to open your chats on a new device. Keep it private. If you lose it, Cognos can’t recover your chats.",
+      "newIntro": "Keep it private. If you lose it, Cognos can’t recover your chats.",
       "show": "Show",
       "titleNew": "Save your Account Key",
       "titleUnlock": "Unlock your chats",
@@ -1400,7 +1398,7 @@
         "footer": "Cognos · https://cognos.io"
       },
       "cantFindKey": "Can't find your Account Key? Look for the cognos-emergency-kit.txt file you saved when you signed up.",
-      "backupHint": "When you finish, Cognos stores a backup of the key that opens your chats. Your Account Key encrypts this backup and stays with you."
+      "backupHint": "Cognos stores an encrypted backup of your chat key. Only your Account Key can unlock it on a new device."
     },
     "retention": {
       "title": "Auto-delete this chat",
@@ -1965,7 +1963,7 @@
       "send": "Send invitation",
       "sendMany": "Send {{ count }} invitations",
       "sent": "Invitation sent to {{ email }}.",
-      "unsent": "Email could not be sent to {{ email }}. Copy the link and share it yourself."
+      "unsent": "Email could not be sent to {{ email }}. Copy this link before selecting Done. You won’t see it again."
     },
     "billing": {
       "heading": "Billing & usage",

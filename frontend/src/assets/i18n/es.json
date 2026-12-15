@@ -76,23 +76,20 @@
       "tiers": {
         "ch_only": {
           "blurb": "Usar solo modelos de IA que se ejecuten en Suiza.",
-          "name": "Solo Suiza",
-          "note": "Residencia más estricta"
+          "name": "Solo Suiza"
         },
         "eu": {
           "blurb": "Usa modelos alojados en la UE, el EEE, el Reino Unido o Suiza.",
-          "name": "Europa + Suiza + Reino Unido",
-          "note": "Alineado con adecuación"
+          "name": "Europa + Suiza + Reino Unido"
         },
         "global": {
           "blurb": "Usa modelos aprobados en todo el mundo.",
-          "name": "Global",
-          "note": "Todos los modelos"
+          "name": "Global"
         }
       },
       "title": "Procesamiento de datos",
       "showLess": "Mostrar menos",
-      "showMore": "Mostrar {{ count }} más",
+      "showMore": "Mostrar más ({{ available }} disponibles, {{ locked }} bloqueados)",
       "hideModel": "Ocultar",
       "unhideModel": "Mostrar",
       "resetHidden": "Restablecer modelos ocultos",
@@ -768,7 +765,7 @@
     "empty": {
       "disappearingMessages": "Mensajes temporales:",
       "disappearingOff": "Desactivado",
-      "incognitoBody": "Los mensajes permanecen en este navegador y no se guardan como conversación. Cognos y el proveedor seleccionado siguen procesándolos de forma legible al generar cada respuesta.",
+      "incognitoBody": "Cognos procesa tus mensajes en Alemania y los envía al proveedor de IA para cada respuesta. Este chat no aparece en tu historial.",
       "incognitoTitle": "Conversación temporal",
       "secureBody": "Empieza enviando un mensaje desde el campo de texto de abajo.",
       "secureTitle": "Mensajería con IA segura",
@@ -1224,7 +1221,7 @@
     "preview": {
       "title": "Vista previa del mensaje y los archivos",
       "scope": "Vista local del mensaje y del texto extraído. Aún no se han enviado al modelo. Los códigos pueden cambiar. Comprueba si falta ocultar algún dato. Se excluyen los mensajes anteriores y las instrucciones del sistema.",
-      "filename": "Nombre del archivo incluido en la solicitud",
+      "filename": "Nombre enviado en lugar del nombre de archivo original",
       "binary": "Se incluye la imagen o el archivo original. Esta vista no puede mostrar ni ocultar su contenido.",
       "failed": "Vista previa no disponible. Cierra esta ventana y revisa el mensaje antes de enviarlo."
     }
@@ -1306,7 +1303,8 @@
     },
     "removeTitle": "¿Eliminar {{ name }}?",
     "removeFile": "Eliminar archivo",
-    "reviewUnused": "Ver archivos sin usar"
+    "reviewUnused": "Ver archivos sin usar",
+    "removed": "Archivo eliminado de la biblioteca"
   },
   "dialogs": {
     "confirm": {
@@ -1371,19 +1369,19 @@
       "accountKeyRequired": "La Clave de cuenta es obligatoria",
       "acknowledge": "He guardado mi Clave de cuenta",
       "saveFirstHint": "Copia tu clave o descarga el kit de emergencia.",
-      "copiedMsg": "Guárdala en un lugar seguro antes de continuar.",
+      "copiedMsg": "Pégala en un gestor de contraseñas antes de continuar.",
       "copiedTitle": "Clave de cuenta copiada",
       "copyAccountKey": "Copiar Clave de cuenta",
-      "copyFailedMsg": "Selecciona y guarda la Clave de cuenta manualmente antes de continuar.",
+      "copyFailedMsg": "Vuelve a intentarlo o descarga el kit de emergencia.",
       "copyFailedTitle": "No se pudo copiar la Clave de cuenta",
       "createBackup": "Finalizar configuración",
       "downloadKit": "Descargar kit de emergencia",
       "hide": "Ocultar",
-      "kitDownloadedMsg": "Comprueba que has guardado cognos-emergency-kit.txt en un lugar seguro.",
+      "kitDownloadedMsg": "Busca cognos-emergency-kit.txt en Descargas y guárdalo en un lugar seguro.",
       "kitDownloadedTitle": "Descarga del kit de emergencia iniciada",
       "lockedBody": "Tu sesión sigue abierta en este dispositivo.",
       "logOut": "Cerrar sesión",
-      "newIntro": "La necesitarás para abrir tus chats en un dispositivo nuevo. Mantenla en secreto. Si la pierdes, Cognos no podrá recuperar tus chats.",
+      "newIntro": "Guárdala en privado. Si la pierdes, Cognos no podrá recuperar tus chats.",
       "show": "Mostrar",
       "titleNew": "Guarda tu Clave de cuenta",
       "titleUnlock": "Desbloquea tus chats",
@@ -1400,7 +1398,7 @@
         "footer": "Cognos · https://cognos.io"
       },
       "cantFindKey": "¿No encuentras tu clave de cuenta? Busca el archivo cognos-emergency-kit.txt que guardaste al registrarte.",
-      "backupHint": "Al terminar, Cognos guarda una copia de la clave que abre tus chats. Tu clave de cuenta cifra esta copia y se queda contigo."
+      "backupHint": "Cognos guarda una copia cifrada de la clave de tus chats. Solo tu clave de cuenta puede abrirla en un dispositivo nuevo."
     },
     "retention": {
       "title": "Eliminar este chat automáticamente",
@@ -1965,7 +1963,7 @@
       "send": "Enviar invitación",
       "sendMany": "Enviar {{ count }} invitaciones",
       "sent": "Invitación enviada a {{ email }}.",
-      "unsent": "No se ha podido enviar el correo a {{ email }}. Copia y comparte el enlace."
+      "unsent": "No se ha podido enviar el correo a {{ email }}. Copia este enlace antes de terminar. No volverá a mostrarse."
     },
     "billing": {
       "heading": "Facturación y uso",
