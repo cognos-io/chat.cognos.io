@@ -57,9 +57,7 @@ export async function expectAccountKeyDialogForNewUser(page: Page): Promise<void
   await expect(
     page.getByRole('button', { name: /download emergency kit/i }),
   ).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: /create encrypted backup/i }),
-  ).toBeDisabled();
+  await expect(page.getByRole('button', { name: /finish setup/i })).toBeDisabled();
 }
 
 export async function expectUnlockDialog(page: Page): Promise<void> {
@@ -103,10 +101,8 @@ export async function acknowledgeAccountKey(page: Page): Promise<void> {
 // button). This also exercises POST /api/v1/user-key-pair end to end, so a
 // backend rejection of the unlock scheme fails the test here.
 export async function createEncryptedBackup(page: Page): Promise<void> {
-  await expect(
-    page.getByRole('button', { name: /create encrypted backup/i }),
-  ).toBeEnabled();
-  await page.getByRole('button', { name: /create encrypted backup/i }).click();
+  await expect(page.getByRole('button', { name: /finish setup/i })).toBeEnabled();
+  await page.getByRole('button', { name: /finish setup/i }).click();
   await expect(
     page.getByRole('heading', { name: /save your account key/i }),
   ).toBeHidden();

@@ -173,7 +173,7 @@ const registerAndCaptureKey = async (
   // the encrypted backup (browser runs argon2).
   await page.getByRole('button', { name: 'Copy Account Key' }).click();
   await page.getByRole('checkbox', { name: 'I’ve saved my Account Key' }).check();
-  await page.getByRole('button', { name: 'Create encrypted backup' }).click();
+  await page.getByRole('button', { name: 'Finish setup' }).click();
 
   // Backup created → unlocked → chat shell.
   await expect(page.getByRole('button', { name: 'New chat' })).toBeVisible({

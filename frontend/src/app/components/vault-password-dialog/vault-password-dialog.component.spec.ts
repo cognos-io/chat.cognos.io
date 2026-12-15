@@ -203,9 +203,7 @@ describe('VaultPasswordDialogComponent', () => {
 
     expect(fixture.nativeElement.textContent).toContain('I’ve saved my Account Key');
     expect(fixture.nativeElement.textContent).not.toContain('Please confirm');
-    expect(fixture.nativeElement.textContent).toContain(
-      'Copy your Account Key or download',
-    );
+    expect(fixture.nativeElement.textContent).toContain('Copy your key or download');
     expect(submitButton.disabled).toBe(true);
 
     const checkbox = fixture.nativeElement.querySelector(

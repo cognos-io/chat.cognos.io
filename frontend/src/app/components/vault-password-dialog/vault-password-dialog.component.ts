@@ -116,7 +116,10 @@ const validateUnlockForm = (
       <div class="vault-password-dialog">
         <div class="vault-password-dialog__copy">
           @if (vaultService.isNewKeyPair()) {
-            <p>{{ t('dialogs.vaultPassword.newIntro') }}</p>
+            <p>
+              <strong>{{ t('dialogs.vaultPassword.saveFirstHint') }}</strong>
+              {{ t('dialogs.vaultPassword.newIntro') }}
+            </p>
             <div class="vault-password-dialog__account-key-card">
               <span class="vault-password-dialog__account-key-label">{{
                 t('dialogs.vaultPassword.accountKey')
@@ -210,6 +213,7 @@ const validateUnlockForm = (
           }
 
           @if (vaultService.isNewKeyPair()) {
+            <p>{{ t('dialogs.vaultPassword.backupHint') }}</p>
             <label
               class="vault-password-dialog__checkbox-row vault-password-dialog__checkbox-row--acknowledge"
               [class.vault-password-dialog__checkbox-row--disabled]="!savedActionDone()"
@@ -218,9 +222,7 @@ const validateUnlockForm = (
               <span>{{ t('dialogs.vaultPassword.acknowledge') }}</span>
             </label>
             <span class="vault-password-dialog__hint" role="status">
-              @if (!savedActionDone()) {
-                {{ t('dialogs.vaultPassword.saveFirstHint') }}
-              } @else if (saveAction() === 'download') {
+              @if (saveAction() === 'download') {
                 {{ t('dialogs.vaultPassword.kitDownloadedMsg') }}
               }
             </span>
