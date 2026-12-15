@@ -60,6 +60,31 @@ for (const viewport of [
       await expect(page.getByText('Mocked assistant reply')).toBeInViewport({
         ratio: 1,
       });
+      if (viewport.height === 480) {
+        // Simulate late layout of the prompt after the saved pair replaces
+        // the streamed turn. No additional message event accompanies this.
+        const prompt = page.locator('cog-user-message');
+        await prompt.evaluate((el) => {
+          el.style.paddingBottom = '180px';
+        });
+        await expect(page.getByText('Mocked assistant reply')).toBeInViewport({
+          ratio: 1,
+        });
+        // Once the reader scrolls up, a further resize must leave them there.
+        const opening = page
+          .getByText(/Prepare a short note to the hiking group/)
+          .first();
+        await opening.scrollIntoViewIfNeeded();
+        await expect(opening).toBeInViewport();
+        await expect(page.getByText('Mocked assistant reply')).not.toBeInViewport();
+        await prompt.evaluate(async (el) => {
+          el.style.paddingBottom = '220px';
+          await new Promise<void>((done) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => done())),
+          );
+        });
+        await expect(opening).toBeInViewport();
+      }
       await expect(
         page.getByRole('heading', { name: 'Your first week with Cognos' }),
       ).toHaveCount(0);

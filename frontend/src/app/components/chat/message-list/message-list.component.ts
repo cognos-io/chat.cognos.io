@@ -12,6 +12,7 @@ import {
   inject,
   signal,
   viewChild,
+  viewChildren,
 } from '@angular/core';
 
 import { ReplaySubject, fromEvent, takeUntil } from 'rxjs';
@@ -225,9 +226,13 @@ export class MessageListComponent implements AfterViewInit, OnDestroy {
 
   private readonly _dialog = inject(Dialog);
   private readonly _transloco = inject(TranslocoService);
+  private readonly _items = viewChildren(MessageListItemComponent, {
+    read: ElementRef,
+  });
   private readonly _wrapper = viewChild('wrapper', { read: ElementRef });
   private readonly _firstLoad = signal(true);
   private readonly _atBottom = signal(true);
+  private _followPosition: number | undefined;
   private destroyed$: ReplaySubject<boolean> = new ReplaySubject(1);
 
   readonly conversationService = inject(ConversationService);
@@ -251,6 +256,19 @@ export class MessageListComponent implements AfterViewInit, OnDestroy {
     effect(() => {
       this.atBottom.emit(this._atBottom());
     });
+
+    // Markdown can finish laying out after the final message event, including
+    // when the optimistic pair is replaced by the saved messages. Watch only
+    // this turn and leave readers who have scrolled up where they are.
+    effect((cleanup) => {
+      const turn = this._items().slice(-2);
+      if (!turn.length || typeof ResizeObserver === 'undefined') return;
+      const observer = new ResizeObserver(() => {
+        if (this._atBottom()) this.followReply();
+      });
+      for (const item of turn) observer.observe(item.nativeElement);
+      cleanup(() => observer.disconnect());
+    });
   }
 
   followReply(): void {
@@ -268,7 +286,11 @@ export class MessageListComponent implements AfterViewInit, OnDestroy {
         reply.getBoundingClientRect().top - wrapper.getBoundingClientRect().top;
       // A streamed reply can grow past the top between frames. Align its
       // start only while the reader is still following the new answer.
+      this._followPosition = undefined;
       wrapper.scrollTop += offset;
+      this._atBottom.set(
+        wrapper.scrollTop + wrapper.clientHeight >= wrapper.scrollHeight - 1,
+      );
       return;
     }
     this.scrollToBottom(false);
@@ -281,6 +303,7 @@ export class MessageListComponent implements AfterViewInit, OnDestroy {
       left: 0,
       behavior: smooth ? 'smooth' : 'instant',
     });
+    this._followPosition = smooth ? undefined : wrapper?.scrollTop;
   }
 
   /**
@@ -324,6 +347,11 @@ export class MessageListComponent implements AfterViewInit, OnDestroy {
 
     scroll$.subscribe(() => {
       if (!this.messages.length) return;
+      // An instant scroll queues its event. By delivery the next streamed
+      // chunk can already have increased scrollHeight. Only a change in
+      // position means the reader actually moved away from the answer.
+      if (wrapper.scrollTop === this._followPosition) return;
+      this._followPosition = undefined;
       const threshold = 24;
       const position = wrapper.scrollTop + wrapper.offsetHeight;
       const height = wrapper.scrollHeight;
