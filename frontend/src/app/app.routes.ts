@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 
+import type { ConversationDetailComponent } from './components/chat/conversation-detail/conversation-detail.component';
 import { authGuard } from './guards/auth.guard';
 import { featureFlagGuard } from './guards/feature-flag.guard';
 
@@ -12,6 +13,10 @@ export const routes: Routes = [
     children: [
       {
         path: '',
+        canDeactivate: [
+          (chat: ConversationDetailComponent, _route, _current, next) =>
+            next.url.startsWith('/auth/') || chat.confirmLeave(),
+        ],
         loadComponent: () =>
           import('./components/chat/conversation-detail/conversation-detail.component').then(
             (m) => m.ConversationDetailComponent,

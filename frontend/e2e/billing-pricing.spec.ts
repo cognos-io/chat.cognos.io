@@ -168,5 +168,5 @@ test('returning from checkout shows activating, then drops back into chat once a
 
   await expect(page.getByText('Activating your plan…')).toBeVisible();
   // Once the plan flips, the user is returned to the chat.
-  await page.waitForURL('http://127.0.0.1:4201/');
+  await page.waitForURL('/');
 });

@@ -120,7 +120,7 @@ const expectNoDocumentScroll = async (page: import('@playwright/test').Page) => 
 };
 
 const expectComposerInViewport = async (page: import('@playwright/test').Page) => {
-  const composer = page.getByPlaceholder('Message with Cognos');
+  const composer = page.getByPlaceholder('Write a message');
   await expect(composer).toBeVisible();
   const box = await composer.boundingBox();
   const viewport = page.viewportSize();

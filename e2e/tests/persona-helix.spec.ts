@@ -323,15 +323,27 @@ test.describe('persona: Helix — import worker (PER-004)', () => {
       await expect(page.getByText('Helix synthetic 2')).toBeVisible();
       expect(requestBodies.join('\n')).not.toContain(privateMarker);
 
-      await page.getByRole('button', { name: 'Encrypt and import 2' }).click();
-      await expect
-        .soft(
-          page
-            .locator('.conversation-import__progress')
-            .filter({ hasText: 'Encrypting and saving the selected Conversations' })
-            .first(),
-        )
-        .toBeVisible({ timeout: 5_000 });
+      // Hold the first write so even a fast local import has a visible pending state.
+      let release!: () => void;
+      const pending = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      await page.route(
+        '**/api/v1/conversation-imports',
+        async (route) => {
+          await pending;
+          await route.continue();
+        },
+        { times: 1 },
+      );
+      try {
+        await page.getByRole('button', { name: 'Encrypt and import 2' }).click();
+        await expect(
+          page.getByText(/Encrypting and saving the selected Conversations/).first(),
+        ).toBeVisible();
+      } finally {
+        release();
+      }
       await expect(page).toHaveURL(/\/c\/[^/]+$/);
     });
 

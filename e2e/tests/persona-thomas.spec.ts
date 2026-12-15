@@ -214,9 +214,7 @@ test.describe('persona walkthrough: Thomas — solo employment lawyer', () => {
         .click();
       await expect(page).toHaveURL(/\/c\//);
 
-      // Friction #2: the Share affordance uses a user-plus icon — easy to confuse
-      // with inviting a paralegal as a Participant.
-      const shareButton = page.getByRole('button', { name: 'Share' });
+      const shareButton = page.getByRole('button', { name: 'Share entire chat' });
       await expect(shareButton).toBeVisible();
       await shareButton.click();
 
@@ -227,7 +225,13 @@ test.describe('persona walkthrough: Thomas — solo employment lawyer', () => {
           'Anyone with this link can open and read this conversation — every message, past and future — until you stop sharing.',
         ),
       ).toBeVisible();
-      await expect(dialog.getByText('Share redacted conversation only')).toBeVisible();
+      await expect(
+        dialog.getByText('Hide sensitive values across the entire chat'),
+      ).toBeVisible();
+      await expect(
+        dialog.getByRole('radio', { name: /Hide sensitive values/ }),
+      ).toBeChecked();
+      await expect(dialog.getByText(/include the model's reasoning/)).toBeVisible();
       await expect(dialog.getByText('Recommended', { exact: true })).toBeVisible();
       await expect(dialog.getByText('Include sensitive values')).toBeVisible();
       await expect(
@@ -358,7 +362,7 @@ test.describe('persona walkthrough: Thomas — solo employment lawyer', () => {
       await habitDismiss.click();
     }
 
-    await page.getByRole('button', { name: 'Share' }).click();
+    await page.getByRole('button', { name: 'Share entire chat' }).click();
     const dialog = page.getByRole('dialog', { name: 'Share conversation' });
     await expect(dialog).toBeVisible();
 

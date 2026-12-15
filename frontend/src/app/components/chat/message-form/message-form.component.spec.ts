@@ -24,6 +24,10 @@ describe('MessageFormComponent', () => {
   let fixture: ComponentFixture<MessageFormComponent>;
   let component: MessageFormComponent;
 
+  const chat = signal({ record: { id: 'one' } });
+  const unlocked = signal(true);
+  const account = signal<{ id: string } | null>({ id: 'writer' });
+  const temporary = signal(false);
   const status = signal(MessageStatus.None);
   const messages = signal<Message[]>([]);
 
@@ -71,6 +75,10 @@ describe('MessageFormComponent', () => {
   };
 
   beforeEach(async () => {
+    account.set({ id: 'writer' });
+    unlocked.set(true);
+    temporary.set(false);
+    chat.set({ record: { id: 'one' } });
     status.set(MessageStatus.None);
     messages.set([]);
     imageGenerationEnabled.set(false);
@@ -110,8 +118,8 @@ describe('MessageFormComponent', () => {
         {
           provide: ConversationService,
           useValue: {
-            isTemporaryConversation: signal(false),
-            conversation: () => null,
+            isTemporaryConversation: temporary,
+            conversation: () => (chat().record.id ? chat() : null),
           },
         },
         { provide: DeviceService, useValue: { isMobile: signal(false) } },
@@ -163,7 +171,10 @@ describe('MessageFormComponent', () => {
             ),
           },
         },
-        { provide: VaultService, useValue: { keyPair$: new Subject() } },
+        {
+          provide: VaultService,
+          useValue: { keyPair$: new Subject(), isUnlocked: unlocked },
+        },
         {
           provide: BillingService,
           useValue: {
@@ -174,6 +185,7 @@ describe('MessageFormComponent', () => {
         {
           provide: AuthService,
           useValue: {
+            user: account,
             needsEmailVerification: signal(false),
             email: signal('user@example.com'),
             requestVerification: vi.fn(),
@@ -189,6 +201,90 @@ describe('MessageFormComponent', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it('keeps text per saved chat, forgets sent text and drops all drafts on lock', () => {
+    const content = component.messageForm.controls.content;
+    function open(id: string) {
+      chat.set({ record: { id } });
+      fixture.detectChanges();
+    }
+    content.setValue('A warm tone');
+    open('two');
+    expect(content.value).toBe('');
+    content.setValue('Second');
+    open('one');
+    expect(content.value).toBe('A warm tone');
+    component.sendMessage();
+    open('two');
+    expect(content.value).toBe('Second');
+    open('one');
+    expect(content.value).toBe('');
+    content.setValue('Forget me');
+    unlocked.set(false);
+    fixture.detectChanges();
+    expect(content.value).toBe('');
+    unlocked.set(true);
+    open('two');
+    expect(content.value).toBe('');
+    open('one');
+    expect(content.value).toBe('');
+  });
+
+  it.each([null, { id: 'another' }])(
+    'forgets drafts when the Account changes to %j',
+    (next) => {
+      const content = component.messageForm.controls.content;
+      content.setValue('Private');
+      account.set(next);
+      fixture.detectChanges();
+      expect(content.value).toBe('');
+      account.set({ id: 'writer' });
+      fixture.detectChanges();
+      expect(content.value).toBe('');
+    },
+  );
+
+  it('keeps custom redactions with their draft across a Settings visit', () => {
+    component.messageForm.controls.content.setValue('Private garden');
+    component.addCustomRedaction('garden');
+    fixture.destroy();
+    fixture = TestBed.createComponent(MessageFormComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.sendMessage();
+    expect(messageService.sendMessage$.next).toHaveBeenCalledWith(
+      expect.objectContaining({
+        content: 'Private garden',
+        redactionCustom: ['garden'],
+      }),
+    );
+  });
+
+  it('warns before discarding temporary text and lets the writer stay', () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    chat.set({ record: { id: '' } });
+    fixture.detectChanges();
+    expect(component.confirmLeave()).toBe(true);
+    component.messageForm.controls.content.setValue('Still writing');
+    temporary.set(true);
+    fixture.detectChanges();
+    expect(component.confirmLeave()).toBe(false);
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(component.messageForm.controls.content.value).toBe('Still writing');
+  });
+
+  it('warns about browser unload even when the saved chat is closed', () => {
+    component.messageForm.controls.content.setValue('In memory');
+    fixture.destroy();
+    const unload = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(unload);
+    expect(unload.defaultPrevented).toBe(true);
+    unlocked.set(false);
+    TestBed.tick();
+    const afterLock = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(afterLock);
+    expect(afterLock.defaultPrevented).toBe(false);
   });
 
   it('sends a message request and clears the form', () => {

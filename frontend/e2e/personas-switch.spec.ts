@@ -189,14 +189,24 @@ test('switches persona multiple times within one conversation', async ({ page })
     'Message Cognos — stored encrypted; sent to your provider to reply',
   );
 
-  // On a fresh chat the persona chips are shown above the composer.
-  const chips = page.locator('.persona-chips');
-  await expect(chips).toBeVisible();
-  await expect(chips.getByText('Simple Assistant')).toBeVisible();
-  await expect(chips.getByText('All')).toBeVisible();
+  const chips = page.getByRole('group', { name: 'Quick persona switch' });
+  await expect(page.getByTitle(/Switch persona.*Simple Assistant/)).toBeVisible();
+  await expect(chips).toHaveCount(0);
 
-  // Turn 1 — default persona (Simple Assistant)
+  // Keep only alternatives in the quick list and let the user switch back.
   await composer.fill('First message');
+  for (const name of ['Direct', 'Technical Partner']) {
+    await page.getByTitle(/Switch persona/).click();
+    await page.locator('.persona-switcher__row', { hasText: name }).click();
+  }
+  await expect(chips.getByText('Technical Partner')).toHaveCount(0);
+  await chips.getByRole('button', { name: 'Direct' }).click();
+  await expect(page.getByTitle(/Switch persona.*Direct/)).toBeVisible();
+  await page.getByTitle(/Switch persona/).click();
+  await page.locator('.persona-switcher__row', { hasText: 'Simple Assistant' }).click();
+
+  // Turn 1 with the original draft and default assistant.
+  await expect(composer).toHaveValue('First message');
   await page.getByRole('button', { name: 'Send' }).click();
   await expect(page.getByText('Reply 1')).toBeVisible();
 

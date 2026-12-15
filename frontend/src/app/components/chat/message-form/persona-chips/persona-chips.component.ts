@@ -9,8 +9,8 @@ import { PersonaAvatarComponent } from '@app/components/personas/persona-avatar/
 import { Persona } from '@app/interfaces/persona';
 import { PersonaService } from '@app/services/persona.service';
 
-// Quick persona chips shown above the composer on a fresh chat: the active
-// persona plus pinned ones, and an "All" chip that opens the personas page.
+// Quick persona chips shown above the composer on a fresh chat: pinned and recent
+// alternatives, and an "All" chip that opens the personas page.
 @Component({
   selector: 'app-persona-chips',
   standalone: true,
@@ -32,22 +32,12 @@ import { PersonaService } from '@app/services/persona.service';
       </button>
 
       @for (persona of chips(); track persona.id) {
-        <button
-          type="button"
-          class="persona-chips__chip"
-          [class.is-active]="persona.id === selectedId()"
-          [attr.aria-pressed]="persona.id === selectedId()"
-          (click)="select(persona)"
-        >
-          @if (persona.id === selectedId()) {
-            <cog-icon name="check" [size]="14" tone="success" />
-          } @else {
-            <app-persona-avatar
-              [icon]="persona.icon"
-              [color]="persona.color"
-              [size]="18"
-            />
-          }
+        <button type="button" class="persona-chips__chip" (click)="select(persona)">
+          <app-persona-avatar
+            [icon]="persona.icon"
+            [color]="persona.color"
+            [size]="18"
+          />
           <span class="persona-chips__name">{{ persona.name }}</span>
         </button>
       }
@@ -87,14 +77,6 @@ import { PersonaService } from '@app/services/persona.service';
       border-color: var(--cog-border-bold);
     }
 
-    .persona-chips__chip.is-active {
-      border-color: var(--cog-brand);
-      background: var(--cog-success-bg);
-      color: var(--cog-success-text);
-      font-weight: var(--cog-fw-semibold);
-      padding-left: var(--cog-space-100);
-    }
-
     .persona-chips__chip--all {
       border-style: dashed;
       color: var(--cog-text-subtle);
@@ -113,15 +95,14 @@ export class PersonaChipsComponent {
 
   readonly selectedId = computed(() => this._personas.selectedPersona().id);
 
-  // Active persona first, then pinned and recently-used, de-duplicated and
+  // Pinned and recently-used alternatives, de-duplicated and
   // capped so the row stays on one or two lines.
   readonly chips = computed<Persona[]>(() => {
     const ordered = [
-      this._personas.selectedPersona(),
       ...this._personas.pinnedPersonas(),
       ...this._personas.recentPersonas(),
     ];
-    const seen = new Set<string>();
+    const seen = new Set<string>([this.selectedId()]);
     const list: Persona[] = [];
     for (const persona of ordered) {
       if (!seen.has(persona.id)) {

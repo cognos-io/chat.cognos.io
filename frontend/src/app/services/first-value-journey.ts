@@ -83,7 +83,6 @@ export class FirstValueJourney {
 
   selectStarter(starter: FirstValueStarter): void {
     this._starter.set(starter);
-    this.dismiss();
   }
 
   takeStarter(): FirstValueStarter | null {

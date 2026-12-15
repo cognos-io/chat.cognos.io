@@ -90,6 +90,7 @@ test.describe('conversation minimap', () => {
     const secondTurn = page
       .locator('app-message-list article')
       .filter({ hasText: 'Minimap bravo question two' });
+    await secondTurn.hover();
     await secondTurn.getByRole('button', { name: 'Edit message' }).click();
     await page
       .getByRole('textbox', { name: 'Edit message' })

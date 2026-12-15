@@ -55,7 +55,7 @@ describe('FirstValueJourney', () => {
 
     service.selectStarter('think');
 
-    expect(service.visible()).toBe(false);
+    expect(service.visible()).toBe(true);
     expect(service.starterRevision()).toBe('think');
     expect(service.takeStarter()).toBe('think');
     expect(service.takeStarter()).toBeNull();

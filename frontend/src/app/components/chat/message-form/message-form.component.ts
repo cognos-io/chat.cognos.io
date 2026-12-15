@@ -64,6 +64,7 @@ import {
 import { AuthService } from '@app/services/auth.service';
 import { BillingService } from '@app/services/billing.service';
 import { ComposerToolsService } from '@app/services/composer-tools.service';
+import { ConversationDrafts } from '@app/services/conversation-drafts';
 import { ConversationService } from '@app/services/conversation.service';
 import { DeviceService } from '@app/services/device.service';
 import { FirstValueJourney } from '@app/services/first-value-journey';
@@ -214,7 +215,9 @@ interface RedactionPreviewGroup {
 
         <div class="message-form__panel">
           <label class="message-form__label" for="message-form">
-            {{ t('chat.composer.label') }}
+            {{
+              t(temporary() ? 'chat.composer.temporaryLabel' : 'chat.composer.label')
+            }}
           </label>
 
           <input
@@ -276,6 +279,38 @@ interface RedactionPreviewGroup {
                   >
                     <cog-icon name="x" [size]="14" />
                   </button>
+                  <div class="message-form__file-check" aria-live="polite">
+                    @if (att.state === 'failed') {
+                      {{ t('chat.composer.attachments.redaction.failed') }}
+                    } @else if (att.state !== 'ready') {
+                      {{ t('chat.composer.attachments.redaction.checking') }}
+                    } @else if (!att.textContext) {
+                      {{ t('chat.composer.attachments.redaction.unsupported') }}
+                    } @else if (att.redactionEntries; as entries) {
+                      <details>
+                        <summary>
+                          {{
+                            t('chat.composer.attachments.redaction.checked', {
+                              count: entries.length,
+                            })
+                          }}
+                        </summary>
+                        <p>{{ t('chat.composer.attachments.redaction.warning') }}</p>
+                        @if (entries.length) {
+                          <ul>
+                            @for (entry of entries; track entry.token) {
+                              <li>
+                                {{ t('chat.composer.redaction.types.' + entry.type) }} ·
+                                <bdi>{{ entry.original }}</bdi>
+                              </li>
+                            }
+                          </ul>
+                        }
+                      </details>
+                    } @else {
+                      {{ t('chat.composer.attachments.redaction.skipped') }}
+                    }
+                  </div>
                 </li>
               }
             </ul>
@@ -342,7 +377,7 @@ interface RedactionPreviewGroup {
               formControlName="content"
               id="message-form"
               name="message-form"
-              [placeholder]="t('chat.composer.placeholder')"
+              [placeholder]="starterHint() || t('chat.composer.placeholder')"
               [readOnly]="isStreaming()"
               (keydown.enter)="onEnterKey($event)"
               (keydown.control.enter)="isMac ? undefined : sendMessage()"
@@ -355,7 +390,7 @@ interface RedactionPreviewGroup {
             ></textarea>
           </div>
           <p class="message-form__starter-status" aria-live="polite">
-            {{ starterAnnouncement() }}
+            {{ starterHint() }}
           </p>
 
           <!-- Selection action: redact the highlighted text manually. Anchored
@@ -806,11 +841,12 @@ interface RedactionPreviewGroup {
         </div>
 
         <div class="message-form__meta">
-          <span class="message-form__security">
-            <cog-icon name="lock" [size]="12" tone="text-subtlest" />
-            <span>{{ t('chat.composer.encrypted') }}</span>
-          </span>
-
+          @if (!temporary()) {
+            <span class="message-form__security">
+              <cog-icon name="lock" [size]="12" tone="text-subtlest" />
+              <span>{{ t('chat.composer.encrypted') }}</span>
+            </span>
+          }
           <span class="message-form__shortcut">
             @if (isMac) {
               {{ t('chat.composer.shortcutMac') }}
@@ -948,12 +984,36 @@ interface RedactionPreviewGroup {
       display: inline-flex;
       align-items: center;
       gap: var(--cog-space-075);
-      max-width: 16rem;
+      flex-wrap: wrap;
+      max-width: min(100%, 22rem);
       padding: var(--cog-space-050) var(--cog-space-100);
       border: var(--cog-border-width) solid var(--cog-border);
       border-radius: var(--cog-radius-md);
       background: var(--cog-surface-sunken);
       font-size: var(--cog-fs-body-sm);
+    }
+
+    .message-form__file-check {
+      flex-basis: 100%;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      color: var(--cog-text);
+    }
+
+    .message-form__file-check summary {
+      cursor: pointer;
+      color: var(--cog-text);
+    }
+
+    .message-form__file-check p {
+      margin: var(--cog-space-050) 0;
+      color: var(--cog-text-subtle);
+    }
+
+    .message-form__file-check ul {
+      max-height: 8rem;
+      overflow-y: auto;
+      padding-inline-start: var(--cog-space-200);
     }
 
     .message-form__chip--failed {
@@ -1589,7 +1649,8 @@ export class MessageFormComponent {
   private readonly _firstValueJourney = inject(FirstValueJourney);
   private readonly _composerInput =
     viewChild<ElementRef<HTMLTextAreaElement>>('composerInput');
-  readonly starterAnnouncement = signal('');
+  readonly temporary = this._conversationService.isTemporaryConversation;
+  readonly starterHint = signal('');
 
   private _previousMessage = '';
 
@@ -1862,17 +1923,69 @@ export class MessageFormComponent {
     }),
   });
 
-  private readonly _starterPrefillEffect = effect(() => {
-    const starter = this._firstValueJourney.starterRevision();
-    if (!starter) {
-      return;
-    }
-    this._firstValueJourney.takeStarter();
-    this.messageForm.controls.content.setValue(
-      this._transloco.translate(`adoption.starters.${starter}.prompt`),
+  private readonly _drafts = inject(ConversationDrafts);
+  private readonly _draftId = computed(() =>
+    this._conversationService.isTemporaryConversation()
+      ? undefined
+      : this._conversationService.conversation()?.record.id,
+  );
+
+  private readonly _draftEffect = effect((onCleanup) => {
+    const drafts = this._drafts.session();
+    const id = this._draftId();
+    const content = this.messageForm.controls.content;
+    this._previousMessage = '';
+    const saved = id ? drafts?.get(id) : undefined;
+    this._customRedactions.set(saved?.customRedactions ?? []);
+    // Keep manual protections, but never carry an opt-out into another chat.
+    this._redactionDeselected.set(new Set());
+    this.redactPopover.set(null);
+    this.redactionCandidates.set([]);
+    this._redactionCandidatesContent.set('');
+    this._redactionRequestSeq++;
+    untracked(() => content.reset(saved?.text ?? ''));
+    if (!drafts || !id) return;
+
+    const subscription = content.valueChanges.subscribe((text) => {
+      if (text) drafts.set(id, { text, customRedactions: [] });
+      else drafts.delete(id);
+    });
+    onCleanup(() => {
+      subscription.unsubscribe();
+      const draft = drafts.get(id);
+      if (draft) {
+        draft.customRedactions = this._customRedactions().filter((part) =>
+          draft.text.includes(part),
+        );
+      }
+    });
+  });
+
+  private hasUnsavedText(): boolean {
+    return !!(
+      this._drafts.session() &&
+      !this._draftId() &&
+      this.messageForm.controls.content.value
     );
-    this.starterAnnouncement.set(
-      this._transloco.translate('adoption.a11y.starterAdded'),
+  }
+
+  confirmLeave(): boolean {
+    return (
+      !this.hasUnsavedText() ||
+      window.confirm(this._transloco.translate('chat.discardDraft'))
+    );
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  warnBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasUnsavedText()) event.preventDefault();
+  }
+
+  private readonly _starterHintEffect = effect(() => {
+    const starter = this._firstValueJourney.takeStarter();
+    if (!starter) return;
+    this.starterHint.set(
+      this._transloco.translate(`adoption.starters.${starter}.prompt`),
     );
     queueMicrotask(() => this._composerInput()?.nativeElement.focus());
   });
@@ -2167,7 +2280,12 @@ export class MessageFormComponent {
   // The pinned-persona chips are a fresh-chat affordance: only shown before the
   // first message so they don't clutter an ongoing conversation.
   readonly showPersonaChips = computed(
-    () => this.messageService.messages().length === 0,
+    () =>
+      this.messageService.messages().length === 0 &&
+      [
+        ...this.personaService.pinnedPersonas(),
+        ...this.personaService.recentPersonas(),
+      ].some((persona) => persona.id !== this.personaService.selectedPersona().id),
   );
 
   togglePersonaSwitcher() {
@@ -2443,6 +2561,7 @@ export class MessageFormComponent {
     this.messageService.sendMessage$.next(messageRequest);
     this.attachments.clear();
     this.attachmentNotice.set(null);
+    this.starterHint.set('');
     this.messageForm.reset();
     this._redactionDeselected.set(new Set());
     this._customRedactions.set([]);

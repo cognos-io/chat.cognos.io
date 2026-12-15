@@ -229,7 +229,9 @@ test.describe('persona walkthrough: Sophie — team lead / org Owner', () => {
           // Role group is an accessible group of pressable chips.
           const roleGroup = page.getByRole('group', { name: 'Role' });
           await expect.soft(roleGroup).toBeVisible();
-          await page.getByRole('button', { name: 'Create invite' }).click();
+          await page
+            .getByRole('button', { name: 'Create invite', exact: true })
+            .click();
 
           await expect(page.getByText('Invite link created')).toBeVisible();
           await expect(

@@ -166,9 +166,7 @@ test('the model selector tags models with low/medium/high cost tiers', async ({
   );
   await page.goto('/c/conv_tiers');
   await messagesLoaded;
-  await expect(
-    page.getByText('Get started by sending a message using the composer below.'),
-  ).toBeVisible();
+  await expect(page.getByPlaceholder('Write a message')).toBeVisible();
 
   // Open the model selector (trigger shows the preferred model's name).
   await page.getByRole('button', { name: /Cheap Model/ }).click();

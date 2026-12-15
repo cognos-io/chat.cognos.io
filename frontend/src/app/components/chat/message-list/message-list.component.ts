@@ -14,7 +14,7 @@ import {
   viewChild,
 } from '@angular/core';
 
-import { ReplaySubject, debounceTime, fromEvent, takeUntil } from 'rxjs';
+import { ReplaySubject, fromEvent, takeUntil } from 'rxjs';
 
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { InfiniteScrollModule } from 'ngx-infinite-scroll';
@@ -22,7 +22,6 @@ import { InfiniteScrollModule } from 'ngx-infinite-scroll';
 import {
   CognosButtonComponent,
   CognosSectionMessageComponent,
-  CognosToggleComponent,
 } from '@cognos/ui-angular';
 
 import { EditConversationDialogComponent } from '@app/components/edit-conversation-dialog/edit-conversation-dialog.component';
@@ -35,10 +34,7 @@ import { cognosDialogOptions } from '@app/utils/dialog-options';
 import { scrollMessageIntoView } from '@app/utils/scroll-to-message';
 
 import { MessageListItemComponent } from '../message-list-item/message-list-item.component';
-import {
-  TemporaryMessageDialogComponent,
-  expiringDurations,
-} from '../temporary-message-dialog/temporary-message-dialog.component';
+import { expiringDurations } from '../temporary-message-dialog/temporary-message-dialog.component';
 
 @Component({
   selector: 'app-message-list',
@@ -47,7 +43,6 @@ import {
     MessageListItemComponent,
     LoadingIndicatorComponent,
     InfiniteScrollModule,
-    CognosToggleComponent,
     CognosButtonComponent,
     CognosSectionMessageComponent,
     FirstValue,
@@ -66,7 +61,7 @@ import {
         <app-loading-indicator></app-loading-indicator>
       }
 
-      @for (message of messages; track message.record_id) {
+      @for (message of messages; track message.record_id || $index) {
         <app-message-list-item [message]="message"></app-message-list-item>
       } @empty {
         <div class="message-list__empty-shell">
@@ -87,38 +82,7 @@ import {
               >
                 {{ t('chat.empty.incognitoBody') }}
               </cog-section-message>
-            } @else {
-              <cog-section-message [title]="t('chat.empty.secureTitle')" tone="info">
-                {{ t('chat.empty.secureBody') }}
-              </cog-section-message>
             }
-          </div>
-
-          <div class="message-list__empty-actions">
-            @if (!conversationService.isTemporaryConversation()) {
-              <cog-button
-                appearance="default"
-                icon="rotate-cw"
-                type="button"
-                (click)="onDisappearingMessages()"
-              >
-                {{ t('chat.empty.disappearingMessages') }}
-                @if (expirationDurationKey() && expirationDurationKey() !== 'off') {
-                  {{ t('chat.temporary.durations.' + expirationDurationKey()) }}
-                } @else {
-                  {{ t('chat.empty.disappearingOff') }}
-                }
-              </cog-button>
-            }
-
-            <span class="message-list__toggle">
-              <cog-toggle
-                [checked]="conversationService.isTemporaryConversation()"
-                [label]="t('chat.empty.temporaryChat')"
-                (checkedChange)="onToggleTemporaryChat($event)"
-              ></cog-toggle>
-              <span>{{ t('chat.empty.temporaryChat') }}</span>
-            </span>
           </div>
         </div>
       }
@@ -171,13 +135,7 @@ import {
       display: grid;
       min-height: 100%;
       flex: 1;
-      /* 1fr (whose implicit minimum is the row's content) — NOT minmax(0, 1fr).
-         With a min of 0 the content row compresses below its content whenever
-         the scroll area is short (banners/onboarding cards squeeze it), the
-         empty-state card overflows into the actions row, and the retention
-         pill + temporary toggle paint over it. With min auto the shell grows
-         past 100% instead and the message list scrolls. */
-      grid-template-rows: 1fr auto;
+      grid-template-rows: 1fr;
       gap: var(--cog-space-300);
       padding: var(--cog-space-300) 0;
     }
@@ -191,24 +149,6 @@ import {
       gap: var(--cog-space-300);
       align-self: start;
       justify-self: center;
-    }
-
-    .message-list__empty-actions {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: var(--cog-space-150);
-    }
-
-    .message-list__toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--cog-space-100);
-      color: var(--cog-text-subtle);
-      font-size: var(--cog-fs-body);
-      line-height: var(--cog-lh-body);
     }
 
     .message-list__banner {
@@ -275,7 +215,7 @@ export class MessageListComponent implements AfterViewInit, OnDestroy {
   private readonly _transloco = inject(TranslocoService);
   private readonly _wrapper = viewChild('wrapper', { read: ElementRef });
   private readonly _firstLoad = signal(true);
-  private readonly _atBottom = signal(false);
+  private readonly _atBottom = signal(true);
   private destroyed$: ReplaySubject<boolean> = new ReplaySubject(1);
 
   readonly conversationService = inject(ConversationService);
@@ -321,19 +261,6 @@ export class MessageListComponent implements AfterViewInit, OnDestroy {
     this.nextPage.emit();
   }
 
-  onToggleTemporaryChat(checked: boolean): void {
-    this.conversationService.setIsTemporaryConversation(checked);
-  }
-
-  onDisappearingMessages(): void {
-    this._dialog
-      .open(
-        TemporaryMessageDialogComponent,
-        cognosDialogOptions(this._transloco.translate('chat.temporary.title')),
-      )
-      .closed.subscribe();
-  }
-
   onEditConversation(): void {
     this._dialog.open(EditConversationDialogComponent, {
       ...cognosDialogOptions(
@@ -347,7 +274,7 @@ export class MessageListComponent implements AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     if (this._firstLoad()) {
-      this.scrollToBottom(false);
+      if (this.messages.length) this.scrollToBottom(false);
       this._firstLoad.set(false);
     }
 
@@ -356,13 +283,13 @@ export class MessageListComponent implements AfterViewInit, OnDestroy {
       return;
     }
 
-    const scroll$ = fromEvent(wrapper, 'scroll').pipe(
-      takeUntil(this.destroyed$),
-      debounceTime(100),
-    );
+    // Pagination may finish mid-scroll. Stop following new messages as soon as
+    // the reader leaves the bottom, before another page can pull them back.
+    const scroll$ = fromEvent(wrapper, 'scroll').pipe(takeUntil(this.destroyed$));
 
     scroll$.subscribe(() => {
-      const threshold = 150;
+      if (!this.messages.length) return;
+      const threshold = 24;
       const position = wrapper.scrollTop + wrapper.offsetHeight;
       const height = wrapper.scrollHeight;
       this._atBottom.set(position > height - threshold);

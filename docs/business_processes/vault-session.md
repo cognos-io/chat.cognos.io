@@ -27,3 +27,14 @@ write boundary keeps malformed payloads out without a runtime length check.
 
 Every successful read refreshes `last_used_at`. A jittered hourly job deletes wrap keys idle for
 more than 30 days, so abandoned devices do not retain the server half indefinitely.
+
+## Unsent messages
+
+While the Vault is unlocked, the tab keeps unsent text and manually selected Redactions
+in memory for each saved Conversation. Returning from Settings restores that draft.
+Sending clears the draft for that Conversation. Locking the Vault, signing out or
+changing Accounts clears all drafts.
+
+A new or temporary chat has no saved Conversation to return to. Leaving it with unsent
+text prompts for confirmation. The browser can also warn before a reload or tab close.
+Drafts are never written to browser storage.

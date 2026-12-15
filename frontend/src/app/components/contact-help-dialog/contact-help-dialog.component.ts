@@ -9,6 +9,9 @@ import {
   CognosDialogSurfaceComponent,
 } from '@cognos/ui-angular';
 
+import { EarlyHabit } from '@app/components/onboarding/early-habit/early-habit';
+import { FirstValueJourney } from '@app/services/first-value-journey';
+
 import { ProfilePictureComponent } from '../team/profile-picture/profile-picture.component';
 
 @Component({
@@ -19,6 +22,7 @@ import { ProfilePictureComponent } from '../team/profile-picture/profile-picture
     CognosDialogActionsComponent,
     CognosButtonComponent,
     ProfilePictureComponent,
+    EarlyHabit,
     TranslocoModule,
   ],
   template: `
@@ -29,6 +33,9 @@ import { ProfilePictureComponent } from '../team/profile-picture/profile-picture
       [footer]="true"
       (close)="close()"
     >
+      @if (journey.habitVisible()) {
+        <app-early-habit (started)="close()" />
+      }
       <div class="contact-help-dialog">
         <div class="contact-help-dialog__copy">
           <p>
@@ -110,6 +117,7 @@ import { ProfilePictureComponent } from '../team/profile-picture/profile-picture
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ContactHelpDialogComponent {
+  readonly journey = inject(FirstValueJourney);
   private readonly _dialogRef = inject(DialogRef<void>);
 
   close() {

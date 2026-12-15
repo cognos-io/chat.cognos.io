@@ -1,5 +1,10 @@
 @import '@cognos/ui/app.css';
 
+/* Only offer the keyboard shortcut when the composer can accept focus. */
+app-root:not(:has(textarea#message-form:enabled)) .app-skip-message {
+  display: none;
+}
+
 /* =========================================================================
    Base reset — replaces Tailwind Preflight (we no longer depend on Tailwind).
    Faithful to Tailwind v3 Preflight so global rendering is unchanged, with

@@ -9,7 +9,12 @@
 
   <div class="first-value__starters">
     @for (starter of starters; track starter) {
-    <button type="button" class="first-value__starter" (click)="choose(starter)">
+    <button
+      type="button"
+      class="first-value__starter"
+      [class.first-value__starter--draft]="starter === 'draft'"
+      (click)="choose(starter)"
+    >
       <span class="first-value__starter-icon" aria-hidden="true">
         <cog-icon name="sparkles" [size]="18" tone="brand" />
       </span>
@@ -27,7 +32,6 @@
   </div>
 
   <cog-callout tone="info">
-    <strong>{{ t('adoption.trust.title') }}</strong>
     {{ t('adoption.trust.persisted') }}
     <details class="first-value__details">
       <summary>{{ t('adoption.trust.learnMore') }}</summary>
