@@ -10,6 +10,7 @@ import { TranslocoModule } from '@jsverse/transloco';
 import {
   CognosButtonComponent,
   CognosDesktopShellComponent,
+  CognosIconButtonComponent,
   CognosIconComponent,
   CognosMobileShellComponent,
   CognosTextFieldComponent,
@@ -55,6 +56,7 @@ import { ConversationService } from '../../services/conversation.service';
     CognosButtonComponent,
     CognosDesktopShellComponent,
     CognosMobileShellComponent,
+    CognosIconButtonComponent,
     CognosIconComponent,
     CognosLogoComponent,
     CognosTextFieldComponent,

@@ -299,6 +299,23 @@
     >
       <app-cognos-logo cogMobileBrand class="chat-shell__logo" />
 
+      <div cogMobileActions>
+        @if (
+          conversationService.conversation() &&
+          !conversationService.isTemporaryConversation() &&
+          !drawerOpen() &&
+          !isPersonasRoute() &&
+          !billing.isSendingLocked()
+        ) {
+          <cog-icon-button
+            name="plus"
+            size="lg"
+            [title]="t('chat.list.newChat')"
+            (click)="onNewConversation()"
+          />
+        }
+      </div>
+
       <div class="chat-shell__content-host">
         <ng-container *ngTemplateOutlet="chatPage"></ng-container>
       </div>
