@@ -841,6 +841,11 @@ h1.hero-h .em {
 }
 
 /* ============================ PRICING =============================== */
+@media (max-width: 990px) {
+  .price-grid {
+    grid-template-columns: 1fr;
+  }
+}
 .price-grid {
   align-items: stretch;
 }
@@ -901,6 +906,7 @@ h1.hero-h .em {
 
 /* Price figure: superscript currency, oversized amount, muted period. */
 .price-figure {
+  flex-wrap: wrap;
   display: flex;
   align-items: baseline;
   gap: var(--cog-space-075);

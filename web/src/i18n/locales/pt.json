@@ -23,7 +23,7 @@
     "lead": "A IA pode ajudar com a tua saúde, o teu dinheiro e as tuas preocupações - precisamente o que talvez não queiras num histórico legível. O Cognos guarda as tuas conversas de uma forma que não conseguimos ler. Antes de um pedido em direto a um fornecedor de IA aprovado, o Cognos esconde os dados pessoais que deteta.",
     "ctaPrimary": "Começar",
     "ctaSecondary": "Ver como funciona",
-    "finehint": "Experimenta primeiro - saldo inicial grátis, sem cartão · A partir de CHF 15/mês · Cancela quando quiseres",
+    "finehint": "Experimenta com crédito grátis, sem cartão. A partir de 29 € por mês.",
     "assure": {
       "zeroKnowledge": "Nenhuma cópia que consigamos ler",
       "swiss": "Guardado na Suíça ou na Europa",
@@ -217,40 +217,47 @@
     "eyebrow": "Preços simples",
     "titleLine1": "Paga pela IA.",
     "titleLine2": "A privacidade é grátis.",
-    "lead": "Duas formas de pagar. A mesma privacidade nas duas. Não é para ti? Cancela quando quiseres - e podes pedir um reembolso no prazo de 14 dias.",
-    "vatNote": "Preços em CHF, IVA acrescentado no pagamento.",
-    "individuals": {
-      "title": "Paga conforme usas",
-      "currency": "CHF",
-      "amount": "15",
-      "period": "/ mês mínimo",
-      "tagline": "Pagas só pelo que usas, a partir de CHF 15 por mês - tudo o que passar disso é faturado automaticamente. A maioria das conversas do dia a dia custa apenas alguns cêntimos.",
-      "items": [
-        "Toda a conversa recebe <b>a proteção completa</b>",
-        "Mensagens que se apagam sozinhas e modo anónimo incluídos",
-        "Suíça ou Europa, com dezenas de modelos de IA",
-        "Mínimo de CHF 15 em cada mês faturado; o uso adicional é cobrado automaticamente"
-      ],
-      "cta": "Começar conforme usas"
+    "lead": "A mesma privacidade em todos os planos. A faturação anual inclui dois meses grátis.",
+    "vatNote": "O crédito é renovado mensalmente. A utilização adicional é faturada automaticamente todos os meses, mesmo nos planos anuais. Preços sem IVA aplicável.",
+    "roadmap": "Dois lugares partilham 40 €. Com 47 € de utilização, a fatura mensal é de 117 € antes de IVA. ",
+    "roadmapLink": "Uma organização, uma fatura",
+    "roadmapAfter": "",
+    "offers": {
+      "personal": {
+        "title": "Personal",
+        "tagline": "Conversas do dia a dia",
+        "items": [
+          "10 € de utilização incluídos por mês",
+          "3 projetos pessoais e 3 personas personalizadas",
+          "Memória pessoal, pesquisa na Web e geração de imagens"
+        ],
+        "period": "por mês",
+        "annual": "por ano"
+      },
+      "pro": {
+        "title": "Pro",
+        "tagline": "Tarefas recorrentes",
+        "items": [
+          "15 € de utilização incluídos por mês",
+          "Sem limite de projetos ou personas personalizadas",
+          "Memória de projeto e criação de ficheiros Word, PDF e Excel"
+        ],
+        "period": "por mês",
+        "annual": "por ano"
+      },
+      "business": {
+        "title": "Business",
+        "tagline": "Uma organização, uma fatura",
+        "items": [
+          "20 € de crédito partilhado por lugar por mês",
+          "Tudo do Pro, mais projetos partilhados e faturação centralizada",
+          "A partir de um lugar. Os projetos pertencem à organização."
+        ],
+        "period": "por mês · por lugar",
+        "annual": "por ano · por lugar"
+      }
     },
-    "business": {
-      "title": "Ilimitado",
-      "badge": "Melhor custo-benefício",
-      "currency": "CHF",
-      "amount": "150",
-      "period": "/ mês",
-      "annual": "ou <b>CHF 1500 / ano</b> - dois meses grátis.",
-      "items": [
-        "<b>Conversas ilimitadas</b>, em todos os modelos de IA que oferecemos",
-        "Fica na Suíça sempre que quiseres",
-        "Mantém todo o teu histórico - sempre privado",
-        "Transfere ou apaga tudo, a qualquer momento"
-      ],
-      "cta": "Escolher Ilimitado"
-    },
-    "roadmap": "Equipas: a partir de CHF 45/mês (mínimo 3 lugares) + utilização, uma fatura - disponível para parceiros-piloto selecionados. ",
-    "roadmapLink": "Entra em contacto",
-    "roadmapAfter": "."
+    "cta": "Experimentar grátis"
   },
   "security": {
     "eyebrow": "A versão curta",
@@ -878,20 +885,20 @@
       },
       "pricing": {
         "title": "Preço simples por pessoa",
-        "body": "O plano Ilimitado custa CHF 150 por pessoa / mês, IVA acrescentado no pagamento - conversas ilimitadas em todos os modelos de IA que oferecemos. Ou paga conforme usas, a partir de CHF 15/mês."
+        "body": "O Business custa 55 € por lugar por mês ou 550 € por ano, a partir de um lugar. Cada lugar acrescenta 20 € ao crédito mensal partilhado. Preços em EUR acrescidos de IVA aplicável."
       },
       "team": {
         "eyebrow": "Para equipas",
-        "title": "Uma organização, uma fatura - para parceiros-piloto",
-        "lead": "A oferta para Equipas está disponível para um pequeno grupo de parceiros-piloto. Inclui:",
+        "title": "Uma organização, uma fatura",
+        "lead": "O Business custa 55 € por lugar por mês ou 550 € por ano, a partir de um lugar. Cada lugar acrescenta 20 € ao crédito mensal partilhado.",
         "points": [
-          "<b>Uma organização, uma fatura</b> - a partir de CHF 45/mês no mínimo (três lugares a CHF 15 cada), mais o que a tua equipa realmente usar, tudo junto",
+          "Dois lugares partilham 40 €. Com 47 € de utilização, a fatura mensal é de 117 € antes de IVA.",
           "<b>Convida e remove pessoas quando quiseres</b> - sem precisares de um projeto de TI",
           "<b>Os administradores veem o uso e os custos</b> - nunca as conversas de ninguém",
           "<b>O trabalho fica na empresa</b> - os projetos pertencem à organização, as conversas pessoais continuam pessoais",
           "<b>Uma saída limpa</b> - o acesso termina de imediato, e a conta pessoal dessa pessoa fica intacta"
         ],
-        "footnote": "O início de sessão único não está incluído. As políticas de administração já estão disponíveis. Conta-nos sobre a tua equipa abaixo; integramos pessoalmente os parceiros-piloto selecionados."
+        "footnote": "O crédito é renovado mensalmente. A utilização adicional é faturada automaticamente todos os meses, mesmo nos planos anuais. Preços sem IVA aplicável."
       },
       "form": {
         "heading": "Pergunta-nos o que quiseres",
@@ -1079,7 +1086,7 @@
                   "to": "/docs/plans-and-pricing",
                   "icon": "CreditCard",
                   "title": "Planos e faturação",
-                  "body": "Crédito de teste, planos Pay-As-You-Go e Unlimited."
+                  "body": "Experimenta com crédito grátis, sem cartão. A partir de 29 € por mês."
                 }
               ]
             }
@@ -3099,9 +3106,9 @@
       "plans-and-pricing": {
         "navTitle": "Planos e preços",
         "metaTitle": "Planos e preços - Documentação Cognos",
-        "metaDescription": "Começa com crédito de teste gratuito e depois escolhe Pay-As-You-Go ou Unlimited. Como o Cognos define os preços da utilização, e onde escolher um plano.",
+        "metaDescription": "Experimenta com crédito grátis, sem cartão. A partir de 29 € por mês. A mesma privacidade em todos os planos. A faturação anual inclui dois meses grátis.",
         "title": "Planos e preços",
-        "lead": "Começa com crédito de teste gratuito e depois escolhe Pay-As-You-Go ou Unlimited. Os pagamentos são processados pela Paddle.",
+        "lead": "Experimenta com crédito grátis, sem cartão. A partir de 29 € por mês. A mesma privacidade em todos os planos. A faturação anual inclui dois meses grátis.",
         "time": "3 min de leitura",
         "updated": "22 de julho de 2026",
         "sections": [
@@ -3117,12 +3124,16 @@
                       "Um saldo inicial gratuito. Quando se esgota, a tua conta fica só de leitura até escolheres um plano."
                     ],
                     [
-                      "<b>Pay-As-You-Go</b>",
-                      "Pagas pelo que usas, com um mínimo mensal de CHF 15."
+                      "Personal",
+                      "29 € por mês · 290 € por ano · 10 € de utilização incluídos por mês · 3 projetos pessoais e 3 personas personalizadas · Memória pessoal, pesquisa na Web e geração de imagens"
                     ],
                     [
-                      "<b>Unlimited</b>",
-                      "Um valor fixo de CHF 150 por mês (ou CHF 1'500 por ano) sob utilização razoável."
+                      "Pro",
+                      "39 € por mês · 390 € por ano · 15 € de utilização incluídos por mês · Sem limite de projetos ou personas personalizadas · Memória de projeto e criação de ficheiros Word, PDF e Excel"
+                    ],
+                    [
+                      "Business",
+                      "55 € por mês · por lugar · 550 € por ano · por lugar · 20 € de crédito partilhado por lugar por mês · Tudo do Pro, mais projetos partilhados e faturação centralizada · A partir de um lugar. Os projetos pertencem à organização."
                     ]
                   ]
                 }
@@ -3133,7 +3144,10 @@
             "heading": "Como a utilização é precificada",
             "blocks": [
               {
-                "p": "No Pay-As-You-Go, o custo de uma mensagem é o custo do fornecedor de IA mais uma margem de 22%, convertido em francos suíços. Cada <a href=\"/docs/web-search\">pesquisa na web</a> realizada adiciona uma pequena taxa fixa."
+                "p": "O crédito é renovado mensalmente. A utilização adicional é faturada automaticamente todos os meses, mesmo nos planos anuais. Preços sem IVA aplicável."
+              },
+              {
+                "p": "Dois lugares partilham 40 €. Com 47 € de utilização, a fatura mensal é de 117 € antes de IVA."
               }
             ]
           },
@@ -3141,14 +3155,7 @@
             "heading": "Escolhe um plano",
             "blocks": [
               {
-                "p": "Escolhe ou muda de plano a partir da <a href=\"https://app.cognos.io/pricing\">página de preços</a> ou das tuas <a href=\"https://app.cognos.io/account/billing\">definições de faturação</a>."
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/pricing.png",
-                  "alt": "A página de preços a mostrar os cartões dos planos Pay-As-You-Go e Unlimited.",
-                  "caption": "Os planos Pay-As-You-Go e Unlimited."
-                }
+                "p": "<a href=\"https://app.cognos.io/pricing\">Comparar planos</a>. As compras ainda não estão disponíveis."
               },
               {
                 "note": {
@@ -3205,9 +3212,9 @@
       "managing-your-subscription": {
         "navTitle": "Gerir a faturação",
         "metaTitle": "Gerir a tua subscrição - Documentação Cognos",
-        "metaDescription": "Vê a utilização, transfere faturas, muda de plano ou cancela - tudo a partir das tuas definições de faturação. Os pagamentos são processados pela Paddle.",
+        "metaDescription": "A utilização mensal é registada por espaço de trabalho. O crédito é renovado mensalmente. A utilização adicional é faturada automaticamente todos os meses, mesmo nos planos anuais. Preços sem IVA aplicável.",
         "title": "Gerir a tua subscrição",
-        "lead": "Vê a utilização, transfere faturas, muda de plano ou cancela - tudo a partir das tuas definições de faturação.",
+        "lead": "A utilização mensal é registada por espaço de trabalho. O crédito é renovado mensalmente. A utilização adicional é faturada automaticamente todos os meses, mesmo nos planos anuais. Preços sem IVA aplicável.",
         "time": "2 min",
         "updated": "22 de julho de 2026",
         "sections": [
@@ -3215,14 +3222,7 @@
             "heading": "Onde ir",
             "blocks": [
               {
-                "p": "<a href=\"https://app.cognos.io/account/billing\">Plano e faturação</a> mostra o teu plano atual, a utilização neste período, o método de pagamento e o histórico de faturas com transferências em PDF. Os pagamentos e o portal de pagamento são processados pela Paddle."
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/billing.png",
-                  "alt": "A página Plano e faturação com o plano atual e as faturas.",
-                  "caption": "A página Plano e faturação."
-                }
+                "p": "<a href=\"https://app.cognos.io/account/billing\">Gerir a faturação</a>. A utilização mensal é registada por espaço de trabalho."
               }
             ]
           },
@@ -3230,7 +3230,7 @@
             "heading": "Alterar ou cancelar",
             "blocks": [
               {
-                "p": "Muda entre Pay-As-You-Go e Unlimited, ou cancela, na mesma página."
+                "p": "<a href=\"https://app.cognos.io/pricing\">Comparar planos</a>. As compras ainda não estão disponíveis."
               }
             ]
           },
@@ -3279,7 +3279,7 @@
               {
                 "note": {
                   "variant": "info",
-                  "body": "As Organizações estão atualmente disponíveis para parceiros de design selecionados."
+                  "body": "O Business custa 55 € por lugar por mês ou 550 € por ano, a partir de um lugar. Cada lugar acrescenta 20 € ao crédito mensal partilhado."
                 }
               },
               {
@@ -3336,9 +3336,9 @@
       "seats-and-billing": {
         "navTitle": "Lugares e faturação",
         "metaTitle": "Lugares e faturação da Organização - Documentação Cognos",
-        "metaDescription": "As Organizações pagam uma fatura: CHF 15 por lugar por mês, com um mínimo de três lugares (CHF 45). Como funcionam a utilização conjunta e o excesso.",
+        "metaDescription": "O Business custa 55 € por lugar por mês ou 550 € por ano, a partir de um lugar. Cada lugar acrescenta 20 € ao crédito mensal partilhado.",
         "title": "Lugares e faturação",
-        "lead": "As Organizações pagam uma fatura: CHF 15 por lugar por mês, com um mínimo de três lugares (CHF 45).",
+        "lead": "O Business custa 55 € por lugar por mês ou 550 € por ano, a partir de um lugar. Cada lugar acrescenta 20 € ao crédito mensal partilhado.",
         "time": "3 min de leitura",
         "updated": "22 de julho de 2026",
         "sections": [
@@ -3346,14 +3346,7 @@
             "heading": "Lugares",
             "blocks": [
               {
-                "p": "Cada adesão ativa ocupa um lugar, faturado a CHF 15 por lugar por mês. Uma Organização é sempre faturada por pelo menos três lugares (CHF 45 por mês), mesmo com menos pessoas ativas."
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/team.png",
-                  "alt": "A página de definições Equipa a mostrar membros e lugares.",
-                  "caption": "Membros e lugares na página Equipa."
-                }
+                "p": "O Business custa 55 € por lugar por mês ou 550 € por ano, a partir de um lugar. Cada lugar acrescenta 20 € ao crédito mensal partilhado."
               }
             ]
           },
@@ -3361,7 +3354,7 @@
             "heading": "Utilização conjunta",
             "blocks": [
               {
-                "p": "O trabalho de todos os membros nos projetos da Organização junta-se numa única fatura. A utilização acima do mínimo combinado dos lugares é faturada como uma única linha de excesso no final do ciclo. O trabalho de Organização é sempre faturado à Organização - nunca ao saldo pessoal de um membro."
+                "p": "Dois lugares partilham 40 €. Com 47 € de utilização, a fatura mensal é de 117 € antes de IVA. O crédito é renovado mensalmente. A utilização adicional é faturada automaticamente todos os meses, mesmo nos planos anuais. Preços sem IVA aplicável."
               }
             ]
           },
@@ -3371,7 +3364,7 @@
               {
                 "ul": [
                   "Não existe teste para Organizações - a faturação começa desde o primeiro dia.",
-                  "Remover um lugar a meio do ciclo não é reembolsado; a contagem desce no ciclo seguinte, e nunca abaixo de três.",
+                  "O proprietário ocupa um lugar. A organização partilha o crédito.",
                   "Se a faturação da Organização falhar, os seus <a href=\"/docs/organisation-projects\">projetos</a> ficam só de leitura para todos até ser resolvido."
                 ]
               }
