@@ -70,12 +70,12 @@
         "eu": "UE",
         "global": "Mondial"
       },
-      "retentionBody": "Les fournisseurs approuvés traitent vos messages selon des conditions de non-conservation et de non-entraînement, et Cognos ne stocke jamais de requêtes ou de réponses en clair — votre historique de discussion est enregistré chiffré. Ce paramètre contrôle uniquement la juridiction par laquelle passent vos messages pendant qu'un modèle répond, et les modèles que cela rend disponibles.",
-      "retentionTitle": "Aucune conservation en clair — toutes les régions",
-      "subtitle": "Choisissez où vos messages peuvent être traités. C'est la seule chose qui change les modèles que vous pouvez utiliser — cela n'a aucun effet sur la façon dont vos discussions sont stockées : votre historique est toujours enregistré chiffré, jamais en clair.",
+      "retentionBody": "Votre choix limite les modèles disponibles. Il ne déplace pas vos discussions enregistrées.",
+      "retentionTitle": "Région du modèle d’IA",
+      "subtitle": "Choisissez où les modèles d’IA peuvent fonctionner. Cognos traite les demandes sur des serveurs en Allemagne et conserve les discussions chiffrées en Europe.",
       "tiers": {
         "ch_only": {
-          "blurb": "Traité uniquement sur le sol suisse — sur site et cloud suisse.",
+          "blurb": "Utiliser uniquement des modèles d’IA qui fonctionnent en Suisse.",
           "name": "Suisse uniquement",
           "note": "Résidence la plus stricte"
         },
@@ -253,7 +253,7 @@
     "register": {
       "creating": "Création du compte…",
       "haveAccount": "Vous avez déjà un compte ?",
-      "lead": "Commencez avec votre e-mail et votre mot de passe. Juste après l'inscription, Cognos génère une clé de compte pour le déverrouillage chiffré sur les nouveaux appareils.",
+      "lead": "Votre mot de passe sert à vous connecter. Ensuite, vous enregistrerez une clé de compte. Elle vous permettra d’ouvrir vos discussions sur un nouvel appareil.",
       "legalPrefix": "En créant un compte, vous acceptez notre",
       "login": "Se connecter",
       "passwordPlaceholder": "Au moins 12 caractères",
@@ -651,7 +651,7 @@
         "title": "L'envoi est en pause",
         "upgrade": "Passer à un forfait supérieur"
       },
-      "placeholder": "Écrire avec Cognos",
+      "placeholder": "Écrivez un message",
       "send": "Envoyer",
       "stop": "Arrêter",
       "shortcutMac": "Entrée pour envoyer · Maj + Entrée pour un saut de ligne",
@@ -732,7 +732,15 @@
           "image_decode_failed": "Cette image n’a pas pu être lue"
         },
         "imageNeedsVision": "{{ model }} ne peut pas lire les images. Choisissez un modèle compatible avec la vision pour joindre des images.",
-        "fileNeedsFileModel": "{{ model }} ne peut pas lire les fichiers. Choisissez un modèle compatible avec les fichiers ou retirez le fichier."
+        "fileNeedsFileModel": "{{ model }} ne peut pas lire les fichiers. Choisissez un modèle compatible avec les fichiers ou retirez le fichier.",
+        "redaction": {
+          "checking": "Vérification du texte…",
+          "checked": "Texte vérifié · {{ count }} masquages",
+          "unsupported": "Masquage indisponible pour ce fichier",
+          "failed": "Échec de la vérification du fichier",
+          "skipped": "Le texte sera envoyé sans masquage",
+          "warning": "Seul le texte extrait est vérifié. Certaines données sensibles peuvent passer inaperçues."
+        }
       },
       "verify": {
         "title": "Confirmez votre e-mail pour commencer à discuter",
@@ -748,7 +756,8 @@
         "redactAndSend": "Masquer et envoyer",
         "sendAnyway": "Envoyer quand même",
         "cancel": "Continuer la modification"
-      }
+      },
+      "temporaryLabel": "Écrire à Cognos · Temporaire · Hors historique · Cognos et le fournisseur d’IA lisent votre message pour répondre."
     },
     "conversation": {
       "drawerTitle": "Navigation",
@@ -762,20 +771,22 @@
       "incognitoTitle": "Conversation temporaire",
       "secureBody": "Commencez en envoyant un message à l'aide du champ de saisie ci-dessous.",
       "secureTitle": "Messagerie IA sécurisée",
-      "temporaryChat": "Conversation temporaire"
+      "temporaryChat": "Conversation temporaire",
+      "saved": "Discussion enregistrée",
+      "noHistory": "Temporaire · Hors historique",
+      "live": "Cognos et le fournisseur d’IA lisent votre message pour répondre."
     },
     "header": {
       "clearMessages": "Effacer les messages",
       "delete": "Supprimer",
-      "deleteConfirm": "Voulez-vous vraiment supprimer cette conversation ?",
       "export": "Exporter",
       "menu": "Menu de la conversation",
       "newChat": "Nouvelle discussion",
       "rename": "Renommer",
       "security": "Sécurité et clés",
-      "share": "Partager",
+      "share": "Partager toute la discussion",
       "shareProjectDisabled": "Les conversations d'un projet ne peuvent pas être partagées via un lien public.",
-      "shareTitle": "Partager cette conversation",
+      "shareTitle": "Partager toute la discussion",
       "shared": "Partagée",
       "sharedTitle": "Cette conversation est partagée via un lien public — gérer le partage",
       "temporaryChat": "Discussion temporaire",
@@ -880,7 +891,6 @@
     },
     "list": {
       "delete": "Supprimer",
-      "deleteConfirm": "Voulez-vous vraiment supprimer cette conversation ?",
       "edit": "Modifier",
       "newChat": "Nouvelle conversation",
       "newChatLockedTitle": "Choisissez une offre pour démarrer une nouvelle conversation",
@@ -955,7 +965,9 @@
         "open": "Ouvrir la source",
         "marker": "Source {{ number }} : {{ domain }}",
         "webResult": "Source web"
-      }
+      },
+      "copyReply": "Copier la réponse",
+      "more": "Plus"
     },
     "models": {
       "costTier": {
@@ -1136,7 +1148,7 @@
     "privacy": {
       "title": "Confidentialité et sécurité",
       "seeDetails": "Voir les détails de confidentialité",
-      "receipt": "Traité par {{model}} · passerelle {{region}} · stocké chiffré · non utilisé pour l’entraînement · suppression automatique : {{retention}}",
+      "receipt": "{{model}} · Région du modèle d’IA {{region}} · stocké chiffré · non utilisé pour l’entraînement · suppression automatique : {{retention}}",
       "gateway": {
         "ch_only": "Suisse",
         "eu": "UE",
@@ -1165,8 +1177,8 @@
         }
       },
       "caveat": {
-        "title": "La seule réserve honnête",
-        "copy": "Pour générer une réponse, le modèle doit lire votre message en clair — le temps de son exécution, dans la région que vous choisissez. Nous rechiffrons la réponse dès qu’elle est générée et ne stockons pas le texte en clair."
+        "title": "Région du modèle d’IA",
+        "copy": "Cognos et le fournisseur d’IA lisent votre message pour répondre. Choisissez où les modèles d’IA peuvent fonctionner. Cognos traite les demandes sur des serveurs en Allemagne et conserve les discussions chiffrées en Europe."
       },
       "flow": {
         "device": "Votre appareil",
@@ -1176,7 +1188,7 @@
       },
       "rows": {
         "model": "Modèle",
-        "region": "Région",
+        "region": "Région du modèle d’IA",
         "autoDelete": "Suppression automatique"
       },
       "keysLabel": "Vos clés",
@@ -1185,13 +1197,21 @@
       "links": {
         "security": "Comment nous préservons votre confidentialité",
         "subprocessors": "Qui traite vos données"
-      }
+      },
+      "temporaryReceipt": "{{model}} · Région du modèle d’IA {{region}} · Temporaire · Hors historique"
     },
     "bookmark": {
       "save": "Enregistrer dans les signets",
       "saved": "Enregistré dans les signets",
       "saveError": "Impossible d'enregistrer le signet. Veuillez réessayer."
-    }
+    },
+    "deleteChat": {
+      "title": "Supprimer « {{ title }} » ?",
+      "body": "Ce chat sera définitivement supprimé. Les fichiers importés restent dans votre bibliothèque, y compris ceux utilisés dans d’autres chats.",
+      "manage": "Gérer les fichiers",
+      "confirm": "Supprimer le chat"
+    },
+    "discardDraft": "Quitter cette discussion ? Le texte que vous n’avez pas envoyé sera perdu."
   },
   "a11y": {
     "skipToContent": "Aller au contenu principal",
@@ -1205,7 +1225,8 @@
     "branchVersions": "{{ count }} versions",
     "removeAttachment": "Supprimer la pièce jointe",
     "encryptingOnDevice": "Chiffrement sur cet appareil",
-    "encryptRetry": "Échec du chiffrement — appuyez pour réessayer"
+    "encryptRetry": "Échec du chiffrement — appuyez pour réessayer",
+    "skipToMessage": "Aller au champ de message"
   },
   "common": {
     "cancel": "Annuler",
@@ -1299,7 +1320,7 @@
     "share": {
       "redaction": {
         "heading": "Valeurs sensibles",
-        "redactedLabel": "Partager uniquement la conversation masquée",
+        "redactedLabel": "Masquer les données sensibles dans toute la discussion",
         "redactedHint": "Les lecteurs peuvent déchiffrer la conversation, mais les valeurs sensibles restent des espaces réservés.",
         "recommended": "Recommandé",
         "sensitiveLabel": "Inclure les valeurs sensibles",
@@ -1329,9 +1350,8 @@
     "vaultPassword": {
       "accountKey": "Clé de compte",
       "accountKeyRequired": "La clé de compte est requise",
-      "acknowledge": "J'ai copié ma clé de compte dans un endroit sûr et je comprends que si je la perds, Cognos ne pourra pas récupérer mes conversations chiffrées.",
-      "acknowledgeRequired": "Veuillez confirmer que vous avez copié votre clé de compte et que vous acceptez le risque lié à la récupération.",
-      "saveFirstHint": "Copiez d'abord votre clé de compte ou téléchargez le kit d'urgence — vous ne pourrez plus la revoir.",
+      "acknowledge": "J’ai enregistré ma clé de compte",
+      "saveFirstHint": "Copiez votre clé de compte ou téléchargez le kit d’urgence. Cette clé ne s’affichera plus.",
       "copiedMsg": "Rangez-la dans un endroit sûr avant de continuer.",
       "copiedTitle": "Clé de compte copiée",
       "copyAccountKey": "Copier la clé de compte",
@@ -1340,21 +1360,17 @@
       "createBackup": "Créer la sauvegarde chiffrée",
       "downloadKit": "Télécharger le kit d'urgence",
       "hide": "Masquer",
-      "kitDownloadedMsg": "Rangez le fichier dans un endroit sûr avant de continuer.",
-      "kitDownloadedTitle": "Kit d'urgence téléchargé",
-      "lockedBadge": "Verrouillé",
-      "lockedBody": "Déverrouillez pour continuer. Ce verrou efface uniquement l'accès de confiance local et ne vous déconnecte pas.",
-      "lockedOnDevice": "Compte verrouillé sur cet appareil",
+      "kitDownloadedMsg": "Vérifiez que vous avez enregistré cognos-emergency-kit.txt en lieu sûr.",
+      "kitDownloadedTitle": "Téléchargement du kit d’urgence lancé",
+      "lockedBody": "Votre session est toujours ouverte sur cet appareil.",
       "logOut": "Se déconnecter",
-      "newIntro": "Cognos a généré une clé de compte unique pour cette sauvegarde chiffrée. Enregistrez-la maintenant. C'est la seule chose qui puisse déchiffrer vos données — votre mot de passe sert seulement à vous connecter, et un nouvel appareil n'a besoin que de cette clé de compte.",
-      "newWarning": "Gardez cette clé de compte privée — quiconque la possède peut déchiffrer vos données. Cognos ne stocke jamais la clé de compte en clair, donc si vous la perdez, vos données ne pourront pas être récupérées.",
+      "newIntro": "Vous en aurez besoin pour ouvrir vos discussions sur un nouvel appareil. Gardez-la secrète. Si vous la perdez, Cognos ne pourra pas récupérer vos discussions.",
       "show": "Afficher",
-      "titleLocked": "Compte verrouillé",
-      "titleNew": "Sécurisez votre sauvegarde chiffrée",
-      "titleUnlock": "Déverrouiller la sauvegarde",
-      "unlockBackup": "Déverrouiller la sauvegarde chiffrée",
+      "titleNew": "Enregistrez votre clé de compte",
+      "titleUnlock": "Déverrouillez vos discussions",
+      "unlockBackup": "Déverrouiller les discussions",
       "unlockBody": "Une fois déverrouillé, ce navigateur reste déverrouillé après les actualisations et dans les nouveaux onglets. Vous aurez de nouveau besoin de votre clé de compte après avoir verrouillé le compte, vous être déconnecté ou avoir vidé le stockage du navigateur.",
-      "unlockIntro": "Saisissez votre clé de compte pour déverrouiller cet appareil.",
+      "unlockIntro": "Saisissez votre clé de compte.",
       "kit": {
         "title": "KIT D'URGENCE COGNOS",
         "intro": "Votre clé de compte est la seule chose capable de déverrouiller vos données.\nConservez-la en lieu sûr et privé — un gestionnaire de mots de passe, ou imprimée et\nrangée sous clé. Quiconque la possède peut lire vos conversations.",
@@ -1645,10 +1661,8 @@
         "description": "Votre clé de compte déverrouille vos données chiffrées. Téléchargez une nouvelle copie de votre kit d'urgence ou copiez la clé pendant que vos données sont déverrouillées.",
         "download": "Télécharger le kit d'urgence",
         "copy": "Copier la clé de compte",
-        "lockedTitle": "Déverrouillez pour gérer vos clés",
-        "lockedBody": "Vos données sont verrouillées sur cet appareil. Déverrouillez-les d'abord, puis vous pourrez télécharger votre kit d'urgence ici.",
-        "unavailableTitle": "Votre clé de compte n'est pas conservée sur cet appareil",
-        "unavailableBody": "Pour votre sécurité, nous ne conservons jamais de copie de votre clé de compte après le déverrouillage. Conservez le kit d'urgence enregistré lors de votre inscription — c'est le seul moyen de déverrouiller vos données sur un nouvel appareil.",
+        "unavailableTitle": "Cet appareil ne conserve pas votre clé de compte.",
+        "unavailableBody": "Recherchez le kit d’urgence enregistré lors de votre inscription ou consultez votre gestionnaire de mots de passe.",
         "copiedToast": "Clé de compte copiée",
         "downloadedToast": "Kit d'urgence téléchargé"
       },
@@ -1734,27 +1748,24 @@
       "think": {
         "title": "Réfléchir en privé",
         "description": "Examinez une décision, une question à la fois.",
-        "prompt": "Aidez-moi à réfléchir à une décision. Posez-moi une seule question à la fois et ne supposez aucun détail que je n'ai pas communiqué."
+        "prompt": "Quelle décision devez-vous prendre ?"
       },
       "draft": {
         "title": "Rédiger ou améliorer un texte",
         "description": "Créez un texte clair et adapté à son public.",
-        "prompt": "Aidez-moi à rédiger ou améliorer un texte. Demandez à qui il s'adresse, ce qu'il doit accomplir et le ton que je souhaite."
+        "prompt": "À qui écrivez-vous et que souhaitez-vous dire ?"
       },
       "plan": {
         "title": "Planifier mes prochaines étapes",
         "description": "Transformez un objectif en plan pratique et réaliste.",
-        "prompt": "Aidez-moi à transformer un objectif en prochaines étapes pratiques. Demandez d'abord mon délai et mes contraintes."
+        "prompt": "Quel est votre objectif et pour quand ?"
       }
     },
     "trust": {
       "title": "Avant l'envoi :",
-      "persisted": "Votre Conversation est conservée sous forme chiffrée. Pour générer une réponse, Cognos et le Provider sélectionné traitent les Messages sous une forme lisible pendant la requête.",
+      "persisted": "Les discussions enregistrées sont chiffrées. Nous n’en conservons aucune copie lisible.",
       "learnMore": "Comment cela fonctionne",
       "detail": "Une fois la réponse générée, le contenu des Messages est chiffré pour être conservé. Utilisez Redaction avant l'envoi pour remplacer sur cet appareil les valeurs sensibles détectées."
-    },
-    "a11y": {
-      "starterAdded": "Le point de départ a été ajouté au champ de message. Vérifiez-le avant l'envoi."
     },
     "habit": {
       "title": "Votre première semaine avec Cognos",
@@ -1893,7 +1904,7 @@
     },
     "invites": {
       "heading": "Inviter un membre",
-      "subtitle": "Envoyez une invitation pour rejoindre cette organisation.",
+      "subtitle": "Vous partagez vous-même les liens. Cognos n’envoie aucun e-mail.",
       "tokenHeading": "Lien d'invitation créé",
       "tokenBody": "Copiez et partagez ce lien maintenant. Il ne sera plus jamais affiché.",
       "linkInstructions": "Envoyez ce lien à votre collègue. Lorsqu'il ou elle se connecte (ou crée un compte) et l'ouvre, il ou elle rejoint votre organisation.",
@@ -1901,10 +1912,10 @@
       "copy": "Copier",
       "done": "Terminé",
       "emailLabel": "Adresse e-mail",
-      "emailHint": "Facultatif. Laissez vide pour créer un lien partageable.",
+      "emailHint": "Saisissez une ou plusieurs adresses séparées par des virgules ou des espaces. Chaque adresse sert uniquement à identifier un lien à usage unique. Toute personne disposant du lien peut l’utiliser.",
       "roleLabel": "Rôle",
-      "roleHint": "Les membres utilisent les modèles et projets de l'organisation. Les administrateurs peuvent aussi gérer les membres, les invitations et la facturation.",
-      "projectsHint": "L'accès aux projets est accordé après acceptation, pas ici.",
+      "roleHint": "Les membres peuvent utiliser les modèles de l’organisation. Les administrateurs gèrent aussi les membres, les invitations, la facturation et l’accès aux projets.",
+      "projectsHint": "Rejoindre l’organisation ne donne accès ni aux discussions privées et projets personnels des autres ni aux discussions existantes des projets. Après acceptation, le propriétaire ou un administrateur de l’organisation ayant accès au projet peut partager ses discussions via Membres → Ajouter un membre.",
       "submit": "Créer l'invitation",
       "createError": "Impossible de créer l'invitation. Veuillez réessayer.",
       "copiedToast": "Lien copié dans le presse-papiers",
@@ -1921,7 +1932,15 @@
       "revokeSuffix": "Révoquer l'invitation pour {{ email }}",
       "revokeConfirm": "Voulez-vous vraiment révoquer cette invitation ? Le jeton ne fonctionnera plus.",
       "revokedToast": "Invitation révoquée",
-      "revokeError": "Impossible de révoquer l'invitation. Veuillez réessayer."
+      "revokeError": "Impossible de révoquer l'invitation. Veuillez réessayer.",
+      "openProjects": "Ouvrir les projets de {{ org }}",
+      "method": "Mode d’invitation",
+      "byEmail": "Inviter par e-mail",
+      "byLink": "Créer un lien d’invitation",
+      "linkHint": "Toute personne disposant du lien peut l’utiliser une seule fois. Un nouveau lien remplace le précédent lien sans adresse.",
+      "invalid": "Saisissez une adresse e-mail valide.",
+      "remove": "Retirer {{ email }}",
+      "partial": "Certains liens n’ont pas pu être créés. Copiez les liens ci-dessous, puis sélectionnez « Terminé » pour réessayer avec les adresses restantes."
     },
     "billing": {
       "heading": "Facturation et utilisation",

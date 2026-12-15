@@ -70,12 +70,12 @@
         "eu": "EU",
         "global": "Global"
       },
-      "retentionBody": "Geprüfte Anbieter verarbeiten deine Nachrichten unter Bedingungen ohne Datenspeicherung und ohne Training, und Cognos speichert niemals Klartext-Eingaben oder -Antworten — dein Chatverlauf wird verschlüsselt gespeichert. Diese Einstellung steuert nur, durch welche Rechtsordnung deine Nachrichten gelangen, während ein Modell antwortet, und welche Modelle dadurch verfügbar werden.",
-      "retentionTitle": "Keine Klartextspeicherung — in jeder Region",
-      "subtitle": "Wähle, wo deine Nachrichten verarbeitet werden dürfen. Dies ist das Einzige, was beeinflusst, welche Modelle du nutzen kannst — es hat keine Auswirkung darauf, wie deine Chats gespeichert werden: Dein Verlauf wird immer verschlüsselt gespeichert, nie als Klartext.",
+      "retentionBody": "Deine Wahl schränkt die verfügbaren Modelle ein. Deine gespeicherten Chats bleiben am selben Ort.",
+      "retentionTitle": "Region des KI-Modells",
+      "subtitle": "Wähle, wo die KI-Modelle laufen dürfen. Cognos bearbeitet Anfragen auf Servern in Deutschland und speichert verschlüsselte Chats in Europa.",
       "tiers": {
         "ch_only": {
-          "blurb": "Wird ausschliesslich auf Schweizer Boden verarbeitet — On-Premise und Schweizer Cloud.",
+          "blurb": "Nur KI-Modelle verwenden, die in der Schweiz laufen.",
           "name": "Nur Schweiz",
           "note": "Strengste Datenresidenz"
         },
@@ -253,7 +253,7 @@
     "register": {
       "creating": "Konto wird erstellt…",
       "haveAccount": "Du hast bereits ein Konto?",
-      "lead": "Beginne mit E-Mail und Passwort. Direkt nach der Registrierung erstellt Cognos einen Account-Schlüssel für die verschlüsselte Entsperrung auf neuen Geräten.",
+      "lead": "Mit deinem Passwort meldest du dich an. Als Nächstes speicherst du einen Account-Schlüssel. Damit öffnest du deine Chats auf einem neuen Gerät.",
       "legalPrefix": "Mit der Erstellung eines Kontos akzeptierst du unsere",
       "login": "Anmelden",
       "passwordPlaceholder": "Mindestens 12 Zeichen",
@@ -651,7 +651,7 @@
         "title": "Senden ist pausiert",
         "upgrade": "Upgrade"
       },
-      "placeholder": "Mit Cognos schreiben",
+      "placeholder": "Schreibe eine Nachricht",
       "send": "Senden",
       "stop": "Stopp",
       "shortcutMac": "Enter zum Senden · Shift + Enter für eine neue Zeile",
@@ -732,7 +732,15 @@
           "image_decode_failed": "Dieses Bild konnte nicht gelesen werden"
         },
         "imageNeedsVision": "{{ model }} kann keine Bilder lesen. Wechsle zu einem Modell mit Bildverständnis, um Bilder anzuhängen.",
-        "fileNeedsFileModel": "{{ model }} kann keine Dateien lesen. Wechsle zu einem Modell mit Dateiunterstützung oder entferne die Datei."
+        "fileNeedsFileModel": "{{ model }} kann keine Dateien lesen. Wechsle zu einem Modell mit Dateiunterstützung oder entferne die Datei.",
+        "redaction": {
+          "checking": "Text wird geprüft…",
+          "checked": "Text geprüft · {{ count }} geschwärzt",
+          "unsupported": "Schwärzen für diese Datei nicht verfügbar",
+          "failed": "Dateiprüfung fehlgeschlagen",
+          "skipped": "Text wird ohne Schwärzung gesendet",
+          "warning": "Nur extrahierter Text wird geprüft. Manche sensiblen Angaben können unerkannt bleiben."
+        }
       },
       "verify": {
         "title": "Bestätige deine E-Mail, um zu chatten",
@@ -748,7 +756,8 @@
         "redactAndSend": "Schwärzen & senden",
         "sendAnyway": "Trotzdem senden",
         "cancel": "Weiter bearbeiten"
-      }
+      },
+      "temporaryLabel": "Cognos schreiben · Temporär · Nicht im Verlauf gespeichert · Cognos und der KI-Anbieter lesen deine Nachricht, um zu antworten."
     },
     "conversation": {
       "drawerTitle": "Navigation",
@@ -758,24 +767,26 @@
     "empty": {
       "disappearingMessages": "Verschwindende Nachrichten:",
       "disappearingOff": "Aus",
-      "incognitoBody": "Nachrichten bleiben in diesem Browser und werden nicht als Conversation gespeichert. Cognos und dein ausgewählter Provider verarbeiten sie beim Erzeugen jeder Antwort weiterhin in lesbarer Form.",
-      "incognitoTitle": "Temporäre Conversation",
+      "incognitoBody": "Deine Nachrichten bleiben in diesem Browser und werden nicht im Verlauf gespeichert.",
+      "incognitoTitle": "Temporärer Chat",
       "secureBody": "Beginne, indem du unten im Eingabefeld eine Nachricht sendest.",
       "secureTitle": "Sichere KI-Nachrichten",
-      "temporaryChat": "Temporärer Chat"
+      "temporaryChat": "Temporärer Chat",
+      "saved": "Gespeicherter Chat",
+      "noHistory": "Temporär · Nicht im Verlauf gespeichert",
+      "live": "Cognos und der KI-Anbieter lesen deine Nachricht, um zu antworten."
     },
     "header": {
       "clearMessages": "Nachrichten löschen",
       "delete": "Löschen",
-      "deleteConfirm": "Möchtest du diese Konversation wirklich löschen?",
       "export": "Exportieren",
       "menu": "Konversationsmenü",
       "newChat": "Neuer Chat",
       "rename": "Umbenennen",
       "security": "Sicherheit & Schlüssel",
-      "share": "Teilen",
+      "share": "Gesamten Chat teilen",
       "shareProjectDisabled": "Chats in einem Projekt können nicht über einen öffentlichen Link geteilt werden.",
-      "shareTitle": "Diese Konversation teilen",
+      "shareTitle": "Gesamten Chat teilen",
       "shared": "Geteilt",
       "sharedTitle": "Diese Konversation ist über einen öffentlichen Link geteilt — Freigabe verwalten",
       "temporaryChat": "Temporärer Chat",
@@ -880,7 +891,6 @@
     },
     "list": {
       "delete": "Löschen",
-      "deleteConfirm": "Möchtest du diese Konversation wirklich löschen?",
       "edit": "Bearbeiten",
       "newChat": "Neuer Chat",
       "newChatLockedTitle": "Wähle einen Tarif, um einen neuen Chat zu starten",
@@ -955,7 +965,9 @@
         "open": "Quelle öffnen",
         "marker": "Quelle {{ number }}: {{ domain }}",
         "webResult": "Webquelle"
-      }
+      },
+      "copyReply": "Antwort kopieren",
+      "more": "Mehr"
     },
     "models": {
       "costTier": {
@@ -1136,7 +1148,7 @@
     "privacy": {
       "title": "Datenschutz & Sicherheit",
       "seeDetails": "Datenschutzdetails ansehen",
-      "receipt": "Verarbeitet von {{model}} · Gateway {{region}} · verschlüsselt gespeichert · nicht fürs Training genutzt · automatisch löschen: {{retention}}",
+      "receipt": "{{model}} · Region des KI-Modells {{region}} · verschlüsselt gespeichert · nicht fürs Training genutzt · automatisch löschen: {{retention}}",
       "gateway": {
         "ch_only": "Schweiz",
         "eu": "EU",
@@ -1165,8 +1177,8 @@
         }
       },
       "caveat": {
-        "title": "Der eine ehrliche Vorbehalt",
-        "copy": "Um eine Antwort zu erzeugen, muss das Modell deine Nachricht im Klartext lesen – für den Moment der Ausführung, in der von dir gewählten Region. Wir verschlüsseln die Antwort neu, sobald sie erzeugt ist, und speichern den Klartext nicht."
+        "title": "Region des KI-Modells",
+        "copy": "Cognos und der KI-Anbieter lesen deine Nachricht, um zu antworten. Wähle, wo die KI-Modelle laufen dürfen. Cognos bearbeitet Anfragen auf Servern in Deutschland und speichert verschlüsselte Chats in Europa."
       },
       "flow": {
         "device": "Dein Gerät",
@@ -1176,7 +1188,7 @@
       },
       "rows": {
         "model": "Modell",
-        "region": "Region",
+        "region": "Region des KI-Modells",
         "autoDelete": "Automatisch löschen"
       },
       "keysLabel": "Deine Schlüssel",
@@ -1185,13 +1197,21 @@
       "links": {
         "security": "Wie wir es privat halten",
         "subprocessors": "Wer deine Daten verarbeitet"
-      }
+      },
+      "temporaryReceipt": "{{model}} · Region des KI-Modells {{region}} · Temporär · Nicht im Verlauf gespeichert"
     },
     "bookmark": {
       "save": "Als Lesezeichen speichern",
       "saved": "Als Lesezeichen gespeichert",
       "saveError": "Das Lesezeichen konnte nicht gespeichert werden. Bitte versuch es erneut."
-    }
+    },
+    "deleteChat": {
+      "title": "«{{ title }}» löschen?",
+      "body": "Damit löschst du den Chat dauerhaft. Hochgeladene Dateien bleiben in deiner Bibliothek, auch wenn du sie in anderen Chats verwendest.",
+      "manage": "Dateien verwalten",
+      "confirm": "Chat löschen"
+    },
+    "discardDraft": "Diesen Chat verlassen? Dein ungesendeter Text geht verloren."
   },
   "a11y": {
     "skipToContent": "Zum Hauptinhalt springen",
@@ -1205,7 +1225,8 @@
     "branchVersions": "{{ count }} Versionen",
     "removeAttachment": "Anhang entfernen",
     "encryptingOnDevice": "Wird auf diesem Gerät verschlüsselt",
-    "encryptRetry": "Verschlüsselung fehlgeschlagen — tippe, um es erneut zu versuchen"
+    "encryptRetry": "Verschlüsselung fehlgeschlagen — tippe, um es erneut zu versuchen",
+    "skipToMessage": "Zum Nachrichtenfeld springen"
   },
   "common": {
     "cancel": "Abbrechen",
@@ -1299,7 +1320,7 @@
     "share": {
       "redaction": {
         "heading": "Sensible Werte",
-        "redactedLabel": "Nur geschwärzte Unterhaltung teilen",
+        "redactedLabel": "Vertrauliche Werte im gesamten Chat ausblenden",
         "redactedHint": "Leser können die Unterhaltung entschlüsseln, sensible Werte bleiben jedoch Platzhalter.",
         "recommended": "Empfohlen",
         "sensitiveLabel": "Sensible Werte einschliessen",
@@ -1329,9 +1350,8 @@
     "vaultPassword": {
       "accountKey": "Account-Schlüssel",
       "accountKeyRequired": "Account-Schlüssel ist erforderlich",
-      "acknowledge": "Ich habe meinen Account-Schlüssel an einem sicheren Ort gespeichert und verstehe, dass Cognos meine verschlüsselten Chats bei Verlust nicht wiederherstellen kann.",
-      "acknowledgeRequired": "Bitte bestätige, dass du deinen Account-Schlüssel kopiert hast und das Wiederherstellungsrisiko akzeptierst.",
-      "saveFirstHint": "Kopiere zuerst deinen Account-Schlüssel oder lade das Notfall-Kit herunter — du wirst ihn danach nicht mehr sehen können.",
+      "acknowledge": "Ich habe meinen Account-Schlüssel gespeichert",
+      "saveFirstHint": "Kopiere deinen Account-Schlüssel oder lade das Notfall-Kit herunter. Dieser Schlüssel wird nur einmal angezeigt.",
       "copiedMsg": "Speichere ihn an einem sicheren Ort, bevor du fortfährst.",
       "copiedTitle": "Account-Schlüssel kopiert",
       "copyAccountKey": "Account-Schlüssel kopieren",
@@ -1340,21 +1360,17 @@
       "createBackup": "Verschlüsseltes Backup erstellen",
       "downloadKit": "Notfall-Kit herunterladen",
       "hide": "Verbergen",
-      "kitDownloadedMsg": "Speichere die Datei an einem sicheren Ort, bevor du fortfährst.",
-      "kitDownloadedTitle": "Notfall-Kit heruntergeladen",
-      "lockedBadge": "Gesperrt",
-      "lockedBody": "Entsperre, um fortzufahren. Diese Sperre löscht nur den lokalen vertrauenswürdigen Zugriff und meldet dich nicht ab.",
-      "lockedOnDevice": "Konto auf diesem Gerät gesperrt",
+      "kitDownloadedMsg": "Prüfe, ob du cognos-emergency-kit.txt an einem sicheren Ort gespeichert hast.",
+      "kitDownloadedTitle": "Download des Notfall-Kits gestartet",
+      "lockedBody": "Du bist auf diesem Gerät noch angemeldet.",
       "logOut": "Abmelden",
-      "newIntro": "Cognos hat einen einmaligen Account-Schlüssel für dieses verschlüsselte Backup generiert. Speichere ihn jetzt. Er ist das Einzige, was deine Daten entschlüsseln kann — dein Passwort meldet dich nur an, und ein neues Gerät benötigt nur diesen Account-Schlüssel.",
-      "newWarning": "Halte diesen Account-Schlüssel geheim — jeder, der ihn hat, kann deine Daten entschlüsseln. Cognos speichert den Account-Schlüssel niemals im Klartext, wenn du ihn also verlierst, können deine Daten nicht wiederhergestellt werden.",
+      "newIntro": "Du brauchst ihn, um deine Chats auf einem neuen Gerät zu öffnen. Halte ihn geheim. Wenn du ihn verlierst, kann Cognos deine Chats nicht wiederherstellen.",
       "show": "Anzeigen",
-      "titleLocked": "Konto gesperrt",
-      "titleNew": "Sichere dein verschlüsseltes Backup",
-      "titleUnlock": "Backup entsperren",
-      "unlockBackup": "Verschlüsseltes Backup entsperren",
+      "titleNew": "Speichere deinen Account-Schlüssel",
+      "titleUnlock": "Entsperre deine Chats",
+      "unlockBackup": "Chats entsperren",
       "unlockBody": "Nach dem Entsperren bleibt dieser Browser über Aktualisierungen und neue Tabs hinweg entsperrt. Du benötigst deinen Account-Schlüssel erneut, nachdem du das Konto gesperrt, dich abgemeldet oder den Browserspeicher gelöscht hast.",
-      "unlockIntro": "Gib deinen Account-Schlüssel ein, um dieses Gerät zu entsperren.",
+      "unlockIntro": "Gib deinen Account-Schlüssel ein.",
       "kit": {
         "title": "COGNOS NOTFALL-KIT",
         "intro": "Dein Account-Schlüssel ist das Einzige, womit sich deine Daten entsperren lassen.\nBewahre ihn sicher und privat auf — in einem Passwortmanager oder ausgedruckt und\nweggeschlossen. Wer ihn hat, kann deine Chats lesen.",
@@ -1645,10 +1661,8 @@
         "description": "Dein Account-Schlüssel entsperrt deine verschlüsselten Daten. Lade eine neue Kopie deines Notfall-Kits herunter oder kopiere den Schlüssel, solange deine Daten entsperrt sind.",
         "download": "Notfall-Kit herunterladen",
         "copy": "Account-Schlüssel kopieren",
-        "lockedTitle": "Entsperren, um deine Schlüssel zu verwalten",
-        "lockedBody": "Deine Daten sind auf diesem Gerät gesperrt. Entsperre sie zuerst, danach kannst du hier dein Notfall-Kit herunterladen.",
-        "unavailableTitle": "Dein Account-Schlüssel wird auf diesem Gerät nicht gespeichert",
-        "unavailableBody": "Zu deiner Sicherheit behalten wir nach dem Entsperren nie eine Kopie deines Account-Schlüssels. Bewahre das Notfall-Kit auf, das du bei der Registrierung gespeichert hast — nur damit lassen sich deine Daten auf einem neuen Gerät entsperren.",
+        "unavailableTitle": "Dieses Gerät speichert deinen Account-Schlüssel nicht.",
+        "unavailableBody": "Suche das Notfall-Kit, das du bei der Registrierung gespeichert hast, oder schau in deinem Passwortmanager nach.",
         "copiedToast": "Account-Schlüssel kopiert",
         "downloadedToast": "Notfall-Kit heruntergeladen"
       },
@@ -1726,7 +1740,7 @@
       "eyebrow": "Privat starten",
       "title": "Womit möchtest du beginnen?",
       "body": "Wähle einen Einstieg oder überspringe dies und schreibe deine eigene Nachricht.",
-      "import": "Bestehende Conversations mitbringen",
+      "import": "Bestehende Chats importieren",
       "privacy": "Datenschutz-Einstellungen prüfen",
       "skip": "Vorerst überspringen"
     },
@@ -1734,34 +1748,31 @@
       "think": {
         "title": "Etwas privat durchdenken",
         "description": "Gehe eine Entscheidung Frage für Frage durch.",
-        "prompt": "Hilf mir, eine Entscheidung zu durchdenken. Stelle mir jeweils eine Frage und nimm keine Details an, die ich nicht mitgeteilt habe."
+        "prompt": "Welche Entscheidung steht an?"
       },
       "draft": {
         "title": "Etwas entwerfen oder verbessern",
         "description": "Formuliere einen klaren Text für sein Publikum.",
-        "prompt": "Hilf mir, einen Text zu entwerfen oder zu verbessern. Frage, für wen er ist, was er erreichen soll und welchen Ton ich wünsche."
+        "prompt": "Wem schreibst du und was möchtest du sagen?"
       },
       "plan": {
         "title": "Meine nächsten Schritte planen",
         "description": "Mache aus einem Ziel einen praktischen, realistischen Plan.",
-        "prompt": "Hilf mir, ein Ziel in praktische nächste Schritte umzusetzen. Frage zuerst nach meiner Frist und meinen Einschränkungen."
+        "prompt": "Was möchtest du bis wann erreichen?"
       }
     },
     "trust": {
       "title": "Bevor du sendest:",
-      "persisted": "Deine Conversation wird verschlüsselt gespeichert. Um eine Antwort zu erzeugen, verarbeiten Cognos und dein ausgewählter Provider die Messages während der Anfrage in lesbarer Form.",
+      "persisted": "Dein Chat wird verschlüsselt gespeichert. Wir behalten keine lesbare Kopie.",
       "learnMore": "So funktioniert es",
-      "detail": "Nach dem Erzeugen der Antwort wird der Inhalt der Messages zur Speicherung verschlüsselt. Nutze Redaction vor dem Senden, wenn erkannte sensible Werte auf diesem Gerät ersetzt werden sollen."
-    },
-    "a11y": {
-      "starterAdded": "Der Einstieg wurde ins Nachrichtenfeld eingefügt. Prüfe ihn vor dem Senden."
+      "detail": "Vor dem Senden kannst du erkannte sensible Angaben auf diesem Gerät ersetzen lassen. Prüfe die Vorschau, da die Erkennung etwas übersehen kann."
     },
     "habit": {
       "title": "Deine erste Woche mit Cognos",
-      "body": "Ein paar sanfte Vorschläge. Der Inhalt deiner Nachrichten wird nie zur Fortschrittsmessung verwendet.",
+      "body": "Für deinen Fortschritt verwenden wir keine Nachrichteninhalte.",
       "firstMessage": "Sende deine erste Nachricht",
-      "anotherConversation": "Probiere eine weitere Conversation aus",
-      "returnRecent": "Kehre nächste Woche zu einer aktuellen Conversation zurück",
+      "anotherConversation": "Beginne einen weiteren Chat",
+      "returnRecent": "Kehre nächste Woche zu einem deiner Chats zurück",
       "completed": "Abgeschlossen",
       "dismiss": "Diese Vorschläge ausblenden"
     },
@@ -1893,7 +1904,7 @@
     },
     "invites": {
       "heading": "Teammitglied einladen",
-      "subtitle": "Sende eine Einladung, um dieser Organisation beizutreten.",
+      "subtitle": "Du teilst die Links selbst. Cognos versendet keine E-Mails.",
       "tokenHeading": "Einladungslink erstellt",
       "tokenBody": "Kopiere und teile diesen Link jetzt. Er wird nie wieder angezeigt.",
       "linkInstructions": "Sende diesen Link an deine Kollegin oder deinen Kollegen. Wenn sie oder er sich anmeldet (oder ein Konto erstellt) und den Link öffnet, tritt sie oder er deiner Organisation bei.",
@@ -1901,10 +1912,10 @@
       "copy": "Kopieren",
       "done": "Fertig",
       "emailLabel": "E-Mail-Adresse",
-      "emailHint": "Optional. Leer lassen, um einen teilbaren Link zu erstellen.",
+      "emailHint": "Gib eine oder mehrere Adressen ein, getrennt durch Kommas oder Leerzeichen. Pro Adresse entsteht ein einmal nutzbarer Link. Die Adresse dient nur als Beschriftung. Wer den Link hat, kann ihn nutzen.",
       "roleLabel": "Rolle",
-      "roleHint": "Mitglieder nutzen die Modelle und Projekte der Organisation. Admins können zusätzlich Mitglieder, Einladungen und die Abrechnung verwalten.",
-      "projectsHint": "Der Zugriff auf Projekte wird nach der Annahme gewährt, nicht hier.",
+      "roleHint": "Mitglieder können die Modelle der Organisation nutzen. Admins verwalten auch Mitglieder, Einladungen, Abrechnung und Projektzugriff.",
+      "projectsHint": "Der Beitritt gewährt keinen Zugriff auf private Chats oder persönliche Projekte anderer Personen oder auf bestehende Projektchats. Nach der Annahme können Owner oder Admins der Organisation, die das Projekt öffnen können, dessen Chats über Mitglieder → Mitglied hinzufügen teilen.",
       "submit": "Einladung erstellen",
       "createError": "Die Einladung konnte nicht erstellt werden. Bitte versuche es erneut.",
       "copiedToast": "Link in die Zwischenablage kopiert",
@@ -1921,7 +1932,15 @@
       "revokeSuffix": "Einladung für {{ email }} widerrufen",
       "revokeConfirm": "Bist du sicher, dass du diese Einladung widerrufen möchtest? Der Token funktioniert dann nicht mehr.",
       "revokedToast": "Einladung widerrufen",
-      "revokeError": "Die Einladung konnte nicht widerrufen werden. Bitte versuche es erneut."
+      "revokeError": "Die Einladung konnte nicht widerrufen werden. Bitte versuche es erneut.",
+      "openProjects": "Projekte von {{ org }} öffnen",
+      "method": "Einladungsart",
+      "byEmail": "Per E-Mail einladen",
+      "byLink": "Einladungslink erstellen",
+      "linkHint": "Wer den Link hat, kann ihn einmal nutzen. Ein neuer Link ersetzt den bisherigen Link ohne Adresse.",
+      "invalid": "Gib eine gültige E-Mail-Adresse ein.",
+      "remove": "{{ email }} entfernen",
+      "partial": "Einige Links konnten nicht erstellt werden. Kopiere die Links unten und wähle dann «Fertig», um es mit den übrigen Adressen erneut zu versuchen."
     },
     "billing": {
       "heading": "Abrechnung & Nutzung",
