@@ -36,6 +36,8 @@ export async function submitRegister(page: Page, account?: TestAccount): Promise
   // that deliberately want an unverified user simply omit the account.
   if (account) {
     await markUserVerifiedByEmail(account.email);
+    // Simulate returning from the verification link in another tab.
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   }
 }
 

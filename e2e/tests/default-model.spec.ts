@@ -24,7 +24,7 @@ test('picking a model persists as the default and survives a reload', async ({
   await createEncryptedBackup(page);
   // The first token can predate verification. Wait for the periodic auth
   // refresh to unlock the composer before checking the model picker.
-  await expect(page.getByText('Confirm your email to start chatting')).toBeHidden({
+  await expect(page.getByRole('button', { name: 'Resend email' })).toBeHidden({
     timeout: 25_000,
   });
 

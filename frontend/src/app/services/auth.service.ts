@@ -8,10 +8,15 @@ import {
   EMPTY,
   Observable,
   Subject,
+  auditTime,
   catchError,
   defer,
+  exhaustMap,
+  filter,
   from,
+  fromEvent,
   map,
+  merge,
   of,
   repeat,
   retry,
@@ -33,12 +38,7 @@ import { ErrorService } from './error.service';
 import { MfaService } from './mfa.service';
 import { TrustedUnlockService } from './trusted-unlock.service';
 
-// How often to re-check the auth record while the signed-in user is still
-// unverified. Verification happens out-of-band (the user clicks the emailed
-// link, usually in another tab or on another device), so this tab only learns
-// about it by refreshing the token. Kept short so the composer unlocks within
-// a few seconds of the click; the poll only runs while verification is
-// pending, so the steady-state cost is zero.
+// Fallback for confirmation on another device while this tab stays active.
 const UNVERIFIED_REFRESH_INTERVAL_MS = 5_000;
 
 export type LoginStatus =
@@ -167,7 +167,7 @@ export class AuthService implements OnDestroy {
   // endpoints return 403 EMAIL_NOT_VERIFIED until they do, so the chat composer
   // reads this to show a calm "confirm your email" state. PocketBase re-resolves
   // the auth record (including `verified`) on token refresh and re-emits `user`,
-  // so this flips to false — and the composer unlocks — without a full reload.
+  // so Send becomes available without a full reload.
   readonly needsEmailVerification = computed(() => {
     const user = this.user();
     return !!user && user['verified'] !== true;
@@ -236,23 +236,21 @@ export class AuthService implements OnDestroy {
       )
       .subscribe();
 
-    // A user confirms their email by clicking the emailed link — typically in
-    // another tab — so this tab's auth record goes stale (`verified` stays
-    // false) and the composer would stay locked until the 5-minute refresh
-    // above. While (and only while) verification is pending, refresh the token
-    // on a short interval: the refreshed record lands in the authStore, which
-    // re-emits `user` and flips `needsEmailVerification`, unlocking the
-    // composer without a manual reload. Stops as soon as the record reports
-    // verified or the user signs out.
+    // A return from the mail app can trigger both events. Check once, and
+    // keep the timer for confirmation elsewhere or a failed refresh.
+    const returned = merge(
+      fromEvent(window, 'focus'),
+      fromEvent(document, 'visibilitychange').pipe(filter(() => !document.hidden)),
+    ).pipe(auditTime(50));
     toObservable(this.needsEmailVerification)
       .pipe(
         switchMap((pending) =>
           pending
-            ? timer(
-                UNVERIFIED_REFRESH_INTERVAL_MS,
-                UNVERIFIED_REFRESH_INTERVAL_MS,
+            ? merge(
+                returned,
+                timer(UNVERIFIED_REFRESH_INTERVAL_MS, UNVERIFIED_REFRESH_INTERVAL_MS),
               ).pipe(
-                switchMap(() =>
+                exhaustMap(() =>
                   // Transient failures are non-fatal — the next tick retries,
                   // and the 5-minute loop above owns hard 401 handling.
                   this.checkAndRefreshToken().pipe(catchError(() => EMPTY)),

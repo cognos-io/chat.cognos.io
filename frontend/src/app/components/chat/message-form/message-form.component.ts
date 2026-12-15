@@ -147,37 +147,30 @@ interface RedactionPreviewGroup {
       *transloco="let t"
     >
       @if (auth.needsEmailVerification()) {
-        <div class="message-form__locked-wrap">
-          <div class="message-form__locked" role="status">
-            <span class="message-form__locked-icon">
-              <cog-icon name="mail" [size]="18" tone="text-subtle" />
-            </span>
-            <span class="message-form__locked-copy">
-              <span class="message-form__locked-title">{{
-                t('chat.composer.verify.title')
-              }}</span>
-              <span class="message-form__locked-body">
-                {{ t('chat.composer.verify.body', { email: auth.email() }) }}
-              </span>
-            </span>
-            <span class="message-form__locked-actions">
-              <cog-button
-                appearance="primary"
-                icon="mail"
-                type="button"
-                [disabled]="emailResending()"
-                (click)="resendVerification()"
-              >
-                {{
+        <div class="message-form__locked-copy" id="email-confirmation" role="status">
+          <span class="message-form__locked-title">{{
+            t('chat.composer.verify.title')
+          }}</span>
+          <span class="message-form__locked-body">
+            {{ t('chat.composer.verify.body', { email: auth.email() }) }}
+            <cog-button
+              appearance="subtle"
+              type="button"
+              [disabled]="emailResending()"
+              (click)="resendVerification()"
+            >
+              {{
+                t(
                   emailResending()
-                    ? t('chat.composer.verify.resending')
-                    : t('chat.composer.verify.resend')
-                }}
-              </cog-button>
-            </span>
-          </div>
+                    ? 'chat.composer.verify.resending'
+                    : 'chat.composer.verify.resend'
+                )
+              }}
+            </cog-button>
+          </span>
         </div>
-      } @else if (billing.isSendingLocked()) {
+      }
+      @if (billing.isSendingLocked()) {
         <div class="message-form__locked-wrap">
           <div class="message-form__locked" role="status">
             <span class="message-form__locked-icon">
@@ -384,6 +377,9 @@ interface RedactionPreviewGroup {
               id="message-form"
               name="message-form"
               [placeholder]="starterHint() || t('chat.composer.placeholder')"
+              [attr.aria-describedby]="
+                auth.needsEmailVerification() ? 'email-confirmation' : null
+              "
               [readOnly]="isStreaming()"
               (keydown.enter)="onEnterKey($event)"
               (keydown.control.enter)="sendShortcut($event)"
@@ -871,13 +867,15 @@ interface RedactionPreviewGroup {
               <span>{{ t('chat.composer.encrypted') }}</span>
             </span>
           }
-          <span class="message-form__shortcut">
-            @if (isMac) {
-              {{ t('chat.composer.shortcutMac') }}
-            } @else {
-              {{ t('chat.composer.shortcutOther') }}
-            }
-          </span>
+          @if (!auth.needsEmailVerification()) {
+            <span class="message-form__shortcut">
+              @if (isMac) {
+                {{ t('chat.composer.shortcutMac') }}
+              } @else {
+                {{ t('chat.composer.shortcutOther') }}
+              }
+            </span>
+          }
         </div>
       }
     </form>
@@ -1574,6 +1572,7 @@ interface RedactionPreviewGroup {
     }
 
     .message-form__locked-body {
+      overflow-wrap: anywhere;
       color: var(--cog-text-subtle);
       font-size: var(--cog-fs-body-sm);
       line-height: var(--cog-lh-body-sm);
@@ -1725,11 +1724,11 @@ export class MessageFormComponent {
   // Attachments need a persisted conversation (the upload endpoint is
   // conversation-scoped and the manifest is sealed to the conversation key). A
   // brand-new chat has no conversation yet, so attaching creates one first (like
-  // sending the first message does). Only the ephemeral "temporary chat" mode —
-  // which deliberately never persists — has no paperclip, mirroring image
-  // generation.
+  // sending the first message does). Keep pending drafts text-only.
   readonly canAttach = computed(
-    () => !this._conversationService.isTemporaryConversation(),
+    () =>
+      !this.auth.needsEmailVerification() &&
+      !this._conversationService.isTemporaryConversation(),
   );
 
   readonly canSendMessage = computed(
@@ -2486,7 +2485,7 @@ export class MessageFormComponent {
   // with Enter) so we never send a half-composed word.
   protected readonly inputFocused = signal(false);
   protected readonly showShortcut = computed(
-    () => this.isMobile() && this.inputFocused(),
+    () => this.isMobile() && this.inputFocused() && !this.auth.needsEmailVerification(),
   );
   protected readonly showChange = computed(
     () => this.canSuggest() && this._firstValueJourney.writing(),
