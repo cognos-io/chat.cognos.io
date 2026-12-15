@@ -1,32 +1,52 @@
 # Billing operations runbook
 
-Practical guide for taking Cognos billing live on Paddle and operating it.
-Current behaviour is defined by the [billing business processes](./business_processes/README.md).
-Unresolved billing work is centralised in [open points](./open-points.md).
-This doc is the go-live checklist and the “something looks wrong, what do I do?” guide.
+**Pre-launch.** Checkout is disabled. No payment credentials are needed for local checks. Use the
+[EUR launch prices](./launch-pricing.md) and the
+[current billing process](./business_processes/billing-plan-management.md). Keep payments off until
+the [pricing checklist](./operations/pricing-rollout.md) and the
+[Mollie and GoodVat rollout](./operations/mollie-rollout.md) pass. Use a fresh test database. Schema
+changes do not convert old development balances or Subscriptions.
 
-## Canonical customer prices
+## Local checks
 
-The production Paddle catalogue and every customer-facing surface must use these values:
+Use the repository toolchain and installed Playwright Chromium. From the repository root run
 
-| Plan              | Price                                                           |
-| ----------------- | --------------------------------------------------------------- |
-| Pay as you go     | CHF 15 monthly minimum, plus overage                            |
-| Unlimited monthly | CHF 150 per month                                               |
-| Unlimited annual  | CHF 1'500 per year (two months free)                            |
-| Organisation Seat | CHF 15 per Seat per month (minimum 3 Seats, CHF 45/month floor) |
+```sh
+pnpm install --frozen-lockfile
+(cd backend && go test ./internal/billing -run 'Test(Launch|InvalidStatement|MonthlyWindow)')
+E2E_SKIP_FRONTEND=1 E2E_POCKETBASE_DIR="$(mktemp -d)" \
+  E2E_POCKETBASE_URL=http://127.0.0.1:8097 \
+  E2E_AI_MOCK_URL=http://127.0.0.1:18087 \
+  E2E_AI_MOCK_HEALTH_URL=http://127.0.0.1:18087/health \
+  pnpm --dir e2e exec playwright test billing-api.spec.ts organisations-api.spec.ts
+```
 
-Prices exclude applicable tax/VAT, which Paddle calculates at checkout. Subscriptions renew for
-the same billing period until cancelled. Cancellation stops the next renewal; access continues to
-the end of the paid period. The published Refund Policy (cognos.io/refund) offers an unconditional
-14-day full-refund window, matching Paddle's own refund policy (a Paddle payment-verification
-requirement - do not reintroduce case-by-case wording). Grant requests inside the window without
-argument; refuse only where Paddle flags fraud or refund abuse. A refund cancels the plan it paid
-for. Follow the refund procedure in §4.
+The tests create synthetic Accounts in a fresh database and use a local AI mock. Check that
+the fourth active personal Project and fourth custom Persona fail on Personal, Pro unlocks
+Project memory, and a downgrade preserves retrieval and deletion. Checkout must stay closed.
 
-**Example PAYG invoice:** an Account uses CHF 22.40 of AI in a monthly cycle. Paddle has already
-charged the CHF 15 minimum at renewal, so Cognos posts CHF 7.40 as overage for that closed cycle. If
-usage is CHF 8.00, there is no overage and the charge remains CHF 15, plus applicable tax/VAT.
+To see the app with seeded billing responses, run the server in one terminal
+
+```sh
+pnpm --dir frontend exec ng serve --host 127.0.0.1 --port 4201
+```
+
+Then run these tests in a second terminal from the repository root
+
+```sh
+E2E_SKIP_WEB_SERVER=1 pnpm --dir frontend exec playwright test \
+  billing-pricing billing-dashboard org-seat-minimum model-cost-visibility --headed
+```
+
+Run `pnpm --dir web exec astro dev --port 4322` to inspect the pricing cards at
+[the local home page](http://localhost:4322/#audience) and the pooled example on
+[the Business page](http://localhost:4322/business). Check the annual totals in another
+language, for example [German](http://localhost:4322/de/#audience).
+
+## Historical Paddle procedures
+
+The remaining sections describe the previous integration for reference while replacing it.
+Do not use them for configuration, price selection or live operations.
 
 ## 1. Production wiring checklist
 

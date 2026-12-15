@@ -7,7 +7,7 @@ decryption happens client-side. One bounded context for the whole product.
 
 ### Account
 
-A single person's Cognos identity — the entity that signs in, owns encrypted data, and holds an
+A single person's Cognos identity - the entity that signs in, owns encrypted data, and holds an
 Account Key. One Account maps to one PocketBase user record.
 
 _Avoid:_ User (when speaking about the domain; fine in code as the persistence name)
@@ -31,7 +31,7 @@ Key, not a separate secret)
 ### Emergency Kit
 
 The one-time downloadable file (`cognos-emergency-kit.txt`) an Account holder saves when their
-Account is created, containing their Account Key. Not a separate secret — the delivery format for
+Account is created, containing their Account Key. Not a separate secret - the delivery format for
 the Account Key.
 
 _Avoid:_ recovery kit; do not confuse with **MFA recovery codes** (one-time backup codes for
@@ -39,7 +39,7 @@ multi-factor authentication, unrelated to decryption)
 
 ### Account password
 
-The Account holder's chosen sign-in credential. Used for authentication only — resetting it by email
+The Account holder's chosen sign-in credential. Used for authentication only - resetting it by email
 never affects encrypted data.
 
 _Avoid:_ passphrase (implies it protects data), master password (conflicts with Account Key)
@@ -54,7 +54,7 @@ _Avoid:_ Provider alone (reserved for the AI service that handles a Completion),
 
 ### Account key pair
 
-The Account's long-lived asymmetric encryption identity — one public key and one private key,
+The Account's long-lived asymmetric encryption identity - one public key and one private key,
 created once when the Account is created. The private key is wrapped under the Account Key and
 backed up server-side; the public key is stored in plaintext. Root of all per-conversation and
 per-project key wrapping.
@@ -63,7 +63,7 @@ _Avoid:_ user key pair (in domain language; fine as the PocketBase collection na
 
 ### Vault
 
-The client-side cryptographic session on a device — decrypted Account key-pair material held in
+The client-side cryptographic session on a device - decrypted Account key-pair material held in
 memory, plus any local persistence (e.g. split-key unlock cache). Locked until the Account holder
 enters their Account Key; cleared on lock or logout.
 
@@ -83,7 +83,7 @@ _Avoid:_ auto-lock (not implemented)
 
 ### Logout
 
-Ending the auth session and clearing the **Vault** — revokes server-side wrap keys and rotates the
+Ending the auth session and clearing the **Vault** - revokes server-side wrap keys and rotates the
 auth token. Signing in again requires an available sign-in method (Account password or linked
 Identity provider), then **Unlock** with the Account Key.
 
@@ -111,7 +111,7 @@ refresh; revoked Participants cannot decrypt Messages encrypted after rotation.
 
 ### Key rotation
 
-Replacing encryption material at a new generation so access is forward-only — optional revocation in
+Replacing encryption material at a new generation so access is forward-only - optional revocation in
 the same operation. Always qualify the scope: **Conversation key rotation**,
 **Project key rotation** (planned), **Redaction key rotation**. Unqualified "key rotation" is
 ambiguous.
@@ -127,19 +127,19 @@ future Messages.
 ### Account Key change
 
 Replacing the Account Key and re-wrapping the Account key-pair backup under the new secret.
-Historical ciphertext is unchanged. Not a **Key rotation** — no generation counter, no forward-only
+Historical ciphertext is unchanged. Not a **Key rotation** - no generation counter, no forward-only
 access boundary.
 
 ### Message
 
-One persisted entry in a Conversation's history — either from a participant (user message) or from
+One persisted entry in a Conversation's history - either from a participant (user message) or from
 the AI (assistant message). Message content is encrypted at rest; roles are `user` or `assistant`.
 
 _Avoid:_ turn, prompt (the plaintext sent to the provider), reply (fine in UI only)
 
 ### Message graph
 
-Every Message in a Conversation, linked by `parent_message` — including sibling branches created by
+Every Message in a Conversation, linked by `parent_message` - including sibling branches created by
 edit or regenerate. Distinct from the single path the UI shows.
 
 ### Active branch
@@ -151,8 +151,8 @@ _Avoid:_ thread, fork (reserved for duplicating to a new Conversation)
 
 ### Participant
 
-An Account's membership in a Conversation. Each Participant has a role — **Admin**, **Editor**, or
-**Viewer** — that controls what they can do. Revoked participants keep a historical row but lose
+An Account's membership in a Conversation. Each Participant has a role - **Admin**, **Editor**, or
+**Viewer** - that controls what they can do. Revoked participants keep a historical row but lose
 access immediately.
 
 _Avoid:_ member, collaborator (informal only), sharer (an action, not the relationship)
@@ -181,14 +181,14 @@ _Avoid:_ temporary messages, self-destruct (marketing-only)
 ### Privacy tier
 
 The Account's chosen ceiling on where a Model may host plaintext during Completions. Tiers are
-`ch_only` (Switzerland), `eu` (European Union), and `global` (any approved region) — ranked from
+`ch_only` (Switzerland), `eu` (European Union), and `global` (any approved region) - ranked from
 most to least restrictive. An Account may only use Models at or below their tier.
 
 _Avoid:_ security level, data zone, hosting preference
 
 ### Model
 
-A backend catalogue entry an Account selects for Completions — identified by `model_id`, with a
+A backend catalogue entry an Account selects for Completions - identified by `model_id`, with a
 display name, privacy tier, pricing, and capabilities. Models may be seeded in code or discovered
 from an approved Provider; they are never Account-created, and local operator controls still decide
 whether they are available to Accounts.
@@ -206,7 +206,8 @@ _Avoid:_ using Provider and Model interchangeably; using Provider for Google sig
 ### Persona
 
 A named set of instructions that becomes the system prompt for a Completion. Not an autonomous agent
-— it only shapes how the AI replies. **Cognos Personas** are bundled defaults; **custom Personas**
+
+- it only shapes how the AI replies. **Cognos Personas** are bundled defaults; **custom Personas**
 belong to one Account and are encrypted at rest.
 
 _Avoid:_ agent, character, bot, preset
@@ -221,7 +222,7 @@ _Avoid:_ PII redaction (as primary term), masking, anonymisation
 
 ### Redaction key
 
-Per-Conversation key material used only to seal redaction mapping entries — independent of the
+Per-Conversation key material used only to seal redaction mapping entries - independent of the
 **Conversation key** so **redacted-only** Public shares cannot decrypt mappings. Wrapped for
 Participants who may Hydrate.
 
@@ -258,7 +259,7 @@ _Avoid:_ upload (the action), file (too generic)
 
 ### Project
 
-An encrypted grouping of Conversations, Attachments, and memory — the collaboration boundary above
+An encrypted grouping of Conversations, Attachments, and memory - the collaboration boundary above
 a single Conversation. Projects may be personal or Organisation-owned; Organisation Projects can
 be shared with active Org members.
 
@@ -268,7 +269,7 @@ _Avoid:_ workspace, folder, team
 
 A billing and administration boundary that groups Accounts through **Org memberships** and owns
 **org-owned Projects**. Pays for its members' work in those Projects through a single Subscription
-with one **Seat** per member. Organisation admins see Usage metadata only — never content. Available
+with one **Seat** per member. Organisation admins see Usage metadata only - never content. Available
 in-app for selected design partners; self-serve sales remain gated by operational evidence.
 
 _Avoid:_ team (marketing/UI informal only), company, tenant, workspace
@@ -279,21 +280,19 @@ An Account's relationship to an Organisation, carrying an **Org role**. Soft-rev
 offboarding: the person loses org-owned Project access, while their Account and personal data are
 untouched.
 
-_Avoid:_ member (alone — ambiguous with Participant), employee, user
+_Avoid:_ member (alone - ambiguous with Participant), employee, user
 
 ### Org role
 
-The role on an Org membership — **Owner** (billing, dissolution), **Admin** (members, Seats,
+The role on an Org membership - **Owner** (billing, dissolution), **Admin** (members, Seats,
 policies, metadata dashboard), or **Member** (works in org-owned Projects). Distinct from
 Participant roles on Conversations and Projects; org Admins act as Project Admins on org-owned
 Projects.
 
 ### Seat
 
-A billed slot on an Organisation's Subscription — every active Org membership occupies one, at the
-Pay-As-You-Go floor per month. Organisations are always billed for **at least three Seats**
-(CHF 45/month minimum pooled floor), even when fewer people are active. The Organisation's pooled
-Usage above the combined floor is billed as overage at cycle close.
+One billed place on a Business Subscription. Each active Org membership, including the Owner,
+occupies a Seat. The Organisation pools the monthly allowance across its Seats.
 
 _Avoid:_ licence, user slot
 
@@ -306,7 +305,7 @@ read-only.
 
 ### Workspace
 
-The client-side context selector — Personal or one Organisation — that determines which Projects
+The client-side context selector - Personal or one Organisation - that determines which Projects
 are visible and which billing subject pays for new work. Switching Workspace never changes
 identity, Vault, or Account Key.
 
@@ -314,20 +313,20 @@ _Avoid:_ using workspace as a synonym for Project
 
 ### Plan
 
-Which billing product an Account is on — **Pay-As-You-Go** (metered Usage) or **Unlimited**
-(fair-use). The Account's visible choice; prices live in billing docs and may change.
+The billing product for a personal Account (**Personal** or **Pro**) or an Organisation
+(**Business**). The [launch decision](./docs/launch-pricing.md) lists prices and entitlements.
 
 _Avoid:_ tier (reserved for privacy tier), package, license
 
 ### Subscription
 
-The active Paddle billing relationship that keeps an Account on a Plan. Managed by Paddle; Cognos
-mirrors state from webhooks.
+An Account or Organisation's agreement to pay for a Plan monthly or annually.
+Allowances reset monthly on both intervals.
 
 ### Usage
 
-Metered Completion cost accrued against an Account, recorded in the ledger. Primary billing concern
-on Pay-As-You-Go; tracked but not blocked on Unlimited.
+Metered cost in EUR recorded against an Account or Organisation. Usage draws down
+Trial credit or the current monthly allowance. Paid Plans meter excess Usage separately.
 
 ### Trial credit
 
@@ -336,14 +335,14 @@ state until they subscribe.
 
 ### Catalogue
 
-The operator-curated set of Models available to Accounts — eligibility, pricing, and capabilities.
+The operator-curated set of Models available to Accounts - eligibility, pricing, and capabilities.
 Defined in code and enriched from provider metadata; exposed via the models API.
 
 _Avoid:_ registry, directory, marketplace
 
 ### Bookmark
 
-An Account-scoped encrypted record of a text span within a Message — quote plus surrounding
+An Account-scoped encrypted record of a text span within a Message - quote plus surrounding
 context for re-anchoring. Distinct from selecting a whole Message; browsable from the bookmarks
 page and jumpable back to the source.
 
@@ -359,21 +358,21 @@ _Avoid:_ summarisation (the mechanism), pruning (implies deletion), truncation
 
 ### Reasoning
 
-A Model's thinking output for a Completion — distinct from the **Answer**. Streamed separately,
+A Model's thinking output for a Completion - distinct from the **Answer**. Streamed separately,
 encrypted at rest inside the assistant Message; optional and not produced by every Model.
 
 _Avoid:_ thinking (UI label only), chain-of-thought / CoT (provider jargon)
 
 ### Minimap
 
-A desktop navigation rail for long Conversations — one tick per user turn on the **active branch**,
+A desktop navigation rail for long Conversations - one tick per user turn on the **active branch**,
 with scroll-to-Message on click. Navigation only; does not change branch state or server data.
 
 _Avoid:_ timeline, outline, table of contents
 
 ### Answer
 
-The user-facing response text in an assistant Message — distinct from **Reasoning**. What the
+The user-facing response text in an assistant Message - distinct from **Reasoning**. What the
 Account holder reads as the Model's reply.
 
 _Avoid:_ content (too generic), reply (UI only)
@@ -396,28 +395,28 @@ right column is what to use in new specs and copy.
 | -------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `User`, `user_id`, "the user"          | **Account** / **Account holder** (domain); `User` fine in code                             |
 | `chat`, `temporaryChat`                | **Conversation** (entity) or **Chat** (UI only)                                            |
-| `temporary` alone                      | **Temporary conversation** or **Disappearing messages** — never unqualified                |
+| `temporary` alone                      | **Temporary conversation** or **Disappearing messages** - never unqualified                |
 | `recovery key`                         | **Account Key** (Emergency Kit is the artefact, not a separate secret)                     |
 | `user key pair`, `user_key_pairs`      | **Account key pair** (domain); collection name unchanged in code                           |
 | `user personas`                        | **custom Personas**                                                                        |
 | `provider` and `model` interchangeably | **Model** = catalogue choice; **Provider** = who processed the Completion                  |
 | `authentication provider`              | **Identity provider**; keep **Provider** for the AI service                                |
-| `tier` alone                           | **Privacy tier** (data residency) vs **Plan** (billing) — always qualify                   |
-| `member`, `collaborator`               | **Participant** (Conversation/Project) or **Org membership** (Organisation) — qualify      |
+| `tier` alone                           | **Privacy tier** (data residency) vs **Plan** (billing) - always qualify                   |
+| `member`, `collaborator`               | **Participant** (Conversation/Project) or **Org membership** (Organisation) - qualify      |
 | `team`, `org`, `company`               | **Organisation** (entity); "team" acceptable in marketing/UI copy only                     |
-| `workspace`                            | **Workspace** (client context switcher) — never a synonym for **Project**                  |
+| `workspace`                            | **Workspace** (client context switcher) - never a synonym for **Project**                  |
 | `seat`, `license`, `licence`           | **Seat** (billed slot on an Organisation's Subscription)                                   |
 | `public link`                          | **Public share** (domain); "link" fine in UI                                               |
 | `key rotation` alone                   | Qualify scope (**Conversation** / **Project** / **Redaction**); not **Account Key change** |
 
 ## Example dialogue
 
-> **Dev:** A user shared a temporary chat with redacted IBANs — can viewers see the real values?
+> **Dev:** A user shared a temporary chat with redacted IBANs - can viewers see the real values?
 >
-> **Expert:** First — it's an **Account holder**, not a user. If they used a **Temporary
+> **Expert:** First - it's an **Account holder**, not a user. If they used a **Temporary
 > conversation**, nothing is persisted until they save it as a **Conversation**. If they created a
 > **Public share** in **redacted-only** mode, readers see **Placeholders** only; they'd need
 > **include-sensitive** mode and the redaction key to **Hydrate**. The **Redaction** ran before the
-> **Completion** left the browser — the **Provider** never got the raw IBAN. And "temporary chat" in
-> the UI might mean **Disappearing messages** instead — check whether a **Conversation** record
+> **Completion** left the browser - the **Provider** never got the raw IBAN. And "temporary chat" in
+> the UI might mean **Disappearing messages** instead - check whether a **Conversation** record
 > exists.

@@ -1,42 +1,32 @@
 ---
-description: Billing plan changes are initiated in Cognos, completed in Paddle, mirrored back by webhook, then enforced by the billing access gate
+description: EUR Plans, monthly Usage and feature access before paid checkout opens
 name: billing-plan-management
 ---
 
 # Billing Plan Management
 
-The Account holder chooses or changes a **Plan** in Cognos. Payment collection,
-subscription state, invoices, and the customer portal are delegated to Paddle;
-Cognos mirrors the resulting state for access control and in-app display.
+The [launch prices](../launch-pricing.md) apply worldwide. The API, app and site share
+[one catalogue in cents](../../backend/internal/billing/offers.json). Paid checkout is
+disabled until the [Mollie and GoodVat rollout](../operations/mollie-rollout.md).
 
-```mermaid
-flowchart LR
-  A[Choose plan] --> B[POST checkout or change-plan]
-  B --> C[Paddle checkout or subscription update]
-  C --> D[Paddle webhook]
-  D --> E[verify HMAC]
-  E --> F[mirror billing state]
-  F --> G[billing-access-gate enforces plan]
-```
+- A new Account previews Pro with one-time Trial credit. The [access gate](./billing-access-gate.md)
+  stops new Completions when the credit cannot cover the estimate.
+- Personal includes three active personal Projects and three custom Personas. Archiving a
+  Project frees a place. Restoring one requires a place. Built-in Personas do not count.
+- Pro removes those quotas and enables Project memory and guided document creation.
+  Older documents remain downloadable. A downgrade preserves existing work and prevents
+  new creation above quota. Selection of excess items for read-only access remains open.
+- An active Business Seat removes the Account's custom Persona quota. Other Business
+  benefits apply in the [Organisation](./org-billing.md). A Seat grants no access to
+  other members' personal Projects or Personas.
 
-Customer-facing endpoints:
+## Reading the dashboard
 
-| Method | Path                                  | Behaviour                            |
-| ------ | ------------------------------------- | ------------------------------------ |
-| `GET`  | `/api/v1/billing`                     | Current Plan and subscription        |
-| `GET`  | `/api/v1/billing/usage`               | Usage summary (+ PAYG soft alert)    |
-| `POST` | `/api/v1/billing/payg-soft-alert/ack` | Acknowledge one-per-cycle soft alert |
-| `POST` | `/api/v1/billing/checkout`            | Start Paddle checkout                |
-| `POST` | `/api/v1/billing/change-plan`         | Change an existing subscription      |
-| `POST` | `/api/v1/billing/cancel`              | Cancel at Paddle                     |
-| `POST` | `/api/v1/billing/resume`              | Resume a cancelled subscription      |
-| `POST` | `/api/v1/billing/portal`              | Open Paddle customer portal          |
-| `GET`  | `/api/v1/billing/invoices`            | List invoices                        |
-| `GET`  | `/api/v1/billing/invoices/{id}/pdf`   | Fetch invoice PDF link               |
+The authenticated Account reads its Plan, status, interval and features from
+`GET /api/v1/billing`. The app uses `GET /api/v1/billing/usage` for the current Usage
+breakdown. The annual renewal date and the next monthly reset are separate.
+Monthly boundaries use the original UTC day, clamped in shorter months.
 
-The unauthenticated `/webhooks/paddle` route is gated by HMAC signature
-verification and is not rate-limited, so Paddle retries are not dropped.
-
-If Paddle is unavailable, existing mirrored billing state continues to gate
-Completions. New checkout, portal, invoice, or plan-change actions may show a
-temporary billing error until Paddle is reachable again.
+The dashboard calculates excess. It cannot collect money. The
+[rollout checklist](../operations/pricing-rollout.md) tracks monthly close, hard caps, payment
+confirmation and refund handling.

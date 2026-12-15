@@ -3,8 +3,22 @@
 OP-040 · Working checklist · 15 December 2026
 
 The [accepted price and entitlement table](../launch-pricing.md) defines the outcome. This
-checklist proposes how to deliver it. Prices are locked. Engineering work and payment migration
-are pending. Tick each slice once its tests pass.
+checklist tracks work through launch. Paid checkout remains disabled.
+
+## Implemented before checkout
+
+- [x] Share the [EUR catalogue](../../backend/internal/billing/offers.json) between Go, Angular
+  and Astro. Show monthly and annual fees and monthly allowances in all six languages.
+- [x] Calculate the four invoice examples, use one Seat as the minimum and exclude
+  Organisation rows from personal Usage. Record EUR and the FX rate on new Usage.
+- [x] Check Personal Project creation, restoration and custom Persona creation in the write
+  transaction. Check Project memory writes on the server and automatic use in the app.
+  Keep saved work readable. Gate the guided document tool and live cards in Angular.
+- [x] Show allowance remaining, excess and monthly reset in Account billing. Show the 80%
+  warning there and keep the 100% acknowledgement. Show pooled Usage in Organisation billing.
+
+The detailed items below stay open where part of a requirement still needs implementation
+or release evidence. See the [local checks](../billing-ops-runbook.md#local-checks).
 
 ## Delivery order
 
@@ -18,7 +32,7 @@ are pending. Tick each slice once its tests pass.
 Cognos has no live customers. Breaking changes are acceptable. Replace existing test fixtures
 and skip Paddle compatibility, new Paddle offers and customer migration.
 
-### Proposed defaults to confirm before implementation
+### Defaults to review before launch
 
 These details affect customer bills or access. They are separate from the agreed prices.
 
@@ -34,7 +48,7 @@ These details affect customer bills or access. They are separate from the agreed
 
 ## 1. Pin the contract in tests first
 
-- [ ] Start with failing Playwright cases in `e2e/tests/billing-api.spec.ts` and
+- [x] Start with failing Playwright cases in `e2e/tests/billing-api.spec.ts` and
   `e2e/tests/organisations-api.spec.ts`. Add browser journeys alongside
   `frontend/e2e/billing-pricing.spec.ts`, `billing-dashboard.spec.ts` and
   `org-billing-gate.spec.ts`. Add a public pricing journey under `web/e2e/`.
@@ -48,7 +62,7 @@ These details affect customer bills or access. They are separate from the agreed
 - [ ] Test a one-person Organisation with no personal Subscription, a second Seat joining,
   a member leaving, two Organisations using separate pools, and a past-due Organisation.
   Check that an unrelated Account cannot inspect Usage, change a cap or use someone else's Plan.
-- [ ] Capture the current behaviour in existing pin tests before changing expectations. Keep
+- [x] Capture the current behaviour in existing pin tests before changing expectations. Keep
   the initial red cases with their fixes in each reviewable change.
 
 ## 2. Separate prices, allowances and access in Go
@@ -157,7 +171,7 @@ These details affect customer bills or access. They are separate from the agreed
   fr, es, pt and it. Check key and placeholder parity, regional wording and accessible names.
   Refresh guides, billing screenshots, FAQs, metadata, Terms and refund wording. Keep privacy
   promises consistent with the [security model](../security-model.md).
-- [ ] Update `web/src/lib/md-routes.ts`, Markdown twins, llms output, analytics allowlists
+- [x] Update `web/src/lib/md-routes.ts`, Markdown twins, llms output, analytics allowlists
   and marketing contract tests. Verify rendered pages against the public catalogue in both
   intervals and every language. Check for stale PAYG, Unlimited, CHF prices and three-Seat
   claims without banning legitimate examples or historical invoices.
