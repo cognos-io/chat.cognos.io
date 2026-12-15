@@ -11,12 +11,11 @@ are pending. Tick each slice once its tests pass.
 1. Use the locked prices and confirm the proposed defaults below.
 2. Prove the catalogue, Usage and entitlements against local fixtures. Build the app and site
    against that contract. Keep new purchases off while the payment path is incomplete.
-3. Switch payment collection to Mollie in a separate change. Reuse the same six offers and
-   tests. Release the matching app, checkout and marketing copy together.
+3. Follow the [Mollie rollout](./mollie-rollout.md) in a separate change. Reuse the six offers
+   and tests. Release the matching app, checkout and marketing copy together.
 
-Keep the current Paddle path working for existing test flows until cutover. Avoid building six
-new Paddle offers that would immediately be replaced. No live payment, catalogue, tax or
-customer changes belong in this planning step.
+Cognos has no live customers. Breaking changes are acceptable. Replace existing test fixtures
+and skip Paddle compatibility, new Paddle offers and customer migration.
 
 ### Proposed defaults to confirm before implementation
 
@@ -57,16 +56,15 @@ These details affect customer bills or access. They are separate from the agreed
   `plan_type.go`, `subject.go` and `repo.go`. Model Trial, active, past due and inactive states
   independently of monthly or annual payment. Change `MinOrgSeatQuantity` in `org_seats.go`
   to one. Include Owner checkout, invite acceptance, removals, reconciliation and dissolution.
-- [ ] Add forward migrations in `backend/db/migrations/`. Inventory legacy PAYG, Unlimited and
-  Organisation records first. Test both empty and populated databases. Preserve historical
-  invoices, ledger entries and Trial balances. Explicitly map test fixtures, reject unknown
-  price IDs and investigate any real subscriptions before conversion. Never silently reprice.
+- [ ] Add forward migrations in `backend/db/migrations/`. Test both fresh installs
+  and the current development schema. Replace legacy billing fixtures and preserve unrelated
+  Account and Organisation data. Reject unknown offers.
 - [ ] Extend the existing billing, Usage and Organisation responses with Plan, interval, effective
   entitlements, allowance, consumed amount, overage, cap, next reset and renewal. Resolve the
   subject from authenticated ownership and membership. Reuse checkout and change-plan routes.
   Update [API permissions](../api-permissions.md), route guards and denial tests for changes.
 - [ ] Test the public catalogue against all six offers. Cover signed-out, read-only and expired
-  states in `backend/cmd/api/`. Keep legacy webhook replay independent of new checkout choices.
+  states in `backend/cmd/api/`. Reject obsolete checkout keys.
 
 ## 3. Meter and settle each month exactly once
 
@@ -158,11 +156,8 @@ These details affect customer bills or access. They are separate from the agreed
 - [ ] **Pricing handoff.** All six offers agree across Go, Angular and Astro. The fake adapter
   proves lifecycle and monthly settlement, including annual Plans. Stop here for the pricing
   change. Leave public checkout disabled for the new offers.
-- [ ] **Subsequent Mollie work.** Map the same offers, verify monthly collection on annual
-  Plans, mandates, taxes, invoices, credits, refunds, retries, cancellation and payment
-  confirmation. Revisit OP-005 and OP-013 for the new provider. Confirm actual fees against
-  the margin model. Replace Paddle-specific launch evidence with equivalent verified
-  evidence before accepting payments. Never run two collectors for the same period.
+- [ ] **Subsequent Mollie work.** Complete the [payment rollout](./mollie-rollout.md) for
+  global CHF collection, tax handling and payment evidence under OP-005.
 - [ ] **Release.** Check a complete synthetic purchase through overage, renewal and
   cancellation. If prices or entitlements diverge, pause new purchases and affected charge
   submissions, retain the ledger and reconcile before retrying. Preserve paid access.
