@@ -31,8 +31,8 @@ import {
 } from '@cognos/ui-angular';
 
 import { ConversationMemoryComponent } from '@app/components/chat/conversation-memory/conversation-memory.component';
+import { confirmChatDeletion } from '@app/components/chat/delete-chat-dialog/delete-chat-dialog.component';
 import { RetentionDialogComponent } from '@app/components/chat/retention-dialog/retention-dialog.component';
-import { ConfirmationDialogComponent } from '@app/components/confirmation-dialog/confirmation-dialog.component';
 import { EditConversationDialogComponent } from '@app/components/edit-conversation-dialog/edit-conversation-dialog.component';
 import { ShareConversationDialogComponent } from '@app/components/share-conversation-dialog/share-conversation-dialog.component';
 import { Conversation } from '@app/interfaces/conversation';
@@ -268,6 +268,7 @@ export class ChatHeaderComponent {
     }
     return buildPrivacyPanelContent({
       served,
+      temporary: this.conversationService.isTemporaryConversation(),
       effectiveRetentionDays: this._effectiveRetentionDays(),
       securityUrl: environment.marketingBaseUrl + '/security',
       subprocessorsUrl: environment.marketingBaseUrl + '/subprocessors',
@@ -330,7 +331,7 @@ export class ChatHeaderComponent {
           title: this.isShared()
             ? this._transloco.translate('chat.header.shared')
             : this._transloco.translate('chat.header.share'),
-          icon: this.isShared() ? 'link' : 'user-plus',
+          icon: 'link',
           disabled: this.isProjectConversation(),
         });
       }
@@ -693,25 +694,17 @@ export class ChatHeaderComponent {
   }
 
   private onDelete() {
-    const conversationId = this._conversationId();
-
-    if (!conversationId) {
-      return;
-    }
-
-    this._dialog
-      .open(ConfirmationDialogComponent, {
-        ...cognosDialogOptions(this._transloco.translate('chat.header.deleteConfirm')),
-        data: {
-          message: this._transloco.translate('chat.header.deleteConfirm'),
-        },
-      })
-      .closed.subscribe((result) => {
+    const conversation = this.conversationService.conversation();
+    if (!conversation) return;
+    const conversationId = conversation.record.id;
+    confirmChatDeletion(this._dialog, this._transloco, conversation).subscribe(
+      (result) => {
         if (result) {
           this.conversationService.deleteConversation$.next(conversationId);
           this._router.navigate(['/']);
         }
-      });
+      },
+    );
   }
 
   private onClearMessages() {

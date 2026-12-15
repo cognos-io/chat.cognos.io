@@ -1263,21 +1263,20 @@ export class MessageService {
         return messageList;
       },
       // The single linear path shown to the user plus per-fork navigation
-      // metadata, resolved from the branching message set. Branch resolution
-      // needs stable ids to link parents and children; temporary (non-persisted)
-      // conversations have id-less assistant messages, so fall back to a plain
-      // chronological list there to avoid dropping messages.
+      // metadata, resolved from the branching message set.
       activeBranch: (): {
         path: Message[];
         branches: Map<string, MessageBranchInfo>;
         branchPoints: Map<string, number>;
       } => {
         const messages = state().messages;
-        if (!messages.every((message) => !!message.record_id)) {
-          const path = [...messages].sort(
-            (a, b) => a.createdAt.getTime() - b.createdAt.getTime(),
-          );
-          return { path, branches: new Map(), branchPoints: new Map() };
+        // Temporary turns are appended in request order. The server's reply
+        // clock can precede the local prompt clock, even across several turns.
+        if (
+          this._conversationService.isTemporaryConversation() ||
+          messages.some((message) => !message.record_id)
+        ) {
+          return { path: messages, branches: new Map(), branchPoints: new Map() };
         }
         return selectActiveBranch(messages, messageTreeAccessors, {
           selections: state().branchSelections,
@@ -2202,6 +2201,35 @@ export class MessageService {
         ),
       ),
     );
+  }
+
+  // Give the delete dialog a few examples without loading the entire history
+  // or changing the active chat when deleting from the sidebar.
+  recentUploadNames(conversation: Conversation): Observable<string[]> {
+    const ownerId = this._authService.user()?.['id'];
+    if (!ownerId) return of([]);
+    return this._api
+      .listConversationMessages(conversation.record.id, 1, this.pageSize)
+      .pipe(
+        switchMap(({ items }) =>
+          mapCryptoBatch(items, (record) => this.decryptMessage(record, conversation)),
+        ),
+        switchMap((messages) => {
+          const refs = collectPathAttachmentRefs(
+            messages.filter((message) => message.decryptedData.owner_id === ownerId),
+          ).slice(0, 4);
+          if (!refs.length) return of([]);
+          return forkJoin(
+            refs.map(({ attachmentId }) =>
+              this._uploadService.get(attachmentId).pipe(
+                map((record) => this.chipFromRecord(attachmentId, record).fileName),
+                catchError(() => of(undefined)),
+              ),
+            ),
+          ).pipe(map((names) => names.filter((name): name is string => !!name)));
+        }),
+        catchError(() => of([])),
+      );
   }
 
   resolveAttachmentChips(message: Message): Observable<MessageAttachmentChip[]> {

@@ -87,8 +87,18 @@ manifest, so a reused library file keeps **stable** placeholders. When the file 
 used in a conversation, those mappings are merged into that conversation's
 redaction scope (`source_kind: 'attachment'`) and behave like any other redaction
 entry - they hydrate the assistant's reply for anyone who can open the
-conversation's Redaction key. The Provider only ever receives placeholders, even
-on reuse. See [Redaction](./pii-redaction.md).
+Conversation's Redaction key. The Provider receives placeholders for the values
+that were redacted. Detection can miss sensitive text. See [Redaction](./pii-redaction.md).
+
+The composer reports each file separately from the Message. Expand a checked file to
+review detected values before sending. An empty mapping list records a check with no
+matches. If a reused file has no mapping list, the browser cannot confirm a check and
+warns that the text will be sent without Redaction. Files without extracted text have
+no text check.
+
+Deleting a Conversation leaves uploads in the Account's Library. The confirmation
+can show up to four examples from recent Messages and links to **Manage files**.
+Only the Account holder's own uploads can appear in this list.
 
 ## Per-viewer visibility
 

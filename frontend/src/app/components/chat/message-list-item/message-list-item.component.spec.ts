@@ -1,5 +1,5 @@
 import { Dialog } from '@angular/cdk/dialog';
-import { Component, Input } from '@angular/core';
+import { Component, Input, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
@@ -78,8 +78,10 @@ describe('MessageListItemComponent - download action', () => {
   let fixture: ComponentFixture<MessageListItemComponent>;
   let component: MessageListItemComponent;
   const downloadMessageAs = vi.fn();
+  const temporary = signal(true);
 
   beforeEach(async () => {
+    temporary.set(true);
     vi.clearAllMocks();
     downloadMessageAs.mockResolvedValue(undefined);
 
@@ -108,7 +110,7 @@ describe('MessageListItemComponent - download action', () => {
           provide: ConversationService,
           useValue: {
             conversation: () => undefined,
-            isTemporaryConversation: () => true,
+            isTemporaryConversation: temporary,
           },
         },
         { provide: AuthService, useValue: { defaultRetentionDays: () => 0 } },
@@ -145,6 +147,41 @@ describe('MessageListItemComponent - download action', () => {
 
     fixture = TestBed.createComponent(MessageListItemComponent);
     component = fixture.componentInstance;
+  });
+
+  it.each([assistantMessage(), userMessage()])(
+    'omits the encryption label in temporary chats and keeps it in saved chats',
+    (message) => {
+      component.message = message;
+      fixture.detectChanges();
+      expect(fixture.nativeElement.textContent).not.toContain('Encrypted');
+      temporary.set(false);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.textContent).toContain('Encrypted');
+    },
+  );
+
+  it('requires More and a confirmation before deleting a reply', () => {
+    component.message = assistantMessage();
+    fixture.detectChanges();
+    const button = (name: string) =>
+      Array.from(
+        fixture.nativeElement.querySelectorAll(
+          'button',
+        ) as NodeListOf<HTMLButtonElement>,
+      ).find(
+        (item) =>
+          item.getAttribute('aria-label') === name || item.textContent.trim() === name,
+      );
+    expect(button('Delete message')).toBeUndefined();
+    button('More')!.click();
+    fixture.detectChanges();
+    expect(button('More')!.getAttribute('aria-expanded')).toBe('true');
+    button('Delete message')!.click();
+    fixture.detectChanges();
+    expect(button('Delete message')).toBeUndefined();
+    expect(TestBed.inject(Dialog).open).toHaveBeenCalledOnce();
+    expect(TestBed.inject(MessageService).deleteMessage).not.toHaveBeenCalled();
   });
 
   function downloadButton(): HTMLButtonElement | null {
@@ -539,27 +576,39 @@ describe('MessageListItemComponent - privacy shield action', () => {
     expect(privacyButton()).not.toBeNull();
   });
 
-  it('opens a popover with security stats when the shield is pressed', () => {
-    component.message = assistantMessage({
-      decryptedData: {
-        content: 'Answer',
-        model_id: 'model-1',
-        served_model_name: 'Nemotron 3 Nano Omni',
-        served_privacy_tier: 'eu',
-      },
-    });
-    fixture.detectChanges();
+  it.each([true, false])(
+    'reports the storage mode in privacy details (temporary %s)',
+    (isTemporary) => {
+      vi.spyOn(
+        TestBed.inject(ConversationService),
+        'isTemporaryConversation',
+      ).mockReturnValue(isTemporary);
+      component.message = assistantMessage({
+        decryptedData: {
+          content: 'Answer',
+          model_id: 'model-1',
+          served_model_name: 'Nemotron 3 Nano Omni',
+          served_privacy_tier: 'eu',
+        },
+      });
+      fixture.detectChanges();
 
-    privacyButton()?.click();
-    fixture.detectChanges();
+      privacyButton()?.click();
+      fixture.detectChanges();
 
-    const popover = fixture.nativeElement.querySelector(
-      '.message-list-item__privacy-pop',
-    );
-    expect(popover).not.toBeNull();
-    expect(popover.textContent).toContain('Nemotron 3 Nano Omni');
-    expect(popover.textContent).toContain('stored encrypted');
-  });
+      const popover = fixture.nativeElement.querySelector(
+        '.message-list-item__privacy-pop',
+      );
+      expect(popover).not.toBeNull();
+      expect(popover.textContent).toContain('Nemotron 3 Nano Omni');
+      if (isTemporary) {
+        expect(popover.textContent).toContain('Not saved to history');
+        expect(popover.textContent).not.toContain('stored encrypted');
+      } else {
+        expect(popover.textContent).toContain('stored encrypted');
+      }
+    },
+  );
 
   it('opens the privacy panel from the popover details link', () => {
     component.message = assistantMessage({

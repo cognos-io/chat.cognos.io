@@ -96,6 +96,21 @@ describe('processAttachment', () => {
     expect(manifest.redactions?.[0].original).toBe('jane@example.com');
   });
 
+  it('distinguishes checked text with no detections from skipped checks on reuse', async () => {
+    const draft = await processAttachment({
+      fileName: 'plain.txt',
+      declaredMimeType: 'text/plain',
+      bytes: bytes('hello world'),
+      ownerPublicKey: keyPair.publicKey,
+      redact: true,
+    });
+    expect(draft.ai.redactionEntries).toEqual([]);
+    const manifest = JSON.parse(
+      text(openSealedBox(Base64.toUint8Array(draft.manifestB64), keyPair, 'manifest')),
+    ) as AttachmentManifestV1;
+    expect(manifest.redactions).toEqual([]);
+  });
+
   it('leaves extracted text untouched when redaction is off', async () => {
     const draft = await processAttachment({
       fileName: 'pii.txt',

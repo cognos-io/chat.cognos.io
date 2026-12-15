@@ -123,6 +123,7 @@ test('copying a message shows a transient copied confirmation', async ({ page })
   const message = page.locator('app-message-list-item').first();
   await expect(message.getByText('Remember the milk')).toBeVisible();
 
+  await message.hover();
   // Copy the message; the control confirms with a "Copied" state, then reverts.
   await message.getByRole('button', { name: 'Copy to clipboard' }).click();
   await expect(message.getByRole('button', { name: 'Copied' })).toBeVisible();

@@ -130,21 +130,43 @@ import {
           }
 
           @if (message.decryptedData.content) {
+            @let fromUser = isMessageFromUser(message.decryptedData);
+            @let copyLabel =
+              copied()
+                ? t('chat.message.copied')
+                : fromUser
+                  ? t('chat.message.copy')
+                  : t('chat.message.copyReply');
+            <ng-template #copyContent>
+              <cog-icon
+                [name]="copied() ? 'check' : 'copy'"
+                [size]="16"
+                [tone]="copied() ? 'success' : 'current'"
+              />
+              @if (!fromUser) {
+                {{ copyLabel }}
+              }
+            </ng-template>
             @if (containsRedaction(message.decryptedData.content)) {
-              <!-- Redacted content: let the reader choose what lands on the
-                   clipboard — the real values or the placeholder version. -->
               <span class="message-list-item__copy-wrap">
-                <cog-icon-button
-                  [name]="copied() ? 'check' : 'copy'"
-                  [tone]="copied() ? 'success' : undefined"
-                  [title]="copied() ? t('chat.message.copied') : t('chat.message.copy')"
-                  [selected]="copyMenuOpen()"
-                  [attr.aria-haspopup]="'menu'"
+                <button
+                  type="button"
+                  class="message-list-item__action"
+                  [attr.aria-label]="copyLabel"
+                  [title]="copyLabel"
+                  aria-haspopup="menu"
                   [attr.aria-expanded]="copyMenuOpen()"
                   (click)="toggleCopyMenu($event)"
-                />
+                >
+                  <ng-container *ngTemplateOutlet="copyContent" />
+                </button>
                 @if (copyMenuOpen()) {
-                  <div class="message-list-item__copy-menu" cogAnchoredPopover>
+                  <div
+                    class="message-list-item__copy-menu"
+                    cogAnchoredPopover
+                    role="menu"
+                    [attr.aria-label]="copyLabel"
+                  >
                     <cog-menu
                       [items]="copyMenuItems()"
                       (itemSelect)="onCopySelect($event)"
@@ -153,18 +175,22 @@ import {
                 }
               </span>
             } @else {
-              <cog-icon-button
-                [name]="copied() ? 'check' : 'copy'"
-                [tone]="copied() ? 'success' : undefined"
-                [title]="copied() ? t('chat.message.copied') : t('chat.message.copy')"
-                [cdkCopyToClipboard]="hydrated(message.decryptedData.content)"
-                (cdkCopyToClipboardCopied)="onCopied()"
-              />
+              <button
+                type="button"
+                class="message-list-item__action"
+                [attr.aria-label]="copyLabel"
+                [title]="copyLabel"
+                [cdkCopyToClipboard]="message.decryptedData.content"
+                (cdkCopyToClipboardCopied)="$event && onCopied()"
+              >
+                <ng-container *ngTemplateOutlet="copyContent" />
+              </button>
             }
           }
 
           @if (canEdit()) {
             <cog-icon-button
+              size="lg"
               name="pencil"
               [title]="t('chat.message.edit')"
               (click)="startEdit()"
@@ -173,6 +199,7 @@ import {
 
           @if (canRegenerate()) {
             <cog-icon-button
+              size="lg"
               name="rotate-cw"
               [title]="t('chat.message.regenerate')"
               (click)="onRegenerate()"
@@ -182,6 +209,7 @@ import {
           @if (canDownload()) {
             <span class="message-list-item__download-wrap">
               <cog-icon-button
+                size="lg"
                 name="download"
                 [tone]="downloadFailed() ? 'danger' : undefined"
                 [title]="
@@ -208,6 +236,7 @@ import {
 
           @if (message.expires) {
             <cog-icon-button
+              size="lg"
               name="pin"
               [title]="t('chat.message.keep')"
               (click)="onKeepMessage(message)"
@@ -220,6 +249,7 @@ import {
           ) {
             <span class="message-list-item__privacy-wrap">
               <cog-icon-button
+                size="lg"
                 name="shield-check"
                 [title]="t('chat.privacy.seeDetails')"
                 [selected]="privacyPopoverOpen()"
@@ -241,17 +271,47 @@ import {
           }
 
           @if (message.record_id && !message.decryptedData.deleted) {
-            <cog-icon-button
-              name="x"
-              [title]="t('chat.message.delete')"
-              (click)="onDeleteMessage(message)"
-            />
+            <span
+              class="message-list-item__more-wrap"
+              tabindex="-1"
+              (focusout)="onMoreFocusOut($event)"
+              (keydown.escape)="moreOpen.set(false); moreButton.focus()"
+            >
+              <button
+                type="button"
+                #moreButton
+                class="message-list-item__action"
+                [attr.aria-expanded]="moreOpen()"
+                [title]="t('chat.message.more')"
+                [attr.aria-label]="t('chat.message.more')"
+                (click)="toggleMore($event)"
+              >
+                <cog-icon name="more-horizontal" [size]="16" tone="current" />
+              </button>
+              @if (moreOpen()) {
+                <div class="message-list-item__more-pop" cogAnchoredPopover>
+                  <cog-button
+                    size="lg"
+                    appearance="danger"
+                    (click)="
+                      moreOpen.set(false); moreButton.focus(); onDeleteMessage(message)
+                    "
+                  >
+                    {{ t('chat.message.delete') }}
+                  </cog-button>
+                </div>
+              }
+            </span>
           }
         </ng-template>
 
         @if (isMessageFromUser(message.decryptedData)) {
           <div class="message-list-item__user">
-            <cog-user-message [meta]="userMeta()" [branchCount]="branchPointCount()">
+            <cog-user-message
+              [encrypted]="!temporary()"
+              [meta]="userMeta()"
+              [branchCount]="branchPointCount()"
+            >
               @if (isEditing()) {
                 <div class="message-list-item__edit">
                   <textarea
@@ -304,7 +364,7 @@ import {
 
               <!--
                 The actions div must stay a near-top-level child of
-                cog-user-message so it projects into the hover-only actions slot
+                cog-user-message so it projects into the actions slot
                 outside the bubble. Nesting it deeper (e.g. inside the edit
                 @else above) breaks [cogMessageActions] projection and the
                 buttons fall back into the bubble body, always visible.
@@ -323,6 +383,7 @@ import {
             <cog-assistant-message
               [model]="assistantLabel()"
               [showActions]="false"
+              [encrypted]="!temporary()"
               [encryptedLabel]="t('chat.message.encrypted')"
               [typingLabel]="t('a11y.assistantTyping')"
               [versionsTitle]="t('a11y.branchVersions', { count: branchPointCount() })"
@@ -634,9 +695,52 @@ import {
 
     .message-list-item__actions {
       display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      align-items: center;
       gap: var(--cog-space-050);
     }
 
+    .message-list-item__action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--cog-space-075);
+      min-height: var(--cog-space-500);
+      min-width: var(--cog-space-500);
+      padding: 0 var(--cog-space-100);
+      border: 0;
+      border-radius: var(--cog-radius-xs);
+      background: transparent;
+      color: var(--cog-text-subtle);
+      font: inherit;
+      font-size: var(--cog-fs-label);
+      cursor: pointer;
+    }
+    @media (max-width: 480px) {
+      .message-list-item__actions {
+        gap: 0;
+      }
+      .message-list-item__action {
+        padding-inline: var(--cog-space-050);
+      }
+    }
+    .message-list-item__action:hover,
+    .message-list-item__action[aria-expanded='true'] {
+      background: var(--cog-surface-hover);
+    }
+    .message-list-item__action:focus-visible {
+      outline: var(--cog-border-width-strong) solid var(--cog-brand);
+    }
+    .message-list-item__more-pop {
+      position: fixed;
+      z-index: 60;
+      padding: var(--cog-space-050);
+      background: var(--cog-surface);
+      border-radius: var(--cog-radius-sm);
+      box-shadow: var(--cog-shadow-overlay);
+    }
+    .message-list-item__more-wrap,
     .message-list-item__copy-wrap {
       position: relative;
       display: inline-flex;
@@ -922,6 +1026,10 @@ export class MessageListItemComponent implements OnChanges {
 
   // Copy-options menu (only offered for messages containing redactions).
   readonly copyMenuOpen = signal(false);
+  readonly moreOpen = signal(false);
+  protected readonly temporary = computed(() =>
+    this._conversationService.isTemporaryConversation(),
+  );
   readonly privacyPopoverOpen = signal(false);
 
   // Reasoning disclosure: null means "follow the default" (open while the
@@ -1186,31 +1294,51 @@ export class MessageListItemComponent implements OnChanges {
 
   copyMenuItems(): CognosMenuItem[] {
     return [
-      { title: this._transloco.translate('chat.message.copyWithValues'), icon: 'copy' },
       {
         title: this._transloco.translate('chat.message.copyRedacted'),
         icon: 'shield-check',
       },
+      { title: this._transloco.translate('chat.message.copyWithValues'), icon: 'copy' },
     ];
   }
 
   toggleCopyMenu(event: Event): void {
     event.preventDefault();
     event.stopPropagation();
+    this.moreOpen.set(false);
     this.copyMenuOpen.update((open) => !open);
   }
 
   onCopySelect(index: number): void {
     const content = this.message?.decryptedData.content ?? '';
-    const text = index === 0 ? this.hydrated(content) : this.redactedCopy(content);
+    const text = index === 1 ? this.hydrated(content) : this.redactedCopy(content);
     void globalThis.navigator?.clipboard?.writeText(text);
     this.onCopied();
     this.copyMenuOpen.set(false);
   }
 
-  // Close the copy/download menus when clicking anywhere outside this message item.
+  toggleMore(event: Event): void {
+    event.stopPropagation();
+    if (event.currentTarget instanceof HTMLButtonElement) event.currentTarget.focus();
+    this.copyMenuOpen.set(false);
+    this.downloadMenuOpen.set(false);
+    this.privacyPopoverOpen.set(false);
+    this.moreOpen.update((open) => !open);
+  }
+
+  onMoreFocusOut(event: FocusEvent): void {
+    if (
+      event.relatedTarget instanceof Node &&
+      event.currentTarget instanceof Node &&
+      !event.currentTarget.contains(event.relatedTarget)
+    ) {
+      this.moreOpen.set(false);
+    }
+  }
+
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
+    this.moreOpen.set(false);
     if (
       !this.copyMenuOpen() &&
       !this.downloadMenuOpen() &&
@@ -1550,6 +1678,7 @@ export class MessageListItemComponent implements OnChanges {
   toggleDownloadMenu(event: Event): void {
     event.preventDefault();
     event.stopPropagation();
+    this.moreOpen.set(false);
     this.downloadMenuOpen.update((open) => !open);
   }
 
@@ -1681,14 +1810,18 @@ export class MessageListItemComponent implements OnChanges {
       this._conversationService.conversation()?.record.retention_days,
       this._authService.defaultRetentionDays(),
     );
-    return privacyReceiptLine(served, days, (key, params) =>
-      this._transloco.translate(key, params),
+    return privacyReceiptLine(
+      served,
+      days,
+      (key, params) => this._transloco.translate(key, params),
+      this.temporary(),
     );
   }
 
   togglePrivacyPopover(event: Event): void {
     event.preventDefault();
     event.stopPropagation();
+    this.moreOpen.set(false);
     this.privacyPopoverOpen.update((open) => !open);
   }
 
@@ -1701,6 +1834,7 @@ export class MessageListItemComponent implements OnChanges {
   userMeta() {
     const time = this.formatTimestamp(this.message?.createdAt);
 
+    if (this.temporary()) return time;
     return time
       ? this._transloco.translate('chat.message.encryptedWithTime', { time })
       : this._transloco.translate('chat.message.encrypted');

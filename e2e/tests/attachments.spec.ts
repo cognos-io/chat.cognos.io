@@ -65,6 +65,7 @@ test.describe('composer attachments', () => {
     const chip = page.getByTestId('attachment-chip');
     await expect(chip).toBeVisible();
     await expect(chip).toContainText('notes.txt');
+    await expect(chip).toContainText('Text checked · 0 redacted');
 
     await page.getByLabel(COMPOSER_LABEL).fill('Summarise the attached file');
     // Send is blocked until the attachment finishes processing + uploading.
@@ -141,7 +142,20 @@ test.describe('composer attachments', () => {
       `# Personal Information\n\nmy name is ${email}.\n\nMy IBAN is ${iban}\n`,
     );
 
-    await expect(page.getByTestId('attachment-chip')).toContainText('sensitive.md');
+    const chip = page.getByTestId('attachment-chip');
+    await expect(chip).toContainText('sensitive.md');
+    await expect(chip).toContainText(/Text checked · [1-9]\d* redacted/);
+    await expect(chip.getByText(email)).toBeHidden();
+    await chip.locator('summary').click();
+    await expect(chip.getByText(email)).toBeVisible();
+    await expect(chip.getByText(iban)).toBeVisible();
+    await chip.locator('summary').click();
+    await page.getByLabel(COMPOSER_LABEL).fill(email);
+    const promptStatus = page.getByText(/Redacting 1 sensitive value/);
+    await expect(promptStatus).toBeVisible();
+    await page.getByLabel(COMPOSER_LABEL).clear();
+    await expect(promptStatus).toBeHidden();
+    await expect(chip).toContainText('Text checked');
 
     await page.getByLabel(COMPOSER_LABEL).fill('Summarise the attached file');
     const send = page.getByRole('button', { name: /^send$/i });
@@ -392,11 +406,39 @@ test.describe('composer attachments', () => {
 
     // It appears as a ready composer attachment again.
     await expect(page.getByTestId('attachment-chip')).toContainText('libfile.txt');
+    await expect(page.getByTestId('attachment-chip')).toContainText(
+      'Text checked · 0 redacted',
+    );
     await page.getByLabel(COMPOSER_LABEL).fill('reuse the file');
     const send = page.getByRole('button', { name: /^send$/i });
     await expect(send).toBeEnabled();
     await send.click();
     await expect(page.getByText('Mocked assistant reply').nth(1)).toBeVisible();
+
+    await page.getByRole('button', { name: 'Conversation menu', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Delete', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: /^Delete .+\?$/ });
+    await expect(dialog).toContainText('libfile.txt');
+    await expect(dialog.getByRole('link', { name: 'Manage files' })).toHaveAttribute(
+      'href',
+      '/account/library',
+    );
+    await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeVisible();
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toHaveCount(0);
+    await page.getByRole('button', { name: 'Open conversation menu' }).click();
+    await page.getByRole('menuitem', { name: 'Delete', exact: true }).click();
+    await expect(dialog).toContainText('libfile.txt');
+    const deleted = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'DELETE' &&
+        response.url().includes('/api/v1/conversations/'),
+    );
+    await dialog.getByRole('button', { name: 'Delete chat' }).click();
+    expect((await deleted).ok()).toBeTruthy();
+    await expect(page).toHaveURL(/\/$/);
+    await page.goto('/account/library');
+    await expect(page.getByTestId('library-page-list')).toContainText('libfile.txt');
   });
 
   test('reusing a redacted library file in a new chat hydrates its placeholders', async ({

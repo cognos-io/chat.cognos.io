@@ -262,7 +262,7 @@ describe('ChatHeaderComponent', () => {
     fixture.detectChanges();
 
     expect(component.menuItems().map((item) => item.title)).toEqual([
-      'Share',
+      'Share entire chat',
       'Rename',
       'Export',
       'Duplicate chat',
@@ -339,7 +339,9 @@ describe('ChatHeaderComponent', () => {
     isMobile.set(true);
     fixture.detectChanges();
 
-    const shareItem = component.menuItems().find((item) => item.title === 'Share');
+    const shareItem = component
+      .menuItems()
+      .find((item) => item.title === 'Share entire chat');
     expect(shareItem?.disabled).toBe(true);
   });
 

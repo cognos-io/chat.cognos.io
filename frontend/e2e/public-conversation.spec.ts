@@ -304,6 +304,7 @@ test('renders the branching message tree with the active path and lets readers s
   await expect(switcher).toContainText('2 / 2');
 
   // Stepping back swaps the active branch to the first answer.
+  await page.getByText('Second answer').hover();
   await page.getByRole('button', { name: 'Previous response' }).click();
   await expect(page.getByText('First answer')).toBeVisible();
   await expect(page.getByText('Second answer')).toBeHidden();

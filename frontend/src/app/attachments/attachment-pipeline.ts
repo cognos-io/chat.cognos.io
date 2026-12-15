@@ -173,17 +173,17 @@ export const processAttachment = async (
   let redactionEntries: RedactionEntry[] | undefined;
   if (input.redact && providerTextContext && providerTextContext.trim().length > 0) {
     const candidates = detectSensitiveText(providerTextContext);
-    if (candidates.length > 0) {
-      const redacted = applyRedactions(
-        providerTextContext,
-        candidates,
-        [],
-        defaultTokenGenerator,
-        { kind: 'attachment', id: clientAttachmentId },
-      );
-      providerTextContext = redacted.redactedText;
-      redactionEntries = redacted.newEntries;
-    }
+    // An empty array records that we checked and found no matches. Missing
+    // mappings mean a skipped check or a legacy file with unknown status.
+    const redacted = applyRedactions(
+      providerTextContext,
+      candidates,
+      [],
+      defaultTokenGenerator,
+      { kind: 'attachment', id: clientAttachmentId },
+    );
+    providerTextContext = redacted.redactedText;
+    redactionEntries = redacted.newEntries;
   }
 
   const manifest: AttachmentManifestV1 = {

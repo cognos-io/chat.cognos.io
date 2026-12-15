@@ -22,8 +22,9 @@ export const privacyReceiptLine = (
   served: ServedModelInfo,
   effectiveDays: number,
   t: TranslateFn,
+  temporary = false,
 ): string =>
-  t('chat.privacy.receipt', {
+  t(temporary ? 'chat.privacy.temporaryReceipt' : 'chat.privacy.receipt', {
     model: served.modelName,
     region: gatewayLabel(served.region, t),
     retention: autoDeleteValue(effectiveDays, t),
@@ -31,6 +32,7 @@ export const privacyReceiptLine = (
 
 export interface PrivacyPanelContentInputs {
   served: ServedModelInfo;
+  temporary?: boolean;
   effectiveRetentionDays: number;
   securityUrl: string;
   subprocessorsUrl: string;
@@ -44,6 +46,7 @@ export interface PrivacyPanelContentInputs {
 // region instead of the old hardcoded "Swiss compute".
 export const buildPrivacyPanelContent = ({
   served,
+  temporary,
   effectiveRetentionDays,
   securityUrl,
   subprocessorsUrl,
@@ -59,8 +62,12 @@ export const buildPrivacyPanelContent = ({
     items: [
       {
         icon: 'lock',
-        title: t('chat.privacy.items.stored.title'),
-        copy: t('chat.privacy.items.stored.copy'),
+        title: t(
+          temporary ? 'chat.empty.noHistory' : 'chat.privacy.items.stored.title',
+        ),
+        copy: t(
+          temporary ? 'chat.empty.incognitoBody' : 'chat.privacy.items.stored.copy',
+        ),
       },
       {
         icon: 'eye-off',
@@ -100,7 +107,9 @@ export const buildPrivacyPanelContent = ({
       {
         icon: 'eraser',
         label: t('chat.privacy.rows.autoDelete'),
-        value: autoDeleteValue(effectiveRetentionDays, t),
+        value: temporary
+          ? t('chat.empty.noHistory')
+          : autoDeleteValue(effectiveRetentionDays, t),
       },
     ],
     keysLabel: t('chat.privacy.keysLabel'),

@@ -143,20 +143,25 @@ export class AttachmentLibraryService {
           Base64.toUint8Array(artifact.key),
         );
         const rawText = new TextDecoder().decode(plaintext);
-        const entries = file.manifest.redactions ?? [];
-        // Re-derive the redacted text by reusing the stored mappings, so the
-        // provider sees the same stable placeholders as the original upload.
-        const candidates = detectSensitiveText(rawText);
-        const redactedText =
-          entries.length > 0 && candidates.length > 0
-            ? applyRedactions(rawText, candidates, entries, defaultTokenGenerator)
-                .redactedText
-            : rawText;
+        const entries = file.manifest.redactions;
+        // Preserve skipped checks. For checked files use only mappings actually
+        // applied on reuse, including any matches added by newer detectors.
+        const result = entries
+          ? applyRedactions(
+              rawText,
+              detectSensitiveText(rawText),
+              entries,
+              defaultTokenGenerator,
+            )
+          : undefined;
+        const tokens = new Set(result?.tokens);
         return {
           ...base,
-          textContext: redactedText,
+          textContext: result?.redactedText ?? rawText,
           contextTruncated: file.manifest.ai.context_truncated,
-          redactionEntries: entries.length > 0 ? entries : undefined,
+          redactionEntries: entries
+            ?.concat(result?.newEntries ?? [])
+            .filter((entry) => tokens.has(entry.token)),
         };
       }),
     );

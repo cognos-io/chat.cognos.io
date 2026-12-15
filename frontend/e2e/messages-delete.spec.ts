@@ -128,6 +128,7 @@ test('deleting a message replaces it with a tombstone and keeps the thread', asy
   await expect(assistant.getByText('The secret answer.')).toBeVisible();
 
   await assistant.hover();
+  await assistant.getByRole('button', { name: 'More', exact: true }).click();
   await assistant.getByRole('button', { name: 'Delete message' }).click();
   await page.getByRole('button', { name: 'Yes' }).click();
 
