@@ -2187,13 +2187,13 @@ export class MessageService {
       return of([]);
     }
     return forkJoin(
-      refs.map((ref) =>
+      refs.map((ref, index) =>
         this._attachmentLibrary.materializeById(ref.attachmentId).pipe(
           map((sel): CompleteAttachmentContext | null =>
             sel
               ? {
                   attachmentId: sel.record.id,
-                  displayName: sel.fileName,
+                  displayName: `previous-file-${index + 1}`,
                   detectedMimeType: sel.mimeType,
                   processorId: sel.processorId ?? 'library',
                   textContext: sel.textContext,

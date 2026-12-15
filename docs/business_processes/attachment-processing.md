@@ -62,6 +62,10 @@ sequenceDiagram
 
 ## Hard rules
 
+- The browser uses numbered names such as `file-1` for the current selection and
+  `previous-file-1` for earlier files in a follow-up request. The Library keeps the
+  original name in the encrypted manifest. A name inside file content can still be visible.
+
 1. **Fail closed.** Unsupported type means no upload.
 2. **Encrypt for the owner.** Give the original file and each derived artefact a fresh
    256-bit `secretbox` key. Keep those keys inside the owner-only manifest.

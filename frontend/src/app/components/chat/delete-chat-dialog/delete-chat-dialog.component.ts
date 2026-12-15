@@ -23,7 +23,7 @@ export function confirmChatDeletion(
   const title = i18n.translate('chat.deleteChat.title', {
     title: conversation.decryptedData.title || i18n.translate('chat.header.newChat'),
   });
-  return dialog.open<boolean>(DeleteChatDialogComponent, {
+  return dialog.open<{ hasFiles: boolean }>(DeleteChatDialogComponent, {
     ...cognosDialogOptions(title),
     data: { title, conversation },
   }).closed;
@@ -55,7 +55,7 @@ export function confirmChatDeletion(
       [title]="data.title"
       [closeLabel]="t('common.close')"
       [footer]="true"
-      (close)="dialog.close(false)"
+      (close)="dialog.close()"
     >
       <p>{{ t('chat.deleteChat.body') }}</p>
       @if (files().length) {
@@ -67,22 +67,24 @@ export function confirmChatDeletion(
           }
         </ul>
       }
-      <a routerLink="/account/library" (click)="dialog.close(false)">{{
+      <a routerLink="/account/library" (click)="dialog.close()">{{
         t('chat.deleteChat.manage')
       }}</a>
       <cog-dialog-actions cogDialogFooter>
-        <cog-button appearance="subtle" (click)="dialog.close(false)">{{
+        <cog-button appearance="subtle" (click)="dialog.close()">{{
           t('common.cancel')
         }}</cog-button>
-        <cog-button appearance="danger" (click)="dialog.close(true)">{{
-          t('chat.deleteChat.confirm')
-        }}</cog-button>
+        <cog-button
+          appearance="danger"
+          (click)="dialog.close({ hasFiles: files().length > 0 })"
+          >{{ t('chat.deleteChat.confirm') }}</cog-button
+        >
       </cog-dialog-actions>
     </cog-dialog-surface>
   `,
 })
 export class DeleteChatDialogComponent {
-  readonly dialog = inject(DialogRef<boolean>);
+  readonly dialog = inject(DialogRef<{ hasFiles: boolean }>);
   readonly data: { title: string; conversation: Conversation } = inject(DIALOG_DATA);
   readonly files = toSignal(
     inject(MessageService).recentUploadNames(this.data.conversation),

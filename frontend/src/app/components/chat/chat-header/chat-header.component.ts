@@ -734,7 +734,10 @@ export class ChatHeaderComponent {
     confirmChatDeletion(this._dialog, this._transloco, conversation).subscribe(
       (result) => {
         if (result) {
-          this.conversationService.deleteConversation$.next(conversationId);
+          this.conversationService.deleteConversation$.next({
+            conversationId,
+            hasFiles: result.hasFiles,
+          });
         }
       },
     );

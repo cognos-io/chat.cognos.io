@@ -414,7 +414,9 @@ describe('ChatHeaderComponent', () => {
     component.onMenuSelect(component.menuItems().length - 1);
 
     expect(dialogOpen).toHaveBeenCalledTimes(1);
-    expect(deleteConversation$.next).toHaveBeenCalledWith('c-1');
+    expect(deleteConversation$.next).toHaveBeenCalledWith(
+      expect.objectContaining({ conversationId: 'c-1' }),
+    );
     expect(router.navigate).not.toHaveBeenCalled();
   });
 

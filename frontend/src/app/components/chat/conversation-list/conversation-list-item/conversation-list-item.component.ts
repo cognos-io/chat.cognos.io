@@ -309,7 +309,10 @@ export class ConversationListItemComponent {
     confirmChatDeletion(this._dialog, this._transloco, this.conversation).subscribe(
       (result) => {
         if (result) {
-          this._conversationService.deleteConversation$.next(conversationId);
+          this._conversationService.deleteConversation$.next({
+            conversationId,
+            hasFiles: result.hasFiles,
+          });
         }
       },
     );

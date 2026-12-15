@@ -164,7 +164,8 @@ test.describe('composer attachments', () => {
     const preview = page.getByRole('dialog', { name: 'Preview message and files' });
     await expect(preview).toHaveCount(0);
     await page.getByRole('button', { name: 'Preview message and files' }).click();
-    await expect(preview).toContainText('Ava-Meyer.md');
+    await expect(preview).toContainText('file-1', { timeout: 1500 });
+    await expect(preview).not.toContainText('Ava-Meyer');
     await expect(preview).toContainText(/Summarise for \[\[PII_EMAIL_/);
     await expect(preview).not.toContainText('@');
     const preparedPrompt = await preview.locator('pre').first().innerText();
@@ -182,7 +183,8 @@ test.describe('composer attachments', () => {
       s.replace(/\[\[PII_EMAIL_[A-Z0-9]+\]\]/g, '[email]');
     expect(normalise(sentPrompt)).toBe(normalise(preparedPrompt));
     expect(text).toBe(prepared);
-    expect(sentContexts?.[0]).toMatchObject({ display_name: 'Ava-Meyer.md' });
+    expect(sentContexts?.[0]).toMatchObject({ display_name: 'file-1' });
+    expect(JSON.stringify(sentContexts)).not.toContain('Ava-Meyer');
     expect(text).not.toContain(iban);
     expect(text).not.toContain(email);
     expect(text).toMatch(/\[\[PII_IBAN_[A-Z0-9]+\]\]/);
@@ -533,6 +535,8 @@ test.describe('composer attachments', () => {
     // stateless model can answer about the file it was given earlier.
     const followUpRequests = sentContexts.slice(beforeFollowUp);
     expect(followUpRequests.length).toBeGreaterThan(0);
+    expect(JSON.stringify(sentContexts)).not.toContain('cognos_test.txt');
+    expect(JSON.stringify(followUpRequests)).toContain('previous-file-1');
     expect(
       followUpRequests.some((contexts) => contexts.some((c) => !!c.attachment_id)),
     ).toBe(true);
@@ -601,6 +605,10 @@ test.describe('composer attachments', () => {
     await expect(remove.getByRole('button', { name: 'Cancel' })).toBeVisible();
     await remove.getByRole('button', { name: 'Remove file' }).click();
     await expect(page.getByTestId('library-page-list')).toHaveCount(0);
+
+    await expect(page.getByText('File removed from Library')).toBeVisible({
+      timeout: 1500,
+    });
 
     // Back in the chat that used it, the message now shows a removed tombstone.
     await page.goto(chatUrl);

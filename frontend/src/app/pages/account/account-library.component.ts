@@ -528,7 +528,10 @@ export class AccountLibraryComponent {
     }
     this._library.remove(file.id).subscribe({
       next: () =>
-        this._toast.notify({ title: this._transloco.translate('library.remove') }),
+        this._toast.notify({
+          title: this._transloco.translate('library.removed'),
+          tone: 'success',
+        }),
       error: () => undefined,
     });
   }

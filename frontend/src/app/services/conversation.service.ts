@@ -85,7 +85,10 @@ export class ConversationService {
   private readonly _newConversation$ = this.newConversation$.pipe(
     map((data) => ({ ...data, title: data.title.trim() })),
   );
-  readonly deleteConversation$ = new Subject<string>(); // conversationId
+  readonly deleteConversation$ = new Subject<{
+    conversationId: string;
+    hasFiles: boolean;
+  }>();
 
   // state
   private state = signalSlice({
@@ -174,7 +177,7 @@ export class ConversationService {
       // When deleteConversation emits, delete the conversation
       (state) =>
         this.deleteConversation$.pipe(
-          concatMap((conversationId) =>
+          concatMap(({ conversationId, hasFiles }) =>
             this.deleteConversation(conversationId).pipe(
               catchError((error) => {
                 console.error(error);
@@ -188,7 +191,8 @@ export class ConversationService {
                 }
                 this.toast.notify({
                   title: this.i18n.translate('chat.deleteChat.deleted'),
-                  duration: 8000,
+                  // Keep the review action available when the confirmation listed files.
+                  duration: hasFiles ? 0 : 8000,
                   action: {
                     label: this.i18n.translate('library.reviewUnused'),
                     onClick: () =>
