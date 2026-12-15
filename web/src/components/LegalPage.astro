@@ -75,6 +75,12 @@ const tocLabel = t('pages.tocLabel');
   updatedValue={t(`${base}.effectiveDate`)}
   t={t}
 >
+  {page === 'privacy' && lang !== 'en' && (
+    <p role="note" class="privacy-translation">
+      {t('pages.privacy.translation')}{' '}
+      <a href="/privacy" hreflang="en">{t('pages.privacy.original')}</a>
+    </p>
+  )}
   {
     intro.length > 0 && (
       <div class="text-page__intro">
@@ -84,6 +90,12 @@ const tocLabel = t('pages.tocLabel');
       </div>
     )
   }
+  {page === 'privacy' && (
+    <p class="privacy-scope">
+      <strong>{t('features.items.2.title')}</strong>{' '}
+      {t('features.items.2.body')}{' '}{t('security.items.2.body')}
+    </p>
+  )}
   {
     sections.map((section, index) => (
       <section id={`section-${index + 1}`}>
@@ -98,3 +110,14 @@ const tocLabel = t('pages.tocLabel');
     ))
   }
 </TextPage>
+
+<style>
+  .privacy-translation,
+  .privacy-scope {
+    border-inline-start: var(--cog-space-050) solid var(--cog-brand);
+    padding: var(--cog-space-200);
+    background:var(--cog-surface-sunken);
+    color:var(--cog-text);
+    margin-block:var(--cog-space-200);
+  }
+</style>

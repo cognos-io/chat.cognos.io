@@ -195,8 +195,8 @@
         "body": "Cognos versteckt erkannte E-Mails, Bankdaten, Ausweisnummern und Passwörter vor dem Senden. Prüfe die Vorschau, denn die Erkennung findet vielleicht nicht alles."
       },
       {
-        "title": "Du wählst, wo alles läuft",
-        "body": "Halte alles in der Schweiz, oder öffne dich für Europa und mehr KI-Modelle zur Auswahl.",
+        "title": "Wähle, wo die KI läuft",
+        "body": "Wähle die Schweiz, um nur KI-Modelle zu nutzen, die in der Schweiz laufen.",
         "pills": ["Schweiz", "Europa", "Kein Training"]
       },
       {
@@ -266,8 +266,8 @@
         "body": "Deine Worte trainieren niemandes Modell. Nicht unseres, nicht das der KI. Nie."
       },
       {
-        "title": "Nur Schweiz oder Europa",
-        "body": "Deine Nachrichten laufen unter strengen europäischen Datenschutzgesetzen. Du wählst, wo."
+        "title": "Wo deine Chats gespeichert sind",
+        "body": "Cognos betreibt den Hauptdienst in Deutschland und speichert verschlüsselte Chats in Europa. Die Wahl der KI-Region ändert den Speicherort nicht."
       },
       {
         "title": "Nur du hast den Schlüssel",
@@ -323,8 +323,618 @@
       "eyebrow": "Datenschutz",
       "title": "Datenschutzerklärung",
       "lead": "Wie wir mit deinen Daten umgehen - verständlich und mit Privatsphäre zuerst.",
-      "effectiveLabel": "Gültig ab",
-      "effectiveDate": "10. Juli 2026"
+      "effectiveLabel": "Zuletzt aktualisiert",
+      "effectiveDate": "10. Juli 2026",
+      "facts": [
+        {
+          "label": "Verantwortliche",
+          "value": "Climacrux GmbH"
+        },
+        {
+          "label": "Kontakt für Datenschutzfragen",
+          "value": "support@cognos.io"
+        }
+      ],
+      "intro": [
+        {
+          "p": "Cognos ist eine verschlüsselte KI-Chat-App der <b>Climacrux GmbH</b>, St. Niklausenstrasse 96, 6047 Kastanienbaum, Schweiz."
+        },
+        {
+          "p": "Wir haben Cognos entwickelt, damit du mit KI private Gespräche führen kannst, die dir weiterhelfen. Diese Datenschutzerklärung erläutert, welche Daten wir erheben, wie wir sie verwenden und worauf wir bewusst verzichten."
+        },
+        {
+          "p": "Bei Fragen zum Datenschutz erreichst du uns unter <a href=\"mailto:support@cognos.io\">support@cognos.io</a>."
+        }
+      ],
+      "sections": [
+        {
+          "heading": "Das Wichtigste in Kürze",
+          "blocks": [
+            {
+              "p": "Cognos speichert deinen Chatverlauf verschlüsselt."
+            },
+            {
+              "p": "Das bedeutet für dich:"
+            },
+            {
+              "ul": [
+                "<b>Dein gespeicherter Chatverlauf ist so verschlüsselt, dass Cognos ihn im Speicher nicht lesen kann.</b>",
+                "<b>Wenn du eine KI-Anfrage sendest, verarbeiten unsere Server und der ausgewählte KI-Anbieter sie in lesbarer Form, damit die KI antworten kann.</b>",
+                "<b>Wir verwenden deine Chats nicht zum Trainieren unserer eigenen Modelle.</b>",
+                "<b>Wir verkaufen deine Personendaten nicht.</b>",
+                "<b>Wir geben deine Daten nicht zu Werbezwecken weiter.</b>",
+                "<b>Wir verpflichten zugelassene KI-Anbieter, Chats aus Cognos nicht zum Training zu verwenden.</b>"
+              ]
+            },
+            {
+              "p": "Die Verschlüsselung schützt den gespeicherten Verlauf. Sie gilt nicht durchgehend für den gesamten Weg deiner KI-Anfrage. Wenn du eine Nachricht sendest, muss sie verarbeitet werden, damit die KI antworten kann."
+            }
+          ]
+        },
+        {
+          "heading": "Wer ist für deine Daten verantwortlich?",
+          "blocks": [
+            {
+              "p": "Für die Datenverarbeitung ist folgendes Unternehmen verantwortlich:"
+            },
+            {
+              "p": "<b>Climacrux GmbH</b><br>St. Niklausenstrasse 96<br>6047 Kastanienbaum<br>Schweiz"
+            },
+            {
+              "p": "E-Mail: <a href=\"mailto:support@cognos.io\">support@cognos.io</a>"
+            },
+            {
+              "p": "Wir haben keine Datenschutzbeauftragte und keinen Datenschutzbeauftragten ernannt. Eine Vertretung für die EU oder das Vereinigte Königreich haben wir bisher nicht bestätigt. Nach einer rechtlichen Prüfung können wir diesen Abschnitt aktualisieren."
+            }
+          ]
+        },
+        {
+          "heading": "Wer kann Cognos nutzen?",
+          "blocks": [
+            {
+              "p": "Cognos ist für Personen <b>ab 16 Jahren</b> vorgesehen, sofern vor Ort kein anderes gesetzliches Mindestalter gilt und eine rechtliche Prüfung keine andere Altersgrenze ergibt."
+            },
+            {
+              "p": "Cognos ist weltweit verfügbar. Wir richten uns vor allem an Menschen in der Schweiz, im Vereinigten Königreich, in Deutschland, Frankreich, Spanien, Portugal und Italien."
+            },
+            {
+              "p": "Diese Datenschutzerklärung gilt derzeit für die <b>Web-App von Cognos</b>."
+            }
+          ]
+        },
+        {
+          "heading": "Kontodaten",
+          "blocks": [
+            {
+              "p": "Wir erheben die Angaben, die wir brauchen, um dein Konto einzurichten, zu schützen und zu verwalten. Dazu gehören zum Beispiel:"
+            },
+            {
+              "ul": [
+                "E-Mail-Adresse",
+                "Passwort-Hash und Anmeldedaten (bei Konten mit E-Mail-Adresse und Passwort)",
+                "Kennungen deines Google-Kontos, wenn du «Mit Google fortfahren» wählst",
+                "bevorzugte Sprache, Darstellung, Modell und Datenschutzstufe",
+                "Symbol und Farbe deines Avatars",
+                "Status der Multi-Faktor-Authentifizierung (MFA), sofern aktiviert",
+                "Kontoeinstellungen und persönliche Präferenzen",
+                "Abrechnungsstatus und Angaben zur Zuordnung deines Abos"
+              ]
+            },
+            {
+              "p": "Du kannst dich derzeit mit E-Mail-Adresse und Passwort oder mit Google anmelden. Bei der Anmeldung mit Passwort kannst du eine Authenticator-App für die MFA verwenden. Wenn du dich mit Google anmeldest, erfährt Google, dass du Cognos nutzt. Dein Account-Schlüssel und deine Chatinhalte werden nie an Google gesendet."
+            }
+          ]
+        },
+        {
+          "heading": "Chatdaten",
+          "blocks": [
+            {
+              "p": "Deine Chats können Folgendes enthalten:"
+            },
+            {
+              "ul": [
+                "Nachrichten und Eingaben",
+                "Antworten der KI",
+                "generierte Inhalte",
+                "Gesprächstitel",
+                "Zusammenfassungen und Erinnerungen, die den Gesprächsverlauf verbessern",
+                "Informationen aus unterstützten Dateien, die der KI als Kontext dienen",
+                "Personas und Einstellungen",
+                "Zuordnungen zwischen unkenntlich gemachten Angaben und ihren Ersatzwerten"
+              ]
+            },
+            {
+              "p": "Dein Chatverlauf wird verschlüsselt gespeichert und auf deinem Gerät entschlüsselt. Cognos speichert deinen Account-Schlüssel nicht auf unseren Servern."
+            },
+            {
+              "p": "Wenn du eine KI-Anfrage sendest, verarbeiten die Server von Cognos und der ausgewählte KI-Anbieter deine Nachricht in lesbarer Form, damit die KI eine Antwort erstellen kann."
+            }
+          ]
+        },
+        {
+          "heading": "Dateien und Anhänge",
+          "blocks": [
+            {
+              "p": "Du kannst unterstützte Dateien hochladen, etwa Textdateien, Dokumente, PDF- und DOCX-Dateien, Bilder und Texte, die wie Programmcode aufgebaut sind."
+            },
+            {
+              "p": "Soweit möglich, werden die Inhalte in deinem Browser ausgelesen, sensible Angaben unkenntlich gemacht und die Dateien verschlüsselt. Die Verschlüsselung erfolgt vor dem Hochladen. Wenn du eine Datei in einer Nachricht verwendest, können Informationen daraus als Kontext an einen KI-Anbieter gesendet werden."
+            },
+            {
+              "p": "Wir verwenden hochgeladene Dateien nicht zum Trainieren von Modellen."
+            },
+            {
+              "p": "Wir haben keine Hinweise darauf gefunden, dass derzeit externe Anbieter für die Texterkennung (OCR), die Transkription, die Prüfung auf Schadsoftware oder das Hochladen von Audiodateien zum Einsatz kommen. Sollte sich das ändern, aktualisieren wir diese Datenschutzerklärung."
+            }
+          ]
+        },
+        {
+          "heading": "Abrechnungsdaten",
+          "blocks": [
+            {
+              "p": "<b>Paddle</b> wickelt die Zahlungen ab."
+            },
+            {
+              "p": "Cognos speichert keine vollständigen Zahlungskartendaten. Paddle verarbeitet die Kartendaten und kümmert sich um Steuern, Kaufabwicklung und Rechnungen."
+            },
+            {
+              "p": "Cognos kann folgende Daten speichern:"
+            },
+            {
+              "ul": [
+                "Kunden- und Abo-IDs bei Paddle",
+                "Abrechnungsstatus",
+                "Metadaten zu Rechnungen",
+                "Firmenname",
+                "Mehrwertsteuernummer",
+                "Rechnungsland",
+                "Daten zur verbuchten Nutzung",
+                "einzelne Angaben zur Anzeige deiner Karte, etwa Kartenmarke, letzte vier Ziffern oder Ablaufdatum, sofern Paddle sie bereitstellt"
+              ]
+            },
+            {
+              "p": "Abrechnungsdaten sind mit deinem Konto verknüpft, aber nicht mit deinen Chatinhalten."
+            }
+          ]
+        },
+        {
+          "heading": "Technische Daten und Nutzungsdaten",
+          "blocks": [
+            {
+              "p": "Für den Betrieb, die Sicherheit und die Abrechnung des Dienstes erheben wir in begrenztem Umfang Betriebsdaten. Dazu gehören zum Beispiel:"
+            },
+            {
+              "ul": [
+                "IP-Adresse",
+                "Browserkennung (User-Agent)",
+                "Zeitstempel",
+                "aufgerufene Routen und Status der Anfragen",
+                "Fehlerinformationen",
+                "verwendetes Modell",
+                "genutzter Anbieter",
+                "Datenschutzstufe",
+                "Anzahl der Tokens",
+                "Metadaten zu Kosten und Antwortzeiten",
+                "Kennungen für die Abrechnung"
+              ]
+            },
+            {
+              "p": "Wir protokollieren Eingaben, KI-Antworten, Nachrichteninhalte oder Verschlüsselungsschlüssel <b>nicht</b> absichtlich."
+            },
+            {
+              "p": "Infrastruktur- oder Analyseanbieter können anhand deiner IP-Adresse ungefähr bestimmen, in welcher Region du dich befindest. Wir erfassen deinen genauen Standort nicht."
+            }
+          ]
+        },
+        {
+          "heading": "Nutzungsanalyse",
+          "blocks": [
+            {
+              "p": "Cognos kann datenschutzfreundliche Analysedienste wie Plausible einsetzen, um anhand zusammengefasster Daten zu verstehen, wie das Produkt genutzt wird."
+            },
+            {
+              "p": "Wenn wir die Analyse aktivieren, soll sie ohne Cookies auskommen und weder Chatinhalte noch Eingaben, KI-Antworten oder persönliche Kennungen erfassen."
+            },
+            {
+              "p": "Wir verwenden keine Sitzungswiedergaben, Heatmaps oder Werbepixel. Wir zeichnen weder Tastatureingaben noch Bildschirminhalte auf."
+            },
+            {
+              "p": "Wir bemühen uns, die Signale «Do Not Track» und «Global Privacy Control» zu berücksichtigen, soweit sie anwendbar sind."
+            }
+          ]
+        },
+        {
+          "heading": "Wofür wir Daten verwenden",
+          "blocks": [
+            {
+              "p": "Wir verarbeiten Daten für folgende Zwecke:"
+            },
+            {
+              "ul": [
+                "den Chatdienst von Cognos bereitstellen",
+                "Chatverläufe verschlüsselt speichern",
+                "KI-Anfragen an ausgewählte Modelle und Anbieter weiterleiten",
+                "Konten, Anmeldungen und MFA verwalten",
+                "Abos und Abrechnungen bearbeiten",
+                "Support leisten",
+                "den Dienst schützen",
+                "Missbrauch verhindern",
+                "die für Betrieb und Sicherheit erforderlichen Protokolle führen",
+                "Cognos zuverlässiger und einfacher bedienbar machen",
+                "gesetzliche Pflichten erfüllen, einschliesslich Steuer- und Buchführungspflichten"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Rechtsgrundlagen",
+          "blocks": [
+            {
+              "p": "Soweit die Datenschutz-Grundverordnung (DSGVO) oder ähnliche Vorschriften gelten, stützen wir uns auf folgende Rechtsgrundlagen:"
+            },
+            {
+              "ul": [
+                "<b>Vertragserfüllung:</b> Wir stellen Cognos bereit, verwalten Konten, bearbeiten Abos und liefern KI-Antworten.",
+                "<b>Berechtigte Interessen:</b> Wir schützen den Dienst, verhindern Missbrauch, führen notwendige Protokolle, untersuchen Fehler und verbessern das Produkt.",
+                "<b>Rechtliche Verpflichtung:</b> Wir bewahren Unterlagen auf, die wir für Steuern, Buchhaltung und die Einhaltung gesetzlicher Vorgaben benötigen.",
+                "<b>Einwilligung:</b> Wo erforderlich, holen wir deine Einwilligung für freiwillige Marketingangebote oder nicht zwingend notwendige Analysen ein."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "KI-Anbieter und Weiterleitung an Modelle",
+          "blocks": [
+            {
+              "p": "Bei Cognos wählst du das Modell selbst. Welche Modelle dir zur Verfügung stehen, hängt von deiner Datenschutzstufe ab, etwa «Nur Schweiz», «EU» oder «Weltweit»."
+            },
+            {
+              "p": "Wenn du eine Nachricht sendest, leitet Cognos die Anfrage an den ausgewählten oder einen dafür zugelassenen KI-Anbieter weiter. Dieser verarbeitet die Eingabe und die Antwort, damit die KI antworten kann."
+            },
+            {
+              "p": "Wir verwenden deine Chats nicht zum Trainieren unserer eigenen Modelle."
+            },
+            {
+              "p": "Wir verpflichten zugelassene KI-Anbieter, die Daten von Personen, die Cognos nutzen, nicht zum Training zu verwenden. Wie lange die Anbieter Daten aufbewahren, hängt von unseren Verträgen und den Einstellungen beim jeweiligen Anbieter ab."
+            },
+            {
+              "p": "Zur aktuellen oder geplanten KI-Infrastruktur gehören:"
+            },
+            {
+              "ul": [
+                "Infomaniak für Modelle, die in der Schweiz betrieben werden",
+                "Requesty als Vermittlungsdienst in der EU",
+                "die zugrunde liegenden Modell- und Hostinganbieter, die wir auf unserer Seite zu den Unterauftragsverarbeitern aufführen"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Unterauftragsverarbeiter: Wer hilft uns beim Betrieb von Cognos?",
+          "blocks": [
+            {
+              "p": "Für den Betrieb von Cognos arbeiten wir mit wenigen Dienstleistern zusammen."
+            },
+            {
+              "p": "Sie helfen uns unter anderem dabei, die App zu betreiben, E-Mails zu versenden, Zahlungen abzuwickeln, verschlüsselte Sicherungskopien zu speichern, die Website bereitzustellen oder KI-Antworten zu liefern. Sie dürfen Personendaten nur zu diesen Zwecken verarbeiten."
+            },
+            {
+              "p": "Dabei ist folgender Unterschied wichtig:"
+            },
+            {
+              "ul": [
+                "Hosting- und Backup-Anbieter verarbeiten vor allem verschlüsselt gespeicherte Daten und technische Metadaten.",
+                "Abrechnungsdienstleister verarbeiten Zahlungs- und Rechnungsdaten.",
+                "E-Mail-Anbieter verarbeiten E-Mail-Adressen und Inhalte von E-Mails.",
+                "KI-Anbieter verarbeiten bei laufenden KI-Anfragen die Eingaben und Antworten in lesbarer Form, damit die KI antworten kann."
+              ]
+            },
+            {
+              "p": "Wir erlauben Dienstleistern weder den Verkauf von Personendaten aus Cognos noch deren Nutzung für Werbung."
+            },
+            {
+              "p": "Einige Anbieter verarbeiten ausschliesslich verschlüsselte Daten oder technische Metadaten. KI-Anbieter verarbeiten dagegen während einer Anfrage Eingaben und Antworten in lesbarer Form, damit die KI antworten kann. Der gespeicherte Chatverlauf bleibt verschlüsselt, sodass Cognos ihn im Speicher nicht lesen kann."
+            },
+            {
+              "p": "Auf der Seite <a href=\"/subprocessors\">Unterauftragsverarbeiter</a> findest du die vollständige, stets aktuelle Liste aller Anbieter. Dort siehst du, wer welche Daten wo verarbeitet."
+            },
+            {
+              "p": "Wir verpflichten die von Cognos eingesetzten KI-Anbieter, die Daten von Personen, die Cognos nutzen, nicht zum Trainieren von Modellen zu verwenden. Die genauen Bedingungen für die Aufbewahrung und Weiterleitung hängen vom Anbieter und der gewählten Datenschutzstufe ab. Wo erforderlich, treffen wir vertragliche Schutzvorkehrungen. Dazu gehören Vereinbarungen zur Auftragsverarbeitung und Schutzmassnahmen für internationale Datenübermittlungen."
+            }
+          ]
+        },
+        {
+          "heading": "Verschlüsselung und Sicherheit",
+          "blocks": [
+            {
+              "p": "Für die Speicherung verschlüsselt Cognos die Chatdaten direkt auf deinem Gerät."
+            },
+            {
+              "p": "Das bedeutet im Einzelnen:"
+            },
+            {
+              "ul": [
+                "Dein Chatverlauf wird verschlüsselt gespeichert.",
+                "Dateien und Anhänge werden verschlüsselt gespeichert.",
+                "Gesprächstitel, Zusammenfassungen, Erinnerungen, Personas, Verzeichnisse der Anhänge, Artefakte und Zuordnungen für unkenntlich gemachte Angaben werden verschlüsselt gespeichert.",
+                "Dein Account-Schlüssel wird auf deinem Gerät erstellt und nicht an die Server von Cognos gesendet.",
+                "Private Schlüssel werden vor der Sicherung auf deinem Gerät verschlüsselt.",
+                "Schlüssel für Gespräche und Dateien werden für die jeweils berechtigten Personen verschlüsselt oder versiegelt.",
+                "Laufende KI-Anfragen werden in lesbarer Form verarbeitet, damit die KI antworten kann."
+              ]
+            },
+            {
+              "p": "Ausserdem setzen wir unter anderem folgende Sicherheitsmassnahmen ein:"
+            },
+            {
+              "ul": [
+                "TLS-Verschlüsselung bei der Übertragung",
+                "Zugriffskontrollen",
+                "Berechtigungsprüfungen für einzelne Routen",
+                "Unterstützung für MFA",
+                "Begrenzung der Anzahl von Anfragen pro Zeiteinheit",
+                "Anmeldesperre nach fehlgeschlagenen Passwortversuchen",
+                "speziell abgesicherte Container",
+                "Firewall-Regeln",
+                "Sicherungskopien",
+                "Überwachung des laufenden Betriebs"
+              ]
+            },
+            {
+              "p": "Mitarbeitende von Cognos sollten gespeicherte Chatinhalte in der Datenbank nicht lesen können. Ihr Zugriff auf die Produktivsysteme ist eingeschränkt. Sie dürfen die lesbaren Inhalte laufender Anfragen nur einsehen, wenn dies aus Sicherheits- oder Betriebsgründen zwingend erforderlich und ausdrücklich genehmigt ist."
+            },
+            {
+              "p": "Wir haben Verfahren für den Umgang mit Vorfällen festgelegt. Nur befugte Mitarbeitende erhalten Zugriff auf die Produktivsysteme, soweit sie ihn für ihre Aufgaben benötigen. Wir protokollieren und überprüfen diese Zugriffe."
+            }
+          ]
+        },
+        {
+          "heading": "Worauf wir verzichten",
+          "blocks": [
+            {
+              "p": "Folgendes tun wir nicht:"
+            },
+            {
+              "ul": [
+                "deine Personendaten verkaufen",
+                "deine Personendaten zu Werbezwecken weitergeben",
+                "deine Chats zum Trainieren von Cognos-Modellen verwenden",
+                "Eingaben oder KI-Antworten absichtlich protokollieren",
+                "vollständige Zahlungskartendaten speichern",
+                "Werbepixel einsetzen",
+                "Sitzungen wiedergeben, Heatmaps erstellen oder Tastatureingaben aufzeichnen",
+                "verschlüsselt gespeicherte Chatverläufe für Werbung oder zur Erstellung von Profilen durchsuchen"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Weitergabe an Dienstleister",
+          "blocks": [
+            {
+              "p": "Für den Betrieb von Cognos setzen wir Dienstleister ein. Diese dürfen Personendaten nur verarbeiten, soweit dies für ihre Leistungen erforderlich ist."
+            },
+            {
+              "p": "Zu den aktuellen oder vorgesehenen Dienstleistern gehören:"
+            },
+            {
+              "ul": [
+                "Hetzner für das Hosting der App und der Serverdienste",
+                "Bunny.net für das Netzwerk zur Auslieferung von Inhalten (CDN) und die Namensauflösung (DNS)",
+                "BorgBase für Sicherungskopien",
+                "Scaleway für E-Mails zu Vorgängen in deinem Konto",
+                "Paddle für Zahlungen, Abos, Steuern und Rechnungen",
+                "Infomaniak für die KI-Infrastruktur in der Schweiz",
+                "Requesty für die Vermittlung von KI-Anfragen",
+                "Ghost für die Infrastruktur der Marketing-Website",
+                "GitHub für die Entwicklungsinfrastruktur",
+                "Google für die optionale Anmeldung mit Google (nur zur Authentifizierung)",
+                "Grafana Alloy oder ähnliche Werkzeuge zur Serverüberwachung",
+                "Plausible für Analysen ohne Cookies, sofern wir den Dienst einführen"
+              ]
+            },
+            {
+              "p": "Einige Anbieter können Daten ausserhalb der Schweiz, der EU oder des Europäischen Wirtschaftsraums (EWR) verarbeiten. Wo erforderlich, setzen wir geeignete Schutzmassnahmen wie Vereinbarungen zur Auftragsverarbeitung und Standardvertragsklauseln ein."
+            }
+          ]
+        },
+        {
+          "heading": "Internationale Datenübermittlungen",
+          "blocks": [
+            {
+              "p": "Ein Schweizer Unternehmen betreibt Cognos. Die App und die zentralen Serverdienste laufen derzeit auf der Infrastruktur von Hetzner in Falkenstein, Deutschland. Die Benutzeroberfläche kann über Hetzner und Bunny.net bereitgestellt werden."
+            },
+            {
+              "p": "Deine Daten können auch in anderen Ländern verarbeitet werden. Das hängt von deiner Datenschutzstufe, dem KI-Anbieter, den Abrechnungsvorgängen, der E-Mail-Zustellung, der Weiterleitung über das CDN, dem Support oder den genutzten Infrastrukturdiensten ab."
+            },
+            {
+              "p": "Wo erforderlich, treffen wir vertragliche und rechtliche Schutzvorkehrungen für internationale Datenübermittlungen."
+            }
+          ]
+        },
+        {
+          "heading": "Cookies und lokaler Speicher",
+          "blocks": [
+            {
+              "p": "Cognos nutzt den lokalen Speicher deines Browsers und ähnliche Technologien für grundlegende Funktionen und Einstellungen der App. Dazu gehören beispielsweise:"
+            },
+            {
+              "ul": [
+                "Sprache",
+                "Darstellung",
+                "verschlüsselte Sitzungsdaten des Tresors",
+                "Anmeldestatus"
+              ]
+            },
+            {
+              "p": "Paddle kann beim Kauf eigene Cookies oder Speichertechnologien einsetzen."
+            },
+            {
+              "p": "Falls wir die Nutzungsanalyse mit Plausible aktivieren, soll sie ohne Cookies auskommen."
+            },
+            {
+              "p": "Derzeit verwenden wir weder Google Analytics noch PostHog, Meta Pixel, LinkedIn Ads, Sentry oder Werbe-Cookies."
+            }
+          ]
+        },
+        {
+          "heading": "Öffentliches Teilen",
+          "blocks": [
+            {
+              "p": "Du kannst Chats in Cognos öffentlich teilen."
+            },
+            {
+              "p": "Wenn du einen Chat veröffentlichst oder über einen öffentlichen Link teilst, können Personen mit Zugriff auf diesen Link die geteilten Inhalte möglicherweise sehen. Teile nur Gespräche, die du auch öffentlich zugänglich machen möchtest."
+            }
+          ]
+        },
+        {
+          "heading": "Sensible Daten",
+          "blocks": [
+            {
+              "p": "Cognos ist für private Fragen gedacht. Gib sensible Personendaten, vertrauliche Geschäftsdaten, Gesundheits- und Finanzdaten, amtliche Identifikationsangaben oder Geheimnisse nur ein, wenn es nötig ist."
+            },
+            {
+              "p": "Verschlüsselung und das Unkenntlichmachen sensibler Angaben verringern das Risiko einer Offenlegung, beseitigen es aber nicht vollständig. Bei laufenden KI-Anfragen müssen die Server von Cognos und der ausgewählte KI-Anbieter die Inhalte weiterhin in lesbarer Form verarbeiten."
+            }
+          ]
+        },
+        {
+          "heading": "Aufbewahrung von Daten",
+          "blocks": [
+            {
+              "p": "Wir bewahren Daten nur so lange auf, wie es für die in dieser Erklärung beschriebenen Zwecke nötig ist."
+            },
+            {
+              "p": "Derzeit gelten folgende Aufbewahrungsregeln:"
+            },
+            {
+              "ul": [
+                "Wir bewahren deine Kontodaten auf, solange dein Konto besteht.",
+                "Wir bewahren Chatdaten auf, bis du sie löschst, ihre Aufbewahrungsfrist abläuft oder dein Konto gelöscht wird.",
+                "Wenn wir gewöhnliche Datensätze löschen, bewahren wir 30 Tage lang eine Kopie in einer separaten Tabelle für gelöschte Datensätze auf.",
+                "Schlüsselmaterial und Datensätze zu deinen Anhängen sind von dieser 30-tägigen Aufbewahrung ausgenommen.",
+                "Entfernte Anhänge werden endgültig gelöscht.",
+                "Wir können Finanzunterlagen von deinem Konto trennen und so lange aufbewahren, wie es die Buchhaltung, steuerliche oder sonstige gesetzliche Vorgaben erfordern.",
+                "Wir ersetzen Sicherungskopien nach einem festen Turnus mit stündlichen, täglichen, wöchentlichen, monatlichen und jährlichen Momentaufnahmen.",
+                "Jährliche Sicherungskopien können wir bis zu 10 Jahre aufbewahren."
+              ]
+            },
+            {
+              "p": "Betriebsprotokolle, Supportnachrichten und Aufzeichnungen zu Missbrauch oder Sicherheitsvorfällen bewahren wir nur so lange auf, wie es für die Sicherheit, den Support und die Erfüllung gesetzlicher Pflichten nötig ist. Danach löschen oder anonymisieren wir sie. Manche Abrechnungsunterlagen bewahren wir länger auf, wenn Buchführungs-, Steuer- oder andere Rechtsvorschriften dies verlangen."
+            }
+          ]
+        },
+        {
+          "heading": "Konto löschen",
+          "blocks": [
+            {
+              "p": "Du kannst dein Konto löschen. Falls du ein aktives kostenpflichtiges Abo hast, musst du gegebenenfalls zuerst die nötigen Schritte zur Kündigung durchführen."
+            },
+            {
+              "p": "Wenn du dein Konto löschst, entfernen wir die folgenden Daten, die dir gehören:"
+            },
+            {
+              "ul": [
+                "Gespräche",
+                "Nachrichten",
+                "Schlüssel",
+                "Projekte, sofern vorhanden",
+                "Personas",
+                "persönliche Einstellungen",
+                "Tresorsitzungen"
+              ]
+            },
+            {
+              "p": "Wir können Finanzunterlagen getrennt von deinem Konto aufbewahren, soweit dies aus rechtlichen, steuerlichen oder buchhalterischen Gründen, für Rückerstattungen, zur Betrugsprävention oder zur Einhaltung von Vorschriften erforderlich ist."
+            }
+          ]
+        },
+        {
+          "heading": "Deine Möglichkeiten und Rechte",
+          "blocks": [
+            {
+              "p": "Je nach Wohnort hast du möglicherweise das Recht:"
+            },
+            {
+              "ul": [
+                "Auskunft über deine Personendaten zu erhalten",
+                "unrichtige Daten berichtigen zu lassen",
+                "deine Daten löschen zu lassen",
+                "deine Daten zu exportieren",
+                "bestimmten Verarbeitungen zu widersprechen",
+                "bestimmte Verarbeitungen einschränken zu lassen",
+                "deine Einwilligung zu widerrufen",
+                "dich bei einer Datenschutzbehörde zu beschweren"
+              ]
+            },
+            {
+              "p": "Mit Cognos kannst du Gespräche und Daten direkt im Browser exportieren. In der App kannst du ausserdem Gespräche löschen und deine Kontoeinstellungen verwalten."
+            },
+            {
+              "p": "Für eine Datenschutzanfrage schreib uns an <a href=\"mailto:support@cognos.io\">support@cognos.io</a>."
+            },
+            {
+              "p": "Möglicherweise müssen wir deine Identität überprüfen, bevor wir deiner Anfrage nachkommen."
+            }
+          ]
+        },
+        {
+          "heading": "E-Mails",
+          "blocks": [
+            {
+              "p": "Wir senden dir E-Mails zu bestimmten Vorgängen, zum Beispiel:"
+            },
+            {
+              "ul": [
+                "zur Bestätigung deines Kontos",
+                "zum Zurücksetzen deines Passworts",
+                "zur Anmeldung und zur Sicherheit",
+                "zur Abrechnung und zu deinem Abo",
+                "als Antwort auf Supportanfragen"
+              ]
+            },
+            {
+              "p": "Ob wir Marketing-E-Mails oder Newsletter versenden, steht derzeit noch nicht fest. Falls wir Marketing-E-Mails versenden, kannst du sie abbestellen."
+            }
+          ]
+        },
+        {
+          "heading": "Anfragen von Strafverfolgungsbehörden und andere rechtliche Auskunftsersuchen",
+          "blocks": [
+            {
+              "p": "Wir können Informationen offenlegen, wenn wir gesetzlich dazu verpflichtet sind."
+            },
+            {
+              "p": "Erhalten wir ein rechtsgültiges Auskunftsersuchen zu gespeicherten Chatinhalten, kann Cognos nur die vorhandenen verschlüsselten Inhalte und Metadaten herausgeben. Ohne deinen Account-Schlüssel und die weiteren benötigten Schlüssel kann Cognos den gespeicherten Chatverlauf nicht entschlüsseln."
+            },
+            {
+              "p": "Für die Verarbeitung laufender KI-Anfragen und für Metadaten können im Unterschied zum verschlüsselt gespeicherten Verlauf die üblichen betrieblichen und rechtlichen Verfahren gelten."
+            }
+          ]
+        },
+        {
+          "heading": "Kinder",
+          "blocks": [
+            {
+              "p": "Cognos ist nicht für Kinder unter 16 Jahren bestimmt. Wenn du vermutest, dass ein Kind Cognos entgegen dieser Datenschutzerklärung genutzt hat, kontaktiere uns unter <a href=\"mailto:support@cognos.io\">support@cognos.io</a>."
+            }
+          ]
+        },
+        {
+          "heading": "Änderungen dieser Datenschutzerklärung",
+          "blocks": [
+            {
+              "p": "Wir können diese Erklärung aktualisieren, wenn sich Cognos oder die rechtlichen Anforderungen ändern."
+            },
+            {
+              "p": "Bei wesentlichen Änderungen informieren wir dich mit angemessener Vorlaufzeit, etwa über die App oder per E-Mail."
+            }
+          ]
+        }
+      ],
+      "translation": "Mit KI übersetzt. Massgebend ist die englische Fassung.",
+      "original": "Englisches Original lesen"
     },
     "terms": {
       "metaTitle": "Nutzungsbedingungen - Cognos",

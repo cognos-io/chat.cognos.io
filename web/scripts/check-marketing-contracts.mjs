@@ -189,7 +189,7 @@ for (const locale of locales) {
 /** Flatten nested object keys into dotted paths for catalogue-key parity.
  * Arrays are compared as present/absent only (`path[]`).
  *
- * Privacy/terms body arrays are absent in non-English catalogues on purpose; see
+ * Terms body arrays are absent in non-English catalogues on purpose; see
  * `englishOnlyLegalBodies` below. */
 function collectKeys(value, prefix = '') {
   if (Array.isArray(value)) {
@@ -206,27 +206,9 @@ function collectKeys(value, prefix = '') {
 /** The body arrays every legal page is built from. */
 const legalBodyFields = ['facts', 'intro', 'sections'];
 
-/**
- * Legal pages that ship in English only for now, by decision rather than by
- * omission.
- *
- * Privacy and Terms are drafted with counsel. A mistranslated warranty
- * disclaimer or data-processing claim is legal exposure, not a UX papercut, so
- * these are not translated speculatively; they wait for counsel-reviewed copy in
- * each language. `useTranslations().raw` falls back to English for a missing key,
- * so a French reader gets the English body rather than a blank page.
- *
- * Shipping English here is a decision, not a backlog item: the open point that
- * tracked it was closed on that basis (see the note under "Blocked external /
- * manual" in docs/open-points.md, and docs/i18n.md).
- *
- * PIN: asserted in both directions below - present in `en`, absent everywhere
- * else. Absent rather than merely optional, because an empty `[]` stub is truthy
- * and would block the English fallback, and because a translation appearing here
- * must be a deliberate decision taken with counsel. If that decision is made,
- * update this list in the same commit as the copy.
- */
-const englishOnlyLegalBodies = ['pages.privacy', 'pages.terms'];
+// Terms remain authoritative in English alone. The privacy notice now
+// includes labelled AI translations alongside a link to the English original.
+const englishOnlyLegalBodies = ['pages.terms'];
 
 /**
  * Legal pages that must be translated everywhere.
@@ -236,7 +218,7 @@ const englishOnlyLegalBodies = ['pages.privacy', 'pages.terms'];
  * policy in every market we sell to - so an English fallback here is a real
  * problem, not a cosmetic one. Translated in all six as of July 2026.
  */
-const translatedLegalBodies = ['pages.refund'];
+const translatedLegalBodies = ['pages.privacy', 'pages.refund'];
 
 /** Read a dotted path out of a catalogue. */
 function at(catalogue, path) {
@@ -305,7 +287,7 @@ for (const locale of locales) {
   }
 }
 
-// Refund must be translated in every locale, English included. Asserted
+// Privacy and Refund must be translated in every locale, English included. Asserted
 // positively so the translations cannot be quietly dropped the way a catalogue
 // subtree can go missing without anything failing.
 for (const locale of locales) {

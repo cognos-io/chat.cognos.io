@@ -122,6 +122,16 @@ function legalRoute(page: (typeof legalPages)[number]): MdRoute {
       const facts = t.raw<{ label: string; value: string }[]>(`${base}.facts`) ?? [];
       return joinParts([
         inline(t(`${base}.lead`), lang),
+        page === 'privacy' && lang !== 'en'
+          ? `> ${t('pages.privacy.translation')} [${t('pages.privacy.original')}](https://cognos.io/privacy)`
+          : undefined,
+        page === 'privacy'
+          ? [
+              t('features.items.2.title'),
+              t('features.items.2.body'),
+              t('security.items.2.body'),
+            ].join(' ')
+          : undefined,
         facts
           .map((f) => `- **${inline(f.label, lang)}**: ${inline(f.value, lang)}`)
           .join('\n'),

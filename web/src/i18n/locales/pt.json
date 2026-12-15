@@ -195,8 +195,8 @@
         "body": "O Cognos esconde os e-mails, dados bancários, números de identificação e palavras-passe que deteta antes do envio. Confirma a pré-visualização, pois a deteção pode não encontrar tudo."
       },
       {
-        "title": "Escolhes onde é tratado",
-        "body": "Mantém tudo na Suíça, ou abre para a Europa e tem mais modelos de IA à escolha.",
+        "title": "Escolhe onde a IA é executada",
+        "body": "Escolhe a Suíça para usares apenas modelos de IA executados na Suíça.",
         "pills": ["Suíça", "Europa", "Sem treino"]
       },
       {
@@ -266,8 +266,8 @@
         "body": "As tuas palavras não treinam o modelo de ninguém. Nem o nosso, nem o da IA. Nunca."
       },
       {
-        "title": "Só na Suíça ou na Europa",
-        "body": "As tuas mensagens são tratadas sob leis de privacidade europeias fortes. Tu escolhes onde."
+        "title": "Onde são guardadas as tuas conversas",
+        "body": "A Cognos aloja o serviço principal na Alemanha e guarda as conversas cifradas na Europa. Mudar a região da IA não altera o local onde ficam guardadas."
       },
       {
         "title": "Só tu tens a chave",
@@ -323,8 +323,618 @@
       "eyebrow": "Privacidade",
       "title": "Política de privacidade",
       "lead": "Como tratamos a tua informação - em linguagem clara e com a privacidade em primeiro lugar.",
-      "effectiveLabel": "Em vigor desde",
-      "effectiveDate": "10 de julho de 2026"
+      "effectiveLabel": "Última atualização",
+      "effectiveDate": "10 de julho de 2026",
+      "facts": [
+        {
+          "label": "Responsável pelo tratamento",
+          "value": "Climacrux GmbH"
+        },
+        {
+          "label": "Contacto para questões de privacidade",
+          "value": "support@cognos.io"
+        }
+      ],
+      "intro": [
+        {
+          "p": "O Cognos é uma aplicação de conversas encriptadas com IA da <b>Climacrux GmbH</b>, St. Niklausenstrasse 96, 6047 Kastanienbaum, Suíça."
+        },
+        {
+          "p": "Criámos o Cognos para que possas ter conversas privadas e úteis com a IA. Esta política explica que dados recolhemos, o que fazemos com eles e o que optamos por não fazer."
+        },
+        {
+          "p": "Se tiveres dúvidas sobre privacidade, contacta-nos através de <a href=\"mailto:support@cognos.io\">support@cognos.io</a>."
+        }
+      ],
+      "sections": [
+        {
+          "heading": "Em resumo",
+          "blocks": [
+            {
+              "p": "O Cognos guarda o teu histórico de conversas de forma encriptada."
+            },
+            {
+              "p": "Isto significa que:"
+            },
+            {
+              "ul": [
+                "<b>O histórico de conversas fica encriptado, pelo que o Cognos não consegue ler a cópia guardada.</b>",
+                "<b>Quando fazes um pedido à IA, os nossos servidores e o fornecedor de IA selecionado tratam o pedido em formato legível para que a IA possa responder.</b>",
+                "<b>Não usamos as tuas conversas para treinar os nossos próprios modelos.</b>",
+                "<b>Não vendemos os teus dados pessoais.</b>",
+                "<b>Não partilhamos os teus dados para fins publicitários.</b>",
+                "<b>Exigimos que os fornecedores de IA aprovados não usem as conversas do Cognos para treinar modelos.</b>"
+              ]
+            },
+            {
+              "p": "Por isso, a encriptação não abrange todo o percurso do pedido à IA. O teu histórico está protegido enquanto está guardado, mas, quando envias uma mensagem, é preciso processá-la para que a IA possa responder."
+            }
+          ]
+        },
+        {
+          "heading": "Quem é responsável pelos teus dados?",
+          "blocks": [
+            {
+              "p": "O responsável pelo tratamento dos teus dados é:"
+            },
+            {
+              "p": "<b>Climacrux GmbH</b><br>St. Niklausenstrasse 96<br>6047 Kastanienbaum<br>Suíça"
+            },
+            {
+              "p": "E-mail: <a href=\"mailto:support@cognos.io\">support@cognos.io</a>"
+            },
+            {
+              "p": "Não nomeámos um encarregado da proteção de dados. Não confirmámos a designação de um representante na UE ou no Reino Unido. Poderemos atualizar esta secção após uma análise jurídica."
+            }
+          ]
+        },
+        {
+          "heading": "Quem pode usar o Cognos?",
+          "blocks": [
+            {
+              "p": "O Cognos destina-se a pessoas com <b>16 anos ou mais</b>, salvo se a legislação local estabelecer outra idade ou se uma análise jurídica determinar uma idade diferente."
+            },
+            {
+              "p": "O Cognos está disponível em todo o mundo, com especial atenção à Suíça, ao Reino Unido, à Alemanha, à França, à Espanha, a Portugal e à Itália."
+            },
+            {
+              "p": "Atualmente, esta política abrange a <b>aplicação web do Cognos</b>."
+            }
+          ]
+        },
+        {
+          "heading": "Dados da conta",
+          "blocks": [
+            {
+              "p": "Recolhemos os dados necessários para criar, proteger e gerir a tua conta, tais como:"
+            },
+            {
+              "ul": [
+                "endereço de e-mail",
+                "hash da palavra-passe e dados de autenticação (para contas com e-mail e palavra-passe)",
+                "identificadores da conta Google quando escolhes Continuar com o Google",
+                "idioma, tema, modelo e nível de privacidade preferidos",
+                "ícone e cor do avatar",
+                "estado da autenticação multifator, caso esteja ativa",
+                "definições e preferências da conta",
+                "estado da faturação e referências da subscrição"
+              ]
+            },
+            {
+              "p": "Atualmente, podes iniciar sessão com e-mail e palavra-passe ou com o Google. Se usares uma palavra-passe, podes usar a autenticação multifator (MFA) com uma aplicação de autenticação. Quando inicias sessão com o Google, a Google fica a saber que usas o Cognos. Nunca enviamos à Google a tua Chave de Conta nem o conteúdo das tuas conversas."
+            }
+          ]
+        },
+        {
+          "heading": "Dados das conversas",
+          "blocks": [
+            {
+              "p": "As tuas conversas podem incluir:"
+            },
+            {
+              "ul": [
+                "mensagens e instruções para a IA",
+                "respostas da IA",
+                "conteúdos gerados",
+                "títulos das conversas",
+                "resumos e memória usados para melhorar as conversas",
+                "informação extraída de ficheiros compatíveis para dar contexto às conversas",
+                "personas e definições",
+                "correspondências entre os dados ocultados e os respetivos marcadores"
+              ]
+            },
+            {
+              "p": "O histórico de conversas fica encriptado enquanto está guardado e é desencriptado no teu dispositivo. O Cognos não guarda a tua Chave de Conta nos nossos servidores."
+            },
+            {
+              "p": "Quando fazes um pedido à IA, os servidores do Cognos e o fornecedor de IA selecionado processam a tua mensagem em formato legível para que a IA possa gerar uma resposta."
+            }
+          ]
+        },
+        {
+          "heading": "Ficheiros e anexos",
+          "blocks": [
+            {
+              "p": "Podes carregar ficheiros em formatos compatíveis, como ficheiros de texto, documentos, PDF, ficheiros DOCX, imagens e texto semelhante a código."
+            },
+            {
+              "p": "Sempre que possível, o navegador processa os ficheiros para extrair o conteúdo, ocultar dados e encriptar os ficheiros. Os ficheiros são encriptados antes do carregamento. Quando usas um ficheiro numa mensagem, podemos enviar informação desse ficheiro a um fornecedor de IA para dar contexto à mensagem."
+            },
+            {
+              "p": "Não usamos os ficheiros que carregas para treinar modelos."
+            },
+            {
+              "p": "Não encontrámos indícios de que estejamos atualmente a recorrer a terceiros para reconhecimento ótico de carateres (OCR), transcrição, deteção de software malicioso ou carregamento de áudio. Se isso mudar, atualizaremos esta política."
+            }
+          ]
+        },
+        {
+          "heading": "Dados de faturação",
+          "blocks": [
+            {
+              "p": "A <b>Paddle</b> trata dos pagamentos."
+            },
+            {
+              "p": "O Cognos não guarda os dados completos dos cartões de pagamento. A Paddle trata dos cartões de pagamento, dos impostos, da finalização da compra e das faturas."
+            },
+            {
+              "p": "O Cognos pode guardar:"
+            },
+            {
+              "ul": [
+                "identificadores de cliente e de subscrição da Paddle",
+                "estado da faturação",
+                "metadados das faturas",
+                "nome da empresa",
+                "número de identificação para efeitos de IVA",
+                "país de faturação",
+                "dados do registo de utilização",
+                "alguns dados do cartão para apresentação no ecrã, como a marca, os últimos quatro dígitos ou a data de validade, se a Paddle os fornecer"
+              ]
+            },
+            {
+              "p": "Os registos de faturação estão associados à tua conta, mas não ao conteúdo das tuas conversas."
+            }
+          ]
+        },
+        {
+          "heading": "Dados técnicos e de utilização",
+          "blocks": [
+            {
+              "p": "Recolhemos um conjunto limitado de dados operacionais para assegurar o funcionamento, a segurança e a faturação do serviço, tais como:"
+            },
+            {
+              "ul": [
+                "endereço IP",
+                "identificação do navegador ou da aplicação (user agent)",
+                "datas e horas",
+                "rotas e estado dos pedidos",
+                "informações sobre erros",
+                "modelo utilizado",
+                "fornecedor utilizado",
+                "nível de privacidade",
+                "contagens de tokens",
+                "metadados sobre custos e tempos de resposta",
+                "identificadores de faturação"
+              ]
+            },
+            {
+              "p": "<b>Não</b> registamos intencionalmente as instruções enviadas à IA, as respostas geradas, o conteúdo das mensagens ou as chaves de encriptação."
+            },
+            {
+              "p": "Os fornecedores de infraestrutura ou de serviços de análise podem deduzir a região aproximada onde te encontras a partir do teu endereço IP. Não recolhemos a tua localização exata."
+            }
+          ]
+        },
+        {
+          "heading": "Análise da utilização",
+          "blocks": [
+            {
+              "p": "O Cognos pode usar ferramentas de análise que respeitam a privacidade, como o Plausible, para perceber como as pessoas usam o produto a partir de dados agregados."
+            },
+            {
+              "p": "Se ativarmos estas ferramentas, o objetivo é que funcionem sem cookies e que não incluam o conteúdo das conversas, as instruções enviadas à IA, as respostas geradas ou identificadores pessoais."
+            },
+            {
+              "p": "Não usamos ferramentas de reprodução de sessões, mapas de calor, registo das teclas premidas, gravação do ecrã ou píxeis publicitários."
+            },
+            {
+              "p": "Procuramos respeitar os sinais Do Not Track e Global Privacy Control sempre que aplicável."
+            }
+          ]
+        },
+        {
+          "heading": "Para que usamos os dados",
+          "blocks": [
+            {
+              "p": "Tratamos os dados para:"
+            },
+            {
+              "ul": [
+                "prestar o serviço de conversas do Cognos",
+                "guardar o histórico de conversas encriptado",
+                "encaminhar pedidos à IA para os modelos e fornecedores selecionados",
+                "gerir as contas, o início de sessão e a autenticação multifator",
+                "tratar das subscrições e da faturação",
+                "prestar apoio",
+                "proteger o serviço",
+                "prevenir abusos",
+                "manter os registos necessários ao funcionamento e à segurança do serviço",
+                "tornar o produto mais fiável e mais fácil de usar",
+                "cumprir obrigações legais, fiscais e contabilísticas"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Fundamentos jurídicos",
+          "blocks": [
+            {
+              "p": "Quando se aplicam regras como as do Regulamento Geral sobre a Proteção de Dados (RGPD), baseamo-nos nos seguintes fundamentos jurídicos:"
+            },
+            {
+              "ul": [
+                "<b>Execução de um contrato:</b> para disponibilizar o Cognos, gerir contas, tratar das subscrições e fornecer respostas da IA.",
+                "<b>Interesses legítimos:</b> para proteger o serviço, prevenir abusos, manter registos essenciais, diagnosticar e corrigir problemas e melhorar o produto.",
+                "<b>Obrigação jurídica:</b> para conservar os registos necessários ao cumprimento das obrigações fiscais, contabilísticas e legais.",
+                "<b>Consentimento:</b> quando exigido, para comunicações de marketing opcionais ou análises não essenciais."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Fornecedores de IA e encaminhamento dos pedidos para os modelos",
+          "blocks": [
+            {
+              "p": "O Cognos permite-te escolher os modelos. Os modelos disponíveis dependem do nível de privacidade que escolheres, por exemplo, apenas Suíça, UE ou global."
+            },
+            {
+              "p": "Quando envias uma mensagem, o Cognos encaminha o pedido para o fornecedor de IA selecionado ou elegível. Esse fornecedor processa as instruções e a resposta para que a IA possa responder."
+            },
+            {
+              "p": "Não usamos as tuas conversas para treinar os nossos próprios modelos."
+            },
+            {
+              "p": "Exigimos que os fornecedores de IA aprovados não usem os dados dos utilizadores do Cognos para treinar modelos. As condições exatas de conservação dos dados dependem dos nossos contratos e da configuração de cada fornecedor."
+            },
+            {
+              "p": "A infraestrutura de IA atual ou prevista inclui:"
+            },
+            {
+              "ul": [
+                "a Infomaniak para modelos alojados na Suíça",
+                "a Requesty como ponto de acesso na UE",
+                "os fornecedores dos modelos e os serviços que os alojam, indicados na nossa página de Subcontratantes"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Subcontratantes: quem nos ajuda a manter o Cognos em funcionamento?",
+          "blocks": [
+            {
+              "p": "Recorremos a um pequeno número de prestadores de serviços para manter o Cognos em funcionamento."
+            },
+            {
+              "p": "Alguns ajudam-nos a alojar a aplicação, enviar e-mails, processar pagamentos, guardar cópias de segurança encriptadas, disponibilizar o site ou fornecer respostas da IA. Só podem tratar dados pessoais para esses fins."
+            },
+            {
+              "p": "É importante distinguir as funções de cada prestador:"
+            },
+            {
+              "ul": [
+                "os fornecedores de alojamento e cópias de segurança tratam sobretudo dados guardados de forma encriptada e metadados técnicos",
+                "os prestadores de serviços de faturação tratam dados de pagamentos e faturas",
+                "os prestadores de serviços de e-mail tratam endereços de e-mail e o conteúdo dos e-mails",
+                "os fornecedores de IA processam as instruções e as respostas em formato legível no momento do pedido para que a IA possa responder"
+              ]
+            },
+            {
+              "p": "Não permitimos que os prestadores de serviços vendam os dados dos utilizadores do Cognos ou os usem para fins publicitários."
+            },
+            {
+              "p": "Alguns fornecedores só tratam dados encriptados ou metadados técnicos. Os fornecedores de IA processam as instruções e as respostas em formato legível no momento do pedido para que a IA possa responder. O histórico de conversas permanece encriptado, pelo que o Cognos não consegue ler a cópia guardada."
+            },
+            {
+              "p": "Consulta a lista completa e sempre atualizada na página <a href=\"/subprocessors\">Subcontratantes</a> para saberes quem é cada fornecedor, que dados trata e onde."
+            },
+            {
+              "p": "Exigimos que os fornecedores de IA usados pelo Cognos não usem os dados dos utilizadores do Cognos para treinar modelos. As condições exatas de conservação e encaminhamento dos dados dependem do fornecedor e do nível de privacidade selecionado. Quando necessário, aplicamos salvaguardas contratuais, incluindo acordos de tratamento de dados e medidas de proteção para transferências internacionais."
+            }
+          ]
+        },
+        {
+          "heading": "Encriptação e segurança",
+          "blocks": [
+            {
+              "p": "O Cognos encripta no teu dispositivo os dados das conversas que guarda."
+            },
+            {
+              "p": "Na prática:"
+            },
+            {
+              "ul": [
+                "o histórico de conversas fica encriptado enquanto está guardado",
+                "os ficheiros e anexos ficam encriptados enquanto estão guardados",
+                "os títulos das conversas, os resumos, a memória, as personas, os manifestos de anexos, os artefactos e as correspondências entre os dados ocultados e os respetivos marcadores ficam encriptados enquanto estão guardados",
+                "a tua Chave de Conta é gerada no teu dispositivo e não é enviada para os servidores do Cognos",
+                "as chaves privadas são encriptadas no teu dispositivo antes de ser feita uma cópia de segurança",
+                "as chaves das conversas e dos ficheiros são protegidas por encriptação ou seladas para que só os utilizadores autorizados as possam usar",
+                "os pedidos à IA são processados em formato legível no momento em que os fazes para que a IA possa responder"
+              ]
+            },
+            {
+              "p": "Também usamos medidas de segurança como:"
+            },
+            {
+              "ul": [
+                "proteção dos dados em trânsito com TLS",
+                "controlos de acesso",
+                "verificação das permissões de acesso a cada rota",
+                "suporte para autenticação multifator",
+                "limites à frequência dos pedidos",
+                "bloqueio do início de sessão com palavra-passe",
+                "contentores com segurança reforçada",
+                "controlos de firewall",
+                "cópias de segurança",
+                "monitorização do funcionamento do serviço"
+              ]
+            },
+            {
+              "p": "Em princípio, a equipa do Cognos não consegue ler o conteúdo das conversas guardadas na base de dados. O acesso da equipa aos sistemas de produção é restrito. A equipa só pode inspecionar os dados legíveis que circulam durante um pedido em curso quando tal for estritamente necessário e autorizado por motivos de segurança ou de funcionamento do serviço."
+            },
+            {
+              "p": "Mantemos procedimentos de resposta a incidentes e limitamos o acesso aos sistemas de produção aos membros autorizados da equipa que dele precisem para exercer as suas funções. Registamos e revemos esses acessos."
+            }
+          ]
+        },
+        {
+          "heading": "O que não fazemos",
+          "blocks": [
+            {
+              "p": "Estas são as práticas que excluímos:"
+            },
+            {
+              "ul": [
+                "vender os teus dados pessoais",
+                "partilhar os teus dados pessoais para fins publicitários",
+                "usar as tuas conversas para treinar os modelos do Cognos",
+                "registar intencionalmente as instruções enviadas à IA ou as respostas geradas pela IA",
+                "guardar os dados completos dos cartões de pagamento",
+                "usar píxeis publicitários",
+                "usar ferramentas de reprodução de sessões, mapas de calor ou registo das teclas premidas",
+                "analisar o histórico de conversas guardado de forma encriptada para fins publicitários ou de definição de perfis"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Partilha com fornecedores",
+          "blocks": [
+            {
+              "p": "Recorremos a prestadores de serviços para manter o Cognos em funcionamento. Estes fornecedores só podem tratar dados pessoais na medida do necessário para prestar os seus serviços."
+            },
+            {
+              "p": "Entre os prestadores de serviços atuais ou previstos incluem-se:"
+            },
+            {
+              "ul": [
+                "Hetzner, para alojar a aplicação e os serviços que a suportam",
+                "Bunny.net, para a rede de distribuição de conteúdos (CDN) e o sistema de nomes de domínio (DNS)",
+                "BorgBase, para cópias de segurança",
+                "Scaleway, para e-mails transacionais",
+                "Paddle, para pagamentos, subscrições, impostos e faturas",
+                "Infomaniak, para a infraestrutura de IA na Suíça",
+                "Requesty, para serviços de acesso aos fornecedores de IA",
+                "Ghost, para a infraestrutura do site de marketing",
+                "GitHub, para a infraestrutura de desenvolvimento",
+                "Google, para o início de sessão opcional com o Google (apenas autenticação)",
+                "Grafana Alloy ou ferramentas semelhantes, para monitorizar os servidores",
+                "Plausible, caso seja implementado, para análise da utilização sem cookies"
+              ]
+            },
+            {
+              "p": "Alguns fornecedores podem tratar dados fora da Suíça, da UE ou do Espaço Económico Europeu (EEE). Quando necessário, aplicamos salvaguardas adequadas, como acordos de tratamento de dados e cláusulas contratuais-tipo."
+            }
+          ]
+        },
+        {
+          "heading": "Transferências internacionais",
+          "blocks": [
+            {
+              "p": "Uma empresa suíça gere o Cognos. Atualmente, a aplicação e os principais serviços de suporte à aplicação estão alojados na infraestrutura da Hetzner em Falkenstein, na Alemanha. A interface da aplicação pode ser disponibilizada através da Hetzner e da Bunny.net."
+            },
+            {
+              "p": "Os teus dados podem ser tratados noutros países, consoante o nível de privacidade que escolheres, o fornecedor de IA, as operações de faturação, a entrega de e-mails, o encaminhamento pela CDN, o apoio ou os serviços de infraestrutura."
+            },
+            {
+              "p": "Quando necessário, aplicamos salvaguardas contratuais e legais às transferências internacionais."
+            }
+          ]
+        },
+        {
+          "heading": "Cookies e armazenamento local",
+          "blocks": [
+            {
+              "p": "O Cognos usa o armazenamento local e tecnologias semelhantes para assegurar funções essenciais da aplicação e guardar preferências, por exemplo:"
+            },
+            {
+              "ul": [
+                "idioma",
+                "tema",
+                "dados encriptados da sessão do cofre",
+                "estado da autenticação"
+              ]
+            },
+            {
+              "p": "A Paddle pode usar os seus próprios cookies ou mecanismos de armazenamento durante a finalização da compra."
+            },
+            {
+              "p": "Se ativarmos a análise da utilização com o Plausible, o objetivo é que funcione sem cookies."
+            },
+            {
+              "p": "Atualmente, não usamos Google Analytics, PostHog, Meta Pixel, LinkedIn Ads, Sentry nem cookies publicitários."
+            }
+          ]
+        },
+        {
+          "heading": "Partilha pública",
+          "blocks": [
+            {
+              "p": "O Cognos permite partilhar conversas publicamente."
+            },
+            {
+              "p": "Se decidires tornar uma conversa pública ou partilhá-la através de uma ligação pública, quem tiver acesso a essa ligação poderá ver o conteúdo partilhado. Partilha apenas conversas que te sintas à vontade para divulgar."
+            }
+          ]
+        },
+        {
+          "heading": "Dados sensíveis",
+          "blocks": [
+            {
+              "p": "O Cognos foi concebido para perguntas privadas, mas deves evitar incluir, sem necessidade, dados pessoais sensíveis, informações empresariais confidenciais, dados de saúde, dados financeiros, documentos de identificação oficiais ou segredos."
+            },
+            {
+              "p": "A encriptação e a ocultação de dados reduzem a exposição, mas não eliminam todos os riscos. Para responder aos pedidos à IA, os servidores do Cognos e o fornecedor de IA selecionado continuam a ter de os processar em formato legível no momento do pedido."
+            }
+          ]
+        },
+        {
+          "heading": "Conservação dos dados",
+          "blocks": [
+            {
+              "p": "Conservamos os dados apenas durante o tempo necessário para as finalidades descritas nesta política."
+            },
+            {
+              "p": "Atualmente, conservamos os dados da seguinte forma:"
+            },
+            {
+              "ul": [
+                "conservamos os dados da tua conta enquanto esta existir",
+                "conservamos os dados das conversas até os apagares, até expirarem ou até a tua conta ser apagada",
+                "quando se apagam registos comuns, guardamos uma cópia desses registos durante 30 dias numa tabela de registos apagados",
+                "essa cópia de 30 dias exclui os dados das chaves criptográficas e os registos dos anexos dos utilizadores",
+                "quando se removem anexos dos utilizadores, estes são apagados de forma definitiva",
+                "podemos dissociar os registos financeiros da tua conta e conservá-los conforme exigido para fins contabilísticos, fiscais ou legais",
+                "as cópias de segurança seguem um ciclo de rotação com cópias horárias, diárias, semanais, mensais e anuais",
+                "podemos conservar as cópias de segurança anuais durante um máximo de 10 anos"
+              ]
+            },
+            {
+              "p": "Conservamos os registos operacionais, as mensagens de apoio e os registos de abusos ou de segurança apenas durante o tempo necessário para garantir a segurança, prestar apoio e cumprir as obrigações legais. Depois, apagamo-los ou anonimizamo-los. Conservamos alguns registos de faturação durante mais tempo quando as regras contabilísticas, fiscais ou legais assim o exigem."
+            }
+          ]
+        },
+        {
+          "heading": "Eliminação da conta",
+          "blocks": [
+            {
+              "p": "Podes apagar a tua conta. Se tiveres um plano pago ativo, poderás ter de seguir primeiro os passos necessários para o cancelar."
+            },
+            {
+              "p": "Quando apagas a tua conta, são eliminados os seguintes elementos que te pertencem:"
+            },
+            {
+              "ul": [
+                "conversas",
+                "mensagens",
+                "chaves",
+                "projetos, quando aplicável",
+                "personas",
+                "preferências",
+                "sessões do cofre"
+              ]
+            },
+            {
+              "p": "Podemos conservar os registos financeiros dissociados da tua conta quando necessário por motivos legais, fiscais, contabilísticos, de reembolso, de prevenção de fraude ou de cumprimento de normas."
+            }
+          ]
+        },
+        {
+          "heading": "As tuas opções e os teus direitos",
+          "blocks": [
+            {
+              "p": "Consoante o local onde vives, podes ter o direito de:"
+            },
+            {
+              "ul": [
+                "aceder aos teus dados pessoais",
+                "corrigir dados inexatos",
+                "apagar os teus dados",
+                "exportar os teus dados",
+                "opor-te a certas operações de tratamento",
+                "limitar certas operações de tratamento",
+                "retirar o consentimento",
+                "apresentar uma reclamação a uma autoridade de proteção de dados"
+              ]
+            },
+            {
+              "p": "O Cognos permite-te exportar conversas e dados no teu navegador. Também podes apagar conversas e gerir as definições da conta na aplicação."
+            },
+            {
+              "p": "Para fazeres um pedido relacionado com a privacidade, envia um e-mail para <a href=\"mailto:support@cognos.io\">support@cognos.io</a>."
+            },
+            {
+              "p": "Poderemos ter de confirmar a tua identidade antes de dar seguimento a um pedido."
+            }
+          ]
+        },
+        {
+          "heading": "E-mails",
+          "blocks": [
+            {
+              "p": "Enviamos e-mails transacionais, por exemplo:"
+            },
+            {
+              "ul": [
+                "verificação da conta",
+                "reposição da palavra-passe",
+                "mensagens de autenticação e segurança",
+                "mensagens sobre faturação e subscrições",
+                "respostas da equipa de apoio"
+              ]
+            },
+            {
+              "p": "Ainda não está confirmado o envio de e-mails de marketing ou de boletins informativos. Se enviarmos e-mails de marketing, poderás optar por deixar de os receber."
+            }
+          ]
+        },
+        {
+          "heading": "Pedidos das autoridades policiais e outros pedidos legais",
+          "blocks": [
+            {
+              "p": "Podemos divulgar informações se a lei nos obrigar a fazê-lo."
+            },
+            {
+              "p": "Se recebermos um pedido legal válido relativo ao conteúdo de conversas guardadas, o Cognos só pode fornecer o conteúdo encriptado e os metadados de que dispõe. Sem a Chave de Conta do utilizador e as demais chaves necessárias, o Cognos não consegue desencriptar o histórico de conversas guardado."
+            },
+            {
+              "p": "O processamento dos pedidos à IA em tempo real e os metadados são diferentes do histórico guardado de forma encriptada e podem estar sujeitos aos procedimentos operacionais e legais habituais."
+            }
+          ]
+        },
+        {
+          "heading": "Crianças",
+          "blocks": [
+            {
+              "p": "O Cognos não se destina a menores de 16 anos. Se acreditas que uma criança usou o Cognos em violação desta política, contacta-nos através de <a href=\"mailto:support@cognos.io\">support@cognos.io</a>."
+            }
+          ]
+        },
+        {
+          "heading": "Alterações a esta política",
+          "blocks": [
+            {
+              "p": "Podemos atualizar esta política à medida que o Cognos ou os requisitos legais evoluem."
+            },
+            {
+              "p": "Se as alterações forem significativas, avisar-te-emos de forma adequada, por exemplo, através da aplicação ou por e-mail."
+            }
+          ]
+        }
+      ],
+      "translation": "Tradução por IA. Prevalece a versão em inglês.",
+      "original": "Ler o original em inglês"
     },
     "terms": {
       "metaTitle": "Termos de utilização - Cognos",

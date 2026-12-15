@@ -195,8 +195,8 @@
         "body": "Cognos hides detected emails, bank details, ID numbers and passwords before sending. Check the preview because detection may not find everything."
       },
       {
-        "title": "You pick where it's handled",
-        "body": "Keep everything in Switzerland, or open up to Europe for more AI models to choose from.",
+        "title": "Choose where the AI runs",
+        "body": "Select Switzerland to use only AI models that run in Switzerland.",
         "pills": ["Switzerland", "Europe", "No training"]
       },
       {
@@ -266,8 +266,8 @@
         "body": "Your words don't train anyone's model. Not ours, not the AI's. Ever."
       },
       {
-        "title": "Switzerland or Europe only",
-        "body": "Your messages are handled under strong European privacy laws. You pick where."
+        "title": "Where your chats are kept",
+        "body": "Cognos hosts its core service in Germany and stores encrypted chats in Europe. Changing the AI region does not move them."
       },
       {
         "title": "Only you hold the key",
@@ -931,7 +931,9 @@
             }
           ]
         }
-      ]
+      ],
+      "translation": "AI translation. The English version is authoritative.",
+      "original": "Read the English original"
     },
     "terms": {
       "metaTitle": "Terms of Use - Cognos",
