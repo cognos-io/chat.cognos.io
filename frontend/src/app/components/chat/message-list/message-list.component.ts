@@ -31,6 +31,7 @@ import { FirstValue } from '@app/components/onboarding/first-value/first-value';
 import { Message } from '@app/interfaces/message';
 import { ConversationService } from '@app/services/conversation.service';
 import { FirstValueJourney } from '@app/services/first-value-journey';
+import { ModelService } from '@app/services/model.service';
 import { cognosDialogOptions } from '@app/utils/dialog-options';
 import { scrollMessageIntoView } from '@app/utils/scroll-to-message';
 
@@ -79,7 +80,7 @@ import {
               firstValueJourney.visible() &&
               !conversationService.isTemporaryConversation()
             ) {
-              <app-first-value />
+              <app-first-value [model]="selectedModel()" />
             } @else if (conversationService.isTemporaryConversation()) {
               <cog-section-message
                 [title]="t('chat.empty.incognitoTitle')"
@@ -279,6 +280,7 @@ export class MessageListComponent implements AfterViewInit, OnDestroy {
   private destroyed$: ReplaySubject<boolean> = new ReplaySubject(1);
 
   readonly conversationService = inject(ConversationService);
+  readonly selectedModel = inject(ModelService).selectedModel;
   readonly firstValueJourney = inject(FirstValueJourney);
 
   // The translation key for the active disappearing-message duration

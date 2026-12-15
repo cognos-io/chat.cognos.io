@@ -61,6 +61,53 @@ function makeModel(overrides: Partial<Model> = {}): Model {
   };
 }
 
+describe('automatic chat starter', () => {
+  const small = makeModel({
+    id: 'next-small',
+    name: 'Mistral Small 5',
+    noRetention: true,
+    inputContextLength: 128_000,
+  });
+  const swiss = makeModel({ ...small, id: 'swiss', privacyTier: 'ch_only' });
+  const global = makeModel({ ...small, id: 'global', privacyTier: 'global' });
+  const models = [global, swiss, small];
+
+  it('prefers a qualifying EU model and respects a saved or Swiss-only choice', () => {
+    expect(resolveDefaultModel({ models })).toBe(small);
+    expect(resolveDefaultModel({ models, userDefaultId: 'swiss' })).toBe(swiss);
+    expect(resolveDefaultModel({ models, privacyTier: 'ch_only' })).toBe(swiss);
+    expect(resolveDefaultModel({ models, hiddenIds: [small.id] })).toBe(swiss);
+  });
+
+  it('prefers the latest qualifying full model to a Lite variant', () => {
+    const lite = makeModel({
+      ...small,
+      id: 'lite',
+      name: 'Gemini Flash Lite',
+      releasedAt: '2026-05-01',
+    });
+    const next = makeModel({ ...small, id: 'next', releasedAt: '2026-03-01' });
+    expect(resolveDefaultModel({ models: [lite, small, next] })).toBe(next);
+    expect(resolveDefaultModel({ models: [lite, swiss] })).toBe(lite);
+  });
+
+  it('skips unverified, unpriced and expensive starters', () => {
+    for (const other of [
+      makeModel({ ...small, noRetention: false }),
+      makeModel({
+        ...small,
+        pricing: { inputUsdPerMillionTokens: 0, outputUsdPerMillionTokens: 1 },
+      }),
+      makeModel({
+        ...small,
+        pricing: { inputUsdPerMillionTokens: 2, outputUsdPerMillionTokens: 8 },
+      }),
+    ]) {
+      expect(resolveDefaultModel({ models: [other, swiss] })).toBe(swiss);
+    }
+  });
+});
+
 // metaFor builds a metadata lookup from a partial map keyed by model id.
 function metaFor(
   map: Record<string, Partial<ModelCapabilityMetadata>>,
@@ -616,7 +663,7 @@ describe('resolveDefaultModel', () => {
 
   it('is tier-aware when picking a recommended default', () => {
     const tiered = [
-      makeModel({ id: 'swiss' }),
+      makeModel({ id: 'swiss', privacyTier: 'ch_only' }),
       makeModel({ id: 'europe' }),
       makeModel({ id: 'plain' }),
     ];

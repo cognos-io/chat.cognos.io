@@ -21,10 +21,10 @@ const usItems = t.raw<string[]>('contrast.us.items');
     </div>
     <div class="grid grid--2 section-grid">
       <div class="vs-card vs-them reveal">
-        <div class="vh"><Icon name="TriangleAlert" size={15} /> {t('contrast.them.title')}</div>
+        <div class="vh"><Icon name="CircleHelp" size={15} /> {t('contrast.them.title')}</div>
         <ul>
           {themItems.map((item) => (
-            <li><Icon name="X" size={18} /> <span set:html={item} /></li>
+            <li><Icon name="CircleHelp" size={18} /> <span set:html={item} /></li>
           ))}
         </ul>
       </div>

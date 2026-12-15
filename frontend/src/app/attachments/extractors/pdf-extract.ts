@@ -13,7 +13,7 @@ export const extractPdfText = async (bytes: Uint8Array): Promise<string> => {
     typeof self !== 'undefined' && self.location ? self.location.origin : '';
   pdfjs.GlobalWorkerOptions.workerSrc = `${origin}/assets/pdf.worker.min.mjs`;
 
-  const loadingTask = pdfjs.getDocument({ data: bytes });
+  const loadingTask = pdfjs.getDocument({ data: bytes.slice() });
   const doc = await loadingTask.promise;
 
   try {

@@ -1,7 +1,7 @@
 {
   "account": {
     "redaction": {
-      "title": "Masquage des données personnelles",
+      "title": "Masquer les données personnelles",
       "subtitle": "Détecte les valeurs sensibles (e-mails, IBAN, numéros d'identité, etc.) et les remplace par des espaces réservés avant l'envoi de vos messages aux fournisseurs d'IA. Activé par défaut.",
       "toggleLabel": "Masquer les valeurs sensibles",
       "modeLabel": "Détection",
@@ -70,24 +70,24 @@
         "eu": "UE",
         "global": "Mondial"
       },
-      "retentionBody": "Les fournisseurs approuvés traitent vos messages selon des conditions de non-conservation et de non-entraînement, et Cognos ne stocke jamais de requêtes ou de réponses en clair — votre historique de discussion est enregistré chiffré. Ce paramètre contrôle uniquement la juridiction par laquelle passent vos messages pendant qu'un modèle répond, et les modèles que cela rend disponibles.",
-      "retentionTitle": "Aucune conservation en clair — toutes les régions",
-      "subtitle": "Choisissez où vos messages peuvent être traités. C'est la seule chose qui change les modèles que vous pouvez utiliser — cela n'a aucun effet sur la façon dont vos discussions sont stockées : votre historique est toujours enregistré chiffré, jamais en clair.",
+      "retentionBody": "Cognos et les prestataires peuvent lire le message pendant la requête. Les fournisseurs d’IA ne peuvent ni le conserver ni l’utiliser pour l’entraînement. La recherche web peut aussi transmettre une requête à un moteur de recherche.",
+      "retentionTitle": "Ce que voit le fournisseur d’IA",
+      "subtitle": "Choisissez où les fournisseurs d’IA peuvent traiter vos messages. Votre compte et vos conversations chiffrées restent en Europe dans tous les cas.",
       "tiers": {
         "ch_only": {
-          "blurb": "Traité uniquement sur le sol suisse — sur site et cloud suisse.",
+          "blurb": "Uniquement des modèles hébergés en Suisse.",
           "name": "Suisse uniquement",
           "note": "Résidence la plus stricte"
         },
         "eu": {
           "blurb": "Traité au sein de l'UE/EEE, du Royaume-Uni et de la Suisse.",
           "name": "Europe + Suisse + Royaume-Uni",
-          "note": "Conforme à l'adéquation"
+          "note": "Par défaut"
         },
         "global": {
-          "blurb": "Traité dans des centres de données vérifiés dans le monde entier, acheminé vers la région la plus proche.",
+          "blurb": "Autoriser aussi les fournisseurs d’IA hors d’Europe.",
           "name": "Mondial",
-          "note": "Tous les modèles"
+          "note": "Facultatif"
         }
       },
       "title": "Traitement des données",
@@ -711,7 +711,7 @@
         "remove": "Supprimer {{ name }}",
         "unavailable": "Déverrouillez votre coffre avant de joindre des fichiers",
         "tooMany": "Vous pouvez joindre jusqu’à {{ max }} fichiers",
-        "providerNotice": "Les fichiers joints sont envoyés au fournisseur d’IA lorsqu’ils sont utilisés",
+        "providerNotice": "Si le masquage est activé, l’IA reçoit le texte extrait des PDF. Les images et les fichiers originaux peuvent contenir des données visibles.",
         "truncated": "Tronqué",
         "truncatedHint": "Seule la première partie de ce fichier a été envoyée à l’IA.",
         "dropHint": "Déposez des fichiers à joindre",
@@ -1727,7 +1727,7 @@
       "title": "Par quoi souhaitez-vous commencer ?",
       "body": "Choisissez un point de départ, ou passez cette étape et écrivez votre propre message.",
       "import": "Importer des Conversations existantes",
-      "privacy": "Vérifier les réglages de confidentialité",
+      "privacy": "Choisir où fonctionne l’IA",
       "skip": "Passer pour le moment"
     },
     "starters": {
@@ -1737,9 +1737,9 @@
         "prompt": "Aidez-moi à réfléchir à une décision. Posez-moi une seule question à la fois et ne supposez aucun détail que je n'ai pas communiqué."
       },
       "draft": {
-        "title": "Rédiger ou améliorer un texte",
-        "description": "Créez un texte clair et adapté à son public.",
-        "prompt": "Aidez-moi à rédiger ou améliorer un texte. Demandez à qui il s'adresse, ce qu'il doit accomplir et le ton que je souhaite."
+        "title": "Essayer un e-mail fictif",
+        "description": "Vérifiez les données masquées avant l’envoi.",
+        "prompt": "Rédige un bref e-mail cordial à lea@example.com pour confirmer notre rendez-vous de mardi à 10 h."
       },
       "plan": {
         "title": "Planifier mes prochaines étapes",
@@ -1749,9 +1749,9 @@
     },
     "trust": {
       "title": "Avant l'envoi :",
-      "persisted": "Votre Conversation est conservée sous forme chiffrée. Pour générer une réponse, Cognos et le Provider sélectionné traitent les Messages sous une forme lisible pendant la requête.",
+      "persisted": "Votre conversation est enregistrée sous forme chiffrée en Europe. Cognos et les prestataires indiqués ici peuvent lire votre message pour préparer la réponse. Les fournisseurs d’IA ne le conservent pas et ne l’utilisent pas pour entraîner leurs modèles.",
       "learnMore": "Comment cela fonctionne",
-      "detail": "Une fois la réponse générée, le contenu des Messages est chiffré pour être conservé. Utilisez Redaction avant l'envoi pour remplacer sur cet appareil les valeurs sensibles détectées."
+      "detail": "Limitez l’IA à la Suisse ou autorisez l’Europe, Royaume-Uni compris. Les modèles mondiaux sont facultatifs. Votre appareil peut masquer les données détectées avant l’envoi. Vérifiez l’aperçu, car certaines peuvent lui échapper."
     },
     "a11y": {
       "starterAdded": "Le point de départ a été ajouté au champ de message. Vérifiez-le avant l'envoi."

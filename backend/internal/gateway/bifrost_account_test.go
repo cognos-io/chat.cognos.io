@@ -130,3 +130,22 @@ func TestNewStaticAccountFromAPIConfigHonoursRequestyURLOverride(t *testing.T) {
 		t.Fatalf("BaseURL = %q, want override", cfg.NetworkConfig.BaseURL)
 	}
 }
+
+func TestMistralRequiresExplicitConfirmation(t *testing.T) {
+	for _, confirmed := range []bool{false, true} {
+		a, err := NewStaticAccountFromAPIConfig(&config.APIConfig{MistralAPIKey: "mock", MistralZDRConfirmed: confirmed, RequestyAPIKey: "mock"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		cfg, err := a.GetConfigForProvider("mistral-eu")
+		if !confirmed {
+			if err == nil && cfg != nil {
+				t.Fatal("unconfirmed provider")
+			}
+			continue
+		}
+		if err != nil || cfg.NetworkConfig.BaseURL != "https://api.eu.mistral.ai" || !cfg.OpenAIConfig.DisableStore || !cfg.CustomProviderConfig.AllowedRequests.ChatCompletion {
+			t.Fatal("expected EU chat route with storage disabled", err)
+		}
+	}
+}

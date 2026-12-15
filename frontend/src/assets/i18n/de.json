@@ -1,7 +1,7 @@
 {
   "account": {
     "redaction": {
-      "title": "PII-Schwärzung",
+      "title": "Persönliche Angaben ausblenden",
       "subtitle": "Erkennt sensible Werte (E-Mails, IBANs, Ausweisnummern usw.) und ersetzt sie durch Platzhalter, bevor deine Nachrichten an KI-Anbieter gesendet werden. Standardmässig aktiviert.",
       "toggleLabel": "Sensible Werte schwärzen",
       "modeLabel": "Erkennung",
@@ -70,24 +70,24 @@
         "eu": "EU",
         "global": "Global"
       },
-      "retentionBody": "Geprüfte Anbieter verarbeiten deine Nachrichten unter Bedingungen ohne Datenspeicherung und ohne Training, und Cognos speichert niemals Klartext-Eingaben oder -Antworten — dein Chatverlauf wird verschlüsselt gespeichert. Diese Einstellung steuert nur, durch welche Rechtsordnung deine Nachrichten gelangen, während ein Modell antwortet, und welche Modelle dadurch verfügbar werden.",
-      "retentionTitle": "Keine Klartextspeicherung — in jeder Region",
-      "subtitle": "Wähle, wo deine Nachrichten verarbeitet werden dürfen. Dies ist das Einzige, was beeinflusst, welche Modelle du nutzen kannst — es hat keine Auswirkung darauf, wie deine Chats gespeichert werden: Dein Verlauf wird immer verschlüsselt gespeichert, nie als Klartext.",
+      "retentionBody": "Cognos und die Anbieter können die Nachricht während der Anfrage lesen. KI-Anbieter dürfen sie weder speichern noch für das Training verwenden. Bei der Websuche kann auch ein Suchdienst eine Anfrage erhalten.",
+      "retentionTitle": "Was der KI-Anbieter sieht",
+      "subtitle": "Du bestimmst, wo KI-Anbieter deine Nachrichten verarbeiten dürfen. Dein Konto und der verschlüsselte Chatverlauf bleiben immer in Europa.",
       "tiers": {
         "ch_only": {
-          "blurb": "Wird ausschliesslich auf Schweizer Boden verarbeitet — On-Premise und Schweizer Cloud.",
+          "blurb": "Nur KI-Modelle in der Schweiz.",
           "name": "Nur Schweiz",
           "note": "Strengste Datenresidenz"
         },
         "eu": {
           "blurb": "Wird innerhalb der EU/des EWR, des Vereinigten Königreichs und der Schweiz verarbeitet.",
           "name": "Europa + Schweiz + UK",
-          "note": "Angemessenheitskonform"
+          "note": "Standard"
         },
         "global": {
-          "blurb": "Wird in geprüften Rechenzentren weltweit verarbeitet, weitergeleitet an die nächstgelegene Region.",
+          "blurb": "Auch KI-Anbieter ausserhalb Europas zulassen.",
           "name": "Global",
-          "note": "Jedes Modell"
+          "note": "Optional"
         }
       },
       "title": "Datenverarbeitung",
@@ -711,7 +711,7 @@
         "remove": "{{ name }} entfernen",
         "unavailable": "Entsperre deinen Tresor, bevor du Dateien anhängst",
         "tooMany": "Du kannst bis zu {{ max }} Dateien anhängen",
-        "providerNotice": "Angehängte Dateien werden bei Verwendung an den KI-Anbieter gesendet",
+        "providerNotice": "Wenn du Angaben ausblendest, erhält die KI den aus PDFs gelesenen Text. Auf Bildern und in Originaldateien können Angaben sichtbar sein.",
         "truncated": "Gekürzt",
         "truncatedHint": "Nur der erste Teil dieser Datei wurde an die KI gesendet.",
         "dropHint": "Dateien zum Anhängen ablegen",
@@ -1727,7 +1727,7 @@
       "title": "Womit möchtest du beginnen?",
       "body": "Wähle einen Einstieg oder überspringe dies und schreibe deine eigene Nachricht.",
       "import": "Bestehende Conversations mitbringen",
-      "privacy": "Datenschutz-Einstellungen prüfen",
+      "privacy": "KI-Standort wählen",
       "skip": "Vorerst überspringen"
     },
     "starters": {
@@ -1737,9 +1737,9 @@
         "prompt": "Hilf mir, eine Entscheidung zu durchdenken. Stelle mir jeweils eine Frage und nimm keine Details an, die ich nicht mitgeteilt habe."
       },
       "draft": {
-        "title": "Etwas entwerfen oder verbessern",
-        "description": "Formuliere einen klaren Text für sein Publikum.",
-        "prompt": "Hilf mir, einen Text zu entwerfen oder zu verbessern. Frage, für wen er ist, was er erreichen soll und welchen Ton ich wünsche."
+        "title": "Beispielmail ausprobieren",
+        "description": "Sieh vor dem Senden, was ausgeblendet wird.",
+        "prompt": "Schreibe eine kurze, freundliche E-Mail an lea@example.com und bestätige unseren Termin am Dienstag um 10 Uhr."
       },
       "plan": {
         "title": "Meine nächsten Schritte planen",
@@ -1749,9 +1749,9 @@
     },
     "trust": {
       "title": "Bevor du sendest:",
-      "persisted": "Deine Conversation wird verschlüsselt gespeichert. Um eine Antwort zu erzeugen, verarbeiten Cognos und dein ausgewählter Provider die Messages während der Anfrage in lesbarer Form.",
+      "persisted": "Dein Chat wird in Europa verschlüsselt gespeichert. Cognos und die hier genannten Anbieter können deine Nachricht beim Antworten lesen. Die KI-Anbieter speichern keine Kopie und trainieren damit keine Modelle.",
       "learnMore": "So funktioniert es",
-      "detail": "Nach dem Erzeugen der Antwort wird der Inhalt der Messages zur Speicherung verschlüsselt. Nutze Redaction vor dem Senden, wenn erkannte sensible Werte auf diesem Gerät ersetzt werden sollen."
+      "detail": "Wähle nur Schweizer Modelle oder erlaube Europa einschliesslich Grossbritannien. Globale Modelle sind optional. Dein Gerät kann erkannte Angaben vor dem Senden ausblenden. Prüfe die Vorschau, da es manches übersehen kann."
     },
     "a11y": {
       "starterAdded": "Der Einstieg wurde ins Nachrichtenfeld eingefügt. Prüfe ihn vor dem Senden."

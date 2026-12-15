@@ -100,10 +100,10 @@ test.describe('composer attachments', () => {
     page,
   }) => {
     await provisionUnlockedAccount(page);
+    // A new low-cost default may support images. Pick a text-only model.
+    await page.locator('.message-form__model').click();
+    await page.getByRole('option').filter({ hasText: 'Apertus' }).first().click();
     await startConversation(page);
-
-    // The e2e catalogue has no vision-capable model, so an image is rejected at
-    // selection with the imageNeedsVision notice (no chip is created).
     await setComposerFile(page, 'cat.png', 'image/png', '\x89PNG\r\n\x1a\n binary');
 
     await expect(page.getByText(/read images/i)).toBeVisible();
@@ -160,6 +160,50 @@ test.describe('composer attachments', () => {
     // The body carried no PII, so the only redaction came from the attachment —
     // the system prompt must still tell the model to preserve the placeholders.
     expect(sentSystemPrompt).toContain('placeholders');
+  });
+
+  test('redacts fictional-record.pdf even on a model with native PDF support', async ({
+    page,
+  }) => {
+    await provisionUnlockedAccount(page);
+    // Pin the native-capable route even if the automatic default changes.
+    await page.locator('.message-form__model').click();
+    await page
+      .getByRole('option')
+      .filter({ hasText: 'Gemini 3.5 Flash' })
+      .first()
+      .click();
+    await startConversation(page);
+    // Recreate the launch walkthrough PDF in memory, including the real text layer.
+    const sample = await page.context().newPage();
+    await sample.setContent(
+      '<p>Fictional record for Sofia Meyer at sofia@example.com</p>',
+    );
+    const pdf = await sample.pdf();
+    await sample.close();
+    await page.locator('input.message-form__file-input').setInputFiles({
+      name: 'fictional-record.pdf',
+      mimeType: 'application/pdf',
+      buffer: pdf,
+    });
+    await expect(page.getByTestId('attachment-chip')).toBeVisible();
+    for (const prompt of ['Please summarise this file.', 'Summarise it again.']) {
+      await page.getByLabel(COMPOSER_LABEL).fill(prompt);
+      const pending = page.waitForRequest('**/complete');
+      await page.getByRole('button', { name: /^send$/i }).click();
+      const request = await pending;
+      const body = request.postDataJSON();
+      const context = body.attachment_contexts[0];
+      expect(Boolean(context.file_base64)).toBe(false);
+      expect(context.text_context).toContain('Fictional record');
+      expect(context.text_context).toMatch(/\[\[PII_EMAIL_[A-Z0-9]+\]\]/);
+      expect(request.postData()?.includes('fictional-record.pdf')).toBe(false);
+      expect(request.postData()?.includes('sofia@example.com')).toBe(false);
+      expect(request.postData()?.includes(pdf.toString('base64'))).toBe(false);
+      await expect(page.getByText('Mocked assistant reply')).toHaveCount(
+        prompt.includes('again') ? 3 : 2,
+      );
+    }
   });
 
   test('redacts typed prompt values before they reach the provider', async ({

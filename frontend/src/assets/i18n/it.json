@@ -1,7 +1,7 @@
 {
   "account": {
     "redaction": {
-      "title": "Oscuramento dei dati personali",
+      "title": "Nascondi dati personali",
       "subtitle": "Rileva valori sensibili (email, IBAN, numeri identificativi, ecc.) e li sostituisce con segnaposto prima che i messaggi vengano inviati ai fornitori di IA. Attivo per impostazione predefinita.",
       "toggleLabel": "Oscura valori sensibili",
       "modeLabel": "Rilevamento",
@@ -70,24 +70,24 @@
         "eu": "UE",
         "global": "Globale"
       },
-      "retentionBody": "I fornitori approvati trattano i tuoi messaggi secondo termini di non conservazione e non addestramento, e Cognos non archivia mai prompt o risposte in chiaro — la tua cronologia delle chat viene salvata crittografata. Questa impostazione controlla solo la giurisdizione attraverso cui passano i tuoi messaggi mentre un modello risponde, e quali modelli ciò rende disponibili.",
-      "retentionTitle": "Nessuna conservazione in chiaro — in ogni regione",
-      "subtitle": "Scegli dove possono essere trattati i tuoi messaggi. È l'unica cosa che cambia quali modelli puoi usare — non ha alcun effetto su come vengono archiviate le tue chat: la tua cronologia viene sempre salvata crittografata, mai in chiaro.",
+      "retentionBody": "Cognos e i fornitori possono leggere il messaggio durante la richiesta. I fornitori di IA non possono conservarlo né usarlo per l’addestramento. La ricerca web può anche inviare una richiesta a un motore di ricerca.",
+      "retentionTitle": "Cosa vede il fornitore di IA",
+      "subtitle": "Scegli dove i fornitori di IA possono elaborare i messaggi. L’account e la cronologia cifrata restano sempre in Europa.",
       "tiers": {
         "ch_only": {
-          "blurb": "Trattato esclusivamente su suolo svizzero — on-premise e cloud svizzero.",
+          "blurb": "Solo modelli ospitati in Svizzera.",
           "name": "Solo Svizzera",
           "note": "Residenza più rigorosa"
         },
         "eu": {
           "blurb": "Trattato all'interno dell'UE/SEE, del Regno Unito e della Svizzera.",
           "name": "Europa + Svizzera + Regno Unito",
-          "note": "Conforme all'adeguatezza"
+          "note": "Predefinita"
         },
         "global": {
-          "blurb": "Trattato in data center verificati in tutto il mondo, instradato alla regione più vicina.",
+          "blurb": "Consenti anche fornitori di IA fuori dall’Europa.",
           "name": "Globale",
-          "note": "Ogni modello"
+          "note": "Facoltativo"
         }
       },
       "title": "Trattamento dei dati",
@@ -711,7 +711,7 @@
         "remove": "Rimuovi {{ name }}",
         "unavailable": "Sblocca il tuo vault prima di allegare file",
         "tooMany": "Puoi allegare fino a {{ max }} file",
-        "providerNotice": "I file allegati vengono inviati al provider di IA quando vengono usati",
+        "providerNotice": "Se nascondi i dati, l’IA riceve il testo estratto dai PDF. Le immagini e i file originali possono mostrare dati personali.",
         "truncated": "Troncato",
         "truncatedHint": "Solo la prima parte di questo file è stata inviata all’IA.",
         "dropHint": "Rilascia i file da allegare",
@@ -1727,7 +1727,7 @@
       "title": "Cosa vorresti fare per prima cosa?",
       "body": "Scegli un punto di partenza oppure salta questo passaggio e scrivi il tuo messaggio.",
       "import": "Importa conversazioni esistenti",
-      "privacy": "Controlla le impostazioni sulla privacy",
+      "privacy": "Scegli dove opera l’IA",
       "skip": "Salta per ora"
     },
     "starters": {
@@ -1737,9 +1737,9 @@
         "prompt": "Aiutami a riflettere su una decisione. Fammi una domanda alla volta e non presumere dettagli che non ho condiviso."
       },
       "draft": {
-        "title": "Scrivere o migliorare qualcosa",
-        "description": "Crea un testo chiaro per il suo pubblico.",
-        "prompt": "Aiutami a scrivere o migliorare un testo. Chiedimi a chi è rivolto, cosa deve ottenere e quale tono desidero."
+        "title": "Prova un’e-mail di esempio",
+        "description": "Vedi quali dati vengono nascosti prima dell’invio.",
+        "prompt": "Scrivi una breve e-mail cordiale a lea@example.com per confermare la riunione di martedì alle 10."
       },
       "plan": {
         "title": "Pianificare i prossimi passi",
@@ -1749,9 +1749,9 @@
     },
     "trust": {
       "title": "Prima di inviare:",
-      "persisted": "La tua Conversation viene conservata cifrata. Per generare una risposta, Cognos e il Provider selezionato elaborano i Messages in forma leggibile durante la richiesta.",
+      "persisted": "La chat viene salvata in forma cifrata in Europa. Cognos e i fornitori indicati qui possono leggere ciò che invii mentre preparano la risposta. I fornitori di IA non ne conservano copie e non lo usano per addestrare i modelli.",
       "learnMore": "Come funziona",
-      "detail": "Dopo aver generato la risposta, il contenuto dei Messages viene cifrato per essere conservato. Usa Redaction prima dell'invio se vuoi sostituire su questo dispositivo i valori sensibili rilevati."
+      "detail": "Scegli solo modelli svizzeri o consenti l’Europa, Regno Unito incluso. I modelli globali sono facoltativi. Il dispositivo può nascondere i dati rilevati prima dell’invio. Controlla l’anteprima perché alcuni dati possono sfuggire."
     },
     "a11y": {
       "starterAdded": "Il testo iniziale è stato aggiunto al campo del messaggio. Controllalo prima di inviarlo."

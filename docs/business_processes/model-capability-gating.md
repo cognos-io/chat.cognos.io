@@ -5,6 +5,19 @@ name: model-capability-gating
 
 # Model Capability Gating
 
+## Automatic chat starter
+
+An eligible session, Project or Account choice wins. Otherwise, prefer a
+visible European Model, then a Swiss one, within the Account region. Candidates
+need verified no retention, text completion, at least 64,000 input tokens and
+known positive input and output prices totalling at most USD 5 per million
+tokens. Consider curated chat defaults, Gemini Flash and Mistral Small.
+Within a region, prefer full versions to Lite, then newer releases and lower
+cost. Quality still needs testing. If none qualify, use the existing eligible recommendations
+and fallbacks. Image generation keeps its own defaults.
+
+## Capability flags
+
 Each model in the catalogue declares what it can **produce**:
 
 | Capability       | Flag                        | Operation                                 |

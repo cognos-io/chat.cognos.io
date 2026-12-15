@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Cognos - Die KI, der du alles erzählen kannst",
+    "title": "Cognos - Private KI für deinen Alltag",
     "description": "Privater KI-Chat mit verschlüsselt gespeichertem Verlauf. Cognos versteckt erkannte persönliche Angaben vor dem Senden und nutzt geprüfte KI-Anbieter für Live-Antworten in deiner gewählten Region."
   },
   "nav": {
@@ -17,47 +17,47 @@
   },
   "hero": {
     "badge": "Private KI",
-    "titleBefore": "Die KI, der du endlich",
-    "titleEm": "alles erzählen kannst.",
+    "titleBefore": "Private KI für",
+    "titleEm": "deinen Alltag",
     "titleAfter": "",
-    "lead": "KI kann bei Gesundheit, Geld und Sorgen helfen - genau bei den Dingen, die du vielleicht nicht in einem lesbaren Verlauf willst. Cognos speichert deine Chats in einer Form, die wir nicht lesen können. Vor einer Live-Anfrage an einen geprüften KI-Anbieter versteckt Cognos die persönlichen Angaben, die es erkennt.",
+    "lead": "Schreibe E-Mails und fasse Dokumente zusammen. Cognos ist ein Schweizer Unternehmen. Dein Konto und verschlüsselte Chats bleiben in Europa. Cognos und die gewählten Anbieter können deine Anfrage beim Antworten lesen. Wähle nur die Schweiz oder auch Europa inklusive Grossbritannien. Global ist optional.",
     "ctaPrimary": "Loslegen",
     "ctaSecondary": "So funktioniert's",
     "finehint": "Probier es zuerst aus - Startguthaben geschenkt, keine Karte nötig · Ab CHF 15/Monat · Jederzeit kündbar",
     "assure": {
       "zeroKnowledge": "Keine lesbare Kopie",
-      "swiss": "In der Schweiz oder in Europa",
+      "swiss": "In Europa gespeichert",
       "openProtocol": "Nie zum KI-Training genutzt"
     },
     "them": {
-      "label": "other-ai.com · für immer gespeichert",
-      "snippet": "\"Hier sind meine Kontoauszüge - kann ich mir drei Monate frei leisten?\"",
-      "tagStored": "Gespeichert",
-      "tagTrained": "Zum Training genutzt",
-      "tagReadable": "Lesbar",
-      "leak": "für immer aufbewahrt · könnte weitergegeben werden"
+      "label": "Dein Entwurf",
+      "snippet": "Bestätige lea@example.com den Termin am Dienstag.",
+      "tagStored": "E-Mail",
+      "tagTrained": "Persönlich",
+      "tagReadable": "Sichtbar",
+      "leak": "Prüfe vor dem Senden, was du teilst"
     },
     "us": {
       "name": "Cognos",
       "badge": "Privat",
-      "bubble": "\"Hier sind meine Kontoauszüge - kann ich mir drei Monate frei leisten?\"",
-      "reply": "Ja - mit Luft nach oben. Hier ist ein Plan Monat für Monat, basierend auf dem, was du wirklich ausgibst…",
+      "bubble": "Bestätige [EMAIL_1] den Termin am Dienstag.",
+      "reply": "Hallo [EMAIL_1], hiermit bestätige ich unseren Termin am Dienstag. Bis dann!",
       "fpTitle": "Nur du kannst das öffnen",
       "fpMeta": "Mit deinem Schlüssel weggeschlossen"
     }
   },
   "contrast": {
     "eyebrow": "Der Unterschied",
-    "title": "Gleiche Frage. Ganz anderes Ergebnis.",
-    "lead": "Bei den meisten KIs ist Privatsphäre eine Einstellung, von der du hoffst, dass du sie gefunden hast. Bei Cognos ist sie einfach da.",
+    "title": "Wer sieht deine Nachrichten?",
+    "lead": "Verfolge den Weg deiner Nachricht vom Gerät zur KI und zurück.",
     "them": {
-      "title": "Eine normale KI",
+      "title": "Vor dem Senden",
       "items": [
-        "Behält deine Nachrichten - oft für immer",
-        "Nutzt sie, um ihr nächstes Modell zu trainieren",
-        "Mitarbeitende und Firmen können sie lesen",
-        "Kann herausgegeben werden, wenn ein Gericht es verlangt",
-        "Gespeichert, wer weiss wo"
+        "Wer kann gespeicherte Chats lesen?",
+        "Dienen Nachrichten zum KI-Training?",
+        "Wer liest die laufende Anfrage?",
+        "Kann ich persönliche Angaben ausblenden?",
+        "Wo läuft die KI?"
       ]
     },
     "us": {
@@ -65,9 +65,9 @@
       "items": [
         "<b>Bewahrt keine lesbare Kopie auf</b>",
         "<b>Nie zum KI-Training genutzt</b>",
-        "<b>Nur du kannst deine Chats öffnen</b> - mit deinem Schlüssel",
-        "<b>Versteckt deine persönlichen Angaben</b>, bevor irgendetwas rausgeht",
-        "<b>In der Schweiz oder in Europa</b> - du entscheidest"
+        "Cognos und die gewählten Anbieter können die Anfrage beim Antworten lesen.",
+        "Dein Gerät blendet erkannte Angaben aus. Prüfe die Vorschau auf übersehene Daten.",
+        "Du wählst nur die Schweiz, Europa inklusive Grossbritannien oder Global."
       ]
     }
   },
@@ -79,11 +79,11 @@
     "steps": [
       {
         "title": "1 · Deine Angaben werden versteckt",
-        "body": "Dinge wie deine E-Mail, Bankdaten und Ausweisnummer werden durch Platzhalter ersetzt - bevor deine Nachricht deinen Bildschirm verlässt."
+        "body": "Dein Gerät kann erkannte Angaben wie E-Mail-Adressen ersetzen. Prüfe die Vorschau vor dem Senden, da manche Angaben übersehen werden können."
       },
       {
         "title": "2 · Eine geprüfte KI antwortet",
-        "body": "Deine Nachricht ist lesbar, während ein geprüfter KI-Anbieter die Live-Anfrage in deiner gewählten Region verarbeitet. Die Speicherung beim Anbieter ist deaktiviert und wird vor der Freigabe geprüft."
+        "body": "Cognos und die gewählten Anbieter können die Anfrage beim Antworten lesen. KI-Anbieter speichern keine Kopie. Bei der Websuche kann auch ein Suchdienst eine Anfrage erhalten."
       },
       {
         "title": "3 · Dein Chat wird weggeschlossen",
@@ -196,12 +196,12 @@
       },
       {
         "title": "Du wählst, wo alles läuft",
-        "body": "Halte alles in der Schweiz, oder öffne dich für Europa und mehr KI-Modelle zur Auswahl.",
-        "pills": ["Schweiz", "Europa", "Kein Training"]
+        "body": "Begrenze die KI auf die Schweiz oder erlaube Europa inklusive Grossbritannien. Mit Global kannst du auch Modelle anderswo nutzen.",
+        "pills": ["Schweiz", "Europa", "Global"]
       },
       {
         "title": "Nachrichten, die sich selbst löschen",
-        "body": "Stell einen Timer und dein Chat verschwindet - von deinem Gerät und bei uns. Weg ist weg."
+        "body": "Lass Chats nach einer festgelegten Zeit automatisch aus dem Verlauf löschen."
       },
       {
         "title": "Inkognito-Modus",
@@ -228,7 +228,7 @@
       "items": [
         "Jeder Chat bekommt den <b>vollen Schutz</b>",
         "Selbstlöschende Nachrichten & Inkognito inklusive",
-        "Schweiz oder Europa, mit Dutzenden KI-Modellen",
+        "Schweizer und europäische Modelle, Global auf Wunsch",
         "Mindestens CHF 15 pro Abrechnungsmonat; Mehrverbrauch wird automatisch abgerechnet"
       ],
       "cta": "Nach Verbrauch starten"
@@ -266,8 +266,8 @@
         "body": "Deine Worte trainieren niemandes Modell. Nicht unseres, nicht das der KI. Nie."
       },
       {
-        "title": "Nur Schweiz oder Europa",
-        "body": "Deine Nachrichten laufen unter strengen europäischen Datenschutzgesetzen. Du wählst, wo."
+        "title": "Du wählst den KI-Standort",
+        "body": "Dein Konto und verschlüsselte Chats bleiben in Europa, auch wenn du ein Modell anderswo wählst."
       },
       {
         "title": "Nur du hast den Schlüssel",
@@ -276,10 +276,10 @@
     ]
   },
   "cta": {
-    "titleBefore": "Hör auf, dein Privatleben der KI zu überlassen.",
-    "titleMake": "Fang an, es",
-    "titleEm": "zu schützen.",
-    "lead": "Stell die Fragen, die du nie in einen normalen Chatbot tippen würdest. Mit Cognos bleiben sie dein.",
+    "titleBefore": "Teste eine Beispielmail.",
+    "titleMake": "Sieh, was",
+    "titleEm": "die KI erhält.",
+    "lead": "Prüfe, was Cognos ausblendet, und wähle, wo deine Nachricht verarbeitet wird.",
     "individuals": "Loslegen",
     "business": "Für Unternehmen"
   },
@@ -555,10 +555,10 @@
                     "Kurz, während die KI antwortet"
                   ],
                   [
-                    "KI-Anbieter über Requesty",
+                    "KI-Anbieter über Requesty oder bei Aktivierung direkt über Mistral AI",
                     "KI-Antworten",
                     "Deine Nachricht und ihre Antwort, während die KI arbeitet",
-                    "EU",
+                    "EU oder weltweit, wenn du Global erlaubst",
                     "Kurz, während die KI antwortet"
                   ],
                   [
@@ -601,7 +601,7 @@
     },
     "security": {
       "metaTitle": "Sicherheit - Cognos",
-      "metaDescription": "Wie Cognos deine Chats privat hält: verschlüsselt in einer Form, die wir nicht lesen können, nur mit einem Schlüssel geöffnet, den du hältst, und in der Schweiz oder Europa verarbeitet.",
+      "metaDescription": "Dein Konto und verschlüsselte Chats bleiben in Europa, auch wenn du ein Modell anderswo wählst.",
       "eyebrow": "Sicherheit",
       "title": "Sicherheit",
       "lead": "Ein Blick in verständlicher Sprache darauf, wie Cognos gebaut ist, was wir sehen können und was nicht, und über die Grenzen, zu denen wir ehrlich sind.",
@@ -684,7 +684,7 @@
           "heading": "Wo deine Daten verarbeitet werden",
           "blocks": [
             {
-              "p": "Cognos wird von einem Schweizer Unternehmen betrieben. Die App und ihre gespeicherten Daten werden in Europa gehostet, und du wählst, ob KI-Modelle nur in der Schweiz oder in ganz Europa laufen."
+              "p": "Cognos ist ein Schweizer Unternehmen. Dein Konto und verschlüsselte Chats bleiben in Europa. Cognos und die gewählten Anbieter können deine Anfrage beim Antworten lesen. Wähle nur die Schweiz oder auch Europa inklusive Grossbritannien. Global ist optional."
             },
             {
               "p": "Wir bewahren Daten nur so lange auf, wie wir sie brauchen. Deine Chats bleiben, bis du sie löschst, sie ablaufen oder du dein Konto schliesst. Gelöschte Elemente werden kurz in einem Wiederherstellungs-Snapshot gehalten, bevor sie endgültig verschwinden, und Backups rotieren nach einem regelmässigen Zeitplan."
@@ -829,10 +829,10 @@
     },
     "business": {
       "metaTitle": "Cognos für Unternehmen - private KI bei der Arbeit",
-      "metaDescription": "Nutze KI für Kundenarbeit, ohne Kundendaten aus der Hand zu geben. Chats werden in einer Form gespeichert, die wir nicht lesen können - in der Schweiz oder in Europa, und nie zum KI-Training genutzt.",
+      "metaDescription": "Teste Cognos mit einer fiktiven Kundenmail. Prüfe vor dem Senden, welche Angaben dein Team ausblenden kann und wer den Entwurf verarbeitet.",
       "eyebrow": "Cognos für Unternehmen",
-      "title": "KI, die deine Kundschaft absegnen würde.",
-      "lead": "Dein Team will längst mit KI arbeiten. Die Frage ist, wo die Angaben deiner Kundschaft landen. Bei Cognos werden Chats in einer Form gespeichert, die wir nicht lesen können - in der Schweiz oder in Europa, und nie zum KI-Training genutzt.",
+      "title": "Private KI für Kundenprojekte",
+      "lead": "Teste Cognos mit einer fiktiven Kundenmail. Prüfe vor dem Senden, welche Angaben dein Team ausblenden kann und wer den Entwurf verarbeitet.",
       "who": {
         "eyebrow": "Für wen es ist",
         "title": "Gebaut für Arbeit, die von Vertraulichkeit lebt",
@@ -844,11 +844,11 @@
           },
           {
             "title": "Treuhand & Buchhaltung",
-            "body": "Arbeite mit Zahlen und Abschlüssen - Namen, Kontodaten und andere Angaben werden versteckt, bevor etwas rausgeht."
+            "body": "Fasse eine Beispielabrechnung zusammen. Prüfe die Beträge und entferne persönliche Angaben vor dem Senden."
           },
           {
             "title": "Gesundheitswesen",
-            "body": "Schreib Notizen, Briefe und Berichte, während Patientenangaben versteckt bleiben und keine lesbare Kopie des Chats aufbewahrt wird."
+            "body": "Entwirf einen Patientenbrief mit fiktiven Notizen. Prüfe den Text vor der Verwendung in der Praxis."
           },
           {
             "title": "Agenturen & Beratungen",
@@ -858,15 +858,15 @@
       },
       "why": {
         "eyebrow": "Warum Cognos bei der Arbeit",
-        "title": "Die gleiche KI. Ohne das Risiko.",
+        "title": "Was passiert mit einer Kundenmail?",
         "body": [
-          "Die meisten KI-Tools behalten, was dein Team tippt - und können es lesen. Damit wird jeder eingefügte Vertrag, jede Patientennotiz und jede Kunden-E-Mail zum Risiko. Cognos macht es andersherum: Wir bewahren keine lesbare Kopie der Chats deines Teams auf, und persönliche Angaben werden versteckt, bevor eine Nachricht überhaupt rausgeht.",
-          "Alles wird in der Schweiz oder in Europa verarbeitet, unter einigen der strengsten Datenschutzgesetze überhaupt. Wenn deine Kundschaft fragt, wo ihre Daten landen, hast du eine klare Antwort."
+          "Prüfe die erkannten Angaben vor dem Senden. Cognos und die gewählten KI-Anbieter verarbeiten den übrigen Text für einen Antwortentwurf. Wir behalten keine lesbare Kopie gespeicherter Chats.",
+          "Begrenze die KI auf die Schweiz oder erlaube Europa inklusive Grossbritannien. Mit Global kannst du auch Modelle anderswo nutzen."
         ],
         "points": [
           "<b>Keine lesbare Kopie bei uns</b> - die Chats jeder Person öffnen sich allein mit ihrem Schlüssel",
-          "<b>Kundendaten automatisch versteckt</b>, bevor etwas rausgeht",
-          "<b>In der Schweiz oder in Europa</b> - du entscheidest",
+          "<b>Erkannte Angaben prüfen</b> vor dem Senden",
+          "<b>KI-Standort wählen</b> pro Konto",
           "<b>Nie zum KI-Training genutzt</b> - weder für unseres noch für irgendein anderes"
         ]
       },
@@ -888,7 +888,7 @@
         "footnote": "Einmal-Anmeldung ist noch nicht enthalten. Admin-Richtlinien sind bereits verfügbar. Erzähl uns unten von deinem Team; ausgewählte Designpartner nehmen wir persönlich an Bord."
       },
       "form": {
-        "heading": "Frag uns alles",
+        "heading": "Test für dein Team besprechen",
         "note": "Erzähl uns kurz von deinem Team - wir antworten innerhalb einer Arbeitswoche. Dieses Formular öffnet deine eigene E-Mail-App - nichts läuft über diese Website oder wird hier gespeichert.",
         "name": "Name",
         "email": "Geschäftliche E-Mail",
@@ -1901,23 +1901,23 @@
       "web-search": {
         "navTitle": "Websuche",
         "metaTitle": "Websuche - Cognos-Dokumentation",
-        "metaDescription": "Bei manchen Modellen kann die KI beim Antworten im Web nachschlagen und ihre Quellen angeben. Wie du sie aktivierst und was sie kostet.",
+        "metaDescription": "Bei manchen Modellen kann die KI beim Antworten im Web nachschlagen und ihre Quellen angeben.",
         "title": "Websuche",
         "lead": "Bei manchen Modellen kann die KI beim Antworten im Web nachschlagen und ihre Quellen angeben.",
         "time": "2 Min.",
         "updated": "22. Juli 2026",
         "sections": [
           {
-            "heading": "Aktivieren",
+            "heading": "Websuche prüfen",
             "blocks": [
               {
-                "p": "Öffne das Menü <b>Werkzeuge</b> im Nachrichtenfeld und aktiviere <b>Websuche</b>. Kann das gewählte Modell nicht suchen, wird das angezeigt, und die Option wird einfach übersprungen."
+                "p": "Die Websuche ist nur aktiv, wenn der Suchdienst für die Verarbeitung in Europa ohne Speicherung und Training zugelassen ist. Unter <b>Werkzeuge</b> kannst du sie ausschalten. Andere Modelle antworten ohne Suche."
               },
               {
                 "figure": {
                   "src": "/docs-media/chat-tools-menu.png",
                   "alt": "Das Menü Werkzeuge mit dem Schalter Websuche.",
-                  "caption": "Aktiviere Websuche im Menü Werkzeuge."
+                  "caption": "Websuche unter Werkzeuge verwalten."
                 }
               }
             ]
@@ -1935,7 +1935,7 @@
               {
                 "note": {
                   "variant": "info",
-                  "body": "Cognos führt die Suche nicht selbst aus - das macht der KI-Anbieter. Websuche funktioniert nur bei Modellen, die sie unterstützen (aktuell bestimmte in Europa gehostete); deine <a href=\"/docs/privacy-tiers\">Verarbeitungsregion</a> ändert daran nichts."
+                  "body": "Cognos und die gewählten Anbieter können die Anfrage beim Antworten lesen. KI-Anbieter speichern keine Kopie. Bei der Websuche kann auch ein Suchdienst eine Anfrage erhalten."
                 }
               }
             ]
@@ -2090,7 +2090,7 @@
             "heading": "Wähle einen Modus",
             "blocks": [
               {
-                "p": "Auf <a href=\"https://app.cognos.io/account\">deiner Kontoseite</a> bietet die Karte <b>PII-Schwärzung</b> <b>Aus</b>, <b>Einfach</b> (schnell, die Standardeinstellung) und <b>Besser</b> (langsamer, erkennt mehr). Beide laufen vollständig auf deinem Gerät."
+                "p": "Auf <a href=\"https://app.cognos.io/account\">deiner Kontoseite</a> bietet die Karte <b>Persönliche Angaben ausblenden</b> <b>Aus</b>, <b>Einfach</b> (schnell, die Standardeinstellung) und <b>Besser</b> (langsamer, erkennt mehr). Beide laufen vollständig auf deinem Gerät."
               }
             ]
           },
@@ -2198,9 +2198,9 @@
             "blocks": [
               {
                 "ul": [
-                  "Dateien werden vor dem Hochladen in deinem Browser verarbeitet, <a href=\"/docs/redaction\">geschwärzt</a> und verschlüsselt.",
+                  "Der Browser verschlüsselt Dateien zur Speicherung. Prüfe Bilder vor dem Senden auf sichtbare persönliche Angaben.",
                   "Entfernst du eine Datei, zeigen frühere Nachrichten „Datei entfernt\" an, statt den Verlauf zu verlieren.",
-                  "Bei gescannten PDFs wird Text auf deinem Gerät extrahiert (Englisch, erste Version).",
+                  "Wenn du <a href=\"/docs/redaction\">persönliche Angaben ausblendest</a>, erhält die KI den ausgelesenen PDF-Text. Angaben können übersehen werden. Schaltest du die Funktion aus, können geeignete Modelle das Original erhalten.",
                   "Es gelten Grössen- und Speicherlimits pro Konto."
                 ]
               },

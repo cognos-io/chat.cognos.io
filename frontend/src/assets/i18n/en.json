@@ -1,7 +1,7 @@
 {
   "account": {
     "redaction": {
-      "title": "PII redaction",
+      "title": "Hide personal details",
       "subtitle": "Detect sensitive values (emails, IBANs, ID numbers and more) and replace them with placeholders before your messages are sent to AI providers. On by default.",
       "toggleLabel": "Redact sensitive values",
       "modeLabel": "Detection",
@@ -70,24 +70,24 @@
         "eu": "EU",
         "global": "Global"
       },
-      "retentionBody": "Approved providers process your messages under no-retention, no-training terms, and Cognos never stores plaintext prompts or responses — your chat history is saved encrypted. This setting only controls the jurisdiction your messages pass through while a model answers, and which models that makes available.",
-      "retentionTitle": "No plaintext retention — every region",
-      "subtitle": "Choose where your messages may be processed. This is the only thing that changes which models you can use — it has no effect on how your chats are stored: your history is always saved encrypted, never as plaintext.",
+      "retentionBody": "Cognos and the providers can read the message during your request. AI providers cannot keep it or use it for training. When web search is available, a search service may also receive a query.",
+      "retentionTitle": "What the AI provider can see",
+      "subtitle": "Choose where AI providers may process your messages. Your Account and encrypted chat history stay in Europe with every choice.",
       "tiers": {
         "ch_only": {
-          "blurb": "Processed only on Swiss soil — on-prem and Swiss cloud.",
+          "blurb": "Only AI models hosted in Switzerland.",
           "name": "Switzerland only",
           "note": "Strictest residency"
         },
         "eu": {
           "blurb": "Processed within the EU/EEA, the United Kingdom and Switzerland.",
           "name": "Europe + Switzerland + UK",
-          "note": "Adequacy-aligned"
+          "note": "Default"
         },
         "global": {
-          "blurb": "Processed in vetted data centres worldwide, routed to the nearest region.",
+          "blurb": "Allow AI providers outside Europe as well.",
           "name": "Global",
-          "note": "Every model"
+          "note": "Optional"
         }
       },
       "title": "Data processing",
@@ -711,7 +711,7 @@
         "remove": "Remove {{ name }}",
         "unavailable": "Unlock your vault before attaching files",
         "tooMany": "You can attach up to {{ max }} files",
-        "providerNotice": "Attached files are sent to the AI provider when used",
+        "providerNotice": "The AI receives extracted text from PDFs when hiding details is on. Images and original files can contain visible details.",
         "truncated": "Truncated",
         "truncatedHint": "Only the first part of this file was sent to the AI.",
         "dropHint": "Drop files to attach",
@@ -1727,7 +1727,7 @@
       "title": "What would you like to do first?",
       "body": "Choose a starting point, or skip this and write your own message.",
       "import": "Bring existing Conversations",
-      "privacy": "Review privacy controls",
+      "privacy": "Choose where AI runs",
       "skip": "Skip for now"
     },
     "starters": {
@@ -1737,9 +1737,9 @@
         "prompt": "Help me think through a decision. Ask me one question at a time, and do not assume details I have not shared."
       },
       "draft": {
-        "title": "Draft or improve something",
-        "description": "Shape a clear piece of writing for its audience.",
-        "prompt": "Help me draft or improve a piece of writing. Ask who it is for, what it needs to achieve and the tone I want."
+        "title": "Try a sample email",
+        "description": "See which details are hidden before you send.",
+        "prompt": "Write a short, friendly email to lea@example.com confirming our meeting on Tuesday at 10 am."
       },
       "plan": {
         "title": "Plan my next steps",
@@ -1749,9 +1749,9 @@
     },
     "trust": {
       "title": "Before you send:",
-      "persisted": "Your Conversation is stored encrypted. To generate a reply, Cognos and your selected Provider process the Messages in readable form during the request.",
+      "persisted": "Your chat is stored encrypted in Europe. Cognos and the providers shown here can read what you send while preparing your reply. AI providers keep no copy and do not train on it.",
       "learnMore": "How this works",
-      "detail": "After the reply is generated, Message content is encrypted for storage. Use Redaction before sending when you want detected sensitive values replaced on this device."
+      "detail": "Choose Swiss models only or allow Europe including the UK. Global models are optional. Your device can hide detected details before sending. Check the preview, as it can miss some."
     },
     "a11y": {
       "starterAdded": "Starter added to the message box. Review it before sending."

@@ -18,7 +18,11 @@ requested operation** (contrast [model-capability-gating](./model-capability-gat
    toggle sends `false`),
 2. the model has `supports_web_search` - which only EU-hosted Requesty models
    can carry (see [requesty-model-sync](./requesty-model-sync.md)),
-3. the provider is Requesty (Infomaniak never searches).
+3. the Provider is Requesty and the exact route including any region suffix
+   is listed in `COGNOS_REQUESTY_WEB_SEARCH_ROUTES`. This operator approval
+   requires separate confirmation that the search service processes queries
+   in Europe without retention or training. An empty list disables search.
+   Title generation explicitly opts out. No extra onboarding prompt is needed.
 
 ```mermaid
 flowchart LR

@@ -28,7 +28,13 @@
 
   <cog-callout tone="info">
     <strong>{{ t('adoption.trust.title') }}</strong>
-    {{ t('adoption.trust.persisted') }}
+    @if (model(); as selected) { @if (selected.providerName && selected.isEligible) {
+    <p aria-live="polite">
+      <strong>{{ selected.displayName || selected.name }}</strong> · {{
+      selected.providerName }} · {{ t('account.dataProcessing.regionBadge.' +
+      selected.privacyTier) }}
+    </p>
+    } } {{ t('adoption.trust.persisted') }}
     <details class="first-value__details">
       <summary>{{ t('adoption.trust.learnMore') }}</summary>
       <p>{{ t('adoption.trust.detail') }}</p>

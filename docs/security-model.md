@@ -653,9 +653,11 @@ What does not change:
   into the encrypted message blob. The server-visible surface gains only an aggregate
   `search_count` on the billing ledger. Logs carry counts only - never URLs, titles, or query
   text.
-- Web search is only offered on **EU-hosted** models served through the EU router; the model
-  catalogue sync forces the capability off for anything else. (The search index behind the
-  provider's tool remains global - marketing copy must not claim otherwise.)
+- Web search requires an EU-hosted Model on the EU router and separate
+  operator approval of the exact search route. Verify processing location,
+  zero retention and no training for search queries before enabling a route.
+  Search results may come from a global index. A chat agreement alone gives
+  no assurance about search.
 
 ## 18. Explicit limitations
 

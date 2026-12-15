@@ -40,6 +40,11 @@ func readSecretFile(path string) (string, error) {
 // future code paths in lockstep.
 const configEnvPrefix = "COGNOS_"
 
+// MistralEnabled requires a key for an organisation with confirmed ZDR and no training.
+func (c *APIConfig) MistralEnabled() bool {
+	return c != nil && c.MistralZDRConfirmed && strings.TrimSpace(c.MistralAPIKey) != ""
+}
+
 // envKeyToConfigPath maps an environment variable like
 // "COGNOS_INFOMANIAK_PRODUCT_ID" to the koanf flat-path key
 // "infomaniak.product_id". The first underscore after the Cognos prefix
@@ -72,9 +77,12 @@ type APIConfig struct {
 	// Bifrost
 	BifrostLogLevel string `koanf:"bifrost.log_level"`
 	// Infomaniak (Swiss, OpenAI-compatible AI proxy)
-	InfomaniakAPIKey    string `koanf:"infomaniak.api_key"`
-	InfomaniakAPIURL    string `koanf:"infomaniak.url"`
-	InfomaniakProductID string `koanf:"infomaniak.product_id"`
+	InfomaniakAPIKey        string `koanf:"infomaniak.api_key"`
+	InfomaniakAPIURL        string `koanf:"infomaniak.url"`
+	InfomaniakProductID     string `koanf:"infomaniak.product_id"`
+	MistralAPIKey           string `koanf:"mistral.api_key"`
+	MistralZDRConfirmed     bool   `koanf:"mistral.zdr_confirmed"`
+	RequestyWebSearchRoutes string `koanf:"requesty.web_search_routes"`
 	// Requesty (OpenAI-compatible EU gateway)
 	RequestyAPIKey string `koanf:"requesty.api_key"`
 	RequestyAPIURL string `koanf:"requesty.url"`
@@ -196,6 +204,7 @@ func MustLoadAPIConfig(logger *slog.Logger) *APIConfig {
 		apply  func(string)
 	}{
 		{envVar: "COGNOS_INFOMANIAK_API_KEY_FILE", apply: func(value string) { c.InfomaniakAPIKey = value }},
+		{envVar: "COGNOS_MISTRAL_API_KEY_FILE", apply: func(value string) { c.MistralAPIKey = value }},
 		{envVar: "COGNOS_REQUESTY_API_KEY_FILE", apply: func(value string) { c.RequestyAPIKey = value }},
 		{envVar: "COGNOS_PADDLE_API_KEY_FILE", apply: func(value string) { c.PaddleAPIKey = value }},
 		{envVar: "COGNOS_PADDLE_WEBHOOK_SECRET_FILE", apply: func(value string) { c.PaddleWebhookSecret = value }},

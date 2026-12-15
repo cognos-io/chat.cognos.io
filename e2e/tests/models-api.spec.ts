@@ -7,6 +7,8 @@ interface ModelEntry {
   name: string;
   slug: string;
   provider_id: string;
+  provider_name: string;
+  no_retention: boolean;
   description: string;
   privacy_tier: string;
   content_types: string[];
@@ -59,7 +61,18 @@ test.describe('models catalogue API', () => {
       // entry must exist for any tier we support.
       expect(body.models.length).toBeGreaterThan(0);
 
+      expect(body.models.some((model) => model.provider_id === 'mistral-eu')).toBe(
+        false,
+      );
+      expect(
+        body.models.find((model) => model.id === 'gemini-3-5-flash'),
+      ).toMatchObject({
+        provider_name: 'Requesty → Google Vertex AI',
+        privacy_tier: 'eu',
+        no_retention: true,
+      });
       for (const model of body.models) {
+        expect(model.no_retention).toBe(true);
         // Required, structurally significant fields the frontend depends
         // on for selection + display.
         expect(model.id).toBeTruthy();
