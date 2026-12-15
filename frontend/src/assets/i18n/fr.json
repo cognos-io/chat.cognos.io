@@ -290,9 +290,10 @@
       "error": "Ce lien de vérification n'a pas fonctionné — il a peut-être expiré ou déjà été utilisé.",
       "goToLogin": "Aller à la connexion",
       "missingToken": "Le jeton est absent de ce lien de vérification. Cliquez à nouveau sur le lien dans votre e-mail.",
-      "success": "Votre e-mail est vérifié. Merci de votre confirmation.",
+      "success": "Adresse confirmée. Retournez dans l’onglet de départ pour continuer à écrire.",
       "title": "Vérifier votre e-mail",
-      "verifying": "Vérification de votre e-mail…"
+      "verifying": "Vérification de votre e-mail…",
+      "openHere": "Ouvrir Cognos ici"
     },
     "mfa": {
       "totpPrompt": "Saisissez le code à 6 chiffres de votre application d'authentification.",
@@ -740,8 +741,8 @@
         }
       },
       "verify": {
-        "title": "Confirmez votre e-mail pour commencer à discuter",
-        "body": "Nous avons envoyé un lien à {{email}}. Ouvrez-le pour confirmer votre adresse, puis vous pourrez envoyer des messages.",
+        "title": "Confirmez votre adresse pour envoyer un message",
+        "body": "Vous pouvez déjà écrire. Ouvrez le lien envoyé à {{email}}.",
         "resend": "Renvoyer l'e-mail",
         "resending": "Envoi…",
         "sent": "E-mail de vérification envoyé",

@@ -290,9 +290,10 @@
       "error": "Esse link de verificação não funcionou — pode ter expirado ou já ter sido utilizado.",
       "goToLogin": "Ir para o início de sessão",
       "missingToken": "Falta o token a este link de verificação. Volta a clicar no link do teu e-mail.",
-      "success": "O teu e-mail está verificado. Obrigado por confirmares.",
+      "success": "E-mail confirmado. Volta ao separador onde começaste para continuares a escrever.",
       "title": "Verifica o teu e-mail",
-      "verifying": "A verificar o teu e-mail…"
+      "verifying": "A verificar o teu e-mail…",
+      "openHere": "Abrir o Cognos aqui"
     },
     "mfa": {
       "totpPrompt": "Introduz o código de 6 dígitos da tua aplicação de autenticação.",
@@ -740,8 +741,8 @@
         }
       },
       "verify": {
-        "title": "Confirma o teu e-mail para começar a conversar",
-        "body": "Enviámos uma ligação para {{email}}. Abre-a para confirmar o teu endereço e depois podes começar a enviar mensagens.",
+        "title": "Confirma o teu e-mail para enviar mensagens",
+        "body": "Já podes escrever. Abre a ligação que enviámos para {{email}}.",
         "resend": "Reenviar e-mail",
         "resending": "A enviar…",
         "sent": "E-mail de confirmação enviado",

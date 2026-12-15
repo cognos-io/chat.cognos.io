@@ -290,9 +290,10 @@
       "error": "Ese enlace de verificación no funcionó — puede haber caducado o ya haberse usado.",
       "goToLogin": "Ir a iniciar sesión",
       "missingToken": "A este enlace de verificación le falta el token. Vuelve a hacer clic en el enlace de tu correo.",
-      "success": "Tu correo está verificado. Gracias por confirmarlo.",
+      "success": "Correo confirmado. Vuelve a la pestaña donde empezaste para seguir escribiendo.",
       "title": "Verifica tu correo",
-      "verifying": "Verificando tu correo…"
+      "verifying": "Verificando tu correo…",
+      "openHere": "Abrir Cognos aquí"
     },
     "mfa": {
       "totpPrompt": "Introduce el código de 6 dígitos de tu aplicación de autenticación.",
@@ -740,8 +741,8 @@
         }
       },
       "verify": {
-        "title": "Confirma tu correo para empezar a chatear",
-        "body": "Enviamos un enlace a {{email}}. Ábrelo para confirmar tu dirección y luego podrás enviar mensajes.",
+        "title": "Confirma tu correo para enviar mensajes",
+        "body": "Ya puedes escribir. Abre el enlace que enviamos a {{email}}.",
         "resend": "Reenviar correo",
         "resending": "Enviando…",
         "sent": "Correo de verificación enviado",

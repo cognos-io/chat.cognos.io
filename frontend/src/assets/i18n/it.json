@@ -290,9 +290,10 @@
       "error": "Questo link di verifica non ha funzionato — potrebbe essere scaduto o già stato usato.",
       "goToLogin": "Vai all'accesso",
       "missingToken": "A questo link di verifica manca il token. Fai di nuovo clic sul link nella tua e-mail.",
-      "success": "La tua e-mail è verificata. Grazie per la conferma.",
+      "success": "Email confermata. Torna alla scheda in cui hai iniziato per continuare a scrivere.",
       "title": "Verifica la tua e-mail",
-      "verifying": "Verifica della tua e-mail…"
+      "verifying": "Verifica della tua e-mail…",
+      "openHere": "Apri Cognos qui"
     },
     "mfa": {
       "totpPrompt": "Inserisci il codice a 6 cifre dalla tua app di autenticazione.",
@@ -740,8 +741,8 @@
         }
       },
       "verify": {
-        "title": "Conferma la tua e-mail per iniziare a chattare",
-        "body": "Abbiamo inviato un link a {{email}}. Aprilo per confermare il tuo indirizzo, poi potrai inviare messaggi.",
+        "title": "Conferma l’email per inviare messaggi",
+        "body": "Puoi già scrivere. Apri il link che abbiamo inviato a {{email}}.",
         "resend": "Invia di nuovo l'e-mail",
         "resending": "Invio…",
         "sent": "E-mail di verifica inviata",

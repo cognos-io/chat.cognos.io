@@ -290,9 +290,10 @@
       "error": "That verification link didn't work — it may have expired or already been used.",
       "goToLogin": "Go to log in",
       "missingToken": "This verification link is missing its token. Try clicking the link from your email again.",
-      "success": "Your email is verified. Thanks for confirming.",
+      "success": "Email confirmed. Return to the tab where you started to continue writing.",
       "title": "Verify your email",
-      "verifying": "Verifying your email…"
+      "verifying": "Verifying your email…",
+      "openHere": "Open Cognos here"
     },
     "mfa": {
       "totpPrompt": "Enter the 6-digit code from your authenticator app.",
@@ -740,8 +741,8 @@
         }
       },
       "verify": {
-        "title": "Confirm your email to start chatting",
-        "body": "We sent a link to {{email}}. Open it to confirm your address, then you can start sending messages.",
+        "title": "Confirm your email to send",
+        "body": "You can write now. Open the link sent to {{email}}.",
         "resend": "Resend email",
         "resending": "Sending…",
         "sent": "Verification email sent",

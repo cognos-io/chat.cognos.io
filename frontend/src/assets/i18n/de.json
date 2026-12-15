@@ -290,9 +290,10 @@
       "error": "Dieser Bestätigungslink funktioniert nicht — er ist möglicherweise abgelaufen oder wurde bereits verwendet.",
       "goToLogin": "Zur Anmeldung",
       "missingToken": "Diesem Bestätigungslink fehlt das Token. Klicke den Link in deiner E-Mail erneut an.",
-      "success": "Deine E-Mail ist bestätigt. Danke für die Bestätigung.",
+      "success": "E-Mail-Adresse bestätigt. Wechsle zurück zum ursprünglichen Tab, um weiterzuschreiben.",
       "title": "E-Mail bestätigen",
-      "verifying": "Deine E-Mail wird bestätigt…"
+      "verifying": "Deine E-Mail wird bestätigt…",
+      "openHere": "Cognos hier öffnen"
     },
     "mfa": {
       "totpPrompt": "Gib den 6-stelligen Code aus deiner Authenticator-App ein.",
@@ -740,8 +741,8 @@
         }
       },
       "verify": {
-        "title": "Bestätige deine E-Mail, um zu chatten",
-        "body": "Wir haben einen Link an {{email}} gesendet. Öffne ihn, um deine Adresse zu bestätigen, danach kannst du Nachrichten senden.",
+        "title": "Bestätige zum Senden deine E-Mail-Adresse",
+        "body": "Du kannst schon schreiben. Öffne den Link, den wir an {{email}} geschickt haben.",
         "resend": "E-Mail erneut senden",
         "resending": "Wird gesendet…",
         "sent": "Bestätigungs-E-Mail gesendet",
