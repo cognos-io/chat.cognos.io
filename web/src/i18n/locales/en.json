@@ -67,7 +67,7 @@
         "<b>Never used to train AI</b>",
         "<b>Only you can open your chats</b> - with your key",
         "<b>Hides your personal details</b> before anything is sent",
-        "<b>Kept in Switzerland or Europe</b> - you choose"
+        "<b>You choose where AI models can run</b>"
       ]
     }
   },
@@ -2001,12 +2001,12 @@
         "title": "The same AI. None of the exposure.",
         "body": [
           "Most AI tools keep what your team types - and can read it. That turns every pasted contract, patient note or client email into a risk. Cognos works the other way round: we keep no copy of your team's chats that we can read, and personal details are hidden before a message is even sent.",
-          "Everything is handled in Switzerland or Europe, under some of the strongest privacy laws anywhere. When a client asks where their data goes, you have a straight answer."
+          "Your choice limits where AI models can run. Cognos handles requests in Germany and stores encrypted chats in Europe."
         ],
         "points": [
           "<b>No copy we can read</b> - each person's chats open with their key alone",
           "<b>Client details hidden automatically</b> before anything is sent",
-          "<b>Handled in Switzerland or Europe</b> - you choose",
+          "<b>You choose where AI models can run</b>",
           "<b>Never used to train AI</b> - not ours, not anyone’s"
         ]
       },
@@ -2848,9 +2848,9 @@
       "privacy-tiers": {
         "navTitle": "Privacy tiers",
         "metaTitle": "Privacy tiers - Cognos Docs",
-        "metaDescription": "Your privacy tier sets how far your messages may travel to be answered. It changes which models you can use - and nothing else.",
+        "metaDescription": "Your choice limits where AI models can run. Cognos handles requests in Germany and stores encrypted chats in Europe.",
         "title": "Privacy tiers",
-        "lead": "Your privacy tier sets the furthest your messages may travel to be answered. It changes which models you can use - and nothing else.",
+        "lead": "Your choice limits where AI models can run. Cognos handles requests in Germany and stores encrypted chats in Europe.",
         "time": "3 min read",
         "updated": "22 July 2026",
         "sections": [
@@ -2859,11 +2859,11 @@
             "blocks": [
               {
                 "table": {
-                  "head": ["Tier", "Your messages are handled…"],
+                  "head": ["Tier", "AI model location"],
                   "rows": [
                     [
                       "<b>Switzerland only</b>",
-                      "On Swiss soil only - the strictest option."
+                      "Only the AI model runs in Switzerland."
                     ],
                     [
                       "<b>Europe + Switzerland + UK</b>",

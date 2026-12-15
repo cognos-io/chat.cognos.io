@@ -80,12 +80,12 @@
           "note": "Residencia más estricta"
         },
         "eu": {
-          "blurb": "Procesado dentro de la UE/EEE, el Reino Unido y Suiza.",
+          "blurb": "Usa modelos alojados en la UE, el EEE, el Reino Unido o Suiza.",
           "name": "Europa + Suiza + Reino Unido",
           "note": "Alineado con adecuación"
         },
         "global": {
-          "blurb": "Procesado en centros de datos verificados en todo el mundo, enrutado a la región más cercana.",
+          "blurb": "Usa modelos aprobados en todo el mundo.",
           "name": "Global",
           "note": "Todos los modelos"
         }
@@ -757,7 +757,8 @@
         "sendAnyway": "Enviar de todos modos",
         "cancel": "Seguir editando"
       },
-      "temporaryLabel": "Escribe a Cognos · Temporal · No se guarda en el historial · Cognos y el proveedor de IA leen tu mensaje para responder."
+      "temporaryLabel": "Escribe a Cognos · Temporal · No se guarda en el historial · Cognos y el proveedor de IA leen tu mensaje para responder.",
+      "shortcut": "{{ keys }} para enviar"
     },
     "conversation": {
       "drawerTitle": "Navegación",
@@ -774,12 +775,16 @@
       "temporaryChat": "Chat temporal",
       "saved": "Chat guardado",
       "noHistory": "Temporal · No se guarda en el historial",
-      "live": "Cognos y el proveedor de IA leen tu mensaje para responder."
+      "live": "Para responder, Cognos y el proveedor de IA leen tu mensaje.",
+      "outcomeTemp": "Este chat no aparecerá en tu historial.",
+      "outcomeSaved": "Tu chat guardado está cifrado.",
+      "lockWarning": "Al bloquear, este chat temporal termina. El siguiente se guardará.",
+      "afterLock": "El bloqueo terminó el chat temporal. El siguiente se guardará."
     },
     "header": {
       "clearMessages": "Borrar mensajes",
       "delete": "Eliminar",
-      "export": "Exportar",
+      "export": "Exportar todo el chat",
       "menu": "Menú de la conversación",
       "newChat": "Chat nuevo",
       "rename": "Cambiar nombre",
@@ -967,7 +972,8 @@
         "webResult": "Fuente web"
       },
       "copyReply": "Copiar respuesta",
-      "more": "Más"
+      "more": "Más",
+      "downloadReply": "Descargar respuesta"
     },
     "models": {
       "costTier": {
@@ -1164,8 +1170,8 @@
           "copy": "Los mensajes se sellan en tu navegador antes de almacenarse. No conservamos ninguna copia que podamos leer."
         },
         "readable": {
-          "title": "Solo tú puedes leerlos",
-          "copy": "El descifrado ocurre en tu dispositivo, o en los de las personas con quienes compartes de forma explícita."
+          "title": "¿Quién puede leer este mensaje?",
+          "copy": "Tú y las personas con quienes compartas el chat podéis abrir los mensajes guardados en vuestros dispositivos."
         },
         "training": {
           "title": "No se usa para entrenamiento",
@@ -1177,19 +1183,21 @@
         }
       },
       "caveat": {
-        "title": "Región del modelo de IA",
-        "copy": "Cognos y el proveedor de IA leen tu mensaje para responder. Elige dónde pueden ejecutarse los modelos de IA. Cognos procesa las solicitudes en servidores de Alemania y guarda los chats cifrados en Europa."
+        "title": "Cómo se genera la respuesta",
+        "copy": "Cognos procesa las solicitudes en Alemania. La región indicada en la ficha del modelo no confirma el servidor utilizado."
       },
       "flow": {
         "device": "Tu dispositivo",
-        "encrypted": "Cifrado",
-        "reencrypted": "Vuelto a cifrar",
-        "compute": "Texto claro · transitorio"
+        "encrypted": "Mensaje",
+        "reencrypted": "Respuesta",
+        "compute": "Modelo de IA",
+        "germany": "Alemania"
       },
       "rows": {
         "model": "Modelo",
-        "region": "Región del modelo de IA",
-        "autoDelete": "Borrado automático"
+        "region": "Región indicada del modelo",
+        "autoDelete": "Borrado automático",
+        "allowed": "Regiones permitidas para modelos"
       },
       "keysLabel": "Tus claves",
       "deviceKey": "Clave del dispositivo",
@@ -1209,9 +1217,17 @@
       "title": "¿Eliminar «{{ title }}»?",
       "body": "El chat se eliminará para siempre. Los archivos subidos seguirán en tu biblioteca, incluidos los que usas en otros chats.",
       "manage": "Gestionar archivos",
-      "confirm": "Eliminar chat"
+      "confirm": "Eliminar chat",
+      "deleted": "Chat eliminado"
     },
-    "discardDraft": "¿Salir de este chat? Se perderá el texto que no has enviado."
+    "discardDraft": "¿Salir de este chat? Se perderá el texto que no has enviado.",
+    "preview": {
+      "title": "Vista previa del mensaje y los archivos",
+      "scope": "Vista local del mensaje y del texto extraído. Aún no se han enviado al modelo. Los códigos pueden cambiar. Comprueba si falta ocultar algún dato. Se excluyen los mensajes anteriores y las instrucciones del sistema.",
+      "filename": "Nombre del archivo incluido en la solicitud",
+      "binary": "Se incluye la imagen o el archivo original. Esta vista no puede mostrar ni ocultar su contenido.",
+      "failed": "Vista previa no disponible. Cierra esta ventana y revisa el mensaje antes de enviarlo."
+    }
   },
   "a11y": {
     "skipToContent": "Ir al contenido principal",
@@ -1256,7 +1272,7 @@
     "rename": "Renombrar",
     "renameSave": "Guardar",
     "remove": "Eliminar",
-    "removeConfirm": "¿Eliminar este archivo de tu biblioteca? Los chats que lo usaron mostrarán «Archivo eliminado».",
+    "removeConfirm": "En los chats que usaban este archivo aparecerá «Archivo eliminado».",
     "download": "Descargar",
     "usedIn": "Usado en {{ count }} chats",
     "usedInEmpty": "Aún no se usa en ningún chat",
@@ -1287,7 +1303,10 @@
       "empty": "Aún no hay archivos en tu biblioteca",
       "cancel": "Cancelar",
       "attachSelected": "Adjuntar ({{ count }})"
-    }
+    },
+    "removeTitle": "¿Eliminar {{ name }}?",
+    "removeFile": "Eliminar archivo",
+    "reviewUnused": "Ver archivos sin usar"
   },
   "dialogs": {
     "confirm": {
@@ -1351,13 +1370,13 @@
       "accountKey": "Clave de cuenta",
       "accountKeyRequired": "La Clave de cuenta es obligatoria",
       "acknowledge": "He guardado mi Clave de cuenta",
-      "saveFirstHint": "Copia tu Clave de cuenta o descarga el kit de emergencia. No volverás a ver esta clave.",
+      "saveFirstHint": "Copia tu clave o descarga el kit de emergencia.",
       "copiedMsg": "Guárdala en un lugar seguro antes de continuar.",
       "copiedTitle": "Clave de cuenta copiada",
       "copyAccountKey": "Copiar Clave de cuenta",
       "copyFailedMsg": "Selecciona y guarda la Clave de cuenta manualmente antes de continuar.",
       "copyFailedTitle": "No se pudo copiar la Clave de cuenta",
-      "createBackup": "Crear copia de seguridad cifrada",
+      "createBackup": "Finalizar configuración",
       "downloadKit": "Descargar kit de emergencia",
       "hide": "Ocultar",
       "kitDownloadedMsg": "Comprueba que has guardado cognos-emergency-kit.txt en un lugar seguro.",
@@ -1380,7 +1399,8 @@
         "lose": "Si la pierdes:\n- No guardamos ninguna copia de tu clave de cuenta, por lo que tus datos no se pueden recuperar.",
         "footer": "Cognos · https://cognos.io"
       },
-      "cantFindKey": "¿No encuentras tu clave de cuenta? Busca el archivo cognos-emergency-kit.txt que guardaste al registrarte."
+      "cantFindKey": "¿No encuentras tu clave de cuenta? Busca el archivo cognos-emergency-kit.txt que guardaste al registrarte.",
+      "backupHint": "Al terminar, Cognos guarda una copia de la clave que abre tus chats. Tu clave de cuenta cifra esta copia y se queda contigo."
     },
     "retention": {
       "title": "Eliminar este chat automáticamente",
@@ -1737,12 +1757,13 @@
   },
   "adoption": {
     "welcome": {
-      "eyebrow": "Empieza en privado",
-      "title": "¿Qué te gustaría hacer primero?",
+      "eyebrow": "Nuevo chat",
+      "title": "¿Qué quieres escribir?",
       "body": "Elige un punto de partida u omite este paso y escribe tu propio mensaje.",
       "import": "Traer conversaciones existentes",
       "privacy": "Revisar los controles de privacidad",
-      "skip": "Omitir por ahora"
+      "skip": "Omitir por ahora",
+      "change": "Cambiar sugerencia"
     },
     "starters": {
       "think": {
@@ -1904,7 +1925,7 @@
     },
     "invites": {
       "heading": "Invitar a un miembro",
-      "subtitle": "Comparte tú los enlaces. Cognos no envía correos.",
+      "subtitle": "Cualquiera que tenga el enlace puede usarlo una vez, aunque se lo hayan reenviado.",
       "tokenHeading": "Enlace de invitación creado",
       "tokenBody": "Copia y comparte este enlace ahora. No se volverá a mostrar.",
       "linkInstructions": "Envía este enlace a tu compañero o compañera. Cuando inicie sesión (o cree una cuenta) y lo abra, se unirá a tu organización.",
@@ -1912,7 +1933,7 @@
       "copy": "Copiar",
       "done": "Hecho",
       "emailLabel": "Dirección de correo electrónico",
-      "emailHint": "Introduce una o varias direcciones separadas por comas o espacios. Cada dirección solo sirve para identificar un enlace de un solo uso. Cualquiera que tenga el enlace puede usarlo.",
+      "emailHint": "Separa las direcciones con comas o espacios. Cognos envía un enlace distinto por correo a cada persona. Quien tenga el enlace puede usarlo una vez.",
       "roleLabel": "Rol",
       "roleHint": "Los miembros pueden usar los modelos de la organización. Los administradores también gestionan los miembros, las invitaciones, la facturación y el acceso a los proyectos.",
       "projectsHint": "Unirse no da acceso a los chats privados ni a los proyectos personales de otras personas ni a los chats existentes de los proyectos. Tras aceptar la invitación, el propietario o un administrador de la organización que pueda abrir el proyecto puede compartir sus chats desde Miembros → Añadir miembro.",
@@ -1940,7 +1961,11 @@
       "linkHint": "Cualquiera que tenga el enlace puede usarlo una sola vez. El enlace nuevo sustituye al anterior sin dirección.",
       "invalid": "Introduce una dirección de correo válida.",
       "remove": "Quitar {{ email }}",
-      "partial": "No se han podido crear algunos enlaces. Copia los enlaces de abajo y selecciona «Hecho» para volver a intentarlo con las demás direcciones."
+      "partial": "Quedan invitaciones por crear. Pulsa «Listo» para volver a probar con las direcciones restantes.",
+      "send": "Enviar invitación",
+      "sendMany": "Enviar {{ count }} invitaciones",
+      "sent": "Invitación enviada a {{ email }}.",
+      "unsent": "No se ha podido enviar el correo a {{ email }}. Copia y comparte el enlace."
     },
     "billing": {
       "heading": "Facturación y uso",

@@ -80,12 +80,12 @@
           "note": "Résidence la plus stricte"
         },
         "eu": {
-          "blurb": "Traité au sein de l'UE/EEE, du Royaume-Uni et de la Suisse.",
+          "blurb": "Utilisez des modèles hébergés dans l’UE, l’EEE, au Royaume-Uni ou en Suisse.",
           "name": "Europe + Suisse + Royaume-Uni",
           "note": "Conforme à l'adéquation"
         },
         "global": {
-          "blurb": "Traité dans des centres de données vérifiés dans le monde entier, acheminé vers la région la plus proche.",
+          "blurb": "Utilisez des modèles approuvés dans le monde entier.",
           "name": "Mondial",
           "note": "Tous les modèles"
         }
@@ -757,7 +757,8 @@
         "sendAnyway": "Envoyer quand même",
         "cancel": "Continuer la modification"
       },
-      "temporaryLabel": "Écrire à Cognos · Temporaire · Hors historique · Cognos et le fournisseur d’IA lisent votre message pour répondre."
+      "temporaryLabel": "Écrire à Cognos · Temporaire · Hors historique · Cognos et le fournisseur d’IA lisent votre message pour répondre.",
+      "shortcut": "{{ keys }} pour envoyer"
     },
     "conversation": {
       "drawerTitle": "Navigation",
@@ -774,12 +775,16 @@
       "temporaryChat": "Conversation temporaire",
       "saved": "Discussion enregistrée",
       "noHistory": "Temporaire · Hors historique",
-      "live": "Cognos et le fournisseur d’IA lisent votre message pour répondre."
+      "live": "Pour répondre, Cognos et le fournisseur d’IA lisent votre message.",
+      "outcomeTemp": "Cette discussion ne figurera pas dans votre historique.",
+      "outcomeSaved": "Votre discussion enregistrée est chiffrée.",
+      "lockWarning": "Le verrouillage met fin à cette discussion temporaire. La prochaine sera enregistrée.",
+      "afterLock": "Le verrouillage a mis fin à votre discussion temporaire. La prochaine sera enregistrée."
     },
     "header": {
       "clearMessages": "Effacer les messages",
       "delete": "Supprimer",
-      "export": "Exporter",
+      "export": "Exporter toute la discussion",
       "menu": "Menu de la conversation",
       "newChat": "Nouvelle discussion",
       "rename": "Renommer",
@@ -967,7 +972,8 @@
         "webResult": "Source web"
       },
       "copyReply": "Copier la réponse",
-      "more": "Plus"
+      "more": "Plus",
+      "downloadReply": "Télécharger la réponse"
     },
     "models": {
       "costTier": {
@@ -1164,8 +1170,8 @@
           "copy": "Les messages sont scellés dans votre navigateur avant d’être stockés. Nous n’en gardons aucune copie lisible."
         },
         "readable": {
-          "title": "Vous seul pouvez les lire",
-          "copy": "Le déchiffrement a lieu sur votre appareil — ou sur ceux des personnes avec qui vous partagez explicitement."
+          "title": "Qui peut lire ce message ?",
+          "copy": "Vous et les personnes avec qui vous partagez cette discussion pouvez ouvrir les messages enregistrés sur vos appareils."
         },
         "training": {
           "title": "Non utilisé pour l’entraînement",
@@ -1177,19 +1183,21 @@
         }
       },
       "caveat": {
-        "title": "Région du modèle d’IA",
-        "copy": "Cognos et le fournisseur d’IA lisent votre message pour répondre. Choisissez où les modèles d’IA peuvent fonctionner. Cognos traite les demandes sur des serveurs en Allemagne et conserve les discussions chiffrées en Europe."
+        "title": "Comment fonctionne une réponse",
+        "copy": "Cognos traite les demandes en Allemagne. La région indiquée par le modèle ne confirme pas le serveur utilisé."
       },
       "flow": {
         "device": "Votre appareil",
-        "encrypted": "Chiffré",
-        "reencrypted": "Rechiffré",
-        "compute": "En clair · transitoire"
+        "encrypted": "Message",
+        "reencrypted": "Réponse",
+        "compute": "Modèle d’IA",
+        "germany": "Allemagne"
       },
       "rows": {
         "model": "Modèle",
-        "region": "Région du modèle d’IA",
-        "autoDelete": "Suppression automatique"
+        "region": "Région du modèle indiquée",
+        "autoDelete": "Suppression automatique",
+        "allowed": "Régions autorisées pour les modèles"
       },
       "keysLabel": "Vos clés",
       "deviceKey": "Clé de l’appareil",
@@ -1209,9 +1217,17 @@
       "title": "Supprimer « {{ title }} » ?",
       "body": "Ce chat sera définitivement supprimé. Les fichiers importés restent dans votre bibliothèque, y compris ceux utilisés dans d’autres chats.",
       "manage": "Gérer les fichiers",
-      "confirm": "Supprimer le chat"
+      "confirm": "Supprimer le chat",
+      "deleted": "Discussion supprimée"
     },
-    "discardDraft": "Quitter cette discussion ? Le texte que vous n’avez pas envoyé sera perdu."
+    "discardDraft": "Quitter cette discussion ? Le texte que vous n’avez pas envoyé sera perdu.",
+    "preview": {
+      "title": "Aperçu du message et des fichiers",
+      "scope": "Aperçu local du message et du texte extrait. Rien de cet aperçu n’a encore été envoyé au modèle. Les codes de remplacement peuvent changer. Vérifiez les oublis. Les messages précédents et les instructions système sont exclus.",
+      "filename": "Nom du fichier inclus dans la demande",
+      "binary": "L’image ou le fichier original est inclus. Cet aperçu ne peut ni afficher ni masquer son contenu.",
+      "failed": "Aperçu indisponible. Fermez cette fenêtre et vérifiez votre message avant l’envoi."
+    }
   },
   "a11y": {
     "skipToContent": "Aller au contenu principal",
@@ -1256,7 +1272,7 @@
     "rename": "Renommer",
     "renameSave": "Enregistrer",
     "remove": "Supprimer",
-    "removeConfirm": "Supprimer ce fichier de votre bibliothèque ? Les conversations qui l'ont utilisé afficheront « Fichier supprimé ».",
+    "removeConfirm": "Les discussions qui utilisaient ce fichier afficheront « Fichier supprimé ».",
     "download": "Télécharger",
     "usedIn": "Utilisé dans {{ count }} conversations",
     "usedInEmpty": "Pas encore utilisé dans une conversation",
@@ -1287,7 +1303,10 @@
       "empty": "Aucun fichier dans votre bibliothèque",
       "cancel": "Annuler",
       "attachSelected": "Joindre ({{ count }})"
-    }
+    },
+    "removeTitle": "Supprimer {{ name }} ?",
+    "removeFile": "Supprimer le fichier",
+    "reviewUnused": "Voir les fichiers inutilisés"
   },
   "dialogs": {
     "confirm": {
@@ -1351,13 +1370,13 @@
       "accountKey": "Clé de compte",
       "accountKeyRequired": "La clé de compte est requise",
       "acknowledge": "J’ai enregistré ma clé de compte",
-      "saveFirstHint": "Copiez votre clé de compte ou téléchargez le kit d’urgence. Cette clé ne s’affichera plus.",
+      "saveFirstHint": "Copiez votre clé ou téléchargez le kit de secours.",
       "copiedMsg": "Rangez-la dans un endroit sûr avant de continuer.",
       "copiedTitle": "Clé de compte copiée",
       "copyAccountKey": "Copier la clé de compte",
       "copyFailedMsg": "Sélectionnez et enregistrez la clé de compte manuellement avant de continuer.",
       "copyFailedTitle": "Impossible de copier la clé de compte",
-      "createBackup": "Créer la sauvegarde chiffrée",
+      "createBackup": "Terminer la configuration",
       "downloadKit": "Télécharger le kit d'urgence",
       "hide": "Masquer",
       "kitDownloadedMsg": "Vérifiez que vous avez enregistré cognos-emergency-kit.txt en lieu sûr.",
@@ -1380,7 +1399,8 @@
         "lose": "Si vous la perdez :\n- Nous ne conservons aucune copie de votre clé de compte, vos données ne peuvent donc pas être récupérées.",
         "footer": "Cognos · https://cognos.io"
       },
-      "cantFindKey": "Vous ne trouvez pas votre clé de compte ? Recherchez le fichier cognos-emergency-kit.txt que vous avez enregistré lors de votre inscription."
+      "cantFindKey": "Vous ne trouvez pas votre clé de compte ? Recherchez le fichier cognos-emergency-kit.txt que vous avez enregistré lors de votre inscription.",
+      "backupHint": "Une fois la configuration terminée, Cognos sauvegarde la clé de vos discussions. Votre clé de compte chiffre cette sauvegarde et reste en votre possession."
     },
     "retention": {
       "title": "Supprimer automatiquement cette discussion",
@@ -1737,12 +1757,13 @@
   },
   "adoption": {
     "welcome": {
-      "eyebrow": "Commencer en privé",
-      "title": "Par quoi souhaitez-vous commencer ?",
+      "eyebrow": "Nouvelle discussion",
+      "title": "Que souhaitez-vous écrire ?",
       "body": "Choisissez un point de départ, ou passez cette étape et écrivez votre propre message.",
       "import": "Importer des Conversations existantes",
       "privacy": "Vérifier les réglages de confidentialité",
-      "skip": "Passer pour le moment"
+      "skip": "Passer pour le moment",
+      "change": "Changer de suggestion"
     },
     "starters": {
       "think": {
@@ -1904,7 +1925,7 @@
     },
     "invites": {
       "heading": "Inviter un membre",
-      "subtitle": "Vous partagez vous-même les liens. Cognos n’envoie aucun e-mail.",
+      "subtitle": "Toute personne disposant d’un lien peut l’utiliser une fois, même s’il a été transféré.",
       "tokenHeading": "Lien d'invitation créé",
       "tokenBody": "Copiez et partagez ce lien maintenant. Il ne sera plus jamais affiché.",
       "linkInstructions": "Envoyez ce lien à votre collègue. Lorsqu'il ou elle se connecte (ou crée un compte) et l'ouvre, il ou elle rejoint votre organisation.",
@@ -1912,7 +1933,7 @@
       "copy": "Copier",
       "done": "Terminé",
       "emailLabel": "Adresse e-mail",
-      "emailHint": "Saisissez une ou plusieurs adresses séparées par des virgules ou des espaces. Chaque adresse sert uniquement à identifier un lien à usage unique. Toute personne disposant du lien peut l’utiliser.",
+      "emailHint": "Séparez les adresses par des virgules ou des espaces. Cognos envoie un lien distinct par e-mail à chaque personne. Quiconque a le lien peut l’utiliser une fois.",
       "roleLabel": "Rôle",
       "roleHint": "Les membres peuvent utiliser les modèles de l’organisation. Les administrateurs gèrent aussi les membres, les invitations, la facturation et l’accès aux projets.",
       "projectsHint": "Rejoindre l’organisation ne donne accès ni aux discussions privées et projets personnels des autres ni aux discussions existantes des projets. Après acceptation, le propriétaire ou un administrateur de l’organisation ayant accès au projet peut partager ses discussions via Membres → Ajouter un membre.",
@@ -1940,7 +1961,11 @@
       "linkHint": "Toute personne disposant du lien peut l’utiliser une seule fois. Un nouveau lien remplace le précédent lien sans adresse.",
       "invalid": "Saisissez une adresse e-mail valide.",
       "remove": "Retirer {{ email }}",
-      "partial": "Certains liens n’ont pas pu être créés. Copiez les liens ci-dessous, puis sélectionnez « Terminé » pour réessayer avec les adresses restantes."
+      "partial": "Certaines invitations restent à créer. Sélectionnez « Terminé » pour réessayer avec les adresses restantes.",
+      "send": "Envoyer l’invitation",
+      "sendMany": "Envoyer {{ count }} invitations",
+      "sent": "Invitation envoyée à {{ email }}.",
+      "unsent": "Échec de l’envoi à {{ email }}. Copiez le lien et partagez-le vous-même."
     },
     "billing": {
       "heading": "Facturation et utilisation",

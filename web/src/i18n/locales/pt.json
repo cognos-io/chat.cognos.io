@@ -67,7 +67,7 @@
         "<b>Nunca usado para treinar a IA</b>",
         "<b>Só tu podes abrir as tuas conversas</b> - com a tua chave",
         "<b>Esconde os teus dados pessoais</b> antes de qualquer coisa sair",
-        "<b>Guardado na Suíça ou na Europa</b> - tu escolhes"
+        "<b>Escolhes onde podem funcionar os modelos de IA</b>"
       ]
     }
   },
@@ -1477,12 +1477,12 @@
         "title": "A mesma IA. Sem a exposição.",
         "body": [
           "A maioria das ferramentas de IA guarda o que a tua equipa escreve - e consegue lê-lo. Cada contrato colado, nota de paciente ou email de cliente torna-se um risco. A Cognos funciona ao contrário: não guardamos nenhuma cópia legível das conversas da tua equipa, e os dados pessoais são escondidos antes mesmo de a mensagem ser enviada.",
-          "Tudo é tratado na Suíça ou na Europa, sob algumas das leis de privacidade mais fortes do mundo. Quando um cliente perguntar para onde vão os dados dele, tens uma resposta clara."
+          "Escolhes onde podem funcionar os modelos de IA. O Cognos trata os pedidos na Alemanha e guarda as conversas cifradas na Europa."
         ],
         "points": [
           "<b>Nenhuma cópia que consigamos ler</b> - as conversas de cada pessoa só abrem com a sua própria chave",
           "<b>Dados de clientes escondidos automaticamente</b> antes de algo ser enviado",
-          "<b>Tratado na Suíça ou na Europa</b> - tu escolhes",
+          "<b>Escolhes onde podem funcionar os modelos de IA</b>",
           "<b>Nunca usado para treinar IA</b> - nem a nossa, nem a de ninguém"
         ]
       },
@@ -2327,9 +2327,9 @@
       "privacy-tiers": {
         "navTitle": "Níveis de privacidade",
         "metaTitle": "Níveis de privacidade - Documentação Cognos",
-        "metaDescription": "O teu nível de privacidade define até onde as tuas mensagens podem viajar para serem respondidas. Altera os modelos que podes usar - e mais nada.",
+        "metaDescription": "Escolhes onde podem funcionar os modelos de IA. O Cognos trata os pedidos na Alemanha e guarda as conversas cifradas na Europa.",
         "title": "Níveis de privacidade",
-        "lead": "O teu nível de privacidade define até onde as tuas mensagens podem viajar para serem respondidas. Altera os modelos que podes usar - e mais nada.",
+        "lead": "Escolhes onde podem funcionar os modelos de IA. O Cognos trata os pedidos na Alemanha e guarda as conversas cifradas na Europa.",
         "time": "3 min de leitura",
         "updated": "22 de julho de 2026",
         "sections": [
@@ -2338,12 +2338,9 @@
             "blocks": [
               {
                 "table": {
-                  "head": ["Nível", "As tuas mensagens são processadas…"],
+                  "head": ["Nível", "Localização do modelo de IA"],
                   "rows": [
-                    [
-                      "<b>Apenas Suíça</b>",
-                      "Apenas em solo suíço - a opção mais rigorosa."
-                    ],
+                    ["<b>Apenas Suíça</b>", "Apenas o modelo de IA funciona na Suíça."],
                     [
                       "<b>Europa + Suíça + Reino Unido</b>",
                       "Dentro da UE/EEE, do Reino Unido e da Suíça."

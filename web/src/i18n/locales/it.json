@@ -67,7 +67,7 @@
         "<b>Mai usata per addestrare l'IA</b>",
         "<b>Solo tu puoi aprire le tue chat</b> - con la tua chiave",
         "<b>Nasconde i tuoi dati personali</b> prima che parta qualsiasi cosa",
-        "<b>Tenuta in Svizzera o in Europa</b> - scegli tu"
+        "<b>Scegli dove possono funzionare i modelli di IA</b>"
       ]
     }
   },
@@ -1471,12 +1471,12 @@
         "title": "La stessa IA. Senza l'esposizione.",
         "body": [
           "La maggior parte degli strumenti di IA conserva ciò che il tuo team scrive - e può leggerlo. Ogni contratto incollato, nota di un paziente o email di un cliente diventa un rischio. Cognos funziona al contrario: non conserviamo alcuna copia leggibile delle chat del tuo team, e i dati personali vengono nascosti prima ancora che il messaggio parta.",
-          "Tutto viene gestito in Svizzera o in Europa, sotto alcune delle leggi sulla privacy più severe al mondo. Quando un cliente chiede dove vanno i suoi dati, hai una risposta chiara."
+          "Scegli dove possono funzionare i modelli di IA. Cognos elabora le richieste in Germania e salva le chat cifrate in Europa."
         ],
         "points": [
           "<b>Nessuna copia che possiamo leggere</b> - le chat di ogni persona si aprono solo con la sua chiave",
           "<b>Dati dei clienti nascosti automaticamente</b> prima che qualcosa venga inviato",
-          "<b>Gestito in Svizzera o in Europa</b> - scegli tu",
+          "<b>Scegli dove possono funzionare i modelli di IA</b>",
           "<b>Mai usato per addestrare l'IA</b> - né la nostra né quella di altri"
         ]
       },
@@ -2321,9 +2321,9 @@
       "privacy-tiers": {
         "navTitle": "Livelli di privacy",
         "metaTitle": "Livelli di privacy - Documentazione Cognos",
-        "metaDescription": "Il tuo livello di privacy stabilisce quanto lontano possono viaggiare i tuoi messaggi per ottenere una risposta. Cambia quali modelli puoi usare - e nient'altro.",
+        "metaDescription": "Scegli dove possono funzionare i modelli di IA. Cognos elabora le richieste in Germania e salva le chat cifrate in Europa.",
         "title": "Livelli di privacy",
-        "lead": "Il tuo livello di privacy stabilisce la distanza massima che i tuoi messaggi possono percorrere per ottenere una risposta. Cambia quali modelli puoi usare - e nient'altro.",
+        "lead": "Scegli dove possono funzionare i modelli di IA. Cognos elabora le richieste in Germania e salva le chat cifrate in Europa.",
         "time": "3 min di lettura",
         "updated": "22 luglio 2026",
         "sections": [
@@ -2332,11 +2332,11 @@
             "blocks": [
               {
                 "table": {
-                  "head": ["Livello", "I tuoi messaggi vengono gestiti…"],
+                  "head": ["Livello", "Posizione del modello di IA"],
                   "rows": [
                     [
                       "<b>Solo Svizzera</b>",
-                      "Solo su suolo svizzero - l'opzione più rigorosa."
+                      "Solo il modello di IA viene eseguito in Svizzera."
                     ],
                     [
                       "<b>Europa + Svizzera + Regno Unito</b>",

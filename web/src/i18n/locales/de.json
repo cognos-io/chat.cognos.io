@@ -67,7 +67,7 @@
         "<b>Nie zum KI-Training genutzt</b>",
         "<b>Nur du kannst deine Chats öffnen</b> - mit deinem Schlüssel",
         "<b>Versteckt deine persönlichen Angaben</b>, bevor irgendetwas rausgeht",
-        "<b>In der Schweiz oder in Europa</b> - du entscheidest"
+        "<b>Du wählst, wo KI-Modelle laufen dürfen</b>"
       ]
     }
   },
@@ -1471,12 +1471,12 @@
         "title": "Die gleiche KI. Ohne das Risiko.",
         "body": [
           "Die meisten KI-Tools behalten, was dein Team tippt - und können es lesen. Damit wird jeder eingefügte Vertrag, jede Patientennotiz und jede Kunden-E-Mail zum Risiko. Cognos macht es andersherum: Wir bewahren keine lesbare Kopie der Chats deines Teams auf, und persönliche Angaben werden versteckt, bevor eine Nachricht überhaupt rausgeht.",
-          "Alles wird in der Schweiz oder in Europa verarbeitet, unter einigen der strengsten Datenschutzgesetze überhaupt. Wenn deine Kundschaft fragt, wo ihre Daten landen, hast du eine klare Antwort."
+          "Deine Wahl legt fest, wo KI-Modelle laufen dürfen. Cognos verarbeitet Anfragen in Deutschland und speichert verschlüsselte Chats in Europa."
         ],
         "points": [
           "<b>Keine lesbare Kopie bei uns</b> - die Chats jeder Person öffnen sich allein mit ihrem Schlüssel",
           "<b>Kundendaten automatisch versteckt</b>, bevor etwas rausgeht",
-          "<b>In der Schweiz oder in Europa</b> - du entscheidest",
+          "<b>Du wählst, wo KI-Modelle laufen dürfen</b>",
           "<b>Nie zum KI-Training genutzt</b> - weder für unseres noch für irgendein anderes"
         ]
       },
@@ -2321,9 +2321,9 @@
       "privacy-tiers": {
         "navTitle": "Verarbeitungsregionen",
         "metaTitle": "Verarbeitungsregionen - Cognos-Dokumentation",
-        "metaDescription": "Deine Verarbeitungsregion legt fest, wie weit deine Nachrichten zur Beantwortung reisen dürfen. Sie ändert, welche Modelle du nutzen kannst - und sonst nichts.",
+        "metaDescription": "Deine Wahl legt fest, wo KI-Modelle laufen dürfen. Cognos verarbeitet Anfragen in Deutschland und speichert verschlüsselte Chats in Europa.",
         "title": "Verarbeitungsregionen",
-        "lead": "Deine Verarbeitungsregion legt fest, wie weit deine Nachrichten höchstens zur Beantwortung reisen dürfen. Sie ändert, welche Modelle du nutzen kannst - und sonst nichts.",
+        "lead": "Deine Wahl legt fest, wo KI-Modelle laufen dürfen. Cognos verarbeitet Anfragen in Deutschland und speichert verschlüsselte Chats in Europa.",
         "time": "3 Min. Lesezeit",
         "updated": "22. Juli 2026",
         "sections": [
@@ -2332,12 +2332,9 @@
             "blocks": [
               {
                 "table": {
-                  "head": ["Region", "Deine Nachrichten werden verarbeitet …"],
+                  "head": ["Region", "Standort des KI-Modells"],
                   "rows": [
-                    [
-                      "<b>Nur Schweiz</b>",
-                      "Ausschliesslich auf Schweizer Boden - die strengste Option."
-                    ],
+                    ["<b>Nur Schweiz</b>", "Nur das KI-Modell läuft in der Schweiz."],
                     [
                       "<b>Europa + Schweiz + UK</b>",
                       "Innerhalb der EU/des EWR, des Vereinigten Königreichs und der Schweiz."

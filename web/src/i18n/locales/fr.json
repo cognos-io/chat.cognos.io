@@ -67,7 +67,7 @@
         "<b>Jamais utilisé pour entraîner l'IA</b>",
         "<b>Vous seul pouvez ouvrir vos conversations</b> - avec votre clé",
         "<b>Masque vos informations personnelles</b> avant le moindre envoi",
-        "<b>Gardé en Suisse ou en Europe</b> - à vous de choisir"
+        "<b>Vous choisissez où les modèles d’IA peuvent fonctionner</b>"
       ]
     }
   },
@@ -1471,12 +1471,12 @@
         "title": "La même IA. Sans l'exposition.",
         "body": [
           "La plupart des outils d'IA gardent ce que votre équipe tape - et peuvent le lire. Chaque contrat collé, note de patient ou e-mail client devient alors un risque. Cognos fonctionne à l'inverse : nous ne conservons aucune copie lisible des conversations de votre équipe, et les informations personnelles sont masquées avant même l'envoi du message.",
-          "Tout est traité en Suisse ou en Europe, sous certaines des lois les plus protectrices au monde en matière de vie privée. Quand un client demande où vont ses données, vous avez une réponse claire."
+          "Votre choix limite les régions où les modèles d’IA peuvent fonctionner. Cognos traite les demandes en Allemagne et stocke les discussions chiffrées en Europe."
         ],
         "points": [
           "<b>Aucune copie que nous puissions lire</b> - les conversations de chacun ne s’ouvrent qu’avec sa propre clé",
           "<b>Informations clients masquées automatiquement</b> avant tout envoi",
-          "<b>Traité en Suisse ou en Europe</b> - vous choisissez",
+          "<b>Vous choisissez où les modèles d’IA peuvent fonctionner</b>",
           "<b>Jamais utilisé pour entraîner l’IA</b> - ni la nôtre, ni celle de quiconque"
         ]
       },
@@ -2321,9 +2321,9 @@
       "privacy-tiers": {
         "navTitle": "Niveaux de confidentialité",
         "metaTitle": "Niveaux de confidentialité - Documentation Cognos",
-        "metaDescription": "Votre niveau de confidentialité détermine jusqu'où vos messages peuvent voyager pour obtenir une réponse. Il change les modèles que vous pouvez utiliser - et rien d'autre.",
+        "metaDescription": "Votre choix limite les régions où les modèles d’IA peuvent fonctionner. Cognos traite les demandes en Allemagne et stocke les discussions chiffrées en Europe.",
         "title": "Niveaux de confidentialité",
-        "lead": "Votre niveau de confidentialité fixe la distance maximale que vos messages peuvent parcourir pour obtenir une réponse. Il change les modèles que vous pouvez utiliser - et rien d'autre.",
+        "lead": "Votre choix limite les régions où les modèles d’IA peuvent fonctionner. Cognos traite les demandes en Allemagne et stocke les discussions chiffrées en Europe.",
         "time": "3 min de lecture",
         "updated": "22 juillet 2026",
         "sections": [
@@ -2332,11 +2332,11 @@
             "blocks": [
               {
                 "table": {
-                  "head": ["Niveau", "Vos messages sont traités…"],
+                  "head": ["Niveau", "Lieu d’exécution du modèle d’IA"],
                   "rows": [
                     [
                       "<b>Suisse uniquement</b>",
-                      "Uniquement sur le sol suisse - l'option la plus stricte."
+                      "Seul le modèle d’IA fonctionne en Suisse."
                     ],
                     [
                       "<b>Europe + Suisse + Royaume-Uni</b>",
