@@ -57,13 +57,11 @@ export class UserPreferencesService {
   private readonly _pinPersona = new Subject<string>();
   private readonly _unpinPersona = new Subject<string>();
   private readonly _setDefaultPersona = new Subject<string>();
-  private readonly _setDefaultModel = new Subject<string>();
-  private readonly _setToolModelDefault = new Subject<{
-    contextKey: string;
+  private readonly _selectModel = new Subject<{
+    contextKey?: string;
     modelId: string;
   }>();
   private readonly _markRecentPersona = new Subject<string>();
-  private readonly _markRecentModel = new Subject<string>();
   private readonly _hideModel = new Subject<string>();
   private readonly _unhideModel = new Subject<string>();
   private readonly _resetHiddenModels = new Subject<void>();
@@ -234,37 +232,20 @@ export class UserPreferencesService {
             }),
           ),
         ),
-      // Set default model, local then remote
-      () => this._setDefaultModel.pipe(map((modelId) => ({ defaultModelId: modelId }))),
+      // A pick updates the default and recent list together. Separate writes
+      // could race to create the first preferences record or overwrite each other.
       (state) =>
-        this._setDefaultModel.pipe(
-          concatMap((modelId) =>
-            this.upsertUserPreferences(state().recordId, {
-              ...state(),
-              defaultModelId: modelId,
-            }),
+        this._selectModel.pipe(
+          map(({ contextKey, modelId }) =>
+            this.modelSelection(state(), modelId, contextKey),
           ),
         ),
-      // Set a per-capability-context default model, local then remote. Keyed by
-      // context (e.g. "image_generation") so toggling a tool restores its model.
       (state) =>
-        this._setToolModelDefault.pipe(
-          map(({ contextKey, modelId }) => ({
-            toolModelDefaults: {
-              ...state().toolModelDefaults,
-              [contextKey]: modelId,
-            },
-          })),
-        ),
-      (state) =>
-        this._setToolModelDefault.pipe(
+        this._selectModel.pipe(
           concatMap(({ contextKey, modelId }) =>
             this.upsertUserPreferences(state().recordId, {
               ...state(),
-              toolModelDefaults: {
-                ...state().toolModelDefaults,
-                [contextKey]: modelId,
-              },
+              ...this.modelSelection(state(), modelId, contextKey),
             }),
           ),
         ),
@@ -400,22 +381,6 @@ export class UserPreferencesService {
             }),
           ),
         ),
-      // Mark model recently used, local then remote
-      (state) =>
-        this._markRecentModel.pipe(
-          map((modelId) => ({
-            recentModels: addRecentModel(modelId, state().recentModels),
-          })),
-        ),
-      (state) =>
-        this._markRecentModel.pipe(
-          concatMap((modelId) =>
-            this.upsertUserPreferences(state().recordId, {
-              ...state(),
-              recentModels: addRecentModel(modelId, state().recentModels),
-            }),
-          ),
-        ),
       // Hide model, local then remote
       (state) =>
         this._hideModel.pipe(
@@ -468,10 +433,8 @@ export class UserPreferencesService {
       pinPersona: this._pinPersona,
       unpinPersona: this._unpinPersona,
       setDefaultPersona: this._setDefaultPersona,
-      setDefaultModel: this._setDefaultModel,
-      setToolModelDefault: this._setToolModelDefault,
+      selectModel: this._selectModel,
       markRecentPersona: this._markRecentPersona,
-      markRecentModel: this._markRecentModel,
       hideModel: this._hideModel,
       unhideModel: this._unhideModel,
       resetHiddenModels: this._resetHiddenModels,
@@ -508,17 +471,15 @@ export class UserPreferencesService {
     this.state.setDefaultPersona(personaId);
   };
   public setDefaultModel = (modelId: string) => {
-    this.state.setDefaultModel(modelId);
+    this.state.selectModel({ modelId });
   };
   public setToolModelDefault = (contextKey: string, modelId: string) => {
-    this.state.setToolModelDefault({ contextKey, modelId });
+    this.state.selectModel({ contextKey, modelId });
   };
   public markRecentPersona = (personaId: string) => {
     this.state.markRecentPersona(personaId);
   };
-  public markRecentModel = (modelId: string) => {
-    this.state.markRecentModel(modelId);
-  };
+
   public hideModel = (modelId: string) => {
     this.state.hideModel(modelId);
   };
@@ -567,6 +528,19 @@ export class UserPreferencesService {
   public toolModelDefaults = this.state.toolModelDefaults;
   public modelQuickFilter = this.state.modelQuickFilter;
   public modelSortMode = this.state.modelSortMode;
+
+  private modelSelection(
+    state: UserPreferencesState,
+    modelId: string,
+    contextKey?: string,
+  ) {
+    return {
+      recentModels: addRecentModel(modelId, state.recentModels),
+      ...(contextKey
+        ? { toolModelDefaults: { ...state.toolModelDefaults, [contextKey]: modelId } }
+        : { defaultModelId: modelId }),
+    };
+  }
 
   // private methods
   private addConversationIdToPinnedConversations(

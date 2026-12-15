@@ -165,7 +165,6 @@ export class ModelService {
             } else {
               this._preferences.setToolModelDefault(contextKey, id);
             }
-            this._preferences.markRecentModel(id);
             // Catalogue curation signal — the id is our catalogue data, not
             // user content.
             this._analytics.track('model_selected', { model: modelProp(id) });

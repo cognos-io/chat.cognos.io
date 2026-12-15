@@ -34,6 +34,19 @@ test('picking a model persists as the default and survives a reload', async ({
   await expect(trigger).toBeVisible();
   const initial = (await trigger.textContent())?.trim() ?? '';
 
+  const writes: string[] = [];
+  page.on('request', (request) => {
+    if (
+      request.url().includes('/api/v1/user-preferences') &&
+      ['POST', 'PATCH'].includes(request.method())
+    )
+      writes.push(request.method());
+  });
+  const saved = page.waitForResponse(
+    (response) =>
+      response.url().endsWith('/api/v1/user-preferences') &&
+      response.request().method() === 'POST',
+  );
   await trigger.click();
   const options = page.getByRole('option');
   await options.first().waitFor();
@@ -51,6 +64,9 @@ test('picking a model persists as the default and survives a reload', async ({
   expect(pickedName).not.toBe('');
   await expect(trigger).toContainText(pickedName);
 
+  expect((await saved).ok()).toBe(true);
+  expect(writes).toEqual(['POST']);
+  await expect(page.getByText('Failed to save user preferences')).toHaveCount(0);
   // Reload — the active model is read back from the decrypted preferences
   // (the persisted default), not reset to the first eligible model.
   await page.reload();

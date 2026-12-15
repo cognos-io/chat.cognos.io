@@ -58,7 +58,6 @@ describe('ModelService', () => {
   let authUser$: BehaviorSubject<unknown>;
   let setDefaultModel: ReturnType<typeof vi.fn>;
   let setToolModelDefault: ReturnType<typeof vi.fn>;
-  let markRecentModel: ReturnType<typeof vi.fn>;
   let defaultModelId: WritableSignal<string>;
   let toolModelDefaults: WritableSignal<Record<string, string>>;
   let hiddenModels: WritableSignal<string[]>;
@@ -70,7 +69,6 @@ describe('ModelService', () => {
     authUser$ = new BehaviorSubject<unknown>(null);
     setDefaultModel = vi.fn();
     setToolModelDefault = vi.fn();
-    markRecentModel = vi.fn();
     defaultModelId = signal('');
     toolModelDefaults = signal<Record<string, string>>({});
     hiddenModels = signal<string[]>([]);
@@ -96,7 +94,6 @@ describe('ModelService', () => {
             defaultModelId,
             setDefaultModel,
             setToolModelDefault,
-            markRecentModel,
             toolModelDefaults,
             hiddenModels,
           },
@@ -221,14 +218,12 @@ describe('ModelService', () => {
     service.selectModel('global-model');
     expect(service.selectedModel().id).toBe('eu-model');
     expect(setDefaultModel).not.toHaveBeenCalled();
-    expect(markRecentModel).not.toHaveBeenCalled();
 
     // An eligible explicit selection is persisted as the default preference and
     // recorded as recently used (the default stays implicit, spec §5.6).
     service.selectModel('eu-model');
     expect(service.selectedModel().id).toBe('eu-model');
     expect(setDefaultModel).toHaveBeenCalledExactlyOnceWith('eu-model');
-    expect(markRecentModel).toHaveBeenCalledExactlyOnceWith('eu-model');
   });
 
   it('uses the persisted default model once preferences provide it', () => {
