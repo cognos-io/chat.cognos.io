@@ -268,6 +268,13 @@ test.describe('organisations API lifecycle', () => {
         orgId = body[0].id;
       });
 
+      await test.step('Email delivery requires a single address', async () => {
+        const res = await userA.api.post('/api/v1/orgs/' + orgId + '/invites', {
+          data: { role: 'member', send_email: true },
+        });
+        expect(res.status()).toBe(400);
+      });
+
       await test.step("B's org list is empty", async () => {
         const res = await userB.api.get('/api/v1/orgs');
         expect(res.ok()).toBe(true);

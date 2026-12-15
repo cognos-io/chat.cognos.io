@@ -1,17 +1,21 @@
 ---
-description: An Owner/Admin mints a single-use Organisation invite link; the UI shows the full /invite?token=… URL once for copying; the invitee opens it while signed in (or signs up first)
+description: An Owner or Admin invites people by email or shares a single-use Organisation link.
 name: org-invite-link
 ---
 
 # Organisation Invite Link
 
-**TL;DR:** Settings → Team → Invites → **Create invite** → copy the link → send it to your
-colleague. The link is shown **once**. After **Done**, it cannot be retrieved - revoke and
-re-issue if needed.
+In Settings → Team → Invites, choose a role and a delivery method. Cognos emails a
+single-use link to each address, or you can create a link to share yourself. Anyone with
+a link can accept it once within 14 days. The recipient needs an Account to join.
+Cognos does not tell the sender whether the recipient already has one.
 
-Invitations are link-based, not “type an email and we add them”. That avoids leaking whether
-someone already has a Cognos **Account** (enumeration). v1 sends no email - the Admin shares
-the link themselves (Slack, email, whatever).
+Email delivery requires configured SMTP and an HTTPS application URL in PocketBase.
+The create request opts in with `send_email: true` and the sender's interface language
+in `locale`. The response includes `email_sent` for these requests. This reports whether
+the mail transport accepted the message. If sending fails the sender can copy the link.
+The browser keeps unfinished recipients in memory during a visit to Projects. Locking
+or changing Account clears the draft.
 
 ## Admin: mint and share
 
@@ -20,7 +24,7 @@ flowchart LR
   A[Admin: Team → Invites] --> B[Create invite]
   B --> C[server mints token, stores hash only]
   C --> D[UI shows full invite link once]
-  D --> E[Admin copies and sends link]
+  D --> E[Cognos emails the link or Admin shares it]
   E --> F[Admin clicks Done - link gone from UI]
 ```
 
@@ -33,11 +37,12 @@ After **Create invite**:
 4. **Copy** - puts the full URL on the clipboard, not the raw token alone.
 5. **Done** - dismisses the panel; the token never appears again (only its hash is stored).
 
-Choose an invitation method before selecting **Create invite**.
+Choose how to invite people before submitting the form.
 
-- **Invite by email** accepts one or more addresses. Use a comma or space to make a removable
+- **Invite by email** accepts one or more addresses. Use Tab, a comma or a space to make a removable
   badge. Invalid addresses stay editable. A single-use link is created for each distinct address.
-  Each address labels a pending invite. Anyone with the link can accept it from their own Account.
+  Select **Send invitation** to send each link by email. Anyone with the link can accept it from
+  their own Account.
 - **Create invite link** creates one single-use link without an email label.
 - A new link replaces the previous pending link for the same address or the previous unlabelled
   link when there is no address. If a batch stops partway through, copy the links shown before
