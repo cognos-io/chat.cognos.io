@@ -74,7 +74,11 @@ describe('TeamSettingsComponent', () => {
         { provide: AuthService, useValue: { user: authUser } },
         {
           provide: OrganisationService,
-          useValue: { refreshMemberships, forgetMembership },
+          useValue: {
+            refreshMemberships,
+            forgetMembership,
+            activeWorkspace: () => 'personal',
+          },
         },
         { provide: Dialog, useValue: { open: () => ({ closed: of(true) }) } },
         { provide: CognosToastService, useValue: { notify: vi.fn() } },
@@ -221,7 +225,11 @@ describe('TeamSettingsComponent', () => {
         { provide: AuthService, useValue: { user: authUser } },
         {
           provide: OrganisationService,
-          useValue: { refreshMemberships, forgetMembership },
+          useValue: {
+            refreshMemberships,
+            forgetMembership,
+            activeWorkspace: () => 'personal',
+          },
         },
         { provide: Dialog, useValue: { open: () => ({ closed: of(true) }) } },
         { provide: CognosToastService, useValue: { notify: vi.fn() } },

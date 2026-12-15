@@ -4,6 +4,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  InjectionToken,
+  computed,
   effect,
   inject,
   input,
@@ -37,19 +39,40 @@ import {
   OrgInviteRole,
   OrganisationRecord,
 } from '@app/interfaces/organisation';
+import { AuthService } from '@app/services/auth.service';
 import { CognosApiService } from '@app/services/cognos-api.service';
 import { ErrorService } from '@app/services/error.service';
 import { OrganisationService } from '@app/services/organisation.service';
+import { VaultService } from '@app/services/vault.service';
 import { cognosDialogOptions } from '@app/utils/dialog-options';
 import { buildOrgInviteUrl } from '@app/utils/org-invite-link';
 
-// OrgInvitesComponent mints and manages Organisation invite links (spec §5.5, §8.1).
-// Invites work in one sitting for any work email — no Cognos account needed
-// yet, no IT or SSO step. The single-use invite link is shown exactly ONCE
-// (the server keeps only a hash): after dismissing the panel it can never be
-// retrieved again, only revoked and re-issued. v1 sends no email — the admin
-// copies and shares the full /invite?token=… URL themselves. Project access is
-// granted per Project after acceptance (least privilege), which the form says out loud.
+interface InviteDraft {
+  role: OrgInviteRole;
+  recipients: string[];
+  unfinished: string;
+  mode: 'email' | 'link';
+}
+
+// Keep only an unsent form during the trip to Projects. A lock or Account
+// change invalidates the whole session, including while the form is unmounted.
+export const INVITE_DRAFTS = new InjectionToken('invite drafts', {
+  providedIn: 'root',
+  factory: () => {
+    const vault = inject(VaultService);
+    const auth = inject(AuthService);
+    const owner = computed(() =>
+      vault.isUnlocked() ? auth.user()?.['id'] : undefined,
+    );
+    const session = computed(() => (owner() ? new Map<string, InviteDraft>() : null));
+    effect((cleanup) => {
+      const drafts = session();
+      cleanup(() => drafts?.clear());
+    });
+    return session;
+  },
+});
+
 @Component({
   selector: 'app-org-invites',
   standalone: true,
@@ -85,18 +108,32 @@ import { buildOrgInviteUrl } from '@app/utils/org-invite-link';
               <cog-callout role="alert" tone="warning" icon="triangle-alert">{{
                 t('team.invites.partial')
               }}</cog-callout>
-            } @else {
+            } @else if (mode() === 'link') {
               <cog-callout tone="success" icon="check">
                 <strong>{{ t('team.invites.tokenHeading') }}</strong>
                 {{ t('team.invites.tokenBody') }}
               </cog-callout>
             }
-            <p class="team-card__note">{{ t('team.invites.linkInstructions') }}</p>
+            @if (mode() === 'link') {
+              <p class="team-card__note">{{ t('team.invites.linkInstructions') }}</p>
+            }
             @for (invite of createdInvites(); track invite.id) {
               <div
                 role="group"
                 [attr.aria-label]="invite.invited_email || t('team.invites.linkInvite')"
               >
+                @if (mode() === 'email') {
+                  <cog-callout
+                    [tone]="invite.email_sent ? 'success' : 'warning'"
+                    role="status"
+                    >{{
+                      t(
+                        invite.email_sent ? 'team.invites.sent' : 'team.invites.unsent',
+                        { email: invite.invited_email }
+                      )
+                    }}</cog-callout
+                  >
+                }
                 <cog-field
                   [label]="invite.invited_email || t('team.invites.tokenLabel')"
                 >
@@ -127,11 +164,9 @@ import { buildOrgInviteUrl } from '@app/utils/org-invite-link';
               <p class="team-card__note">{{ t('team.invites.roleHint') }}</p>
               <p class="team-card__note">
                 {{ t('team.invites.projectsHint') }}
-                <a
-                  routerLink="/account/projects"
-                  (click)="workspaces.setActiveWorkspace(org().id)"
-                  >{{ t('team.invites.openProjects', { org: org().name }) }}</a
-                >
+                <a routerLink="/account/projects" (click)="openProjects()">{{
+                  t('team.invites.openProjects', { org: org().name })
+                }}</a>
               </p>
               <cog-choice-chip-group
                 [options]="[
@@ -154,7 +189,7 @@ import { buildOrgInviteUrl } from '@app/utils/org-invite-link';
                     [placeholder]="t('common.emailPlaceholder')"
                     [formControl]="email"
                     (input)="onInput($event)"
-                    (focusout)="validate()"
+                    (focusout)="finishAddress()"
                     [ariaLabel]="t('team.invites.emailLabel')"
                   />
                 </cog-field>
@@ -190,7 +225,13 @@ import { buildOrgInviteUrl } from '@app/utils/org-invite-link';
               icon="user-plus"
               [disabled]="createPending() || !canCreate()"
               (click)="create()"
-              >{{ t('team.invites.submit') }}</cog-button
+              >{{
+                mode() === 'link'
+                  ? t('team.invites.submit')
+                  : addressCount() > 1
+                    ? t('team.invites.sendMany', { count: addressCount() })
+                    : t('team.invites.send')
+              }}</cog-button
             >
           </ng-container>
         }
@@ -402,6 +443,34 @@ export class OrgInvitesComponent {
   protected readonly partial = signal(false);
   protected readonly revokePending = signal(false);
 
+  private readonly orgId = computed(() => this.org().id);
+  private readonly drafts = inject(INVITE_DRAFTS);
+
+  protected openProjects(): void {
+    const id = this.org().id;
+    if (!this.createPending()) {
+      this.drafts()?.set(id, {
+        role: this.role(),
+        recipients: this.recipients(),
+        unfinished: this.email.value,
+        mode: this.mode(),
+      });
+    }
+    this.workspaces.setActiveWorkspace(id);
+  }
+
+  protected finishAddress(): void {
+    if (this.email.value) this.collect(this.email.value + ',');
+    this.validate();
+  }
+
+  protected addressCount(): number {
+    const addresses = new Set(this.recipients());
+    if (this.email.valid && this.email.value)
+      addresses.add(this.email.value.toLowerCase());
+    return addresses.size;
+  }
+
   protected canCreate(): boolean {
     return (
       this.mode() === 'link' ||
@@ -415,16 +484,19 @@ export class OrgInvitesComponent {
 
   constructor() {
     effect(() => {
-      const orgId = this.org().id;
+      const orgId = this.orgId();
       this.orgChanged.next();
       this.createPending.set(false);
       this.createdInvites.set([]);
       this.partial.set(false);
-      this.role.set('member');
-      this.mode.set('email');
-      this.email.reset();
-      this.invalid.set(false);
-      this.recipients.set([]);
+      const drafts = this.drafts();
+      const draft = drafts?.get(orgId);
+      drafts?.delete(orgId);
+      this.role.set(draft?.role ?? 'member');
+      this.mode.set(draft?.mode ?? 'email');
+      this.email.reset(draft?.unfinished ?? '');
+      this.validate();
+      this.recipients.set(draft?.recipients ?? []);
       this.load(orgId);
     });
   }
@@ -514,13 +586,19 @@ export class OrgInvitesComponent {
     const orgId = this.org().id;
     const role = this.role();
     const links: OrgInviteCreatedRecord[] = [];
+    this.drafts()?.delete(orgId);
     this.createPending.set(true);
     // Keep each shown-once link even if a later request fails. Stop at
     // the first error and leave the remaining addresses ready to retry.
     from(byEmail ? this.recipients() : [''])
       .pipe(
         concatMap((email) =>
-          this._api.createOrgInvite(orgId, { ...(email ? { email } : {}), role }),
+          this._api.createOrgInvite(orgId, {
+            ...(email
+              ? { email, send_email: true, locale: this._transloco.getActiveLang() }
+              : {}),
+            role,
+          }),
         ),
         takeUntil(this.orgChanged),
         takeUntilDestroyed(this._destroyRef),

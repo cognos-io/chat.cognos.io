@@ -151,12 +151,12 @@ test('copy copies the full invite link (edge)', async ({ page, context }) => {
 
   await page.goto('/account/team?tab=invites');
   await expect(
-    page.getByRole('button', { name: 'Create invite', exact: true }),
+    page.getByRole('button', { name: 'Send invitation', exact: true }),
   ).toBeVisible({
     timeout: 15_000,
   });
   await page.getByLabel('Email address').fill('peer@example.com');
-  await page.getByRole('button', { name: 'Create invite', exact: true }).click();
+  await page.getByRole('button', { name: 'Send invitation', exact: true }).click();
 
   const inviteLink = await page
     .getByRole('textbox', { name: 'Invite link' })
@@ -223,7 +223,7 @@ test('dismiss hides the invite link and returns the create form (behaviour)', as
   await page.getByRole('button', { name: 'Invite by email' }).click();
   await expect(page.getByLabel('Email address')).toBeVisible();
   await expect(
-    page.getByRole('button', { name: 'Create invite', exact: true }),
+    page.getByRole('button', { name: 'Send invitation', exact: true }),
   ).toBeVisible();
 });
 

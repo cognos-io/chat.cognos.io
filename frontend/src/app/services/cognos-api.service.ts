@@ -1346,7 +1346,13 @@ export class CognosApiService {
   // OrgInvitesComponent builds the shareable `{origin}/invite?token=…` link.
   createOrgInvite(
     orgId: string,
-    request: { email?: string; role: OrgInviteRole; project_ids?: string[] },
+    request: {
+      email?: string;
+      send_email?: boolean;
+      locale?: string;
+      role: OrgInviteRole;
+      project_ids?: string[];
+    },
   ): Observable<OrgInviteCreatedRecord> {
     return this._http.post<OrgInviteCreatedRecord>(
       `${this._baseUrl}/api/v1/orgs/${orgId}/invites`,

@@ -1,4 +1,5 @@
 import { Dialog } from '@angular/cdk/dialog';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
@@ -9,11 +10,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CognosToastService } from '@cognos/ui-angular';
 
 import { OrgInviteRecord, OrganisationRecord } from '@app/interfaces/organisation';
+import { AuthService } from '@app/services/auth.service';
 import { CognosApiService } from '@app/services/cognos-api.service';
 import { ErrorService } from '@app/services/error.service';
 import { OrganisationService } from '@app/services/organisation.service';
+import { VaultService } from '@app/services/vault.service';
 
-import { OrgInvitesComponent } from './org-invites.component';
+import { INVITE_DRAFTS, OrgInvitesComponent } from './org-invites.component';
 
 function makeOrg(): OrganisationRecord {
   return {
@@ -54,6 +57,7 @@ describe('OrgInvitesComponent', () => {
       imports: [OrgInvitesComponent],
       providers: [
         provideRouter([]),
+        { provide: INVITE_DRAFTS, useValue: () => null },
         { provide: OrganisationService, useValue: { setActiveWorkspace: vi.fn() } },
         {
           provide: CognosApiService,
@@ -175,6 +179,8 @@ describe('OrgInvitesComponent', () => {
 
     expect(createOrgInvite).toHaveBeenCalledWith('org_1', {
       email: 'new@example.com',
+      send_email: true,
+      locale: 'en',
       role: 'admin',
     });
 
@@ -183,9 +189,7 @@ describe('OrgInvitesComponent', () => {
       'cog-text-field input',
     ) as HTMLInputElement | null;
     expect(linkInput?.value).toMatch(/\/invite\?token=tok_abc123$/);
-    expect(fixture.nativeElement.textContent).toContain(
-      'Send this link to your colleague.',
-    );
+    expect(fixture.nativeElement.textContent).toContain('Email could not be sent');
   });
 
   it('dismissing the link clears it from DOM and recreates the form', async () => {
@@ -296,6 +300,7 @@ describe('OrgInvitesComponent', () => {
       imports: [OrgInvitesComponent],
       providers: [
         provideRouter([]),
+        { provide: INVITE_DRAFTS, useValue: () => null },
         { provide: OrganisationService, useValue: { setActiveWorkspace: vi.fn() } },
         {
           provide: CognosApiService,
@@ -368,6 +373,7 @@ describe('OrgInvitesComponent', () => {
       imports: [OrgInvitesComponent],
       providers: [
         provideRouter([]),
+        { provide: INVITE_DRAFTS, useValue: () => null },
         { provide: OrganisationService, useValue: { setActiveWorkspace: vi.fn() } },
         {
           provide: CognosApiService,
@@ -408,5 +414,37 @@ describe('OrgInvitesComponent', () => {
     expect(rows).toHaveLength(2);
     expect(rows[0].textContent).toContain('a@b');
     expect(rows[1].textContent).toContain('Link invite');
+  });
+});
+
+describe('Invitation drafts', () => {
+  it('clears pending addresses on lock and Account change while Projects is open', () => {
+    const user = signal({ id: 'a' });
+    const unlocked = signal(true);
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: AuthService, useValue: { user } },
+        { provide: VaultService, useValue: { isUnlocked: unlocked } },
+      ],
+    });
+    const drafts = TestBed.inject(INVITE_DRAFTS);
+    TestBed.tick();
+    const draft = {
+      recipients: ['pat@example.test'],
+      role: 'admin',
+      unfinished: 'pending',
+      mode: 'email',
+    } as const;
+    const save = () =>
+      drafts()?.set('org', { ...draft, recipients: [...draft.recipients] });
+    save();
+    expect(drafts()?.get('org')?.unfinished).toBe('pending');
+    unlocked.set(false);
+    TestBed.tick();
+    unlocked.set(true);
+    expect(drafts()?.size).toBe(0);
+    save();
+    user.set({ id: 'b' });
+    expect(drafts()?.size).toBe(0);
   });
 });
