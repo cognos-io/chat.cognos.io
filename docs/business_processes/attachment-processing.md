@@ -96,9 +96,20 @@ matches. If a reused file has no mapping list, the browser cannot confirm a chec
 warns that the text will be sent without Redaction. Files without extracted text have
 no text check.
 
+**Preview message and files** runs the send-time text preparation locally. It shows
+this prompt and the selected files, including the names sent in the request.
+Filenames are not redacted. New placeholder codes can differ at send time. The
+preview excludes earlier messages, system instructions and the server's wrapping
+and size limits. Images and original binary files have no text preview.
+
+The Library and picker show the original byte count from the encrypted manifest.
+The storage record also counts encrypted derived files.
+
 Deleting a Conversation leaves uploads in the Account's Library. The confirmation
 can show up to four examples from recent Messages and links to **Manage files**.
-Only the Account holder's own uploads can appear in this list.
+Only the Account holder's own uploads can appear in this list. After deletion, **Review
+unused files** shows only uploads with zero known references. Removing a named file
+requires separate confirmation.
 
 ## Per-viewer visibility
 

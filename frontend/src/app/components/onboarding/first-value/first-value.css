@@ -153,6 +153,14 @@
 }
 
 @media (max-width: 767px) {
+  .first-value__eyebrow,
+  .first-value__body {
+    display: none;
+  }
+  .first-value__title {
+    font-size: var(--cog-fs-h-md);
+    line-height: var(--cog-lh-h-md);
+  }
   .first-value__starter:not(.first-value__starter--draft) {
     display: none;
   }
@@ -180,5 +188,17 @@
   .first-value__starter > cog-icon,
   .first-value__eyebrow {
     display: none;
+  }
+}
+
+@media (max-height: 540px) and (max-width: 767px) {
+  .first-value__starter-description,
+  .first-value__starter-icon {
+    display: none;
+  }
+  .first-value__starter {
+    grid-template-columns: 1fr auto;
+    padding: var(--cog-space-075);
+    min-height: var(--cog-space-500);
   }
 }

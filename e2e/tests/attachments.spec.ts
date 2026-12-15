@@ -121,13 +121,16 @@ test.describe('composer attachments', () => {
     // the real backend flow (continue the request through).
     let sentContexts: Array<{ text_context?: string }> | undefined;
     let sentSystemPrompt = '';
+    let sentPrompt = '';
     await page.route('**/complete', async (route) => {
       if (route.request().method() === 'POST') {
         const body = route.request().postDataJSON() as {
           attachment_contexts?: Array<{ text_context?: string }>;
           system_prompt?: string;
+          messages?: Array<{ content: string }>;
         };
         sentContexts = body.attachment_contexts;
+        sentPrompt = body.messages?.at(-1)?.content ?? '';
         sentSystemPrompt = body.system_prompt ?? '';
       }
       await route.continue();
@@ -137,13 +140,13 @@ test.describe('composer attachments', () => {
     const email = 'cognos@example.com';
     await setComposerFile(
       page,
-      'sensitive.md',
+      'Ava-Meyer.md',
       'text/markdown',
       `# Personal Information\n\nmy name is ${email}.\n\nMy IBAN is ${iban}\n`,
     );
 
     const chip = page.getByTestId('attachment-chip');
-    await expect(chip).toContainText('sensitive.md');
+    await expect(chip).toContainText('Ava-Meyer.md');
     await expect(chip).toContainText(/Text checked · [1-9]\d* redacted/);
     await expect(chip.getByText(email)).toBeHidden();
     await chip.locator('summary').click();
@@ -157,7 +160,16 @@ test.describe('composer attachments', () => {
     await expect(promptStatus).toBeHidden();
     await expect(chip).toContainText('Text checked');
 
-    await page.getByLabel(COMPOSER_LABEL).fill('Summarise the attached file');
+    await page.getByLabel(COMPOSER_LABEL).fill('Summarise for reader@example.com');
+    const preview = page.getByRole('dialog', { name: 'Preview message and files' });
+    await expect(preview).toHaveCount(0);
+    await page.getByRole('button', { name: 'Preview message and files' }).click();
+    await expect(preview).toContainText('Ava-Meyer.md');
+    await expect(preview).toContainText(/Summarise for \[\[PII_EMAIL_/);
+    await expect(preview).not.toContainText('@');
+    const preparedPrompt = await preview.locator('pre').first().innerText();
+    const prepared = await preview.locator('pre').last().textContent();
+    await preview.getByRole('button', { name: 'Close' }).first().click();
     const send = page.getByRole('button', { name: /^send$/i });
     await expect(send).toBeEnabled();
     await send.click();
@@ -166,13 +178,17 @@ test.describe('composer attachments', () => {
 
     // The extracted text reached the provider as placeholders, never raw values.
     const text = sentContexts?.[0]?.text_context ?? '';
+    const normalise = (s: string) =>
+      s.replace(/\[\[PII_EMAIL_[A-Z0-9]+\]\]/g, '[email]');
+    expect(normalise(sentPrompt)).toBe(normalise(preparedPrompt));
+    expect(text).toBe(prepared);
+    expect(sentContexts?.[0]).toMatchObject({ display_name: 'Ava-Meyer.md' });
     expect(text).not.toContain(iban);
     expect(text).not.toContain(email);
     expect(text).toMatch(/\[\[PII_IBAN_[A-Z0-9]+\]\]/);
     expect(text).toMatch(/\[\[PII_EMAIL_[A-Z0-9]+\]\]/);
 
-    // The body carried no PII, so the only redaction came from the attachment —
-    // the system prompt must still tell the model to preserve the placeholders.
+    // The model must preserve both prompt and attachment placeholders.
     expect(sentSystemPrompt).toContain('placeholders');
   });
 
@@ -401,6 +417,7 @@ test.describe('composer attachments', () => {
     await page.getByTestId('attach-from-library').click();
     const list = page.getByTestId('library-list');
     await expect(list).toContainText('libfile.txt');
+    await expect(list).toContainText('24 B');
     await list.getByText('libfile.txt').click();
     await page.getByTestId('library-attach-selected').click();
 
@@ -437,7 +454,7 @@ test.describe('composer attachments', () => {
     await dialog.getByRole('button', { name: 'Delete chat' }).click();
     expect((await deleted).ok()).toBeTruthy();
     await expect(page).toHaveURL(/\/$/);
-    await page.goto('/account/library');
+    await page.getByRole('button', { name: 'Review unused files' }).click();
     await expect(page.getByTestId('library-page-list')).toContainText('libfile.txt');
   });
 
@@ -580,7 +597,9 @@ test.describe('composer attachments', () => {
     await page.goto('/account/library');
     await page.getByRole('button', { name: 'File actions' }).first().click();
     await page.getByRole('button', { name: 'Remove' }).click();
-    await page.getByRole('button', { name: 'Yes' }).click();
+    const remove = page.getByRole('dialog', { name: 'Remove renamed.txt?' });
+    await expect(remove.getByRole('button', { name: 'Cancel' })).toBeVisible();
+    await remove.getByRole('button', { name: 'Remove file' }).click();
     await expect(page.getByTestId('library-page-list')).toHaveCount(0);
 
     // Back in the chat that used it, the message now shows a removed tombstone.

@@ -26,7 +26,7 @@ for (const viewport of [
         .soft(page.getByRole('group', { name: 'Quick persona switch' }))
         .toHaveCount(0, { timeout: 1000 });
       const welcome = page.getByRole('region', {
-        name: /What would you like to do first/,
+        name: /What would you like to write/,
       });
       await expect
         .soft(
@@ -35,9 +35,17 @@ for (const viewport of [
           }),
         )
         .toHaveCount(1, { timeout: 1000 });
+      await expect(
+        welcome.getByRole('button', { name: /draft or improve/i }),
+      ).toBeInViewport({ ratio: 1 });
+      await welcome.getByRole('button', { name: /draft or improve/i }).click();
       await box.fill(
         'Prepare a short note to the hiking group about the new meeting point by the clock at the central station at 10 on Saturday morning. Remind everyone to bring water and lunch.',
       );
+      await expect(welcome).toBeHidden();
+      await page.getByRole('button', { name: 'Change suggestion' }).click();
+      await expect(box).toHaveValue(/Prepare a short note/);
+      await expect(box).toBeFocused();
       await page.getByRole('button', { name: 'Send', exact: true }).click();
       await expect(page.getByText('Mocked assistant reply')).toBeInViewport({
         ratio: 1,
@@ -45,6 +53,29 @@ for (const viewport of [
       await expect(
         page.getByRole('heading', { name: 'Your first week with Cognos' }),
       ).toHaveCount(0);
+    },
+  );
+}
+
+for (const width of [390, 1280]) {
+  test(
+    'Start reading a long reply at its first sentence at ' + width + 'px',
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await provisionUnlockedAccount(page);
+      const intro = 'The riverside path is closed this Saturday.';
+      const details =
+        'Meet us at the station instead. We will take the footbridge, then follow the orchard trail to the lake. Bring water and a packed lunch. If you need a lift back to town, ask Anna before we set off.';
+      await composer(page).fill(
+        '[echo] ' + intro + '\n\n' + Array(8).fill(details).join('\n\n'),
+      );
+      await page.getByRole('button', { name: 'Send', exact: true }).click();
+      const reply = page.locator('cog-assistant-message');
+      await expect(reply.getByText(details, { exact: true })).toHaveCount(8);
+      await expect(reply.getByText(intro, { exact: true })).toBeInViewport({
+        ratio: 1,
+      });
+      await page.screenshot({ path: test.info().outputPath('long.png') });
     },
   );
 }

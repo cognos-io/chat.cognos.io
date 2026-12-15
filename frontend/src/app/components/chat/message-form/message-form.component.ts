@@ -84,6 +84,7 @@ import { ComposerToolsComponent } from './composer-tools/composer-tools.componen
 import { ModelSelectorComponent } from './model-selector/model-selector.component';
 import { PersonaChipsComponent } from './persona-chips/persona-chips.component';
 import { PersonaSwitcherComponent } from './persona-switcher/persona-switcher.component';
+import { RequestPreview } from './request-preview/request-preview';
 
 // Escape text before placing it in the highlight overlay's innerHTML; only the
 // <mark> tags we add are meant to be markup.
@@ -129,6 +130,7 @@ interface RedactionPreviewGroup {
     PersonaSwitcherComponent,
     PersonaChipsComponent,
     PersonaAvatarComponent,
+    RequestPreview,
     LibraryPickerComponent,
     TranslocoModule,
   ],
@@ -314,6 +316,10 @@ interface RedactionPreviewGroup {
                 </li>
               }
             </ul>
+            <app-request-preview
+              [disabled]="!canSendMessage()"
+              [compose]="previewRequest"
+            />
           }
 
           @if (composerTools.autoSwitchNotice(); as notice) {
@@ -380,15 +386,33 @@ interface RedactionPreviewGroup {
               [placeholder]="starterHint() || t('chat.composer.placeholder')"
               [readOnly]="isStreaming()"
               (keydown.enter)="onEnterKey($event)"
-              (keydown.control.enter)="isMac ? undefined : sendMessage()"
-              (keydown.meta.enter)="isMac ? sendMessage() : undefined"
+              (keydown.control.enter)="sendShortcut($event)"
+              (keydown.meta.enter)="sendShortcut($event)"
               (mouseup)="onComposerMouseUp($event)"
               (contextmenu)="onComposerContextMenu($event)"
               (paste)="onComposerPaste($event)"
-              (input)="redactPopover.set(null)"
+              (input)="onDraftInput()"
+              (focus)="inputFocused.set(true)"
+              (blur)="inputFocused.set(false)"
               (scroll)="onComposerScroll($event)"
             ></textarea>
           </div>
+          @if (showChange() || showShortcut()) {
+            <div class="message-form__hints">
+              @if (showChange()) {
+                <button type="button" (click)="changeSuggestion()">
+                  {{ t('adoption.welcome.change') }}
+                </button>
+              }
+              @if (showShortcut()) {
+                <span>{{
+                  t('chat.composer.shortcut', {
+                    keys: isMac ? '⌘ + Enter' : 'Ctrl + Enter',
+                  })
+                }}</span>
+              }
+            </div>
+          }
           <p class="message-form__starter-status" aria-live="polite">
             {{ starterHint() }}
           </p>
@@ -527,6 +551,47 @@ interface RedactionPreviewGroup {
           }
 
           <div class="message-form__controls">
+            <button
+              #personaTrigger="cdkOverlayOrigin"
+              cdkOverlayOrigin
+              type="button"
+              class="message-form__persona"
+              [title]="
+                t('chat.composer.switchPersona', {
+                  name: personaService.selectedPersona().name,
+                })
+              "
+              (click)="togglePersonaSwitcher()"
+            >
+              <app-persona-avatar
+                [icon]="personaService.selectedPersona().icon"
+                [color]="personaService.selectedPersona().color"
+                [size]="20"
+              />
+              <span class="message-form__persona-name">
+                {{ personaService.selectedPersona().name }}
+              </span>
+              <cog-icon name="chevron-down" [size]="14" tone="text-subtle" />
+            </button>
+
+            <ng-template
+              cdkConnectedOverlay
+              [cdkConnectedOverlayOrigin]="personaTrigger"
+              [cdkConnectedOverlayOpen]="personaSwitcherOpen()"
+              [cdkConnectedOverlayHasBackdrop]="true"
+              cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+              [cdkConnectedOverlayPositions]="modelSelectorPositions"
+              [cdkConnectedOverlayPush]="true"
+              (backdropClick)="closePersonaSwitcher()"
+              (detach)="closePersonaSwitcher()"
+              (overlayKeydown)="onPersonaOverlayKeydown($event)"
+            >
+              <app-persona-switcher
+                (personaSelected)="closePersonaSwitcher()"
+                (managed)="closePersonaSwitcher()"
+              ></app-persona-switcher>
+            </ng-template>
+
             <cog-button
               #modelTrigger="cdkOverlayOrigin"
               cdkOverlayOrigin
@@ -674,47 +739,6 @@ interface RedactionPreviewGroup {
                 </div>
               </ng-template>
             }
-
-            <button
-              #personaTrigger="cdkOverlayOrigin"
-              cdkOverlayOrigin
-              type="button"
-              class="message-form__persona"
-              [title]="
-                t('chat.composer.switchPersona', {
-                  name: personaService.selectedPersona().name,
-                })
-              "
-              (click)="togglePersonaSwitcher()"
-            >
-              <app-persona-avatar
-                [icon]="personaService.selectedPersona().icon"
-                [color]="personaService.selectedPersona().color"
-                [size]="20"
-              />
-              <span class="message-form__persona-name">
-                {{ personaService.selectedPersona().name }}
-              </span>
-              <cog-icon name="chevron-down" [size]="14" tone="text-subtle" />
-            </button>
-
-            <ng-template
-              cdkConnectedOverlay
-              [cdkConnectedOverlayOrigin]="personaTrigger"
-              [cdkConnectedOverlayOpen]="personaSwitcherOpen()"
-              [cdkConnectedOverlayHasBackdrop]="true"
-              cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
-              [cdkConnectedOverlayPositions]="modelSelectorPositions"
-              [cdkConnectedOverlayPush]="true"
-              (backdropClick)="closePersonaSwitcher()"
-              (detach)="closePersonaSwitcher()"
-              (overlayKeydown)="onPersonaOverlayKeydown($event)"
-            >
-              <app-persona-switcher
-                (personaSelected)="closePersonaSwitcher()"
-                (managed)="closePersonaSwitcher()"
-              ></app-persona-switcher>
-            </ng-template>
 
             <cog-button
               #toolsTrigger="cdkOverlayOrigin"
@@ -1129,18 +1153,7 @@ interface RedactionPreviewGroup {
       border-color: var(--cog-brand);
     }
 
-    .message-form__label {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-
+    .message-form__label,
     .message-form__starter-status {
       position: absolute;
       width: 1px;
@@ -1209,6 +1222,29 @@ interface RedactionPreviewGroup {
       background: transparent;
     }
 
+    @media (max-height: 540px) {
+      .message-form__panel {
+        gap: var(--cog-space-050);
+        padding: var(--cog-space-075);
+      }
+      .message-form__textarea {
+        max-height: 3lh;
+      }
+    }
+    .message-form__hints {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: var(--cog-fs-caption);
+      color: var(--cog-text-subtle);
+    }
+    .message-form__hints button {
+      border: 0;
+      background: transparent;
+      color: var(--cog-link);
+      padding: var(--cog-space-050);
+      cursor: pointer;
+    }
     .message-form__controls {
       display: flex;
       align-items: center;
@@ -1482,7 +1518,6 @@ interface RedactionPreviewGroup {
 
     @media (max-width: 767px) {
       .message-form__persona {
-        order: -1;
         flex-basis: 100%;
         inline-size: 100%;
         max-width: none;
@@ -1642,11 +1677,11 @@ interface RedactionPreviewGroup {
 export class MessageFormComponent {
   private readonly _fb = inject(FormBuilder);
   private readonly _platformId = inject(PLATFORM_ID);
-  private readonly _conversationService = inject(ConversationService);
+  protected readonly _conversationService = inject(ConversationService);
   private readonly _deviceService = inject(DeviceService);
   private readonly _router = inject(Router);
   private readonly _transloco = inject(TranslocoService);
-  private readonly _firstValueJourney = inject(FirstValueJourney);
+  protected readonly _firstValueJourney = inject(FirstValueJourney);
   private readonly _composerInput =
     viewChild<ElementRef<HTMLTextAreaElement>>('composerInput');
   readonly temporary = this._conversationService.isTemporaryConversation;
@@ -1934,6 +1969,8 @@ export class MessageFormComponent {
     const drafts = this._drafts.session();
     const id = this._draftId();
     const content = this.messageForm.controls.content;
+    untracked(() => this.previewComponent()?.clearPreview());
+    this._firstValueJourney.writing.set(false);
     this._previousMessage = '';
     const saved = id ? drafts?.get(id) : undefined;
     this._customRedactions.set(saved?.customRedactions ?? []);
@@ -2441,6 +2478,36 @@ export class MessageFormComponent {
   // sending there is the tap-target's job — so we leave the default alone.
   // Skip while an IME composition is active (e.g. selecting a CJK candidate
   // with Enter) so we never send a half-composed word.
+  protected readonly inputFocused = signal(false);
+  protected readonly showShortcut = computed(
+    () => this.isMobile() && this.inputFocused(),
+  );
+  protected readonly showChange = computed(
+    () =>
+      this._firstValueJourney.writing() &&
+      this._firstValueJourney.visible() &&
+      !this._conversationService.conversation() &&
+      !this.temporary(),
+  );
+
+  protected onDraftInput() {
+    this.redactPopover.set(null);
+    this._firstValueJourney.writing.set(!!this.messageForm.controls.content.value);
+  }
+
+  protected changeSuggestion() {
+    this.starterHint.set('');
+    this._firstValueJourney.writing.set(false);
+    this._composerInput()?.nativeElement.focus();
+  }
+
+  protected sendShortcut(event: Event) {
+    const key = event as KeyboardEvent;
+    if (key.isComposing || !(this.isMac ? key.metaKey : key.ctrlKey)) return;
+    event.preventDefault();
+    this.sendMessage();
+  }
+
   onEnterKey(event: Event) {
     if (this.isMobile() || (event as KeyboardEvent).isComposing) {
       return;
@@ -2537,10 +2604,13 @@ export class MessageFormComponent {
     this._pendingUnredactedSeverity.set(null);
   }
 
-  private _dispatchSend(contentValue: string) {
-    this._previousMessage = contentValue;
+  private readonly previewComponent = viewChild(RequestPreview);
+  protected readonly previewRequest = () =>
+    this.composeRequest(this.messageForm.controls.content.value);
+
+  private composeRequest(contentValue: string): MessageRequest {
     const attachmentInputs = this.attachments.completionInputs();
-    const messageRequest: MessageRequest = {
+    return {
       content: contentValue,
       requestId: self.crypto.randomUUID(),
       redactionDeselected: Array.from(this._redactionDeselected()),
@@ -2558,10 +2628,15 @@ export class MessageFormComponent {
         ? attachmentInputs.redactionEntries
         : undefined,
     };
-    this.messageService.sendMessage$.next(messageRequest);
+  }
+
+  private _dispatchSend(contentValue: string) {
+    this._previousMessage = contentValue;
+    this.messageService.sendMessage$.next(this.composeRequest(contentValue));
     this.attachments.clear();
     this.attachmentNotice.set(null);
     this.starterHint.set('');
+    this._firstValueJourney.writing.set(false);
     this.messageForm.reset();
     this._redactionDeselected.set(new Set());
     this._customRedactions.set([]);

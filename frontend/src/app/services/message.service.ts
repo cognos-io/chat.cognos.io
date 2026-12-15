@@ -1546,6 +1546,16 @@ export class MessageService {
   // persisted once the conversation exists. Better mode awaits the same
   // NLP-inclusive worker detection used by the preview before any provider
   // payload is built.
+  // Run the same local preparation as Send, without publishing to the send
+  // stream or committing mappings. Newly generated token IDs can differ.
+  async previewPrompt(request: MessageRequest): Promise<string> {
+    const prepared = await this.redactRequest({
+      ...request,
+      content: request.content.trim(),
+    });
+    return prepared.content;
+  }
+
   private async redactRequest(req: MessageRequest): Promise<MessageRequest> {
     // Redaction is opt-out: when the user has disabled it, send as typed.
     if (!this._redactionService.enabled()) {

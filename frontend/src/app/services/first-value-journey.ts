@@ -22,6 +22,7 @@ export class FirstValueJourney {
   private readonly _analytics = inject(Analytics);
   private readonly _eligible = signal(false);
   private readonly _dismissed = signal(false);
+  readonly writing = signal(false);
   private readonly _starter = signal<FirstValueStarter | null>(null);
   private readonly _adoptionState = signal<AdoptionState | null>(null);
   private _accountId: string | null = null;

@@ -71,7 +71,7 @@ test.describe('high-level user journeys', () => {
     await provisionUnlockedAccount(page);
 
     await expect(
-      page.getByRole('heading', { name: 'What would you like to do first?' }),
+      page.getByRole('heading', { name: 'What would you like to write?' }),
     ).toBeVisible();
 
     const box = page.getByRole('textbox', { name: /^Message Cognos/ });
@@ -81,6 +81,7 @@ test.describe('high-level user journeys', () => {
     await expect(box).toHaveValue('');
     await expect(box).toHaveAttribute('placeholder', /Who are you writing to/);
     await box.fill('A note to my neighbour');
+    await page.getByRole('button', { name: 'Change suggestion' }).click();
     await page.getByRole('button', { name: /plan my next steps/i }).click();
     await expect(box).toHaveValue('A note to my neighbour');
     expect(apiPaths).not.toContain('/api/v1/completions');
