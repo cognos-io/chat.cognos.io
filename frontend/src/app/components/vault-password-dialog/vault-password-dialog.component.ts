@@ -129,7 +129,8 @@ const validateUnlockForm = (
               }}</code>
               <div class="vault-password-dialog__account-key-actions">
                 <cog-button
-                  appearance="default"
+                  [appearance]="savedActionDone() ? 'default' : 'primary'"
+                  [fullWidth]="true"
                   size="lg"
                   type="button"
                   (click)="copyAccountKey()"
@@ -138,6 +139,7 @@ const validateUnlockForm = (
                 </cog-button>
                 <cog-button
                   appearance="default"
+                  [fullWidth]="true"
                   size="lg"
                   type="button"
                   (click)="downloadEmergencyKit()"
@@ -213,6 +215,15 @@ const validateUnlockForm = (
           }
 
           @if (vaultService.isNewKeyPair()) {
+            <span class="vault-password-dialog__hint" role="status">
+              @if (saveAction() === 'download') {
+                <strong>{{ t('dialogs.vaultPassword.kitDownloadedTitle') }}.</strong>
+                {{ t('dialogs.vaultPassword.kitDownloadedMsg') }}
+              } @else if (saveAction() === 'copy') {
+                <strong>{{ t('dialogs.vaultPassword.copiedTitle') }}.</strong>
+                {{ t('dialogs.vaultPassword.copiedMsg') }}
+              }
+            </span>
             <p>{{ t('dialogs.vaultPassword.backupHint') }}</p>
             <label
               class="vault-password-dialog__checkbox-row vault-password-dialog__checkbox-row--acknowledge"
@@ -221,11 +232,6 @@ const validateUnlockForm = (
               <input formControlName="accountKeySaved" type="checkbox" />
               <span>{{ t('dialogs.vaultPassword.acknowledge') }}</span>
             </label>
-            <span class="vault-password-dialog__hint" role="status">
-              @if (saveAction() === 'download') {
-                {{ t('dialogs.vaultPassword.kitDownloadedMsg') }}
-              }
-            </span>
           }
 
           @if (vaultService.unlockError()) {
@@ -239,7 +245,10 @@ const validateUnlockForm = (
               {{ t('dialogs.vaultPassword.logOut') }}
             </cog-button>
             <cog-button
-              appearance="primary"
+              [appearance]="
+                vaultService.isNewKeyPair() && vaultForm.invalid ? 'default' : 'primary'
+              "
+              size="lg"
               type="submit"
               [disabled]="vaultForm.invalid"
             >
@@ -279,15 +288,11 @@ const validateUnlockForm = (
     .vault-password-dialog__account-key-card {
       display: grid;
       gap: var(--cog-space-100);
-      border: var(--cog-border-width) solid var(--cog-border);
-      border-radius: var(--cog-radius-sm);
-      background: var(--cog-surface-raised);
-      padding: var(--cog-space-150);
     }
 
     .vault-password-dialog__account-key-actions {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
       gap: var(--cog-space-100);
     }
 
@@ -300,6 +305,10 @@ const validateUnlockForm = (
     }
 
     .vault-password-dialog__account-key-value {
+      background: var(--cog-surface-raised);
+      border: var(--cog-border-width) solid var(--cog-border);
+      border-radius: var(--cog-radius-sm);
+      padding: var(--cog-space-150);
       overflow-wrap: anywhere;
       color: var(--cog-text);
       font-size: var(--cog-fs-body-sm);
@@ -367,11 +376,12 @@ const validateUnlockForm = (
     }
 
     .vault-password-dialog__checkbox-row--acknowledge {
-      align-items: start;
-      border: var(--cog-border-width) solid var(--cog-border);
-      border-radius: var(--cog-radius-sm);
-      background: var(--cog-surface-raised);
-      padding: var(--cog-space-150);
+      min-height: var(--cog-space-500);
+      cursor: pointer;
+    }
+
+    .vault-password-dialog__hint:empty {
+      display: none;
     }
 
     .vault-password-dialog__checkbox-row input {
@@ -487,13 +497,6 @@ export class VaultPasswordDialogComponent {
     // Allow the browser to start reading the file before revoking its URL.
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     this.recordSaveAction('download');
-
-    this.toastService.notify({
-      title: this._transloco.translate('dialogs.vaultPassword.kitDownloadedTitle'),
-      tone: 'success',
-      icon: 'download',
-      duration: 3200,
-    });
   }
 
   async copyAccountKey(): Promise<void> {
@@ -515,14 +518,6 @@ export class VaultPasswordDialogComponent {
     }
 
     this.recordSaveAction('copy');
-
-    this.toastService.notify({
-      title: this._transloco.translate('dialogs.vaultPassword.copiedTitle'),
-      msg: this._transloco.translate('dialogs.vaultPassword.copiedMsg'),
-      tone: 'success',
-      icon: 'copy',
-      duration: 3200,
-    });
   }
 
   private async copyText(value: string): Promise<boolean> {

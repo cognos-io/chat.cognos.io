@@ -86,7 +86,7 @@ export async function copyAccountKey(page: Page): Promise<void> {
   await page.getByRole('button', { name: /copy account key/i }).click();
   await expect(page.getByText(/account key copied/i)).toBeVisible();
   await expect(
-    page.getByText(/store it somewhere safe before you continue/i),
+    page.getByText(/paste it into a password manager before you continue/i),
   ).toBeVisible();
 }
 

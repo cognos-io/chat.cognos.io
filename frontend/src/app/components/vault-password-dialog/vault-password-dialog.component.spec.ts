@@ -220,7 +220,7 @@ describe('VaultPasswordDialogComponent', () => {
     expect(submitButton.disabled).toBe(false);
   });
 
-  it('shows a toast after copying the Account Key', async () => {
+  it('keeps copy feedback inside setup so it cannot cover the composer', async () => {
     isNewKeyPair.set(true);
     generatedAccountKey.set(key);
     fixture.detectChanges();
@@ -228,13 +228,11 @@ describe('VaultPasswordDialogComponent', () => {
     await component.copyAccountKey();
 
     expect(globalThis.navigator.clipboard.writeText).toHaveBeenCalledWith(key);
-    expect(toastService.notify).toHaveBeenCalledWith({
-      title: 'Account Key copied',
-      msg: 'Store it somewhere safe before you continue.',
-      tone: 'success',
-      icon: 'copy',
-      duration: 3200,
-    });
+    fixture.detectChanges();
+    expect(toastService.notify).not.toHaveBeenCalled();
+    expect(
+      fixture.nativeElement.querySelector('[role="status"]').textContent,
+    ).toContain('Account Key copied');
   });
 
   it('reassures users that unlock survives refresh and new tabs', () => {

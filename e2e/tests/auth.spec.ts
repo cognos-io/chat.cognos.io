@@ -183,8 +183,13 @@ test.describe('auth + account key flow', () => {
 
     const accountKey = await captureGeneratedAccountKey(page);
     await copyAccountKey(page);
+    await expect(page.getByRole('dialog').getByRole('status')).toContainText(
+      'Account Key copied',
+      { timeout: 1500 },
+    );
     await acknowledgeAccountKey(page);
     await createEncryptedBackup(page);
+    await expect(page.getByText('Account Key copied')).toHaveCount(0);
 
     await openMobileDrawer(page);
     await lockFromDrawer(page);
