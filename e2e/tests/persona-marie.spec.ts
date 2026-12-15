@@ -151,10 +151,9 @@ test.describe('persona walkthrough: Marie — privacy-conscious individual', () 
           page.getByText('Temporary conversation', { exact: true }),
         ).toBeVisible();
         await expect(
-          page.getByText(
-            /Messages stay in this browser and are not saved as a Conversation/i,
-          ),
+          page.getByText(/Cognos processes your messages in Germany/i),
         ).toBeVisible();
+        await expect(page.getByText(/Listed model region/)).toBeVisible();
         await expectNoRawI18nKeys(page, 'temporary conversation mode');
         await shot('temporary-conversation-mode');
       } else {

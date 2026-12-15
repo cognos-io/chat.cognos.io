@@ -37,7 +37,14 @@ test('Astra copies one reply on touch without sharing internal notes', async ({
   await page.touchscreen.tap(target.x - 2, target.y + target.height / 2);
   await expect(remove).toHaveCount(0);
   await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(answer.getByRole('button', { name: 'Regenerate response' })).toBeHidden({
+    timeout: 1000,
+  });
   await more.tap();
+  await expect(
+    answer.getByRole('button', { name: 'Regenerate response' }),
+  ).toBeVisible();
+  await expect(answer.getByRole('button', { name: 'Markdown (.md)' })).toBeVisible();
   await expect(remove).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(more).toBeFocused();

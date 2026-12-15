@@ -2,7 +2,9 @@ import { Dialog } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import {
   Component,
+  Injector,
   Input,
+  afterNextRender,
   computed,
   effect,
   inject,
@@ -411,11 +413,17 @@ export class ConversationDetailComponent {
   }
 
   constructor() {
+    const injector = inject(Injector);
     this.messageService.messages$.pipe(takeUntilDestroyed()).subscribe(() => {
       if (this.messagesAtBottom()) {
-        setTimeout(() => {
-          if (this.messagesAtBottom()) this.messageListEl()?.followReply();
-        }, 0);
+        // Measure the new message and composer together after Angular commits
+        // the view. A timer can run while the reply is still a loading indicator.
+        afterNextRender(
+          () => {
+            if (this.messagesAtBottom()) this.messageListEl()?.followReply();
+          },
+          { injector },
+        );
       }
     });
 

@@ -168,19 +168,10 @@ import { CognosIconButtonComponent } from '../../primitives/icon-button/icon-but
 
       .cog-assistant-message__footer {
         display: flex;
-        justify-content: flex-end;
       }
 
       .cog-assistant-message__footer:empty {
         display: none;
-      }
-
-      @media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
-        .cog-assistant-message:not(:hover):not(:focus-within)
-          .cog-assistant-message__footer {
-          opacity: 0;
-          pointer-events: none;
-        }
       }
 
       .cog-assistant-message__typing {

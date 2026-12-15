@@ -66,6 +66,7 @@ import { AuthService } from '@app/services/auth.service';
 import { BookmarkService } from '@app/services/bookmark.service';
 import { CompactionService } from '@app/services/compaction.service';
 import { ConversationService } from '@app/services/conversation.service';
+import { DeviceService } from '@app/services/device.service';
 import { MessageService } from '@app/services/message.service';
 import { ModelService } from '@app/services/model.service';
 import { PersonaService } from '@app/services/persona.service';
@@ -197,7 +198,7 @@ import {
             />
           }
 
-          @if (canRegenerate()) {
+          @if (canRegenerate() && !compactActions()) {
             <cog-icon-button
               size="lg"
               name="rotate-cw"
@@ -206,7 +207,7 @@ import {
             />
           }
 
-          @if (canDownload()) {
+          @if (canDownload() && (!compactActions() || !message.record_id)) {
             <span class="message-list-item__download-wrap">
               <cog-icon-button
                 size="lg"
@@ -290,6 +291,37 @@ import {
               </button>
               @if (moreOpen()) {
                 <div class="message-list-item__more-pop" cogAnchoredPopover>
+                  @if (compactActions() && canRegenerate()) {
+                    <cog-button
+                      size="lg"
+                      appearance="subtle"
+                      icon="rotate-cw"
+                      (click)="moreOpen.set(false); moreButton.focus(); onRegenerate()"
+                      >{{ t('chat.message.regenerate') }}</cog-button
+                    >
+                  }
+                  @if (compactActions() && canDownload()) {
+                    <div
+                      role="group"
+                      [attr.aria-label]="t('chat.message.downloadReply')"
+                    >
+                      <strong>{{ t('chat.message.downloadReply') }}</strong>
+                      @for (item of downloadMenuItems(); track $index) {
+                        <cog-button
+                          size="lg"
+                          appearance="subtle"
+                          [fullWidth]="true"
+                          [disabled]="exporting()"
+                          (click)="
+                            moreOpen.set(false);
+                            moreButton.focus();
+                            onDownloadSelect($index)
+                          "
+                          >{{ item.title }}</cog-button
+                        >
+                      }
+                    </div>
+                  }
                   <cog-button
                     size="lg"
                     appearance="danger"
@@ -302,6 +334,9 @@ import {
                 </div>
               }
             </span>
+            @if (compactActions() && downloadFailed()) {
+              <span role="alert">{{ t('chat.message.documentRenderFailed') }}</span>
+            }
           }
         </ng-template>
 
@@ -732,7 +767,18 @@ import {
     .message-list-item__action:focus-visible {
       outline: var(--cog-border-width-strong) solid var(--cog-brand);
     }
+    .message-list-item__more-pop [role='group'] {
+      display: grid;
+      text-align: center;
+      padding-block: var(--cog-space-100);
+      font-size: var(--cog-fs-body-sm);
+      color: var(--cog-text-subtle);
+    }
     .message-list-item__more-pop {
+      display: grid;
+      gap: var(--cog-space-050);
+      max-height: calc(100dvh - var(--cog-space-400));
+      overflow-y: auto;
       position: fixed;
       z-index: 60;
       padding: var(--cog-space-050);
@@ -1027,6 +1073,7 @@ export class MessageListItemComponent implements OnChanges {
   // Copy-options menu (only offered for messages containing redactions).
   readonly copyMenuOpen = signal(false);
   readonly moreOpen = signal(false);
+  protected readonly compactActions = inject(DeviceService).isMobile;
   protected readonly temporary = computed(() =>
     this._conversationService.isTemporaryConversation(),
   );

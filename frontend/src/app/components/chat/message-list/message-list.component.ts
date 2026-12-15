@@ -30,7 +30,9 @@ import { FirstValue } from '@app/components/onboarding/first-value/first-value';
 import { Message } from '@app/interfaces/message';
 import { ConversationService } from '@app/services/conversation.service';
 import { FirstValueJourney } from '@app/services/first-value-journey';
+import { ModelService } from '@app/services/model.service';
 import { cognosDialogOptions } from '@app/utils/dialog-options';
+import { regionBadgeKey } from '@app/utils/region';
 import { scrollMessageIntoView } from '@app/utils/scroll-to-message';
 
 import { MessageListItemComponent } from '../message-list-item/message-list-item.component';
@@ -81,6 +83,15 @@ import { expiringDurations } from '../temporary-message-dialog/temporary-message
                 tone="success"
               >
                 {{ t('chat.empty.incognitoBody') }}
+                @if (selectedModel(); as model) {
+                  <div>
+                    @if (model.providerName) {
+                      <strong>{{ model.providerName }}</strong> ·
+                    }
+                    {{ t('chat.privacy.rows.region') }} ·
+                    {{ t('chat.privacy.gateway.' + regionBadgeKey(model)) }}
+                  </div>
+                }
               </cog-section-message>
             }
           </div>
@@ -220,6 +231,8 @@ export class MessageListComponent implements AfterViewInit, OnDestroy {
   private destroyed$: ReplaySubject<boolean> = new ReplaySubject(1);
 
   readonly conversationService = inject(ConversationService);
+  protected readonly selectedModel = inject(ModelService).selectedModel;
+  protected readonly regionBadgeKey = regionBadgeKey;
   readonly firstValueJourney = inject(FirstValueJourney);
 
   // The translation key for the active disappearing-message duration

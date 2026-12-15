@@ -39,11 +39,21 @@ for (const viewport of [
         welcome.getByRole('button', { name: /draft or improve/i }),
       ).toBeInViewport({ ratio: 1 });
       await welcome.getByRole('button', { name: /draft or improve/i }).click();
+      await expect(welcome).toBeHidden({ timeout: 1500 });
+      await expect(box).toBeFocused();
+      await expect(box).toHaveAttribute('placeholder', /Who are you writing to/);
+      await expect(
+        page.getByRole('button', { name: 'Change suggestion' }),
+      ).toBeInViewport();
       await box.fill(
         'Prepare a short note to the hiking group about the new meeting point by the clock at the central station at 10 on Saturday morning. Remind everyone to bring water and lunch.',
       );
       await expect(welcome).toBeHidden();
       await page.getByRole('button', { name: 'Change suggestion' }).click();
+      await expect(welcome).toBeVisible();
+      await expect(
+        welcome.getByRole('button', { name: /plan my next steps/i }),
+      ).toBeVisible();
       await expect(box).toHaveValue(/Prepare a short note/);
       await expect(box).toBeFocused();
       await page.getByRole('button', { name: 'Send', exact: true }).click();

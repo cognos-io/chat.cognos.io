@@ -16,6 +16,7 @@ test('Astra returns from Appearance to the same chat and skips to her draft', as
   const chat = page.url();
   await box.fill('Please use a warm tone.');
   const account = page.getByRole('link', { name: 'Account & billing' });
+  await expect(account).toContainText('Settings');
   await account.press('Enter');
   await page.getByRole('button', { name: 'Dark', exact: true }).press('Enter');
   await page.getByRole('link', { name: 'Back to chats' }).press('Enter');
@@ -154,5 +155,16 @@ test('keyboard rename and two-turn export at 720px', async ({ page }) => {
     'Follow up B24',
     'Mocked assistant reply',
   ]);
-  await expect(page.getByRole('button', { name: 'Download reply' })).toHaveCount(2);
+  await page
+    .locator('cog-assistant-message')
+    .last()
+    .getByRole('button', { name: 'More', exact: true })
+    .press('Enter');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Markdown (.md)' }).press('Enter');
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('Document.md');
+  expect((await readFile(await file.path(), 'utf8')).trim()).toBe(
+    'Mocked assistant reply',
+  );
 });

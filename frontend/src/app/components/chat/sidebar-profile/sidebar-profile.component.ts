@@ -22,11 +22,7 @@ const PLAN_LABEL_KEYS: Record<BillingPlanType, string> = {
   inactive: 'chat.sidebar.plan.inactive',
 };
 
-// SidebarProfileComponent replaces the old security footer with a profile +
-// plan affordance (the mockup): an avatar, the plan, and — for trial — the
-// remaining credit shown prominently. The whole row links to the billing page.
-// Identity stays privacy-preserving: only initials are shown until the user
-// sets a display name (the field arrives with the Paddle schema work).
+// The profile opens Account settings. Never render the email as a fallback name.
 @Component({
   selector: 'app-sidebar-profile',
   standalone: true,
@@ -43,7 +39,9 @@ const PLAN_LABEL_KEYS: Record<BillingPlanType, string> = {
       *transloco="let t"
       class="sidebar-profile"
       routerLink="/account"
-      [attr.aria-label]="t('chat.sidebar.accountBilling')"
+      [attr.aria-label]="
+        t('account.breadcrumbs.settings') + ' · ' + t('chat.sidebar.accountBilling')
+      "
     >
       <cog-avatar
         class="sidebar-profile__avatar"
@@ -54,9 +52,9 @@ const PLAN_LABEL_KEYS: Record<BillingPlanType, string> = {
       />
 
       <span class="sidebar-profile__body">
-        @if (displayName()) {
-          <span class="sidebar-profile__name">{{ displayName() }}</span>
-        }
+        <span class="sidebar-profile__name">{{
+          displayName() || t('account.breadcrumbs.settings')
+        }}</span>
 
         <span class="sidebar-profile__plan">
           <cog-lozenge [tone]="planTone()">{{ planLabel() }}</cog-lozenge>
@@ -73,11 +71,11 @@ const PLAN_LABEL_KEYS: Record<BillingPlanType, string> = {
       </span>
 
       <cog-icon
-        class="sidebar-profile__shop"
-        name="landmark"
+        class="sidebar-profile__settings"
+        name="settings"
         [size]="18"
         tone="text-subtle"
-        [title]="t('chat.sidebar.viewPlans')"
+        [title]="t('account.breadcrumbs.settings')"
       />
     </a>
   `,
@@ -98,7 +96,9 @@ const PLAN_LABEL_KEYS: Record<BillingPlanType, string> = {
     .sidebar-profile:hover,
     .sidebar-profile:focus-visible {
       background: var(--cog-surface-hover);
-      outline: 0;
+    }
+    .sidebar-profile:focus-visible {
+      outline: var(--cog-border-width-strong) solid var(--cog-brand);
     }
 
     .sidebar-profile__body {
@@ -131,7 +131,7 @@ const PLAN_LABEL_KEYS: Record<BillingPlanType, string> = {
       white-space: nowrap;
     }
 
-    .sidebar-profile__shop {
+    .sidebar-profile__settings {
       flex: none;
     }
   `,
@@ -141,8 +141,6 @@ export class SidebarProfileComponent {
   private readonly _transloco = inject(TranslocoService);
   public readonly billing = inject(BillingService);
 
-  // The persisted display name (arrives with the Paddle schema migration);
-  // undefined until then, which keeps the row showing initials + plan only.
   private readonly _displayName = computed(
     () => (this._auth.user() as { display_name?: string } | null)?.display_name ?? '',
   );

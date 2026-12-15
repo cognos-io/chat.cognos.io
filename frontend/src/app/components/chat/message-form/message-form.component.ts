@@ -397,7 +397,7 @@ interface RedactionPreviewGroup {
               (scroll)="onComposerScroll($event)"
             ></textarea>
           </div>
-          @if (showChange() || showShortcut()) {
+          @if (showChange() || showShortcut() || (isMobile() && canSuggest())) {
             <div class="message-form__hints">
               @if (showChange()) {
                 <button type="button" (click)="changeSuggestion()">
@@ -1233,6 +1233,7 @@ interface RedactionPreviewGroup {
     }
     .message-form__hints {
       display: flex;
+      min-height: var(--cog-space-300);
       align-items: center;
       justify-content: space-between;
       font-size: var(--cog-fs-caption);
@@ -1685,7 +1686,12 @@ export class MessageFormComponent {
   private readonly _composerInput =
     viewChild<ElementRef<HTMLTextAreaElement>>('composerInput');
   readonly temporary = this._conversationService.isTemporaryConversation;
-  readonly starterHint = signal('');
+  readonly starterHint = computed(() => {
+    const starter = this._firstValueJourney.activeStarter();
+    return starter
+      ? this._transloco.translate(`adoption.starters.${starter}.prompt`)
+      : '';
+  });
 
   private _previousMessage = '';
 
@@ -1970,7 +1976,7 @@ export class MessageFormComponent {
     const id = this._draftId();
     const content = this.messageForm.controls.content;
     untracked(() => this.previewComponent()?.clearPreview());
-    this._firstValueJourney.writing.set(false);
+    this._firstValueJourney.resetStarter();
     this._previousMessage = '';
     const saved = id ? drafts?.get(id) : undefined;
     this._customRedactions.set(saved?.customRedactions ?? []);
@@ -2021,9 +2027,9 @@ export class MessageFormComponent {
   private readonly _starterHintEffect = effect(() => {
     const starter = this._firstValueJourney.takeStarter();
     if (!starter) return;
-    this.starterHint.set(
-      this._transloco.translate(`adoption.starters.${starter}.prompt`),
-    );
+    this._firstValueJourney.activeStarter.set(starter);
+    this._firstValueJourney.writing.set(true);
+    this._firstValueJourney.changingStarter.set(false);
     queueMicrotask(() => this._composerInput()?.nativeElement.focus());
   });
 
@@ -2483,8 +2489,10 @@ export class MessageFormComponent {
     () => this.isMobile() && this.inputFocused(),
   );
   protected readonly showChange = computed(
+    () => this.canSuggest() && this._firstValueJourney.writing(),
+  );
+  protected readonly canSuggest = computed(
     () =>
-      this._firstValueJourney.writing() &&
       this._firstValueJourney.visible() &&
       !this._conversationService.conversation() &&
       !this.temporary(),
@@ -2492,12 +2500,14 @@ export class MessageFormComponent {
 
   protected onDraftInput() {
     this.redactPopover.set(null);
-    this._firstValueJourney.writing.set(!!this.messageForm.controls.content.value);
+    this._firstValueJourney.writing.set(
+      !!this.starterHint() || !!this.messageForm.controls.content.value,
+    );
   }
 
   protected changeSuggestion() {
-    this.starterHint.set('');
-    this._firstValueJourney.writing.set(false);
+    this._firstValueJourney.resetStarter();
+    this._firstValueJourney.changingStarter.set(true);
     this._composerInput()?.nativeElement.focus();
   }
 
@@ -2635,8 +2645,7 @@ export class MessageFormComponent {
     this.messageService.sendMessage$.next(this.composeRequest(contentValue));
     this.attachments.clear();
     this.attachmentNotice.set(null);
-    this.starterHint.set('');
-    this._firstValueJourney.writing.set(false);
+    this._firstValueJourney.resetStarter();
     this.messageForm.reset();
     this._redactionDeselected.set(new Set());
     this._customRedactions.set([]);

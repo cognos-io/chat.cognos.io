@@ -1,14 +1,21 @@
-@if(!journey.writing()){
+@if (journey.activeStarter(); as starter) {
+<div class="first-value__chosen" *transloco="let t">
+  <cog-icon [name]="icons[starter]" [size]="24" tone="brand" />
+  <h2 class="first-value__title">{{ t('adoption.starters.' + starter + '.title') }}</h2>
+</div>
+} @else if (!journey.writing()) {
 <section class="first-value" *transloco="let t" aria-labelledby="first-value-title">
   <div class="first-value__intro">
-    <p class="first-value__eyebrow">{{ t('adoption.welcome.eyebrow') }}</p>
     <h1 id="first-value-title" class="first-value__title">
       {{ t('adoption.welcome.title') }}
     </h1>
     <p class="first-value__body">{{ t('adoption.welcome.body') }}</p>
   </div>
 
-  <div class="first-value__starters">
+  <div
+    class="first-value__starters"
+    [class.first-value__starters--expanded]="journey.changingStarter()"
+  >
     @for (starter of starters; track starter) {
     <button
       type="button"
@@ -17,7 +24,7 @@
       (click)="choose(starter)"
     >
       <span class="first-value__starter-icon" aria-hidden="true">
-        <cog-icon name="sparkles" [size]="18" tone="brand" />
+        <cog-icon [name]="icons[starter]" [size]="18" tone="brand" />
       </span>
       <span class="first-value__starter-copy">
         <span class="first-value__starter-title">

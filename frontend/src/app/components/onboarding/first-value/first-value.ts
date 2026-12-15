@@ -18,6 +18,7 @@ import {
 })
 export class FirstValue {
   readonly journey = inject(FirstValueJourney);
+  readonly icons = { think: 'message-square', draft: 'pencil', plan: 'list' } as const;
   readonly starters: readonly FirstValueStarter[] = ['think', 'draft', 'plan'];
 
   choose(starter: FirstValueStarter): void {
