@@ -132,7 +132,7 @@ test.describe('image generation', () => {
               cache_creation_input_tokens: 0,
               cache_read_input_tokens: 0,
               cost_usd: 0.04,
-              cost_chf: 0.04,
+              cost_eur: 0.04,
               cost_rappen: 4,
               used_provider_cost: true,
             },

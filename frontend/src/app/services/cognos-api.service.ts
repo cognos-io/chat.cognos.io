@@ -146,7 +146,7 @@ export interface CompleteResponse {
     cacheReadInputTokens: number;
     reasoningTokens: number;
     costUSD: number;
-    costCHF: number;
+    costEUR: number;
     costRappen: number;
     usedProviderCost: boolean;
   };
@@ -233,7 +233,7 @@ export interface GenerateImageResponse {
     output_tokens: number;
     total_tokens: number;
     cost_usd: number;
-    cost_chf: number;
+    cost_eur: number;
     cost_rappen: number;
     used_provider_cost: boolean;
   };
@@ -431,7 +431,7 @@ interface ApiCompleteResponse {
     cache_read_input_tokens: number;
     reasoning_tokens: number;
     cost_usd: number;
-    cost_chf: number;
+    cost_eur: number;
     cost_rappen: number;
     used_provider_cost: boolean;
   };
@@ -876,7 +876,7 @@ export const mapCompleteResponse = (
     cacheReadInputTokens: response.usage.cache_read_input_tokens,
     reasoningTokens: response.usage.reasoning_tokens,
     costUSD: response.usage.cost_usd,
-    costCHF: response.usage.cost_chf,
+    costEUR: response.usage.cost_eur,
     costRappen: response.usage.cost_rappen,
     usedProviderCost: response.usage.used_provider_cost,
   },

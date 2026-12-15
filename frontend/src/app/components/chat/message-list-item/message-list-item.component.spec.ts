@@ -371,6 +371,16 @@ describe('MessageListItemComponent - document segment rendering', () => {
     expect(cards[0].message).toBe(component.message);
   });
 
+  it('does not create a card for a reply generated with documents disabled', () => {
+    component.message = assistantMessage({
+      suppressDocumentCards: true,
+      decryptedData: {
+        content: '<cog-doc spec=\'{"format":"docx"}\'>\nBody\n</cog-doc>',
+      },
+    });
+    fixture.detectChanges();
+    expect(documentCardStubs()).toHaveLength(0);
+  });
   it('shows the streaming state on an in-progress <cog-doc> block', () => {
     component.message = assistantMessage({
       isStreaming: true,

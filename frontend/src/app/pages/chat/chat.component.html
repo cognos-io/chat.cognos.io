@@ -249,7 +249,7 @@
     @if (!workspaces.isOrgWorkspace()) {
       @if (billing.isTrial()) {
         <app-trial-credit-card></app-trial-credit-card>
-      } @else if (billing.isPayg()) {
+      } @else if (billing.isMetered()) {
         <app-payg-usage-card></app-payg-usage-card>
       }
     }

@@ -30,13 +30,13 @@ function makeOrg(role: OrganisationRecord['role']): OrganisationRecord {
 
 function makeBilling(overrides: Partial<OrgBillingRecord> = {}): OrgBillingRecord {
   return {
-    plan_type: 'payg',
+    plan_type: 'business',
     past_due: false,
     seat_quantity: 3,
     pending_seat_quantity: 2,
     cycle_start_at: '2026-01-01T00:00:00Z',
     cycle_end_at: '2026-01-31T00:00:00Z',
-    floor_rappen: 4500,
+    allowance_cents: 4500,
     pooled_usage_rappen: 2000,
     projected_overage_rappen: 0,
     ...overrides,
@@ -173,7 +173,7 @@ describe('OrgBillingComponent', () => {
 
     const btn = fixture.nativeElement.querySelector('cog-button');
     expect(btn).not.toBeNull();
-    expect(btn.textContent).toContain('Add payment method');
+    expect(btn.textContent).toContain('Paid checkout is not open yet.');
   });
 
   it('shows ask-owner copy for admin when inactive', async () => {
@@ -197,7 +197,7 @@ describe('OrgBillingComponent', () => {
     {
       name: 'under floor shows headroom',
       billing: {
-        floor_rappen: 4500,
+        allowance_cents: 4500,
         pooled_usage_rappen: 2000,
         projected_overage_rappen: 0,
       },
@@ -206,7 +206,7 @@ describe('OrgBillingComponent', () => {
     {
       name: 'at floor shows at callout',
       billing: {
-        floor_rappen: 4500,
+        allowance_cents: 4500,
         pooled_usage_rappen: 4500,
         projected_overage_rappen: 0,
       },
@@ -215,7 +215,7 @@ describe('OrgBillingComponent', () => {
     {
       name: 'over floor shows overage warning',
       billing: {
-        floor_rappen: 4500,
+        allowance_cents: 4500,
         pooled_usage_rappen: 5000,
         projected_overage_rappen: 500,
       },
@@ -232,9 +232,9 @@ describe('OrgBillingComponent', () => {
     expect(panel).not.toBeNull();
 
     if (expectedState === 'under') {
-      expect(panel.textContent).toContain('remaining under the floor');
+      expect(panel.textContent).toContain('of shared usage remaining');
     } else if (expectedState === 'at') {
-      expect(panel.textContent).toContain('On track to reach the floor by');
+      expect(panel.textContent).toContain('The shared allowance may run out by');
     } else {
       expect(panel.textContent).toContain('Projected overage of');
     }

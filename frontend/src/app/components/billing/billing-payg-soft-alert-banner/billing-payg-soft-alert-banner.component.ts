@@ -13,6 +13,7 @@ import {
   CognosSectionMessageComponent,
 } from '@cognos/ui-angular';
 
+import { euros } from '@app/billing/pricing';
 import { BillingService } from '@app/services/billing.service';
 
 // BillingPaygSoftAlertBannerComponent is the one-per-cycle heads-up when a
@@ -32,7 +33,7 @@ import { BillingService } from '@app/services/billing.service';
           [title]="t('billing.paygSoftAlert.title')"
           data-testid="payg-soft-alert"
         >
-          {{ t('billing.paygSoftAlert.body', { min: chf(alert.min_commit_chf) }) }}
+          {{ t('billing.paygSoftAlert.body', { min: eur(alert.min_commit_eur) }) }}
           <cog-button
             cogSectionMessageAction
             appearance="primary"
@@ -60,8 +61,8 @@ export class BillingPaygSoftAlertBannerComponent {
     return soft?.show ? soft : null;
   });
 
-  protected chf(amount: number): string {
-    return `CHF ${amount.toFixed(2)}`;
+  protected eur(amount: number): string {
+    return euros(amount);
   }
 
   protected acknowledge(): void {

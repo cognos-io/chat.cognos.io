@@ -20,6 +20,9 @@
     <h2 id="projects-create-heading" class="projects-page__card-title">
       {{ t('projects.new') }}
     </h2>
+    @if (limitReached()) {
+      <p role="alert">{{ t('billing.pricing.limit') }}</p>
+    }
     @if (orgBillingBlock(); as block) {
       <app-org-billing-banner class="projects-page__billing-block" [block]="block" />
     }

@@ -18,6 +18,7 @@
             type="button"
             class="spm__seg"
             [class.spm__seg--active]="billingPeriod() === 'monthly'"
+            [attr.aria-pressed]="billingPeriod() === 'monthly'"
             (click)="setPeriod('monthly')"
           >
             {{ t('billing.switch.monthly') }}
@@ -26,6 +27,7 @@
             type="button"
             class="spm__seg"
             [class.spm__seg--active]="billingPeriod() === 'yearly'"
+            [attr.aria-pressed]="billingPeriod() === 'yearly'"
             (click)="setPeriod('yearly')"
           >
             {{ t('billing.switch.yearly') }}
@@ -34,80 +36,28 @@
         </div>
       </div>
 
-      <!-- Pay as you go -->
-      <div class="spm__plan" [class.spm__plan--current]="paygIsCurrent()">
-        <div class="spm__plan-head">
-          <span class="spm__plan-name">{{ t('billing.switch.payg.name') }}</span>
-          <cog-lozenge tone="blue">{{ t('billing.switch.payg.tag') }}</cog-lozenge>
-          @if (paygIsCurrent()) {
-            <span class="spm__current">{{ t('billing.switch.current') }}</span>
-          }
-        </div>
-        <p class="spm__plan-desc">
-          {{ t('billing.switch.payg.desc') }}
-        </p>
-        <div class="spm__plan-foot">
-          <div class="spm__price">
-            <span class="spm__price-amount">{{ prices.paygMinimum }}</span>
-            <span class="spm__price-per">{{ t('billing.switch.payg.per') }}</span>
-            <div class="spm__price-sub">{{ t('billing.switch.payg.sub') }}</div>
+      @for (offer of offers; track offer.plan) {
+        @let key = 'billing.pricing.offers.' + offer.plan;
+        @let yearly = billingPeriod() === 'yearly';
+        @let current =
+          currentPlan() === offer.plan && (currentInterval() === 'annual') === yearly;
+        <div class="spm__plan" [class.spm__plan--current]="current">
+          <div class="spm__plan-head">
+            <span class="spm__plan-name">{{ t(key + '.title') }}</span>
+            @if (current) {
+              <span class="spm__current">{{ t('billing.switch.current') }}</span>
+            }
           </div>
-          @if (paygIsCurrent()) {
-            <cog-button appearance="subtle" [disabled]="true">{{
-              t('billing.switch.currentPlan')
-            }}</cog-button>
-          } @else {
-            <cog-button
-              appearance="primary"
-              [disabled]="pending()"
-              (click)="choosePayg()"
-            >
-              {{ t('billing.switch.switch') }}
-            </cog-button>
-          }
+          <p class="spm__plan-desc">
+            {{ t(key + '.items.0') }} · {{ t(key + '.items.2') }}
+          </p>
+          <span class="spm__price-amount">{{
+            euros((yearly ? offer.annual_cents : offer.monthly_cents) / 100, 0)
+          }}</span>
+          {{ t(key + (yearly ? '.annual' : '.period')) }}
         </div>
-      </div>
-
-      <!-- Unlimited -->
-      <div class="spm__plan" [class.spm__plan--current]="unlimitedIsCurrent()">
-        <div class="spm__plan-head">
-          <span class="spm__plan-name">{{ t('billing.switch.unlimited.name') }}</span>
-          <cog-lozenge tone="green">{{
-            t('billing.switch.unlimited.tag')
-          }}</cog-lozenge>
-          @if (unlimitedIsCurrent()) {
-            <span class="spm__current">{{ t('billing.switch.current') }}</span>
-          }
-        </div>
-        <p class="spm__plan-desc">
-          {{ t('billing.switch.unlimited.desc') }}
-        </p>
-        <div class="spm__plan-foot">
-          <div class="spm__price">
-            <span class="spm__price-amount">{{ unlimitedPrice() }}</span>
-            <span class="spm__price-per">{{ unlimitedPer() }}</span>
-            <div class="spm__price-sub">{{ unlimitedSub() }}</div>
-          </div>
-          @if (unlimitedIsCurrent()) {
-            <cog-button appearance="subtle" [disabled]="true">{{
-              t('billing.switch.currentPlan')
-            }}</cog-button>
-          } @else {
-            <cog-button
-              appearance="primary"
-              [disabled]="pending()"
-              (click)="chooseUnlimited()"
-            >
-              {{ t('billing.switch.switch') }}
-            </cog-button>
-          }
-        </div>
-      </div>
-
-      <p class="spm__note">
-        <cog-icon name="shield-check" [size]="14" tone="text-subtle" />
-        {{ t('billing.switch.note') }}
-      </p>
-    </div>
-  </cog-modal>
-</ng-container>
+      }
+      <p>{{ t('billing.pricing.rules') }} {{ t('billing.pricing.paused') }}</p>
+    </div></cog-modal
+  ></ng-container
+>

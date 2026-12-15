@@ -85,7 +85,7 @@ test('regenerating an answer creates a sibling branch the user can switch betwee
               cache_creation_input_tokens: 0,
               cache_read_input_tokens: 0,
               cost_usd: 0.01,
-              cost_chf: 0.01,
+              cost_eur: 0.01,
               cost_rappen: 1,
               used_provider_cost: true,
             },

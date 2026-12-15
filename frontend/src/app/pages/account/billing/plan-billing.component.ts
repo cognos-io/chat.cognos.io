@@ -20,19 +20,11 @@ import {
   CognosProgressComponent,
 } from '@cognos/ui-angular';
 
-import { BILLING_PRICES } from '@app/billing/pricing';
+import { euros, offerFor } from '@app/billing/pricing';
 import { BillingPastDueBannerComponent } from '@app/components/billing/billing-past-due-banner/billing-past-due-banner.component';
 import { BillingPaygSoftAlertBannerComponent } from '@app/components/billing/billing-payg-soft-alert-banner/billing-payg-soft-alert-banner.component';
 import { SwitchPlanModalComponent } from '@app/components/billing/switch-plan-modal/switch-plan-modal.component';
-import { PaddleLogoComponent } from '@app/components/paddle-logo/paddle-logo.component';
-import {
-  BillingApiResponse,
-  BillingInvoicesResponse,
-  CheckoutPlan,
-  Invoice,
-  PaymentCard,
-  UsageResponse,
-} from '@app/interfaces/billing';
+import { BillingApiResponse, UsageResponse } from '@app/interfaces/billing';
 import { BillingService } from '@app/services/billing.service';
 import { CognosApiService } from '@app/services/cognos-api.service';
 import { ErrorService } from '@app/services/error.service';
@@ -55,7 +47,6 @@ interface UsageBar {
     CognosIconComponent,
     CognosLozengeComponent,
     CognosProgressComponent,
-    PaddleLogoComponent,
     BillingPastDueBannerComponent,
     BillingPaygSoftAlertBannerComponent,
     SwitchPlanModalComponent,
@@ -76,7 +67,6 @@ export class PlanBillingComponent {
 
   protected readonly billing = signal<BillingApiResponse | null>(null);
   protected readonly usage = signal<UsageResponse | null>(null);
-  protected readonly invoiceData = signal<BillingInvoicesResponse | null>(null);
   protected readonly actionPending = signal(false);
   // Whether the "Switch plan" picker is open (active/cancels-soon subscribers).
   protected readonly switchOpen = signal(false);
@@ -115,90 +105,11 @@ export class PlanBillingComponent {
         },
         error: () => undefined,
       });
-    this._api
-      .getBillingInvoices()
-      .pipe(takeUntilDestroyed(this._destroyRef))
-      .subscribe({ next: (res) => this.invoiceData.set(res), error: () => undefined });
   }
-
-  // --- Card + invoices -----------------------------------------------------
-
-  protected readonly card = computed<PaymentCard | null>(
-    () => this.invoiceData()?.card ?? null,
-  );
-  protected readonly invoices = computed<Invoice[]>(
-    () => this.invoiceData()?.invoices ?? [],
-  );
-
-  protected cardBrandLabel(brand: string): string {
-    const labels: Record<string, string> = {
-      visa: 'Visa',
-      mastercard: 'Mastercard',
-      american_express: 'Amex',
-      amex: 'Amex',
-    };
-    return (
-      labels[brand] ??
-      (brand
-        ? brand.charAt(0).toUpperCase() + brand.slice(1)
-        : this._transloco.translate('billing.plan.payment.card'))
-    );
-  }
-
-  protected cardExpiry(card: PaymentCard): string {
-    return `${String(card.expiry_month).padStart(2, '0')} / ${card.expiry_year}`;
-  }
-
-  protected invoiceAmount(invoice: Invoice): string {
-    return `${invoice.currency} ${(invoice.amount_minor / 100).toFixed(2)}`;
-  }
-
-  protected invoiceBadge(status: string): {
-    text: string;
-    tone: 'green' | 'red' | 'blue' | 'neutral';
-  } {
-    switch (status) {
-      case 'paid':
-      case 'completed':
-        return {
-          text: this._transloco.translate('billing.plan.invoiceStatus.paid'),
-          tone: 'green',
-        };
-      case 'refunded':
-        return {
-          text: this._transloco.translate('billing.plan.invoiceStatus.refunded'),
-          tone: 'red',
-        };
-      case 'past_due':
-        return {
-          text: this._transloco.translate('billing.plan.invoiceStatus.pastDue'),
-          tone: 'red',
-        };
-      case 'billed':
-        return {
-          text: this._transloco.translate('billing.plan.invoiceStatus.due'),
-          tone: 'blue',
-        };
-      default:
-        return {
-          text: this._transloco.translate('billing.plan.invoiceStatus.pending'),
-          tone: 'neutral',
-        };
-    }
-  }
-
-  // --- Derived view state -------------------------------------------------
 
   protected readonly status = computed(() => this.billing()?.status ?? 'inactive');
 
-  // A Paddle customer only exists once the user has checked out, so the portal
-  // (manage card / invoices) is only reachable off the trial.
-  protected readonly hasBillingAccount = computed(() => this.status() !== 'trial');
-  protected readonly isPayg = computed(
-    () =>
-      this.billing()?.plan_type === 'payg' ||
-      this.billing()?.previous_plan_type === 'payg',
-  );
+  protected readonly isMetered = computed(() => !!offerFor(this.billing()?.plan_type));
 
   // The refund-window note only applies while the window is open, so hide it
   // once it has lapsed (or when the backend set no eligibility date).
@@ -282,10 +193,10 @@ export class PlanBillingComponent {
     const plan =
       billing.status === 'inactive' ? billing.previous_plan_type : billing.plan_type;
     switch (plan) {
-      case 'unlimited':
-        return this._transloco.translate('billing.plan.names.unlimited');
-      case 'payg':
-        return this._transloco.translate('billing.plan.names.payg');
+      case 'personal':
+      case 'pro':
+      case 'business':
+        return this._transloco.translate('billing.plan.names.' + plan);
       case 'trial':
         return this._transloco.translate('billing.plan.names.trial');
       default:
@@ -298,24 +209,13 @@ export class PlanBillingComponent {
     if (!billing) {
       return '';
     }
-    if (
-      billing.plan_type === 'unlimited' ||
-      billing.previous_plan_type === 'unlimited'
-    ) {
-      return billing.interval === 'annual'
-        ? this._transloco.translate('billing.plan.price.perYear', {
-            price: BILLING_PRICES.unlimitedAnnual,
-          })
-        : this._transloco.translate('billing.plan.price.perMonth', {
-            price: BILLING_PRICES.unlimitedMonthly,
-          });
-    }
-    if (billing.plan_type === 'payg' || billing.previous_plan_type === 'payg') {
-      return this._transloco.translate('billing.plan.price.perMonthMin', {
-        price: BILLING_PRICES.paygMinimum,
-      });
-    }
-    return '';
+    const offer = offerFor(billing.plan_type) ?? offerFor(billing.previous_plan_type);
+    if (!offer) return '';
+    const annual = billing.interval === 'annual';
+    return this._transloco.translate(
+      'billing.plan.price.' + (annual ? 'perYear' : 'perMonth'),
+      { price: euros((annual ? offer.annual_cents : offer.monthly_cents) / 100, 0) },
+    );
   });
 
   protected readonly blurb = computed(() => {
@@ -327,9 +227,9 @@ export class PlanBillingComponent {
       case 'trial':
         return this._transloco.translate('billing.plan.blurb.trial');
       default:
-        return this.isPayg()
-          ? this._transloco.translate('billing.plan.blurb.payg')
-          : this._transloco.translate('billing.plan.blurb.unlimited');
+        return this._transloco.translate(
+          'billing.pricing.offers.' + this.billing()?.plan_type + '.items.0',
+        );
     }
   });
 
@@ -342,7 +242,7 @@ export class PlanBillingComponent {
       case 'past_due':
         return this._transloco.translate('billing.plan.dateHeading.retrying');
       case 'active':
-        return this.isPayg()
+        return this.isMetered()
           ? this._transloco.translate('billing.plan.dateHeading.nextMinCharge')
           : this._transloco.translate('billing.plan.dateHeading.renews');
       default:
@@ -350,24 +250,22 @@ export class PlanBillingComponent {
     }
   });
 
-  // Usage rows resolved against the model catalogue. For PAYG we surface spend;
+  // Usage rows resolved against the model catalogue. For paid Plans we surface spend;
   // otherwise message counts.
   protected readonly usageBars = computed<UsageBar[]>(() => {
     const usage = this.usage();
     if (!usage) {
       return [];
     }
-    const payg = this.isPayg();
+    const payg = this.isMetered();
     const bars = usage.by_model.map((row) => {
       const model = this._models.modelList().find((m) => m.id === row.model_id);
-      const value = payg ? row.cost_chf : row.count;
+      const value = payg ? row.cost_eur : row.count;
       return {
         name: model?.name ?? row.model_id,
         sublabel: model?.hostingRegion ?? model?.hostingCountry ?? '',
         value,
-        display: payg
-          ? `CHF ${row.cost_chf.toFixed(2)}`
-          : row.count.toLocaleString('en-CH'),
+        display: payg ? euros(row.cost_eur) : row.count.toLocaleString('en-CH'),
       };
     });
     return bars;
@@ -377,28 +275,34 @@ export class PlanBillingComponent {
     Math.max(1, ...this.usageBars().map((bar) => bar.value)),
   );
 
-  // Total spend this period (PAYG headline) — billing is token-cost based, so we
-  // show francs rather than a message count.
-  protected readonly usageTotalCostChf = computed(() =>
-    (this.usage()?.by_model ?? []).reduce((sum, row) => sum + row.cost_chf, 0),
+  protected readonly usageTotalCostEur = computed(() =>
+    this.usage()?.amounts
+      ? this.usage()!.amounts!.used_cents / 100
+      : (this.usage()?.by_model ?? []).reduce((sum, row) => sum + row.cost_eur, 0),
   );
 
-  // The PAYG monthly minimum charge (server-configured). Usage below it is
-  // covered by the minimum; usage above it is added to the next invoice
-  // automatically, so the dashboard states which side the user is on.
-  protected readonly paygMinChf = computed(
-    () => this.billing()?.payg_min_commit_chf ?? 15,
+  protected readonly allowanceEur = computed(
+    () =>
+      (this.billing()?.allowance_cents ??
+        offerFor(this.billing()?.plan_type)?.allowance_cents ??
+        0) / 100,
   );
-  protected readonly paygOverageChf = computed(() =>
-    Math.max(0, this.usageTotalCostChf() - this.paygMinChf()),
+  protected readonly remaining = computed(() =>
+    Math.max(0, this.allowanceEur() - this.usageTotalCostEur()),
   );
-  // How far this cycle's usage is through the minimum, for the progress bar.
-  protected readonly paygMinimumProgress = computed(() =>
-    Math.min(100, Math.round((this.usageTotalCostChf() / this.paygMinChf()) * 100)),
+  protected readonly excessEur = computed(() =>
+    Math.max(0, this.usageTotalCostEur() - this.allowanceEur()),
+  );
+  // How far this cycle's usage is through the allowance, for the progress bar.
+  protected readonly allowanceUsedPercent = computed(() =>
+    Math.min(
+      100,
+      Math.floor((this.usageTotalCostEur() / (this.allowanceEur() || 1)) * 100),
+    ),
   );
 
-  protected chf(amount: number): string {
-    return `CHF ${amount.toFixed(2)}`;
+  protected eur(amount: number): string {
+    return euros(amount);
   }
 
   protected barWidth(value: number): number {
@@ -417,68 +321,5 @@ export class PlanBillingComponent {
 
   protected closeSwitch(): void {
     this.switchOpen.set(false);
-  }
-
-  // changeTo switches the existing subscription to the chosen plan. A `checkout`
-  // outcome (no live subscription) is handled inside BillingService (overlay);
-  // otherwise we reload the dashboard to reflect the new plan.
-  protected changeTo(plan: CheckoutPlan): void {
-    if (this.actionPending()) {
-      return;
-    }
-    this.actionPending.set(true);
-    this._billing
-      .changePlan(plan)
-      .pipe(takeUntilDestroyed(this._destroyRef))
-      .subscribe({
-        next: (res) => {
-          this.actionPending.set(false);
-          this.switchOpen.set(false);
-          if (res.status !== 'checkout') {
-            this.load();
-          }
-        },
-        error: () => {
-          this.actionPending.set(false);
-          this._errors.alert(this._transloco.translate('billing.toasts.switchError'));
-        },
-      });
-  }
-
-  // Open the Paddle customer portal in a new tab — 'payment' deep-links to the
-  // card form, 'overview' lands on invoices + receipts.
-  protected openPortal(target: 'overview' | 'payment'): void {
-    this._billing.openPortal(target);
-  }
-
-  // Open a single invoice's PDF (ownership-checked server-side) in a new tab.
-  protected downloadInvoice(transactionId: string): void {
-    this._billing.openInvoicePdf(transactionId);
-  }
-
-  protected cancel(): void {
-    this.runAction(this._api.cancelSubscription());
-  }
-
-  protected resume(): void {
-    this.runAction(this._api.resumeSubscription());
-  }
-
-  private runAction(action: ReturnType<CognosApiService['cancelSubscription']>): void {
-    if (this.actionPending()) {
-      return;
-    }
-    this.actionPending.set(true);
-    action.pipe(takeUntilDestroyed(this._destroyRef)).subscribe({
-      next: () => {
-        this.actionPending.set(false);
-        this._billing.refresh(); // keep the chat shell in sync
-        this.load(); // refresh the dashboard
-      },
-      error: () => {
-        this.actionPending.set(false);
-        this._errors.alert(this._transloco.translate('billing.toasts.genericError'));
-      },
-    });
   }
 }

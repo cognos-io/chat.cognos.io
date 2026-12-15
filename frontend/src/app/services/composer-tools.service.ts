@@ -1,6 +1,9 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 
 import { Model, PrivacyTier } from '@app/interfaces/model';
+import { BillingService } from '@app/services/billing.service';
+import { OrgBillingContextService } from '@app/services/org-billing-context.service';
+import { OrganisationService } from '@app/services/organisation.service';
 import { RequiredCapability } from '@app/utils/model-discovery';
 
 import { environment } from '@environments/environment';
@@ -65,7 +68,17 @@ export class ComposerToolsService {
   // The effective documents-tool state: on unless the user opted out for this
   // conversation. Read by the composer toggle and by MessageService to decide
   // whether to append the document contract to the system prompt.
-  readonly documentsEnabled = computed(() => !this._documentsOptOut());
+  private readonly _billing = inject(BillingService);
+  private readonly _workspace = inject(OrganisationService);
+  private readonly _orgBilling = inject(OrgBillingContextService);
+  readonly documentsAvailable = computed(() =>
+    this._workspace.isOrgWorkspace()
+      ? !this._orgBilling.orgWorkspaceWritesBlocked()
+      : this._billing.entitlements()?.documents === true,
+  );
+  readonly documentsEnabled = computed(
+    () => this.documentsAvailable() && !this._documentsOptOut(),
+  );
 
   // The capability the current composer state requires of the model. Never null:
   // plain chat requires text completion, the image tool requires image

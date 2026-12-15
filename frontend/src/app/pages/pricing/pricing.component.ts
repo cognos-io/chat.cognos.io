@@ -1,41 +1,19 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { TranslocoModule } from '@jsverse/transloco';
 
-import {
-  CognosButtonComponent,
-  CognosIconComponent,
-  CognosLozengeComponent,
-} from '@cognos/ui-angular';
+import { CognosIconComponent, CognosLozengeComponent } from '@cognos/ui-angular';
 
-import { BILLING_PRICES } from '@app/billing/pricing';
-import { CheckoutPlan } from '@app/interfaces/billing';
+import { OFFERS, euros } from '@app/billing/pricing';
 import { BillingService } from '@app/services/billing.service';
 
 type BillingInterval = 'monthly' | 'yearly';
 
-// AccountBillingComponent is the pricing / "keep going" page. It is where every
-// locked-chat surface points. Plan CTAs start a Paddle checkout via
-// BillingService (Paddle.js overlay, or a hosted-checkout redirect fallback).
-// The activation poll — shared with overlay completion — lives in the service;
-// ?status=activating (set on the redirect return) kicks it off here.
 @Component({
   selector: 'app-pricing',
   standalone: true,
-  imports: [
-    RouterLink,
-    CognosButtonComponent,
-    CognosIconComponent,
-    CognosLozengeComponent,
-    TranslocoModule,
-  ],
+  imports: [RouterLink, CognosIconComponent, CognosLozengeComponent, TranslocoModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="pricing" *transloco="let t">
@@ -105,118 +83,49 @@ type BillingInterval = 'monthly' | 'yearly';
           </div>
         </header>
 
-        <div class="pricing__plans">
-          <!-- Pay as you go -->
-          <section class="pricing__card">
-            <div class="pricing__card-head">
-              <h2 class="pricing__plan-name">{{ t('billing.pricing.payg.name') }}</h2>
-              <cog-lozenge tone="blue">{{ t('billing.pricing.payg.tag') }}</cog-lozenge>
-            </div>
-            <p class="pricing__plan-blurb">
-              {{ t('billing.pricing.payg.blurb') }}
-            </p>
-
-            <p class="pricing__price">
-              <span class="pricing__price-amount">{{ prices.paygMinimum }}</span>
-              <span class="pricing__price-unit">{{
-                t('billing.pricing.payg.unit')
-              }}</span>
-            </p>
-            <p class="pricing__price-note">{{ t('billing.pricing.payg.priceNote') }}</p>
-
-            <cog-button
-              appearance="default"
-              [fullWidth]="true"
-              [disabled]="checkoutPending()"
-              (click)="selectPlan('payg')"
+        <div class="pricing__plans" aria-live="polite">
+          @for (offer of offers; track offer.plan) {
+            @let key = 'billing.pricing.offers.' + offer.plan;
+            <section
+              class="pricing__card"
+              [class.pricing__card--featured]="offer.plan === 'pro'"
             >
-              {{ t('billing.pricing.payg.cta') }}
-            </cog-button>
-
-            <ul class="pricing__features">
-              @for (feature of paygFeatures; track feature.key) {
-                <li [class.pricing__feature--muted]="feature.muted">
-                  <cog-icon
-                    name="check"
-                    [size]="16"
-                    [tone]="feature.muted ? 'text-subtlest' : 'success'"
-                  />
-                  {{ t(feature.key) }}
-                </li>
-              }
-            </ul>
-
-            <p class="pricing__fine">
-              {{ t('billing.pricing.payg.fine') }}
-            </p>
-          </section>
-
-          <!-- Unlimited -->
-          <section class="pricing__card pricing__card--featured">
-            <div class="pricing__card-head">
-              <h2 class="pricing__plan-name">
-                {{ t('billing.pricing.unlimited.name') }}
-              </h2>
-              <cog-lozenge tone="green">{{
-                t('billing.pricing.unlimited.tag')
-              }}</cog-lozenge>
-            </div>
-            <p class="pricing__plan-blurb">
-              {{ t('billing.pricing.unlimited.blurb') }}
-            </p>
-
-            @if (interval() === 'monthly') {
+              <div class="pricing__card-head">
+                <h2 class="pricing__plan-name">{{ t(key + '.title') }}</h2>
+              </div>
+              <p class="pricing__plan-blurb">{{ t(key + '.tagline') }}</p>
               <p class="pricing__price">
-                <span class="pricing__price-amount">{{ prices.unlimitedMonthly }}</span>
+                <span class="pricing__price-amount">{{
+                  euros(
+                    (interval() === 'monthly'
+                      ? offer.monthly_cents
+                      : offer.annual_cents) / 100,
+                    0
+                  )
+                }}</span>
                 <span class="pricing__price-unit">{{
-                  t('billing.pricing.unlimited.perMonth')
+                  t(key + (interval() === 'monthly' ? '.period' : '.annual'))
                 }}</span>
               </p>
-              <p class="pricing__price-note pricing__price-note--accent">
-                {{
-                  t('billing.pricing.unlimited.savesMonthly', {
-                    yearly: prices.unlimitedAnnual,
-                    saving: prices.unlimitedAnnualSaving,
-                  })
-                }}
-              </p>
-            } @else {
-              <p class="pricing__price">
-                <span class="pricing__price-amount">{{ prices.unlimitedAnnual }}</span>
-                <span class="pricing__price-unit">{{
-                  t('billing.pricing.unlimited.perYear')
-                }}</span>
-              </p>
-              <p class="pricing__price-note pricing__price-note--accent">
-                {{ t('billing.pricing.unlimited.savesYearly') }}
-              </p>
-            }
-
-            <cog-button
-              appearance="primary"
-              [fullWidth]="true"
-              [disabled]="checkoutPending()"
-              (click)="selectPlan('unlimited')"
-            >
-              {{ t('billing.pricing.unlimited.cta') }}
-            </cog-button>
-
-            <ul class="pricing__features">
-              @for (feature of unlimitedFeatures; track feature) {
-                <li>
-                  <cog-icon name="check" [size]="16" tone="success" />
-                  {{ t(feature) }}
-                </li>
+              <ul class="pricing__features">
+                @for (i of [0, 1, 2]; track i) {
+                  <li>
+                    <cog-icon name="check" [size]="16" tone="current" />{{
+                      t(key + '.items.' + i)
+                    }}
+                  </li>
+                }
+              </ul>
+              @if (offer.plan === 'business') {
+                <a routerLink="/account/team" class="pricing__link">{{
+                  t('team.billing.heading')
+                }}</a>
               }
-            </ul>
-
-            <p class="pricing__fine">
-              <cog-icon name="info" [size]="14" tone="text-subtlest" />
-              {{ t('billing.pricing.unlimited.fine') }}
-            </p>
-          </section>
+            </section>
+          }
         </div>
-
+        <p class="pricing__footer">{{ t('billing.pricing.rules') }}</p>
+        <p class="pricing__footer">{{ t('billing.pricing.paused') }}</p>
         <section class="pricing__guarantee">
           <span class="pricing__guarantee-icon">
             <cog-icon name="shield-check" [size]="20" tone="success" />
@@ -265,8 +174,7 @@ type BillingInterval = 'monthly' | 'yearly';
           {{ t('billing.pricing.footer.text') }}
           <a href="mailto:support@cognos.io" class="pricing__link">{{
             t('billing.pricing.footer.link')
-          }}</a
-          >.
+          }}</a>.
         </p>
       }
     </main>
@@ -278,45 +186,13 @@ export class PricingComponent {
   public readonly billing = inject(BillingService);
 
   readonly interval = signal<BillingInterval>('monthly');
-  protected readonly prices = BILLING_PRICES;
+  protected readonly offers = OFFERS;
+  protected readonly euros = euros;
 
   constructor() {
     // On the redirect return from a hosted checkout, kick off the shared poll.
     if (this._route.snapshot.queryParamMap.get('status') === 'activating') {
       this.billing.pollActivation();
     }
-  }
-
-  protected readonly paygFeatures = [
-    { key: 'billing.pricing.payg.features.everyModel', muted: false },
-    { key: 'billing.pricing.payg.features.payForUse', muted: false },
-    { key: 'billing.pricing.payg.features.overageAuto', muted: false },
-    { key: 'billing.pricing.payg.features.noCommitment', muted: true },
-  ];
-
-  protected readonly unlimitedFeatures = [
-    'billing.pricing.unlimited.features.unlimited',
-    'billing.pricing.unlimited.features.priority',
-    'billing.pricing.unlimited.features.skills',
-    'billing.pricing.unlimited.features.cancel',
-  ];
-
-  // Whether the user is currently locked (used by the locked-state pill).
-  protected readonly locked = computed(() => this.billing.isSendingLocked());
-  protected readonly checkoutPending = this.billing.checkoutPending;
-
-  // Maps a card + the interval toggle to the Paddle checkout plan key, then
-  // hands off to the service (which redirects to Paddle).
-  protected selectPlan(card: 'payg' | 'unlimited'): void {
-    const plan: CheckoutPlan =
-      card === 'payg'
-        ? 'payg'
-        : this.interval() === 'yearly'
-          ? 'unlimited_annual'
-          : 'unlimited_monthly';
-    // Every locked-chat surface funnels through this page, so a locked user
-    // checking out here started from the trial-lock prompt; otherwise it's a
-    // plain pricing-page checkout.
-    this.billing.beginCheckout(plan, this.locked() ? 'trial_lock' : 'pricing');
   }
 }

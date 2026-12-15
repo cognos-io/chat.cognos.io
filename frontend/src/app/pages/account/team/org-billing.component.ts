@@ -22,7 +22,7 @@ import {
   CognosProgressComponent,
 } from '@cognos/ui-angular';
 
-import { BILLING_PRICES } from '@app/billing/pricing';
+import { BUSINESS, euros } from '@app/billing/pricing';
 import {
   OrgBillingRecord,
   OrgMemberUsageRecord,
@@ -32,7 +32,7 @@ import {
 import { CognosApiService } from '@app/services/cognos-api.service';
 import { ErrorService } from '@app/services/error.service';
 import { ModelService } from '@app/services/model.service';
-import { chfFromRappen } from '@app/utils/currency';
+import { eurFromRappen } from '@app/utils/currency';
 
 import { OverageDisplay, overageDisplay } from './org-overage';
 
@@ -122,11 +122,11 @@ import { OverageDisplay, overageDisplay } from './org-overage';
               </div>
               <div class="org-billing__stat">
                 <dt>{{ t('team.billing.floor') }}</dt>
-                <dd>{{ chf(b.floor_rappen) }}</dd>
+                <dd>{{ eur(b.allowance_cents) }}</dd>
               </div>
               <div class="org-billing__stat">
                 <dt>{{ t('team.billing.usageSoFar') }}</dt>
-                <dd>{{ chf(b.pooled_usage_rappen) }}</dd>
+                <dd>{{ eur(b.pooled_usage_rappen) }}</dd>
               </div>
             </dl>
 
@@ -141,7 +141,7 @@ import { OverageDisplay, overageDisplay } from './org-overage';
                     <cog-callout tone="warning" icon="triangle-alert">
                       <strong>{{
                         t('team.billing.projectedOverTitle', {
-                          amount: chf(ov.overageRappen),
+                          amount: eur(ov.overageRappen),
                         })
                       }}</strong>
                       {{
@@ -160,7 +160,7 @@ import { OverageDisplay, overageDisplay } from './org-overage';
                     <p class="org-billing__headroom">
                       {{
                         t('team.billing.projectedUnder', {
-                          amount: chf(ov.remainingRappen),
+                          amount: eur(ov.remainingRappen),
                         })
                       }}
                     </p>
@@ -195,8 +195,8 @@ import { OverageDisplay, overageDisplay } from './org-overage';
               <cog-button
                 appearance="primary"
                 icon="credit-card"
-                [disabled]="actionPending()"
-                (click)="startCheckout()"
+                [attr.aria-disabled]="true"
+                [disabled]="true"
                 >{{ t('team.billing.inactiveAction') }}</cog-button
               >
             </ng-container>
@@ -242,7 +242,7 @@ import { OverageDisplay, overageDisplay } from './org-overage';
                 @for (row of memberUsage(); track row.user) {
                   <tr>
                     <td>{{ row.display_name || row.user }}</td>
-                    <td class="org-billing__num">{{ chf(row.cost_rappen) }}</td>
+                    <td class="org-billing__num">{{ eur(row.cost_rappen) }}</td>
                     <td class="org-billing__num">{{ row.completions }}</td>
                     <td>{{ modelNames(row) }}</td>
                   </tr>
@@ -396,8 +396,8 @@ export class OrgBillingComponent {
 
   protected readonly actionPending = signal(false);
 
-  protected readonly seatPrice = BILLING_PRICES.orgSeatMonthly;
-  protected readonly minSeats = BILLING_PRICES.orgSeatMinimum;
+  protected readonly seatPrice = euros(BUSINESS.monthly, 0);
+  protected readonly minSeats = BUSINESS.minimum;
 
   protected readonly isOwner = computed(() => this.org().role === 'owner');
 
@@ -415,7 +415,7 @@ export class OrgBillingComponent {
     if (billing?.past_due) {
       return 'team.billing.statusPastDue';
     }
-    if (billing?.plan_type === 'payg') {
+    if (billing?.plan_type === 'business') {
       return 'team.billing.statusActive';
     }
     return 'team.billing.statusInactive';
@@ -426,7 +426,7 @@ export class OrgBillingComponent {
     if (billing?.past_due) {
       return 'red';
     }
-    return billing?.plan_type === 'payg' ? 'green' : 'neutral';
+    return billing?.plan_type === 'business' ? 'green' : 'neutral';
   });
 
   constructor() {
@@ -472,8 +472,8 @@ export class OrgBillingComponent {
       });
   }
 
-  protected chf(rappen: number): string {
-    return chfFromRappen(rappen);
+  protected eur(rappen: number): string {
+    return eurFromRappen(rappen);
   }
 
   protected cycleEndLabel(): string {

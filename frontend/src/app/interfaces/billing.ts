@@ -1,13 +1,17 @@
 // Billing types shared across the chat shell, the plan-gate dialog and the
-// account pages. The wire shape (`*_chf`, snake_case) mirrors the backend
+// account pages. The wire shape (`*_eur`, snake_case) mirrors the backend
 // contract in backend/internal/handler/billing.go; the camelCase view models
 // are what the Angular layer works with.
 
-export type BillingPlanType = 'trial' | 'payg' | 'unlimited' | 'inactive';
+export type BillingPlanType = 'trial' | 'personal' | 'pro' | 'business' | 'inactive';
 
-// The purchasable plan keys the checkout endpoint accepts (distinct from the
-// active-plan enum above — Unlimited has two billing intervals).
-export type CheckoutPlan = 'payg' | 'unlimited_monthly' | 'unlimited_annual';
+export type CheckoutPlan = `${'personal' | 'pro' | 'business'}_${'monthly' | 'annual'}`;
+export interface Entitlements {
+  project_limit: number;
+  persona_limit: number;
+  project_memory: boolean;
+  documents: boolean;
+}
 
 export interface CheckoutBusiness {
   name: string;
@@ -69,7 +73,7 @@ export interface Invoice {
   description?: string; // e.g. "Unlimited · monthly"
   status: string; // paid, completed, billed, past_due, canceled, refunded
   currency: string;
-  amount_minor: number; // minor units (Rappen for CHF)
+  amount_minor: number; // minor units (Rappen for EUR)
   billed_at?: string;
 }
 
@@ -93,24 +97,26 @@ export interface BillingApiResponse {
   plan_type: BillingPlanType;
   status: BillingStatus;
   interval?: 'monthly' | 'annual';
-  balance_chf: number;
-  trial_seed_chf: number;
+  balance_eur: number;
+  trial_seed_eur: number;
   cycle_end_at?: string;
   cancel_at_period_end?: boolean;
   refund_eligible_until_at?: string;
   previous_plan_type?: BillingPlanType;
-  // The PAYG monthly minimum (server-configured, matches the Paddle price).
-  // Present on every response so no surface has to hardcode the amount.
-  payg_min_commit_chf?: number;
+  currency?: 'EUR';
+  allowance_cents?: number;
+  reset_at?: string;
+  entitlements?: Entitlements;
 }
 
 // BillingState is the normalised view the frontend holds in a signal.
 export interface BillingState {
   planType: BillingPlanType;
   status?: BillingStatus;
-  balanceChf: number;
-  trialSeedChf: number;
-  paygMinCommitChf?: number;
+  balanceEur: number;
+  trialSeedEur: number;
+  allowanceEur?: number;
+  entitlements?: Entitlements;
 }
 
 // Per-model usage rollup from `GET /api/v1/billing/usage` (ledger metadata
@@ -118,19 +124,25 @@ export interface BillingState {
 export interface UsageModel {
   model_id: string;
   count: number;
-  cost_chf: number;
+  cost_eur: number;
 }
 
 // One-per-cycle PAYG heads-up when usage reaches the monthly minimum (OP-014).
 // Informational only — never gates Completions.
 export interface PaygSoftAlert {
   show: boolean;
-  usage_chf: number;
-  min_commit_chf: number;
-  overage_chf: number;
+  usage_eur: number;
+  min_commit_eur: number;
+  overage_eur: number;
 }
 
 export interface UsageResponse {
+  amounts?: {
+    used_cents: number;
+    remaining_cents: number;
+    excess_cents: number;
+    allowance_cents: number;
+  };
   period_start: string;
   message_count: number;
   by_model: UsageModel[];
@@ -142,8 +154,8 @@ export interface UsageResponse {
 export interface CompletionBillingRestriction {
   code: 'TRIAL_EXHAUSTED' | 'INACTIVE';
   message: string;
-  balanceChf?: number;
-  estimatedCostChf?: number;
+  balanceEur?: number;
+  estimatedCostEur?: number;
   nextStep?: string;
 }
 

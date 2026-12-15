@@ -60,7 +60,7 @@ const makeResponse = (overrides: Partial<CompleteResponse> = {}): CompleteRespon
     cacheReadInputTokens: 0,
     reasoningTokens: 0,
     costUSD: 0,
-    costCHF: 0,
+    costEUR: 0,
     costRappen: 0,
     usedProviderCost: false,
   },
@@ -76,8 +76,8 @@ describe('parseCompletionBillingRestriction', () => {
       billing402({
         error: 'TRIAL_EXHAUSTED',
         message: 'Your free trial has been used up.',
-        balance_chf: 0.02,
-        estimated_cost_chf: 0.32,
+        balance_eur: 0.02,
+        estimated_cost_eur: 0.32,
         next_step: 'subscribe',
       }),
     );
@@ -85,8 +85,8 @@ describe('parseCompletionBillingRestriction', () => {
     expect(restriction).toEqual({
       code: 'TRIAL_EXHAUSTED',
       message: 'Your free trial has been used up.',
-      balanceChf: 0.02,
-      estimatedCostChf: 0.32,
+      balanceEur: 0.02,
+      estimatedCostEur: 0.32,
       nextStep: 'subscribe',
     });
   });
@@ -609,6 +609,24 @@ describe('stream completion helpers', () => {
         (message) => message.record_id === streamingAssistantMessageId('req-1'),
       ),
     ).toBe(false);
+  });
+
+  it('keeps the document tool off from the first delta through completion', () => {
+    const stream = applyCompletionStreamDelta(
+      [userMessage()],
+      { requestId: 'req-1', content: 'hello' },
+      'hello back',
+      'persona-1',
+      'model-1',
+      false,
+    );
+    expect(stream[1].suppressDocumentCards).toBe(true);
+    const result = applyCompletionStreamResponse(
+      stream,
+      'req-1',
+      makeResponse({ userMessageId: 'user-1' }),
+    );
+    expect(result[1].suppressDocumentCards).toBe(true);
   });
 
   it('removes optimistic stream messages after a failure', () => {
@@ -1152,7 +1170,7 @@ describe('applyImageGenerationResponse', () => {
       output_tokens: 1303,
       total_tokens: 1310,
       cost_usd: 0.04,
-      cost_chf: 0.04,
+      cost_eur: 0.04,
       cost_rappen: 4,
       used_provider_cost: true,
     },
@@ -1229,7 +1247,7 @@ describe('applyImageTextResponse', () => {
       output_tokens: 20,
       total_tokens: 27,
       cost_usd: 0.001,
-      cost_chf: 0.001,
+      cost_eur: 0.001,
       cost_rappen: 1,
       used_provider_cost: true,
     },

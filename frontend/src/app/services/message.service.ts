@@ -464,6 +464,7 @@ export const applyCompletionStreamDelta = (
   delta: string,
   personaId: string,
   modelId: string,
+  documentsEnabled = true,
 ): Message[] => {
   const assistantId = streamingAssistantMessageId(request.requestId);
   const assistantIndex = existing.findIndex(
@@ -476,6 +477,7 @@ export const applyCompletionStreamDelta = (
         ? {
             ...message,
             isStreaming: true,
+            ...(!documentsEnabled && { suppressDocumentCards: true }),
             decryptedData: {
               ...message.decryptedData,
               content: `${message.decryptedData.content ?? ''}${delta}`,
@@ -492,6 +494,7 @@ export const applyCompletionStreamDelta = (
       parentMessageId: request.parentMessageId,
       createdAt: new Date(),
       isStreaming: true,
+      ...(!documentsEnabled && { suppressDocumentCards: true }),
       decryptedData: {
         content: delta,
         persona_id: personaId,
@@ -649,6 +652,7 @@ export const applyCompletionStreamResponse = (
   existing: ReadonlyArray<Message>,
   requestId: string,
   resp: CompleteResponse,
+  documentsEnabled = true,
 ): Message[] => {
   // Citations accumulated during streaming are NOT echoed on the terminal
   // `complete` event (they live in the persisted encrypted blob for reload), so
@@ -670,7 +674,8 @@ export const applyCompletionStreamResponse = (
 
   const built = buildCompletionMessages(messages, resp);
 
-  if (!citations?.length && !citationAnchors?.length) {
+  const suppressDocumentCards = !documentsEnabled || streaming?.suppressDocumentCards;
+  if (!suppressDocumentCards && !citations?.length && !citationAnchors?.length) {
     return built;
   }
 
@@ -678,6 +683,7 @@ export const applyCompletionStreamResponse = (
     message.record_id === resp.assistantMessage.id
       ? {
           ...message,
+          ...(suppressDocumentCards && { suppressDocumentCards: true }),
           decryptedData: {
             ...message.decryptedData,
             ...(citations?.length ? { citations } : {}),
@@ -842,8 +848,8 @@ export const parseCompletionBillingRestriction = (
   const body = error.error as {
     error?: string;
     message?: string;
-    balance_chf?: number;
-    estimated_cost_chf?: number;
+    balance_eur?: number;
+    estimated_cost_eur?: number;
     next_step?: string;
   } | null;
   const code = body?.error;
@@ -856,8 +862,8 @@ export const parseCompletionBillingRestriction = (
       typeof body?.message === 'string' && body.message.trim() !== ''
         ? body.message
         : 'Your account needs an active plan before you can keep chatting.',
-    balanceChf: body?.balance_chf,
-    estimatedCostChf: body?.estimated_cost_chf,
+    balanceEur: body?.balance_eur,
+    estimatedCostEur: body?.estimated_cost_eur,
     nextStep: body?.next_step,
   };
 };
@@ -1537,7 +1543,7 @@ export class MessageService {
       this._scopedMemory.loadUserMemory().subscribe(swallow);
     }
     const projectId = conversation?.record.project;
-    if (projectId) {
+    if (projectId && this._scopedMemory.canUseProjectMemory(projectId)) {
       this._scopedMemory.loadProjectMemory(projectId).subscribe(swallow);
     }
   }
@@ -1740,6 +1746,7 @@ export class MessageService {
     // The streaming assistant placeholder is a child of the user message we just
     // added (record_id === requestId), not of the user message's parent — so the
     // active-path resolver threads it correctly while it streams.
+    const documentsEnabled = this._composerTools.documentsEnabled();
     const streamingRequest: MessageRequest = {
       ...messageRequest,
       parentMessageId: messageRequest.requestId,
@@ -1761,6 +1768,7 @@ export class MessageService {
                 event.delta,
                 request.personaId,
                 request.modelId,
+                documentsEnabled,
               ),
             };
           case 'reasoning_delta':
@@ -1800,6 +1808,7 @@ export class MessageService {
                 this.state().messages,
                 messageRequest.requestId,
                 event.response,
+                documentsEnabled,
               ),
             };
           case 'error':
@@ -2361,6 +2370,7 @@ export class MessageService {
     };
 
     // Only requestId + parentMessageId are read by the streaming helpers.
+    const documentsEnabled = this._composerTools.documentsEnabled();
     const streamingRequest: MessageRequest = {
       requestId,
       content: '',
@@ -2402,6 +2412,7 @@ export class MessageService {
                 event.delta,
                 request.personaId,
                 request.modelId,
+                documentsEnabled,
               ),
               // Surface the in-progress response as the active branch.
               branchSelections: {
@@ -2449,6 +2460,7 @@ export class MessageService {
                 this.state().messages,
                 requestId,
                 event.response,
+                documentsEnabled,
               ),
               // Keep the freshly generated branch selected.
               branchSelections: {

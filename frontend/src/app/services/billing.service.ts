@@ -7,6 +7,7 @@ import { Observable, switchMap, take, takeWhile, tap, timer } from 'rxjs';
 
 import { TranslocoService } from '@jsverse/transloco';
 
+import { offerFor } from '@app/billing/pricing';
 import { paddleLocaleFor } from '@app/i18n/languages';
 import {
   BillingApiResponse,
@@ -31,19 +32,11 @@ import { parseOrgBillingRestriction } from '@app/utils/org-billing-restriction';
 const ACTIVATION_POLL_INTERVAL_MS = 2500;
 const ACTIVATION_POLL_MAX_ATTEMPTS = 40;
 
-// Fallback for the PAYG monthly minimum until the API responds. The server
-// value (payg_min_commit_chf) is authoritative — this only avoids showing
-// CHF 0.00 during the first load.
-const DEFAULT_PAYG_MIN_COMMIT_CHF = 15;
-
 // Which surface a checkout was started from — the `entry` prop on the
 // `checkout_started` analytics event (docs/business_processes/product-analytics.md).
 export type CheckoutEntry = 'pricing' | 'trial_lock' | 'billing';
 
-// The analytics `plan` prop is the coarse plan family, not the billing
-// interval (spec enum: payg | unlimited).
-const checkoutPlanProp = (plan: CheckoutPlan): 'payg' | 'unlimited' =>
-  plan === 'payg' ? 'payg' : 'unlimited';
+const checkoutPlanProp = (plan: CheckoutPlan) => plan.split('_')[0];
 
 // BillingService is the frontend's single source of truth for the user's plan
 // state. It backs the trial pill/credit card, the locked-chat surfaces, and the
@@ -66,14 +59,14 @@ export class BillingService {
 
   // Last plan a checkout was started for, so `checkout_completed` (which the
   // Paddle overlay reports without context) can carry the plan prop.
-  private _lastCheckoutPlan: 'payg' | 'unlimited' | null = null;
+  private _lastCheckoutPlan: string | null = null;
   // trial_exhausted fires at most once per session — the first blocking 402,
   // not every blocked send attempt.
   private _trialExhaustedTracked = false;
 
   private readonly _state = signal<BillingState | null>(null);
-  // This cycle's PAYG usage total (CHF); null until fetched for a PAYG plan.
-  private readonly _paygUsageChf = signal<number | null>(null);
+  // This cycle's PAYG usage total (EUR); null until fetched for a PAYG plan.
+  private readonly _paygUsageEur = signal<number | null>(null);
   // One-per-cycle soft alert when usage reaches the minimum (OP-014).
   private readonly _paygSoftAlert = signal<PaygSoftAlert | null>(null);
   private readonly _checkoutPending = signal(false);
@@ -98,41 +91,34 @@ export class BillingService {
 
   readonly state = this._state.asReadonly();
   readonly planType = computed(() => this._state()?.planType ?? null);
-  readonly balanceChf = computed(() => this._state()?.balanceChf ?? 0);
-  readonly trialSeedChf = computed(() => this._state()?.trialSeedChf ?? 0);
+  readonly balanceEur = computed(() => this._state()?.balanceEur ?? 0);
+  readonly trialSeedEur = computed(() => this._state()?.trialSeedEur ?? 0);
   readonly isTrial = computed(() => this.planType() === 'trial');
-  // Unlimited plans aren't billed per message, so per-model cost framing is
-  // irrelevant and hidden for them.
-  readonly isUnlimited = computed(() => this.planType() === 'unlimited');
-  // Pay-as-you-go: metered usage billed monthly with a minimum charge. There
-  // is no prepaid credit and nothing to top up — usage below the minimum is
-  // covered by it, and anything above is added to the next invoice
-  // automatically by Paddle. The sidebar shows the running monthly cost.
-  readonly isPayg = computed(() => this.planType() === 'payg');
-  // The PAYG monthly minimum charge, as configured server-side.
-  readonly paygMinCommitChf = computed(
-    () => this._state()?.paygMinCommitChf ?? DEFAULT_PAYG_MIN_COMMIT_CHF,
+  readonly isMetered = computed(
+    () => this.planType() === 'personal' || this.planType() === 'pro',
   );
-  // This cycle's metered usage in CHF; null until the usage endpoint responds.
-  readonly paygUsageChf = computed(() => this._paygUsageChf());
+  readonly entitlements = computed(() => this._state()?.entitlements);
+  readonly allowanceEur = computed(() => this._state()?.allowanceEur ?? 0);
+  // This cycle's metered usage in EUR; null until the usage endpoint responds.
+  readonly paygUsageEur = computed(() => this._paygUsageEur());
   readonly paygSoftAlert = computed(() => this._paygSoftAlert());
 
   // True when the Account should see the one-per-cycle PAYG soft warning.
   readonly showPaygSoftAlert = computed(() => this._paygSoftAlert()?.show === true);
   // Usage beyond the minimum — the part that will appear as an extra line on
   // the next invoice. Zero while usage is still covered by the minimum.
-  readonly paygOverageChf = computed(() =>
-    Math.max(0, (this._paygUsageChf() ?? 0) - this.paygMinCommitChf()),
+  readonly paygOverageEur = computed(() =>
+    Math.max(0, (this._paygUsageEur() ?? 0) - this.allowanceEur()),
   );
 
   // Sending is locked when there's no active plan, or a trial whose credit is
   // spent (server said so this session, or the balance has reached zero).
   readonly isSendingLocked = computed(() => {
-    if (this.planType() === 'inactive') {
+    if (this.planType() === 'inactive' || this._state()?.status === 'past_due') {
       return true;
     }
     if (this.isTrial()) {
-      return this._sendBlocked() || this.balanceChf() <= 0;
+      return this._sendBlocked() || this.balanceEur() <= 0;
     }
     return false;
   });
@@ -174,17 +160,20 @@ export class BillingService {
         this._state.set({
           planType: res.plan_type,
           status: res.status,
-          balanceChf: res.balance_chf ?? 0,
-          trialSeedChf: res.trial_seed_chf ?? 0,
-          paygMinCommitChf: res.payg_min_commit_chf,
+          balanceEur: res.balance_eur ?? 0,
+          trialSeedEur: res.trial_seed_eur ?? 0,
+          allowanceEur:
+            (res.allowance_cents ?? offerFor(res.plan_type)?.allowance_cents ?? 0) /
+            100,
+          entitlements: res.entitlements,
         });
         // PAYG cost lives in the usage ledger, not the plan state, so keep the
         // sidebar's monthly total in step with every state refresh (including
         // the post-completion reconcile).
-        if (res.plan_type === 'payg') {
+        if (this.isMetered()) {
           this._refreshPaygUsage();
         } else {
-          this._paygUsageChf.set(null);
+          this._paygUsageEur.set(null);
           this._paygSoftAlert.set(null);
         }
       }),
@@ -206,10 +195,15 @@ export class BillingService {
   // payload into the shared signals (soft alert + cycle total) without a
   // second round-trip.
   applyPaygUsage(usage: {
-    by_model: { cost_chf: number }[];
+    by_model: { cost_eur: number }[];
     payg_soft_alert?: PaygSoftAlert | null;
+    amounts?: { used_cents: number };
   }): void {
-    this._paygUsageChf.set(usage.by_model.reduce((sum, row) => sum + row.cost_chf, 0));
+    this._paygUsageEur.set(
+      usage.amounts
+        ? usage.amounts.used_cents / 100
+        : usage.by_model.reduce((sum, row) => sum + row.cost_eur, 0),
+    );
     this._paygSoftAlert.set(usage.payg_soft_alert ?? null);
   }
 
@@ -422,19 +416,19 @@ export class BillingService {
   }
 
   private _isPaidPlan(state: BillingApiResponse): boolean {
-    return state.plan_type === 'payg' || state.plan_type === 'unlimited';
+    return state.plan_type === 'personal' || state.plan_type === 'pro';
   }
 
   // applyTrialUsage optimistically reduces the displayed trial credit so the
   // pill tracks spend between refreshes. No-op for non-trial plans.
-  applyTrialUsage(costChf: number): void {
+  applyTrialUsage(costEur: number): void {
     const current = this._state();
-    if (!current || current.planType !== 'trial' || costChf <= 0) {
+    if (!current || current.planType !== 'trial' || costEur <= 0) {
       return;
     }
     this._state.set({
       ...current,
-      balanceChf: Math.max(0, current.balanceChf - costChf),
+      balanceEur: Math.max(0, current.balanceEur - costEur),
     });
   }
 
@@ -452,8 +446,8 @@ export class BillingService {
       const current = this._state();
       this._state.set({
         planType: 'inactive',
-        balanceChf: 0,
-        trialSeedChf: current?.trialSeedChf ?? 0,
+        balanceEur: 0,
+        trialSeedEur: current?.trialSeedEur ?? 0,
       });
     }
   }

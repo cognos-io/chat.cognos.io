@@ -64,7 +64,7 @@ export class PaddleService {
   // openCheckout opens the Paddle overlay for a server-created transaction.
   // When the signed-in user's email is known it prefills the checkout (Paddle
   // skips re-asking for it). `locale` localises the overlay UI to the user's
-  // chosen language; the currency stays CHF (set server-side on the
+  // chosen language; the currency stays EUR (set server-side on the
   // transaction) — the buyer can still switch it within the overlay. Returns
   // false when Paddle is unavailable so the caller can fall back.
   async openCheckout(

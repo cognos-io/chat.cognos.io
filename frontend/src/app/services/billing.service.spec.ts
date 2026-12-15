@@ -51,7 +51,7 @@ describe('BillingService.beginCheckout', () => {
             getBilling: vi
               .fn()
               .mockReturnValue(
-                of({ plan_type: 'trial', balance_chf: 2, trial_seed_chf: 2 }),
+                of({ plan_type: 'trial', balance_eur: 2, trial_seed_eur: 2 }),
               ),
             createCheckout,
             createPortalSession,
@@ -90,10 +90,10 @@ describe('BillingService.beginCheckout', () => {
     const service = build();
     createCheckout.mockReturnValue(of({ checkout_url: 'https://pay.paddle.com/x' }));
 
-    service.beginCheckout('unlimited_annual', 'pricing');
+    service.beginCheckout('pro_annual', 'pricing');
 
     expect(createCheckout).toHaveBeenCalledWith({
-      plan: 'unlimited_annual',
+      plan: 'pro_annual',
       returnUrl: 'https://app.test/pricing?status=activating',
     });
     expect(location.href).toBe('https://pay.paddle.com/x');
@@ -106,8 +106,8 @@ describe('BillingService.beginCheckout', () => {
     // Never completes — keeps the checkout pending.
     createCheckout.mockReturnValue(of());
 
-    service.beginCheckout('payg', 'pricing');
-    service.beginCheckout('payg', 'pricing');
+    service.beginCheckout('personal_monthly', 'pricing');
+    service.beginCheckout('personal_monthly', 'pricing');
 
     expect(createCheckout).toHaveBeenCalledTimes(1);
     expect(service.checkoutPending()).toBe(true);
@@ -119,7 +119,7 @@ describe('BillingService.beginCheckout', () => {
     const service = build();
     createCheckout.mockReturnValue(throwError(() => new Error('boom')));
 
-    service.beginCheckout('payg', 'pricing');
+    service.beginCheckout('personal_monthly', 'pricing');
 
     expect(alert).toHaveBeenCalledOnce();
     expect(service.checkoutPending()).toBe(false);
@@ -135,7 +135,7 @@ describe('BillingService.beginCheckout', () => {
       of({ transaction_id: 'txn_1', checkout_url: 'https://pay.paddle.com/x' }),
     );
 
-    service.beginCheckout('payg', 'pricing');
+    service.beginCheckout('personal_monthly', 'pricing');
     await Promise.resolve();
 
     // openCheckout receives the transaction id, the user's email, and the
@@ -151,7 +151,7 @@ describe('BillingService.beginCheckout', () => {
     paddleEnabled = true;
     createCheckout.mockReturnValue(of({ checkout_url: 'https://pay.paddle.com/x' }));
 
-    service.beginCheckout('payg', 'pricing');
+    service.beginCheckout('personal_monthly', 'pricing');
 
     expect(openCheckout).not.toHaveBeenCalled();
     expect(location.href).toBe('https://pay.paddle.com/x');
@@ -167,9 +167,7 @@ describe('BillingService.changePlan', () => {
     changePlan = vi.fn();
     getBilling = vi
       .fn()
-      .mockReturnValue(
-        of({ plan_type: 'unlimited', balance_chf: 0, trial_seed_chf: 0 }),
-      );
+      .mockReturnValue(of({ plan_type: 'pro', balance_eur: 0, trial_seed_eur: 0 }));
     location = { origin: 'https://app.test', href: '' };
 
     TestBed.resetTestingModule();
@@ -200,10 +198,10 @@ describe('BillingService.changePlan', () => {
     changePlan.mockReturnValue(of({ status: 'changed' }));
     getBilling.mockClear(); // ignore the constructor refresh
 
-    service.changePlan('unlimited_annual').subscribe();
+    service.changePlan('pro_annual').subscribe();
 
     expect(changePlan).toHaveBeenCalledWith({
-      plan: 'unlimited_annual',
+      plan: 'pro_annual',
       returnUrl: 'https://app.test/account/billing?status=activating',
     });
     expect(getBilling).toHaveBeenCalledTimes(1); // the refresh()
@@ -217,7 +215,7 @@ describe('BillingService.changePlan', () => {
       of({ status: 'checkout', checkout_url: 'https://pay.paddle.com/new' }),
     );
 
-    service.changePlan('unlimited_monthly').subscribe();
+    service.changePlan('pro_monthly').subscribe();
 
     expect(location.href).toBe('https://pay.paddle.com/new');
   });
@@ -311,8 +309,8 @@ describe('BillingService.pollActivation', () => {
       of({
         plan_type: planType,
         status: 'active',
-        balance_chf: 0,
-        trial_seed_chf: 0,
+        balance_eur: 0,
+        trial_seed_eur: 0,
       }),
     );
     navigate = vi.fn();
@@ -320,7 +318,10 @@ describe('BillingService.pollActivation', () => {
     TestBed.configureTestingModule({
       providers: [
         BillingService,
-        { provide: CognosApiService, useValue: { getBilling } },
+        {
+          provide: CognosApiService,
+          useValue: { getBilling, getBillingUsage: () => of({ by_model: [] }) },
+        },
         { provide: ErrorService, useValue: { alert: vi.fn() } },
         {
           provide: PaddleService,
@@ -347,7 +348,7 @@ describe('BillingService.pollActivation', () => {
   // kept firing every interval, re-navigating to '/' and yanking the user out of
   // any screen (e.g. their profile) they opened.
   it('navigates once and stops polling after the plan activates', () => {
-    const service = build('unlimited');
+    const service = build('pro');
     getBilling.mockClear(); // ignore the constructor's refresh()
     navigate.mockClear();
 
@@ -377,17 +378,17 @@ describe('BillingService.pollActivation', () => {
 
 describe('BillingService PAYG usage vs minimum', () => {
   const build = (opts: {
-    minCommitChf?: number;
-    usageCostsChf?: number[];
+    minCommitEur?: number;
+    usageCostsEur?: number[];
     usageFails?: boolean;
   }): BillingService => {
     const getBilling = vi.fn().mockReturnValue(
       of({
-        plan_type: 'payg',
+        plan_type: 'pro',
         status: 'active',
-        balance_chf: 0,
-        trial_seed_chf: 0,
-        payg_min_commit_chf: opts.minCommitChf,
+        balance_eur: 0,
+        trial_seed_eur: 0,
+        allowance_cents: (opts.minCommitEur ?? 15) * 100,
       }),
     );
     const getBillingUsage = vi.fn().mockReturnValue(
@@ -395,11 +396,11 @@ describe('BillingService PAYG usage vs minimum', () => {
         ? throwError(() => new Error('unavailable'))
         : of({
             period_start: '2026-06-01T00:00:00Z',
-            message_count: opts.usageCostsChf?.length ?? 0,
-            by_model: (opts.usageCostsChf ?? []).map((cost, i) => ({
+            message_count: opts.usageCostsEur?.length ?? 0,
+            by_model: (opts.usageCostsEur ?? []).map((cost, i) => ({
               model_id: `model-${i}`,
               count: 1,
-              cost_chf: cost,
+              cost_eur: cost,
             })),
           }),
     );
@@ -426,32 +427,32 @@ describe('BillingService PAYG usage vs minimum', () => {
 
   // Sunny: usage below the minimum is covered by it — no overage.
   it('sums per-model usage and reports no overage below the minimum', () => {
-    const service = build({ minCommitChf: 15, usageCostsChf: [1.2, 2.22] });
-    expect(service.isPayg()).toBe(true);
-    expect(service.paygUsageChf()).toBeCloseTo(3.42);
-    expect(service.paygMinCommitChf()).toBe(15);
-    expect(service.paygOverageChf()).toBe(0);
+    const service = build({ minCommitEur: 15, usageCostsEur: [1.2, 2.22] });
+    expect(service.isMetered()).toBe(true);
+    expect(service.paygUsageEur()).toBeCloseTo(3.42);
+    expect(service.allowanceEur()).toBe(15);
+    expect(service.paygOverageEur()).toBe(0);
   });
 
   // Sunny: anything above the minimum is the overage Paddle bills automatically.
   it('reports the overage once usage passes the minimum', () => {
-    const service = build({ minCommitChf: 15, usageCostsChf: [20, 3.4] });
-    expect(service.paygUsageChf()).toBeCloseTo(23.4);
-    expect(service.paygOverageChf()).toBeCloseTo(8.4);
+    const service = build({ minCommitEur: 15, usageCostsEur: [20, 3.4] });
+    expect(service.paygUsageEur()).toBeCloseTo(23.4);
+    expect(service.paygOverageEur()).toBeCloseTo(8.4);
   });
 
   // Rainy: an older backend without the field still shows a sane minimum.
-  it('falls back to CHF 15 when the API omits the minimum', () => {
-    const service = build({ usageCostsChf: [] });
-    expect(service.paygMinCommitChf()).toBe(15);
+  it('falls back to EUR 15 when the API omits the minimum', () => {
+    const service = build({ usageCostsEur: [] });
+    expect(service.allowanceEur()).toBe(15);
   });
 
   // Rainy: a failed usage fetch leaves the total unknown rather than lying
   // with a zero, and the overage stays zero (informational, never a gate).
   it('keeps usage null and overage zero when the usage endpoint fails', () => {
-    const service = build({ minCommitChf: 15, usageFails: true });
-    expect(service.paygUsageChf()).toBeNull();
-    expect(service.paygOverageChf()).toBe(0);
+    const service = build({ minCommitEur: 15, usageFails: true });
+    expect(service.paygUsageEur()).toBeNull();
+    expect(service.paygOverageEur()).toBe(0);
   });
 });
 
@@ -467,7 +468,7 @@ describe('BillingService org billing block', () => {
             getBilling: vi
               .fn()
               .mockReturnValue(
-                of({ plan_type: 'trial', balance_chf: 2, trial_seed_chf: 2 }),
+                of({ plan_type: 'trial', balance_eur: 2, trial_seed_eur: 2 }),
               ),
           },
         },
@@ -506,7 +507,7 @@ describe('BillingService org billing block', () => {
     expect(service.orgSendBlock()).toEqual(orgRestriction());
     expect(service.isSendingLocked()).toBe(false);
     expect(service.planType()).toBe('trial');
-    expect(service.balanceChf()).toBe(2);
+    expect(service.balanceEur()).toBe(2);
   });
 
   it('clears the block only for the matching organisation', () => {

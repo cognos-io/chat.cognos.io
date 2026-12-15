@@ -112,7 +112,7 @@ export class OrgBillingContextService {
         next: (billing) => {
           this._activeBilling.set(billing);
           this._billingLoading.set(false);
-          if (billing.plan_type === 'payg' && !billing.past_due) {
+          if (billing.plan_type === 'business' && !billing.past_due) {
             this._billing.clearOrgSendingBlocked(orgId);
           }
         },

@@ -17,8 +17,9 @@ import { deriveProfileName } from '@app/utils/profile-identity';
 
 const PLAN_LABEL_KEYS: Record<BillingPlanType, string> = {
   trial: 'chat.sidebar.plan.trial',
-  payg: 'chat.sidebar.plan.payg',
-  unlimited: 'chat.sidebar.plan.unlimited',
+  personal: 'chat.sidebar.plan.personal',
+  pro: 'chat.sidebar.plan.pro',
+  business: 'chat.sidebar.plan.business',
   inactive: 'chat.sidebar.plan.inactive',
 };
 
@@ -64,7 +65,7 @@ const PLAN_LABEL_KEYS: Record<BillingPlanType, string> = {
             <span class="sidebar-profile__credit">
               {{
                 t('chat.sidebar.creditLeft', {
-                  amount: billing.balanceChf().toFixed(2),
+                  amount: billing.balanceEur().toFixed(2),
                 })
               }}
             </span>
@@ -173,8 +174,8 @@ export class SidebarProfileComponent {
     switch (this.billing.planType()) {
       case 'trial':
         return 'blue';
-      case 'payg':
-      case 'unlimited':
+      case 'personal':
+      case 'pro':
         return 'green';
       default:
         return 'neutral';

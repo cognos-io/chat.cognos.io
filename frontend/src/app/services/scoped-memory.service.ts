@@ -10,6 +10,7 @@ import {
   ScopedMemoryPayload,
 } from '@app/interfaces/compaction';
 
+import { BillingService } from './billing.service';
 import { ApiMemoryRecord, CognosApiService } from './cognos-api.service';
 import { CryptoService } from './crypto.service';
 import { ProjectService } from './project.service';
@@ -44,6 +45,16 @@ export class ScopedMemoryService {
   private readonly _crypto = inject(CryptoService);
   private readonly _vault = inject(VaultService);
   private readonly _projects = inject(ProjectService);
+  private readonly _billing = inject(BillingService);
+  canUseProjectMemory(id?: string): boolean {
+    if (!id) return false;
+    const project = this._projects.projects().find((p) => p.record.id === id);
+    return (
+      !!project &&
+      (!!project.record.organisation ||
+        this._billing.entitlements()?.project_memory === true)
+    );
+  }
   private readonly _preferences = inject(UserPreferencesService);
 
   private readonly _userMemory = signal<ScopedMemory | null>(null);
@@ -56,7 +67,9 @@ export class ScopedMemoryService {
 
   /** projectMemoryFor returns the cached decrypted memory for a project. */
   projectMemoryFor(projectId: string): ScopedMemory | null {
-    return this._projectMemory().get(projectId) ?? null;
+    return this.canUseProjectMemory(projectId)
+      ? (this._projectMemory().get(projectId) ?? null)
+      : null;
   }
 
   /** loadUserMemory fetches and decrypts the user's memory into the cache. */
@@ -172,6 +185,7 @@ export class ScopedMemoryService {
 
   /** addProjectFact appends a snippet to a project's memory. */
   addProjectFact(projectId: string, fact: string): Observable<ScopedMemory | null> {
+    if (!this.canUseProjectMemory(projectId)) return of(null);
     const contentKey = this.projectContentKey(projectId);
     if (!contentKey) {
       return of(null);

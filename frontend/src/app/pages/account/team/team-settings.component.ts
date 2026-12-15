@@ -24,7 +24,7 @@ import {
   CognosTextFieldComponent,
 } from '@cognos/ui-angular';
 
-import { BILLING_PRICES } from '@app/billing/pricing';
+import { BUSINESS, euros } from '@app/billing/pricing';
 import { SettingsPageComponent } from '@app/components/settings/settings-page.component';
 import { OrganisationRecord } from '@app/interfaces/organisation';
 import { CognosApiService } from '@app/services/cognos-api.service';
@@ -125,7 +125,7 @@ function parseAdminTab(value: string | null): AdminTab {
             card-actions
             appearance="primary"
             icon="credit-card"
-            [disabled]="checkoutPending()"
+            [disabled]="true"
             (click)="startCheckout(created.id)"
             >{{ t('team.create.checkoutCta') }}</cog-button
           >
@@ -286,9 +286,9 @@ export class TeamSettingsComponent {
   private readonly _router = inject(Router);
   private readonly _route = inject(ActivatedRoute);
 
-  protected readonly seatPrice = BILLING_PRICES.orgSeatMonthly;
-  protected readonly minSeats = BILLING_PRICES.orgSeatMinimum;
-  protected readonly minimumFloor = BILLING_PRICES.orgSeatMinimumFloor;
+  protected readonly seatPrice = euros(BUSINESS.monthly, 0);
+  protected readonly minSeats = BUSINESS.minimum;
+  protected readonly minimumFloor = this.seatPrice;
 
   protected readonly orgs = signal<OrganisationRecord[]>([]);
   protected readonly loading = signal(true);

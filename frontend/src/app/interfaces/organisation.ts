@@ -78,7 +78,7 @@ export const PERSONAL_WORKSPACE: WorkspaceId = 'personal';
  * checkout never completed and a lapsed subscription — either way org Projects
  * are read-only and completions are refused (fail closed, spec §5.8).
  */
-export type OrgPlanState = 'payg' | 'inactive';
+export type OrgPlanState = 'business' | 'inactive';
 
 /** OrgBillingRecord is GET /api/v1/orgs/{id}/billing (Owner/Admin only). */
 export interface OrgBillingRecord {
@@ -90,8 +90,8 @@ export interface OrgBillingRecord {
   pending_seat_quantity: number;
   cycle_start_at: string;
   cycle_end_at: string;
-  /** The pooled monthly floor: N seats × CHF 15, in rappen. */
-  floor_rappen: number;
+  /** Monthly allowance pooled over billed Seats, in euro cents. */
+  allowance_cents: number;
   /** Pooled usage across all members so far this cycle, in rappen. */
   pooled_usage_rappen: number;
   /** Overage projected at cycle close: max(0, usage − floor), in rappen. */

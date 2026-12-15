@@ -143,7 +143,7 @@ const buildSheetBody = (totalFormula: string): string =>
         freezeHeader: true,
         columns: [{ width: 20 }, { width: 14, numFmt: '#,##0.00' }],
         rows: [
-          ['Item', 'CHF'],
+          ['Item', 'EUR'],
           ['Hosting', 1200],
           ['Tooling', 800],
           ['Total', { f: totalFormula }],

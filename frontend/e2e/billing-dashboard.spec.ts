@@ -32,10 +32,10 @@ const seedAuth = async (page: Page, userFixture: VaultFixture): Promise<void> =>
 const usageJson = {
   period_start: '2026-06-01T00:00:00Z',
   message_count: 42,
-  by_model: [{ model_id: 'eu-model', count: 42, cost_chf: 6.8 }],
+  by_model: [{ model_id: 'eu-model', count: 42, cost_eur: 6.8 }],
 };
 
-test('active unlimited dashboard shows plan, renewal, usage and the settings nav', async ({
+test('active Pro dashboard shows plan, renewal, usage and the settings nav', async ({
   page,
 }) => {
   const userFixture = buildVaultFixture('user_dash', 'dash@example.com');
@@ -43,11 +43,11 @@ test('active unlimited dashboard shows plan, renewal, usage and the settings nav
   await page.route(`${API}/api/v1/billing`, async (route) => {
     await route.fulfill({
       json: {
-        plan_type: 'unlimited',
+        plan_type: 'pro',
         status: 'active',
         interval: 'monthly',
-        balance_chf: 0,
-        trial_seed_chf: 0,
+        balance_eur: 0,
+        trial_seed_eur: 0,
         cycle_end_at: '2026-07-01T00:00:00Z',
         cancel_at_period_end: false,
       },
@@ -66,41 +66,62 @@ test('active unlimited dashboard shows plan, renewal, usage and the settings nav
 
   // Plan card.
   await expect(page.getByRole('heading', { name: 'Plan & billing' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: /Unlimited/ })).toBeVisible();
-  await expect(page.getByText('CHF 150 / month').first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Pro/ })).toBeVisible();
+  await expect(page.getByText('€39 / month').first()).toBeVisible();
   await expect(page.getByText('Active', { exact: true })).toBeVisible();
   await expect(page.getByText('Renews')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Switch plan' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Cancel plan' })).toBeVisible();
-
-  // Usage breakdown (count, from ledger metadata).
-  await expect(page.getByText('42').first()).toBeVisible();
-  await expect(page.getByText('No limit')).toBeVisible();
-
-  // Payment method placeholder (card brand/last4 wired with live Paddle data).
-  await expect(page.getByText('No card available')).toBeVisible();
-
-  // Portal entry points appear once there's a Paddle customer (non-trial).
-  await expect(page.getByRole('button', { name: 'Update' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Open Paddle portal' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Compare plans' })).toBeVisible();
+  await expect(page.getByText('No limit')).toHaveCount(0);
+  await expect(page.locator('.pb__usage-total')).toBeVisible();
+  await expect(page.getByText(/Paddle/)).toHaveCount(0);
 });
 
-test('PAYG usage headline shows spend in CHF, not a message count', async ({
-  page,
-}) => {
+test('annual Pro warns at 80% and resets usage before renewal', async ({ page }) => {
+  await seedAuth(page, buildVaultFixture('user_pro_annual', 'annual@example.com'));
+  await page.route(`${API}/api/v1/billing`, (r) =>
+    r.fulfill({
+      json: {
+        plan_type: 'pro',
+        status: 'active',
+        interval: 'annual',
+        allowance_cents: 1500,
+        reset_at: '2027-02-01T12:00:00Z',
+        cycle_end_at: '2028-01-01T12:00:00Z',
+      },
+    }),
+  );
+  await page.route(`${API}/api/v1/billing/usage`, (r) =>
+    r.fulfill({
+      json: {
+        ...usageJson,
+        amounts: {
+          used_cents: 1200,
+          remaining_cents: 300,
+          allowance_cents: 1500,
+          excess_cents: 0,
+        },
+      },
+    }),
+  );
+  await page.goto('/account/billing');
+  await expect(page.getByText(/used 80% of your monthly allowance/)).toBeVisible();
+  await expect(page.getByText('Allowance resets on 1 February 2027')).toBeVisible();
+  await expect(page.getByText('1 January 2028')).toBeVisible();
+});
+test('Pro usage headline shows spend in EUR, not a message count', async ({ page }) => {
   const userFixture = buildVaultFixture('user_payg', 'payg@example.com');
   await seedAuth(page, userFixture);
   await page.route(`${API}/api/v1/billing`, async (route) => {
     await route.fulfill({
       json: {
-        plan_type: 'payg',
+        plan_type: 'pro',
         status: 'active',
         interval: 'monthly',
-        balance_chf: 0,
-        trial_seed_chf: 0,
+        balance_eur: 0,
+        trial_seed_eur: 0,
         cycle_end_at: '2026-07-01T00:00:00Z',
         cancel_at_period_end: false,
-        payg_min_commit_chf: 15,
+        allowance_cents: 1500,
       },
     });
   });
@@ -110,15 +131,15 @@ test('PAYG usage headline shows spend in CHF, not a message count', async ({
 
   await page.goto('/account/billing');
 
-  // Billing is token-cost based, so PAYG leads with francs (sum of by_model
-  // cost_chf = 6.80), not the message count.
-  await expect(page.locator('.pb__usage-total')).toHaveText('CHF 6.80');
-  await expect(page.getByText(/spent since/)).toBeVisible();
+  // Billing is token-cost based, so Pro leads with euros (sum of by_model
+  // cost_eur = 6.80), not the message count.
+  await expect(page.locator('.pb__usage-total')).toHaveText('€6.80');
+  await expect(page.getByText(/Used since/)).toBeVisible();
   await expect(page.getByText(/messages since/)).toHaveCount(0);
 });
 
 // OP-014: one-per-cycle soft alert when usage reaches the monthly minimum.
-test('PAYG soft alert shows when over the minimum and dismisses on Got it', async ({
+test('Pro soft alert shows when over the minimum and dismisses on Got it', async ({
   page,
 }) => {
   const userFixture = buildVaultFixture('user_payg_alert', 'paygalert@example.com');
@@ -126,14 +147,14 @@ test('PAYG soft alert shows when over the minimum and dismisses on Got it', asyn
   await page.route(`${API}/api/v1/billing`, async (route) => {
     await route.fulfill({
       json: {
-        plan_type: 'payg',
+        plan_type: 'pro',
         status: 'active',
         interval: 'monthly',
-        balance_chf: 0,
-        trial_seed_chf: 0,
+        balance_eur: 0,
+        trial_seed_eur: 0,
         cycle_end_at: '2026-07-01T00:00:00Z',
         cancel_at_period_end: false,
-        payg_min_commit_chf: 15,
+        allowance_cents: 1500,
       },
     });
   });
@@ -145,12 +166,12 @@ test('PAYG soft alert shows when over the minimum and dismisses on Got it', asyn
       json: {
         period_start: '2026-06-01T00:00:00Z',
         message_count: 12,
-        by_model: [{ model_id: 'eu-model', count: 12, cost_chf: 22.4 }],
+        by_model: [{ model_id: 'eu-model', count: 12, cost_eur: 22.4 }],
         payg_soft_alert: {
           show: softAlertShow,
-          usage_chf: 22.4,
-          min_commit_chf: 15,
-          overage_chf: 7.4,
+          usage_eur: 22.4,
+          min_commit_eur: 15,
+          overage_eur: 7.4,
         },
       },
     });
@@ -165,15 +186,15 @@ test('PAYG soft alert shows when over the minimum and dismisses on Got it', asyn
 
   const banner = page.getByTestId('payg-soft-alert');
   await expect(banner).toBeVisible();
-  await expect(banner.getByText("You've reached your monthly minimum")).toBeVisible();
-  await expect(page.getByText(/CHF 15\.00 monthly minimum/)).toBeVisible();
+  await expect(banner.getByText('Your monthly allowance is used up.')).toBeVisible();
+  await expect(banner.getByText(/Includes €15\.00 each month/)).toBeVisible();
 
   await page.getByRole('button', { name: 'Got it' }).click();
   await expect.poll(() => ackPosted).toBe(true);
   await expect(banner).toHaveCount(0);
 });
 
-test('PAYG soft alert stays hidden under the monthly minimum (rainy)', async ({
+test('Pro soft alert stays hidden under the monthly minimum (rainy)', async ({
   page,
 }) => {
   const userFixture = buildVaultFixture('user_payg_quiet', 'paygquiet@example.com');
@@ -181,14 +202,14 @@ test('PAYG soft alert stays hidden under the monthly minimum (rainy)', async ({
   await page.route(`${API}/api/v1/billing`, async (route) => {
     await route.fulfill({
       json: {
-        plan_type: 'payg',
+        plan_type: 'pro',
         status: 'active',
         interval: 'monthly',
-        balance_chf: 0,
-        trial_seed_chf: 0,
+        balance_eur: 0,
+        trial_seed_eur: 0,
         cycle_end_at: '2026-07-01T00:00:00Z',
         cancel_at_period_end: false,
-        payg_min_commit_chf: 15,
+        allowance_cents: 1500,
       },
     });
   });
@@ -197,12 +218,12 @@ test('PAYG soft alert stays hidden under the monthly minimum (rainy)', async ({
       json: {
         period_start: '2026-06-01T00:00:00Z',
         message_count: 3,
-        by_model: [{ model_id: 'eu-model', count: 3, cost_chf: 6.8 }],
+        by_model: [{ model_id: 'eu-model', count: 3, cost_eur: 6.8 }],
         payg_soft_alert: {
           show: false,
-          usage_chf: 6.8,
-          min_commit_chf: 15,
-          overage_chf: 0,
+          usage_eur: 6.8,
+          min_commit_eur: 15,
+          overage_eur: 0,
         },
       },
     });
@@ -210,64 +231,6 @@ test('PAYG soft alert stays hidden under the monthly minimum (rainy)', async ({
 
   await page.goto('/account/billing');
   await expect(page.getByTestId('payg-soft-alert')).toHaveCount(0);
-});
-
-test('dashboard renders the saved card and Paddle invoices', async ({ page }) => {
-  const userFixture = buildVaultFixture('user_inv', 'inv@example.com');
-  await seedAuth(page, userFixture);
-  await page.route(`${API}/api/v1/billing`, async (route) => {
-    await route.fulfill({
-      json: {
-        plan_type: 'unlimited',
-        status: 'active',
-        interval: 'monthly',
-        balance_chf: 0,
-        trial_seed_chf: 0,
-        cycle_end_at: '2026-07-01T00:00:00Z',
-        cancel_at_period_end: false,
-        refund_eligible_until_at: '2099-01-01T00:00:00Z',
-      },
-    });
-  });
-  await page.route(`${API}/api/v1/billing/usage`, async (route) => {
-    await route.fulfill({ json: usageJson });
-  });
-  // Override the default empty invoices route with a real card + invoices.
-  await page.route(`${API}/api/v1/billing/invoices`, async (route) => {
-    await route.fulfill({
-      json: {
-        card: { brand: 'visa', last4: '4242', expiry_month: 9, expiry_year: 2028 },
-        invoices: [
-          {
-            id: 'txn_1',
-            invoice_number: 'CG-26-0002',
-            status: 'paid',
-            currency: 'CHF',
-            amount_minor: 15000,
-            billed_at: '2026-04-14T00:00:00Z',
-          },
-        ],
-      },
-    });
-  });
-
-  await page.goto('/account/billing');
-
-  // Saved card replaces the "No card available" placeholder.
-  await expect(page.getByText('Visa •••• 4242')).toBeVisible();
-  await expect(page.getByText('Expires 09 / 2028')).toBeVisible();
-  await expect(page.getByText('No card available')).toHaveCount(0);
-
-  // Invoice row with number, status and amount.
-  await expect(page.getByText('Invoice CG-26-0002')).toBeVisible();
-  await expect(page.getByText('Paid', { exact: true })).toBeVisible();
-  await expect(page.getByText('CHF 150.00')).toBeVisible();
-
-  // The Paddle brand mark renders (Synced with Paddle + invoices footer).
-  await expect(page.getByRole('img', { name: 'Paddle' }).first()).toBeVisible();
-
-  // Within the refund window, the refund-window note shows.
-  await expect(page.getByText('14-day refund window')).toBeVisible();
 });
 
 test('the refund-window note hides once the refund window has lapsed', async ({
@@ -278,11 +241,11 @@ test('the refund-window note hides once the refund window has lapsed', async ({
   await page.route(`${API}/api/v1/billing`, async (route) => {
     await route.fulfill({
       json: {
-        plan_type: 'unlimited',
+        plan_type: 'pro',
         status: 'active',
         interval: 'monthly',
-        balance_chf: 0,
-        trial_seed_chf: 0,
+        balance_eur: 0,
+        trial_seed_eur: 0,
         cycle_end_at: '2026-07-01T00:00:00Z',
         cancel_at_period_end: false,
         refund_eligible_until_at: '2020-01-01T00:00:00Z', // lapsed
@@ -295,21 +258,21 @@ test('the refund-window note hides once the refund window has lapsed', async ({
 
   await page.goto('/account/billing');
 
-  await expect(page.getByRole('heading', { name: /Unlimited/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Pro/ })).toBeVisible();
   await expect(page.getByText('14-day refund window')).toHaveCount(0);
 });
 
-test('cancels-soon dashboard offers resume', async ({ page }) => {
+test('cancels-soon dashboard shows prepaid access', async ({ page }) => {
   const userFixture = buildVaultFixture('user_cancels', 'cancels@example.com');
   await seedAuth(page, userFixture);
   await page.route(`${API}/api/v1/billing`, async (route) => {
     await route.fulfill({
       json: {
-        plan_type: 'unlimited',
+        plan_type: 'pro',
         status: 'cancels_soon',
         interval: 'monthly',
-        balance_chf: 0,
-        trial_seed_chf: 0,
+        balance_eur: 0,
+        trial_seed_eur: 0,
         cycle_end_at: '2026-07-01T00:00:00Z',
         cancel_at_period_end: true,
       },
@@ -327,11 +290,7 @@ test('cancels-soon dashboard offers resume', async ({ page }) => {
   await expect(page.getByText('Cancels soon')).toBeVisible();
   await expect(page.getByText('Access until')).toBeVisible();
 
-  const resumed = page.waitForRequest(
-    (req) => req.url().includes('/billing/resume') && req.method() === 'POST',
-  );
-  await page.getByRole('button', { name: 'Resume plan' }).click();
-  await resumed;
+  await expect(page.getByRole('button', { name: 'Resume plan' })).toHaveCount(0);
 });
 
 test('inactive dashboard is read-only and routes to plans', async ({ page }) => {
@@ -342,9 +301,9 @@ test('inactive dashboard is read-only and routes to plans', async ({ page }) => 
       json: {
         plan_type: 'inactive',
         status: 'inactive',
-        previous_plan_type: 'unlimited',
-        balance_chf: 0,
-        trial_seed_chf: 0,
+        previous_plan_type: 'pro',
+        balance_eur: 0,
+        trial_seed_eur: 0,
         cycle_end_at: '2026-05-14T00:00:00Z',
       },
     });
@@ -363,51 +322,19 @@ test('inactive dashboard is read-only and routes to plans', async ({ page }) => 
   await expect(page).toHaveURL(/\/pricing/);
 });
 
-test('cancelling an active plan calls the cancel endpoint', async ({ page }) => {
-  const userFixture = buildVaultFixture('user_cancel', 'cancel@example.com');
-  await seedAuth(page, userFixture);
-  await page.route(`${API}/api/v1/billing`, async (route) => {
-    await route.fulfill({
-      json: {
-        plan_type: 'unlimited',
-        status: 'active',
-        interval: 'monthly',
-        balance_chf: 0,
-        trial_seed_chf: 0,
-        cycle_end_at: '2026-07-01T00:00:00Z',
-        cancel_at_period_end: false,
-      },
-    });
-  });
-  await page.route(`${API}/api/v1/billing/usage`, async (route) => {
-    await route.fulfill({ json: usageJson });
-  });
-  await page.route(`${API}/api/v1/billing/cancel`, async (route) => {
-    await route.fulfill({ json: { status: 'cancels_soon' } });
-  });
-
-  await page.goto('/account/billing');
-
-  const canceled = page.waitForRequest(
-    (req) => req.url().includes('/billing/cancel') && req.method() === 'POST',
-  );
-  await page.getByRole('button', { name: 'Cancel plan' }).click();
-  await canceled;
-});
-
 test('mobile settings opens the nav via the hamburger drawer', async ({ page }) => {
   const userFixture = buildVaultFixture('user_mobile', 'mobile@example.com');
   await seedAuth(page, userFixture);
   await page.route(`${API}/api/v1/billing`, async (route) => {
     await route.fulfill({
-      json: { plan_type: 'trial', status: 'trial', balance_chf: 1, trial_seed_chf: 2 },
+      json: { plan_type: 'trial', status: 'trial', balance_eur: 1, trial_seed_eur: 2 },
     });
   });
   await page.route(`${API}/api/v1/billing/usage`, async (route) => {
     await route.fulfill({ json: usageJson });
   });
 
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 390, height: 480 });
   await page.goto('/account/billing');
 
   // The content area must scroll on mobile (regression guard: the height chain
@@ -433,7 +360,7 @@ test('the settings nav navigates to the Account section', async ({ page }) => {
   await seedAuth(page, userFixture);
   await page.route(`${API}/api/v1/billing`, async (route) => {
     await route.fulfill({
-      json: { plan_type: 'trial', status: 'trial', balance_chf: 1, trial_seed_chf: 2 },
+      json: { plan_type: 'trial', status: 'trial', balance_eur: 1, trial_seed_eur: 2 },
     });
   });
   await page.route(`${API}/api/v1/billing/usage`, async (route) => {
@@ -447,7 +374,7 @@ test('the settings nav navigates to the Account section', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Account' })).toBeVisible();
 });
 
-test('switch-plan modal marks the current plan and switches to PAYG', async ({
+test('switch-plan modal marks the current plan and previews annual amounts', async ({
   page,
 }) => {
   const userFixture = buildVaultFixture('user_switch', 'switch@example.com');
@@ -455,11 +382,11 @@ test('switch-plan modal marks the current plan and switches to PAYG', async ({
   await page.route(`${API}/api/v1/billing`, async (route) => {
     await route.fulfill({
       json: {
-        plan_type: 'unlimited',
+        plan_type: 'pro',
         status: 'active',
         interval: 'monthly',
-        balance_chf: 0,
-        trial_seed_chf: 0,
+        balance_eur: 0,
+        trial_seed_eur: 0,
         cycle_end_at: '2026-07-01T00:00:00Z',
         cancel_at_period_end: false,
       },
@@ -475,69 +402,19 @@ test('switch-plan modal marks the current plan and switches to PAYG', async ({
   });
 
   await page.goto('/account/billing');
-  await page.getByRole('button', { name: 'Switch plan' }).click();
+  await page.getByRole('button', { name: 'Compare plans' }).click();
 
   // Modal opens with both plans + the billing-period toggle.
-  await expect(page.getByRole('heading', { name: 'Switch plan' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Compare plans' })).toBeVisible();
   await expect(page.getByText('Billing period')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Monthly' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Yearly/ })).toBeVisible();
 
-  // The current plan (Unlimited monthly) is marked and not switchable.
-  const unlimitedCard = page.locator('.spm__plan').filter({ hasText: 'Unlimited' });
-  await expect(unlimitedCard.locator('.spm__current')).toBeVisible();
   await expect(
-    unlimitedCard.getByRole('button', { name: 'Current plan' }),
-  ).toBeDisabled();
-
-  // Switch to Pay as you go.
-  const paygCard = page.locator('.spm__plan').filter({ hasText: 'Pay as you go' });
-  await paygCard.getByRole('button', { name: 'Switch' }).click();
-
-  await expect.poll(() => changeBody?.plan).toBe('payg');
-  // Modal closes once the switch succeeds.
-  await expect(page.getByRole('heading', { name: 'Switch plan' })).toBeHidden();
-});
-
-test('switch-plan modal yearly toggle switches Unlimited to annual', async ({
-  page,
-}) => {
-  const userFixture = buildVaultFixture('user_switch_y', 'switchy@example.com');
-  await seedAuth(page, userFixture);
-  await page.route(`${API}/api/v1/billing`, async (route) => {
-    await route.fulfill({
-      json: {
-        plan_type: 'payg',
-        status: 'active',
-        interval: 'monthly',
-        balance_chf: 0,
-        trial_seed_chf: 0,
-        cycle_end_at: '2026-07-01T00:00:00Z',
-        cancel_at_period_end: false,
-      },
-    });
-  });
-  await page.route(`${API}/api/v1/billing/usage`, async (route) => {
-    await route.fulfill({ json: usageJson });
-  });
-  let changeBody: { plan?: string } | null = null;
-  await page.route(`${API}/api/v1/billing/change-plan`, async (route) => {
-    changeBody = route.request().postDataJSON();
-    await route.fulfill({ json: { status: 'changed' } });
-  });
-
-  await page.goto('/account/billing');
-  await page.getByRole('button', { name: 'Switch plan' }).click();
-
-  // PAYG is current here.
-  const paygCard = page.locator('.spm__plan').filter({ hasText: 'Pay as you go' });
-  await expect(paygCard.getByRole('button', { name: 'Current plan' })).toBeDisabled();
-
-  // Toggle to yearly, then switch to Unlimited → annual price id.
+    page.locator('.spm__plan').filter({ hasText: 'Pro' }).locator('.spm__current'),
+  ).toBeVisible();
   await page.getByRole('button', { name: /Yearly/ }).click();
-  const unlimitedCard = page.locator('.spm__plan').filter({ hasText: 'Unlimited' });
-  await expect(unlimitedCard.getByText('/ year')).toBeVisible();
-  await unlimitedCard.getByRole('button', { name: 'Switch' }).click();
-
-  await expect.poll(() => changeBody?.plan).toBe('unlimited_annual');
+  for (const price of ['€290', '€390', '€550'])
+    await expect(page.getByText(price, { exact: true })).toBeVisible();
+  expect(changeBody).toBeNull();
 });
