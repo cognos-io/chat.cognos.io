@@ -1,4 +1,4 @@
-# Move Cognos billing to Mollie and Quaderno
+# Move Cognos billing to Mollie and GoodVat
 
 OP-005 · Pre-launch implementation plan · 15 December 2026
 
@@ -7,18 +7,29 @@ are no live customers. Break the billing API and replace test fixtures as needed
 customer transfer, subscription imports, dual billing and legacy checkout compatibility.
 Charge customers worldwide in CHF only. Keep the [six offers](../launch-pricing.md) intact.
 
-## Agreed responsibilities
+## Selected approach
 
-| System   | Responsibility                                                                       |
-| -------- | ------------------------------------------------------------------------------------ |
-| Cognos   | Plans, entitlements, Seat counts, monthly Usage, renewal schedule and reconciliation |
-| Mollie   | Hosted checkout, mandates, CHF collections, refunds and disputes                     |
-| Quaderno | Tax calculation, numbered invoices, credit notes and managed EU and UK VAT filings   |
+Proceed with Mollie and GoodVat for now. Prove the CHF quote and invoice flow in section 2
+before committing to provider-specific implementation. Keep the pricing engine independent
+of both providers.
+
+| System  | Responsibility                                                                       |
+| ------- | ------------------------------------------------------------------------------------ |
+| Cognos  | Plans, entitlements, Seat counts, monthly Usage, renewal schedule and reconciliation |
+| Mollie  | Hosted checkout, mandates, CHF collections, refunds and disputes                     |
+| GoodVat | Tax calculation, numbered invoices, credit notes and managed EU and UK VAT filings   |
 
 Cognos sends the tax-inclusive amount to Mollie for checkout or an
 [on-demand recurring payment](https://docs.mollie.com/docs/recurring-payments).
 Keep one scheduler in Cognos. Disable any parallel Subscription schedules, automatic collection
 or duplicate invoice imports in either provider.
+
+**When to reconsider Creem.** Its [Merchant of Record service](https://www.creem.io/terms)
+would take on indirect tax collection and remittance. Its
+[published catalogue limits](https://www.creem.io/blog/stripe-alternatives-for-saas) currently
+list USD and EUR only. Revisit if Creem supports CHF catalogue prices and can demonstrate an
+annual CHF subscription with monthly allowance resets and monthly postpaid overages. Keep
+Creem out of the current implementation.
 
 ## 1. Prove international checkout before building around it
 
@@ -45,50 +56,87 @@ merchant profile. Public support for a payment method does not guarantee account
   refusal of recurring payments and customer recovery. Allow international billing addresses.
   Distinguish issuer refusal from an unsupported destination. Avoid promising every card works.
 
-## 2. Configure Quaderno for tax, invoices and managed filings
+## 2. Verify GoodVat for tax, invoices and managed filings
 
 [Mollie's agreement, section 5.3.3](https://www.mollie.com/legal/user-agreement) assigns tax
 assessment, collection, reporting and payment to the merchant. Treat Climacrux GmbH as seller.
 The existing Paddle refund policy and tax delegation cannot simply change names.
 
+### Prove the integration before checkout work
+
+GoodVat advertises a [native Mollie connection](https://goodvat.com/integrations/mollie/)
+for syncing payments and refunds. Its [REST integration](https://goodvat.com/integrations/api/)
+describes submitting transactions, while its
+[global tax calculation API](https://goodvat.com/products/global-tax-calculation/) is listed
+as coming soon. A completed payment import cannot determine the amount to debit beforehand.
+
+- [ ] Confirm Swiss seller onboarding and obtain a supported way to quote tax in CHF
+  before both hosted checkout and unattended recurring charges. Test a new purchase, a
+  renewal and an annual Pro overage of CHF 8 before tax. Capture anonymised inputs, outputs
+  and rounding rules. Keep collection disabled if the pre-payment calculation is unavailable.
+- [ ] Demonstrate the native sync with a synthetic Organisation. Verify the mapping of
+  billing country, VAT ID, service classification, net lines, tax, gross CHF amount and
+  payment reference. Check whether GoodVat issues a numbered invoice and downloadable PDF
+  automatically, and whether a partial refund produces exactly one matching CHF credit note.
+- [ ] Choose one way to record each sale. Prefer native import if it preserves the quoted
+  tax and documents. If import lacks required fields, verify an API-only path with overlapping
+  imports disabled. Do not submit the same sale or refund through both paths. If neither
+  works, reopen the tax service choice under OP-005 before accepting payments.
+
+### Confirm the filing quote
+
+GoodVat's [pricing table](https://goodvat.com/pricing/) lists USD 20 per month for 250
+transactions and USD 99 per simple return for each of EU OSS and UK VAT. Its
+[EU page](https://goodvat.com/tax-compliance/eu-oss-ioss/) and
+[UK page](https://goodvat.com/tax-compliance/uk/) instead quote monthly filing prices.
+
+| Planning scenario                              | Software and filings per year | Monthly equivalent |
+| ---------------------------------------------- | ----------------------------: | -----------------: |
+| Four returns per jurisdiction at USD 99 each   |                     USD 1,032 |             USD 86 |
+| Monthly EU fee of USD 150 and UK fee of USD 99 |                     USD 3,228 |            USD 269 |
+
+Both estimates include Startup software and exclude Mollie fees, registration, tax payments
+and FX.
+
+- [ ] Obtain written terms for a Swiss seller covering both schemes, registration fees,
+  filing frequency, nil returns, corrections, remittance and any complexity fees. Confirm
+  how overage invoices, refunds and credit notes count towards transaction limits. Use the
+  quoted costs when updating the margin model.
+
 ### Tax setup and returns
 
-- [ ] Configure Climacrux GmbH in Quaderno as the Swiss seller. Verify CHF invoices, the
+- [ ] Configure Climacrux GmbH in GoodVat as the Swiss seller. Verify CHF invoices, the
   service classifications for subscriptions and excess Usage, active registrations and
   effective dates with the tax adviser. Enable threshold alerts for other jurisdictions.
-- [ ] Enrol in [Quaderno managed filing](https://support.quaderno.io/article/1251-tax-compliance)
-      for EU VAT through
-      [non-Union OSS](https://vat-one-stop-shop.ec.europa.eu/one-stop-shop/register-oss_en) and
-      separately for UK VAT. Confirm registration or takeover, authority to file, start dates, first
-      periods and deadlines for each before opening those markets. Track Swiss VAT and other local
-      obligations separately. The managed filing scope covers EU OSS and UK VAT only.
+- [ ] Enrol in GoodVat managed filing for EU VAT through
+  [non-Union OSS](https://vat-one-stop-shop.ec.europa.eu/one-stop-shop/register-oss_en) and
+  separately for UK VAT. Confirm registration or takeover, authority to file, start dates,
+  first periods and deadlines for each before opening those markets. Track Swiss VAT and
+  other local obligations separately. Managed filing covers EU OSS and UK VAT only.
 - [ ] Assign a Climacrux owner for each return. Confirm who remits the funds, in which
-  currency and by what date. Reconcile Quaderno's taxable sales, credits and tax by jurisdiction
+  currency and by what date. Reconcile GoodVat's taxable sales, credits and tax by jurisdiction
   to Cognos statements and Mollie payments before submission. Track filing acknowledgements
   and payment receipts separately. Alert on missing records or approaching deadlines.
-- [ ] Confirm [software limits](https://support.quaderno.io/article/492-plans-pricing) and
-  [filing fees](https://support.quaderno.io/article/1350-tax-compliance-pricing) at onboarding.
-  Budget for API calls, overage invoices and credit notes as well as subscription renewals.
 
 ### From quote to invoice
 
 1. Cognos builds a statement for one Account or Organisation. Collect required address,
    location evidence and tax ID. Send only billing fields and generic line descriptions to
-   Quaderno. Keep Conversation content, Project names and Model activity private.
-2. Use the [Quaderno API](https://developers.quaderno.io/api/) to calculate tax before each
+   GoodVat. Keep Conversation content, Project names and Model activity private.
+2. Use the verified GoodVat quote flow to calculate tax before each
    purchase, renewal, Seat adjustment and overage. Validate business status independently of
    Plan choice. Record line periods, tax treatment, evidence, rounding and the agreed CHF
    total. Show the total before checkout. Hold unsupported or failed calculations for review.
    Never infer zero tax from a timeout.
-3. Collect the exact gross amount with Mollie. Verify payment server-side. For a normal
-   successful sale, issue one Quaderno invoice and record the verified payment once.
-   Use Quaderno's invoice number and PDF throughout Cognos. Reconcile net, tax and gross
+3. Collect the exact gross amount with Mollie. Verify payment server-side. Match the
+   verified payment to one GoodVat invoice using the recording path selected above.
+   Use GoodVat's invoice number and PDF throughout Cognos. Reconcile net, tax and gross
    to the statement in rappen. Escalate mismatches without charging again.
-4. If collection is deferred and Quaderno already issued an unpaid invoice, apply the later
+4. If collection is deferred and GoodVat already issued an unpaid invoice, apply the later
    payment to that document. Allocate combined collections across outstanding invoices.
    Never invoice the same Usage again. Confirm issue dates and tax periods with the adviser.
-5. Link full and partial refunds to the original Mollie payment and Quaderno invoice. Issue
-   one matching credit note per confirmed refund using the original tax treatment. Preserve
+5. Link full and partial refunds to the original Mollie payment and GoodVat invoice. Match
+   one credit note per confirmed refund using the original tax treatment. Preserve
    final documents and reconcile adjustments in the appropriate filing period.
 
 Resolve [legal sign-off](../legal/launch-approval-checklist.md) for invoicing, evidence
@@ -135,13 +183,16 @@ never moves an allowance boundary. Examples below exclude tax and assume no prio
 - [ ] First add failing API and browser journeys to `e2e/tests/billing-api.spec.ts`,
   `organisations-api.spec.ts` and `frontend/e2e/billing-*.spec.ts`. Extend
   `backend/cmd/mock-ai-provider` with a fake Mollie checkout, method, mandate, payment,
-  refund and dispute lifecycle. Add a fake Quaderno service covering tax quotes, invoices,
-  payments and credits. Use a fake clock for a full year plus renewal.
-- [ ] Add a server-side Quaderno client in `backend/internal/quaderno/`. Persist the statement
-  and its tax snapshot, billing subject, Quaderno contact and document IDs, Mollie attempts
-  and allocations. Queue document work durably on confirmed payment. Enforce unique sale and
-  refund references. On ambiguous writes, reconcile before retrying or flag for review.
-  A Quaderno outage after payment must never trigger another debit or suspend paid access.
+  refund and dispute lifecycle. Model GoodVat using verified examples from section 2.
+  Simulate quote failure, sync before and after Mollie confirmation, delayed documents,
+  replayed imports and partial credits. Use a fake clock for a full year plus renewal.
+- [ ] Add a server-side GoodVat client in `backend/internal/goodvat/`. Persist the statement
+  and its tax snapshot, billing subject, GoodVat contact and document IDs, Mollie attempts
+  and allocations. On confirmed payment, queue a durable reconciliation job. For native
+  sync, wait for the imported record and alert on missing documents. Never create a second
+  invoice to recover from delayed sync. Enforce unique sale and refund references.
+  On ambiguous API writes, reconcile before retrying or flag for review.
+  A GoodVat outage after payment must never trigger another debit or suspend paid access.
 - [ ] Replace `backend/internal/paddle` with a small Mollie client. Wire it in
   `backend/cmd/api/main.go` and `routes.go`. Use one Mollie Customer per billing subject,
   separate for an Account and each Organisation. Store the selected mandate, consent,
@@ -189,10 +240,10 @@ never moves an allowance boundary. Examples below exclude tax and assume no prio
   Organisation billing. Require Owner approval for Organisation changes. Cover direct API
   denials and update [API permissions](../api-permissions.md). Show next renewal and next
   monthly close separately, with accrued excess and any outstanding balance.
-- [ ] Show tax and the gross CHF total in Angular. Serve Quaderno invoices and credit notes
+- [ ] Show tax and the gross CHF total in Angular. Serve GoodVat invoices and credit notes
   through authorised backend routes. Test cross-Account and cross-Organisation denials.
   Show pending documents after payment without prompting another checkout. Choose a single
-  invoice email sender and document Quaderno's data processing in the privacy notice.
+  invoice email sender and document GoodVat's data processing in the privacy notice.
 - [ ] Remove Paddle.js, logos, frontend tokens, analytics events and obsolete CSP rules.
   Update the Astro pricing and business pages, Terms, privacy notice, guides, screenshots,
   billing emails and Markdown versions in all six locales. Verify accessible focus and
@@ -203,20 +254,21 @@ never moves an allowance boundary. Examples below exclude tax and assume no prio
 - [ ] In the separate infrastructure repo review `tofu/paddle_cognos.tf`,
   `tofu/modules/cognos_paddle_catalogue/`, provider aliases, outputs, inventory and CI.
   Remove Cognos-only Paddle provisioning after reviewing the plan for shared resources.
-  Configure Mollie callbacks and separate server credentials for Mollie and Quaderno in each
+  Configure Mollie callbacks and separate server credentials for Mollie and GoodVat in each
   environment. Verify no old collector is running before enabling any new one.
 
 ## 6. Acceptance and launch
 
 - [ ] Run the [pricing checks](./pricing-rollout.md#7-verify-and-hand-off-payment-collection)
-  plus Mollie test-mode and Quaderno sandbox journeys. Verify all six offers, CHF rejection
+  plus Mollie test mode and GoodVat's confirmed test flow. Verify all six offers, CHF rejection
   cases, the invoice table, month-end and leap dates, Seat changes, mandate replacement and
   missed webhooks.
 - [ ] Test Swiss, EU consumer, verified EU business, UK and other international sales.
   Cover invalid tax IDs, failed quotes, rounding, duplicate callbacks, delayed invoice
   creation, deferred balances and partial refunds. Reconcile a sample EU OSS return and a
-  separate UK VAT return to their underlying invoices and credits. Verify filing coverage
-  and remittance ownership for both before launch.
+  separate UK VAT return to their underlying invoices and credits. Verify that the quote,
+  payment and imported invoice agree to the rappen. Confirm the filing quote, coverage and
+  remittance ownership for both before launch.
 - [ ] With an approved merchant profile, obtain controlled live evidence for an international
   CHF checkout, variable recurring debit, cancellation, refund and bank reconciliation.
   Simulate annual timing with the test clock. A full year of live trading is unnecessary.

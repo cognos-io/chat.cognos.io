@@ -11,7 +11,7 @@ are pending. Tick each slice once its tests pass.
 1. Use the locked prices and confirm the proposed defaults below.
 2. Prove the catalogue, Usage and entitlements against local fixtures. Build the app and site
    against that contract. Keep new purchases off while the payment path is incomplete.
-3. Follow the [Mollie and Quaderno rollout](./mollie-rollout.md) in a separate change. Reuse the six
+3. Follow the [Mollie and GoodVat rollout](./mollie-rollout.md) in a separate change. Reuse the six
    offers and tests. Release the matching app, checkout and marketing copy together.
 
 Cognos has no live customers. Breaking changes are acceptable. Replace existing test fixtures
@@ -156,9 +156,9 @@ These details affect customer bills or access. They are separate from the agreed
 - [ ] **Pricing handoff.** All six offers agree across Go, Angular and Astro. The fake adapter
   proves lifecycle and monthly settlement, including annual Plans. Stop here for the pricing
   change. Leave public checkout disabled for the new offers.
-- [ ] **Payment and tax handoff.** Complete the [Mollie and Quaderno rollout](./mollie-rollout.md)
-  under OP-005. Verify CHF collections through Mollie and Quaderno tax calculation, invoicing
-  and managed EU non-Union OSS and UK VAT filings.
+- [ ] **Payment and tax handoff.** Complete the [Mollie and GoodVat rollout](./mollie-rollout.md)
+  under OP-005. Prove GoodVat can quote tax in CHF before Mollie collects payment. Verify
+  invoice and credit note sync, then confirm managed EU non-Union OSS and UK VAT filings.
 - [ ] **Release.** Check a complete synthetic purchase through overage, renewal and
   cancellation. If prices or entitlements diverge, pause new purchases and affected charge
   submissions, retain the ledger and reconcile before retrying. Preserve paid access.
