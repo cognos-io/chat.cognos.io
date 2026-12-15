@@ -1,6 +1,6 @@
 package billing
 
-// DefaultPAYGMinCommitRappen is the CHF 15.00 minimum commit billed per PAYG
+// DefaultPAYGMinCommitRappen is the EUR 15.00 minimum commit billed per PAYG
 // cycle (spec, BILLING_PAYG_MIN_COMMIT_RAPPEN). It must match the
 // cognos-payg Paddle price. Usage above this is posted as a one-time overage
 // charge at cycle end.
@@ -38,7 +38,7 @@ type OrgCycleSummary struct {
 }
 
 // ComputeOrgCycleSummary derives the pooled org cycle bill: the floor is
-// seatQuantity x commitPerSeatRappen (one CHF 15 commit per Seat, pooled —
+// seatQuantity x commitPerSeatRappen (one EUR 15 commit per Seat, pooled —
 // NOT per-seat floors), the invoice is max(usage, floor) and only the part
 // above the floor is posted as a one-time charge. Negative inputs are clamped
 // to zero so a malformed ledger or seat count can never produce a credit.

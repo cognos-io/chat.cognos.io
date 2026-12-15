@@ -232,7 +232,7 @@ test.describe('Account deletion + Organisation safety (OP-001)', () => {
       });
       expect(orgRes.status()).toBe(201);
       const { id: orgId } = (await orgRes.json()) as { id: string };
-      await upsertOrgBilling(orgId, { planType: 'payg', seats: 3 });
+      await upsertOrgBilling(orgId, { planType: 'business', seats: 3 });
       await inviteAndAccept(owner, member, orgId);
 
       // Member creates the shared Project — the P0 bug deleted these by creator.
@@ -307,7 +307,7 @@ test.describe('Account deletion + Organisation safety (OP-001)', () => {
       });
       expect(orgRes.status()).toBe(201);
       const { id: orgId } = (await orgRes.json()) as { id: string };
-      await upsertOrgBilling(orgId, { planType: 'payg', seats: 3 });
+      await upsertOrgBilling(orgId, { planType: 'business', seats: 3 });
       await inviteAndAccept(owner, member, orgId);
 
       const orgProjectId = await createOrgProject(owner, orgId);
@@ -349,7 +349,7 @@ test.describe('Account deletion + Organisation safety (OP-001)', () => {
       });
       expect(orgRes.status()).toBe(201);
       const { id: orgId } = (await orgRes.json()) as { id: string };
-      await upsertOrgBilling(orgId, { planType: 'payg', seats: 3 });
+      await upsertOrgBilling(orgId, { planType: 'business', seats: 3 });
       await inviteAndAccept(owner, member, orgId);
 
       const orgProjectId = await createOrgProject(owner, orgId);

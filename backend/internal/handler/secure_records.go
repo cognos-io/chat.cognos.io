@@ -490,12 +490,17 @@ func PersonasCreate(app core.App) func(e *core.RequestEvent) error {
 		}
 
 		record := core.NewRecord(collection)
-		form := forms.NewRecordUpsert(app, record)
-		form.Load(map[string]any{
-			"data": req.Data,
-			"user": user.ID,
-		})
-		if err := form.Submit(); err != nil {
+		record.Set("data", req.Data)
+		record.Set("user", user.ID)
+		if err := app.RunInTransaction(func(tx core.App) error {
+			if err := checkCreationLimit(tx, user.ID, true); err != nil {
+				return err
+			}
+			return tx.Save(record)
+		}); err != nil {
+			if err == errPlanLimit {
+				return planLimitError()
+			}
 			return apis.NewBadRequestError("Failed to create persona", err)
 		}
 

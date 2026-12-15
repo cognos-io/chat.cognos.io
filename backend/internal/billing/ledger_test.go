@@ -20,7 +20,7 @@ func TestBuildUsageRecordPayGWritesNegativeUsageAmount(t *testing.T) {
 		EventID:      "evt-1",
 		ModelID:      "llama-3-3-infomaniak",
 		Cost:         cost,
-		FXRateUSDCHF: 1,
+		FXRateUSDEUR: 1,
 		InputTokens:  10,
 		OutputTokens: 5,
 	})
@@ -57,7 +57,7 @@ func TestBuildUsageRecordDefaultsOperationTypeToText(t *testing.T) {
 		EventID:      "evt-1",
 		ModelID:      "llama-3-3-infomaniak",
 		Cost:         cost,
-		FXRateUSDCHF: 1,
+		FXRateUSDEUR: 1,
 	})
 
 	if got.OperationType != OperationTypeText {
@@ -79,7 +79,7 @@ func TestBuildUsageRecordFlagsImageGeneration(t *testing.T) {
 		EventID:             "evt-img",
 		ModelID:             "gemini-2-5-flash-image",
 		Cost:                cost,
-		FXRateUSDCHF:        1,
+		FXRateUSDEUR:        1,
 		OperationType:       OperationTypeImageGeneration,
 		GeneratedImageCount: 2,
 	})
@@ -112,7 +112,7 @@ func TestBuildUsageRecordUnlimitedRecordsMetadataWithoutDeduction(t *testing.T) 
 		EventID:      "evt-2",
 		ModelID:      "llama-3-3-infomaniak",
 		Cost:         cost,
-		FXRateUSDCHF: 1,
+		FXRateUSDEUR: 1,
 		InputTokens:  10,
 		OutputTokens: 5,
 	})
@@ -139,7 +139,7 @@ func TestBuildUsageRecordTrialDeductsBalance(t *testing.T) {
 		ProviderCostUSD: &providerCostUSD,
 	}, 1)
 
-	// Seed a full CHF 2.00 trial (200 rappen = 200_000_000 micro-rappen).
+	// Seed a full EUR 2.00 trial (200 rappen = 200_000_000 micro-rappen).
 	got := service.BuildUsageRecord(
 		State{PlanType: PlanTypeTrial, BalanceRappen: 200, BalanceMicroRappen: 200_000_000},
 		BuildUsageRecordInput{
@@ -147,12 +147,12 @@ func TestBuildUsageRecordTrialDeductsBalance(t *testing.T) {
 			EventID:      "evt-3",
 			ModelID:      "llama-3-3-infomaniak",
 			Cost:         cost,
-			FXRateUSDCHF: 1,
+			FXRateUSDEUR: 1,
 			InputTokens:  8,
 			OutputTokens: 4,
 		})
 
-	// cost = 0.10 USD * 1.22 margin * 1 fx = 0.122 CHF = 12_200_000 micro-rappen.
+	// cost = 0.10 USD * 1.22 margin * 1 fx = 0.122 EUR = 12_200_000 micro-rappen.
 	if got.AmountMicroRappen != -cost.CostMicroRappen {
 		t.Errorf("BuildUsageRecord(...).AmountMicroRappen = %d, want %d", got.AmountMicroRappen, -cost.CostMicroRappen)
 	}
@@ -187,7 +187,7 @@ func TestBuildUsageRecordRecordsSearchCount(t *testing.T) {
 		EventID:      "evt-search",
 		ModelID:      "claude-sonnet-4-6",
 		Cost:         cost,
-		FXRateUSDCHF: 1,
+		FXRateUSDEUR: 1,
 		InputTokens:  12,
 		OutputTokens: 34,
 		SearchCount:  2,
@@ -213,7 +213,7 @@ func TestBuildUsageRecordDefaultsSearchCountToZero(t *testing.T) {
 		EventID:      "evt-1",
 		ModelID:      "llama-3-3-infomaniak",
 		Cost:         cost,
-		FXRateUSDCHF: 1,
+		FXRateUSDEUR: 1,
 	})
 
 	if got.SearchCount != 0 {

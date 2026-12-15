@@ -224,7 +224,7 @@ func imageBillingGate(
 	ownerID string,
 	conversationID string,
 	model catalogue.Model,
-	usdToCHFRate float64,
+	usdToEURRate float64,
 ) (*billing.ResolvedState, *CompleteBillingRestriction, error) {
 	if params.BillingStateRepo == nil || params.BillingService == nil {
 		return nil, nil, nil
@@ -247,9 +247,9 @@ func imageBillingGate(
 		return nil, &response, nil
 	}
 
-	estimatedCost := params.BillingService.EstimateUpperBoundCost(model, 0, usdToCHFRate)
+	estimatedCost := params.BillingService.EstimateUpperBoundCost(model, 0, usdToEURRate)
 	if restriction := params.BillingService.EvaluateAccess(resolved.State, estimatedCost.CostMicroRappen); restriction != nil {
-		response := completeBillingRestrictionResponse(*restriction, estimatedCost.CostCHF)
+		response := completeBillingRestrictionResponse(*restriction, estimatedCost.CostEUR)
 		return nil, &response, nil
 	}
 
@@ -281,7 +281,7 @@ type recordImageUsageInput struct {
 	model               catalogue.Model
 	userTier            catalogue.PrivacyTier
 	usage               gateway.Usage
-	usdToCHFRate        float64
+	usdToEURRate        float64
 	operationType       billing.OperationType
 	generatedImageCount int64
 	gatewayStartedAt    time.Time
@@ -303,7 +303,7 @@ func recordImageUsage(params CompleteHandlerParams, in recordImageUsageInput) bi
 		InputTokens:     in.usage.InputTokens,
 		OutputTokens:    in.usage.OutputTokens,
 		ProviderCostUSD: in.usage.ProviderCostUSD,
-	}, in.usdToCHFRate)
+	}, in.usdToEURRate)
 
 	if in.billingResolved == nil {
 		return costBreakdown
@@ -319,7 +319,7 @@ func recordImageUsage(params CompleteHandlerParams, in recordImageUsageInput) bi
 			EventID:             eventID,
 			ModelID:             in.model.ID,
 			Cost:                costBreakdown,
-			FXRateUSDCHF:        in.usdToCHFRate,
+			FXRateUSDEUR:        in.usdToEURRate,
 			InputTokens:         in.usage.InputTokens,
 			OutputTokens:        in.usage.OutputTokens,
 			OperationType:       in.operationType,
@@ -343,7 +343,7 @@ func recordImageUsage(params CompleteHandlerParams, in recordImageUsageInput) bi
 			Model:         in.model,
 			PrivacyTier:   in.userTier,
 			Cost:          costBreakdown,
-			FXRateUSDCHF:  in.usdToCHFRate,
+			FXRateUSDEUR:  in.usdToEURRate,
 			LatencyMS:     time.Since(in.gatewayStartedAt).Milliseconds(),
 		})
 		if err := params.UsageEmitter.Emit(usageEvent); err != nil {
@@ -361,7 +361,7 @@ func imageUsageResponse(usage gateway.Usage, cost billing.CostBreakdown) usageRe
 		OutputTokens:     usage.OutputTokens,
 		TotalTokens:      usage.TotalTokens,
 		CostUSD:          cost.CostUSD,
-		CostCHF:          cost.CostCHF,
+		CostEUR:          cost.CostEUR,
 		CostRappen:       cost.CostRappen,
 		UsedProviderCost: cost.UsedProviderCost,
 	}
@@ -405,12 +405,12 @@ func GenerateConversationImage(params CompleteHandlerParams) func(e *core.Reques
 			return apis.NewNotFoundError("Conversation not found or unable to load", err)
 		}
 
-		usdToCHFRate := completionUSDToCHFRate(params)
+		usdToEURRate := completionUSDToEURRate(params)
 
 		// Billing gate: block before any paid provider request. The
 		// conversation's access was verified above, so it may resolve the
 		// billing subject (an org-owned Project bills the Organisation).
-		billingResolved, restriction, err := imageBillingGate(params, owner.ID, conversationID, model, usdToCHFRate)
+		billingResolved, restriction, err := imageBillingGate(params, owner.ID, conversationID, model, usdToEURRate)
 		if err != nil {
 			return err
 		}
@@ -499,7 +499,7 @@ func GenerateConversationImage(params CompleteHandlerParams) func(e *core.Reques
 				userMessageRecord: userMessageRecord,
 				ownerID:           owner.ID,
 				requestID:         req.RequestID,
-				usdToCHFRate:      usdToCHFRate,
+				usdToEURRate:      usdToEURRate,
 				billingResolved:   billingResolved,
 				userTier:          userTier,
 				gatewayStartedAt:  gatewayStartedAt,
@@ -548,7 +548,7 @@ func GenerateConversationImage(params CompleteHandlerParams) func(e *core.Reques
 			model:               model,
 			userTier:            userTier,
 			usage:               imageResp.Usage,
-			usdToCHFRate:        usdToCHFRate,
+			usdToEURRate:        usdToEURRate,
 			operationType:       billing.OperationTypeImageGeneration,
 			generatedImageCount: 1,
 			gatewayStartedAt:    gatewayStartedAt,
@@ -600,13 +600,13 @@ func GenerateImage(params CompleteHandlerParams) func(e *core.RequestEvent) erro
 		}
 		owner, req, model, userTier := ctx.owner, ctx.req, ctx.model, ctx.userTier
 
-		usdToCHFRate := completionUSDToCHFRate(params)
+		usdToEURRate := completionUSDToEURRate(params)
 
 		// Billing gate: block before any paid provider request. Charging is
 		// independent of persistence — a temporary chat persists nothing but is
 		// still billed for the provider call. There is no conversation, so the
 		// subject is always the caller personally.
-		billingResolved, restriction, err := imageBillingGate(params, owner.ID, "", model, usdToCHFRate)
+		billingResolved, restriction, err := imageBillingGate(params, owner.ID, "", model, usdToEURRate)
 		if err != nil {
 			return err
 		}
@@ -638,7 +638,7 @@ func GenerateImage(params CompleteHandlerParams) func(e *core.RequestEvent) erro
 				model:            model,
 				userTier:         userTier,
 				usage:            imageResp.Usage,
-				usdToCHFRate:     usdToCHFRate,
+				usdToEURRate:     usdToEURRate,
 				operationType:    billing.OperationTypeText,
 				gatewayStartedAt: gatewayStartedAt,
 			})
@@ -661,7 +661,7 @@ func GenerateImage(params CompleteHandlerParams) func(e *core.RequestEvent) erro
 			model:               model,
 			userTier:            userTier,
 			usage:               imageResp.Usage,
-			usdToCHFRate:        usdToCHFRate,
+			usdToEURRate:        usdToEURRate,
 			operationType:       billing.OperationTypeImageGeneration,
 			generatedImageCount: 1,
 			gatewayStartedAt:    gatewayStartedAt,
@@ -715,7 +715,7 @@ type imageTextFallback struct {
 	userMessageRecord *core.Record
 	ownerID           string
 	requestID         string
-	usdToCHFRate      float64
+	usdToEURRate      float64
 	billingResolved   *billing.ResolvedState
 	userTier          catalogue.PrivacyTier
 	gatewayStartedAt  time.Time
@@ -757,7 +757,7 @@ func respondImageTextFallback(e *core.RequestEvent, f imageTextFallback) error {
 		model:            f.model,
 		userTier:         f.userTier,
 		usage:            f.usage,
-		usdToCHFRate:     f.usdToCHFRate,
+		usdToEURRate:     f.usdToEURRate,
 		operationType:    billing.OperationTypeText,
 		gatewayStartedAt: f.gatewayStartedAt,
 	})

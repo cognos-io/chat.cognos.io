@@ -30,11 +30,11 @@ func TestBuildUsageEventCapturesUsageAndCostMetadata(t *testing.T) {
 			CacheReadInputTokens:     2,
 			ProviderCostUSD:          0.25,
 			CostUSD:                  0.30,
-			CostCHF:                  0.27,
+			CostEUR:                  0.27,
 			CostRappen:               27,
 			UsedProviderCost:         true,
 		},
-		FXRateUSDCHF: 0.9,
+		FXRateUSDEUR: 0.9,
 		LatencyMS:    321,
 	})
 
@@ -50,8 +50,8 @@ func TestBuildUsageEventCapturesUsageAndCostMetadata(t *testing.T) {
 	if !got.UsedProviderCost {
 		t.Error("BuildUsageEvent(...).UsedProviderCost = false, want true")
 	}
-	if got.CostCHF != 0.27 {
-		t.Errorf("BuildUsageEvent(...).CostCHF = %f, want %f", got.CostCHF, 0.27)
+	if got.CostEUR != 0.27 {
+		t.Errorf("BuildUsageEvent(...).CostEUR = %f, want %f", got.CostEUR, 0.27)
 	}
 	if got.LatencyMS != 321 {
 		t.Errorf("BuildUsageEvent(...).LatencyMS = %d, want %d", got.LatencyMS, 321)
@@ -83,7 +83,7 @@ func TestUsageEventSchemaExcludesPlaintextAndDirectIdentifiers(t *testing.T) {
 			InputTokens:  1,
 			OutputTokens: 1,
 		},
-		FXRateUSDCHF: 1,
+		FXRateUSDEUR: 1,
 	})
 
 	if got.EventID == "" || got.BillingUserID == "" {

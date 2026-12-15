@@ -175,6 +175,11 @@ func ProjectsCreate(app core.App) func(e *core.RequestEvent) error {
 		// its own creator), and a project with no key wrapping would be
 		// undecryptable. The transaction makes both impossible.
 		if err := app.RunInTransaction(func(txApp core.App) error {
+			if req.Organisation == "" {
+				if err := checkCreationLimit(txApp, user.ID, false); err != nil {
+					return err
+				}
+			}
 			if err := txApp.Save(record); err != nil {
 				return err
 			}
@@ -195,6 +200,9 @@ func ProjectsCreate(app core.App) func(e *core.RequestEvent) error {
 			wrappingRecord.Set("wrapped_project_key", req.WrappedProjectKey)
 			return txApp.Save(wrappingRecord)
 		}); err != nil {
+			if err == errPlanLimit {
+				return planLimitError()
+			}
 			return apis.NewApiError(http.StatusInternalServerError, "Failed to create project", err)
 		}
 
@@ -242,12 +250,27 @@ func ProjectsUpdate(app core.App) func(e *core.RequestEvent) error {
 			return apis.NewBadRequestError("Project data is required", nil)
 		}
 
-		form := forms.NewRecordUpsert(app, record)
-		form.Load(map[string]any{
-			"data":        req.Data,
-			"archived_at": strings.TrimSpace(req.ArchivedAt),
-		})
-		if err := form.Submit(); err != nil {
+		// Re-read under the write lock. A concurrent archive must not let a
+		// stale editor restore a fourth active Project.
+		if err := app.RunInTransaction(func(tx core.App) error {
+			current, err := tx.FindRecordById("projects", record.Id)
+			if err != nil {
+				return err
+			}
+			archive := strings.TrimSpace(req.ArchivedAt)
+			if archive == "" && current.GetString("archived_at") != "" && current.GetString("organisation") == "" {
+				if err := checkCreationLimit(tx, current.GetString("creator"), false); err != nil {
+					return err
+				}
+			}
+			record = current
+			form := forms.NewRecordUpsert(tx, current)
+			form.Load(map[string]any{"data": req.Data, "archived_at": archive})
+			return form.Submit()
+		}); err != nil {
+			if err == errPlanLimit {
+				return planLimitError()
+			}
 			return apis.NewBadRequestError("Failed to update project", err)
 		}
 

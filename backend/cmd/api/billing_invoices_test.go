@@ -21,7 +21,7 @@ func TestBillingInvoicesReturnsCardAndInvoices(t *testing.T) {
 				ID:              "txn_1",
 				InvoiceNumber:   "CG-26-0002",
 				Status:          "paid",
-				CurrencyCode:    "CHF",
+				CurrencyCode:    "EUR",
 				GrandTotalMinor: 10000,
 				Description:     "Unlimited · monthly",
 				BilledAt:        time.Date(2026, 4, 14, 0, 0, 0, 0, time.UTC),
@@ -40,7 +40,7 @@ func TestBillingInvoicesReturnsCardAndInvoices(t *testing.T) {
 			`"description":"Unlimited · monthly"`,
 			`"status":"paid"`,
 			`"amount_minor":10000`,
-			`"currency":"CHF"`,
+			`"currency":"EUR"`,
 		},
 		TestAppFactory: func(t testing.TB) *tests.TestApp {
 			app := setupBillingApp(t, fake)
@@ -58,8 +58,8 @@ func TestBillingInvoicesDerivesRefundedStatus(t *testing.T) {
 	t.Parallel()
 	fake := &fakePaddleClient{
 		invoices: []paddle.Invoice{
-			{ID: "txn_refunded", InvoiceNumber: "CG-26-0009", Status: "completed", CurrencyCode: "CHF", GrandTotalMinor: 10000},
-			{ID: "txn_paid", InvoiceNumber: "CG-26-0010", Status: "completed", CurrencyCode: "CHF", GrandTotalMinor: 10000},
+			{ID: "txn_refunded", InvoiceNumber: "CG-26-0009", Status: "completed", CurrencyCode: "EUR", GrandTotalMinor: 10000},
+			{ID: "txn_paid", InvoiceNumber: "CG-26-0010", Status: "completed", CurrencyCode: "EUR", GrandTotalMinor: 10000},
 		},
 	}
 	scenario := tests.ApiScenario{

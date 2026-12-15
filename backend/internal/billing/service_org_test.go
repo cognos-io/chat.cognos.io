@@ -6,7 +6,7 @@ import (
 )
 
 // EvaluateOrgAccess is the fail-closed gate for org-billed requests (see
-// docs/business_processes/organisation-lifecycle.md): only an active payg org passes;
+// docs/business_processes/organisation-lifecycle.md): only an active business org passes;
 // inactive (including a missing org_billing row, which StateForOrg maps to
 // inactive) and past_due both 402 with an ORG_* code — never falling back to
 // the member's personal balance. Member-facing copy stays neutral (never the
@@ -22,10 +22,10 @@ func TestEvaluateOrgAccess(t *testing.T) {
 		wantAdminHint string
 	}{
 		{
-			name: "active payg org passes",
+			name: "active business org passes",
 			resolved: ResolvedState{
 				Subject: OrgSubject("org1"),
-				State:   State{PlanType: PlanTypePayG},
+				State:   State{PlanType: PlanTypeBusiness},
 			},
 		},
 		{
@@ -47,10 +47,10 @@ func TestEvaluateOrgAccess(t *testing.T) {
 			wantAdminHint: "Reactivate",
 		},
 		{
-			name: "past due org blocks even though the plan is still payg",
+			name: "past due org blocks even though the plan is still business",
 			resolved: ResolvedState{
 				Subject:          OrgSubject("org1"),
-				State:            State{PlanType: PlanTypePayG, PastDue: true},
+				State:            State{PlanType: PlanTypeBusiness, PastDue: true},
 				OrganisationName: "Acme GmbH",
 			},
 			wantError:     OrgBillingPastDueError,
@@ -58,7 +58,7 @@ func TestEvaluateOrgAccess(t *testing.T) {
 			wantAdminHint: "payment method",
 		},
 		{
-			name: "trial can never leak into an org subject — treated as not payg",
+			name: "trial can never leak into an org subject — treated as not business",
 			resolved: ResolvedState{
 				Subject:          OrgSubject("org1"),
 				State:            State{PlanType: PlanTypeTrial, BalanceMicroRappen: 1_000_000_000},

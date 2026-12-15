@@ -90,7 +90,7 @@ test.describe('Account deletion + Organisation safety (browser)', () => {
       });
       expect(orgRes.status()).toBe(201);
       const { id: orgId } = (await orgRes.json()) as { id: string };
-      await upsertOrgBilling(orgId, { planType: 'payg', seats: 3 });
+      await upsertOrgBilling(orgId, { planType: 'business', seats: 3 });
 
       const inviteRes = await owner.api.post(`/api/v1/orgs/${orgId}/invites`, {
         data: { email: memberAccount.email, role: 'member' },

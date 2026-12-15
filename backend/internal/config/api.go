@@ -93,7 +93,7 @@ type APIConfig struct {
 	BillingPaygMinCommitRappen         int64 `koanf:"billing.payg_min_commit_rappen"`
 	BillingUnlimitedFairUseAlertRappen int64 `koanf:"billing.unlimited_fair_use_alert_rappen"`
 	// BillingMarginBPS is the markup over provider cost in basis points
-	// (2200 = 22%). Defaults to billing.DefaultMarginBPS.
+	// (2500 = 25%). Defaults to billing.DefaultMarginBPS.
 	BillingMarginBPS int64 `koanf:"billing.margin_bps"`
 	// BillingWebSearchFloorMicroRappen is the per-search floor fee added
 	// whenever a completion counts provider web searches. Unset or
@@ -108,7 +108,7 @@ type APIConfig struct {
 	PaddlePricePAYGOverage      string `koanf:"paddle.price_payg_overage"`
 	PaddlePriceUnlimitedMonthly string `koanf:"paddle.price_unlimited_monthly"`
 	PaddlePriceUnlimitedAnnual  string `koanf:"paddle.price_unlimited_annual"`
-	// PaddlePriceOrgSeat is the per-Seat price (CHF 15/seat/month) an
+	// PaddlePriceOrgSeat is the per-Seat price (EUR 15/seat/month) an
 	// Organisation subscription carries with quantity = active Seats.
 	PaddlePriceOrgSeat string `koanf:"paddle.price_org_seat"`
 	// MFA. MFATOTPEncryptionKey is a server-held key (base64-encoded 32 bytes)

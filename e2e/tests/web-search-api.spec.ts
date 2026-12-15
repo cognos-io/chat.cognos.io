@@ -148,7 +148,7 @@ interface PersistedMessage {
 }
 
 interface BillingTransaction {
-  amount_chf: number;
+  amount_eur: number;
   type: string;
   model_id?: string;
 }
@@ -174,7 +174,11 @@ async function isMeteredPlan(
 ): Promise<boolean> {
   const res = await user.api.get('/api/v1/billing');
   const body = (await res.json()) as { plan_type: string };
-  return body.plan_type === 'trial' || body.plan_type === 'payg';
+  return (
+    body.plan_type === 'trial' ||
+    body.plan_type === 'personal' ||
+    body.plan_type === 'pro'
+  );
 }
 
 // decryptMessages fetches every stored message and opens the sealed box with
@@ -542,7 +546,7 @@ test.describe('web search billing: per-search floor fee', () => {
       // nothing at whole-rappen granularity; the seeded floor fee
       // (CHF 0.009, config default) rounds up to CHF 0.01 on its own — so a
       // non-trivial charge here proves the floor applied.
-      expect(Math.abs(txn.amount_chf)).toBeGreaterThanOrEqual(0.01);
+      expect(Math.abs(txn.amount_eur)).toBeGreaterThanOrEqual(0.01);
     } finally {
       await user.api.dispose();
     }
@@ -577,15 +581,10 @@ test.describe('web search billing: per-search floor fee', () => {
       if (!metered) return;
 
       const txn = await newestUsageTransaction(user);
-      // Provider cost * 22% margin * 0.88 fx ≈ CHF 0.0416, which alone rounds
-      // to CHF 0.04 at whole-rappen granularity (the UsedProviderCost path).
-      // The floor fee (CHF 0.009) pushes the total past the next rappen
-      // boundary to CHF 0.05 — proving it is added REGARDLESS of the
-      // provider-reported cost (spec §5.4 Decision 4, amended by the spike),
-      // not skipped once a provider total is trusted.
-      const providerCostOnlyCHF = MOCK_PROVIDER_COST_USD * 1.22 * 0.88; // default margin_bps / FX fallback
-      expect(Math.round(providerCostOnlyCHF * 100)).toBe(4);
-      expect(Math.abs(txn.amount_chf)).toBeCloseTo(0.05, 2);
+      // The markup applies once, before adding the flat search charge.
+      const providerCostOnlyEUR = MOCK_PROVIDER_COST_USD * 1.25 * 0.92;
+      expect(Math.round(providerCostOnlyEUR * 100)).toBe(4);
+      expect(Math.abs(txn.amount_eur)).toBeCloseTo(0.06, 2);
     } finally {
       await user.api.dispose();
     }

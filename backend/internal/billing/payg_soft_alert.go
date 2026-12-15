@@ -44,7 +44,7 @@ func EvaluatePAYGSoftAlert(
 		OverageRappen:   overage,
 	}
 
-	if plan != PlanTypePayG {
+	if !plan.PersonalSubscription() && plan != PlanTypePayG {
 		return alert
 	}
 	if minCommitRappen <= 0 || cycleStart.IsZero() {

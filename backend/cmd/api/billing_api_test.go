@@ -39,7 +39,7 @@ func TestBillingGetReturnsTrialBalance(t *testing.T) {
 		ExpectedStatus: http.StatusOK,
 		ExpectedContent: []string{
 			`"plan_type":"trial"`,
-			`"balance_chf":2.5`,
+			`"balance_eur":2.5`,
 		},
 		TestAppFactory: func(t testing.TB) *tests.TestApp {
 			app := setupTestApp(t)
@@ -60,19 +60,19 @@ func TestBillingGetReturnsUnlimitedPlan(t *testing.T) {
 	t.Parallel()
 
 	scenario := tests.ApiScenario{
-		Name:           "billing route returns unlimited plan with zero balance",
+		Name:           "billing route returns pro plan with zero balance",
 		Method:         http.MethodGet,
 		URL:            "/api/v1/billing",
 		ExpectedStatus: http.StatusOK,
 		ExpectedContent: []string{
-			`"plan_type":"unlimited"`,
-			`"balance_chf":0`,
+			`"plan_type":"pro"`,
+			`"balance_eur":0`,
 		},
 		TestAppFactory: func(t testing.TB) *tests.TestApp {
 			app := setupTestApp(t)
 			setUserBillingRecord(t, app, seedUserBillingRecordInput{
 				UserID:        "uvi8zmr78j9y5hz",
-				PlanType:      string(billing.PlanTypeUnlimited),
+				PlanType:      string(billing.PlanTypePro),
 				BalanceRappen: 0,
 			})
 			return app
@@ -157,6 +157,7 @@ func TestBillingTransactionsReturnsRecentRowsNewestFirst(t *testing.T) {
 				record.Set("user_id", "uvi8zmr78j9y5hz")
 				record.Set("occurred_at", row.occurredAt)
 				record.Set("type", row.txnType)
+				record.Set("currency", billing.Currency)
 				record.Set("amount_rappen", row.amount)
 				record.Set("plan_type", row.planType)
 				record.Set("balance_after_rappen", row.balanceAfter)
@@ -181,8 +182,8 @@ func TestBillingTransactionsReturnsRecentRowsNewestFirst(t *testing.T) {
 				Transactions []struct {
 					ID              string   `json:"id"`
 					Type            string   `json:"type"`
-					AmountCHF       float64  `json:"amount_chf"`
-					BalanceAfterCHF *float64 `json:"balance_after_chf"`
+					AmountEUR       float64  `json:"amount_eur"`
+					BalanceAfterEUR *float64 `json:"balance_after_eur"`
 					EventID         string   `json:"event_id"`
 					ModelID         string   `json:"model_id"`
 				} `json:"transactions"`
@@ -196,11 +197,11 @@ func TestBillingTransactionsReturnsRecentRowsNewestFirst(t *testing.T) {
 			if payload.Transactions[0].ID != "txnnewzzzzzz002" {
 				t.Errorf("transactions[0].id = %q, want newest first (txnnewzzzzzz002)", payload.Transactions[0].ID)
 			}
-			if payload.Transactions[0].AmountCHF != -0.12 {
-				t.Errorf("transactions[0].amount_chf = %v, want -0.12", payload.Transactions[0].AmountCHF)
+			if payload.Transactions[0].AmountEUR != -0.12 {
+				t.Errorf("transactions[0].amount_eur = %v, want -0.12", payload.Transactions[0].AmountEUR)
 			}
-			if payload.Transactions[0].BalanceAfterCHF == nil || *payload.Transactions[0].BalanceAfterCHF != 1.8 {
-				t.Errorf("transactions[0].balance_after_chf = %v, want 1.8", payload.Transactions[0].BalanceAfterCHF)
+			if payload.Transactions[0].BalanceAfterEUR == nil || *payload.Transactions[0].BalanceAfterEUR != 1.8 {
+				t.Errorf("transactions[0].balance_after_eur = %v, want 1.8", payload.Transactions[0].BalanceAfterEUR)
 			}
 			if payload.Transactions[1].ID != "txnoldzzzzzz001" {
 				t.Errorf("transactions[1].id = %q, want oldest second", payload.Transactions[1].ID)
@@ -263,7 +264,7 @@ func TestBillingGetTreatsMissingStateAsInactive(t *testing.T) {
 		ExpectedStatus: http.StatusOK,
 		ExpectedContent: []string{
 			`"plan_type":"inactive"`,
-			`"balance_chf":0`,
+			`"balance_eur":0`,
 		},
 		TestAppFactory: func(t testing.TB) *tests.TestApp {
 			app := setupTestApp(t)

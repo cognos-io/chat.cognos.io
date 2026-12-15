@@ -96,7 +96,7 @@ export async function apiLogin(account: TestAccount): Promise<AuthedApiUser> {
 }
 
 export interface OrgBillingSeed {
-  planType?: 'payg' | 'inactive';
+  planType?: 'business' | 'inactive';
   seats?: number;
   pastDue?: boolean;
 }
@@ -110,7 +110,7 @@ export async function upsertOrgBilling(
   orgId: string,
   seed: OrgBillingSeed = {},
 ): Promise<void> {
-  const { planType = 'payg', seats = 1, pastDue = false } = seed;
+  const { planType = 'business', seats = 1, pastDue = false } = seed;
   const su = await superuserApi();
 
   const now = Date.now();
@@ -118,9 +118,7 @@ export async function upsertOrgBilling(
   const data = {
     organisation: orgId,
     plan_type: planType,
-    paddle_customer_id: `ctm_e2e_${orgId}`,
-    paddle_subscription_id: `sub_e2e_${orgId}`,
-    paddle_price_id: 'pri_e2e_org_seat',
+    billing_interval: 'monthly',
     paddle_cycle_start_at: new Date(now - 5 * day).toISOString(),
     paddle_cycle_end_at: new Date(now + 25 * day).toISOString(),
     seat_quantity: seats,
@@ -158,6 +156,7 @@ export async function upsertOrgBilling(
 export async function setUserBillingBalance(
   userId: string,
   balanceMicroRappen: number,
+  plan?: 'personal' | 'pro',
 ): Promise<void> {
   const balanceRappen = Math.floor(balanceMicroRappen / 1_000_000);
   const su = await superuserApi();
@@ -171,6 +170,13 @@ export async function setUserBillingBalance(
     `/api/collections/user_billing/records/${body.items[0].id}`,
     {
       data: {
+        ...(plan
+          ? {
+              plan_type: plan,
+              billing_interval: 'annual',
+              plan_started_at: '2026-01-31 12:00:00.000Z',
+            }
+          : {}),
         balance_microrappen: balanceMicroRappen,
         balance_rappen: balanceRappen,
       },

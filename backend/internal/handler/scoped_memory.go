@@ -9,6 +9,7 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 
 	"github.com/cognos-io/chat.cognos.io/backend/internal/auth"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/billing"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/projectparticipants"
 )
 
@@ -175,6 +176,12 @@ func projectMemberOr404(app core.App, e *core.RequestEvent, projectID string) (s
 		project, err := app.FindRecordById("projects", projectID)
 		if err != nil {
 			return "", apis.NewNotFoundError("Project not found", nil)
+		}
+		if project.GetString("organisation") == "" {
+			state, err := billing.NewPocketBaseRepo(app).StateForUser(project.GetString("creator"))
+			if err != nil || !state.Entitlements().ProjectMemory {
+				return "", planLimitError()
+			}
 		}
 		if err := requireProjectContentWritable(app, project); err != nil {
 			return "", err

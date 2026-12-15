@@ -45,7 +45,7 @@ func TestBillingChangePlanUpgradesPaygToUnlimited(t *testing.T) {
 				"paddle_cycle_start_at":  "2026-06-01 00:00:00.000Z",
 				"paddle_cycle_end_at":    "2026-07-01 00:00:00.000Z",
 			})
-			// CHF 23.40 of PAYG usage in the open cycle → CHF 8.40 final overage.
+			// EUR 23.40 of PAYG usage in the open cycle → EUR 8.40 final overage.
 			seedUsageRow(t, app, "uchange00000001", testUserID, "m", 2340, "2026-06-15 12:00:00.000Z")
 			return app
 		},

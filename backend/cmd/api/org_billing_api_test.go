@@ -126,8 +126,8 @@ func TestOrgBillingCheckoutUsesActiveMemberCount(t *testing.T) {
 		AfterTestFunc: func(t testing.TB, _ *tests.TestApp, _ *http.Response) {
 			client.mu.Lock()
 			defer client.mu.Unlock()
-			if client.checkoutRequest.Quantity != 3 {
-				t.Errorf("checkout quantity = %d, want 3 (minimum seats for 2 members)", client.checkoutRequest.Quantity)
+			if client.checkoutRequest.Quantity != 2 {
+				t.Errorf("checkout quantity = %d, want 2", client.checkoutRequest.Quantity)
 			}
 		},
 	}
@@ -135,11 +135,11 @@ func TestOrgBillingCheckoutUsesActiveMemberCount(t *testing.T) {
 	scenario.Test(t)
 }
 
-func TestOrgBillingCheckoutEnforcesMinimumThreeSeats(t *testing.T) {
+func TestOrgBillingCheckoutEnforcesSingleSeat(t *testing.T) {
 	client := &fakeOrgPaddleClient{checkoutURL: "https://checkout.paddle.com/fake"}
 
 	scenario := tests.ApiScenario{
-		Name:            "checkout bills the three-seat minimum for a solo owner",
+		Name:            "checkout bills one Seat for a solo owner",
 		Method:          http.MethodPost,
 		URL:             "/api/v1/orgs/orgbill00000062/billing/checkout",
 		ExpectedStatus:  http.StatusOK,
@@ -154,8 +154,8 @@ func TestOrgBillingCheckoutEnforcesMinimumThreeSeats(t *testing.T) {
 		AfterTestFunc: func(t testing.TB, _ *tests.TestApp, _ *http.Response) {
 			client.mu.Lock()
 			defer client.mu.Unlock()
-			if client.checkoutRequest.Quantity != 3 {
-				t.Errorf("checkout quantity = %d, want 3", client.checkoutRequest.Quantity)
+			if client.checkoutRequest.Quantity != 1 {
+				t.Errorf("checkout quantity = %d, want 1", client.checkoutRequest.Quantity)
 			}
 		},
 	}
@@ -193,7 +193,7 @@ func seedOrgBillingFields(t testing.TB, app *tests.TestApp, orgID string, fields
 	}
 	record := core.NewRecord(collection)
 	record.Set("organisation", orgID)
-	record.Set("plan_type", "payg")
+	record.Set("plan_type", "business")
 	record.Set("seat_quantity", 1)
 	for k, v := range fields {
 		record.Set(k, v)
@@ -216,6 +216,7 @@ func seedOrgUsageRow(t testing.TB, app *tests.TestApp, id, orgID, userID, modelI
 	record.Set("event_id", id)
 	record.Set("type", "usage")
 	record.Set("model_id", modelID)
+	record.Set("currency", billing.Currency)
 	record.Set("amount_rappen", -costRappen)
 	record.Set("user_cost_rappen", costRappen)
 	record.Set("amount_microrappen", int64(-costRappen)*billing.MicroRappenPerRappen)
@@ -577,11 +578,11 @@ func TestOrgBillingGetComputesPooledUsageAndOverage(t *testing.T) {
 		URL:            "/api/v1/orgs/orgbill00000052/billing",
 		ExpectedStatus: http.StatusOK,
 		ExpectedContent: []string{
-			`"plan_type":"payg"`,
+			`"plan_type":"business"`,
 			`"seat_quantity":2`,
-			`"floor_rappen":3000`,
+			`"allowance_cents":4000`,
 			`"pooled_usage_rappen":5200`,
-			`"projected_overage_rappen":2200`,
+			`"projected_overage_rappen":1200`,
 		},
 		TestAppFactory: setupTestApp,
 		BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
@@ -592,7 +593,7 @@ func TestOrgBillingGetComputesPooledUsageAndOverage(t *testing.T) {
 			cycleEnd := time.Date(2026, 7, 1, 0, 0, 0, 0, time.UTC)
 
 			seedOrgBillingFields(t, app, "orgbill00000052", map[string]any{
-				"plan_type":             "payg",
+				"plan_type":             "business",
 				"seat_quantity":         2,
 				"pending_seat_quantity": 0,
 				"past_due":              false,

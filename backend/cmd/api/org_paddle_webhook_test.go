@@ -101,6 +101,7 @@ func seedOrgUsage(t *testing.T, app *tests.TestApp, orgID string, occurredAt tim
 	record.Set("type", "usage")
 	record.Set("occurred_at", occurredAt.UTC())
 	record.Set("event_id", fmt.Sprintf("evt_seed_org_%d_%d", occurredAt.UnixNano(), userCostRappen))
+	record.Set("currency", billing.Currency)
 	record.Set("amount_rappen", -userCostRappen)
 	record.Set("user_cost_rappen", userCostRappen)
 	record.Set("amount_microrappen", -userCostRappen*billing.MicroRappenPerRappen)
@@ -170,11 +171,11 @@ func TestOrgPaddleWebhookActivatesOrgSubscription(t *testing.T) {
 	}
 
 	ob := orgBillingFor(t, app, orgID)
-	if got := ob.GetString("plan_type"); got != "payg" {
-		t.Errorf("plan_type = %q, want payg", got)
+	if got := ob.GetString("plan_type"); got != "business" {
+		t.Errorf("plan_type = %q, want business", got)
 	}
-	if got := ob.GetInt("seat_quantity"); got != 3 {
-		t.Errorf("seat_quantity = %d, want 3 (minimum seats)", got)
+	if got := ob.GetInt("seat_quantity"); got != 1 {
+		t.Errorf("seat_quantity = %d, want 1", got)
 	}
 	if got := ob.GetString("paddle_subscription_id"); got != "sub_org_1" {
 		t.Errorf("paddle_subscription_id = %q, want sub_org_1", got)
@@ -331,10 +332,10 @@ func TestOrgPaddleWebhookSeatRemoveNextCycle(t *testing.T) {
 		t.Errorf("overage_charge_rappen = %d, want 500", got)
 	}
 
-	// After rollover, pending below the minimum is clamped to three seats.
+	// After rollover, the two remaining seats are billed.
 	ob = orgBillingFor(t, app, orgID)
-	if got := ob.GetInt("seat_quantity"); got != 3 {
-		t.Errorf("new seat_quantity = %d, want 3", got)
+	if got := ob.GetInt("seat_quantity"); got != 2 {
+		t.Errorf("new seat_quantity = %d, want 2", got)
 	}
 	if ob.GetInt("pending_seat_quantity") != 0 {
 		t.Error("pending_seat_quantity should be cleared after rollover")
@@ -356,8 +357,8 @@ func TestOrgPaddleWebhookPastDueLapsesOrg(t *testing.T) {
 	if !ob.GetBool("past_due") {
 		t.Error("past_due should be true")
 	}
-	if got := ob.GetString("plan_type"); got != "payg" {
-		t.Errorf("plan_type = %q, want payg (access continues during dunning)", got)
+	if got := ob.GetString("plan_type"); got != "business" {
+		t.Errorf("plan_type = %q, want business (access continues during dunning)", got)
 	}
 }
 
@@ -404,8 +405,8 @@ func TestOrgPaddleWebhookReactivationClearsPastDue(t *testing.T) {
 	if ob.GetBool("past_due") {
 		t.Error("past_due should be cleared after recovery")
 	}
-	if got := ob.GetString("plan_type"); got != "payg" {
-		t.Errorf("plan_type = %q, want payg", got)
+	if got := ob.GetString("plan_type"); got != "business" {
+		t.Errorf("plan_type = %q, want business", got)
 	}
 }
 

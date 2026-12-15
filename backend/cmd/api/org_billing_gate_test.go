@@ -178,7 +178,7 @@ func TestOrgBillingGateBlocksDirectContentWrites(t *testing.T) {
 			body:      `{"data":"` + encodedData + `"}`,
 			orgID:     "orgwriteblock05",
 			projectID: "orgwriteproj005",
-			planType:  "payg",
+			planType:  "business",
 			pastDue:   true,
 			wantError: billing.OrgBillingPastDueError,
 		},
@@ -205,7 +205,7 @@ func TestOrgBillingGateBlocksDirectContentWrites(t *testing.T) {
 					if tt.conversationID != "" {
 						seedProjectConversation(t, app, tt.projectID, tt.conversationID, "test1@example.com")
 					}
-					seedUserBillingBalance(t, app, "test1@example.com", "payg", 10_000)
+					seedUserBillingBalance(t, app, "test1@example.com", "personal", 10_000)
 					withRecordAuth("users", "test1@example.com")(t, app, e)
 				},
 			}
@@ -232,7 +232,7 @@ func TestOrgBillingGateReactivationRestoresDirectWrites(t *testing.T) {
 			seedOrganisation(t, app, orgID, "Restored AG", "test1@example.com")
 			seedOwnedProject(t, app, projectID, "test1@example.com")
 			seedOrgProject(t, app, projectID, orgID)
-			seedOrgBilling(t, app, orgID, "payg", false, 1)
+			seedOrgBilling(t, app, orgID, "business", false, 1)
 			withRecordAuth("users", "test1@example.com")(t, app, e)
 		},
 	}
@@ -254,7 +254,7 @@ func TestOrgBillingGateBlocksProjectCreateWithoutPersonalFallback(t *testing.T) 
 		TestAppFactory:  setupTestApp,
 		BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
 			seedOrganisation(t, app, orgID, "No Billing AG", "test1@example.com")
-			seedUserBillingBalance(t, app, "test1@example.com", "payg", 10_000)
+			seedUserBillingBalance(t, app, "test1@example.com", "personal", 10_000)
 			withRecordAuth("users", "test1@example.com")(t, app, e)
 		},
 	}
@@ -305,14 +305,14 @@ func TestStateForContextResolutionMatrix(t *testing.T) {
 
 	// Org project conversation with healthy billing.
 	seedOrgConversationFixture(t, app, "ctxorghealthy01", "Acme GmbH", "ctxorghealthpj1", "ctxorghealthcnv", "test1@example.com")
-	seedOrgBilling(t, app, "ctxorghealthy01", "payg", false, 3)
+	seedOrgBilling(t, app, "ctxorghealthy01", "business", false, 3)
 
 	// Org project conversation with NO org_billing row (checkout never done).
 	seedOrgConversationFixture(t, app, "ctxorgmissing01", "Missing AG", "ctxorgmissproj1", "ctxorgmisscnv01", "test1@example.com")
 
 	// Org project conversation with a past-due subscription.
 	seedOrgConversationFixture(t, app, "ctxorgpastdue01", "Dunning SA", "ctxorgdueproj01", "ctxorgduecnv001", "test1@example.com")
-	seedOrgBilling(t, app, "ctxorgpastdue01", "payg", true, 2)
+	seedOrgBilling(t, app, "ctxorgpastdue01", "business", true, 2)
 
 	// Org project conversation with a canceled (inactive) subscription.
 	seedOrgConversationFixture(t, app, "ctxorginactive1", "Lapsed AG", "ctxorginactproj", "ctxorginactcnv1", "test1@example.com")
@@ -354,7 +354,7 @@ func TestStateForContextResolutionMatrix(t *testing.T) {
 			name:           "org project conversation resolves to the organisation",
 			conversationID: "ctxorghealthcnv",
 			wantSubject:    billing.OrgSubject("ctxorghealthy01"),
-			wantPlan:       billing.PlanTypePayG,
+			wantPlan:       billing.PlanTypeBusiness,
 			wantOrgName:    "Acme GmbH",
 		},
 		{
@@ -368,7 +368,7 @@ func TestStateForContextResolutionMatrix(t *testing.T) {
 			name:           "past-due org keeps payg plan with the past_due flag",
 			conversationID: "ctxorgduecnv001",
 			wantSubject:    billing.OrgSubject("ctxorgpastdue01"),
-			wantPlan:       billing.PlanTypePayG,
+			wantPlan:       billing.PlanTypeBusiness,
 			wantPastDue:    true,
 			wantOrgName:    "Dunning SA",
 		},
@@ -536,7 +536,7 @@ func TestOrgCompactionAttributesUsageWithoutDebitingPersonalBalance(t *testing.T
 			conversationPublicKey = seedOrgConversationFixture(
 				t, app, orgID, "Compact AG", projectID, conversationID, "test1@example.com",
 			)
-			seedOrgBilling(t, app, orgID, "payg", false, 1)
+			seedOrgBilling(t, app, orgID, "business", false, 1)
 			seedMessage(t, app, anchorID, conversationID, false)
 		},
 		AfterTestFunc: func(t testing.TB, app *tests.TestApp, _ *http.Response) {
@@ -729,7 +729,7 @@ func TestOrgCompletionPastDueFailsClosed(t *testing.T) {
 				"orgpastdue00001", "Acme GmbH", "orgpastduepj001", conversationID,
 				"test1@example.com",
 			)
-			seedOrgBilling(t, app, "orgpastdue00001", "payg", true, 2)
+			seedOrgBilling(t, app, "orgpastdue00001", "business", true, 2)
 		},
 	}
 
@@ -785,7 +785,7 @@ func TestOrgCompletionRecordsOrgAttributedUsage(t *testing.T) {
 				"orgusage0000001", "Acme GmbH", "orgusagepj00001", conversationID,
 				"test1@example.com",
 			)
-			seedOrgBilling(t, app, "orgusage0000001", "payg", false, 3)
+			seedOrgBilling(t, app, "orgusage0000001", "business", false, 3)
 		},
 		AfterTestFunc: func(t testing.TB, app *tests.TestApp, _ *http.Response) {
 			user, err := app.FindAuthRecordByEmail("users", "test1@example.com")
@@ -804,8 +804,8 @@ func TestOrgCompletionRecordsOrgAttributedUsage(t *testing.T) {
 			if got := row.GetString("user_id"); got != user.Id {
 				t.Errorf("ledger user_id = %q, want the acting account %q", got, user.Id)
 			}
-			if got := row.GetString("plan_type"); got != "payg" {
-				t.Errorf("ledger plan_type = %q, want %q", got, "payg")
+			if got := row.GetString("plan_type"); got != "business" {
+				t.Errorf("ledger plan_type = %q, want %q", got, "business")
 			}
 			if got := int64(row.GetInt("amount_microrappen")); got >= 0 {
 				t.Errorf("ledger amount_microrappen = %d, want negative accrual toward the pooled cycle", got)
@@ -875,7 +875,7 @@ func TestOrgCompletionRevokedMembershipStillBillsOrg(t *testing.T) {
 				"orgrevoked00001", "Acme GmbH", "orgrevokedpj001", conversationID,
 				"test1@example.com",
 			)
-			seedOrgBilling(t, app, "orgrevoked00001", "payg", false, 2)
+			seedOrgBilling(t, app, "orgrevoked00001", "business", false, 2)
 
 			// test2 was a member (now revoked) but is still a participant.
 			seedOrgMembership(t, app, "orgrevoked00001", "test2@example.com", "member", true)

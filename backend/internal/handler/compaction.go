@@ -340,9 +340,9 @@ func recordCompactionUsage(
 	}
 	state := resolved.State
 
-	usdToCHFRate := float64(1)
+	usdToEURRate := float64(1)
 	if params.FXRateProvider != nil {
-		usdToCHFRate = params.FXRateProvider.USDToCHF()
+		usdToEURRate = params.FXRateProvider.USDToEUR()
 	}
 
 	cost := params.BillingService.CalculateCost(model, billing.Usage{
@@ -351,7 +351,7 @@ func recordCompactionUsage(
 		CacheCreationInputTokens: usage.CacheCreationInputTokens,
 		CacheReadInputTokens:     usage.CacheReadInputTokens,
 		ProviderCostUSD:          usage.ProviderCostUSD,
-	}, usdToCHFRate)
+	}, usdToEURRate)
 
 	eventID := uuid.NewString()
 	if params.BillingLedgerRepo != nil {
@@ -361,7 +361,7 @@ func recordCompactionUsage(
 			EventID:        eventID,
 			ModelID:        model.ID,
 			Cost:           cost,
-			FXRateUSDCHF:   usdToCHFRate,
+			FXRateUSDEUR:   usdToEURRate,
 			InputTokens:    usage.InputTokens,
 			OutputTokens:   usage.OutputTokens,
 		})
@@ -383,7 +383,7 @@ func recordCompactionUsage(
 			Model:         model,
 			PrivacyTier:   userTier,
 			Cost:          cost,
-			FXRateUSDCHF:  usdToCHFRate,
+			FXRateUSDEUR:  usdToEURRate,
 		})
 		if err := params.UsageEmitter.Emit(event); err != nil {
 			params.Logger.Error("failed to emit compaction analytics event", "err", err)

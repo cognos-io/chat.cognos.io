@@ -327,19 +327,15 @@ func bindAppHooks(
 			)
 		}
 
-		// Paddle is optional: without an API key the checkout route returns 503
-		// rather than crashing local/dev setups that don't transact.
 		paddleClient := params.PaddleClient
-		if paddleClient == nil && params.Config != nil && params.Config.PaddleAPIKey != "" {
-			paddleClient = paddle.NewHTTPClient(params.Config.PaddleAPIBase, params.Config.PaddleAPIKey)
-		}
+		// Public checkout is paused. Only explicitly injected test clients can collect.
 		paddlePrices := map[string]string{}
 		paddleWebhookSecret := ""
 		paddleMinCommitRappen := int64(billing.DefaultPAYGMinCommitRappen)
 		paddleOveragePriceID := ""
 		paddlePriceOrgSeat := ""
 		paddlePriceToPlan := map[string]billing.PlanType{}
-		if params.Config != nil {
+		if paddleClient != nil && params.Config != nil {
 			if params.Config.BillingPaygMinCommitRappen > 0 {
 				paddleMinCommitRappen = params.Config.BillingPaygMinCommitRappen
 			}
@@ -365,7 +361,7 @@ func bindAppHooks(
 
 		// Plan + interval per price, for the billing dashboard.
 		paddlePlanByPrice := map[string]handler.PlanMeta{}
-		if params.Config != nil {
+		if paddleClient != nil && params.Config != nil {
 			for priceID, meta := range map[string]handler.PlanMeta{
 				params.Config.PaddlePricePAYG:             {Plan: billing.PlanTypePayG, Interval: "monthly"},
 				params.Config.PaddlePriceUnlimitedMonthly: {Plan: billing.PlanTypeUnlimited, Interval: "monthly"},
@@ -513,16 +509,6 @@ func bindAppHooks(
 				if err != nil {
 					return err
 				}
-			}
-
-			fairUseThreshold := int64(billing.DefaultFairUseAlertRappen)
-			if params.Config != nil && params.Config.BillingUnlimitedFairUseAlertRappen > 0 {
-				fairUseThreshold = params.Config.BillingUnlimitedFairUseAlertRappen
-			}
-			if _, err = fairUseReportJob(
-				params.CronScheduler, app.Logger(), billingRepo, fairUseThreshold,
-			); err != nil {
-				return err
 			}
 		}
 

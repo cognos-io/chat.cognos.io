@@ -840,7 +840,7 @@ func activateOrgSubscription(
 		record = core.NewRecord(collection)
 		record.Set("organisation", orgID)
 	}
-	record.Set("plan_type", string(plan))
+	record.Set("plan_type", string(billing.PlanTypeBusiness))
 	record.Set("paddle_subscription_id", sub.ID)
 	record.Set("paddle_price_id", sub.PriceID())
 	record.Set("paddle_customer_id", sub.CustomerID)
@@ -881,7 +881,7 @@ func updateOrgSubscription(
 
 	newStart, _ := time.Parse(time.RFC3339, sub.CurrentBillingPeriod.StartsAt)
 	rolledOver := !oldStart.IsZero() && !newStart.IsZero() && newStart.After(oldStart)
-	if rolledOver && oldPlan == string(billing.PlanTypePayG) && !oldEnd.IsZero() {
+	if rolledOver && oldPlan == string(billing.PlanTypeBusiness) && !oldEnd.IsZero() {
 		if err := closeOrgPAYGCycle(ctx, app, params, orgID, sub.ID, oldStart, oldEnd, oldSeatQty); err != nil {
 			return err
 		}
@@ -896,7 +896,7 @@ func updateOrgSubscription(
 
 	plan := params.PriceToPlan[sub.PriceID()]
 	if plan != "" {
-		record.Set("plan_type", string(plan))
+		record.Set("plan_type", string(billing.PlanTypeBusiness))
 		record.Set("paddle_price_id", sub.PriceID())
 	}
 	record.Set("paddle_subscription_id", sub.ID)
@@ -1083,15 +1083,16 @@ func sumOrgPAYGUsageMicro(app core.App, orgID string, start, end time.Time) (int
 	err := app.DB().NewQuery(`
 		SELECT COALESCE(SUM(user_cost_microrappen), 0) AS total
 		FROM ` + balanceTransactionsColl + `
-		WHERE organisation = {:org_id}
+		WHERE organisation = {:org_id} AND currency = {:currency}
 		  AND type = {:type}
 		  AND occurred_at >= {:start}
 		  AND occurred_at < {:end}
 	`).Bind(dbx.Params{
-		"org_id": orgID,
-		"type":   billing.UsageTransactionType,
-		"start":  start.UTC().Format(webhookPBDateLayout),
-		"end":    end.UTC().Format(webhookPBDateLayout),
+		"org_id":   orgID,
+		"currency": billing.Currency,
+		"type":     billing.UsageTransactionType,
+		"start":    start.UTC().Format(webhookPBDateLayout),
+		"end":      end.UTC().Format(webhookPBDateLayout),
 	}).One(&result)
 	return result.Total, err
 }

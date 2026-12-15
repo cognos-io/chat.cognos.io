@@ -103,7 +103,7 @@ func AccountDelete(params AccountDeleteParams) func(e *core.RequestEvent) error 
 			return apis.NewApiError(http.StatusInternalServerError, "Failed to load billing state", err)
 		}
 		if err == nil &&
-			(state.PlanType == billing.PlanTypePayG || state.PlanType == billing.PlanTypeUnlimited) {
+			(state.PlanType.PersonalSubscription() || state.PlanType == billing.PlanTypePayG || state.PlanType == billing.PlanTypeUnlimited) {
 			return apis.NewApiError(
 				http.StatusConflict,
 				"Cancel your plan before deleting your account",

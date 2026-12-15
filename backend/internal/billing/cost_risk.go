@@ -15,7 +15,7 @@ const DefaultModelCostAlertRappen = 5_000
 
 // DefaultFairUseShutdownReviewRappen is the rolling-30-day Provider cost at
 // which an Unlimited Account requires an immediate human decision on pausing
-// further Completions. It is deliberately 3x the CHF 150 monthly price. The
+// further Completions. It is deliberately 3x the EUR 150 monthly price. The
 // job alerts only; it does not silently change Account access.
 const DefaultFairUseShutdownReviewRappen = 45_000
 
@@ -137,7 +137,7 @@ func BuildCostRiskReport(costs []AccountModelCost) CostRiskReport {
 		model.requestCount += cost.RequestCount
 		model.providerCost += cost.ProviderCostMicroRappen
 		model.providerCostByUser[cost.UserID] += cost.ProviderCostMicroRappen
-		if cost.PlanType == PlanTypePayG {
+		if cost.PlanType.PersonalSubscription() || cost.PlanType == PlanTypeBusiness || cost.PlanType == PlanTypePayG {
 			model.paygRevenue += cost.UserCostMicroRappen
 			model.paygProviderCost += cost.ProviderCostMicroRappen
 		}

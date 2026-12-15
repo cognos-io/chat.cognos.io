@@ -92,7 +92,7 @@ test.describe('organisations API lifecycle', () => {
       });
       expect(orgRes.status()).toBe(201);
       const { id: orgId } = (await orgRes.json()) as { id: string };
-      await upsertOrgBilling(orgId, { planType: 'payg', seats: 1 });
+      await upsertOrgBilling(orgId, { planType: 'business', seats: 1 });
 
       const projectRes = await owner.api.post('/api/v1/projects', {
         data: {
@@ -199,7 +199,7 @@ test.describe('organisations API lifecycle', () => {
       });
       expect(orgRes.status()).toBe(201);
       const { id: orgId } = (await orgRes.json()) as { id: string };
-      await upsertOrgBilling(orgId, { planType: 'payg', seats: 1 });
+      await upsertOrgBilling(orgId, { planType: 'business', seats: 1 });
 
       const projectRes = await owner.api.post('/api/v1/projects', {
         data: {
@@ -449,20 +449,14 @@ test.describe('organisations API lifecycle', () => {
       // 5. Billing gate: without org_billing, org completion 402s
       //    Also verify billing GET permissions.
       // ---------------------------------------------------------------------
-      await test.step('owner starts checkout for all active Seats', async () => {
+      await test.step('checkout stays disabled until payment handoff', async () => {
         const res = await userA.api.post(`/api/v1/orgs/${orgId}/billing/checkout`);
-        expect(res.ok(), `checkout: ${res.status()} ${await res.text()}`).toBe(true);
-        expect(await res.json()).toEqual({
-          checkout_url: 'https://checkout.paddle.test/e2e-organisation',
-        });
+        expect(res.status()).toBe(503);
       });
 
-      await test.step('owner opens the organisation billing portal', async () => {
+      await test.step('legacy billing portal is disabled', async () => {
         const res = await userA.api.get(`/api/v1/orgs/${orgId}/billing/portal`);
-        expect(res.ok(), `portal: ${res.status()} ${await res.text()}`).toBe(true);
-        expect(await res.json()).toEqual({
-          portal_url: 'https://customer-portal.paddle.test/e2e-organisation',
-        });
+        expect(res.status()).toBe(503);
       });
 
       await test.step('owner can read the empty usage summary before activation', async () => {
@@ -514,17 +508,18 @@ test.describe('organisations API lifecycle', () => {
         // The security gate also blocks creating new org Projects while
         // billing is inactive, so create this fixture while active and then
         // lapse it before the completion attempt.
-        await upsertOrgBilling(orgId, { planType: 'payg', seats: 3 });
+        await upsertOrgBilling(orgId, { planType: 'business', seats: 1 });
 
-        await test.step('org billing GET reports three-seat minimum floor', async () => {
+        await test.step('org billing GET includes one Business Seat', async () => {
           const res = await userA.api.get(`/api/v1/orgs/${orgId}/billing`);
           expect(res.ok(), `billing: ${res.status()} ${await res.text()}`).toBe(true);
-          const billing = (await res.json()) as {
-            seat_quantity: number;
-            floor_rappen: number;
-          };
-          expect(billing.seat_quantity).toBe(3);
-          expect(billing.floor_rappen).toBe(4500);
+          expect(await res.json()).toMatchObject({
+            plan_type: 'business',
+            currency: 'EUR',
+            seat_quantity: 1,
+            allowance_cents: 2000,
+            monthly_cents: 5500,
+          });
         });
 
         // Create an org-owned project via the projects API.
@@ -639,9 +634,9 @@ test.describe('organisations API lifecycle', () => {
         expect(res.ok(), `billing: ${res.status()} ${await res.text()}`).toBe(true);
         expect(res.status()).toBe(200);
 
-        const body = (await res.json()) as { plan_type: string; balance_chf: number };
+        const body = (await res.json()) as { plan_type: string; balance_eur: number };
         expect(typeof body.plan_type).toBe('string');
-        expect(typeof body.balance_chf).toBe('number');
+        expect(typeof body.balance_eur).toBe('number');
       });
 
       // ---------------------------------------------------------------------

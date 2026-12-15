@@ -39,7 +39,7 @@ test.describe('persona walkthrough: Nils — org member professional', () => {
       const res = await sophie.api.post('/api/v1/orgs', { data: { name: ORG_NAME } });
       expect(res.ok(), `create org: ${res.status()}`).toBe(true);
       const { id } = (await res.json()) as { id: string };
-      await upsertOrgBilling(id, { planType: 'payg', seats: 2 });
+      await upsertOrgBilling(id, { planType: 'business', seats: 2 });
       return id;
     });
 
@@ -173,9 +173,9 @@ test.describe('persona walkthrough: Nils — org member professional', () => {
         const personalBefore = await nilsApi.api.get('/api/v1/billing');
         const balanceBefore = (
           (await personalBefore.json()) as {
-            balance_chf: number;
+            balance_eur: number;
           }
-        ).balance_chf;
+        ).balance_eur;
 
         await setOrgPastDue(orgId, true);
 
@@ -215,9 +215,9 @@ test.describe('persona walkthrough: Nils — org member professional', () => {
         const personalAfter = await nilsApi.api.get('/api/v1/billing');
         const balanceAfter = (
           (await personalAfter.json()) as {
-            balance_chf: number;
+            balance_eur: number;
           }
-        ).balance_chf;
+        ).balance_eur;
         expect(balanceAfter).toBe(balanceBefore);
       });
 

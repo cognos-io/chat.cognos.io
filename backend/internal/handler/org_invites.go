@@ -295,7 +295,7 @@ func OrgInvitesAccept(
 			"organisation = {:org}",
 			dbx.Params{"org": orgID},
 		)
-		if billingErr == nil && billingRecord != nil && billingRecord.GetString("plan_type") == "payg" {
+		if billingErr == nil && billingRecord != nil && billingRecord.GetString("plan_type") == "business" {
 			subscriptionID := billingRecord.GetString("paddle_subscription_id")
 			priceID := billingRecord.GetString("paddle_price_id")
 			if subscriptionID == "" || priceID == "" || seatUpdater == nil {

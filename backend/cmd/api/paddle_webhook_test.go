@@ -86,6 +86,9 @@ func bootWebhookMux(t *testing.T) (*tests.TestApp, http.Handler) {
 // client so a test can assert outbound calls (e.g. the overage charge).
 func bootWebhookMuxWithClient(t *testing.T, client paddle.Client) (*tests.TestApp, http.Handler) {
 	t.Helper()
+	if client == nil {
+		client = &fakePaddleClient{}
+	}
 	app := setupTestAppWithHookParams(t, appHookParams{
 		Config:       paddleWebhookConfig(),
 		PaddleClient: client,
@@ -281,6 +284,7 @@ func seedUsage(t *testing.T, app *tests.TestApp, occurredAt time.Time, userCostR
 	record.Set("type", "usage")
 	record.Set("occurred_at", occurredAt.UTC())
 	record.Set("event_id", fmt.Sprintf("evt_seed_%d_%d", occurredAt.UnixNano(), userCostRappen))
+	record.Set("currency", billing.Currency)
 	record.Set("amount_rappen", -userCostRappen)
 	record.Set("user_cost_rappen", userCostRappen)
 	record.Set("amount_microrappen", -userCostRappen*billing.MicroRappenPerRappen)

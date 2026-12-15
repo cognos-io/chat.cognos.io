@@ -2,7 +2,7 @@ package billing
 
 // MinOrgSeatQuantity is the minimum number of Seats billed for an Organisation
 // each cycle, even when fewer members are active (spec: organisations §5.7).
-const MinOrgSeatQuantity int64 = 3
+const MinOrgSeatQuantity int64 = 1
 
 // BilledOrgSeatQuantity returns how many Seats an Organisation should be billed
 // for given its active member count. Usage is pooled across those Seats.

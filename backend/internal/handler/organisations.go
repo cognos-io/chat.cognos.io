@@ -214,7 +214,10 @@ type orgBillingResponse struct {
 	PendingSeatQuantity    int64            `json:"pending_seat_quantity"`
 	CycleStartAt           string           `json:"cycle_start_at,omitempty"`
 	CycleEndAt             string           `json:"cycle_end_at,omitempty"`
-	FloorRappen            int64            `json:"floor_rappen"`
+	Currency               string           `json:"currency"`
+	MonthlyCents           int64            `json:"monthly_cents"`
+	AllowanceCents         int64            `json:"allowance_cents"`
+	Interval               string           `json:"interval"`
 	PooledUsageRappen      int64            `json:"pooled_usage_rappen"`
 	ProjectedOverageRappen int64            `json:"projected_overage_rappen"`
 }
@@ -460,11 +463,16 @@ func OrganisationBillingGet(params OrganisationBillingGetParams) func(e *core.Re
 		cycleStart := record.GetDateTime("paddle_cycle_start_at").Time().UTC()
 		cycleEnd := record.GetDateTime("paddle_cycle_end_at").Time().UTC()
 
-		commit := params.MinCommitRappen
-		if commit <= 0 {
-			commit = billing.DefaultPAYGMinCommitRappen
+		interval := record.GetString("billing_interval")
+		if interval != "" {
+			cycleStart, cycleEnd = billing.MonthlyWindow(cycleStart, time.Now())
+		} else {
+			interval = "monthly"
 		}
-
+		if planType == billing.PlanTypeBusiness {
+			seatQty = billing.ClampOrgSeatQuantity(seatQty)
+		}
+		offer := planType.Offer()
 		var pooledUsageRappen int64
 		if !cycleStart.IsZero() && !cycleEnd.IsZero() {
 			usageMicro, err := sumOrgPAYGUsageMicro(params.App, org.ID, cycleStart, cycleEnd)
@@ -477,7 +485,13 @@ func OrganisationBillingGet(params OrganisationBillingGetParams) func(e *core.Re
 			pooledUsageRappen = billing.CeilRappenFromMicro(usageMicro)
 		}
 
-		summary := billing.ComputeOrgCycleSummary(pooledUsageRappen, seatQty, commit)
+		var amounts billing.Amounts
+		if planType == billing.PlanTypeBusiness {
+			amounts, err = billing.Statement(planType, interval, seatQty, pooledUsageRappen, false)
+			if err != nil {
+				return apis.NewApiError(http.StatusInternalServerError, "Invalid Business statement", err)
+			}
+		}
 
 		return e.JSON(http.StatusOK, orgBillingResponse{
 			PlanType:               planType,
@@ -486,9 +500,12 @@ func OrganisationBillingGet(params OrganisationBillingGetParams) func(e *core.Re
 			PendingSeatQuantity:    pendingQty,
 			CycleStartAt:           formatBillingTime(cycleStart),
 			CycleEndAt:             formatBillingTime(cycleEnd),
-			FloorRappen:            summary.SeatQuantity * commit,
-			PooledUsageRappen:      summary.PooledUsageRappen,
-			ProjectedOverageRappen: summary.OverageChargeRappen,
+			Currency:               billing.Currency,
+			Interval:               interval,
+			MonthlyCents:           offer.MonthlyCents * seatQty,
+			AllowanceCents:         amounts.AllowanceCents,
+			PooledUsageRappen:      amounts.UsedCents,
+			ProjectedOverageRappen: amounts.ExcessCents,
 		})
 	}
 }
@@ -557,6 +574,9 @@ func OrganisationUsage(params OrganisationUsageParams) func(e *core.RequestEvent
 
 		cycleStart := record.GetDateTime("paddle_cycle_start_at").Time().UTC()
 		cycleEnd := record.GetDateTime("paddle_cycle_end_at").Time().UTC()
+		if record.GetString("billing_interval") != "" {
+			cycleStart, cycleEnd = billing.MonthlyWindow(cycleStart, time.Now())
+		}
 		if cycleStart.IsZero() || cycleEnd.IsZero() {
 			return e.JSON(http.StatusOK, orgUsageResponse{})
 		}
@@ -621,16 +641,17 @@ func orgUsageSince(app core.App, orgID string, start, end time.Time) ([]orgUsage
 		FROM ` + balanceTransactionsColl + ` t
 		LEFT JOIN users u ON u.id = t.user_id
 		WHERE t.organisation = {:org_id}
-		  AND t.type = {:type}
+		  AND t.type = {:type} AND t.currency = {:currency}
 		  AND t.occurred_at >= {:start}
 		  AND t.occurred_at < {:end}
 		GROUP BY t.user_id, t.model_id
 		ORDER BY t.user_id, cost_micro DESC
 	`).Bind(dbx.Params{
-		"org_id": orgID,
-		"type":   billing.UsageTransactionType,
-		"start":  start.UTC().Format(webhookPBDateLayout),
-		"end":    end.UTC().Format(webhookPBDateLayout),
+		"org_id":   orgID,
+		"type":     billing.UsageTransactionType,
+		"currency": billing.Currency,
+		"start":    start.UTC().Format(webhookPBDateLayout),
+		"end":      end.UTC().Format(webhookPBDateLayout),
 	}).All(&rows)
 	if err != nil {
 		return nil, 0, err
@@ -662,9 +683,9 @@ func orgUsageSince(app core.App, orgID string, start, end time.Time) ([]orgUsage
 		m := *byUser[uid]
 		m.CostRappen = billing.CeilRappenFromMicro(userCostMicro[uid])
 		members = append(members, m)
-		total += m.CostRappen
+		total += userCostMicro[uid]
 	}
-	return members, total, nil
+	return members, billing.CeilRappenFromMicro(total), nil
 }
 
 // memberOrganisationOr404 loads the organisation from the {orgID} path value
