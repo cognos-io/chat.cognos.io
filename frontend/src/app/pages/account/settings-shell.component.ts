@@ -254,7 +254,13 @@ class SettingsFrameComponent {
 
   // Return keyboard users to the history shortcut. One Tab offers the editor.
   protected focusShortcuts(event: MouseEvent): void {
-    if (event.detail === 0) this._document.getElementById('skip-to-main')?.focus();
+    if (event.detail !== 0) return;
+    const link = this._document.getElementById('skip-to-main');
+    // Let the mobile drawer release its focus trap first.
+    if (this.drawerOpen()) {
+      this.closeDrawer();
+      requestAnimationFrame(() => link?.focus());
+    } else link?.focus();
   }
 
   private readonly _router = inject(Router);

@@ -1,4 +1,4 @@
-export type CognosVaultFileKind = "doc" | "image" | "sheet" | "audio";
+export type CognosVaultFileKind = 'doc' | 'image' | 'sheet' | 'audio';
 
 export type CognosVaultFile = {
   id: string;
@@ -12,10 +12,10 @@ export type CognosVaultFile = {
   img?: string;
 };
 
-export type CognosVaultFilter = "all" | CognosVaultFileKind;
+export type CognosVaultFilter = 'all' | 'unused' | CognosVaultFileKind;
 
 export type CognosStorageSegment = {
   label: string;
-  tone: "blue" | "green" | "purple" | "red";
+  tone: 'blue' | 'green' | 'purple' | 'red';
   used: number;
 };

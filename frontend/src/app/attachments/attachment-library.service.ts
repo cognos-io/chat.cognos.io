@@ -263,7 +263,8 @@ export class AttachmentLibraryService {
         id: record.id,
         displayName: manifest.original_name,
         mimeType: manifest.detected_mime_type,
-        sizeBytes: record.sizeBytes,
+        // The record counts encrypted storage including derived artefacts.
+        sizeBytes: manifest.artifacts[0]?.size_bytes ?? record.sizeBytes,
         plaintextHash: manifest.artifacts[0]?.plaintext_hash ?? '',
         createdAt: record.created,
         hasTextContext: manifest.ai.has_text_context,

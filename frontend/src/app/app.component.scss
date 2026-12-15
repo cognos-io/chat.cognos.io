@@ -5,8 +5,9 @@
   transform: translateY(-120%);
   z-index: 1300;
   border-radius: 0 0 var(--cog-radius-sm) 0;
-  background: var(--cog-brand);
-  color: var(--cog-brand-contrast);
+  background: var(--cog-surface);
+  color: var(--cog-text);
+  border: var(--cog-border-width) solid var(--cog-text);
   padding: var(--cog-space-100) var(--cog-space-150);
   text-decoration: none;
 }

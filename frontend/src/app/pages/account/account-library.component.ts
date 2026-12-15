@@ -7,7 +7,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { firstValueFrom } from 'rxjs';
 
@@ -380,7 +380,12 @@ export class AccountLibraryComponent {
 
   readonly isMobile = this._device.isMobile;
   readonly query = signal('');
-  readonly filter = signal<CognosVaultFilter>('all');
+  readonly filter = signal<CognosVaultFilter>(
+    inject(ActivatedRoute, { optional: true })?.snapshot.queryParamMap.get('filter') ===
+      'unused'
+      ? 'unused'
+      : 'all',
+  );
   readonly view = signal<ViewMode>('grid');
   readonly renameDraft = signal('');
   /** Referencing usages per file id (one entry per message; deduped to chats). */
@@ -395,6 +400,7 @@ export class AccountLibraryComponent {
 
   readonly filterOptions = computed<CognosFilterChipOption[]>(() => [
     { value: 'all', label: this._transloco.translate('library.filters.all') },
+    { value: 'unused', label: this._transloco.translate('library.refs.none') },
     { value: 'doc', label: this._transloco.translate('library.filters.documents') },
     { value: 'image', label: this._transloco.translate('library.filters.images') },
     { value: 'sheet', label: this._transloco.translate('library.filters.sheets') },
@@ -406,7 +412,10 @@ export class AccountLibraryComponent {
     const kind = this.filter();
     return this.files().filter((file) => {
       const matchesQuery = !q || file.displayName.toLowerCase().includes(q);
-      const matchesKind = kind === 'all' || this.kindOf(file) === kind;
+      const matchesKind =
+        kind === 'unused'
+          ? this.chatCountFor(file.id) === 0
+          : kind === 'all' || this.kindOf(file) === kind;
       return matchesQuery && matchesKind;
     });
   });
@@ -500,10 +509,18 @@ export class AccountLibraryComponent {
     if (!file) {
       return;
     }
+    const title = this._transloco.translate('library.removeTitle', {
+      name: file.displayName,
+    });
     const confirmed = await firstValueFrom(
       this._dialog.open<boolean>(ConfirmationDialogComponent, {
-        ...cognosDialogOptions(this._transloco.translate('library.removeConfirm')),
-        data: { message: this._transloco.translate('library.removeConfirm') },
+        ...cognosDialogOptions(title),
+        data: {
+          title,
+          confirm: this._transloco.translate('library.removeFile'),
+          cancel: this._transloco.translate('common.cancel'),
+          message: this._transloco.translate('library.removeConfirm'),
+        },
       }).closed,
     );
     if (!confirmed) {

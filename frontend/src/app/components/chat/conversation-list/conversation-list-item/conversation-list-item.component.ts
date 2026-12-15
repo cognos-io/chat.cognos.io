@@ -310,7 +310,6 @@ export class ConversationListItemComponent {
       (result) => {
         if (result) {
           this._conversationService.deleteConversation$.next(conversationId);
-          this.router.navigate(['/']);
         }
       },
     );

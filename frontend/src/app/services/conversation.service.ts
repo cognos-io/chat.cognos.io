@@ -18,8 +18,11 @@ import {
   throwError,
 } from 'rxjs';
 
+import { TranslocoService } from '@jsverse/transloco';
 import { Base64 } from 'js-base64';
 import { signalSlice } from 'ngxtension/signal-slice';
+
+import { CognosToastService } from '@cognos/ui-angular';
 
 import { ignorePocketbase404 } from '@app/operators/ignore-404';
 
@@ -67,6 +70,9 @@ export class ConversationService {
   private readonly _cryptoService = inject(CryptoService);
   private readonly _vaultService = inject(VaultService);
   private readonly _auth = inject(AuthService);
+  private endedTemporary = false;
+  private readonly toast = inject(CognosToastService);
+  private readonly i18n = inject(TranslocoService);
   private readonly _api = inject(CognosApiService);
   private readonly _router = inject(Router);
   private readonly _userPreferencesService = inject(UserPreferencesService);
@@ -88,6 +94,7 @@ export class ConversationService {
       // Clear conversation state when the user logs out
       this._auth.logout$.pipe(
         map(() => {
+          this.endedTemporary = false;
           return initialState;
         }),
       ),
@@ -133,9 +140,19 @@ export class ConversationService {
         this._vaultService.keyPair$.pipe(
           switchMap((keyPair) => {
             if (!keyPair) {
+              this.endedTemporary =
+                state().isTemporaryConversation && this._vaultService.wasLocked();
               return of(initialState);
             }
 
+            if (this.endedTemporary) {
+              this.endedTemporary = false;
+              this.toast.notify({
+                title: this.i18n.translate('chat.empty.saved'),
+                msg: this.i18n.translate('chat.empty.afterLock'),
+                duration: 6500,
+              });
+            }
             return this.fetchConversations().pipe(
               map((fetched) => {
                 const byId = new Map<string, Conversation>();
@@ -157,7 +174,7 @@ export class ConversationService {
       // When deleteConversation emits, delete the conversation
       (state) =>
         this.deleteConversation$.pipe(
-          switchMap((conversationId) =>
+          concatMap((conversationId) =>
             this.deleteConversation(conversationId).pipe(
               catchError((error) => {
                 console.error(error);
@@ -167,7 +184,19 @@ export class ConversationService {
                 let selectedConversationId = state().selectedConversationId;
                 if (conversationId === selectedConversationId) {
                   selectedConversationId = '';
+                  void this._router.navigate(['/']);
                 }
+                this.toast.notify({
+                  title: this.i18n.translate('chat.deleteChat.deleted'),
+                  duration: 8000,
+                  action: {
+                    label: this.i18n.translate('library.reviewUnused'),
+                    onClick: () =>
+                      void this._router.navigate(['/account/library'], {
+                        queryParams: { filter: 'unused' },
+                      }),
+                  },
+                });
 
                 return {
                   conversations: state().conversations.filter(

@@ -29,17 +29,14 @@ export interface SecurityModalLink {
 }
 
 /**
- * All copy for the panel. The component is presentational and i18n-agnostic —
- * the host passes already-translated strings (the library is not wired to
- * transloco), and, crucially, the region-aware `computeTitle`/`computeFlag` so
- * the compute-location step reflects the conversation's ACTUAL served region
- * instead of a hardcoded "Swiss compute".
+ * The host supplies localised copy and the listed region of the selected model.
  */
 export interface SecurityModalContent {
   title: string;
   items: SecurityModalItem[];
   caveatTitle: string;
   caveatCopy: string;
+  processingTitle?: string;
   flowDeviceTitle: string;
   flowEncryptedSub: string;
   flowReencryptedSub: string;
@@ -169,6 +166,21 @@ export const DEFAULT_SECURITY_MODAL_CONTENT: SecurityModalContent = {
               tone="text-subtlest"
             />
 
+            @if (content().processingTitle) {
+              <div class="cog-security-modal__step">
+                <cog-icon name="server" [size]="22" tone="text-subtle" />
+                <span class="cog-security-modal__step-title">Cognos</span>
+                <span class="cog-security-modal__step-sub">{{
+                  content().processingTitle
+                }}</span>
+              </div>
+              <cog-icon
+                class="cog-security-modal__arrow"
+                name="chevron-right"
+                [size]="18"
+                tone="text-subtlest"
+              />
+            }
             <div class="cog-security-modal__step cog-security-modal__step--active">
               <span class="cog-security-modal__step-flag" aria-hidden="true">
                 {{ content().computeFlag }}
@@ -328,7 +340,8 @@ export const DEFAULT_SECURITY_MODAL_CONTENT: SecurityModalContent = {
 
       .cog-security-modal__flow {
         display: grid;
-        grid-template-columns: 1fr auto 1fr auto 1fr;
+        grid-auto-flow: column;
+        grid-auto-columns: auto;
         align-items: center;
         gap: var(--cog-space-100);
       }
@@ -336,6 +349,8 @@ export const DEFAULT_SECURITY_MODAL_CONTENT: SecurityModalContent = {
       .cog-security-modal__step {
         display: grid;
         justify-items: center;
+        min-width: 0;
+        overflow-wrap: anywhere;
         gap: var(--cog-space-025);
         border: var(--cog-border-width) solid var(--cog-border);
         border-radius: var(--cog-radius-sm);
@@ -472,6 +487,7 @@ export const DEFAULT_SECURITY_MODAL_CONTENT: SecurityModalContent = {
 
       @media (max-width: 600px) {
         .cog-security-modal__flow {
+          grid-auto-flow: row;
           grid-template-columns: 1fr;
         }
 

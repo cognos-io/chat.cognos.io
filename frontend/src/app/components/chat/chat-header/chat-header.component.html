@@ -68,7 +68,7 @@
         />
 
         @if (menuItems().length) {
-          <div class="chat-header__menu-wrap">
+          <div class="chat-header__menu-wrap" tabindex="-1" (keydown)="menuKey($event)">
             <cog-icon-button
               name="more-horizontal"
               [title]="t('chat.header.menu')"

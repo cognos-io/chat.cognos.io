@@ -33,19 +33,17 @@ export const privacyReceiptLine = (
 export interface PrivacyPanelContentInputs {
   served: ServedModelInfo;
   temporary?: boolean;
+  allowedTier?: string;
   effectiveRetentionDays: number;
   securityUrl: string;
   subprocessorsUrl: string;
   t: TranslateFn;
 }
 
-// buildPrivacyPanelContent assembles the fully-translated, conversation-specific
-// content the presentational `cog-security-modal` renders. Keeping it here (pure,
-// input-driven) means the library component stays i18n-agnostic and this is unit
-// testable, while the region step and detail rows reflect the ACTUAL served
-// region instead of the old hardcoded "Swiss compute".
+// The model metadata describes a region, not a verified network path.
 export const buildPrivacyPanelContent = ({
   served,
+  allowedTier,
   temporary,
   effectiveRetentionDays,
   securityUrl,
@@ -61,32 +59,31 @@ export const buildPrivacyPanelContent = ({
     title: t('chat.privacy.title'),
     items: [
       {
-        icon: 'lock',
-        title: t(
-          temporary ? 'chat.empty.noHistory' : 'chat.privacy.items.stored.title',
-        ),
-        copy: t(
-          temporary ? 'chat.empty.incognitoBody' : 'chat.privacy.items.stored.copy',
-        ),
-      },
-      {
         icon: 'eye-off',
         title: t('chat.privacy.items.readable.title'),
-        copy: t('chat.privacy.items.readable.copy'),
+        copy:
+          t('chat.empty.live') +
+          ' ' +
+          t(temporary ? 'chat.empty.outcomeTemp' : 'chat.empty.outcomeSaved'),
       },
+      ...(!temporary
+        ? [
+            {
+              icon: 'lock' as const,
+              title: t('chat.privacy.items.stored.title'),
+              copy: t('chat.privacy.items.readable.copy'),
+            },
+          ]
+        : []),
       {
         icon: 'graduation-cap',
         title: t('chat.privacy.items.training.title'),
         copy: t('chat.privacy.items.training.copy'),
       },
-      {
-        icon: 'search',
-        title: t('chat.privacy.items.search.title'),
-        copy: t('chat.privacy.items.search.copy'),
-      },
     ],
     caveatTitle: t('chat.privacy.caveat.title'),
     caveatCopy: t('chat.privacy.caveat.copy'),
+    processingTitle: t('chat.privacy.flow.germany'),
     flowDeviceTitle: t('chat.privacy.flow.device'),
     flowEncryptedSub: t('chat.privacy.flow.encrypted'),
     flowReencryptedSub: t('chat.privacy.flow.reencrypted'),
@@ -102,15 +99,26 @@ export const buildPrivacyPanelContent = ({
       {
         icon: 'server',
         label: t('chat.privacy.rows.region'),
-        value: t('account.dataProcessing.tiers.' + tier + '.name'),
+        value: gatewayLabel(served.region, t),
       },
-      {
-        icon: 'eraser',
-        label: t('chat.privacy.rows.autoDelete'),
-        value: temporary
-          ? t('chat.empty.noHistory')
-          : autoDeleteValue(effectiveRetentionDays, t),
-      },
+      ...(allowedTier
+        ? [
+            {
+              icon: 'server' as const,
+              label: t('chat.privacy.rows.allowed'),
+              value: t('account.dataProcessing.tiers.' + allowedTier + '.name'),
+            },
+          ]
+        : []),
+      ...(!temporary
+        ? [
+            {
+              icon: 'eraser' as const,
+              label: t('chat.privacy.rows.autoDelete'),
+              value: autoDeleteValue(effectiveRetentionDays, t),
+            },
+          ]
+        : []),
     ],
     keysLabel: t('chat.privacy.keysLabel'),
     deviceKeyLabel: t('chat.privacy.deviceKey'),
