@@ -1,4 +1,4 @@
-# Move Cognos billing to Mollie
+# Move Cognos billing to Mollie and Quaderno
 
 OP-005 · Pre-launch implementation plan · 15 December 2026
 
@@ -7,11 +7,18 @@ are no live customers. Break the billing API and replace test fixtures as needed
 customer transfer, subscription imports, dual billing and legacy checkout compatibility.
 Charge customers worldwide in CHF only. Keep the [six offers](../launch-pricing.md) intact.
 
-**Recommended design.** Cognos schedules renewals, closes monthly Usage and owns invoices.
-Mollie collects the resulting amount through hosted card checkout and
-[on-demand recurring payments](https://docs.mollie.com/docs/recurring-payments).
-Use one scheduler. Do not also create Mollie Subscriptions. A second scheduler could collect
-the base fee twice and would complicate combining variable overages with renewals.
+## Agreed responsibilities
+
+| System   | Responsibility                                                                       |
+| -------- | ------------------------------------------------------------------------------------ |
+| Cognos   | Plans, entitlements, Seat counts, monthly Usage, renewal schedule and reconciliation |
+| Mollie   | Hosted checkout, mandates, CHF collections, refunds and disputes                     |
+| Quaderno | Tax calculation, numbered invoices, credit notes and managed EU and UK VAT filings   |
+
+Cognos sends the tax-inclusive amount to Mollie for checkout or an
+[on-demand recurring payment](https://docs.mollie.com/docs/recurring-payments).
+Keep one scheduler in Cognos. Disable any parallel Subscription schedules, automatic collection
+or duplicate invoice imports in either provider.
 
 ## 1. Prove international checkout before building around it
 
@@ -38,29 +45,54 @@ merchant profile. Public support for a payment method does not guarantee account
   refusal of recurring payments and customer recovery. Allow international billing addresses.
   Distinguish issuer refusal from an unsupported destination. Avoid promising every card works.
 
-## 2. Replace Paddle's merchant-of-record responsibilities
+## 2. Configure Quaderno for tax, invoices and managed filings
 
 [Mollie's agreement, section 5.3.3](https://www.mollie.com/legal/user-agreement) assigns tax
 assessment, collection, reporting and payment to the merchant. Treat Climacrux GmbH as seller.
 The existing Paddle refund policy and tax delegation cannot simply change names.
 
-- [ ] Choose a tax calculation and reporting service with CHF support. Have an adviser confirm Swiss
-      treatment, EU consumer VAT and
-      [non-Union OSS](https://vat-one-stop-shop.ec.europa.eu/one-stop-shop/register-oss_en), UK
-      rules and registration thresholds elsewhere. Maintain destination coverage for B2C and B2B,
-      including tax ID validation and exemptions. A Business Plan alone proves no tax status.
-- [ ] Collect only required billing details and location evidence. Determine tax and display
-  the legally required final price before agreement. Store the tax calculation, evidence,
-  seller, buyer, invoice lines and consent version separately from encrypted chat content.
-  Recalculate for renewals, Usage, changes and credits. Preserve original invoices.
-- [ ] Define registration, filing, remittance, retention, disputes, withdrawal and refund
-  ownership. Test a Swiss buyer, EU consumer, verified EU business and non-European buyer.
-  Handle unsupported destinations explicitly. If tax calculation fails, hold the affected
-  charge for review. Never assume zero tax or change a confirmed amount silently.
-- [ ] Produce numbered invoices, receipts and correcting credit notes. Keep customer amounts in CHF
-      even if a filing needs a local-currency equivalent. Test download permissions for Account
-      holders and Organisation Owners. Resolve
-      [legal sign-off](../legal/launch-approval-checklist.md) before public sales.
+### Tax setup and returns
+
+- [ ] Configure Climacrux GmbH in Quaderno as the Swiss seller. Verify CHF invoices, the
+  service classifications for subscriptions and excess Usage, active registrations and
+  effective dates with the tax adviser. Enable threshold alerts for other jurisdictions.
+- [ ] Enrol in [Quaderno managed filing](https://support.quaderno.io/article/1251-tax-compliance)
+      for EU VAT through
+      [non-Union OSS](https://vat-one-stop-shop.ec.europa.eu/one-stop-shop/register-oss_en) and
+      separately for UK VAT. Confirm registration or takeover, authority to file, start dates, first
+      periods and deadlines for each before opening those markets. Track Swiss VAT and other local
+      obligations separately. The managed filing scope covers EU OSS and UK VAT only.
+- [ ] Assign a Climacrux owner for each return. Confirm who remits the funds, in which
+  currency and by what date. Reconcile Quaderno's taxable sales, credits and tax by jurisdiction
+  to Cognos statements and Mollie payments before submission. Track filing acknowledgements
+  and payment receipts separately. Alert on missing records or approaching deadlines.
+- [ ] Confirm [software limits](https://support.quaderno.io/article/492-plans-pricing) and
+  [filing fees](https://support.quaderno.io/article/1350-tax-compliance-pricing) at onboarding.
+  Budget for API calls, overage invoices and credit notes as well as subscription renewals.
+
+### From quote to invoice
+
+1. Cognos builds a statement for one Account or Organisation. Collect required address,
+   location evidence and tax ID. Send only billing fields and generic line descriptions to
+   Quaderno. Keep Conversation content, Project names and Model activity private.
+2. Use the [Quaderno API](https://developers.quaderno.io/api/) to calculate tax before each
+   purchase, renewal, Seat adjustment and overage. Validate business status independently of
+   Plan choice. Record line periods, tax treatment, evidence, rounding and the agreed CHF
+   total. Show the total before checkout. Hold unsupported or failed calculations for review.
+   Never infer zero tax from a timeout.
+3. Collect the exact gross amount with Mollie. Verify payment server-side. For a normal
+   successful sale, issue one Quaderno invoice and record the verified payment once.
+   Use Quaderno's invoice number and PDF throughout Cognos. Reconcile net, tax and gross
+   to the statement in rappen. Escalate mismatches without charging again.
+4. If collection is deferred and Quaderno already issued an unpaid invoice, apply the later
+   payment to that document. Allocate combined collections across outstanding invoices.
+   Never invoice the same Usage again. Confirm issue dates and tax periods with the adviser.
+5. Link full and partial refunds to the original Mollie payment and Quaderno invoice. Issue
+   one matching credit note per confirmed refund using the original tax treatment. Preserve
+   final documents and reconcile adjustments in the appropriate filing period.
+
+Resolve [legal sign-off](../legal/launch-approval-checklist.md) for invoicing, evidence
+retention, withdrawal and refunds before public sales.
 
 ## 3. Define exactly what gets collected
 
@@ -103,11 +135,17 @@ never moves an allowance boundary. Examples below exclude tax and assume no prio
 - [ ] First add failing API and browser journeys to `e2e/tests/billing-api.spec.ts`,
   `organisations-api.spec.ts` and `frontend/e2e/billing-*.spec.ts`. Extend
   `backend/cmd/mock-ai-provider` with a fake Mollie checkout, method, mandate, payment,
-  refund and dispute lifecycle. Use a fake clock for a full year plus renewal.
+  refund and dispute lifecycle. Add a fake Quaderno service covering tax quotes, invoices,
+  payments and credits. Use a fake clock for a full year plus renewal.
+- [ ] Add a server-side Quaderno client in `backend/internal/quaderno/`. Persist the statement
+  and its tax snapshot, billing subject, Quaderno contact and document IDs, Mollie attempts
+  and allocations. Queue document work durably on confirmed payment. Enforce unique sale and
+  refund references. On ambiguous writes, reconcile before retrying or flag for review.
+  A Quaderno outage after payment must never trigger another debit or suspend paid access.
 - [ ] Replace `backend/internal/paddle` with a small Mollie client. Wire it in
   `backend/cmd/api/main.go` and `routes.go`. Use one Mollie Customer per billing subject,
   separate for an Account and each Organisation. Store the selected mandate, consent,
-  invoice, payment attempts and external references. Use opaque references in metadata.
+  statement, payment attempts and external references. Use opaque references in metadata.
   Keep credentials server-side and separate test and live modes.
 - [ ] In `backend/db/migrations/`, remove active Paddle-specific fields and collections
   through a forward migration. Rebuild disposable fixtures. Test fresh install and upgrade
@@ -125,7 +163,7 @@ never moves an allowance boundary. Examples below exclude tax and assume no prio
       and CHF. Process state changes once. Reconcile delayed, duplicated, unknown and out-of-order
       notifications. Neither the redirect nor a posted ID proves payment. Detect later refunds and
       chargebacks even after a payment was marked paid.
-- [ ] Persist each due invoice and a unique collection attempt before making a request.
+- [ ] Persist each due statement and a unique collection attempt before making a request.
   Use `sequenceType=recurring` and the verified Customer and mandate. Lock per subject and
   period, and enforce unique line sources. Reuse the same
   [idempotency key](https://docs.mollie.com/reference/api-idempotency) for uncertain retries
@@ -151,6 +189,10 @@ never moves an allowance boundary. Examples below exclude tax and assume no prio
   Organisation billing. Require Owner approval for Organisation changes. Cover direct API
   denials and update [API permissions](../api-permissions.md). Show next renewal and next
   monthly close separately, with accrued excess and any outstanding balance.
+- [ ] Show tax and the gross CHF total in Angular. Serve Quaderno invoices and credit notes
+  through authorised backend routes. Test cross-Account and cross-Organisation denials.
+  Show pending documents after payment without prompting another checkout. Choose a single
+  invoice email sender and document Quaderno's data processing in the privacy notice.
 - [ ] Remove Paddle.js, logos, frontend tokens, analytics events and obsolete CSP rules.
   Update the Astro pricing and business pages, Terms, privacy notice, guides, screenshots,
   billing emails and Markdown versions in all six locales. Verify accessible focus and
@@ -161,14 +203,20 @@ never moves an allowance boundary. Examples below exclude tax and assume no prio
 - [ ] In the separate infrastructure repo review `tofu/paddle_cognos.tf`,
   `tofu/modules/cognos_paddle_catalogue/`, provider aliases, outputs, inventory and CI.
   Remove Cognos-only Paddle provisioning after reviewing the plan for shared resources.
-  Configure Mollie secrets and public HTTPS callbacks per environment. Verify no old
-  collector is running before enabling any new one.
+  Configure Mollie callbacks and separate server credentials for Mollie and Quaderno in each
+  environment. Verify no old collector is running before enabling any new one.
 
 ## 6. Acceptance and launch
 
 - [ ] Run the [pricing checks](./pricing-rollout.md#7-verify-and-hand-off-payment-collection)
-  plus Mollie test-mode journeys. Verify all six offers, CHF rejection cases, the invoice
-  table, month-end and leap dates, Seat changes, mandate replacement and missed webhooks.
+  plus Mollie test-mode and Quaderno sandbox journeys. Verify all six offers, CHF rejection
+  cases, the invoice table, month-end and leap dates, Seat changes, mandate replacement and
+  missed webhooks.
+- [ ] Test Swiss, EU consumer, verified EU business, UK and other international sales.
+  Cover invalid tax IDs, failed quotes, rounding, duplicate callbacks, delayed invoice
+  creation, deferred balances and partial refunds. Reconcile a sample EU OSS return and a
+  separate UK VAT return to their underlying invoices and credits. Verify filing coverage
+  and remittance ownership for both before launch.
 - [ ] With an approved merchant profile, obtain controlled live evidence for an international
   CHF checkout, variable recurring debit, cancellation, refund and bank reconciliation.
   Simulate annual timing with the test clock. A full year of live trading is unnecessary.
