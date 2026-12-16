@@ -237,9 +237,10 @@ import {
     }
     .conversation-detail__privacy button[aria-haspopup],
     .conversation-detail__privacy button[aria-checked='true'] {
-      background: var(--cog-success-bg);
-      color: var(--cog-success-text);
-      border-color: var(--cog-success-border);
+      background: var(--cog-shell-yellow);
+      color: var(--cog-shell-ink);
+      border-color: var(--cog-shell-yellow);
+      font-weight: var(--cog-fw-semibold);
     }
     .conversation-detail__disclosure {
       flex-basis: 100%;

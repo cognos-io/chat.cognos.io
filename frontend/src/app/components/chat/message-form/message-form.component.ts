@@ -309,10 +309,6 @@ interface RedactionPreviewGroup {
                 </li>
               }
             </ul>
-            <app-request-preview
-              [disabled]="!canSendMessage()"
-              [compose]="previewRequest"
-            />
           }
 
           @if (composerTools.autoSwitchNotice(); as notice) {
@@ -393,7 +389,7 @@ interface RedactionPreviewGroup {
               (scroll)="onComposerScroll($event)"
             ></textarea>
           </div>
-          @if (showChange() || showShortcut() || (isMobile() && canSuggest())) {
+          @if (showChange() || showShortcut()) {
             <div class="message-form__hints">
               @if (showChange()) {
                 <button type="button" (click)="changeSuggestion()">
@@ -441,9 +437,14 @@ interface RedactionPreviewGroup {
                   <span>
                     @if (redactionActiveCount() > 0) {
                       {{
-                        t('chat.composer.redaction.summary', {
-                          count: redactionActiveCount(),
-                        })
+                        t(
+                          redactionActiveCount() === 1
+                            ? 'chat.composer.redaction.one'
+                            : 'chat.composer.redaction.summary',
+                          {
+                            count: redactionActiveCount(),
+                          }
+                        )
                       }}
                     } @else {
                       {{ t('chat.composer.redaction.none') }}
@@ -545,6 +546,17 @@ interface RedactionPreviewGroup {
               }
             </div>
           }
+
+          <app-request-preview
+            [disabled]="
+              !canSendMessage() ||
+              isStreaming() ||
+              (!hasDraft() && !attachments.attachments().length)
+            "
+            [withFiles]="attachments.attachments().length > 0"
+            [redactionEnabled]="redactionEnabled()"
+            [compose]="previewRequest"
+          />
 
           <div class="message-form__controls">
             <button
@@ -863,8 +875,18 @@ interface RedactionPreviewGroup {
         <div class="message-form__meta">
           @if (!temporary()) {
             <span class="message-form__security">
-              <cog-icon name="lock" [size]="12" tone="text-subtlest" />
-              <span>{{ t('chat.composer.encrypted') }}</span>
+              <cog-icon
+                [name]="_conversationService.conversation() ? 'eye' : 'lock'"
+                [size]="12"
+                tone="text-subtlest"
+              />
+              <span>{{
+                t(
+                  _conversationService.conversation()
+                    ? 'chat.empty.live'
+                    : 'chat.composer.encrypted'
+                )
+              }}</span>
             </span>
           }
           @if (!auth.needsEmailVerification()) {
@@ -972,15 +994,19 @@ interface RedactionPreviewGroup {
       gap: var(--cog-space-100);
     }
 
+    .message-form__attach-menu,
+    .message-form__reasoning-menu {
+      border: var(--cog-border-width) solid var(--cog-border);
+      border-radius: var(--cog-radius-md);
+      background: var(--cog-surface);
+      box-shadow: var(--cog-shadow-overlay);
+    }
+
     .message-form__attach-menu {
       display: grid;
       gap: var(--cog-space-050);
       width: min(220px, calc(100vw - var(--cog-space-200)));
       padding: var(--cog-space-050);
-      border: var(--cog-border-width) solid var(--cog-border);
-      border-radius: var(--cog-radius-md);
-      background: var(--cog-surface);
-      box-shadow: var(--cog-shadow-overlay);
     }
 
     .message-form__attach-menu-item {
@@ -1042,12 +1068,6 @@ interface RedactionPreviewGroup {
       border-color: var(--cog-danger);
     }
 
-    .message-form__chip-name {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
     .message-form__chip-size,
     .message-form__chip-status {
       color: var(--cog-text-subtle);
@@ -1064,17 +1084,26 @@ interface RedactionPreviewGroup {
       cursor: help;
     }
 
+    .message-form__chip-remove,
+    .message-form__model-switch-dismiss,
+    .message-form__redaction-remove,
+    .message-form__redaction-summary {
+      border: 0;
+      background: transparent;
+      color: var(--cog-text-subtle);
+      cursor: pointer;
+    }
+
     .message-form__chip-remove {
       display: inline-flex;
       align-items: center;
-      border: 0;
-      background: transparent;
-      cursor: pointer;
       padding: 0;
-      color: var(--cog-text-subtle);
     }
 
-    .message-form__chip-remove:hover {
+    .message-form__chip-remove:hover,
+    .message-form__model-switch-dismiss:hover,
+    .message-form__redaction-remove:hover,
+    .message-form__redaction-summary:hover {
       color: var(--cog-text);
     }
 
@@ -1111,14 +1140,6 @@ interface RedactionPreviewGroup {
       align-items: center;
       justify-content: center;
       padding: var(--cog-space-025);
-      border: 0;
-      background: transparent;
-      color: var(--cog-text-subtle);
-      cursor: pointer;
-    }
-
-    .message-form__model-switch-dismiss:hover {
-      color: var(--cog-text);
     }
 
     .model-sheet-backdrop {
@@ -1140,14 +1161,16 @@ interface RedactionPreviewGroup {
       position: relative;
       display: grid;
       gap: var(--cog-space-150);
-      border: var(--cog-border-width-strong) solid var(--cog-border);
-      border-radius: var(--cog-radius-sm);
+      border: var(--cog-border-width) solid var(--cog-border-bold);
+      border-radius: var(--cog-radius-lg);
+      box-shadow: var(--cog-shadow-raised);
       background: var(--cog-surface);
       padding: var(--cog-space-150);
       transition: border-color var(--cog-dur-fast) var(--cog-ease-standard);
     }
 
     .message-form__panel:focus-within {
+      box-shadow: 0 0 0 var(--cog-border-width) var(--cog-brand);
       border-color: var(--cog-brand);
     }
 
@@ -1164,21 +1187,26 @@ interface RedactionPreviewGroup {
       border: 0;
     }
 
-    .message-form__textarea {
-      width: 100%;
+    /* Keep the overlay and input aligned when text wraps or scrolls. */
+    .message-form__textarea,
+    .message-form__highlights {
       box-sizing: border-box;
-      resize: none;
-      border: 0;
-      background: transparent;
-      color: var(--cog-text);
-      font: inherit;
-      line-height: var(--cog-lh-body-lg);
-      outline: 0;
       padding: 0;
       white-space: pre-wrap;
       overflow-wrap: break-word;
       word-break: normal;
       scrollbar-gutter: stable;
+      font: inherit;
+      line-height: var(--cog-lh-body-lg);
+    }
+
+    .message-form__textarea {
+      width: 100%;
+      resize: none;
+      border: 0;
+      background: transparent;
+      color: var(--cog-text);
+      outline: 0;
     }
 
     .message-form__textarea::placeholder {
@@ -1187,29 +1215,20 @@ interface RedactionPreviewGroup {
 
     .message-form__editor {
       position: relative;
+      font-size: var(--cog-fs-h-sm);
     }
 
     .message-form__highlights {
       position: absolute;
       inset: 0;
-      box-sizing: border-box;
       margin: 0;
-      padding: 0;
       overflow: hidden;
       pointer-events: none;
-      white-space: pre-wrap;
-      overflow-wrap: break-word;
-      word-break: normal;
-      /* Reserve the same gutter the textarea's scrollbar occupies so both
-         layers wrap at the identical column. */
-      scrollbar-gutter: stable;
-      font: inherit;
-      line-height: var(--cog-lh-body-lg);
       color: transparent;
     }
 
     .message-form__highlights ::ng-deep mark {
-      background-color: var(--cog-loz-purple-bg);
+      background-color: var(--cog-selected-bg);
       color: transparent;
       border-radius: var(--cog-radius-xs);
     }
@@ -1225,10 +1244,13 @@ interface RedactionPreviewGroup {
         gap: var(--cog-space-050);
         padding: var(--cog-space-075);
       }
-      .message-form__textarea {
-        max-height: 3lh;
+      /* Override the CDK autosize inline limits in landscape so the reply stays in view. */
+      .message-form__editor .message-form__textarea {
+        min-height: 1lh !important;
+        max-height: 2lh !important;
       }
     }
+
     .message-form__hints {
       display: flex;
       min-height: var(--cog-space-300);
@@ -1237,6 +1259,13 @@ interface RedactionPreviewGroup {
       font-size: var(--cog-fs-caption);
       color: var(--cog-text-subtle);
     }
+    @media (hover: none) and (pointer: coarse) {
+      .message-form__hints span,
+      .message-form__hints:not(:has(button)) {
+        display: none;
+      }
+    }
+
     .message-form__hints button {
       border: 0;
       background: transparent;
@@ -1251,7 +1280,7 @@ interface RedactionPreviewGroup {
       flex-wrap: wrap;
     }
 
-    /* The Tools button turns a slightly-transparent green while its dropdown is
+    /* The Tools button gets a subtle tint while its dropdown is
        open, matching the model/persona triggers' open affordance. */
     .message-form__tools {
       transition:
@@ -1274,10 +1303,6 @@ interface RedactionPreviewGroup {
       min-width: 17rem;
       max-width: 22rem;
       padding: var(--cog-space-075);
-      border: var(--cog-border-width) solid var(--cog-border);
-      border-radius: var(--cog-radius-md);
-      background: var(--cog-surface);
-      box-shadow: var(--cog-shadow-overlay);
     }
 
     .message-form__reasoning-menu-heading {
@@ -1328,7 +1353,8 @@ interface RedactionPreviewGroup {
       color: var(--cog-brand);
     }
 
-    .message-form__reasoning-option-text {
+    .message-form__reasoning-option-text,
+    .message-form__locked-copy {
       display: grid;
       gap: var(--cog-space-025);
       flex: 1;
@@ -1356,7 +1382,8 @@ interface RedactionPreviewGroup {
       gap: var(--cog-space-100);
     }
 
-    .message-form__redaction-head {
+    .message-form__redaction-head,
+    .message-form__redaction-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1368,17 +1395,9 @@ interface RedactionPreviewGroup {
       align-items: center;
       gap: var(--cog-space-075);
       align-self: start;
-      border: 0;
-      background: transparent;
       padding: 0;
-      color: var(--cog-text-subtle);
       font: inherit;
       font-size: var(--cog-fs-caption);
-      cursor: pointer;
-    }
-
-    .message-form__redaction-summary:hover {
-      color: var(--cog-text);
     }
 
     .message-form__redaction-list {
@@ -1390,10 +1409,6 @@ interface RedactionPreviewGroup {
     }
 
     .message-form__redaction-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--cog-space-100);
       flex-wrap: wrap;
     }
 
@@ -1431,20 +1446,12 @@ interface RedactionPreviewGroup {
     }
 
     .message-form__redaction-remove {
-      border: 0;
-      background: transparent;
       padding: 0;
-      color: var(--cog-text-subtle);
       font: inherit;
       font-size: var(--cog-fs-caption);
       text-decoration: underline;
-      cursor: pointer;
       justify-self: end;
       white-space: nowrap;
-    }
-
-    .message-form__redaction-remove:hover {
-      color: var(--cog-text);
     }
 
     .message-form__redaction-remembered {
@@ -1508,14 +1515,18 @@ interface RedactionPreviewGroup {
       outline-offset: var(--cog-border-width-strong);
     }
 
-    .message-form__persona-name {
+    .message-form__persona-name,
+    .message-form__chip-name {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+
+    .message-form__persona-name {
       font-weight: var(--cog-fw-semibold);
     }
 
-    @media (max-width: 767px) {
+    @media (max-width: 599px) {
       .message-form__persona {
         flex-basis: 100%;
         inline-size: 100%;
@@ -1555,13 +1566,6 @@ interface RedactionPreviewGroup {
       border-radius: var(--cog-radius-pill);
       background: var(--cog-surface);
       border: var(--cog-border-width) solid var(--cog-border);
-    }
-
-    .message-form__locked-copy {
-      display: grid;
-      gap: var(--cog-space-025);
-      flex: 1;
-      min-width: 0;
     }
 
     .message-form__locked-title {
@@ -1606,9 +1610,6 @@ interface RedactionPreviewGroup {
     .message-form__meta {
       justify-content: space-between;
       flex-wrap: wrap;
-    }
-
-    .message-form__meta {
       color: var(--cog-text-subtlest);
       font-size: var(--cog-fs-caption);
       line-height: var(--cog-lh-caption);
@@ -2033,6 +2034,7 @@ export class MessageFormComponent {
   });
 
   private readonly _redactionService = inject(RedactionService);
+  protected readonly redactionEnabled = this._redactionService.enabled;
   private readonly _vault = inject(VaultService);
   private readonly _library = inject(AttachmentLibraryService);
 
@@ -2087,6 +2089,8 @@ export class MessageFormComponent {
     this.messageForm.controls.content.valueChanges,
     { initialValue: '' },
   );
+
+  protected readonly hasDraft = computed(() => this._liveDraft().trim().length > 0);
 
   // Eye toggle: paint the values that will be redacted directly in the composer.
   readonly highlightRedactions = signal(false);

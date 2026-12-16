@@ -2,35 +2,53 @@ import { Component, inject, input, signal } from '@angular/core';
 
 import { TranslocoModule } from '@jsverse/transloco';
 
-import { CognosDialogSurfaceComponent } from '@cognos/ui-angular';
+import { CognosDialogSurfaceComponent, CognosIconComponent } from '@cognos/ui-angular';
 
 import { MessageRequest, MessageService } from '@app/services/message.service';
 
 @Component({
   selector: 'app-request-preview',
-  imports: [CognosDialogSurfaceComponent, TranslocoModule],
+  imports: [CognosDialogSurfaceComponent, CognosIconComponent, TranslocoModule],
   template: `
     <ng-container *transloco="let t">
+      @let title = t(withFiles() ? 'chat.preview.title' : 'chat.preview.message');
+      <span class="request-preview-status" [class.is-off]="!redactionEnabled()">
+        <cog-icon [name]="redactionEnabled() ? 'shield-check' : 'eye'" [size]="15" />
+        {{ t(redactionEnabled() ? 'chat.preview.on' : 'chat.preview.off') }}
+      </span>
       <button
+        aria-haspopup="dialog"
         type="button"
         class="request-preview-action"
         [disabled]="disabled()"
         (click)="openPreview(previewDialog)"
       >
-        {{ t('chat.preview.title') }}
+        {{ title }}
       </button>
       <dialog
         #previewDialog
         class="request-preview"
-        [attr.aria-label]="t('chat.preview.title')"
+        [attr.aria-label]="title"
         (close)="clearPreview()"
       >
         <cog-dialog-surface
-          [title]="t('chat.preview.title')"
+          [title]="title"
           [closeLabel]="t('common.close')"
           (close)="previewDialog.close()"
         >
-          <p>{{ t('chat.preview.scope') }}</p>
+          @if (withFiles()) {
+            <p>{{ t('chat.preview.scope') }}</p>
+          } @else {
+            <p>
+              {{
+                t(
+                  redactionEnabled()
+                    ? 'chat.preview.draftScope'
+                    : 'chat.preview.offScope'
+                )
+              }}
+            </p>
+          }
           @if (preview(); as prepared) {
             <pre>{{ prepared.prompt }}</pre>
             @for (file of prepared.files; track $index) {
@@ -56,7 +74,26 @@ import { MessageRequest, MessageService } from '@app/services/message.service';
   `,
   styles: `
     :host {
-      display: grid;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      column-gap: var(--cog-space-100);
+      font-size: var(--cog-fs-body-sm);
+    }
+    .request-preview-status {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--cog-space-050);
+      color: var(--cog-text-subtle);
+    }
+    .request-preview-status.is-off {
+      color: var(--cog-warning-text);
+      font-weight: var(--cog-fw-semibold);
+    }
+    .request-preview-action:focus-visible {
+      outline: var(--cog-border-width-strong) solid var(--cog-brand);
+      outline-offset: var(--cog-space-025);
     }
     .request-preview-action {
       background: transparent;
@@ -64,10 +101,16 @@ import { MessageRequest, MessageService } from '@app/services/message.service';
       border: 0;
       cursor: pointer;
       font-size: var(--cog-fs-body-sm);
-      padding: var(--cog-space-075);
+      padding-block: var(--cog-space-075);
+      font-weight: var(--cog-fw-semibold);
+      text-decoration: underline;
+      text-underline-offset: var(--cog-space-050);
+      text-decoration-color: var(--cog-selected-border);
     }
     .request-preview-action:disabled {
-      color: var(--cog-text-muted);
+      color: var(--cog-text-subtlest);
+      font-weight: var(--cog-fw-regular);
+      text-decoration: none;
       cursor: default;
     }
     .request-preview {
@@ -75,17 +118,21 @@ import { MessageRequest, MessageService } from '@app/services/message.service';
       border: none;
       margin: auto;
       max-height: 85dvh;
+      width: min(94vw, 38rem);
       max-width: 94vw;
       background: var(--cog-surface);
       color: var(--cog-text);
-      border-radius: var(--cog-radius-md);
+      border-radius: var(--cog-radius-lg);
       overflow-wrap: anywhere;
     }
     .request-preview pre {
       white-space: pre-wrap;
       overflow-wrap: anywhere;
-      padding: var(--cog-space-100);
-      background: var(--cog-input-bg);
+      margin-block: var(--cog-space-150);
+      padding: var(--cog-space-200);
+      border-radius: var(--cog-radius-md);
+      color: var(--cog-selected-text);
+      background: var(--cog-selected-bg);
       font-size: var(--cog-fs-body-sm);
     }
 
@@ -95,6 +142,8 @@ import { MessageRequest, MessageService } from '@app/services/message.service';
   `,
 })
 export class RequestPreview {
+  readonly withFiles = input.required<boolean>();
+  readonly redactionEnabled = input.required<boolean>();
   readonly disabled = input.required<boolean>();
   readonly compose = input.required<() => MessageRequest>();
   private readonly messageService = inject(MessageService);
@@ -119,8 +168,8 @@ export class RequestPreview {
     const revision = ++this.previewRevision;
     this.previewDialog = dialog;
     dialog.showModal();
-    const request = this.compose()();
     try {
+      const request = this.compose()();
       const prompt = await this.messageService.previewPrompt(request);
       if (revision === this.previewRevision)
         this.preview.set({ prompt, files: request.attachmentContexts ?? [] });

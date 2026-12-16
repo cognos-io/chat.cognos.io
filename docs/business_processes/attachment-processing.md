@@ -100,8 +100,12 @@ matches. If a reused file has no mapping list, the browser cannot confirm a chec
 warns that the text will be sent without Redaction. Files without extracted text have
 no text check.
 
-**Preview message and files** runs the send-time text preparation locally. It shows
-this prompt and the selected files, including the names sent in the request.
+**What the AI sees** prepares the current Message locally, including follow-ups.
+Opening the preview sends nothing and does not save new Redaction mappings. With
+Redaction off, the preview shows the full text and warns the Account holder.
+
+When files are attached, **Preview message and files** also shows the extracted
+text and the names sent in the request.
 Filenames are not redacted. New placeholder codes can differ at send time. The
 preview excludes earlier messages, system instructions and the server's wrapping
 and size limits. Images and original binary files have no text preview.

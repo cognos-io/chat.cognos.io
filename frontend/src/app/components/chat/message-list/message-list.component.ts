@@ -68,10 +68,6 @@ import { expiringDurations } from '../temporary-message-dialog/temporary-message
         <app-message-list-item [message]="message"></app-message-list-item>
       } @empty {
         <div class="message-list__empty-shell">
-          <div class="message-list__circle message-list__circle--one"></div>
-          <div class="message-list__circle message-list__circle--two"></div>
-          <div class="message-list__circle message-list__circle--three"></div>
-
           <div class="message-list__empty">
             @if (
               firstValueJourney.visible() &&
@@ -170,48 +166,10 @@ import { expiringDurations } from '../temporary-message-dialog/temporary-message
       margin-top: var(--cog-space-150);
     }
 
-    .message-list__circle {
-      position: absolute;
-      border-radius: var(--cog-radius-pill);
-      filter: blur(52px);
-      opacity: 0.5;
-    }
-
-    .message-list__circle--one {
-      top: 15%;
-      left: 8%;
-      width: 140px;
-      height: 140px;
-      background: color-mix(in srgb, var(--cog-info) 20%, transparent);
-    }
-
-    .message-list__circle--two {
-      right: 12%;
-      bottom: 10%;
-      width: 180px;
-      height: 180px;
-      background: color-mix(in srgb, var(--cog-loz-purple-fg) 20%, transparent);
-    }
-
-    .message-list__circle--three {
-      top: 34%;
-      right: 16%;
-      width: 120px;
-      height: 120px;
-      background: color-mix(in srgb, var(--cog-success) 18%, transparent);
-    }
-
     @media (max-width: 767px) {
       .message-list__empty-shell,
       .message-list__empty {
         gap: var(--cog-space-200);
-      }
-
-      .message-list__circle--one,
-      .message-list__circle--two,
-      .message-list__circle--three {
-        width: 96px;
-        height: 96px;
       }
     }
   `,

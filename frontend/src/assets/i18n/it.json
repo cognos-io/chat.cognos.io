@@ -593,7 +593,8 @@
     },
     "composer": {
       "redaction": {
-        "summary": "{{ count }} valore/i sensibile/i verrà oscurato prima dell’invio",
+        "one": "{{ count }} dato nascosto",
+        "summary": "{{ count }} dati nascosti",
         "none": "Invio senza oscuramento",
         "redact": "Oscura",
         "showHighlight": "Mostra cosa verrà oscurato",
@@ -1221,6 +1222,11 @@
     "discardDraft": "Vuoi uscire da questa chat? Il testo che non hai inviato andrà perso.",
     "preview": {
       "title": "Anteprima del messaggio e dei file",
+      "on": "Oscuramento attivo",
+      "off": "Oscuramento disattivato",
+      "message": "Quello che vede l’IA",
+      "draftScope": "Vedi solo questa bozza. Controlla nomi, indirizzi e riferimenti. Cognos e il fornitore di IA possono leggere il testo intorno ai codici. I codici possono cambiare. Dopo l’invio il browser ti mostra di nuovo i dati nascosti.",
+      "offScope": "L’oscuramento è disattivato. Cognos e il fornitore di IA possono leggere l’intero messaggio. Controllalo prima di inviarlo.",
       "scope": "Anteprima locale del messaggio e del testo estratto. Non sono ancora stati inviati al modello. I codici possono cambiare. Controlla se restano dati da nascondere. Sono esclusi i messaggi precedenti e le istruzioni di sistema.",
       "filename": "Nome inviato al posto del nome originale del file",
       "binary": "L’immagine o il file originale è incluso. L’anteprima non può mostrarne o oscurarne il contenuto.",
@@ -1771,8 +1777,8 @@
         "prompt": "Quale decisione devi prendere?"
       },
       "draft": {
-        "title": "Scrivere o migliorare qualcosa",
-        "description": "Crea un testo chiaro per il suo pubblico.",
+        "title": "Scrivi o migliora un’e-mail",
+        "description": "Chiedi informazioni su una fattura o rispondi a un cliente.",
         "prompt": "A chi scrivi e cosa vuoi dire?"
       },
       "plan": {

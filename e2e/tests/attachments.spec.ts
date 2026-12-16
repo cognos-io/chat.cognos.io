@@ -154,7 +154,7 @@ test.describe('composer attachments', () => {
     await expect(chip.getByText(iban)).toBeVisible();
     await chip.locator('summary').click();
     await page.getByLabel(COMPOSER_LABEL).fill(email);
-    const promptStatus = page.getByText(/Redacting 1 sensitive value/);
+    const promptStatus = page.getByText(/Hiding 1 detail/);
     await expect(promptStatus).toBeVisible();
     await page.getByLabel(COMPOSER_LABEL).clear();
     await expect(promptStatus).toBeHidden();
@@ -254,7 +254,7 @@ test.describe('composer attachments', () => {
     const prompt = 'My name is John Doe. What is my name?';
     await page.getByLabel(COMPOSER_LABEL).fill(prompt);
     await expect(page.locator('.message-form__redaction')).toContainText(
-      'Redacting 1 sensitive value',
+      'Hiding 1 detail',
     );
 
     const send = page.getByRole('button', { name: /^send$/i });

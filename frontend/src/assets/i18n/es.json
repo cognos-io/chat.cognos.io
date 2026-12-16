@@ -593,7 +593,8 @@
     },
     "composer": {
       "redaction": {
-        "summary": "Se redactarán {{ count }} valor(es) sensible(s) antes de enviar",
+        "one": "{{ count }} dato oculto",
+        "summary": "{{ count }} datos ocultos",
         "none": "Enviar sin redacción",
         "redact": "Redactar",
         "showHighlight": "Mostrar lo que se redactará",
@@ -1221,6 +1222,11 @@
     "discardDraft": "¿Salir de este chat? Se perderá el texto que no has enviado.",
     "preview": {
       "title": "Vista previa del mensaje y los archivos",
+      "on": "Ocultación activa",
+      "off": "Ocultación inactiva",
+      "message": "Lo que ve la IA",
+      "draftScope": "Solo se muestra este borrador. Revisa nombres, direcciones y referencias. Cognos y el proveedor de IA pueden leer el texto que rodea a los códigos. Los códigos pueden cambiar. Tras el envío, tu navegador vuelve a mostrarte los datos ocultos.",
+      "offScope": "La ocultación está desactivada. Cognos y el proveedor de IA pueden leer todo el mensaje. Revísalo antes de enviarlo.",
       "scope": "Vista local del mensaje y del texto extraído. Aún no se han enviado al modelo. Los códigos pueden cambiar. Comprueba si falta ocultar algún dato. Se excluyen los mensajes anteriores y las instrucciones del sistema.",
       "filename": "Nombre enviado en lugar del nombre de archivo original",
       "binary": "Se incluye la imagen o el archivo original. Esta vista no puede mostrar ni ocultar su contenido.",
@@ -1771,8 +1777,8 @@
         "prompt": "¿Qué decisión estás valorando?"
       },
       "draft": {
-        "title": "Redactar o mejorar algo",
-        "description": "Da forma a un texto claro para su público.",
+        "title": "Redactar o mejorar un correo",
+        "description": "Consulta una factura o responde a un cliente.",
         "prompt": "¿A quién escribes y qué quieres decirle?"
       },
       "plan": {

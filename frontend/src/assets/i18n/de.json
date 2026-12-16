@@ -593,7 +593,8 @@
     },
     "composer": {
       "redaction": {
-        "summary": "{{ count }} sensible(r) Wert(e) werden vor dem Senden geschwärzt",
+        "one": "{{ count }} Angabe wird verborgen",
+        "summary": "{{ count }} Angaben werden verborgen",
         "none": "Senden ohne Schwärzung",
         "redact": "Schwärzen",
         "showHighlight": "Anzeigen, was geschwärzt wird",
@@ -1221,6 +1222,11 @@
     "discardDraft": "Diesen Chat verlassen? Dein ungesendeter Text geht verloren.",
     "preview": {
       "title": "Nachricht und Dateien ansehen",
+      "on": "Schwärzung aktiv",
+      "off": "Schwärzung aus",
+      "message": "Was die KI sieht",
+      "draftScope": "Du siehst hier nur diesen Entwurf. Prüfe Namen, Adressen und Referenznummern. Cognos und der KI-Anbieter können den Text um die Codes lesen. Die Codes können sich ändern. Nach dem Senden zeigt dein Browser dir die verborgenen Angaben wieder an.",
+      "offScope": "Die Schwärzung ist aus. Cognos und der KI-Anbieter können die ganze Nachricht lesen. Prüfe sie vor dem Senden.",
       "scope": "Lokale Vorschau dieser Nachricht und des extrahierten Texts. Noch wurde nichts davon ans Modell gesendet. Platzhalter können sich ändern. Prüfe, ob etwas übersehen wurde. Frühere Nachrichten und Systemanweisungen fehlen in der Vorschau.",
       "filename": "Name anstelle des ursprünglichen Dateinamens",
       "binary": "Das Bild oder die Originaldatei wird mitgesendet. Diese Vorschau kann den Inhalt weder anzeigen noch schwärzen.",
@@ -1771,8 +1777,8 @@
         "prompt": "Welche Entscheidung steht an?"
       },
       "draft": {
-        "title": "Etwas entwerfen oder verbessern",
-        "description": "Formuliere einen klaren Text für sein Publikum.",
+        "title": "E-Mail schreiben oder verbessern",
+        "description": "Frag zu einer Rechnung nach oder beantworte eine Kundenanfrage.",
         "prompt": "Wem schreibst du und was möchtest du sagen?"
       },
       "plan": {

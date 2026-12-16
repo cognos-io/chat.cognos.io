@@ -593,7 +593,8 @@
     },
     "composer": {
       "redaction": {
-        "summary": "{{ count }} valeur(s) sensible(s) seront masquée(s) avant l’envoi",
+        "one": "{{ count }} donnée masquée",
+        "summary": "{{ count }} données masquées",
         "none": "Envoi sans masquage",
         "redact": "Masquer",
         "showHighlight": "Afficher ce qui sera masqué",
@@ -1221,6 +1222,11 @@
     "discardDraft": "Quitter cette discussion ? Le texte que vous n’avez pas envoyé sera perdu.",
     "preview": {
       "title": "Aperçu du message et des fichiers",
+      "on": "Masquage activé",
+      "off": "Masquage désactivé",
+      "message": "Ce que l’IA voit",
+      "draftScope": "Seul ce brouillon est affiché. Vérifiez les noms, adresses et références. Cognos et le fournisseur d’IA peuvent lire le texte autour des codes. Les codes peuvent changer. Après l’envoi, votre navigateur réaffiche les éléments masqués pour vous.",
+      "offScope": "Le masquage est désactivé. Cognos et le fournisseur d’IA peuvent lire tout ce message. Vérifiez-le avant l’envoi.",
       "scope": "Aperçu local du message et du texte extrait. Rien de cet aperçu n’a encore été envoyé au modèle. Les codes de remplacement peuvent changer. Vérifiez les oublis. Les messages précédents et les instructions système sont exclus.",
       "filename": "Nom envoyé à la place du nom de fichier d’origine",
       "binary": "L’image ou le fichier original est inclus. Cet aperçu ne peut ni afficher ni masquer son contenu.",
@@ -1771,8 +1777,8 @@
         "prompt": "Quelle décision devez-vous prendre ?"
       },
       "draft": {
-        "title": "Rédiger ou améliorer un texte",
-        "description": "Créez un texte clair et adapté à son public.",
+        "title": "Rédiger ou améliorer un e-mail",
+        "description": "Relancez une facture ou répondez à un client.",
         "prompt": "À qui écrivez-vous et que souhaitez-vous dire ?"
       },
       "plan": {

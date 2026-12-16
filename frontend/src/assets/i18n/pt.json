@@ -593,7 +593,8 @@
     },
     "composer": {
       "redaction": {
-        "summary": "A ocultar {{ count }} valor(es) sensível(eis) antes de enviar",
+        "one": "{{ count }} dado oculto",
+        "summary": "{{ count }} dados ocultos",
         "none": "Enviar sem ocultação",
         "redact": "Ocultar",
         "showHighlight": "Mostrar o que será ocultado",
@@ -1221,6 +1222,11 @@
     "discardDraft": "Sair desta conversa? Vais perder o texto que ainda não enviaste.",
     "preview": {
       "title": "Pré-visualizar mensagem e ficheiros",
+      "on": "Ocultação ativa",
+      "off": "Ocultação inativa",
+      "message": "O que a IA vê",
+      "draftScope": "Só vês este rascunho. Revê os nomes, as moradas e as referências. O Cognos e o fornecedor de IA podem ler o texto à volta dos códigos. Os códigos podem mudar. Após o envio, o navegador volta a mostrar-te os dados ocultos.",
+      "offScope": "A ocultação está desativada. O Cognos e o fornecedor de IA podem ler toda a mensagem. Revê a mensagem antes de a enviares.",
       "scope": "Pré-visualização local da mensagem e do texto extraído. Ainda não foram enviados ao modelo. Os códigos podem mudar. Verifica se ficaram dados por ocultar. As mensagens anteriores e as instruções do sistema ficam de fora.",
       "filename": "Nome enviado em vez do nome original do ficheiro",
       "binary": "A imagem ou o ficheiro original são incluídos. Esta pré-visualização não permite ver nem ocultar o conteúdo.",
@@ -1771,8 +1777,8 @@
         "prompt": "Que decisão estás a ponderar?"
       },
       "draft": {
-        "title": "Redigir ou melhorar algo",
-        "description": "Cria um texto claro para o respetivo público.",
+        "title": "Escrever ou melhorar um e-mail",
+        "description": "Pede informações sobre uma fatura ou responde a um cliente.",
         "prompt": "A quem escreves e o que queres dizer?"
       },
       "plan": {

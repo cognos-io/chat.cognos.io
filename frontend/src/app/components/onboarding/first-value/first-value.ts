@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { TranslocoModule } from '@jsverse/transloco';
 
-import { CognosCalloutComponent, CognosIconComponent } from '@cognos/ui-angular';
+import { CognosIconComponent } from '@cognos/ui-angular';
 
 import {
   FirstValueJourney,
@@ -12,7 +12,7 @@ import {
 
 @Component({
   selector: 'app-first-value',
-  imports: [CognosCalloutComponent, CognosIconComponent, RouterLink, TranslocoModule],
+  imports: [CognosIconComponent, RouterLink, TranslocoModule],
   templateUrl: './first-value.html',
   styleUrl: './first-value.css',
 })

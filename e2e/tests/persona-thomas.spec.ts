@@ -110,7 +110,7 @@ test.describe('persona walkthrough: Thomas — solo employment lawyer', () => {
       await composer(page).fill(prompt);
 
       const redactionSummary = page.locator('.message-form__redaction-summary');
-      await expect(redactionSummary).toContainText(/Redacting \d+ sensitive value/);
+      await expect(redactionSummary).toContainText(/Hiding \d+ detail/);
       await shot('composer-redaction-preview-count');
 
       await redactionSummary.click();
