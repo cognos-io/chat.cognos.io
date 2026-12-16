@@ -251,6 +251,12 @@ for (const locale of locales) {
   const catalogue = JSON.parse(
     await readFile(new URL(`${locale}.json`, localeDirectory), 'utf8'),
   );
+  for (const page of [catalogue.pages.privacy, catalogue.docs.pages['managing-your-subscription']]) {
+    const text = JSON.stringify(page);
+    if (/paddle/i.test(text) || !text.includes('GoodVat') || !text.includes('Mollie')) {
+      throw new Error(locale + ' billing providers missing or obsolete');
+    }
+  }
   for (const page of translatedLegalBodies) {
     for (const field of legalBodyFields) {
       const value = at(catalogue, `${page}.${field}`);

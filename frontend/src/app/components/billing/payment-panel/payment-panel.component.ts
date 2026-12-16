@@ -1,17 +1,19 @@
-import { DatePipe } from '@angular/common';
 import {
   Component,
   DestroyRef,
+  ElementRef,
   Injector,
   OnChanges,
+  afterNextRender,
   computed,
   inject,
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { Observable, Subscription, timer } from 'rxjs';
 
@@ -19,7 +21,7 @@ import { TranslocoModule } from '@jsverse/transloco';
 
 import { CognosButtonComponent } from '@cognos/ui-angular';
 
-import { euros, offerFor } from '@app/billing/pricing';
+import { billingDate, euros, offerFor } from '@app/billing/pricing';
 import {
   PaymentAction,
   PaymentHistory,
@@ -31,7 +33,7 @@ import { PersonaService } from '@app/services/persona.service';
 import { ProjectService } from '@app/services/project.service';
 
 @Component({
-  imports: [TranslocoModule, DatePipe, CognosButtonComponent],
+  imports: [TranslocoModule, CognosButtonComponent, RouterLink],
   selector: 'app-payment-panel',
   styleUrl: './payment-panel.component.scss',
   templateUrl: './payment-panel.component.html',
@@ -68,6 +70,7 @@ export class PaymentPanelComponent implements OnChanges {
   protected readonly history = signal<PaymentHistory | null>(null);
   protected readonly sent = signal(false);
   protected readonly euros = euros;
+  protected readonly billingDate = billingDate;
   private readonly injector = inject(Injector);
   protected readonly groups = ['projects', 'personas'] as const;
   protected readonly cap = signal('');
@@ -114,6 +117,7 @@ export class PaymentPanelComponent implements OnChanges {
   }
   readonly historyRefreshed = output<void>();
   private readonly route = inject(ActivatedRoute);
+  private readonly outcome = viewChild<ElementRef<HTMLElement>>('outcome');
   private revision = 0;
   private poll?: Subscription;
   ngOnChanges() {
@@ -167,6 +171,15 @@ export class PaymentPanelComponent implements OnChanges {
     this.run(this.api.paymentHistory(this.orgId()), (h) => {
       const settled = this.history()?.pending && (!h.pending || h.review_required);
       this.history.set(h);
+      if (
+        !h.pending &&
+        (notify || settled) &&
+        this.route.snapshot.queryParamMap.get('payment') === 'pending'
+      ) {
+        afterNextRender(() => this.outcome()?.nativeElement.focus(), {
+          injector: this.injector,
+        });
+      }
       if (notify || remaining === 30 || settled) {
         this.cap.set(h.cap_cents == null ? '' : String(h.cap_cents / 100));
         const eligible = h.eligible;

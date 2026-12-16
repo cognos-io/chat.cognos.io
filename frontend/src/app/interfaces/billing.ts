@@ -110,6 +110,8 @@ export interface PlanSelection {
   personas: string[];
 }
 export interface PaymentHistory {
+  failed?: boolean;
+  prepaid_only?: boolean;
   plan?: string;
   cap_cents?: number | null;
   eligible?: PlanSelection;

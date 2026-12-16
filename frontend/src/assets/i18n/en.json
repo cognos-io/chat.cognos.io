@@ -312,6 +312,9 @@
   },
   "billing": {
     "payments": {
+      "failed": "Payment was not completed. You can try again.",
+      "tryAgain": "Try checkout again",
+      "prepaidOnly": "You can use your prepaid allowance. Pay the outstanding balance to use extras again.",
       "personalCap": "Personal spending cap",
       "poolCap": "Shared spending cap",
       "deferred": "We’ll collect {{amount}} in earlier extra usage when your plan renews or ends. This amount is before tax.",

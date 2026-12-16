@@ -312,6 +312,9 @@
   },
   "billing": {
     "payments": {
+      "failed": "Die Zahlung wurde nicht abgeschlossen. Du kannst es erneut versuchen.",
+      "tryAgain": "Zahlung erneut versuchen",
+      "prepaidOnly": "Du kannst dein bezahltes Guthaben nutzen. Begleiche den offenen Betrag, um wieder zusätzliche Nutzung zu ermöglichen.",
       "personalCap": "Persönliches Ausgabenlimit",
       "poolCap": "Gemeinsames Ausgabenlimit",
       "deferred": "Bei Verlängerung oder Vertragsende ziehen wir {{amount}} für früheren Mehrverbrauch ein. Der Betrag ist vor Steuern.",

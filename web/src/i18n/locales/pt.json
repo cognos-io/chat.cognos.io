@@ -443,24 +443,24 @@
           "heading": "Dados de faturação",
           "blocks": [
             {
-              "p": "A <b>Paddle</b> trata dos pagamentos."
+              "p": "A subscrição de planos pagos ainda não está disponível."
             },
             {
-              "p": "O Cognos não guarda os dados completos dos cartões de pagamento. A Paddle trata dos cartões de pagamento, dos impostos, da finalização da compra e das faturas."
+              "p": "O Cognos não guarda os dados completos do cartão. A Mollie processa os pagamentos com cartão. A GoodVat recebe o teu nome e morada de faturação, o número fiscal se o indicares e os montantes para calcular impostos e emitir faturas e notas de crédito. Quando disponível, também comunicamos à GoodVat o país de emissão do teu cartão como comprovativo para efeitos fiscais."
             },
             {
               "p": "O Cognos pode guardar:"
             },
             {
               "ul": [
-                "identificadores de cliente e de subscrição da Paddle",
+                "referências de cliente e pagamento",
                 "estado da faturação",
                 "metadados das faturas",
                 "nome da empresa",
                 "número de identificação para efeitos de IVA",
                 "país de faturação",
                 "dados do registo de utilização",
-                "alguns dados do cartão para apresentação no ecrã, como a marca, os últimos quatro dígitos ou a data de validade, se a Paddle os fornecer"
+                "alguns dados do cartão para apresentação no ecrã, como a marca, os últimos quatro dígitos ou a data de validade, se a Mollie os fornecer"
               ]
             },
             {
@@ -694,7 +694,7 @@
                 "Bunny.net, para a rede de distribuição de conteúdos (CDN) e o sistema de nomes de domínio (DNS)",
                 "BorgBase, para cópias de segurança",
                 "Scaleway, para e-mails transacionais",
-                "Paddle, para pagamentos, subscrições, impostos e faturas",
+                "Mollie para pagamentos e GoodVat para impostos e faturação",
                 "Infomaniak, para a infraestrutura de IA na Suíça",
                 "Requesty, para serviços de acesso aos fornecedores de IA",
                 "Ghost, para a infraestrutura do site de marketing",
@@ -738,7 +738,7 @@
               ]
             },
             {
-              "p": "A Paddle pode usar os seus próprios cookies ou mecanismos de armazenamento durante a finalização da compra."
+              "p": "A Mollie pode usar os seus próprios cookies ou mecanismos de armazenamento durante a finalização da compra."
             },
             {
               "p": "Se ativarmos a análise da utilização com o Plausible, o objetivo é que funcione sem cookies."
@@ -3781,6 +3781,12 @@
             "blocks": [
               {
                 "p": "<a href=\"https://app.cognos.io/account/billing\">Gerir a faturação</a>. A utilização mensal é registada por espaço de trabalho."
+              },
+              {
+                "figure": {
+                  "src": "/docs-media/billing.png",
+                  "alt": "Plano Personal com preço mensal e data de renovação"
+                }
               }
             ]
           },
@@ -3788,7 +3794,7 @@
             "heading": "Alterar ou cancelar",
             "blocks": [
               {
-                "p": "<a href=\"https://app.cognos.io/pricing\">Comparar planos</a>. As compras ainda não estão disponíveis."
+                "p": "<a href=\"https://app.cognos.io/pricing\">Comparar planos</a>. As compras ainda não estão disponíveis. Verifica o total em EUR com impostos antes de avançares para a Mollie. O teu banco pode cobrar uma comissão de câmbio. Ao regressares, aguarda a confirmação. Podes retomar um pagamento interrompido na área de faturação."
               }
             ]
           },
@@ -3797,8 +3803,8 @@
             "blocks": [
               {
                 "ul": [
-                  "Uma verificação rápida antes de cada mensagem garante que a consegues pagar, para nunca seres cobrado por algo que não podes pagar.",
-                  "Essa verificação usa uma estimativa do pior cenário - a cobrança real costuma ser menor, e a diferença fica a teu favor."
+                  "Descarrega aqui as faturas e notas de crédito da GoodVat. Se cancelares a renovação, manténs o acesso até ao fim do período pago. A utilização adicional em dívida continua a ser cobrada.",
+                  "Se falhar um pagamento mensal de utilização adicional durante um ano pré-pago, podes continuar a utilizar o saldo incluído. Paga o valor em dívida para voltares a utilizar extras."
                 ]
               },
               {
@@ -3923,7 +3929,7 @@
                 "ul": [
                   "Não existe teste para Organizações - a faturação começa desde o primeiro dia.",
                   "O proprietário ocupa um lugar. A organização partilha o crédito.",
-                  "Se a faturação da Organização falhar, os seus <a href=\"/docs/organisation-projects\">projetos</a> ficam só de leitura para todos até ser resolvido."
+                  "Se a faturação da Organização falhar, os seus <a href=\"/docs/organisation-projects\">projetos</a> ficam só de leitura para todos até ser resolvido. Só o proprietário pode pagar ou alterar o cartão. O saldo partilhado pré-pago continua disponível se o pagamento dos extras falhar."
                 ]
               }
             ]

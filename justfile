@@ -16,6 +16,10 @@ mkcert:
         mkcert -cert-file=/tmp/cognos.crt -key-file=/tmp/cognos.key localhost 127.0.0.1 cognos.local; \
     fi
 
+# Hosted Mollie checkout with GoodVat test sales on a private HTTPS origin
+billing-test:
+    @bash scripts/billing-test.sh
+
 # Run the Go tests
 [working-directory("backend")]
 go-test:

@@ -934,6 +934,9 @@ test('Business checkout respects active members at quote, checkout and invitatio
     const checkout = await start((await (await quote(2)).json()).id);
     expect(checkout.status()).toBe(200);
     expect((await invite(extra)).status()).toBe(409);
+    expect(
+      (await owner.api.delete(path, { data: { delete_projects: true } })).status(),
+    ).toBe(409);
     const url = (await checkout.json()).checkout_url;
     await owner.api.post(url, { maxRedirects: 0 });
     const id = new URL(url).pathname.split('/').pop()!;

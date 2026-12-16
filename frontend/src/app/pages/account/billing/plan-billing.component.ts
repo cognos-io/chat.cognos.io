@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -20,7 +19,7 @@ import {
   CognosProgressComponent,
 } from '@cognos/ui-angular';
 
-import { euros, offerFor } from '@app/billing/pricing';
+import { billingDate, euros, offerFor } from '@app/billing/pricing';
 import { BillingPastDueBannerComponent } from '@app/components/billing/billing-past-due-banner/billing-past-due-banner.component';
 import { BillingPaygSoftAlertBannerComponent } from '@app/components/billing/billing-payg-soft-alert-banner/billing-payg-soft-alert-banner.component';
 import { PaymentPanelComponent } from '@app/components/billing/payment-panel/payment-panel.component';
@@ -42,7 +41,6 @@ interface UsageBar {
   standalone: true,
   imports: [
     PaymentPanelComponent,
-    DatePipe,
     CognosBreadcrumbsComponent,
     CognosButtonComponent,
     CognosIconComponent,
@@ -89,6 +87,7 @@ export class PlanBillingComponent {
     this.load();
   }
 
+  protected readonly billingDate = billingDate;
   private latestLoad = 0;
   protected load(): void {
     const current = ++this.latestLoad;

@@ -443,24 +443,24 @@
           "heading": "Abrechnungsdaten",
           "blocks": [
             {
-              "p": "<b>Paddle</b> wickelt die Zahlungen ab."
+              "p": "Der kostenpflichtige Kauf ist noch nicht möglich."
             },
             {
-              "p": "Cognos speichert keine vollständigen Zahlungskartendaten. Paddle verarbeitet die Kartendaten und kümmert sich um Steuern, Kaufabwicklung und Rechnungen."
+              "p": "Cognos speichert keine vollständigen Kartendaten. Mollie verarbeitet Kartenzahlungen. GoodVat erhält deinen Rechnungsnamen, deine Adresse, eine allfällige Steuernummer und die Beträge, um Steuern zu berechnen und Rechnungen und Gutschriften auszustellen. Wenn bekannt, übermitteln wir GoodVat auch das Ausgabeland deiner Karte als Steuernachweis."
             },
             {
               "p": "Cognos kann folgende Daten speichern:"
             },
             {
               "ul": [
-                "Kunden- und Abo-IDs bei Paddle",
+                "Kunden- und Zahlungsreferenzen",
                 "Abrechnungsstatus",
                 "Metadaten zu Rechnungen",
                 "Firmenname",
                 "Mehrwertsteuernummer",
                 "Rechnungsland",
                 "Daten zur verbuchten Nutzung",
-                "einzelne Angaben zur Anzeige deiner Karte, etwa Kartenmarke, letzte vier Ziffern oder Ablaufdatum, sofern Paddle sie bereitstellt"
+                "einzelne Angaben zur Anzeige deiner Karte, etwa Kartenmarke, letzte vier Ziffern oder Ablaufdatum, sofern Mollie sie bereitstellt"
               ]
             },
             {
@@ -694,7 +694,7 @@
                 "Bunny.net für das Netzwerk zur Auslieferung von Inhalten (CDN) und die Namensauflösung (DNS)",
                 "BorgBase für Sicherungskopien",
                 "Scaleway für E-Mails zu Vorgängen in deinem Konto",
-                "Paddle für Zahlungen, Abos, Steuern und Rechnungen",
+                "Mollie für Zahlungen und GoodVat für Steuern und Rechnungen",
                 "Infomaniak für die KI-Infrastruktur in der Schweiz",
                 "Requesty für die Vermittlung von KI-Anfragen",
                 "Ghost für die Infrastruktur der Marketing-Website",
@@ -738,7 +738,7 @@
               ]
             },
             {
-              "p": "Paddle kann beim Kauf eigene Cookies oder Speichertechnologien einsetzen."
+              "p": "Mollie kann beim Kauf eigene Cookies oder Speichertechnologien einsetzen."
             },
             {
               "p": "Falls wir die Nutzungsanalyse mit Plausible aktivieren, soll sie ohne Cookies auskommen."
@@ -3779,6 +3779,12 @@
             "blocks": [
               {
                 "p": "<a href=\"https://app.cognos.io/account/billing\">Abrechnung verwalten</a>. Die Nutzung wird pro Arbeitsbereich monatlich erfasst."
+              },
+              {
+                "figure": {
+                  "src": "/docs-media/billing.png",
+                  "alt": "Personal mit Monatspreis und Verlängerungsdatum"
+                }
               }
             ]
           },
@@ -3786,7 +3792,7 @@
             "heading": "Ändern oder kündigen",
             "blocks": [
               {
-                "p": "<a href=\"https://app.cognos.io/pricing\">Abos vergleichen</a>. Der Kauf ist noch nicht möglich."
+                "p": "<a href=\"https://app.cognos.io/pricing\">Abos vergleichen</a>. Der Kauf ist noch nicht möglich. Prüfe den Gesamtbetrag in EUR inklusive Steuern, bevor du zu Mollie wechselst. Deine Bank kann Umrechnungsgebühren erheben. Warte nach der Rückkehr auf die Bestätigung. Eine unterbrochene Zahlung kannst du in der Abrechnung fortsetzen."
               }
             ]
           },
@@ -3795,8 +3801,8 @@
             "blocks": [
               {
                 "ul": [
-                  "Eine schnelle Prüfung vor jeder Nachricht stellt sicher, dass du sie decken kannst, damit dir nie etwas berechnet wird, das du dir nicht leisten kannst.",
-                  "Diese Prüfung nutzt eine Worst-Case-Schätzung - die tatsächliche Belastung ist meist geringer, und die Differenz bleibt zu deinen Gunsten."
+                  "Hier kannst du Rechnungen und Gutschriften von GoodVat herunterladen. Wenn du kündigst, behältst du den Zugang bis zum Ende des bezahlten Zeitraums. Zusätzliche Nutzung bleibt fällig.",
+                  "Scheitert eine Monatszahlung für zusätzliche Nutzung im vorausbezahlten Jahr, bleibt dein Guthaben verfügbar. Begleiche den offenen Betrag für weitere Extras."
                 ]
               },
               {
@@ -3921,7 +3927,7 @@
                 "ul": [
                   "Es gibt keinen Test für Organisationen - die Abrechnung beginnt ab dem ersten Tag.",
                   "Der Inhaber belegt einen Platz. Die Organisation teilt sich das Guthaben.",
-                  "Läuft die Abrechnung der Organisation aus, werden ihre <a href=\"/docs/organisation-projects\">Projekte</a> für alle schreibgeschützt, bis es behoben ist."
+                  "Läuft die Abrechnung der Organisation aus, werden ihre <a href=\"/docs/organisation-projects\">Projekte</a> für alle schreibgeschützt, bis es behoben ist. Nur der Inhaber kann bezahlen oder die Karte ändern. Bei einer ausgebliebenen Zahlung bleibt das vorausbezahlte gemeinsame Guthaben verfügbar."
                 ]
               }
             ]

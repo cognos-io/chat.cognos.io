@@ -445,7 +445,7 @@
               "p": "Paid checkout is not open yet."
             },
             {
-              "p": "Cognos does not store full payment card details. We plan to use Mollie for card payments and GoodVat for tax calculations and invoices."
+              "p": "Cognos does not store full card details. Mollie processes card payments. GoodVat receives your billing name, address, any tax ID and the amounts charged to calculate tax and issue invoices and credit notes. When available, we also send GoodVat the country where your card was issued as evidence for tax purposes."
             },
             {
               "p": "Cognos may store:"
@@ -1206,7 +1206,7 @@
               "p": "Usage resets monthly. We bill extra usage each month. On annual plans, we collect monthly extras under €2 when the plan renews or ends. Prices exclude applicable VAT."
             },
             {
-              "p": "Climacrux GmbH is the seller. We show the applicable tax and total in EUR before you confirm payment."
+              "p": "Climacrux GmbH is the seller. We show the applicable tax and total in EUR before you confirm payment. Mollie processes card payments and GoodVat issues invoices and credit notes. Your bank may charge for currency conversion."
             }
           ]
         },
@@ -4301,6 +4301,12 @@
             "blocks": [
               {
                 "p": "<a href=\"https://app.cognos.io/account/billing\">Managing billing</a>. Monthly usage is tracked separately for each workspace."
+              },
+              {
+                "figure": {
+                  "src": "/docs-media/billing.png",
+                  "alt": "Personal plan with monthly price and renewal date"
+                }
               }
             ]
           },
@@ -4308,7 +4314,7 @@
             "heading": "Change or cancel",
             "blocks": [
               {
-                "p": "<a href=\"https://app.cognos.io/pricing\">Compare plans</a>. Paid checkout is not open yet."
+                "p": "<a href=\"https://app.cognos.io/pricing\">Compare plans</a>. Paid checkout is not open yet. Check the EUR total including tax before continuing to Mollie. Your bank may charge for currency conversion. When you return, wait for confirmation. If you left before paying, reopen billing to continue."
               }
             ]
           },
@@ -4317,8 +4323,8 @@
             "blocks": [
               {
                 "ul": [
-                  "A quick check before each message makes sure you can cover it, so you're never charged for something you can't afford.",
-                  "That check uses a worst-case estimate - the real charge is usually smaller, and the difference stays in your favour."
+                  "Download GoodVat invoices and credit notes here. Stop renewal to keep access until the end of the paid term. Any remaining extra usage is still due.",
+                  "If a monthly extra payment fails during a prepaid year, you can still use the included allowance. Pay the balance to restore extras."
                 ]
               },
               {
@@ -4443,7 +4449,7 @@
                 "ul": [
                   "There's no Organisation trial - billing starts from day one.",
                   "One seat includes the Owner. Usage is pooled across the Organisation.",
-                  "If Organisation billing lapses, its <a href=\"/docs/organisation-projects\">projects</a> go read-only for everyone until it's resolved."
+                  "If Organisation billing lapses, its <a href=\"/docs/organisation-projects\">projects</a> go read-only for everyone until it's resolved. Only the Owner can pay or change the card. The same recovery rule applies to the shared allowance."
                 ]
               }
             ]
