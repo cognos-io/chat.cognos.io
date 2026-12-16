@@ -4,23 +4,28 @@ test('compare a fictional draft with the AI view without leaving the homepage', 
   page,
 }) => {
   await page.goto('/');
-  const email = page.getByRole('button', { name: 'Email address', exact: true });
-  const phone = page.getByRole('button', { name: 'Phone number', exact: true });
+  const email = page.getByRole('button', { name: /^Email address/ });
+  const phone = page.getByRole('button', { name: /^Phone number/ });
   const provider = page.getByRole('button', { name: 'What the AI sees' });
   await expect(provider).toHaveAttribute('aria-pressed', 'true', { timeout: 2200 });
+  await expect(email).toHaveAccessibleName(/PII_EMAIL_A8F2KD/);
   await email.press('Enter');
   await expect(email).toHaveAttribute('aria-pressed', 'true');
   await expect(phone).toHaveAttribute('aria-pressed', 'false');
   await expect(provider).toHaveAttribute('aria-pressed', 'false');
   await page.getByRole('button', { name: 'Your draft' }).click();
   await expect(phone).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByText('lea@example.com', { exact: true })).toBeVisible();
+  await expect(
+    page.locator('header').getByText('lea@example.com', { exact: true }),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Another example' }).click();
   await expect(provider).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByText(/permit A-17/).first()).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: 'Email address', exact: true }),
-  ).toHaveAttribute('aria-pressed', 'false');
+  await expect(email).toHaveAccessibleName(/PII_EMAIL_P5N7BX/);
+  await expect(page.getByRole('button', { name: /^Email address/ })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
   await page.getByRole('link', { name: 'How it works' }).first().click();
   await expect(page).toHaveURL(/#how$/);
 });
@@ -58,4 +63,26 @@ test('mobile navigation closes on Escape and anchor selection', async ({ page })
   await page.getByRole('link', { name: 'How it works' }).first().click();
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await expect(page).toHaveURL(/#how$/);
+});
+
+test('a static exchange shows consistent identifiers and restores both messages locally', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const chat = page.getByRole('group', { name: 'Example conversation' });
+  await expect(chat).toBeVisible({ timeout: 2500 });
+  await expect(chat.getByText('lea@example.com', { exact: true })).toHaveCount(2);
+  await chat.getByRole('button', { name: 'Show identifiers' }).press('Enter');
+  for (const type of ['EMAIL', 'PHONE']) {
+    const codes = await chat
+      .getByText(new RegExp('PII_' + type + '_'))
+      .allTextContents();
+    expect(codes).toHaveLength(2);
+    expect(codes[0]).toEqual(codes[1]);
+  }
+  await expect(chat).not.toContainText('lea@example.com');
+  await expect(chat).not.toContainText('900123');
+  await expect(chat).toContainText('£420');
+  await chat.getByRole('button', { name: 'Restore details' }).click();
+  await expect(chat.getByText('lea@example.com', { exact: true })).toHaveCount(2);
 });

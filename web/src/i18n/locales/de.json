@@ -17,7 +17,7 @@
   },
   "hero": {
     "title": "Prüfe, was du sendest.",
-    "lead": "Nutze KI bei der Arbeit. Cognos verbirgt die E-Mail-Adressen und Telefonnummern, die es in deinem Browser erkennt, bevor du die Nachricht sendest.",
+    "lead": "Cognos ersetzt erkannte E-Mail-Adressen und Telefonnummern durch Codes, bevor die Nachricht an die KI geht. Dein Browser setzt die Angaben in der Antwort wieder ein.",
     "example": "Fiktives Beispiel. Es wird nichts gesendet.",
     "ask": "Bitte",
     "call": "um Rückruf unter",
@@ -26,7 +26,7 @@
     "project": "zum Projekt Fink.",
     "email": "E-Mail-Adresse",
     "phone": "Telefonnummer",
-    "show": "Wähle einen Balken, um die Angabe zu sehen.",
+    "show": "Wähle einen Code, um das Original zu sehen.",
     "hide": "Wähle eine Angabe, um sie wieder zu verbergen.",
     "draft": "Dein Entwurf",
     "next": "Anderes Beispiel",
@@ -132,40 +132,51 @@
       }
     ],
     "flow": {
-      "eyebrow": "Hin und zurück",
-      "title": "Die KI macht die Arbeit mit weniger persönlichen Angaben.",
-      "lead": "Sieh einer Nachricht beim Hin und Zurück zu: Deine Daten werden auf dem Hinweg verborgen und nur für dich auf dem Rückweg wiederhergestellt.",
-      "toggle": "Daten verbergen",
-      "model": "Claude",
-      "file": "schadenbericht.pdf",
+      "example": "Beispielchat",
+      "title": "So kommen die Angaben zurück",
+      "lead": "Dein Browser erkennt hier die E-Mail-Adresse und die Telefonnummer. Er sendet stattdessen je einen Code. Cognos und der KI-Anbieter können den Rest lesen, auch die 420 £.",
+      "show": "Codes zeigen",
+      "restore": "Details einblenden",
+      "restored": "Dein Browser setzt die Angaben in der Antwort wieder ein.",
+      "sent": "Die KI sieht diese Codes und gibt sie zurück.",
       "msg": [
         {
-          "text": "Fasse das zusammen und entwirf eine freundliche Antwort an "
+          "text": "Bitte "
         },
         {
-          "v": "michael.weber@example.com",
+          "v": "lea@example.com",
           "tok": "[[PII_EMAIL_A8F2KD]]"
         },
         {
-          "text": "."
+          "text": " um Rückruf unter "
+        },
+        {
+          "v": "+44 7700 900123",
+          "tok": "[[PII_PHONE_K3M9QX]]"
+        },
+        {
+          "text": " zur Rechnung über 420 £."
         }
       ],
-      "sent": "Gesendet - Daten verborgen",
-      "thinking": "Cognos denkt nach…",
       "reply": [
         {
-          "text": "Erledigt. Hier ist eine freundliche Antwort an "
+          "text": "An: "
         },
         {
-          "v": "michael.weber@example.com",
+          "v": "lea@example.com",
           "tok": "[[PII_EMAIL_A8F2KD]]"
         },
         {
-          "text": " zum Versenden."
+          "text": "\n\nGuten Tag, könnten Sie mich wegen der Rechnung über 420 £ unter "
+        },
+        {
+          "v": "+44 7700 900123",
+          "tok": "[[PII_PHONE_K3M9QX]]"
+        },
+        {
+          "text": " anrufen? Vielen Dank!"
         }
-      ],
-      "restored": "Wiederhergestellt - nur für dich sichtbar",
-      "steps": ["Daten verbergen", "KI fragen", "Für dich wiederherstellen"]
+      ]
     },
     "cta": "Loslegen"
   },

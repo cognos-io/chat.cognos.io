@@ -17,7 +17,7 @@
   },
   "hero": {
     "title": "Revê antes de enviar.",
-    "lead": "Usa a IA no trabalho. Antes do envio, o Cognos oculta os endereços de e-mail e os números de telefone que deteta no teu navegador.",
+    "lead": "Antes de enviar a mensagem à IA, o Cognos substitui os endereços de email e os números de telefone detetados por códigos. O navegador repõe os dados na resposta.",
     "example": "Exemplo fictício. Nada é enviado.",
     "ask": "Pede a",
     "call": "que ligue para",
@@ -26,7 +26,7 @@
     "project": "sobre o projeto Tentilhão.",
     "email": "E-mail",
     "phone": "Telefone",
-    "show": "Seleciona uma barra para ver o dado.",
+    "show": "Seleciona um código para veres o valor original.",
     "hide": "Seleciona um dado para o voltar a ocultar.",
     "draft": "O teu rascunho",
     "next": "Outro exemplo",
@@ -132,40 +132,51 @@
       }
     ],
     "flow": {
-      "eyebrow": "A ida e volta",
-      "title": "A IA faz o trabalho com menos dados pessoais.",
-      "lead": "Segue uma mensagem na ida e volta: os teus dados são ocultados à saída e restaurados só para ti no regresso.",
-      "toggle": "A ocultar dados",
-      "model": "Claude",
-      "file": "relatorio-sinistro.pdf",
+      "example": "Exemplo de conversa",
+      "title": "Como os teus dados reaparecem",
+      "lead": "Neste exemplo, o navegador deteta o endereço de email e o número de telefone. Envia um código em vez de cada dado. O Cognos e o fornecedor de IA podem ler o resto, incluindo as 420 £.",
+      "show": "Mostrar códigos",
+      "restore": "Repor dados",
+      "restored": "O navegador volta a inserir os dados na resposta.",
+      "sent": "A IA vê e devolve estes códigos.",
       "msg": [
         {
-          "text": "Resume isto e redige uma resposta simpática para "
+          "text": "Pede a "
         },
         {
-          "v": "michael.weber@example.com",
+          "v": "lea@example.com",
           "tok": "[[PII_EMAIL_A8F2KD]]"
         },
         {
-          "text": "."
+          "text": " que ligue para "
+        },
+        {
+          "v": "+44 7700 900123",
+          "tok": "[[PII_PHONE_K3M9QX]]"
+        },
+        {
+          "text": " sobre a fatura de 420 £."
         }
       ],
-      "sent": "Enviado - dados ocultos",
-      "thinking": "O Cognos está a pensar…",
       "reply": [
         {
-          "text": "Feito. Aqui está uma resposta simpática para "
+          "text": "Para: "
         },
         {
-          "v": "michael.weber@example.com",
+          "v": "lea@example.com",
           "tok": "[[PII_EMAIL_A8F2KD]]"
         },
         {
-          "text": " pronta a enviar."
+          "text": "\n\nOlá, pode ligar-me para o "
+        },
+        {
+          "v": "+44 7700 900123",
+          "tok": "[[PII_PHONE_K3M9QX]]"
+        },
+        {
+          "text": " sobre a fatura de 420 £? Obrigado!"
         }
-      ],
-      "restored": "Restaurado - visível só para ti",
-      "steps": ["Ocultar dados", "Perguntar à IA", "Restaurar para ti"]
+      ]
     },
     "cta": "Começar"
   },

@@ -17,7 +17,7 @@
   },
   "hero": {
     "title": "Vérifiez avant d’envoyer.",
-    "lead": "Travaillez avec l’IA. Avant l’envoi, Cognos masque les adresses e-mail et les numéros de téléphone détectés dans votre navigateur.",
+    "lead": "Avant l’envoi à l’IA, Cognos remplace les adresses e-mail et les numéros de téléphone détectés par des codes. Votre navigateur rétablit ces données dans la réponse.",
     "example": "Exemple fictif. Rien n’est envoyé.",
     "ask": "Invitez",
     "call": "à appeler le",
@@ -26,7 +26,7 @@
     "project": "pour le projet Pinson.",
     "email": "Adresse e-mail",
     "phone": "Téléphone",
-    "show": "Sélectionnez une barre pour afficher une donnée.",
+    "show": "Sélectionnez un identifiant pour voir la donnée.",
     "hide": "Sélectionnez une donnée pour la masquer.",
     "draft": "Votre brouillon",
     "next": "Autre exemple",
@@ -132,40 +132,51 @@
       }
     ],
     "flow": {
-      "eyebrow": "L’aller-retour",
-      "title": "L'IA fait le travail avec moins d'informations personnelles.",
-      "lead": "Suivez un message dans son aller-retour : vos informations sont masquées à l’envoi, et restaurées pour vous seul au retour.",
-      "toggle": "Masquage activé",
-      "model": "Claude",
-      "file": "rapport-sinistre.pdf",
+      "example": "Exemple de conversation",
+      "title": "Comment vos données réapparaissent",
+      "lead": "Ici, votre navigateur détecte l’adresse e-mail et le numéro de téléphone. Il envoie un identifiant à la place de chaque donnée. Cognos et le fournisseur d’IA peuvent lire le reste, y compris les 420 £.",
+      "show": "Voir les identifiants",
+      "restore": "Rétablir les données",
+      "restored": "Votre navigateur rétablit les données dans la réponse.",
+      "sent": "L’IA voit ces identifiants et les renvoie.",
       "msg": [
         {
-          "text": "Résumez ceci et rédigez une réponse amicale à "
+          "text": "Invitez "
         },
         {
-          "v": "michael.weber@example.com",
+          "v": "lea@example.com",
           "tok": "[[PII_EMAIL_A8F2KD]]"
         },
         {
-          "text": "."
+          "text": " à appeler le "
+        },
+        {
+          "v": "+44 7700 900123",
+          "tok": "[[PII_PHONE_K3M9QX]]"
+        },
+        {
+          "text": " pour la facture de 420 £."
         }
       ],
-      "sent": "Envoyé - informations masquées",
-      "thinking": "Cognos réfléchit…",
       "reply": [
         {
-          "text": "C’est fait. Voici une réponse amicale à "
+          "text": "À: "
         },
         {
-          "v": "michael.weber@example.com",
+          "v": "lea@example.com",
           "tok": "[[PII_EMAIL_A8F2KD]]"
         },
         {
-          "text": " prête à envoyer."
+          "text": "\n\nBonjour, pourriez-vous m’appeler au "
+        },
+        {
+          "v": "+44 7700 900123",
+          "tok": "[[PII_PHONE_K3M9QX]]"
+        },
+        {
+          "text": " au sujet de la facture de 420 £ ? Merci !"
         }
-      ],
-      "restored": "Restauré - visible pour vous seul",
-      "steps": ["Masquer", "Demander à l’IA", "Restaurer pour vous"]
+      ]
     },
     "cta": "Commencer"
   },

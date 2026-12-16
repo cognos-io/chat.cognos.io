@@ -335,6 +335,7 @@ h2.sec-h {
   color: var(--cog-logo);
 }
 .brand-logo {
+  background: var(--brand-bird, var(--cog-shell-bird)) left center / auto 100% no-repeat;
   display: block;
   width: auto;
   height: 30px;
@@ -544,6 +545,7 @@ h2.sec-h {
   place-items: center;
   padding-inline: 0.2em;
   min-height: max(1.3em, 44px);
+  min-width: min(100%, max(8em, 16ch));
   border-radius: var(--cog-radius-sm);
   letter-spacing: inherit;
   background: var(--brand-bg);
@@ -555,6 +557,7 @@ h2.sec-h {
   visibility: hidden;
 }
 .preview__cover {
+  font-family: var(--ff-mono);
   position: absolute;
   inset: 0;
   display: flex;
@@ -2068,333 +2071,100 @@ footer a.flink:hover {
   height: 13px;
 }
 
-/* -- Part B: animated round trip -- */
-.redact-flow-split {
-  margin-top: var(--cog-space-800);
-  align-items: center;
+/* Keep the message and reply together so readers can trace the same two codes. */
+.exchange {
+  margin-block-end: var(--cog-space-800);
 }
-.rf-steps {
-  list-style: none;
-  margin: var(--cog-space-250) 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--cog-space-100);
-}
-.rf-step {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--cog-space-100);
-  padding: var(--cog-space-075) var(--cog-space-150);
-  border: 1px solid var(--line);
-  border-radius: var(--cog-radius-pill);
-  background: var(--surface);
-  color: var(--ink-sub);
-  font-size: var(--cog-fs-body-sm);
-  transition:
-    background 0.3s var(--ease),
-    border-color 0.3s var(--ease),
-    color 0.3s var(--ease);
-}
-.rf-step__ico {
-  display: grid;
-  place-items: center;
-  color: var(--ink-subtle);
-  transition: color 0.3s var(--ease);
-}
-.rf-step b {
-  color: var(--brand-deep);
-}
-.rf-steps[data-active='0'] .rf-step[data-step='0'],
-.rf-steps[data-active='1'] .rf-step[data-step='1'],
-.rf-steps[data-active='2'] .rf-step[data-step='2'] {
-  border-color: var(--brand);
-  background: var(--brand-bg);
-  color: var(--brand-deep);
-}
-.rf-steps[data-active='0'] .rf-step[data-step='0'] .rf-step__ico,
-.rf-steps[data-active='1'] .rf-step[data-step='1'] .rf-step__ico,
-.rf-steps[data-active='2'] .rf-step[data-step='2'] .rf-step__ico {
-  color: var(--brand);
-}
-
-.rf-win {
-  border: 1px solid color-mix(in srgb, var(--brand) 22%, transparent);
-  border-radius: var(--cog-radius-lg);
-  background: var(--surface);
-  box-shadow: var(--shadow-brand-lg);
-  overflow: hidden;
-}
-.rf-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--cog-space-100);
-  padding: var(--cog-space-150);
-  background: var(--sunken);
-  border-bottom: 1px solid var(--line);
-}
-.rf-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--cog-space-100);
-  font-family: var(--ff-display);
-  font-weight: var(--cog-fw-bold);
+.exchange small,
+.exchange__caption {
   font-size: var(--cog-fs-body);
+  color: var(--ink-sub);
 }
-.rf-mark {
-  width: 22px;
-  height: 22px;
+.exchange__chat {
   display: grid;
-  place-items: center;
-  border-radius: var(--cog-radius-sm);
-  background: var(--brand);
-  color: var(--on-brand);
-}
-.rf-mark svg {
-  width: 13px;
-  height: 13px;
-}
-.rf-tools {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--cog-space-100);
-}
-.rf-model {
+  gap: var(--cog-space-300);
+  min-width: 0;
   background: var(--surface);
-  color: var(--ink-sub);
-  border: 1px solid var(--line);
+  border: var(--cog-border-width) solid var(--line);
+  border-radius: var(--cog-radius-lg);
+  padding: clamp(var(--cog-space-150), 3vw, var(--cog-space-400));
+  box-shadow: var(--cog-shadow-raised);
 }
-.rf-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--cog-space-075);
-  padding: var(--cog-space-050) var(--cog-space-100);
-  border-radius: var(--cog-radius-pill);
-  background: var(--brand-bg);
-  color: var(--brand-deep);
-  font-family: var(--ff-mono);
-  font-size: var(--cog-fs-overline);
-}
-.rf-toggle svg {
-  width: 12px;
-  height: 12px;
-}
-.rf-switch {
-  position: relative;
-  display: inline-block;
-  width: 22px;
-  height: 13px;
-  border-radius: var(--cog-radius-pill);
-  background: var(--brand);
-}
-.rf-switch::after {
-  content: '';
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--on-brand);
-}
-
-.rf-body {
+.exchange__header,
+.exchange__message strong,
+.exchange__header button:not([hidden]) {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--cog-space-100);
-  padding: var(--cog-space-200);
-  min-height: calc(
-    var(--cog-space-800) * 4 + var(--cog-space-500) + var(--cog-space-100)
-  );
+  font-weight: var(--cog-fw-semibold);
 }
-.rf-file {
-  align-self: flex-end;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--cog-space-075);
-  padding: var(--cog-space-050) var(--cog-space-100);
-  border: 1px solid var(--line);
+.exchange__header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-block-end: var(--cog-border-width) solid var(--line);
+  padding-block-end: var(--cog-space-150);
+}
+.exchange__header button {
+  min-height: 44px;
+  background: var(--cog-shell-yellow);
+  color: var(--cog-shell-ink);
+  font: inherit;
+  font-size: var(--cog-fs-body);
+  padding-inline: var(--cog-space-150);
+  border: 0;
   border-radius: var(--cog-radius-md);
-  background: var(--sunken);
-  font-family: var(--ff-mono);
-  font-size: var(--cog-fs-overline);
-  color: var(--ink-sub);
+  cursor: pointer;
 }
-.rf-file svg {
-  width: 13px;
-  height: 13px;
+.exchange__header button:focus-visible {
+  outline: var(--cog-border-width-strong) solid var(--cog-shell-ink);
+  outline-offset: var(--cog-space-025);
 }
-.rf-bubble {
-  max-width: 90%;
-  padding: var(--cog-space-100) var(--cog-space-150);
-  border-radius: var(--cog-radius-md);
-  font-size: var(--cog-fs-body-sm);
-  line-height: 1.55;
-  animation: rfIn 0.45s var(--ease) both;
+.exchange__message {
+  overflow-wrap: anywhere;
+  min-width: 0;
 }
-.rf-bubble--you {
-  align-self: flex-end;
-  background: var(--brand-bg);
-  color: var(--ink);
-  border-bottom-right-radius: var(--cog-radius-sm);
+.exchange__message strong {
+  font-size: var(--cog-fs-body);
+  margin-bottom: var(--cog-space-100);
 }
-.rf-bubble--ai {
-  align-self: flex-start;
-  background: var(--sunken);
-  color: var(--ink);
-  border-bottom-left-radius: var(--cog-radius-sm);
+.exchange__message p {
+  white-space: pre-line;
+  line-height: var(--cog-lh-body-lg);
+  margin: 0;
 }
-.rf-note {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--cog-space-050);
-  font-family: var(--ff-mono);
-  font-size: var(--cog-fs-overline);
-  letter-spacing: 0.03em;
-  animation: rfIn 0.45s var(--ease) both;
+.exchange__message--user {
+  justify-self: end;
+  width: fit-content;
+  max-width: 88%;
+  padding: var(--cog-space-150) var(--cog-space-200);
+  border-radius: var(--cog-radius-lg) var(--cog-radius-lg) 0 var(--cog-radius-lg);
+  background: var(--cog-shell-paper);
 }
-.rf-note svg {
-  width: 12px;
-  height: 12px;
-}
-.rf-note--sent {
-  align-self: flex-end;
-  color: var(--brand-deep);
-}
-.rf-note--restored {
-  align-self: flex-start;
-  color: var(--ink-sub);
-}
-.rf-thinking {
-  display: none;
-  align-items: center;
-  gap: var(--cog-space-075);
-  font-size: var(--cog-fs-caption);
-  font-style: italic;
-  color: var(--ink-subtle);
-}
-.rf-thinking span {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--ink-subtle);
-  animation: rfDot 1.2s var(--ease) infinite;
-}
-.rf-thinking span:nth-child(2) {
-  animation-delay: 0.15s;
-}
-.rf-thinking span:nth-child(3) {
-  animation-delay: 0.3s;
-}
-
-/* PII morph: value and placeholder stacked; opacity crossfades per phase. */
-.pii-morph {
-  position: relative;
-  display: inline-block;
-  height: 1.35em;
-  vertical-align: bottom;
-}
-.pii-morph > span {
-  position: absolute;
-  left: 0;
-  top: 0;
-  white-space: pre;
-  padding: 0 0.2ch;
+.exchange mark {
+  background: var(--cog-shell-highlight);
+  color: var(--cog-shell-ink);
   border-radius: var(--cog-radius-xs);
-  transition: opacity 0.5s var(--ease);
+  padding: var(--cog-space-025) var(--cog-space-050);
+  box-shadow: inset 0 calc(-1 * var(--cog-border-width)) var(--cog-shell-ink);
+  box-decoration-break: clone;
 }
-.pii-v {
-  background: color-mix(in srgb, var(--brand) 16%, transparent);
-  color: var(--ink);
-}
-.pii-t {
-  background: var(--ink);
-  color: var(--surface);
+.exchange[data-codes] mark {
   font-family: var(--ff-mono);
-  font-size: 0.82em;
-  line-height: 1.55;
+  font-size: var(--cog-fs-body);
+  background: var(--cog-shell-ink);
+  color: var(--cog-shell-white);
 }
-
-/* Resting / no-JS / phase-3 state: sent, thinking done, reply restored. */
-.rf-bubble--you .pii-v {
-  opacity: 0;
+.exchange__caption {
+  border-block-start: var(--cog-border-width) solid var(--line);
+  padding-block-start: var(--cog-space-150);
 }
-.rf-bubble--you .pii-t {
-  opacity: 1;
+body:has([data-preview][data-revealed]):not(:has([data-exchange][data-current]))
+  .brand-logo,
+body:has([data-exchange][data-current]:not([data-codes])) .brand-logo {
+  --brand-bird: var(--cog-shell-bird-covered);
 }
-.rf-bubble--ai .pii-v {
-  opacity: 1;
-}
-.rf-bubble--ai .pii-t {
-  opacity: 0;
-}
-
-/* Phase 0 — you typed it: originals visible, nothing sent yet. */
-.rf-win[data-phase='0'] .rf-bubble--you .pii-v {
-  opacity: 1;
-}
-.rf-win[data-phase='0'] .rf-bubble--you .pii-t {
-  opacity: 0;
-}
-.rf-win[data-phase='0'] .rf-note--sent,
-.rf-win[data-phase='0'] .rf-bubble--ai,
-.rf-win[data-phase='0'] .rf-note--restored {
-  display: none;
-}
-
-/* Phase 1 — sent with details hidden; the AI is thinking. */
-.rf-win[data-phase='1'] .rf-thinking {
+.redact .rs + .btn {
   display: flex;
-}
-.rf-win[data-phase='1'] .rf-bubble--ai,
-.rf-win[data-phase='1'] .rf-note--restored {
-  display: none;
-}
-
-/* Phase 2 — reply arrives, still as placeholders. */
-.rf-win[data-phase='2'] .rf-bubble--ai .pii-v {
-  opacity: 0;
-}
-.rf-win[data-phase='2'] .rf-bubble--ai .pii-t {
-  opacity: 1;
-}
-.rf-win[data-phase='2'] .rf-note--restored {
-  display: none;
-}
-
-@keyframes rfIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes rfDot {
-  0%,
-  100% {
-    opacity: 0.3;
-    transform: translateY(0);
-  }
-  50% {
-    opacity: 1;
-    transform: translateY(-3px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rf-bubble,
-  .rf-note {
-    animation: none;
-  }
-  .rf-thinking span {
-    animation: none;
-  }
-  .pii-morph > span {
-    transition: none;
-  }
+  width: fit-content;
+  margin-inline: auto;
 }

@@ -9,9 +9,9 @@ interface Props {
 }
 const { t } = Astro.props;
 const examples = [
-  { email: 'lea@example.com', phone: '+44 7700 900123', subject: 'invoice' },
-  { email: 'jo@example.net', phone: '+44 7700 900321', subject: 'permit' },
-  { email: 'sam@example.org', phone: '+44 7700 900456', subject: 'project' },
+  { email: 'lea@example.com', phone: '+44 7700 900123', subject: 'invoice', emailId: 'A8F2KD', phoneId: 'K3M9QX' },
+  { email: 'jo@example.net', phone: '+44 7700 900321', subject: 'permit', emailId: 'P5N7BX', phoneId: 'L3K4NJ' },
+  { email: 'sam@example.org', phone: '+44 7700 900456', subject: 'project', emailId: 'H2V6JY', phoneId: 'E9S2MR' },
 ];
 ---
 
@@ -24,18 +24,18 @@ const examples = [
     <div class="preview" role="group" aria-label={t('hero.example')} data-preview>
       <div class="preview__screen">
         <span class="preview__bird" set:html={bird} aria-hidden="true" />
-        {examples.map(({ email, phone, subject }, index) => (
+        {examples.map(({ email, phone, subject, emailId, phoneId }, index) => (
           <div class="preview__message" hidden={index !== 0} data-message>
             <div>{t('hero.ask')}{' '}
-              <button type="button" aria-label={t('hero.email')} aria-pressed="false">
+              <button type="button" data-kind={t('hero.email')} aria-pressed="false">
                 <span class="preview__value">{email}</span>
-                <span class="preview__cover"><Icon name="Eye" size={17} />{t('hero.email')}</span>
+                <span class="preview__cover">[[PII_EMAIL_{emailId}]]</span>
               </button>
             </div>
             <div>{t('hero.call')}{' '}
-              <button type="button" aria-label={t('hero.phone')} aria-pressed="false">
+              <button type="button" data-kind={t('hero.phone')} aria-pressed="false">
                 <span class="preview__value">{phone}</span>
-                <span class="preview__cover"><Icon name="Eye" size={17} />{t('hero.phone')}</span>
+                <span class="preview__cover">[[PII_PHONE_{phoneId}]]</span>
               </button>
             </div>
             <div>{t('hero.' + subject)}</div>
@@ -83,14 +83,15 @@ const examples = [
         for (const button of buttons) button.ariaPressed = String(show);
       }
       const values = buttons.map((button) => button.ariaPressed === 'true');
+      preview.toggleAttribute('data-revealed', values.some(Boolean));
       const allVisible = values.every(Boolean);
       draft.ariaPressed = String(allVisible);
       provider.ariaPressed = String(!values.some(Boolean));
       hint.textContent = (allVisible ? hint.dataset.hide : hint.dataset.show)!;
       for (const [i, button] of buttons.entries()) {
         const value = button.querySelector<HTMLElement>('.preview__value')!;
-        if (values[i]) button.setAttribute('aria-description', value.textContent);
-        else button.removeAttribute('aria-description');
+        const code = button.querySelector<HTMLElement>('.preview__cover')!;
+        button.setAttribute('aria-label', button.dataset.kind + ' ' + (values[i] ? value : code).textContent);
       }
     }
 
@@ -100,6 +101,7 @@ const examples = [
         update();
       });
     }
+    update(false);
     draft.addEventListener('click', () => update(true));
     provider.addEventListener('click', () => update(false));
     preview.querySelector('[data-next]')!.addEventListener('click', () => {

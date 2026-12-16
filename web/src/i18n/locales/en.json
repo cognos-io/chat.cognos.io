@@ -17,7 +17,7 @@
   },
   "hero": {
     "title": "Check before you send.",
-    "lead": "Write with AI at work. Cognos hides the email addresses and phone numbers it detects in your browser before sending your message.",
+    "lead": "Cognos replaces detected email addresses and phone numbers with codes before sending your message to AI. Your browser puts the details back in the reply.",
     "example": "Fictional example. Nothing is sent.",
     "ask": "Ask",
     "call": "to call",
@@ -26,7 +26,7 @@
     "project": "about Project Finch.",
     "email": "Email address",
     "phone": "Phone number",
-    "show": "Select a bar to reveal a detail.",
+    "show": "Select an identifier to reveal the original.",
     "hide": "Select either detail to hide it again.",
     "draft": "Your draft",
     "next": "Another example",
@@ -132,40 +132,51 @@
       }
     ],
     "flow": {
-      "eyebrow": "The round trip",
-      "title": "The AI does the work with fewer personal details.",
-      "lead": "Watch one message make the round trip: your details are hidden on the way out, and restored just for you on the way back.",
-      "toggle": "Hiding details",
-      "model": "Claude",
-      "file": "claim-report.pdf",
+      "example": "Example conversation",
+      "title": "How your details come back",
+      "lead": "Your browser spots the email address and phone number in this example. It sends an identifier in place of each one. Cognos and the AI provider can still read the rest, including £420.",
+      "show": "Show identifiers",
+      "restore": "Restore details",
+      "restored": "Your browser puts the details back in the reply.",
+      "sent": "The AI sees and returns these identifiers.",
       "msg": [
         {
-          "text": "Summarise this and draft a friendly reply to "
+          "text": "Ask "
         },
         {
-          "v": "michael.weber@example.com",
+          "v": "lea@example.com",
           "tok": "[[PII_EMAIL_A8F2KD]]"
         },
         {
-          "text": "."
+          "text": " to call "
+        },
+        {
+          "v": "+44 7700 900123",
+          "tok": "[[PII_PHONE_K3M9QX]]"
+        },
+        {
+          "text": " about the £420 invoice."
         }
       ],
-      "sent": "Sent - details hidden",
-      "thinking": "Cognos is thinking…",
       "reply": [
         {
-          "text": "Done. Here's a friendly reply to "
+          "text": "To: "
         },
         {
-          "v": "michael.weber@example.com",
+          "v": "lea@example.com",
           "tok": "[[PII_EMAIL_A8F2KD]]"
         },
         {
-          "text": " ready to send."
+          "text": "\n\nHello, could you call me on "
+        },
+        {
+          "v": "+44 7700 900123",
+          "tok": "[[PII_PHONE_K3M9QX]]"
+        },
+        {
+          "text": " about the £420 invoice? Thanks!"
         }
-      ],
-      "restored": "Restored - visible only to you",
-      "steps": ["Hide details", "Ask the AI", "Restore for you"]
+      ]
     },
     "cta": "Get started"
   },
