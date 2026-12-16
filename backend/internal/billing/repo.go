@@ -278,7 +278,13 @@ func (r *PocketBaseRepo) RecordUsage(record UsageRecord) error {
 			transactionRecord.Set("balance_after_microrappen", *record.BalanceAfterMicroRappen)
 		}
 
-		return txApp.Save(transactionRecord)
+		if err := txApp.Save(transactionRecord); err != nil {
+			return err
+		}
+		if record.Hold != nil && record.Type == UsageTransactionType {
+			return usageNotices(txApp, record.Hold.subject, occurred.Unix())
+		}
+		return nil
 	})
 }
 

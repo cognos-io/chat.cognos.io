@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/cognos-io/chat.cognos.io/backend/internal/billingwire"
 )
@@ -49,5 +50,37 @@ func TestAmounts(t *testing.T) {
 	}
 	if _, err := (Money{"USD", "100"}).Cents(); err == nil {
 		t.Fatal("accepted non-EUR")
+	}
+}
+
+func TestSaleMatchesLineAllocations(t *testing.T) {
+	for _, swap := range []bool{true, false} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			var body struct {
+				Evidence  struct{ BankCountry string }
+				Customer  struct{ Name, ExternalID string }
+				LineItems []struct{ Name string }
+			}
+			if json.NewDecoder(r.Body).Decode(&body) != nil || body.Evidence.BankCountry != "CHE" || body.Customer.Name != "Test buyer" || body.Customer.ExternalID == "" || len(body.LineItems) != 2 || body.LineItems[0].Name == "" {
+				t.Error("sale is missing its invoice contact or labels")
+			}
+			net := []int64{2900, 800}
+			if swap {
+				net[0], net[1] = net[1], net[0]
+			}
+			var lines []any
+			for i, id := range []string{"personal_monthly", "usage"} {
+				lines = append(lines, map[string]any{"id": id, "amount": EUR(net[i]), "taxAmount": EUR(0), "total": EUR(net[i])})
+			}
+			_ = json.NewEncoder(w).Encode(map[string]any{"testMode": true, "id": "sale", "externalId": "opaque", "currency": "eur", "subtotal": EUR(3700), "totalTax": EUR(0), "total": EUR(3700), "lineItems": lines})
+		}))
+		c := Client{Client: billingwire.Client{Base: srv.URL}, Test: true}
+		cart := Cart{BankCountry: "CHE", Customer: Buyer{Name: "Test buyer", Type: "PERSONAL"}, Items: []Line{{ID: "personal_monthly", Amount: EUR(2900)}, {ID: "usage", Amount: EUR(800)}}}
+		q := Quote{InvoiceSubtotal: EUR(3700), TotalTax: EUR(0), GrandTotal: EUR(3700), LineItems: []RatedLine{{ID: "personal_monthly", TaxAmount: EUR(0), TotalAmountWithTax: EUR(2900)}, {ID: "usage", TaxAmount: EUR(0), TotalAmountWithTax: EUR(800)}}}
+		_, err := c.Record(t.Context(), "opaque", "tr_1", time.Now(), cart, q)
+		srv.Close()
+		if (err != nil) != swap {
+			t.Errorf("Record(swapped=%t) err=%v", swap, err)
+		}
 	}
 }

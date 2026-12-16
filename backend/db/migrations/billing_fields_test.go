@@ -156,13 +156,13 @@ func TestDirectBillingSchema(t *testing.T) {
 			}
 		}
 	}
-	for _, name := range []string{"paddle_events", "org_cycle_summaries", "payg_cycle_summaries", "refunds", "billing_contracts", "billing_orders"} {
+	for _, name := range []string{"paddle_events", "org_cycle_summaries", "payg_cycle_summaries", "refunds", "billing_contracts", "billing_orders", "billing_monitor", "billing_notices", "billing_refunds"} {
 		if _, err := app.FindCollectionByNameOrId(name); err == nil {
 			t.Errorf("unexpected public collection %s", name)
 		}
 	}
 	var count int
-	if err := app.DB().NewQuery("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('billing_contracts','billing_orders')").Row(&count); err != nil || count != 2 {
+	if err := app.DB().NewQuery("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('billing_contracts','billing_orders','billing_monitor','billing_notices','billing_refunds')").Row(&count); err != nil || count != 5 {
 		t.Fatalf("private tables: %d, %v", count, err)
 	}
 }

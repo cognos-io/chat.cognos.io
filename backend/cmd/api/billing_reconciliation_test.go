@@ -35,6 +35,7 @@ func TestDocumentRecovery(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	refundCents := int64(100)
 	payment := mollie.Payment{ID: "tr_docs", Mode: "test", Method: "creditcard", SequenceType: "first", CustomerID: "cst_fixture", Amount: mollie.EUR(3900), Status: "paid", PaidAt: now.Format(time.RFC3339)}
 	payment.Metadata.Reference = "doc1"
 	sale := goodvat.Sale{ID: "sale1", ExternalID: "doc1", Currency: "EUR", TestMode: true, Subtotal: gross, TotalTax: goodvat.EUR(0), Total: gross}
@@ -45,7 +46,7 @@ func TestDocumentRecovery(t *testing.T) {
 		case "GET /mollie/payments/tr_docs":
 			_ = enc.Encode(payment)
 		case "GET /mollie/payments/tr_docs/refunds":
-			_ = enc.Encode(map[string]any{"_embedded": map[string]any{"refunds": []mollie.Refund{{ID: "re_1", PaymentID: "tr_docs", Status: "refunded", Amount: mollie.EUR(100)}}}})
+			_ = enc.Encode(map[string]any{"_embedded": map[string]any{"refunds": []mollie.Refund{{ID: "re_1", PaymentID: "tr_docs", Status: "refunded", Amount: mollie.EUR(refundCents)}}}})
 		case "POST /goodvat/transactions":
 			posts++
 			if r.Header.Get("Idempotency-Key") != "doc1" {
@@ -117,5 +118,17 @@ func TestDocumentRecovery(t *testing.T) {
 	check(false, 2)
 	if posts != 1 || credits != 1 {
 		t.Fatalf("replayed provider writes: sales=%d credits=%d", posts, credits)
+	}
+	// The supplier confirms a second refund before the credit document exists.
+	// A paid base term must no longer be usable or auto-renewed.
+	refundCents = 3900
+	payment.AmountRefunded = mollie.EUR(refundCents)
+	if err := restart().Reconcile(t.Context(), payment.ID); err == nil {
+		t.Fatal("mismatched refund snapshot accepted")
+	}
+	state, err := billing.NewPocketBaseRepo(app).StateForUser(testUserID)
+	h, herr := restart().History(subject)
+	if err != nil || herr != nil || !state.PastDue || !h.ReviewRequired || !h.DocumentsPending {
+		t.Fatal("full refund did not hold access and future collection")
 	}
 }

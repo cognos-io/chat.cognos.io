@@ -63,3 +63,19 @@ func TestPaymentModes(t *testing.T) {
 		t.Error("billing must default to off")
 	}
 }
+
+func TestInvoicePeriods(t *testing.T) {
+	anchor := time.Date(2027, 1, 31, 9, 30, 0, 0, time.UTC).Unix()
+	c := contract{Anchor: anchor, Due: boundary(anchor, 12), Renewal: boundary(anchor, 12)}
+	d := nextStatement(c, Terms{Plan: PlanTypePro, Interval: "annual", Seats: 1}, 2300, 1500, 99)
+	var o order
+	o.Kind = "recovery"
+	o.Period.Int64 = c.Due
+	o.Period.Valid = true
+	cart := d.invoiceCart(o)
+	for i, want := range []string{"Cognos pro annual (2028-01-31 to 2029-01-31 UTC)", "Cognos usage (2027-12-31 to 2028-01-31 UTC)", "Cognos deferred usage before 2027-12-31 UTC"} {
+		if cart.Items[i].Name != want || d.Cart.Items[i].Name != "" {
+			t.Errorf("line %d: %s", i, cart.Items[i].Name)
+		}
+	}
+}

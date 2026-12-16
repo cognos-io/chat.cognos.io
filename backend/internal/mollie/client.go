@@ -3,18 +3,20 @@ package mollie
 
 import (
 	"context"
+	"net"
 	"net/url"
 	"regexp"
 	"strings"
 
 	w "github.com/cognos-io/chat.cognos.io/backend/internal/billingwire"
+	"golang.org/x/text/language"
 )
 
 const Base = "https://api.mollie.com/v2"
 
 type Client struct {
 	w.Client
-	Mode, PublicURL, MockURL string
+	Mode, PublicURL, MockURL, WebhookOrigin string
 }
 
 type Amount struct {
@@ -25,10 +27,24 @@ type Amount struct {
 func EUR(n int64) Amount { return Amount{"EUR", w.Decimal(n)} }
 
 type Payment struct {
+	Details                                                               struct{ CardCountryCode string }
 	ID, Mode, CustomerID, MandateID, Status, SequenceType, Method, PaidAt string
 	Amount, AmountRefunded, AmountChargedBack                             Amount
 	Metadata                                                              struct{ Reference string }
 	Links                                                                 struct{ Checkout struct{ Href string } } `json:"_links"`
+}
+
+// Keep only the issuer country from verified payment details.
+func (p Payment) IssuerCountry() string {
+	code := p.Details.CardCountryCode
+	if len(code) != 2 {
+		return ""
+	}
+	r, err := language.ParseRegion(code)
+	if err != nil || !r.IsCountry() || r.ISO3() == "ZZZ" {
+		return ""
+	}
+	return r.ISO3()
 }
 
 var identifier = regexp.MustCompile("^[a-zA-Z0-9_-]{1,96}$")
@@ -42,9 +58,20 @@ func (c Client) Customer(ctx context.Context, ref string) (string, error) {
 	return v.ID, nil
 }
 
+func (c Client) Local() bool {
+	u, err := url.Parse(c.PublicURL)
+	return err == nil && c.Mode == "test" && (u.Hostname() == "localhost" || u.Hostname() == "cognos.local" || net.ParseIP(u.Hostname()).IsLoopback())
+}
+
 func (c Client) Create(ctx context.Context, customer, mandate, ref string, cents int64, org bool) (Payment, error) {
 	var p Payment
-	body := map[string]any{"amount": EUR(cents), "description": "Cognos " + ref, "customerId": customer, "metadata": map[string]string{"reference": ref}, "webhookUrl": c.PublicURL + "/webhooks/mollie"}
+	body := map[string]any{"amount": EUR(cents), "description": "Cognos " + ref, "customerId": customer, "metadata": map[string]string{"reference": ref}}
+	// Mollie rejects private callback URLs. Verify loopback payments by polling.
+	if c.WebhookOrigin != "" {
+		body["webhookUrl"] = c.WebhookOrigin + "/webhooks/mollie"
+	} else if !c.Local() {
+		body["webhookUrl"] = c.PublicURL + "/webhooks/mollie"
+	}
 	if mandate == "" {
 		path := "/account/billing"
 		if org {
@@ -63,10 +90,21 @@ func (c Client) Create(ctx context.Context, customer, mandate, ref string, cents
 	if err := c.Call(ctx, "/payments", ref, body, &p); err != nil || !p.Matches(c.Mode, customer, ref, mandate, cents) {
 		return Payment{}, w.ErrProvider
 	}
-	if mandate == "" && p.Status != "paid" && !c.checkoutURL(p.Links.Checkout.Href) {
+	if p.Terminal() || mandate != "" {
+		p.Links.Checkout.Href = ""
+	} else if !c.checkoutURL(p.Links.Checkout.Href) {
 		return Payment{}, w.ErrProvider
 	}
 	return p, nil
+}
+
+func (p Payment) Terminal() bool {
+	switch p.Status {
+	case "paid", "expired", "canceled", "failed":
+		return true
+	default:
+		return false
+	}
 }
 
 func (c Client) checkoutURL(raw string) bool {
@@ -137,4 +175,20 @@ func (c Client) Refunds(ctx context.Context, id string) ([]Refund, error) {
 		return nil, w.ErrProvider
 	}
 	return r.Embedded.Refunds, nil
+}
+
+func (c Client) CheckCard(ctx context.Context, sequence string, cents int64) error {
+	q := url.Values{"amount[currency]": {"EUR"}, "amount[value]": {w.Decimal(cents)}, "sequenceType": {sequence}}
+	var result struct {
+		Embedded struct{ Methods []struct{ ID string } } `json:"_embedded"`
+	}
+	if err := c.Call(ctx, "/methods?"+q.Encode(), "", nil, &result); err != nil {
+		return err
+	}
+	for _, method := range result.Embedded.Methods {
+		if method.ID == "creditcard" {
+			return nil
+		}
+	}
+	return w.ErrProvider
 }

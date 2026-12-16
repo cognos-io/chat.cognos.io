@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"strings"
 	"time"
 
 	"ganigeorgiev.com/pocketbase/dbx"
@@ -31,9 +32,24 @@ func accountRow(app core.App, subject string) (*core.Record, error) {
 	return r, err
 }
 
+func activePayer(app core.App, subject string) (bool, error) {
+	query := "SELECT EXISTS(SELECT 1 FROM users WHERE id={:id})"
+	if isOrg(subject) {
+		query = "SELECT EXISTS(SELECT 1 FROM organisations WHERE id={:id} AND dissolved_at='')"
+	}
+	var active int
+	err := app.DB().NewQuery(query).Bind(dbx.Params{"id": subjectID(subject)}).Row(&active)
+	return active != 0, err
+}
+
 // Never rewrite plan dates, Seat counts or pending reductions on a failed
 // collection. Those describe the last settled contract.
 func suspend(tx core.App, subject string) error {
+	// A late dispute must remain on the order after the payer has closed.
+	// There is no longer any access to suspend in that case.
+	if active, err := activePayer(tx, subject); err != nil || !active {
+		return err
+	}
 	r, err := accountRow(tx, subject)
 	if err != nil {
 		return err
@@ -49,10 +65,15 @@ func suspend(tx core.App, subject string) error {
 // payment. A later provider reversal alone is not operator approval.
 func checkCollection(app core.App, subject string, seats int64) error {
 	var held int
-	if err := app.DB().NewQuery("SELECT EXISTS(SELECT 1 FROM billing_orders WHERE subject={:s} AND disputed>0)").Bind(dbx.Params{"s": subject}).Row(&held); err != nil {
+	if err := app.DB().NewQuery("SELECT EXISTS(SELECT 1 FROM billing_orders WHERE subject={:s} AND disputed>0) OR EXISTS(SELECT 1 FROM billing_contracts WHERE subject={:s} AND frozen=1)").Bind(dbx.Params{"s": subject}).Row(&held); err != nil {
 		return err
 	}
 	if held != 0 {
+		return ErrConflict
+	}
+	// Deletion and dissolution recheck the reciprocal obligation inside
+	// their own transactions. A stale checkout must not resurrect the payer.
+	if active, err := activePayer(app, subject); err != nil || !active {
 		return ErrConflict
 	}
 	return checkCapacity(app, subject, seats)
@@ -122,7 +143,8 @@ func (p *Payments) Cancel(subject string, cancel bool) error {
 		return ErrPaused
 	}
 	c, err := p.contract(subject)
-	if err != nil || c.Due == 0 || p.now().Unix() >= c.Due {
+	overdue := p.now().Unix() >= c.Due
+	if err != nil || c.Due == 0 || overdue && (!cancel || p.now().Unix() >= c.Renewal) {
 		return ErrConflict
 	}
 	var t Terms
@@ -135,8 +157,15 @@ func (p *Payments) Cancel(subject string, cancel bool) error {
 	}
 	return p.app.RunInTransaction(func(tx core.App) error {
 		var count int
-		if err := tx.DB().NewQuery("SELECT count(*) FROM billing_orders WHERE subject={:s} AND state IN ('creating','open','review','debt')").Bind(dbx.Params{"s": subject}).Row(&count); err != nil || count != 0 {
+		if err := tx.DB().NewQuery(`SELECT count(*) FROM billing_orders WHERE subject={:s} AND
+  (state IN ('creating','open','review') OR (state='debt' AND {:allow}=0))`).Bind(dbx.Params{"s": subject, "allow": overdue}).Row(&count); err != nil || count != 0 {
 			return ErrConflict
+		}
+		if overdue {
+			check := c
+			if prepaid, err := prepaidWindow(tx, &check, p.now().Unix()); err != nil || !prepaid {
+				return ErrConflict
+			}
 		}
 		return advance(tx, c, t)
 	})
@@ -147,7 +176,9 @@ func (p *Payments) Reconcile(ctx context.Context, id string) error {
 	var ref string
 	err := p.app.DB().NewQuery("SELECT id FROM billing_orders WHERE payment={:pay}").Bind(dbx.Params{"pay": id}).Row(&ref)
 	if errors.Is(err, sql.ErrNoRows) {
-		return nil
+		// Count unknown notifications without storing untrusted payment IDs.
+		_, err = p.app.DB().NewQuery("INSERT INTO billing_monitor(mode,unmatched) VALUES({:m},1) ON CONFLICT(mode) DO UPDATE SET unmatched=unmatched+1").Bind(dbx.Params{"m": p.mode}).Execute()
+		return err
 	}
 	if err != nil {
 		return ErrReview
@@ -195,9 +226,12 @@ func (p *Payments) Reconcile(ctx context.Context, id string) error {
 				state := "failed"
 				if o.Period.Valid {
 					state = "debt"
-					if err := suspend(tx, c.Subject); err != nil {
+					if err := failedCollection(tx, c, now); err != nil {
 						return err
 					}
+				}
+				if err := enqueue(tx, c.Subject, state, o.ID, now); err != nil {
+					return err
 				}
 				return exec(tx, "UPDATE billing_orders SET state={:st},checkout='' WHERE id={:id} AND state='open'", dbx.Params{"st": state, "id": o.ID})
 			})
@@ -237,7 +271,17 @@ func (p *Payments) Reconcile(ctx context.Context, id string) error {
 			if err := exec(tx, "UPDATE billing_orders SET state='paid',paid={:at},checkout='' WHERE id={:id} AND state='open'", dbx.Params{"at": paid.Unix(), "id": ref}); err != nil {
 				return err
 			}
-			return advance(tx, c, d.Terms)
+			if err := advance(tx, c, d.Terms); err != nil {
+				return err
+			}
+			if o.Kind == "repair" {
+				return nil
+			}
+			kind := "paid"
+			if o.Kind == "recovery" {
+				kind = "recovered"
+			}
+			return enqueue(tx, c.Subject, kind, o.ID, now)
 		})
 		if err != nil {
 			return err
@@ -263,6 +307,74 @@ func amount(a mollie.Amount) (int64, error) {
 	return w.Cents(a.Value)
 }
 
+// Only a full refund of the current base term or an upgrade withdraws
+// access. A refund of excess alone or a past term must not revoke a new one.
+func freezeRefundedTerm(tx core.App, o order, d StatementData) error {
+	var c contract
+	if err := tx.DB().NewQuery("SELECT * FROM billing_contracts WHERE subject={:s}").Bind(dbx.Params{"s": o.Subject}).One(&c); err != nil {
+		return err
+	}
+	if c.Due == 0 {
+		return nil
+	}
+	months := 1
+	if d.Terms.Interval == "annual" {
+		months = 12
+	}
+	switch o.Kind {
+	case "first":
+		if c.Anchor != o.Paid || previousBoundary(c.Anchor, c.Renewal, months) != o.Paid {
+			return nil
+		}
+	case "upgrade":
+		if d.Renewal != c.Renewal {
+			return nil
+		}
+	case "cycle", "recovery":
+		if !o.Period.Valid || o.Period.Int64 != previousBoundary(c.Anchor, c.Renewal, months) || d.Renewal != c.Renewal {
+			return nil
+		}
+	default:
+		return nil
+	}
+	if err := exec(tx, "UPDATE billing_contracts SET frozen=1 WHERE subject={:s}", dbx.Params{"s": o.Subject}); err != nil {
+		return err
+	}
+	return suspend(tx, o.Subject)
+}
+
+// Label the immutable service periods only when recording a verified sale.
+// A later recovery payment does not move either boundary.
+func (d StatementData) invoiceCart(o order) goodvat.Cart {
+	cart := d.Cart
+	cart.Items = append([]goodvat.Line(nil), cart.Items...)
+	date := func(sec int64) string { return time.Unix(sec, 0).UTC().Format(time.DateOnly) }
+	for i := range cart.Items {
+		l := &cart.Items[i]
+		start, end := o.Period.Int64, d.Renewal
+		switch l.ID {
+		case "usage":
+			start, end = d.From, o.Period.Int64
+		case "deferred_usage":
+			l.Name = "Cognos deferred usage before " + date(d.From) + " UTC"
+			continue
+		case "upgrade":
+			start = d.From
+		default:
+			if o.Kind == "first" {
+				start = o.Paid
+				months := 1
+				if d.Terms.Interval == "annual" {
+					months = 12
+				}
+				end = boundary(start, months)
+			}
+		}
+		l.Name = "Cognos " + strings.ReplaceAll(l.ID, "_", " ") + " (" + date(start) + " to " + date(end) + " UTC)"
+	}
+	return cart
+}
+
 func (p *Payments) documents(ctx context.Context, o order, d StatementData, pay mollie.Payment, now int64) error {
 	refunded, err := amount(pay.AmountRefunded)
 	if err != nil || refunded < o.ReportedRefund || refunded < o.Refunded || refunded > d.Gross {
@@ -274,13 +386,23 @@ func (p *Payments) documents(ctx context.Context, o order, d StatementData, pay 
 	// Keep the last good invoice available. Mark a confirmed refund before
 	// contacting GoodVat, even when this is the first payment notification.
 	if refunded > o.ReportedRefund {
-		if err := exec(p.app, "UPDATE billing_orders SET reported_refund={:n} WHERE id={:id} AND reported_refund<={:n} AND disputed=0", dbx.Params{"n": refunded, "id": o.ID}); err != nil {
+		if err := p.app.RunInTransaction(func(tx core.App) error {
+			if err := exec(tx, "UPDATE billing_orders SET reported_refund={:n} WHERE id={:id} AND reported_refund<={:n} AND disputed=0", dbx.Params{"n": refunded, "id": o.ID}); err != nil {
+				return err
+			}
+			if refunded != d.Gross {
+				return nil
+			}
+			return freezeRefundedTerm(tx, o, d)
+		}); err != nil {
 			return err
 		}
 	}
 	var sale goodvat.Sale
 	if o.Sale == "" {
-		sale, err = p.vat.Record(ctx, o.ID, pay.ID, time.Unix(o.Paid, 0).UTC(), d.Cart, d.Quote)
+		cart := d.invoiceCart(o)
+		cart.BankCountry = pay.IssuerCountry()
+		sale, err = p.vat.Record(ctx, o.ID, pay.ID, time.Unix(o.Paid, 0).UTC(), cart, d.Quote)
 		if err != nil {
 			return ErrReview
 		}
@@ -294,6 +416,9 @@ func (p *Payments) documents(ctx context.Context, o order, d StatementData, pay 
 			return ErrReview
 		}
 	}
+	if len(sale.Refunds) == 0 && !p.vat.Allocations(sale, d.Cart, d.Quote) {
+		return ErrReview
+	}
 	amounts := map[int64]int{}
 	if refunded > 0 {
 		refunds, err := p.card.Refunds(ctx, pay.ID)
@@ -304,7 +429,11 @@ func (p *Payments) documents(ctx context.Context, o order, d StatementData, pay 
 		if err != nil {
 			return err
 		}
-		for _, n := range expected {
+		for id, n := range expected {
+			if err := exec(p.app, `INSERT INTO billing_refunds(id,payment,cents) VALUES({:id},{:pay},{:n})
+ ON CONFLICT(id) DO UPDATE SET cents=excluded.cents WHERE payment=excluded.payment AND cents=excluded.cents`, dbx.Params{"id": id, "pay": pay.ID, "n": n}); err != nil {
+				return ErrReview
+			}
 			amounts[n]++
 		}
 		sale, err = p.syncCredits(ctx, o.ID, sale, expected)
@@ -416,6 +545,8 @@ type Invoice struct {
 }
 
 type History struct {
+	Failed           bool       `json:"failed"`
+	PrepaidOnly      bool       `json:"prepaid_only"`
 	Plan             PlanType   `json:"plan"`
 	Cap              *int64     `json:"cap_cents"`
 	Downgrade        *Selection `json:"downgrade"`
@@ -458,6 +589,7 @@ func (p *Payments) History(subject string) (History, error) {
 	if json.Unmarshal([]byte(c.Terms), &terms) != nil {
 		return h, ErrReview
 	}
+	h.ReviewRequired = c.Frozen != 0
 	h.Seats = terms.Seats
 	h.Interval = terms.Interval
 	if c.Due > 0 {
@@ -480,14 +612,24 @@ func (p *Payments) History(subject string) (History, error) {
 	if err != nil {
 		return h, err
 	}
+	h.PrepaidOnly, err = prepaidWindow(p.app, &c, p.now().Unix())
+	if err != nil {
+		return h, err
+	}
 	h.Reset = c.Due
 	h.Cancel = c.Cancel != 0
 	h.Repair = c.Due > 0 && c.Mandate == ""
 	var rows []order
-	if err := p.app.DB().NewQuery("SELECT * FROM billing_orders WHERE subject={:s} AND (state NOT IN ('quoted','failed') OR disputed>0) ORDER BY created DESC").Bind(dbx.Params{"s": subject}).All(&rows); err != nil {
+	if err := p.app.DB().NewQuery("SELECT * FROM billing_orders WHERE subject={:s} AND (state!='quoted' OR disputed>0) ORDER BY created DESC,rowid DESC").Bind(dbx.Params{"s": subject}).All(&rows); err != nil {
 		return h, err
 	}
-	for _, o := range rows {
+	for i, o := range rows {
+		if o.State == "failed" && o.Disputed == 0 {
+			if i == 0 {
+				h.Failed = o.Revision == c.Revision
+			}
+			continue
+		}
 		h.ReviewRequired = h.ReviewRequired || o.Disputed > 0 || o.State == "review"
 		var d StatementData
 		if json.Unmarshal([]byte(o.Quote), &d) != nil {

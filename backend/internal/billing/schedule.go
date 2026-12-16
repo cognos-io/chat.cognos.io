@@ -158,7 +158,10 @@ func (p *Payments) close(ctx context.Context, c contract) error {
 			return advance(tx, c, d.Terms)
 		}
 		if state == "debt" {
-			return suspend(tx, c.Subject)
+			if err := enqueue(tx, c.Subject, "debt", id, now); err != nil {
+				return err
+			}
+			return failedCollection(tx, c, now)
 		}
 		return nil
 	})
@@ -169,12 +172,74 @@ func (p *Payments) close(ctx context.Context, c contract) error {
 	return err
 }
 
+// Keep the persisted due date on the unpaid statement. Only the access
+// window moves forward, so recovery cannot charge or reset a month twice.
+func failedCollection(tx core.App, c contract, now int64) error {
+	if c.Due < c.Renewal && now < c.Renewal {
+		return nil
+	}
+	return suspend(tx, c.Subject)
+}
+
+func prepaidWindow(app core.App, c *contract, now int64) (bool, error) {
+	if c.Due == 0 || c.Due > now || now >= c.Renewal {
+		return false, nil
+	}
+	var debt int
+	err := app.DB().NewQuery(`SELECT EXISTS(SELECT 1 FROM billing_orders WHERE subject={:s} AND period={:d}
+ AND (state='debt' OR (kind='recovery' AND state IN ('creating','open'))) AND disputed=0)`).Bind(dbx.Params{"s": c.Subject, "d": c.Due}).Row(&debt)
+	if err != nil || debt == 0 {
+		return false, err
+	}
+	for i := 0; i < 12 && c.Due <= now; i++ {
+		c.Due = previousBoundary(c.Anchor, c.Due, -1)
+	}
+	if c.Due <= now || c.Due > c.Renewal {
+		return false, ErrReview
+	}
+	c.Cap = 0
+	return true, nil
+}
+
+// An unpaid monthly excess never extends access past the annual expiry.
+// Keep the original order available for recovery and for the next catch-up.
+func (p *Payments) expirePrepaid(now int64) error {
+	return p.app.RunInTransaction(func(tx core.App) error {
+		var subjects []string
+		if err := tx.DB().NewQuery(`SELECT c.subject FROM billing_contracts c
+ JOIN billing_orders o ON o.subject=c.subject AND o.period=c.due
+ WHERE c.mode={:m} AND c.due<c.renewal AND c.renewal<={:now}
+ AND (o.state='debt' OR (o.kind='recovery' AND o.state IN ('open','creating','review')))
+ AND (EXISTS(SELECT 1 FROM user_billing WHERE c.subject='account:'||user_id AND past_due=0)
+ OR EXISTS(SELECT 1 FROM org_billing WHERE c.subject='org:'||organisation AND past_due=0))
+ LIMIT 50`).Bind(dbx.Params{"m": p.mode, "now": now}).Column(&subjects); err != nil {
+			return err
+		}
+		for _, s := range subjects {
+			if err := suspend(tx, s); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
+func (p *Payments) Interval() time.Duration {
+	if p.card.Local() {
+		return 5 * time.Second
+	}
+	return time.Minute
+}
+
 // Run is restartable. Uncertain requests retry with the original key inside
 // the provider window. A known decline requires a new customer-authorised payment.
 func (p *Payments) Run() error {
 	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Second)
 	defer cancel()
 	now := p.now().Unix()
+	if err := p.expirePrepaid(now); err != nil {
+		return ErrReview
+	}
 	var work []order
 	err := p.app.DB().NewQuery(`SELECT o.* FROM billing_orders o JOIN billing_contracts c ON c.subject=o.subject WHERE c.mode={:mode} AND
  ((state='creating' AND started<={:old} AND ({:paused}=0 OR started<={:expired})) OR state='open' OR (state='paid' AND kind!='repair' AND (documents='[]' OR reported_refund>refunded OR checked<{:day})))
@@ -204,10 +269,10 @@ func (p *Payments) Run() error {
 	}
 	// Never issue a new debit or retry an ambiguous write during an operational pause.
 	if p.paused {
-		return result
+		return p.completeRun(now, result)
 	}
 	var due []contract
-	err = p.app.DB().NewQuery(`SELECT * FROM billing_contracts c WHERE mode={:m} AND due>0 AND due<={:now} AND NOT EXISTS(
+	err = p.app.DB().NewQuery(`SELECT * FROM billing_contracts c WHERE mode={:m} AND frozen=0 AND due>0 AND due<={:now} AND NOT EXISTS(
  SELECT 1 FROM billing_orders o WHERE o.subject=c.subject AND (o.state IN ('open','creating','review','debt') OR disputed>0))
  ORDER BY due LIMIT 50`).Bind(dbx.Params{"m": p.mode, "now": now}).All(&due)
 	if err != nil {
@@ -220,6 +285,13 @@ func (p *Payments) Run() error {
 	}
 	_, err = p.app.DB().NewQuery("DELETE FROM billing_orders WHERE state='quoted' AND created<{:cutoff}").Bind(dbx.Params{"cutoff": now - 600}).Execute()
 	if err != nil {
+		return ErrReview
+	}
+	return p.completeRun(now, result)
+}
+
+func (p *Payments) completeRun(now int64, result error) error {
+	if _, err := p.app.DB().NewQuery("INSERT INTO billing_monitor(mode,completed) VALUES({:m},{:n}) ON CONFLICT(mode) DO UPDATE SET completed=MAX(completed,excluded.completed)").Bind(dbx.Params{"m": p.mode, "n": now}).Execute(); err != nil {
 		return ErrReview
 	}
 	return result
