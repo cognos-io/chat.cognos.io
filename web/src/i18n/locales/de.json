@@ -218,7 +218,7 @@
     "titleLine1": "Bezahl für die KI.",
     "titleLine2": "Die Privatsphäre gibt's gratis.",
     "lead": "Deine Daten sind in allen Abos gleich geschützt. Beim Jahresabo sind zwei Monate gratis.",
-    "vatNote": "Das Guthaben wird monatlich erneuert. Mehrverbrauch wird auch im Jahresabo jeden Monat automatisch abgerechnet. Preise zzgl. anfallender MwSt.",
+    "vatNote": "Das Guthaben wird monatlich erneuert. Wir rechnen den Mehrverbrauch jeden Monat ab. Im Jahresabo ziehen wir Monatsbeträge unter 2 € erst bei Verlängerung oder Vertragsende ein. Preise zzgl. anfallender MwSt.",
     "roadmap": "Zwei Plätze teilen sich 40 €. Bei 47 € Nutzung beträgt die Monatsrechnung 117 € vor MwSt. ",
     "roadmapLink": "Eine Organisation, eine Rechnung",
     "roadmapAfter": "",
@@ -876,7 +876,7 @@
           "<b>Die Arbeit bleibt bei der Firma</b> - Projekte gehören der Organisation, private Chats bleiben privat",
           "<b>Sauberer Austritt</b> - der Zugriff endet sofort, das eigene Konto bleibt unangetastet"
         ],
-        "footnote": "Das Guthaben wird monatlich erneuert. Mehrverbrauch wird auch im Jahresabo jeden Monat automatisch abgerechnet. Preise zzgl. anfallender MwSt."
+        "footnote": "Das Guthaben wird monatlich erneuert. Wir rechnen den Mehrverbrauch jeden Monat ab. Im Jahresabo ziehen wir Monatsbeträge unter 2 € erst bei Verlängerung oder Vertragsende ein. Preise zzgl. anfallender MwSt."
       },
       "form": {
         "heading": "Frag uns alles",
@@ -3126,7 +3126,7 @@
             "heading": "Wie die Nutzung bepreist wird",
             "blocks": [
               {
-                "p": "Das Guthaben wird monatlich erneuert. Mehrverbrauch wird auch im Jahresabo jeden Monat automatisch abgerechnet. Preise zzgl. anfallender MwSt."
+                "p": "Das Guthaben wird monatlich erneuert. Wir rechnen den Mehrverbrauch jeden Monat ab. Im Jahresabo ziehen wir Monatsbeträge unter 2 € erst bei Verlängerung oder Vertragsende ein. Preise zzgl. anfallender MwSt."
               },
               {
                 "p": "Zwei Plätze teilen sich 40 €. Bei 47 € Nutzung beträgt die Monatsrechnung 117 € vor MwSt."
@@ -3194,9 +3194,9 @@
       "managing-your-subscription": {
         "navTitle": "Abrechnung verwalten",
         "metaTitle": "Dein Abonnement verwalten - Cognos-Dokumentation",
-        "metaDescription": "Die Nutzung wird pro Arbeitsbereich monatlich erfasst. Das Guthaben wird monatlich erneuert. Mehrverbrauch wird auch im Jahresabo jeden Monat automatisch abgerechnet. Preise zzgl. anfallender MwSt.",
+        "metaDescription": "Die Nutzung wird pro Arbeitsbereich monatlich erfasst. Das Guthaben wird monatlich erneuert. Wir rechnen den Mehrverbrauch jeden Monat ab. Im Jahresabo ziehen wir Monatsbeträge unter 2 € erst bei Verlängerung oder Vertragsende ein. Preise zzgl. anfallender MwSt.",
         "title": "Dein Abonnement verwalten",
-        "lead": "Die Nutzung wird pro Arbeitsbereich monatlich erfasst. Das Guthaben wird monatlich erneuert. Mehrverbrauch wird auch im Jahresabo jeden Monat automatisch abgerechnet. Preise zzgl. anfallender MwSt.",
+        "lead": "Die Nutzung wird pro Arbeitsbereich monatlich erfasst. Das Guthaben wird monatlich erneuert. Wir rechnen den Mehrverbrauch jeden Monat ab. Im Jahresabo ziehen wir Monatsbeträge unter 2 € erst bei Verlängerung oder Vertragsende ein. Preise zzgl. anfallender MwSt.",
         "time": "2 Min.",
         "updated": "22. Juli 2026",
         "sections": [
@@ -3336,7 +3336,7 @@
             "heading": "Gebündelte Nutzung",
             "blocks": [
               {
-                "p": "Zwei Plätze teilen sich 40 €. Bei 47 € Nutzung beträgt die Monatsrechnung 117 € vor MwSt. Das Guthaben wird monatlich erneuert. Mehrverbrauch wird auch im Jahresabo jeden Monat automatisch abgerechnet. Preise zzgl. anfallender MwSt."
+                "p": "Zwei Plätze teilen sich 40 €. Bei 47 € Nutzung beträgt die Monatsrechnung 117 € vor MwSt. Das Guthaben wird monatlich erneuert. Wir rechnen den Mehrverbrauch jeden Monat ab. Im Jahresabo ziehen wir Monatsbeträge unter 2 € erst bei Verlängerung oder Vertragsende ein. Preise zzgl. anfallender MwSt."
               }
             ]
           },

@@ -218,7 +218,7 @@
     "titleLine1": "Paghi per l'IA.",
     "titleLine2": "La privacy è inclusa.",
     "lead": "La stessa privacy per tutti i piani. Con la fatturazione annuale hai due mesi gratis.",
-    "vatNote": "Il credito si rinnova ogni mese. L’utilizzo extra viene addebitato automaticamente ogni mese, anche con i piani annuali. Prezzi IVA esclusa.",
+    "vatNote": "Il credito si rinnova ogni mese. Addebitiamo l’utilizzo extra ogni mese. Per i piani annuali, addebitiamo gli importi mensili inferiori a 2 € al rinnovo o alla fine del piano. Prezzi IVA esclusa.",
     "roadmap": "Due posti condividono 40 €. Con 47 € di utilizzo, la fattura mensile è di 117 € prima dell’IVA. ",
     "roadmapLink": "Una sola organizzazione, una sola fattura",
     "roadmapAfter": "",
@@ -876,7 +876,7 @@
           "<b>Il lavoro resta all'azienda</b> - i progetti appartengono all'organizzazione, le chat personali restano personali",
           "<b>Un'uscita pulita</b> - l'accesso termina subito, e l'account personale di quella persona resta intatto"
         ],
-        "footnote": "Il credito si rinnova ogni mese. L’utilizzo extra viene addebitato automaticamente ogni mese, anche con i piani annuali. Prezzi IVA esclusa."
+        "footnote": "Il credito si rinnova ogni mese. Addebitiamo l’utilizzo extra ogni mese. Per i piani annuali, addebitiamo gli importi mensili inferiori a 2 € al rinnovo o alla fine del piano. Prezzi IVA esclusa."
       },
       "form": {
         "heading": "Chiedici quello che vuoi",
@@ -3122,7 +3122,7 @@
             "heading": "Come viene calcolato il prezzo dell'utilizzo",
             "blocks": [
               {
-                "p": "Il credito si rinnova ogni mese. L’utilizzo extra viene addebitato automaticamente ogni mese, anche con i piani annuali. Prezzi IVA esclusa."
+                "p": "Il credito si rinnova ogni mese. Addebitiamo l’utilizzo extra ogni mese. Per i piani annuali, addebitiamo gli importi mensili inferiori a 2 € al rinnovo o alla fine del piano. Prezzi IVA esclusa."
               },
               {
                 "p": "Due posti condividono 40 €. Con 47 € di utilizzo, la fattura mensile è di 117 € prima dell’IVA."
@@ -3190,9 +3190,9 @@
       "managing-your-subscription": {
         "navTitle": "Gestire la fatturazione",
         "metaTitle": "Gestire il tuo abbonamento - Documentazione Cognos",
-        "metaDescription": "L’utilizzo mensile viene registrato per ogni spazio di lavoro. Il credito si rinnova ogni mese. L’utilizzo extra viene addebitato automaticamente ogni mese, anche con i piani annuali. Prezzi IVA esclusa.",
+        "metaDescription": "L’utilizzo mensile viene registrato per ogni spazio di lavoro. Il credito si rinnova ogni mese. Addebitiamo l’utilizzo extra ogni mese. Per i piani annuali, addebitiamo gli importi mensili inferiori a 2 € al rinnovo o alla fine del piano. Prezzi IVA esclusa.",
         "title": "Gestire il tuo abbonamento",
-        "lead": "L’utilizzo mensile viene registrato per ogni spazio di lavoro. Il credito si rinnova ogni mese. L’utilizzo extra viene addebitato automaticamente ogni mese, anche con i piani annuali. Prezzi IVA esclusa.",
+        "lead": "L’utilizzo mensile viene registrato per ogni spazio di lavoro. Il credito si rinnova ogni mese. Addebitiamo l’utilizzo extra ogni mese. Per i piani annuali, addebitiamo gli importi mensili inferiori a 2 € al rinnovo o alla fine del piano. Prezzi IVA esclusa.",
         "time": "2 min",
         "updated": "22 luglio 2026",
         "sections": [
@@ -3332,7 +3332,7 @@
             "heading": "Utilizzo condiviso",
             "blocks": [
               {
-                "p": "Due posti condividono 40 €. Con 47 € di utilizzo, la fattura mensile è di 117 € prima dell’IVA. Il credito si rinnova ogni mese. L’utilizzo extra viene addebitato automaticamente ogni mese, anche con i piani annuali. Prezzi IVA esclusa."
+                "p": "Due posti condividono 40 €. Con 47 € di utilizzo, la fattura mensile è di 117 € prima dell’IVA. Il credito si rinnova ogni mese. Addebitiamo l’utilizzo extra ogni mese. Per i piani annuali, addebitiamo gli importi mensili inferiori a 2 € al rinnovo o alla fine del piano. Prezzi IVA esclusa."
               }
             ]
           },

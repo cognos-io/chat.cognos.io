@@ -5,6 +5,11 @@
     @if (h?.collection_paused) {
       <p role="status">{{ t(key + 'paused') }}</p>
     }
+    @if (h && h.deferred_cents > 0) {
+      <p role="status">
+        {{ t(key + 'deferred', { amount: euros(h.deferred_cents / 100) }) }}
+      </p>
+    }
     @if (h?.renewal) {
       <p>
         {{ t(key + (h?.cancelled ? 'ends' : 'renew')) }}

@@ -218,7 +218,7 @@
     "titleLine1": "Paga por la IA.",
     "titleLine2": "La privacidad es gratis.",
     "lead": "La misma privacidad en todos los planes. Con la facturación anual tienes dos meses gratis.",
-    "vatNote": "El crédito se renueva cada mes. El uso adicional se factura automáticamente cada mes, también en los planes anuales. Precios sin el IVA aplicable.",
+    "vatNote": "El crédito se renueva cada mes. Cobramos el uso adicional mensualmente. En los planes anuales, cobramos los importes mensuales inferiores a 2 € cuando el plan se renueva o termina. Precios sin el IVA aplicable.",
     "roadmap": "Dos plazas comparten 40 €. Con 47 € de uso, la factura mensual es de 117 € antes del IVA. ",
     "roadmapLink": "Una organización, una factura",
     "roadmapAfter": "",
@@ -882,7 +882,7 @@
           "<b>El trabajo se queda en la empresa</b> - los proyectos pertenecen a la organización, los chats personales siguen siendo personales",
           "<b>Una salida limpia</b> - el acceso termina al instante, y la cuenta personal de esa persona queda intacta"
         ],
-        "footnote": "El crédito se renueva cada mes. El uso adicional se factura automáticamente cada mes, también en los planes anuales. Precios sin el IVA aplicable."
+        "footnote": "El crédito se renueva cada mes. Cobramos el uso adicional mensualmente. En los planes anuales, cobramos los importes mensuales inferiores a 2 € cuando el plan se renueva o termina. Precios sin el IVA aplicable."
       },
       "form": {
         "heading": "Pregúntanos lo que quieras",
@@ -3132,7 +3132,7 @@
             "heading": "Cómo se calcula el precio del uso",
             "blocks": [
               {
-                "p": "El crédito se renueva cada mes. El uso adicional se factura automáticamente cada mes, también en los planes anuales. Precios sin el IVA aplicable."
+                "p": "El crédito se renueva cada mes. Cobramos el uso adicional mensualmente. En los planes anuales, cobramos los importes mensuales inferiores a 2 € cuando el plan se renueva o termina. Precios sin el IVA aplicable."
               },
               {
                 "p": "Dos plazas comparten 40 €. Con 47 € de uso, la factura mensual es de 117 € antes del IVA."
@@ -3200,9 +3200,9 @@
       "managing-your-subscription": {
         "navTitle": "Gestionar la facturación",
         "metaTitle": "Gestionar tu suscripción - Documentación de Cognos",
-        "metaDescription": "El uso mensual se registra por espacio de trabajo. El crédito se renueva cada mes. El uso adicional se factura automáticamente cada mes, también en los planes anuales. Precios sin el IVA aplicable.",
+        "metaDescription": "El uso mensual se registra por espacio de trabajo. El crédito se renueva cada mes. Cobramos el uso adicional mensualmente. En los planes anuales, cobramos los importes mensuales inferiores a 2 € cuando el plan se renueva o termina. Precios sin el IVA aplicable.",
         "title": "Gestionar tu suscripción",
-        "lead": "El uso mensual se registra por espacio de trabajo. El crédito se renueva cada mes. El uso adicional se factura automáticamente cada mes, también en los planes anuales. Precios sin el IVA aplicable.",
+        "lead": "El uso mensual se registra por espacio de trabajo. El crédito se renueva cada mes. Cobramos el uso adicional mensualmente. En los planes anuales, cobramos los importes mensuales inferiores a 2 € cuando el plan se renueva o termina. Precios sin el IVA aplicable.",
         "time": "2 min",
         "updated": "22 de julio de 2026",
         "sections": [
@@ -3342,7 +3342,7 @@
             "heading": "Uso conjunto",
             "blocks": [
               {
-                "p": "Dos plazas comparten 40 €. Con 47 € de uso, la factura mensual es de 117 € antes del IVA. El crédito se renueva cada mes. El uso adicional se factura automáticamente cada mes, también en los planes anuales. Precios sin el IVA aplicable."
+                "p": "Dos plazas comparten 40 €. Con 47 € de uso, la factura mensual es de 117 € antes del IVA. El crédito se renueva cada mes. Cobramos el uso adicional mensualmente. En los planes anuales, cobramos los importes mensuales inferiores a 2 € cuando el plan se renueva o termina. Precios sin el IVA aplicable."
               }
             ]
           },

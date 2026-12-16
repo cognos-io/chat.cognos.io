@@ -218,7 +218,7 @@
     "titleLine1": "Payez pour l'IA.",
     "titleLine2": "La confidentialité est offerte.",
     "lead": "La même confidentialité pour toutes les offres. Deux mois offerts avec la facturation annuelle.",
-    "vatNote": "Le crédit est renouvelé chaque mois. Le dépassement est facturé automatiquement chaque mois, même avec un abonnement annuel. Prix hors TVA applicable.",
+    "vatNote": "Le crédit est renouvelé chaque mois. Nous facturons les dépassements chaque mois. Pour les abonnements annuels, nous prélevons les dépassements mensuels inférieurs à 2 € au renouvellement ou à la fin de l’abonnement. Prix hors TVA applicable.",
     "roadmap": "Deux places partagent 40 €. Pour 47 € d’utilisation, la facture mensuelle est de 117 € hors TVA. ",
     "roadmapLink": "Une organisation, une facture",
     "roadmapAfter": "",
@@ -876,7 +876,7 @@
           "<b>Le travail reste à l'entreprise</b> - les projets appartiennent à l'organisation, les conversations personnelles restent personnelles",
           "<b>Un départ propre</b> - l'accès est coupé immédiatement, et le compte personnel de la personne reste intact"
         ],
-        "footnote": "Le crédit est renouvelé chaque mois. Le dépassement est facturé automatiquement chaque mois, même avec un abonnement annuel. Prix hors TVA applicable."
+        "footnote": "Le crédit est renouvelé chaque mois. Nous facturons les dépassements chaque mois. Pour les abonnements annuels, nous prélevons les dépassements mensuels inférieurs à 2 € au renouvellement ou à la fin de l’abonnement. Prix hors TVA applicable."
       },
       "form": {
         "heading": "Posez-nous vos questions",
@@ -3126,7 +3126,7 @@
             "heading": "Comment l'utilisation est tarifée",
             "blocks": [
               {
-                "p": "Le crédit est renouvelé chaque mois. Le dépassement est facturé automatiquement chaque mois, même avec un abonnement annuel. Prix hors TVA applicable."
+                "p": "Le crédit est renouvelé chaque mois. Nous facturons les dépassements chaque mois. Pour les abonnements annuels, nous prélevons les dépassements mensuels inférieurs à 2 € au renouvellement ou à la fin de l’abonnement. Prix hors TVA applicable."
               },
               {
                 "p": "Deux places partagent 40 €. Pour 47 € d’utilisation, la facture mensuelle est de 117 € hors TVA."
@@ -3194,9 +3194,9 @@
       "managing-your-subscription": {
         "navTitle": "Gérer la facturation",
         "metaTitle": "Gérer votre abonnement - Documentation Cognos",
-        "metaDescription": "L’utilisation mensuelle est suivie par espace de travail. Le crédit est renouvelé chaque mois. Le dépassement est facturé automatiquement chaque mois, même avec un abonnement annuel. Prix hors TVA applicable.",
+        "metaDescription": "L’utilisation mensuelle est suivie par espace de travail. Le crédit est renouvelé chaque mois. Nous facturons les dépassements chaque mois. Pour les abonnements annuels, nous prélevons les dépassements mensuels inférieurs à 2 € au renouvellement ou à la fin de l’abonnement. Prix hors TVA applicable.",
         "title": "Gérer votre abonnement",
-        "lead": "L’utilisation mensuelle est suivie par espace de travail. Le crédit est renouvelé chaque mois. Le dépassement est facturé automatiquement chaque mois, même avec un abonnement annuel. Prix hors TVA applicable.",
+        "lead": "L’utilisation mensuelle est suivie par espace de travail. Le crédit est renouvelé chaque mois. Nous facturons les dépassements chaque mois. Pour les abonnements annuels, nous prélevons les dépassements mensuels inférieurs à 2 € au renouvellement ou à la fin de l’abonnement. Prix hors TVA applicable.",
         "time": "2 min",
         "updated": "22 juillet 2026",
         "sections": [
@@ -3336,7 +3336,7 @@
             "heading": "Utilisation mutualisée",
             "blocks": [
               {
-                "p": "Deux places partagent 40 €. Pour 47 € d’utilisation, la facture mensuelle est de 117 € hors TVA. Le crédit est renouvelé chaque mois. Le dépassement est facturé automatiquement chaque mois, même avec un abonnement annuel. Prix hors TVA applicable."
+                "p": "Deux places partagent 40 €. Pour 47 € d’utilisation, la facture mensuelle est de 117 € hors TVA. Le crédit est renouvelé chaque mois. Nous facturons les dépassements chaque mois. Pour les abonnements annuels, nous prélevons les dépassements mensuels inférieurs à 2 € au renouvellement ou à la fin de l’abonnement. Prix hors TVA applicable."
               }
             ]
           },

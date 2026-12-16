@@ -218,7 +218,7 @@
     "titleLine1": "Paga pela IA.",
     "titleLine2": "A privacidade é grátis.",
     "lead": "A mesma privacidade em todos os planos. A faturação anual inclui dois meses grátis.",
-    "vatNote": "O crédito é renovado mensalmente. A utilização adicional é faturada automaticamente todos os meses, mesmo nos planos anuais. Preços sem IVA aplicável.",
+    "vatNote": "O crédito é renovado mensalmente. Cobramos a utilização adicional todos os meses. Nos planos anuais, cobramos os valores mensais inferiores a 2 € quando o plano se renova ou termina. Preços sem IVA aplicável.",
     "roadmap": "Dois lugares partilham 40 €. Com 47 € de utilização, a fatura mensal é de 117 € antes de IVA. ",
     "roadmapLink": "Uma organização, uma fatura",
     "roadmapAfter": "",
@@ -882,7 +882,7 @@
           "<b>O trabalho fica na empresa</b> - os projetos pertencem à organização, as conversas pessoais continuam pessoais",
           "<b>Uma saída limpa</b> - o acesso termina de imediato, e a conta pessoal dessa pessoa fica intacta"
         ],
-        "footnote": "O crédito é renovado mensalmente. A utilização adicional é faturada automaticamente todos os meses, mesmo nos planos anuais. Preços sem IVA aplicável."
+        "footnote": "O crédito é renovado mensalmente. Cobramos a utilização adicional todos os meses. Nos planos anuais, cobramos os valores mensais inferiores a 2 € quando o plano se renova ou termina. Preços sem IVA aplicável."
       },
       "form": {
         "heading": "Pergunta-nos o que quiseres",
@@ -3128,7 +3128,7 @@
             "heading": "Como a utilização é precificada",
             "blocks": [
               {
-                "p": "O crédito é renovado mensalmente. A utilização adicional é faturada automaticamente todos os meses, mesmo nos planos anuais. Preços sem IVA aplicável."
+                "p": "O crédito é renovado mensalmente. Cobramos a utilização adicional todos os meses. Nos planos anuais, cobramos os valores mensais inferiores a 2 € quando o plano se renova ou termina. Preços sem IVA aplicável."
               },
               {
                 "p": "Dois lugares partilham 40 €. Com 47 € de utilização, a fatura mensal é de 117 € antes de IVA."
@@ -3196,9 +3196,9 @@
       "managing-your-subscription": {
         "navTitle": "Gerir a faturação",
         "metaTitle": "Gerir a tua subscrição - Documentação Cognos",
-        "metaDescription": "A utilização mensal é registada por espaço de trabalho. O crédito é renovado mensalmente. A utilização adicional é faturada automaticamente todos os meses, mesmo nos planos anuais. Preços sem IVA aplicável.",
+        "metaDescription": "A utilização mensal é registada por espaço de trabalho. O crédito é renovado mensalmente. Cobramos a utilização adicional todos os meses. Nos planos anuais, cobramos os valores mensais inferiores a 2 € quando o plano se renova ou termina. Preços sem IVA aplicável.",
         "title": "Gerir a tua subscrição",
-        "lead": "A utilização mensal é registada por espaço de trabalho. O crédito é renovado mensalmente. A utilização adicional é faturada automaticamente todos os meses, mesmo nos planos anuais. Preços sem IVA aplicável.",
+        "lead": "A utilização mensal é registada por espaço de trabalho. O crédito é renovado mensalmente. Cobramos a utilização adicional todos os meses. Nos planos anuais, cobramos os valores mensais inferiores a 2 € quando o plano se renova ou termina. Preços sem IVA aplicável.",
         "time": "2 min",
         "updated": "22 de julho de 2026",
         "sections": [
@@ -3338,7 +3338,7 @@
             "heading": "Utilização conjunta",
             "blocks": [
               {
-                "p": "Dois lugares partilham 40 €. Com 47 € de utilização, a fatura mensal é de 117 € antes de IVA. O crédito é renovado mensalmente. A utilização adicional é faturada automaticamente todos os meses, mesmo nos planos anuais. Preços sem IVA aplicável."
+                "p": "Dois lugares partilham 40 €. Com 47 € de utilização, a fatura mensal é de 117 € antes de IVA. O crédito é renovado mensalmente. Cobramos a utilização adicional todos os meses. Nos planos anuais, cobramos os valores mensais inferiores a 2 € quando o plano se renova ou termina. Preços sem IVA aplicável."
               }
             ]
           },

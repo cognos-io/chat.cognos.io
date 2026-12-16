@@ -315,6 +315,7 @@
     "payments": {
       "personalCap": "Limite de despesas pessoal",
       "poolCap": "Limite de despesas partilhado",
+      "deferred": "Cobraremos {{amount}} sem impostos pela utilização adicional de meses anteriores quando o teu plano se renovar ou terminar.",
       "capHelp": "O limite mensal aplica-se à utilização adicional antes de impostos. Introduz 0 para evitar extras. O limite bloqueia imagens, pesquisas na web e pedidos sem custo máximo conhecido.",
       "noCap": "A utilização adicional é faturada sem limite.",
       "currentCap": "Despesa adicional máxima de {{amount}} por mês.",
@@ -352,7 +353,7 @@
       "go": "Continuar para a Mollie",
       "net": "Líquido",
       "tax": "Imposto",
-      "consent": "Autorizo pagamentos recorrentes por cartão pelo meu plano e cobranças mensais pelo consumo adicional, com impostos incluídos.",
+      "consent": "Autorizo pagamentos recorrentes por cartão pelo meu plano e pela utilização adicional mensal, incluindo os montantes adiados até à renovação ou ao fim do plano e os impostos aplicáveis.",
       "pending": "A aguardar confirmação de pagamento.",
       "docs": "A preparar a tua fatura ou nota de crédito.",
       "retry": "Pagar saldo em dívida",
@@ -379,7 +380,7 @@
       "updateCard": "Verificar pagamento"
     },
     "paygSoftAlert": {
-      "body": "Inclui {{ min }} por mês. O saldo não utilizado expira. O crédito é renovado mensalmente. A utilização adicional é faturada automaticamente todos os meses, mesmo nos planos anuais. Preços sem IVA aplicável.",
+      "body": "Inclui {{ min }} por mês. O saldo não utilizado expira. O crédito é renovado mensalmente. Cobramos a utilização adicional todos os meses. Nos planos anuais, cobramos os valores mensais inferiores a 2 € quando o plano se renova ou termina. Preços sem IVA aplicável.",
       "gotIt": "Compreendi",
       "title": "Esgotaste o crédito mensal."
     },
@@ -468,7 +469,7 @@
         "messagesSince": "mensagens desde {{ date }}",
         "noLimit": "Sem limite",
         "noneRecorded": "Ainda não há utilização registada neste período.",
-        "notePayg": "O crédito é renovado mensalmente. A utilização adicional é faturada automaticamente todos os meses, mesmo nos planos anuais. Preços sem IVA aplicável.",
+        "notePayg": "O crédito é renovado mensalmente. Cobramos a utilização adicional todos os meses. Nos planos anuais, cobramos os valores mensais inferiores a 2 € quando o plano se renova ou termina. Preços sem IVA aplicável.",
         "noteUnlimited": "A utilização mensal é registada por espaço de trabalho.",
         "spentSince": "Utilização desde {{ date }}",
         "title": "Utilização neste período",
@@ -552,7 +553,7 @@
           "annual": "por ano · por lugar"
         }
       },
-      "rules": "O crédito é renovado mensalmente. A utilização adicional é faturada automaticamente todos os meses, mesmo nos planos anuais. Preços sem IVA aplicável.",
+      "rules": "O crédito é renovado mensalmente. Cobramos a utilização adicional todos os meses. Nos planos anuais, cobramos os valores mensais inferiores a 2 € quando o plano se renova ou termina. Preços sem IVA aplicável.",
       "paused": "As compras ainda não estão disponíveis.",
       "limit": "Atingiste o limite do plano. Compara as funcionalidades incluídas.",
       "premium": "Esta funcionalidade está incluída no Pro e no Business.",

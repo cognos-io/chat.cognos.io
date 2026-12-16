@@ -315,6 +315,7 @@
     "payments": {
       "personalCap": "Limite di spesa personale",
       "poolCap": "Limite di spesa condiviso",
+      "deferred": "Al rinnovo o alla fine del piano addebiteremo {{amount}} al netto delle imposte per l’utilizzo extra dei mesi precedenti.",
       "capHelp": "Il limite mensile riguarda l’uso extra prima delle imposte. Imposta 0 per evitare costi extra. Il limite blocca immagini, ricerche web e richieste senza costo massimo noto.",
       "noCap": "L’uso extra viene fatturato senza limite.",
       "currentCap": "Spesa extra massima di {{amount}} al mese.",
@@ -352,7 +353,7 @@
       "go": "Continua su Mollie",
       "net": "Netto",
       "tax": "Imposta",
-      "consent": "Autorizzo i pagamenti ricorrenti con carta per il piano e gli addebiti mensili per i consumi extra, imposte incluse.",
+      "consent": "Autorizzo i pagamenti ricorrenti con carta per il piano e l’utilizzo extra mensile, inclusi gli importi rinviati al rinnovo o alla fine del piano e le imposte applicabili.",
       "pending": "In attesa di conferma del pagamento.",
       "docs": "Preparazione della fattura o della nota di credito.",
       "retry": "Paga il saldo dovuto",
@@ -379,7 +380,7 @@
       "updateCard": "Verifica pagamento"
     },
     "paygSoftAlert": {
-      "body": "{{ min }} al mese inclusi. Il saldo inutilizzato scade. Il credito si rinnova ogni mese. L’utilizzo extra viene addebitato automaticamente ogni mese, anche con i piani annuali. Prezzi IVA esclusa.",
+      "body": "{{ min }} al mese inclusi. Il saldo inutilizzato scade. Il credito si rinnova ogni mese. Addebitiamo l’utilizzo extra ogni mese. Per i piani annuali, addebitiamo gli importi mensili inferiori a 2 € al rinnovo o alla fine del piano. Prezzi IVA esclusa.",
       "gotIt": "Ho capito",
       "title": "Hai esaurito il credito mensile."
     },
@@ -468,7 +469,7 @@
         "messagesSince": "messaggi dal {{ date }}",
         "noLimit": "Nessun limite",
         "noneRecorded": "Nessun utilizzo registrato finora in questo periodo.",
-        "notePayg": "Il credito si rinnova ogni mese. L’utilizzo extra viene addebitato automaticamente ogni mese, anche con i piani annuali. Prezzi IVA esclusa.",
+        "notePayg": "Il credito si rinnova ogni mese. Addebitiamo l’utilizzo extra ogni mese. Per i piani annuali, addebitiamo gli importi mensili inferiori a 2 € al rinnovo o alla fine del piano. Prezzi IVA esclusa.",
         "noteUnlimited": "L’utilizzo mensile viene registrato per ogni spazio di lavoro.",
         "spentSince": "Utilizzo dal {{ date }}",
         "title": "Utilizzo di questo periodo",
@@ -552,7 +553,7 @@
           "annual": "all’anno · per posto"
         }
       },
-      "rules": "Il credito si rinnova ogni mese. L’utilizzo extra viene addebitato automaticamente ogni mese, anche con i piani annuali. Prezzi IVA esclusa.",
+      "rules": "Il credito si rinnova ogni mese. Addebitiamo l’utilizzo extra ogni mese. Per i piani annuali, addebitiamo gli importi mensili inferiori a 2 € al rinnovo o alla fine del piano. Prezzi IVA esclusa.",
       "paused": "Gli acquisti non sono ancora disponibili.",
       "limit": "Hai raggiunto il limite. Confronta le funzioni dei piani.",
       "premium": "Questa funzione è inclusa in Pro e Business.",

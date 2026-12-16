@@ -315,6 +315,7 @@
     "payments": {
       "personalCap": "Personal spending cap",
       "poolCap": "Shared spending cap",
+      "deferred": "We’ll collect {{amount}} in earlier extra usage when your plan renews or ends. This amount is before tax.",
       "capHelp": "The cap applies each month above the allowance, before tax. Set 0 to prevent extras. A cap blocks images, web searches and requests without a known maximum cost.",
       "noCap": "Extra usage is billed without a cap.",
       "currentCap": "Monthly extras capped at {{amount}}.",
@@ -352,7 +353,7 @@
       "go": "Continue to Mollie",
       "net": "Net",
       "tax": "Tax",
-      "consent": "I authorise recurring card payments for my plan and monthly charges for usage above the allowance, including applicable tax.",
+      "consent": "I authorise recurring card payments for my plan and monthly extra usage, including any deferred usage when the plan renews or ends, plus applicable tax.",
       "pending": "Waiting for payment confirmation.",
       "docs": "Preparing your invoice or credit note.",
       "retry": "Pay outstanding balance",
@@ -379,7 +380,7 @@
       "updateCard": "Review payment"
     },
     "paygSoftAlert": {
-      "body": "Includes {{ min }} each month. Unused amounts expire. Usage resets monthly. Extra usage is billed automatically each month, even on annual plans. Prices exclude applicable VAT.",
+      "body": "Includes {{ min }} each month. Unused amounts expire. Usage resets monthly. We bill extra usage each month. On annual plans, we collect monthly extras under €2 when the plan renews or ends. Prices exclude applicable VAT.",
       "gotIt": "Got it",
       "title": "Your monthly allowance is used up."
     },
@@ -468,7 +469,7 @@
         "messagesSince": "messages since {{ date }}",
         "noLimit": "No limit",
         "noneRecorded": "No usage recorded yet this period.",
-        "notePayg": "Usage resets monthly. Extra usage is billed automatically each month, even on annual plans. Prices exclude applicable VAT.",
+        "notePayg": "Usage resets monthly. We bill extra usage each month. On annual plans, we collect monthly extras under €2 when the plan renews or ends. Prices exclude applicable VAT.",
         "noteUnlimited": "Monthly usage is tracked separately for each workspace.",
         "spentSince": "Used since {{ date }}",
         "title": "Usage this period",
@@ -552,7 +553,7 @@
           "annual": "per year · per seat"
         }
       },
-      "rules": "Usage resets monthly. Extra usage is billed automatically each month, even on annual plans. Prices exclude applicable VAT.",
+      "rules": "Usage resets monthly. We bill extra usage each month. On annual plans, we collect monthly extras under €2 when the plan renews or ends. Prices exclude applicable VAT.",
       "paused": "Paid checkout is not open yet.",
       "limit": "Plan limit reached. Compare plans to see what is included.",
       "premium": "This feature is included in Pro and Business.",

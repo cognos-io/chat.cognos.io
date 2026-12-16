@@ -123,6 +123,7 @@ export interface PaymentHistory {
   documents_pending: boolean;
   repair: boolean;
   outstanding: number;
+  deferred_cents: number;
   cancelled: boolean;
   renewal: number;
   reset: number;

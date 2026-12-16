@@ -218,7 +218,7 @@
     "titleLine1": "Pay for the AI.",
     "titleLine2": "The privacy comes free.",
     "lead": "All plans include the same privacy protections. Annual billing gives you two months free.",
-    "vatNote": "Usage resets monthly. Extra usage is billed automatically each month, even on annual plans. Prices exclude applicable VAT.",
+    "vatNote": "Usage resets monthly. We bill extra usage each month. On annual plans, we collect monthly extras under €2 when the plan renews or ends. Prices exclude applicable VAT.",
     "roadmap": "Two seats share €40. At €47 of usage the monthly bill is €117 before VAT. ",
     "roadmapLink": "One Organisation, one invoice",
     "roadmapAfter": "",
@@ -1237,7 +1237,7 @@
               "p": "Paid subscriptions renew automatically unless cancelled before renewal. You can cancel anytime, usually effective at the end of the current billing period unless the checkout page or applicable plan terms say otherwise."
             },
             {
-              "p": "Usage resets monthly. Extra usage is billed automatically each month, even on annual plans. Prices exclude applicable VAT."
+              "p": "Usage resets monthly. We bill extra usage each month. On annual plans, we collect monthly extras under €2 when the plan renews or ends. Prices exclude applicable VAT."
             },
             {
               "p": "Climacrux GmbH is the seller. We show the applicable tax and total in EUR before you confirm payment."
@@ -2010,7 +2010,7 @@
           "<b>Work stays with the firm</b> - projects belong to the organisation, personal chats stay personal",
           "<b>Leaving is clean</b> - access ends straight away, and the person's own account is untouched"
         ],
-        "footnote": "Usage resets monthly. Extra usage is billed automatically each month, even on annual plans. Prices exclude applicable VAT."
+        "footnote": "Usage resets monthly. We bill extra usage each month. On annual plans, we collect monthly extras under €2 when the plan renews or ends. Prices exclude applicable VAT."
       },
       "form": {
         "heading": "Ask us anything",
@@ -4253,7 +4253,7 @@
             "heading": "How usage is priced",
             "blocks": [
               {
-                "p": "Usage resets monthly. Extra usage is billed automatically each month, even on annual plans. Prices exclude applicable VAT."
+                "p": "Usage resets monthly. We bill extra usage each month. On annual plans, we collect monthly extras under €2 when the plan renews or ends. Prices exclude applicable VAT."
               },
               {
                 "p": "Two seats share €40. At €47 of usage the monthly bill is €117 before VAT."
@@ -4321,9 +4321,9 @@
       "managing-your-subscription": {
         "navTitle": "Managing billing",
         "metaTitle": "Managing your subscription - Cognos Docs",
-        "metaDescription": "Monthly usage is tracked separately for each workspace. Usage resets monthly. Extra usage is billed automatically each month, even on annual plans. Prices exclude applicable VAT.",
+        "metaDescription": "Monthly usage is tracked separately for each workspace. Usage resets monthly. We bill extra usage each month. On annual plans, we collect monthly extras under €2 when the plan renews or ends. Prices exclude applicable VAT.",
         "title": "Managing your subscription",
-        "lead": "Monthly usage is tracked separately for each workspace. Usage resets monthly. Extra usage is billed automatically each month, even on annual plans. Prices exclude applicable VAT.",
+        "lead": "Monthly usage is tracked separately for each workspace. Usage resets monthly. We bill extra usage each month. On annual plans, we collect monthly extras under €2 when the plan renews or ends. Prices exclude applicable VAT.",
         "time": "2 min",
         "updated": "22 July 2026",
         "sections": [
@@ -4463,7 +4463,7 @@
             "heading": "Pooled usage",
             "blocks": [
               {
-                "p": "Two seats share €40. At €47 of usage the monthly bill is €117 before VAT. Usage resets monthly. Extra usage is billed automatically each month, even on annual plans. Prices exclude applicable VAT."
+                "p": "Two seats share €40. At €47 of usage the monthly bill is €117 before VAT. Usage resets monthly. We bill extra usage each month. On annual plans, we collect monthly extras under €2 when the plan renews or ends. Prices exclude applicable VAT."
               }
             ]
           },
