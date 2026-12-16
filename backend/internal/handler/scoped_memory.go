@@ -159,6 +159,16 @@ func UserMemoryDelete(app core.App) func(e *core.RequestEvent) error {
 
 // --- Project memory (gated by active project membership) ---
 
+func projectMemoryEnabled(app core.App, project *core.Record) bool {
+	repo := billing.NewPocketBaseRepo(app)
+	if org := project.GetString("organisation"); org != "" {
+		state, err := repo.StateForOrg(org)
+		return err == nil && state.Entitlements().ProjectMemory
+	}
+	state, err := repo.StateForUser(project.GetString("creator"))
+	return err == nil && state.Entitlements().ProjectMemory
+}
+
 func projectMemberOr404(app core.App, e *core.RequestEvent, projectID string) (string, error) {
 	user := auth.ExtractUser(e)
 	if user == nil {
@@ -177,11 +187,8 @@ func projectMemberOr404(app core.App, e *core.RequestEvent, projectID string) (s
 		if err != nil {
 			return "", apis.NewNotFoundError("Project not found", nil)
 		}
-		if project.GetString("organisation") == "" {
-			state, err := billing.NewPocketBaseRepo(app).StateForUser(project.GetString("creator"))
-			if err != nil || !state.Entitlements().ProjectMemory {
-				return "", planLimitError()
-			}
+		if project.GetString("organisation") == "" && !projectMemoryEnabled(app, project) {
+			return "", planLimitError()
 		}
 		if err := requireProjectContentWritable(app, project); err != nil {
 			return "", err

@@ -10,6 +10,7 @@ import {
   ScopedMemoryPayload,
 } from '@app/interfaces/compaction';
 
+import { AuthService } from './auth.service';
 import { BillingService } from './billing.service';
 import { ApiMemoryRecord, CognosApiService } from './cognos-api.service';
 import { CryptoService } from './crypto.service';
@@ -45,15 +46,23 @@ export class ScopedMemoryService {
   private readonly _crypto = inject(CryptoService);
   private readonly _vault = inject(VaultService);
   private readonly _projects = inject(ProjectService);
+  private readonly _auth = inject(AuthService);
   private readonly _billing = inject(BillingService);
   canUseProjectMemory(id?: string): boolean {
     if (!id) return false;
     const project = this._projects.projects().find((p) => p.record.id === id);
-    return (
-      !!project &&
-      (!!project.record.organisation ||
-        this._billing.entitlements()?.project_memory === true)
-    );
+    if (!project) return false;
+    const { record } = project;
+    // Personal billing is live in this tab. Shared and Organisation
+    // Projects carry only the owner's effective capability from the API.
+    if (
+      !record.organisation &&
+      record.creator &&
+      record.creator === this._auth.user()?.['id']
+    ) {
+      return this._billing.entitlements()?.project_memory === true;
+    }
+    return record.project_memory_enabled === true;
   }
   private readonly _preferences = inject(UserPreferencesService);
 

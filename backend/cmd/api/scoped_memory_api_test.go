@@ -193,3 +193,30 @@ func TestProjectMemoryMembershipScoped(t *testing.T) {
 		scenario.Test(t)
 	}
 }
+
+func TestSharedProjectMemoryCapability(t *testing.T) {
+	for _, tc := range []struct{ owner, viewer, flag string }{{"pro", "personal", "true"}, {"personal", "pro", "false"}} {
+		for _, path := range []string{"/api/v1/projects", "/api/v1/projects/" + memProjectID} {
+			scenario := tests.ApiScenario{
+				Name:            tc.owner + path,
+				Method:          "GET",
+				URL:             path,
+				ExpectedStatus:  200,
+				ExpectedContent: []string{`"project_memory_enabled":` + tc.flag},
+				TestAppFactory:  setupTestApp,
+				BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
+					seedOwnedProject(t, app, memProjectID, "test1@example.com")
+					viewer, err := app.FindAuthRecordByEmail("users", "test2@example.com")
+					if err != nil {
+						t.Fatal(err)
+					}
+					seedProjectParticipant(t, app, memProjectID, viewer.Id, "Editor")
+					updateUserBilling(t, app, testUserID, map[string]any{"plan_type": tc.owner})
+					updateUserBilling(t, app, viewer.Id, map[string]any{"plan_type": tc.viewer})
+					withRecordAuth("users", "test2@example.com")(t, app, e)
+				},
+			}
+			scenario.Test(t)
+		}
+	}
+}
