@@ -192,7 +192,7 @@
       "items": [
         "Every chat gets the <b>full privacy treatment</b>",
         "Self-deleting messages & incognito included",
-        "Switzerland or Europe, with dozens of AI models",
+        "Swiss and European models, with Global as an option",
         "CHF 15 minimum each billing month; usage above it is billed automatically"
       ],
       "cta": "Start pay as you go"
@@ -1659,7 +1659,7 @@
                     "<a href=\"/data-processing#requesty\">Data processing policy</a>"
                   ],
                   [
-                    "AI providers via Requesty",
+                    "AI providers via Requesty or Mistral AI directly when enabled",
                     "AI answers",
                     "Your message and its answer, while the AI works",
                     "Varies by model",
@@ -1705,7 +1705,7 @@
     },
     "security": {
       "metaTitle": "Security - Cognos",
-      "metaDescription": "How Cognos keeps your chats private: locked in a form we can’t read, opened only by a key you hold, and handled in Switzerland or Europe.",
+      "metaDescription": "Your Account and encrypted chats stay in Europe even if you choose a model hosted elsewhere.",
       "eyebrow": "Security",
       "title": "Security",
       "lead": "A plain-language look at how Cognos is built, what we can and can’t see, and the limits we’re honest about.",
@@ -1791,7 +1791,7 @@
           "heading": "Where your data is handled",
           "blocks": [
             {
-              "p": "Cognos is run by a Swiss company. The app and its stored data are hosted in Europe, and you choose whether AI models run in Switzerland only or across Europe."
+              "p": "Cognos is Swiss. We store your Account and encrypted chats in Europe. Cognos and the selected providers can read each request while answering. Choose Swiss models only or allow Europe including the UK. Global models are optional."
             },
             {
               "p": "We keep data only as long as we need it. Your chats stay until you delete them, they expire, or you close your account. Deleted items are held briefly in a recovery snapshot before they’re gone for good, and backups rotate on a regular schedule."
@@ -1995,7 +1995,7 @@
         "footnote": "Single sign-on is not included. Admin policies are available now. Tell us about your team below; we onboard selected design partners personally."
       },
       "form": {
-        "heading": "Ask us anything",
+        "heading": "Discuss a team trial",
         "note": "Tell us a little about your team and we'll reply within one working week. This form opens your own email app - nothing is sent through or stored on this website.",
         "name": "Name",
         "email": "Work email",
@@ -3005,23 +3005,23 @@
       "web-search": {
         "navTitle": "Web search",
         "metaTitle": "Web search - Cognos Docs",
-        "metaDescription": "On some models, the AI can look things up on the web while answering and cite its sources. How to turn it on and what it costs.",
+        "metaDescription": "On some models, the AI can look things up on the web while it answers, and cite its sources.",
         "title": "Web search",
         "lead": "On some models, the AI can look things up on the web while it answers, and cite its sources. Search is off by default. Turn it on for each message you want to search with. The search service may keep the query.",
         "time": "2 min",
         "updated": "16 December 2026",
         "sections": [
           {
-            "heading": "Turn it on",
+            "heading": "Check web search",
             "blocks": [
               {
-                "p": "Open the <b>Tools</b> menu in the message box and enable <b>Web search</b>. If the model you picked can't search, the option says so and is simply skipped."
+                "p": "Web search starts on only where the search service is approved for European processing without retention or training. Turn it off in <b>Tools</b> whenever you like. Other models answer without searching."
               },
               {
                 "figure": {
                   "src": "/docs-media/chat-tools-menu.png",
                   "alt": "The Tools menu with the Web search toggle.",
-                  "caption": "Switch on Web search from the Tools menu."
+                  "caption": "Manage web search in Tools."
                 }
               }
             ]
@@ -3039,7 +3039,7 @@
               {
                 "note": {
                   "variant": "info",
-                  "body": "Cognos doesn't run the search itself - the AI provider does. Web search works only on models that support it (currently certain Europe-hosted ones); your <a href=\"/docs/privacy-tiers\">privacy tier</a> doesn't change that."
+                  "body": "Cognos and the selected providers can read the request to answer it. AI providers keep no copy. If web search is available, a search service may also receive a query."
                 }
               }
             ]
@@ -3190,7 +3190,7 @@
             "heading": "Choose a mode",
             "blocks": [
               {
-                "p": "On <a href=\"https://app.cognos.io/account\">your Account page</a>, the <b>PII redaction</b> card offers <b>Off</b>, <b>Simple</b> (fast, the default) and <b>Better</b> (slower, catches more). Both run entirely on your device."
+                "p": "On <a href=\"https://app.cognos.io/account\">your Account page</a>, the <b>Hide personal details</b> card offers <b>Off</b>, <b>Simple</b> (fast, the default) and <b>Better</b> (slower, catches more). Both run entirely on your device."
               }
             ]
           },
@@ -3298,9 +3298,9 @@
             "blocks": [
               {
                 "ul": [
-                  "Files are processed, <a href=\"/docs/redaction\">redacted</a> and encrypted in your browser before upload.",
+                  "Your browser encrypts files for storage. Images may show personal details. Check them before sending.",
                   "Remove a file and past messages show \"File removed\" rather than losing history.",
-                  "Scanned PDFs get text extraction on your device (English, first version).",
+                  "With <a href=\"/docs/redaction\">hiding personal details</a> on, the AI receives extracted PDF text instead of the file. Detection can miss details. With it off, compatible models can receive the original PDF.",
                   "Size and per-account storage limits apply."
                 ]
               },

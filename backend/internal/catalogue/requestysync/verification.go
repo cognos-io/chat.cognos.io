@@ -175,9 +175,9 @@ func (v *Verifier) check(m catalogue.Model, now time.Time) catalogue.Model {
 			c.CheckedAt = s.at.Format(time.RFC3339)
 		}
 		c.Training = declaration(row.Training)
-		if (row.Days != nil && *row.Days > 0) || (row.Retention != nil && *row.Retention) {
+		if (row.RetentionDays != nil && *row.RetentionDays > 0) || (row.DataRetention != nil && *row.DataRetention) {
 			c.Retention = "yes"
-		} else if row.Days != nil && *row.Days == 0 && row.Retention != nil && (strings.TrimSpace(row.Comments) == "" || strings.EqualFold(strings.TrimSpace(row.Comments), "n/a")) {
+		} else if row.RetentionDays != nil && *row.RetentionDays == 0 && row.DataRetention != nil && (strings.TrimSpace(row.Comments) == "" || strings.EqualFold(strings.TrimSpace(row.Comments), "n/a")) {
 			c.Retention = "no"
 		}
 		if s.reviewed[m.ProviderModelID] && now.Before(s.reviewTime.Add(reviewTTL)) {

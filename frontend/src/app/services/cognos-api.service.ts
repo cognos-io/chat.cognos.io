@@ -815,7 +815,8 @@ export const mapCompleteRequest = (request: CompleteRequest): ApiCompleteRequest
   attachment_ids: request.attachmentIds,
   attachment_contexts: request.attachmentContexts?.map((context) => ({
     attachment_id: context.attachmentId,
-    display_name: context.displayName,
+    // The encrypted Library keeps the real filename. A PDF name can itself identify a client.
+    display_name: context.processorId === 'pdf' ? 'document.pdf' : context.displayName,
     detected_mime_type: context.detectedMimeType,
     processor_id: context.processorId,
     text_context: context.textContext,

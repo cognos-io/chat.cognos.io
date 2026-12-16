@@ -495,8 +495,38 @@ function isUsableDefault(
   );
 }
 
+// Keep the starter cohort small. New releases can qualify without hard-coding
+// a version. A low price alone says nothing about everyday chat quality.
+function chatStarter(models: Model[], meta: MetadataLookup): Model | undefined {
+  return models
+    .filter((model) => {
+      const { inputUsdPerMillionTokens: input, outputUsdPerMillionTokens: output } =
+        model.pricing;
+      return (
+        model.noRetention === true &&
+        model.privacyTier !== 'global' &&
+        model.supportsTextCompletion &&
+        model.inputContextLength >= 64_000 &&
+        input > 0 &&
+        output > 0 &&
+        Number.isFinite(input + output) &&
+        isLowCostModel(model) &&
+        (meta(model.id).recommendedDefaultFor.includes('chat') ||
+          /mistral[ -]small|gemini.*flash/i.test(model.name))
+      );
+    })
+    .sort(
+      (a, b) =>
+        Number(b.privacyTier === 'eu') - Number(a.privacyTier === 'eu') ||
+        Number(/lite/i.test(a.name)) - Number(/lite/i.test(b.name)) ||
+        modelReleasedTime(b) - modelReleasedTime(a) ||
+        blendedModelCostUsd(a.pricing) - blendedModelCostUsd(b.pricing) ||
+        a.id.localeCompare(b.id),
+    )[0];
+}
+
 // resolveDefaultModel implements the resolution order:
-// session pick → project default → user default → recommended eligible
+// session pick → project default → user default → low-cost starter → recommended eligible
 // (purpose-aware) → first eligible visible → first eligible (even if hidden).
 // The last step keeps chat usable when the user has hidden every model they can
 // use: an eligible-but-hidden model still works, and beats an ineligible one.
@@ -505,7 +535,13 @@ export function resolveDefaultModel(input: ResolveDefaultInput): Model | undefin
   const meta = input.meta ?? defaultMetadata;
   const hidden = new Set(input.hiddenIds ?? []);
   const capability = input.requiredCapability ?? null;
-  const byId = new Map(input.models.map((model) => [model.id, model]));
+  const permitted = input.models.filter(
+    (model) =>
+      model.noRetention !== false &&
+      (input.privacyTier !== 'ch_only' || model.privacyTier === 'ch_only') &&
+      (input.privacyTier !== 'eu' || model.privacyTier !== 'global'),
+  );
+  const byId = new Map(permitted.map((model) => [model.id, model]));
 
   const usable = (id?: string): Model | undefined => {
     if (!id) return undefined;
@@ -523,9 +559,13 @@ export function resolveDefaultModel(input: ResolveDefaultInput): Model | undefin
 
   // Purpose-aware recommendation: prefer a model curated for the active purpose.
   const purpose: ModelPurpose = capability === 'image_generation' ? 'image' : 'chat';
-  const eligibleVisible = input.models.filter((model) =>
+  const eligibleVisible = permitted.filter((model) =>
     isUsableDefault(model, hidden, capability),
   );
+  if (purpose === 'chat') {
+    const starter = chatStarter(eligibleVisible, meta);
+    if (starter) return starter;
+  }
   const recommendedForPurpose = eligibleVisible.find((model) => {
     const metadata = meta(model.id);
     return (
@@ -549,7 +589,7 @@ export function resolveDefaultModel(input: ResolveDefaultInput): Model | undefin
   // Everything eligible is hidden: still pick an eligible model so the composer
   // stays usable (the user can unhide from settings) rather than falling to an
   // ineligible catalogue entry.
-  return input.models.find(
+  return permitted.find(
     (model) => model.isEligible && modelSupportsCapability(model, capability),
   );
 }

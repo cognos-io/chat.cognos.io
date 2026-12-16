@@ -96,7 +96,7 @@ func (r *PocketBaseRepo) ActiveModels(_ context.Context) ([]Model, error) {
 			ProviderName:        provider.Name,
 			ModelHost:           modelHost(provider.ProviderID, providerModelID),
 			ProviderModelID:     providerModelID,
-			PrivacyTier:         NormalizePrivacyTier(record.GetString("privacy_tier")),
+			PrivacyTier:         PrivacyTier(record.GetString("privacy_tier")),
 			Tags:                mapTags(record.GetStringSlice("tags"), tagsByID),
 			ContentTypes:        []ContentType{ContentTypeText},
 			InputContextTokens:  record.GetInt("input_context_tokens"),

@@ -59,7 +59,7 @@ export class AttachmentProcessingService {
     files: File[],
     ownerPublicKey: Uint8Array,
     preferRawForPdf = false,
-    redact = false,
+    redact = true,
   ): number {
     const remaining =
       USER_ATTACHMENT_MAX_COUNT_PER_MESSAGE - this._attachments().length;
@@ -162,7 +162,7 @@ export class AttachmentProcessingService {
    * model's capabilities, so PDFs always get a text-extraction artifact for
    * later reuse instead of raw-file-only storage.
    */
-  saveToLibrary(file: File, ownerPublicKey: Uint8Array, redact = false): Promise<void> {
+  saveToLibrary(file: File, ownerPublicKey: Uint8Array, redact = true): Promise<void> {
     return new Promise((resolve, reject) => {
       const requestId = nextLocalId();
       this._libraryRequests.set(requestId, { resolve, reject });
@@ -257,6 +257,7 @@ export class AttachmentProcessingService {
     }
     this.patch(requestId, {
       state: 'uploading',
+      processorId: draft.processorId,
       draft,
       textContext: draft.ai.textContext,
       contextTruncated: draft.ai.contextTruncated,

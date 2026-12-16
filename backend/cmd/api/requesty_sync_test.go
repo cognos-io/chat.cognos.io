@@ -47,7 +47,8 @@ func TestRequestySyncDiscoversNewModelConservatively(t *testing.T) {
 	fetcher := fetcherFor(existing)
 	created := time.Date(2026, time.July, 17, 0, 0, 0, 0, time.UTC).Unix()
 	fetcher.models = append(fetcher.models, requestysync.RequestyModel{
-		ID:                  "moonshotai/kimi-k3@us-east-1",
+		ID:            "moonshotai/kimi-k3@us-east-1",
+		DataRetention: new(false), RetentionDays: new(0), Training: new(false),
 		Created:             created,
 		Description:         "Kimi K3 upstream description",
 		Geolocation:         "global",
@@ -71,6 +72,7 @@ func TestRequestySyncDiscoversNewModelConservatively(t *testing.T) {
 	for field, want := range map[string]bool{
 		"enabled":                  true,
 		"whitelisted":              true,
+		"no_retention":             true,
 		"provider_available":       true,
 		"supports_text_completion": true,
 		"supports_vision":          true,

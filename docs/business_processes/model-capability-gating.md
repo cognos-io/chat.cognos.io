@@ -1,9 +1,22 @@
 ---
-description: A model may only be used for an operation it supports — text completion needs supports_text_completion, image generation needs supports_image_generation
+description: A model may only be used for an operation it supports - text completion needs supports_text_completion, image generation needs supports_image_generation
 name: model-capability-gating
 ---
 
 # Model Capability Gating
+
+## Automatic chat starter
+
+An eligible session, Project or Account choice wins. Otherwise, prefer a
+visible European Model, then a Swiss one, within the Account region. Candidates
+need verified no retention, text completion, at least 64,000 input tokens and
+known positive input and output prices totalling at most USD 5 per million
+tokens. Consider curated chat defaults, Gemini Flash and Mistral Small.
+Within a region, prefer full versions to Lite, then newer releases and lower
+cost. Quality still needs testing. If none qualify, use the existing eligible recommendations
+and fallbacks. Image generation keeps its own defaults.
+
+## Capability flags
 
 Each model in the catalogue declares what it can **produce**:
 
@@ -19,7 +32,7 @@ could be both.
 
 The rule: **a request is rejected before any billing, persistence, or provider
 call if the chosen model can't perform that operation.** Same shape as
-[privacy-tier-gating](./privacy-tier-gating.md) — capability is just a second
+[privacy-tier-gating](./privacy-tier-gating.md) - capability is just a second
 gate alongside tier and billing in the [completion pipeline](./completion-pipeline.md).
 
 Enforced in **two places**:
@@ -34,7 +47,7 @@ Enforced in **two places**:
     - image generation + `!supports_image_generation` → "Model does not support
       image generation"
 
-**Exception — web search gates differently.** It is a tool _inside_ a text
+**Exception - web search gates differently.** It is a tool _inside_ a text
 completion, not the requested operation, so an incapable model gets the tool
 **silently dropped** (no `400`) and the completion proceeds. See
 [web-search](./web-search.md).

@@ -192,7 +192,7 @@
       "items": [
         "Toda a conversa recebe <b>a proteção completa</b>",
         "Mensagens que se apagam sozinhas e modo anónimo incluídos",
-        "Suíça ou Europa, com dezenas de modelos de IA",
+        "Modelos suíços e europeus, com Global como opção",
         "Mínimo de CHF 15 em cada mês faturado; o uso adicional é cobrado automaticamente"
       ],
       "cta": "Começar conforme usas"
@@ -1135,7 +1135,7 @@
                     "<a href=\"/pt/data-processing#requesty\">Tratamento de dados</a>"
                   ],
                   [
-                    "Fornecedores de IA via Requesty",
+                    "Fornecedores de IA via Requesty ou Mistral AI diretamente se ativado",
                     "Respostas de IA",
                     "A tua mensagem e a respetiva resposta, enquanto a IA trabalha",
                     "Depende do modelo",
@@ -1181,7 +1181,7 @@
     },
     "security": {
       "metaTitle": "Segurança - Cognos",
-      "metaDescription": "Como o Cognos mantém as tuas conversas privadas: bloqueadas numa forma que não conseguimos ler, abertas apenas por uma chave que tu tens, e tratadas na Suíça ou na Europa.",
+      "metaDescription": "A tua conta e as conversas cifradas ficam na Europa mesmo que escolhas um modelo alojado noutro local.",
       "eyebrow": "Segurança",
       "title": "Segurança",
       "lead": "Um olhar em linguagem clara sobre como o Cognos é construído, o que conseguimos e não conseguimos ver, e os limites sobre os quais somos honestos.",
@@ -1267,7 +1267,7 @@
           "heading": "Onde os teus dados são tratados",
           "blocks": [
             {
-              "p": "O Cognos é operado por uma empresa suíça. A app e os seus dados guardados são alojados na Europa, e tu escolhes se os modelos de IA funcionam só na Suíça ou por toda a Europa."
+              "p": "A Cognos é uma empresa suíça. A tua conta e as conversas cifradas ficam na Europa. A Cognos e os prestadores escolhidos podem ler o teu pedido ao responder. Escolhe só a Suíça ou permite a Europa, incluindo o Reino Unido. Os modelos globais são opcionais."
             },
             {
               "p": "Guardamos os dados apenas o tempo de que precisamos. As tuas conversas ficam até as apagares, expirarem ou fechares a tua conta. Os itens apagados são mantidos brevemente num instantâneo de recuperação antes de desaparecerem de vez, e as cópias de segurança rodam segundo um calendário regular."
@@ -1471,7 +1471,7 @@
         "footnote": "O início de sessão único não está incluído. As políticas de administração já estão disponíveis. Conta-nos sobre a tua equipa abaixo; integramos pessoalmente os parceiros-piloto selecionados."
       },
       "form": {
-        "heading": "Pergunta-nos o que quiseres",
+        "heading": "Falar sobre um teste em equipa",
         "note": "Conta-nos um pouco sobre a tua equipa e respondemos no prazo de uma semana útil. Este formulário abre a tua própria aplicação de e-mail - nada passa por este site nem fica aqui guardado.",
         "name": "Nome",
         "email": "Email de trabalho",
@@ -2481,23 +2481,23 @@
       "web-search": {
         "navTitle": "Pesquisa na web",
         "metaTitle": "Pesquisa na web - Documentação Cognos",
-        "metaDescription": "Em alguns modelos, a IA pode procurar informação na web enquanto responde e citar as suas fontes. Como ativá-la e quanto custa.",
+        "metaDescription": "Em alguns modelos, a IA pode procurar informação na web enquanto responde, e citar as suas fontes.",
         "title": "Pesquisa na web",
         "lead": "Em alguns modelos, a IA pode procurar informação na web enquanto responde, e citar as suas fontes. A pesquisa está desativada por predefinição. Ativa-a em cada mensagem em que a queiras usar. O serviço de pesquisa pode guardar a consulta.",
         "time": "2 min",
         "updated": "16 de dezembro de 2026",
         "sections": [
           {
-            "heading": "Ativa-a",
+            "heading": "Verificar a pesquisa na Web",
             "blocks": [
               {
-                "p": "Abre o menu <b>Ferramentas</b> na caixa de mensagem e ativa <b>Pesquisa na web</b>. Se o modelo que escolheste não conseguir pesquisar, a opção indica-o e é simplesmente ignorada."
+                "p": "A pesquisa só fica ativa quando o serviço é aprovado para tratar dados na Europa sem retenção nem treino. Desativa-a nas <b>Ferramentas</b> quando quiseres. Os outros modelos respondem sem pesquisar."
               },
               {
                 "figure": {
                   "src": "/docs-media/chat-tools-menu.png",
                   "alt": "O menu Ferramentas com o interruptor Pesquisa na web.",
-                  "caption": "Ativa a Pesquisa na web a partir do menu Ferramentas."
+                  "caption": "Gere a pesquisa nas Ferramentas."
                 }
               }
             ]
@@ -2515,7 +2515,7 @@
               {
                 "note": {
                   "variant": "info",
-                  "body": "O Cognos não executa a pesquisa em si - quem o faz é o fornecedor de IA. A pesquisa na web só funciona em modelos que a suportam (atualmente alguns alojados na Europa); o teu <a href=\"/docs/privacy-tiers\">nível de privacidade</a> não altera isso."
+                  "body": "A Cognos e os prestadores escolhidos podem ler o pedido para responder. Os fornecedores de IA não guardam cópias. A pesquisa na Web também pode enviar uma consulta a um motor de pesquisa."
                 }
               }
             ]
@@ -2666,7 +2666,7 @@
             "heading": "Escolhe um modo",
             "blocks": [
               {
-                "p": "Na tua <a href=\"https://app.cognos.io/account\">página Conta</a>, o cartão <b>Ocultação de dados pessoais</b> oferece <b>Desativada</b>, <b>Simples</b> (rápida, a predefinição) e <b>Melhor</b> (mais lenta, deteta mais). Ambas funcionam inteiramente no teu dispositivo."
+                "p": "Na tua <a href=\"https://app.cognos.io/account\">página Conta</a>, o cartão <b>Ocultar dados pessoais</b> oferece <b>Desativada</b>, <b>Simples</b> (rápida, a predefinição) e <b>Melhor</b> (mais lenta, deteta mais). Ambas funcionam inteiramente no teu dispositivo."
               }
             ]
           },
@@ -2774,9 +2774,9 @@
             "blocks": [
               {
                 "ul": [
-                  "Os ficheiros são processados, <a href=\"/docs/redaction\">ocultados</a> e encriptados no teu navegador antes do carregamento.",
+                  "O navegador cifra os ficheiros para os guardar. Verifica se há dados visíveis nas imagens antes de as enviares.",
                   "Remove um ficheiro e as mensagens anteriores mostram «Ficheiro removido» em vez de perderes o histórico.",
-                  "Os PDFs digitalizados têm extração de texto no teu dispositivo (inglês, na primeira versão).",
+                  "Com a <a href=\"/docs/redaction\">ocultação de dados</a> ativa, a IA recebe o texto extraído do PDF. Alguns dados podem passar despercebidos. Se desativares a função, os modelos compatíveis podem receber o PDF original.",
                   "Aplicam-se limites de tamanho e de armazenamento por conta."
                 ]
               },

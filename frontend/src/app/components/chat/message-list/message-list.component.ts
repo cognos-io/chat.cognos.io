@@ -73,7 +73,7 @@ import { expiringDurations } from '../temporary-message-dialog/temporary-message
               firstValueJourney.visible() &&
               !conversationService.isTemporaryConversation()
             ) {
-              <app-first-value />
+              <app-first-value [model]="selectedModel()" />
             } @else if (conversationService.isTemporaryConversation()) {
               <cog-section-message
                 [title]="t('chat.empty.incognitoTitle')"

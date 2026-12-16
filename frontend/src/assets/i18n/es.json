@@ -1,7 +1,7 @@
 {
   "account": {
     "redaction": {
-      "title": "Redacción de datos personales",
+      "title": "Ocultar datos personales",
       "subtitle": "Detecta valores sensibles (correos, IBAN, números de identidad, etc.) y los reemplaza por marcadores antes de enviar tus mensajes a los proveedores de IA. Activado por defecto.",
       "toggleLabel": "Redactar valores sensibles",
       "modeLabel": "Detección",
@@ -711,7 +711,7 @@
         "remove": "Quitar {{ name }}",
         "unavailable": "Desbloquea tu bóveda antes de adjuntar archivos",
         "tooMany": "Puedes adjuntar hasta {{ max }} archivos",
-        "providerNotice": "Los archivos adjuntos se envían al proveedor de IA cuando se usan",
+        "providerNotice": "Si activas la ocultación, la IA recibe el texto extraído de los PDF. Las imágenes y los archivos originales pueden mostrar datos personales.",
         "truncated": "Truncado",
         "truncatedHint": "Solo se ha enviado a la IA la primera parte de este archivo.",
         "dropHint": "Suelta archivos para adjuntar",
@@ -1798,7 +1798,7 @@
       "title": "Antes de enviar:",
       "persisted": "Los chats guardados están cifrados. No conservamos ninguna copia que podamos leer.",
       "learnMore": "Cómo funciona",
-      "detail": "Después de generar la respuesta, el contenido de los Messages se cifra para guardarlo. Usa Redaction antes de enviar si quieres sustituir en este dispositivo los valores sensibles detectados."
+      "detail": "Elige solo modelos suizos o permite Europa, incluido el Reino Unido. Los modelos globales son opcionales. Tu dispositivo puede ocultar los datos detectados antes del envío. Comprueba la vista previa por si falta alguno."
     },
     "habit": {
       "title": "Tu primera semana con Cognos",

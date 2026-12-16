@@ -166,8 +166,11 @@ is not mounted; pointing at a missing file intentionally fails startup.
 | `COGNOS_INFOMANIAK_API_KEY_FILE`                 | Required if any Infomaniak model is enabled          | Yes    | Mounted provider credential                                 |
 | `COGNOS_INFOMANIAK_PRODUCT_ID`                   | Required for Infomaniak unless URL is explicitly set | No     | Provider tenant                                             |
 | `COGNOS_INFOMANIAK_URL`                          | Optional                                             | No     | Approved provider endpoint override                         |
-| `COGNOS_REQUESTY_API_KEY_FILE`                   | Required if any Requesty model is enabled            | Yes    | Mounted provider credential                                 |
+| `COGNOS_REQUESTY_API_KEY_FILE`                   | Required if any Requesty model is enabled            | Yes    | Key with Approved Models configured in Requesty             |
 | `COGNOS_REQUESTY_URL`                            | Optional; defaults to the EU router                  | No     | Approved Requesty endpoint override                         |
+| `COGNOS_REQUESTY_WEB_SEARCH_ROUTES`              | Optional, empty by default                           | No     | Exact approved search route IDs, comma-separated            |
+| `COGNOS_MISTRAL_API_KEY_FILE`                    | Optional                                             | Yes    | Mounted key for Mistral EU regional inference               |
+| `COGNOS_MISTRAL_ZDR_CONFIRMED`                   | Optional, defaults to false                          | No     | Confirm zero retention and no training for the organisation |
 | `COGNOS_REQUESTY_FORCE_DISABLE_ABSENT`           | Optional; normally `false`                           | No     | Catalogue-sync emergency override                           |
 | `COGNOS_GATEWAY_GROUNDING_REDIRECT_PREFIX`       | Optional                                             | No     | Approved grounding redirect service                         |
 | `COGNOS_BILLING_TRIAL_SEED_RAPPEN`               | Required commercial decision                         | No     | Trial credit                                                |

@@ -1,7 +1,7 @@
 {
   "account": {
     "redaction": {
-      "title": "Ocultação de dados pessoais",
+      "title": "Ocultar dados pessoais",
       "subtitle": "Deteta valores sensíveis (e-mails, IBANs, números de identificação, etc.) e substitui-os por marcadores antes de enviar as tuas mensagens aos fornecedores de IA. Ativado por predefinição.",
       "toggleLabel": "Ocultar valores sensíveis",
       "modeLabel": "Deteção",
@@ -711,7 +711,7 @@
         "remove": "Remover {{ name }}",
         "unavailable": "Desbloqueia o teu cofre antes de anexares ficheiros",
         "tooMany": "Podes anexar até {{ max }} ficheiros",
-        "providerNotice": "Os ficheiros anexados são enviados ao fornecedor de IA quando usados",
+        "providerNotice": "Com a ocultação ativa, a IA recebe o texto extraído dos PDF. As imagens e os ficheiros originais podem mostrar dados pessoais.",
         "truncated": "Truncado",
         "truncatedHint": "Só a primeira parte deste ficheiro foi enviada à IA.",
         "dropHint": "Larga os ficheiros para anexar",
@@ -1798,7 +1798,7 @@
       "title": "Antes de enviares:",
       "persisted": "As conversas guardadas estão cifradas. Não mantemos nenhuma cópia que possamos ler.",
       "learnMore": "Como funciona",
-      "detail": "Depois de a resposta ser gerada, o conteúdo das Messages é cifrado para ser guardado. Usa Redaction antes de enviar se quiseres substituir neste dispositivo os valores sensíveis detetados."
+      "detail": "Escolhe apenas modelos suíços ou permite a Europa, incluindo o Reino Unido. Os modelos globais são opcionais. O teu dispositivo pode ocultar os dados detetados antes do envio. Confirma a pré-visualização, pois alguns podem passar despercebidos."
     },
     "habit": {
       "title": "A tua primeira semana com a Cognos",

@@ -12,13 +12,16 @@ import (
 // Processor describes the configured recipient. Policy is a public document
 // anchor. Dates record a scoped contract review, never proof of deletion.
 type Processor struct {
-	Policy     string `json:"policy"`
-	Name       string `json:"name"`
-	ReviewedAt string `json:"reviewed_at,omitempty"`
-	ExpiresAt  string `json:"expires_at,omitempty"`
+	PolicyReviewedAt string `json:"policy_reviewed_at,omitempty"`
+	PolicyExpiresAt  string `json:"policy_expires_at,omitempty"`
+	Policy           string `json:"policy"`
+	Name             string `json:"name"`
+	ReviewedAt       string `json:"reviewed_at,omitempty"`
+	ExpiresAt        string `json:"expires_at,omitempty"`
 }
 
 type contract struct {
+	Kind          string    `json:"kind"`
 	Provider      string    `json:"provider"`
 	Route         string    `json:"route"`
 	Region        string    `json:"region"`
@@ -55,7 +58,7 @@ func processors(m Model) []Processor {
 	switch m.ProviderID {
 	case "infomaniak":
 		return []Processor{{Policy: "infomaniak", Name: "Infomaniak"}}
-	case "mistral":
+	case "mistral-eu", "mistral":
 		return []Processor{{Policy: "mistral", Name: "Mistral AI"}}
 	case "requesty":
 		host := Processor{Policy: "unknown"}
@@ -91,6 +94,15 @@ func (s *processingService) review(m Model, p *Processor, now time.Time) bool {
 		until = match.ExpiresAt
 	}
 	if !now.Before(until) {
+		return false
+	}
+	switch match.Kind {
+	case "policy":
+		p.PolicyReviewedAt = match.ReviewedAt.UTC().Format(time.RFC3339)
+		p.PolicyExpiresAt = until.UTC().Format(time.RFC3339)
+		return false
+	case "", "contract":
+	default:
 		return false
 	}
 	p.ReviewedAt = match.ReviewedAt.UTC().Format(time.RFC3339)

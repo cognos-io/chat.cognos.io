@@ -123,10 +123,10 @@ export class ModelService {
         // Resolution is per the active capability context (tool-aware-model-
         // selection.md). Every candidate must be eligible AND capable of the
         // context: session pick → project default → per-context default →
-        // recommended → first eligible. Because resolution is capability-gated,
+        // low-cost starter → recommended → first eligible. Because resolution is capability-gated,
         // toggling a tool re-resolves to the right model automatically — that is
         // the auto-switch (§4.2). Hidden/ineligible/incapable/stale ids fall
-        // through; the final fallbacks keep a model selected regardless.
+        // through. An empty selection means no eligible model is available.
         const capability = this._activeCapability();
         const contextKey = capabilityContextKey(capability);
         // The "text" context default stays in defaultModelId (backward compat);
@@ -145,9 +145,7 @@ export class ModelService {
             hiddenIds: this._preferences.hiddenModels(),
             requiredCapability: capability,
             privacyTier: state.privacyTier(),
-          }) ??
-          modelList[0] ??
-          loadingModel
+          }) ?? loadingModel
         );
       },
       groupedModels: () => {

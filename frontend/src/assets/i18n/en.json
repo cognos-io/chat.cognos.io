@@ -1,7 +1,7 @@
 {
   "account": {
     "redaction": {
-      "title": "PII redaction",
+      "title": "Hide personal details",
       "subtitle": "Detect sensitive values (emails, IBANs, ID numbers and more) and replace them with placeholders before your messages are sent to AI providers. On by default.",
       "toggleLabel": "Redact sensitive values",
       "modeLabel": "Detection",
@@ -711,7 +711,7 @@
         "remove": "Remove {{ name }}",
         "unavailable": "Unlock your vault before attaching files",
         "tooMany": "You can attach up to {{ max }} files",
-        "providerNotice": "Attached files are sent to the AI provider when used",
+        "providerNotice": "The AI receives extracted text from PDFs when hiding details is on. Images and original files can contain visible details.",
         "truncated": "Truncated",
         "truncatedHint": "Only the first part of this file was sent to the AI.",
         "dropHint": "Drop files to attach",
@@ -1798,7 +1798,7 @@
       "title": "Before you send:",
       "persisted": "Saved chats are encrypted. We keep no copy we can read.",
       "learnMore": "How this works",
-      "detail": "After the reply is generated, Message content is encrypted for storage. Use Redaction before sending when you want detected sensitive values replaced on this device."
+      "detail": "Choose Swiss models only or allow Europe including the UK. Global models are optional. Your device can hide detected details before sending. Check the preview, as it can miss some."
     },
     "habit": {
       "title": "Your first week with Cognos",

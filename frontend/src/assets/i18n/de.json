@@ -1,7 +1,7 @@
 {
   "account": {
     "redaction": {
-      "title": "PII-Schwärzung",
+      "title": "Persönliche Angaben ausblenden",
       "subtitle": "Erkennt sensible Werte (E-Mails, IBANs, Ausweisnummern usw.) und ersetzt sie durch Platzhalter, bevor deine Nachrichten an KI-Anbieter gesendet werden. Standardmässig aktiviert.",
       "toggleLabel": "Sensible Werte schwärzen",
       "modeLabel": "Erkennung",
@@ -711,7 +711,7 @@
         "remove": "{{ name }} entfernen",
         "unavailable": "Entsperre deinen Tresor, bevor du Dateien anhängst",
         "tooMany": "Du kannst bis zu {{ max }} Dateien anhängen",
-        "providerNotice": "Angehängte Dateien werden bei Verwendung an den KI-Anbieter gesendet",
+        "providerNotice": "Wenn du Angaben ausblendest, erhält die KI den aus PDFs gelesenen Text. Auf Bildern und in Originaldateien können Angaben sichtbar sein.",
         "truncated": "Gekürzt",
         "truncatedHint": "Nur der erste Teil dieser Datei wurde an die KI gesendet.",
         "dropHint": "Dateien zum Anhängen ablegen",

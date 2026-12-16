@@ -2271,20 +2271,22 @@ export class MessageService {
     }
     return forkJoin(
       refs.map((ref, index) =>
-        this._attachmentLibrary.materializeById(ref.attachmentId).pipe(
-          map((sel): CompleteAttachmentContext | null =>
-            sel
-              ? {
-                  attachmentId: sel.record.id,
-                  displayName: `previous-file-${index + 1}`,
-                  detectedMimeType: sel.mimeType,
-                  processorId: sel.processorId ?? 'library',
-                  textContext: sel.textContext,
-                  contextTruncated: sel.contextTruncated,
-                }
-              : null,
+        this._attachmentLibrary
+          .materializeById(ref.attachmentId, this._redactionService.enabled())
+          .pipe(
+            map((sel): CompleteAttachmentContext | null =>
+              sel
+                ? {
+                    attachmentId: sel.record.id,
+                    displayName: `previous-file-${index + 1}`,
+                    detectedMimeType: sel.mimeType,
+                    processorId: sel.processorId ?? 'library',
+                    textContext: sel.textContext,
+                    contextTruncated: sel.contextTruncated,
+                  }
+                : null,
+            ),
           ),
-        ),
       ),
     ).pipe(
       map((contexts) =>
@@ -3334,6 +3336,7 @@ export class MessageService {
     return this._api
       .complete({
         maxOutputTokens: TITLE_MAX_OUTPUT_TOKENS,
+        webSearch: false,
         persist: false,
         messages: [
           {

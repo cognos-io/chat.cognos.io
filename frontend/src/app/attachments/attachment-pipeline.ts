@@ -34,10 +34,9 @@ export interface ProcessAttachmentInput {
   ownerPublicKey: Uint8Array;
   limits?: AttachmentProcessingLimits;
   processors?: readonly AttachmentProcessor[];
-  // When true and the file is a PDF, skip text extraction and send the raw file
-  // to the model (the selected model accepts native file input).
+  // Native PDF transport is allowed only when redaction is explicitly off.
   preferRawForPdf?: boolean;
-  // When true, redact detected sensitive values in the extracted text before it
+  // By default, redact detected sensitive values in the extracted text before it
   // can reach the provider. The minted mappings are stored in the manifest.
   redact?: boolean;
 }
@@ -116,12 +115,11 @@ export const processAttachment = async (
     limits,
   };
 
-  // Raw PDF passthrough: when the model accepts native files, send the original
-  // PDF instead of client-extracted text (better quality, skips pdfjs).
+  // Native input bypasses detection. Only allow it after an explicit opt-out.
   let processorId: string;
   let processorVersion = '1';
   let output: ProcessorOutput;
-  if (input.preferRawForPdf && isPdf(detectedType)) {
+  if (input.redact === false && input.preferRawForPdf && isPdf(detectedType)) {
     processorId = 'pdf-raw';
     output = {
       normalizedType: 'application/pdf',
@@ -171,7 +169,11 @@ export const processAttachment = async (
   // the manifest so a reused library file keeps stable placeholders.
   let providerTextContext = output.ai.textContext;
   let redactionEntries: RedactionEntry[] | undefined;
-  if (input.redact && providerTextContext && providerTextContext.trim().length > 0) {
+  if (
+    input.redact !== false &&
+    providerTextContext &&
+    providerTextContext.trim().length > 0
+  ) {
     const candidates = detectSensitiveText(providerTextContext);
     // An empty array records that we checked and found no matches. Missing
     // mappings mean a skipped check or a legacy file with unknown status.

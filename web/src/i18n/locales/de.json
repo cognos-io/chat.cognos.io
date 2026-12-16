@@ -192,7 +192,7 @@
       "items": [
         "Jeder Chat bekommt den <b>vollen Schutz</b>",
         "Selbstlöschende Nachrichten & Inkognito inklusive",
-        "Schweiz oder Europa, mit Dutzenden KI-Modellen",
+        "Schweizer und europäische Modelle, Global auf Wunsch",
         "Mindestens CHF 15 pro Abrechnungsmonat; Mehrverbrauch wird automatisch abgerechnet"
       ],
       "cta": "Nach Verbrauch starten"
@@ -1129,7 +1129,7 @@
                     "<a href=\"/de/data-processing#requesty\">Datenverarbeitung</a>"
                   ],
                   [
-                    "KI-Anbieter über Requesty",
+                    "KI-Anbieter über Requesty oder bei Aktivierung direkt über Mistral AI",
                     "KI-Antworten",
                     "Deine Nachricht und ihre Antwort, während die KI arbeitet",
                     "Je nach Modell",
@@ -1175,7 +1175,7 @@
     },
     "security": {
       "metaTitle": "Sicherheit - Cognos",
-      "metaDescription": "Wie Cognos deine Chats privat hält: verschlüsselt in einer Form, die wir nicht lesen können, nur mit einem Schlüssel geöffnet, den du hältst, und in der Schweiz oder Europa verarbeitet.",
+      "metaDescription": "Dein Konto und verschlüsselte Chats bleiben in Europa, auch wenn du ein Modell anderswo wählst.",
       "eyebrow": "Sicherheit",
       "title": "Sicherheit",
       "lead": "Ein Blick in verständlicher Sprache darauf, wie Cognos gebaut ist, was wir sehen können und was nicht, und über die Grenzen, zu denen wir ehrlich sind.",
@@ -1261,7 +1261,7 @@
           "heading": "Wo deine Daten verarbeitet werden",
           "blocks": [
             {
-              "p": "Cognos wird von einem Schweizer Unternehmen betrieben. Die App und ihre gespeicherten Daten werden in Europa gehostet, und du wählst, ob KI-Modelle nur in der Schweiz oder in ganz Europa laufen."
+              "p": "Cognos ist ein Schweizer Unternehmen. Dein Konto und verschlüsselte Chats bleiben in Europa. Cognos und die gewählten Anbieter können deine Anfrage beim Antworten lesen. Wähle nur die Schweiz oder auch Europa inklusive Grossbritannien. Global ist optional."
             },
             {
               "p": "Wir bewahren Daten nur so lange auf, wie wir sie brauchen. Deine Chats bleiben, bis du sie löschst, sie ablaufen oder du dein Konto schliesst. Gelöschte Elemente werden kurz in einem Wiederherstellungs-Snapshot gehalten, bevor sie endgültig verschwinden, und Backups rotieren nach einem regelmässigen Zeitplan."
@@ -1465,7 +1465,7 @@
         "footnote": "Einmal-Anmeldung ist noch nicht enthalten. Admin-Richtlinien sind bereits verfügbar. Erzähl uns unten von deinem Team; ausgewählte Designpartner nehmen wir persönlich an Bord."
       },
       "form": {
-        "heading": "Frag uns alles",
+        "heading": "Test für dein Team besprechen",
         "note": "Erzähl uns kurz von deinem Team - wir antworten innerhalb einer Arbeitswoche. Dieses Formular öffnet deine eigene E-Mail-App - nichts läuft über diese Website oder wird hier gespeichert.",
         "name": "Name",
         "email": "Geschäftliche E-Mail",
@@ -2475,23 +2475,23 @@
       "web-search": {
         "navTitle": "Websuche",
         "metaTitle": "Websuche - Cognos-Dokumentation",
-        "metaDescription": "Bei manchen Modellen kann die KI beim Antworten im Web nachschlagen und ihre Quellen angeben. Wie du sie aktivierst und was sie kostet.",
+        "metaDescription": "Bei manchen Modellen kann die KI beim Antworten im Web nachschlagen und ihre Quellen angeben.",
         "title": "Websuche",
         "lead": "Bei manchen Modellen kann die KI beim Antworten im Web nachschlagen und ihre Quellen angeben. Die Suche ist standardmässig aus. Aktiviere sie für jede Nachricht einzeln. Der Suchdienst kann die Suchanfrage speichern.",
         "time": "2 Min.",
         "updated": "16. Dezember 2026",
         "sections": [
           {
-            "heading": "Aktivieren",
+            "heading": "Websuche prüfen",
             "blocks": [
               {
-                "p": "Öffne das Menü <b>Werkzeuge</b> im Nachrichtenfeld und aktiviere <b>Websuche</b>. Kann das gewählte Modell nicht suchen, wird das angezeigt, und die Option wird einfach übersprungen."
+                "p": "Die Websuche ist nur aktiv, wenn der Suchdienst für die Verarbeitung in Europa ohne Speicherung und Training zugelassen ist. Unter <b>Werkzeuge</b> kannst du sie ausschalten. Andere Modelle antworten ohne Suche."
               },
               {
                 "figure": {
                   "src": "/docs-media/chat-tools-menu.png",
                   "alt": "Das Menü Werkzeuge mit dem Schalter Websuche.",
-                  "caption": "Aktiviere Websuche im Menü Werkzeuge."
+                  "caption": "Websuche unter Werkzeuge verwalten."
                 }
               }
             ]
@@ -2509,7 +2509,7 @@
               {
                 "note": {
                   "variant": "info",
-                  "body": "Cognos führt die Suche nicht selbst aus - das macht der KI-Anbieter. Websuche funktioniert nur bei Modellen, die sie unterstützen (aktuell bestimmte in Europa gehostete); deine <a href=\"/docs/privacy-tiers\">Verarbeitungsregion</a> ändert daran nichts."
+                  "body": "Cognos und die gewählten Anbieter können die Anfrage beim Antworten lesen. KI-Anbieter speichern keine Kopie. Bei der Websuche kann auch ein Suchdienst eine Anfrage erhalten."
                 }
               }
             ]
@@ -2664,7 +2664,7 @@
             "heading": "Wähle einen Modus",
             "blocks": [
               {
-                "p": "Auf <a href=\"https://app.cognos.io/account\">deiner Kontoseite</a> bietet die Karte <b>PII-Schwärzung</b> <b>Aus</b>, <b>Einfach</b> (schnell, die Standardeinstellung) und <b>Besser</b> (langsamer, erkennt mehr). Beide laufen vollständig auf deinem Gerät."
+                "p": "Auf <a href=\"https://app.cognos.io/account\">deiner Kontoseite</a> bietet die Karte <b>Persönliche Angaben ausblenden</b> <b>Aus</b>, <b>Einfach</b> (schnell, die Standardeinstellung) und <b>Besser</b> (langsamer, erkennt mehr). Beide laufen vollständig auf deinem Gerät."
               }
             ]
           },
@@ -2772,9 +2772,9 @@
             "blocks": [
               {
                 "ul": [
-                  "Dateien werden vor dem Hochladen in deinem Browser verarbeitet, <a href=\"/docs/redaction\">geschwärzt</a> und verschlüsselt.",
+                  "Der Browser verschlüsselt Dateien zur Speicherung. Prüfe Bilder vor dem Senden auf sichtbare persönliche Angaben.",
                   "Entfernst du eine Datei, zeigen frühere Nachrichten „Datei entfernt\" an, statt den Verlauf zu verlieren.",
-                  "Bei gescannten PDFs wird Text auf deinem Gerät extrahiert (Englisch, erste Version).",
+                  "Wenn du <a href=\"/docs/redaction\">persönliche Angaben ausblendest</a>, erhält die KI den ausgelesenen PDF-Text. Angaben können übersehen werden. Schaltest du die Funktion aus, können geeignete Modelle das Original erhalten.",
                   "Es gelten Grössen- und Speicherlimits pro Konto."
                 ]
               },

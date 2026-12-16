@@ -179,6 +179,15 @@ extracted content.
 Limits still apply across all processors: max original file size, max attachments
 per Message, capped extracted context, and a per-Account storage quota.
 
+## PDF transport
+
+Redaction defaults to on. Even when a Model accepts native PDFs, Cognos
+extracts the text locally, replaces detected values and sends only the text
+with a generic filename. A failed extraction stops the upload. The original
+stays encrypted in the Library. Library reuse also checks for sensitive values
+when the original upload has no mappings. If Redaction is explicitly off,
+a compatible Model may receive the original PDF, including its filename.
+
 ## PDF OCR fallback
 
 PDF processing has a fast path and a fallback path:

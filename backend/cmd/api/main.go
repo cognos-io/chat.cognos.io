@@ -189,12 +189,15 @@ func bindAppHooks(
 
 	app.OnServe().BindFunc(func(e *core.ServeEvent) error {
 		catalogueService := params.CatalogueService
+		var onFetched func([]requestysync.RequestyModel)
 		if catalogueService == nil {
-			catalogueService = catalogue.NewCachedService(
-				catalogue.NewPocketBaseRepo(app),
-				catalogue.DefaultCacheTTL,
-				nil,
-			)
+			if params.Config == nil {
+				return fmt.Errorf("catalogue configuration is required")
+			}
+			cached := catalogue.NewCachedService(catalogue.NewPocketBaseRepo(app), catalogue.DefaultCacheTTL, nil)
+			policy := requestysync.NewApprovedService(cached, params.Config.MistralEnabled(), params.Config.RequestyWebSearchRoutes)
+			catalogueService = policy
+			onFetched = policy.Refresh
 		}
 
 		if params.GatewayClient == nil && managedGateway == nil {
@@ -516,6 +519,7 @@ func bindAppHooks(
 					params.Config.RequestyAPIURL,
 					params.Config.RequestyAPIKey,
 					params.Config.RequestyForceDisableAbsent,
+					onFetched,
 				); err != nil {
 					return err
 				}

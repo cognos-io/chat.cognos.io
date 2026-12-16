@@ -192,7 +192,7 @@
       "items": [
         "Ogni chat riceve <b>la privacy completa</b>",
         "Messaggi che si cancellano da soli e incognito inclusi",
-        "Svizzera o Europa, con decine di modelli di IA",
+        "Modelli svizzeri ed europei, con opzione globale",
         "Minimo di CHF 15 per ogni mese fatturato; l'uso aggiuntivo viene addebitato automaticamente"
       ],
       "cta": "Inizia a consumo"
@@ -1129,7 +1129,7 @@
                     "<a href=\"/it/data-processing#requesty\">Trattamento dei dati</a>"
                   ],
                   [
-                    "Fornitori di IA tramite Requesty",
+                    "Fornitori di IA tramite Requesty o Mistral AI direttamente se attivato",
                     "Risposte dell’IA",
                     "Il tuo messaggio e la sua risposta, mentre l’IA lavora",
                     "In base al modello",
@@ -1175,7 +1175,7 @@
     },
     "security": {
       "metaTitle": "Sicurezza - Cognos",
-      "metaDescription": "Come Cognos mantiene private le tue chat: bloccate in una forma che non possiamo leggere, aperte solo da una chiave che possiedi tu, e trattate in Svizzera o in Europa.",
+      "metaDescription": "L’account e le chat cifrate restano in Europa anche se scegli un modello ospitato altrove.",
       "eyebrow": "Sicurezza",
       "title": "Sicurezza",
       "lead": "Uno sguardo in linguaggio chiaro a come è costruito Cognos, a cosa possiamo e non possiamo vedere, e ai limiti su cui siamo onesti.",
@@ -1261,7 +1261,7 @@
           "heading": "Dove vengono trattati i tuoi dati",
           "blocks": [
             {
-              "p": "Cognos è gestito da un’azienda svizzera. L’app e i suoi dati archiviati sono ospitati in Europa, e tu scegli se i modelli di IA girano solo in Svizzera o in tutta Europa."
+              "p": "Cognos è un’azienda svizzera. L’account e le chat cifrate restano in Europa. Cognos e i fornitori scelti possono leggere la richiesta mentre rispondono. Scegli solo la Svizzera o consenti l’Europa, Regno Unito incluso. I modelli globali sono facoltativi."
             },
             {
               "p": "Conserviamo i dati solo per il tempo necessario. Le tue chat restano finché non le elimini, non scadono o non chiudi il tuo account. Gli elementi eliminati vengono tenuti brevemente in un’istantanea di recupero prima di sparire per sempre, e i backup ruotano secondo una pianificazione regolare."
@@ -1465,7 +1465,7 @@
         "footnote": "L'accesso unico non è incluso. Le politiche di amministrazione sono già disponibili. Raccontaci del tuo team qui sotto; seguiamo personalmente i partner pilota selezionati."
       },
       "form": {
-        "heading": "Chiedici quello che vuoi",
+        "heading": "Parliamo di una prova per il team",
         "note": "Raccontaci qualcosa del tuo team e ti rispondiamo entro una settimana lavorativa. Questo modulo apre la tua app di posta - nulla passa da questo sito né vi viene salvato.",
         "name": "Nome",
         "email": "Email di lavoro",
@@ -2478,23 +2478,23 @@
       "web-search": {
         "navTitle": "Ricerca web",
         "metaTitle": "Ricerca web - Documentazione Cognos",
-        "metaDescription": "Su alcuni modelli, l'IA può cercare informazioni sul web mentre risponde e citare le sue fonti. Come attivarla e quanto costa.",
+        "metaDescription": "Su alcuni modelli, l'IA può cercare informazioni sul web mentre risponde, e citarne le fonti.",
         "title": "Ricerca web",
         "lead": "Su alcuni modelli, l'IA può cercare informazioni sul web mentre risponde, e citarne le fonti. La ricerca è disattivata per impostazione predefinita. Attivala per ogni messaggio in cui vuoi usarla. Il servizio di ricerca può conservare la richiesta.",
         "time": "2 min",
         "updated": "16 dicembre 2026",
         "sections": [
           {
-            "heading": "Attivala",
+            "heading": "Verifica la ricerca web",
             "blocks": [
               {
-                "p": "Apri il menu <b>Strumenti</b> nella casella del messaggio e attiva <b>Ricerca web</b>. Se il modello che hai scelto non può cercare, l'opzione lo indica e viene semplicemente saltata."
+                "p": "La ricerca è attiva solo quando il servizio è approvato per l’elaborazione in Europa senza conservazione né addestramento. Disattivala in <b>Strumenti</b> quando vuoi. Gli altri modelli rispondono senza cercare."
               },
               {
                 "figure": {
                   "src": "/docs-media/chat-tools-menu.png",
                   "alt": "Il menu Strumenti con l'interruttore Ricerca web.",
-                  "caption": "Attiva Ricerca web dal menu Strumenti."
+                  "caption": "Gestisci la ricerca web in Strumenti."
                 }
               }
             ]
@@ -2512,7 +2512,7 @@
               {
                 "note": {
                   "variant": "info",
-                  "body": "Cognos non esegue direttamente la ricerca - lo fa il fornitore di IA. La ricerca web funziona solo sui modelli che la supportano (attualmente alcuni ospitati in Europa); il tuo <a href=\"/docs/privacy-tiers\">livello di privacy</a> non cambia questo."
+                  "body": "Cognos e i fornitori scelti possono leggere la richiesta per rispondere. I fornitori di IA non ne conservano copie. La ricerca web può anche inviare una richiesta a un motore di ricerca."
                 }
               }
             ]
@@ -2663,7 +2663,7 @@
             "heading": "Scegli una modalità",
             "blocks": [
               {
-                "p": "Nella <a href=\"https://app.cognos.io/account\">tua pagina Account</a>, la scheda <b>Oscuramento dei dati personali</b> offre <b>Disattivato</b>, <b>Semplice</b> (veloce, l'impostazione predefinita) e <b>Migliore</b> (più lento, individua di più). Entrambe vengono eseguite interamente sul tuo dispositivo."
+                "p": "Nella <a href=\"https://app.cognos.io/account\">tua pagina Account</a>, la scheda <b>Nascondi dati personali</b> offre <b>Disattivato</b>, <b>Semplice</b> (veloce, l'impostazione predefinita) e <b>Migliore</b> (più lento, individua di più). Entrambe vengono eseguite interamente sul tuo dispositivo."
               }
             ]
           },
@@ -2771,9 +2771,9 @@
             "blocks": [
               {
                 "ul": [
-                  "I file vengono elaborati, <a href=\"/docs/redaction\">oscurati</a> e crittografati nel tuo browser prima del caricamento.",
+                  "Il browser cifra i file per archiviarli. Controlla se le immagini mostrano dati personali prima di inviarle.",
                   "Rimuovi un file e i messaggi passati mostrano \"File rimosso\" invece di perdere la cronologia.",
-                  "I PDF scansionati ricevono l'estrazione del testo sul tuo dispositivo (inglese, prima versione).",
+                  "Se <a href=\"/docs/redaction\">nascondi i dati</a>, l’IA riceve il testo estratto dal PDF. Alcuni dati possono sfuggire. Se disattivi la funzione, i modelli compatibili possono ricevere il PDF originale.",
                   "Si applicano limiti di dimensione e di archiviazione per account."
                 ]
               },

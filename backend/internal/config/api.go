@@ -40,6 +40,11 @@ func readSecretFile(path string) (string, error) {
 // future code paths in lockstep.
 const configEnvPrefix = "COGNOS_"
 
+// MistralEnabled requires a key for an organisation with confirmed ZDR and no training.
+func (c *APIConfig) MistralEnabled() bool {
+	return c != nil && c.MistralZDRConfirmed && strings.TrimSpace(c.MistralAPIKey) != ""
+}
+
 // envKeyToConfigPath maps an environment variable like
 // "COGNOS_INFOMANIAK_PRODUCT_ID" to the koanf flat-path key
 // "infomaniak.product_id". The first underscore after the Cognos prefix
@@ -78,6 +83,9 @@ type APIConfig struct {
 	ProcessingContractsFile string `koanf:"processing.contracts_file"`
 	ProcessingRequireZDR    bool   `koanf:"processing.require_zdr"`
 
+	MistralAPIKey           string `koanf:"mistral.api_key"`
+	MistralZDRConfirmed     bool   `koanf:"mistral.zdr_confirmed"`
+	RequestyWebSearchRoutes string `koanf:"requesty.web_search_routes"`
 	// Requesty (OpenAI-compatible EU gateway)
 	RequestyManagementKey string `koanf:"requesty.management_key"`
 	RequestyKeyID         string `koanf:"requesty.key_id"`
@@ -204,6 +212,7 @@ func MustLoadAPIConfig(logger *slog.Logger) *APIConfig {
 	}{
 		{envVar: "COGNOS_INFOMANIAK_API_KEY_FILE", apply: func(value string) { c.InfomaniakAPIKey = value }},
 		{envVar: "COGNOS_REQUESTY_MANAGEMENT_KEY_FILE", apply: func(value string) { c.RequestyManagementKey = value }},
+		{envVar: "COGNOS_MISTRAL_API_KEY_FILE", apply: func(value string) { c.MistralAPIKey = value }},
 		{envVar: "COGNOS_REQUESTY_API_KEY_FILE", apply: func(value string) { c.RequestyAPIKey = value }},
 		{envVar: "COGNOS_PADDLE_API_KEY_FILE", apply: func(value string) { c.PaddleAPIKey = value }},
 		{envVar: "COGNOS_PADDLE_WEBHOOK_SECRET_FILE", apply: func(value string) { c.PaddleWebhookSecret = value }},

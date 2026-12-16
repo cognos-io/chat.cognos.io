@@ -51,6 +51,8 @@ const BACKEND_ENV = [
   // Requesty hosts the image models; point it at the mock so image generation
   // works offline (the mock serves both transports).
   'COGNOS_REQUESTY_API_KEY=e2e-dummy-key',
+  'COGNOS_MISTRAL_ZDR_CONFIRMED=false',
+  'COGNOS_REQUESTY_WEB_SEARCH_ROUTES=bedrock/claude-sonnet-4-6@eu-central-1,azure/openai-responses/gpt-5.5@swedencentral',
   `COGNOS_REQUESTY_URL=${AI_MOCK_URL}`,
   // Exercise PocketBase's real OAuth exchange against the loopback-only
   // identity endpoints in cmd/mock-ai-provider. The API refuses this override

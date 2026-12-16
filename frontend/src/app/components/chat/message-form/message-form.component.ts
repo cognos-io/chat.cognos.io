@@ -612,6 +612,15 @@ interface RedactionPreviewGroup {
                 {{ t('chat.privacy.rows.model') }} ·
               }
               {{ modelService.selectedModel().displayName }}
+              @if (modelService.selectedModel().isEligible) {
+                ·
+                {{
+                  t(
+                    'account.dataProcessing.regionBadge.' +
+                      modelService.selectedModel().privacyTier
+                  )
+                }}
+              }
             </cog-button>
 
             @if (!isMobile()) {
@@ -1789,7 +1798,11 @@ export class MessageFormComponent {
     if (chosen.length === 0) {
       return;
     }
-    forkJoin(chosen.map((file) => this._library.materialize(file))).subscribe({
+    forkJoin(
+      chosen.map((file) =>
+        this._library.materialize(file, this._redactionService.enabled()),
+      ),
+    ).subscribe({
       next: (selections) => {
         const accepted = this.attachments.addFromLibrary(selections);
         if (accepted < selections.length) {
@@ -1919,7 +1932,7 @@ export class MessageFormComponent {
         accepted += this.attachments.add(
           toUpload,
           ownerPublicKey,
-          // Send PDFs raw when the model accepts native files (better quality).
+          // Native PDFs are only used when detection is explicitly off.
           this.modelService.selectedModel().supportsFileInput,
           // Redact detected sensitive values at processing time (opt-out via the
           // redaction toggle), so the provider never sees them.
@@ -1927,7 +1940,11 @@ export class MessageFormComponent {
         );
       }
       if (existing.length > 0) {
-        forkJoin(existing.map((file) => this._library.materialize(file))).subscribe({
+        forkJoin(
+          existing.map((file) =>
+            this._library.materialize(file, this._redactionService.enabled()),
+          ),
+        ).subscribe({
           next: (selections) => {
             accepted += this.attachments.addFromLibrary(selections);
             this.surfaceAcceptNotice(rejectedImages, accepted, candidates.length);

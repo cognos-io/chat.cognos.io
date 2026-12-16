@@ -892,7 +892,10 @@ export class ModelSelectorComponent implements OnInit {
     const context = t('account.dataProcessing.context', {
       size: formatContextWindow(model.inputContextLength),
     });
-    return `${context} · ${this.regionFlag(model)}`;
+    const region = t('account.dataProcessing.regionBadge.' + model.privacyTier);
+    return [model.providerName, this.regionFlag(model) + ' ' + region, context]
+      .filter(Boolean)
+      .join(' · ');
   }
 
   // A compact flag for the hosting region, replacing the country code to save

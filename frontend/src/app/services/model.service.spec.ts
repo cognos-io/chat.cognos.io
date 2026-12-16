@@ -378,7 +378,7 @@ describe('ModelService', () => {
     expect(service.selectedModel().id).toBe('eu-model');
   });
 
-  it('falls back to the first returned model when none are eligible', () => {
+  it('leaves the selection empty when none are eligible', () => {
     authUser$.next({ id: 'user-1' });
 
     const request = httpController.expectOne('http://localhost:8090/api/v1/models');
@@ -422,7 +422,7 @@ describe('ModelService', () => {
       ],
     });
 
-    expect(service.selectedModel().id).toBe('global-model');
+    expect(service.selectedModel().id).toBe('');
   });
 
   it('groups loaded models by provider id', () => {

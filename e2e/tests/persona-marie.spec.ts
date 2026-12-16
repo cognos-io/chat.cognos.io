@@ -18,6 +18,24 @@ import {
 // leaves the rest of the journey inspected (the test still fails).
 
 test.describe('persona walkthrough: Marie — privacy-conscious individual', () => {
+  test('the sample email shows its destination and hides the address', async ({
+    page,
+  }) => {
+    await provisionUnlockedAccount(page);
+    const welcome = page.locator('app-first-value');
+    await expect(welcome).toContainText('Requesty → Google Vertex AI');
+    await expect(welcome).toContainText('EU');
+    await welcome.getByRole('button', { name: /try a sample email/i }).click();
+    await expect(page.getByLabel(/Message Cognos/)).toHaveValue(/lea@example.com/);
+
+    const pending = page.waitForRequest('**/complete');
+    await page.getByRole('button', { name: /^send$/i }).click();
+    const request = await pending;
+    expect(request.postDataJSON().model_id).toBe('gemini-3-1-flash-lite');
+    expect(request.postData()).not.toContain('lea@example.com');
+    expect(request.postData()).toContain('PII_EMAIL_');
+  });
+
   test('signup → first-value starter → habit → ch_only → disappearing + temporary chat', async ({
     page,
   }) => {

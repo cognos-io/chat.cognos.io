@@ -43,7 +43,7 @@ export const extractPdfOcrText = async (bytes: Uint8Array): Promise<string> => {
   });
 
   try {
-    const loadingTask = pdfjs.getDocument({ data: bytes });
+    const loadingTask = pdfjs.getDocument({ data: bytes.slice() });
     const doc = await loadingTask.promise;
     try {
       const pages: string[] = [];

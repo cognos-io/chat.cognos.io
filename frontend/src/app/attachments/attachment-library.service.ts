@@ -118,7 +118,7 @@ export class AttachmentLibraryService {
    * the conversation. Image/raw-file reuse is deferred — those return text-less
    * selections (the model still receives the file reference).
    */
-  materialize(file: LibraryFile): Observable<LibrarySelection> {
+  materialize(file: LibraryFile, redact = true): Observable<LibrarySelection> {
     const base: LibrarySelection = {
       record: file.record,
       fileName: file.displayName,
@@ -143,25 +143,23 @@ export class AttachmentLibraryService {
           Base64.toUint8Array(artifact.key),
         );
         const rawText = new TextDecoder().decode(plaintext);
-        const entries = file.manifest.redactions;
-        // Preserve skipped checks. For checked files use only mappings actually
-        // applied on reuse, including any matches added by newer detectors.
-        const result = entries
-          ? applyRedactions(
-              rawText,
-              detectSensitiveText(rawText),
-              entries,
-              defaultTokenGenerator,
-            )
-          : undefined;
+        const entries = file.manifest.redactions ?? [];
+        // Re-derive the redacted text by reusing the stored mappings, so the
+        // provider sees the same stable placeholders as the original upload.
+        const candidates = detectSensitiveText(rawText);
+        const result =
+          (redact || entries.length > 0) && candidates.length > 0
+            ? applyRedactions(rawText, candidates, entries, defaultTokenGenerator)
+            : undefined;
         const tokens = new Set(result?.tokens);
+        const mappings = [...entries, ...(result?.newEntries ?? [])].filter((entry) =>
+          tokens.has(entry.token),
+        );
         return {
           ...base,
           textContext: result?.redactedText ?? rawText,
           contextTruncated: file.manifest.ai.context_truncated,
-          redactionEntries: entries
-            ?.concat(result?.newEntries ?? [])
-            .filter((entry) => tokens.has(entry.token)),
+          redactionEntries: mappings.length > 0 ? mappings : undefined,
         };
       }),
     );
@@ -235,11 +233,14 @@ export class AttachmentLibraryService {
    * stateless model keeps seeing it on follow-up turns. Resolves to null if the
    * file is gone or can't be opened.
    */
-  materializeById(attachmentId: string): Observable<LibrarySelection | null> {
+  materializeById(
+    attachmentId: string,
+    redact = true,
+  ): Observable<LibrarySelection | null> {
     return this._upload.get(attachmentId).pipe(
       switchMap((record) => {
         const file = this.toLibraryFile(record);
-        return file ? this.materialize(file) : of(null);
+        return file ? this.materialize(file, redact) : of(null);
       }),
       catchError(() => of(null)),
     );

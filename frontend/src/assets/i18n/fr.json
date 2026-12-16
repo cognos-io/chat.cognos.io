@@ -1,7 +1,7 @@
 {
   "account": {
     "redaction": {
-      "title": "Masquage des données personnelles",
+      "title": "Masquer les données personnelles",
       "subtitle": "Détecte les valeurs sensibles (e-mails, IBAN, numéros d'identité, etc.) et les remplace par des espaces réservés avant l'envoi de vos messages aux fournisseurs d'IA. Activé par défaut.",
       "toggleLabel": "Masquer les valeurs sensibles",
       "modeLabel": "Détection",
@@ -711,7 +711,7 @@
         "remove": "Supprimer {{ name }}",
         "unavailable": "Déverrouillez votre coffre avant de joindre des fichiers",
         "tooMany": "Vous pouvez joindre jusqu’à {{ max }} fichiers",
-        "providerNotice": "Les fichiers joints sont envoyés au fournisseur d’IA lorsqu’ils sont utilisés",
+        "providerNotice": "Si le masquage est activé, l’IA reçoit le texte extrait des PDF. Les images et les fichiers originaux peuvent contenir des données visibles.",
         "truncated": "Tronqué",
         "truncatedHint": "Seule la première partie de ce fichier a été envoyée à l’IA.",
         "dropHint": "Déposez des fichiers à joindre",
@@ -1798,7 +1798,7 @@
       "title": "Avant l'envoi :",
       "persisted": "Les discussions enregistrées sont chiffrées. Nous n’en conservons aucune copie lisible.",
       "learnMore": "Comment cela fonctionne",
-      "detail": "Une fois la réponse générée, le contenu des Messages est chiffré pour être conservé. Utilisez Redaction avant l'envoi pour remplacer sur cet appareil les valeurs sensibles détectées."
+      "detail": "Limitez l’IA à la Suisse ou autorisez l’Europe, Royaume-Uni compris. Les modèles mondiaux sont facultatifs. Votre appareil peut masquer les données détectées avant l’envoi. Vérifiez l’aperçu, car certaines peuvent lui échapper."
     },
     "habit": {
       "title": "Votre première semaine avec Cognos",
