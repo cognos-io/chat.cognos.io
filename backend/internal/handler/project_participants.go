@@ -144,7 +144,7 @@ func ProjectParticipantsAdd(app core.App) func(e *core.RequestEvent) error {
 			// 403 as a flat-out unauthorized caller.
 			return apis.NewForbiddenError("Only project admins can add participants", nil)
 		}
-		if err := requireProjectContentWritable(app, project); err != nil {
+		if err := requireProjectWritable(project); err != nil {
 			return err
 		}
 
