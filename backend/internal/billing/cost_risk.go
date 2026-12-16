@@ -50,7 +50,7 @@ type AccountModelCost struct {
 
 // ModelCostProfile is the rolling COGS and PAYG unit-economics view for one
 // Model. PAYGRevenue deliberately excludes Trial and Unlimited shadow prices:
-// those are not revenue. It also excludes the monthly minimum, Paddle fees,
+// those are not revenue. It also excludes the monthly minimum, Mollie fees,
 // refunds and tax, so it is a ledger contribution margin rather than final
 // company gross margin.
 type ModelCostProfile struct {

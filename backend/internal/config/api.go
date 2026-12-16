@@ -2,6 +2,7 @@ package config
 
 import (
 	"fmt"
+	"github.com/knadh/koanf/v2"
 	"log/slog"
 	"os"
 	"strings"
@@ -9,7 +10,6 @@ import (
 	"github.com/knadh/koanf/parsers/yaml"
 	"github.com/knadh/koanf/providers/env"
 	"github.com/knadh/koanf/providers/file"
-	"github.com/knadh/koanf/v2"
 
 	"github.com/cognos-io/chat.cognos.io/backend/internal/billing"
 )
@@ -99,18 +99,12 @@ type APIConfig struct {
 	// whenever a completion counts provider web searches. Unset or
 	// non-positive falls back to billing.DefaultWebSearchFloorMicroRappen —
 	// it must never resolve to zero, or search would be silently free.
-	BillingWebSearchFloorMicroRappen int64 `koanf:"billing.web_search_floor_micro_rappen"`
-	// Paddle (payments). Prices are Paddle price IDs (pri_...).
-	PaddleAPIBase               string `koanf:"paddle.api_base"`
-	PaddleAPIKey                string `koanf:"paddle.api_key"`
-	PaddleWebhookSecret         string `koanf:"paddle.webhook_secret"`
-	PaddlePricePAYG             string `koanf:"paddle.price_payg"`
-	PaddlePricePAYGOverage      string `koanf:"paddle.price_payg_overage"`
-	PaddlePriceUnlimitedMonthly string `koanf:"paddle.price_unlimited_monthly"`
-	PaddlePriceUnlimitedAnnual  string `koanf:"paddle.price_unlimited_annual"`
-	// PaddlePriceOrgSeat is the per-Seat price (EUR 15/seat/month) an
-	// Organisation subscription carries with quantity = active Seats.
-	PaddlePriceOrgSeat string `koanf:"paddle.price_org_seat"`
+	BillingWebSearchFloorMicroRappen int64  `koanf:"billing.web_search_floor_micro_rappen"`
+	BillingMode                      string `koanf:"billing.mode"`
+	BillingPublicURL                 string `koanf:"billing.public_url"`
+	BillingMockURL                   string `koanf:"billing.mock_url"`
+	MollieAPIKey                     string `koanf:"mollie.api_key"`
+	GoodVatAPIKey                    string `koanf:"goodvat.api_key"`
 	// MFA. MFATOTPEncryptionKey is a server-held key (base64-encoded 32 bytes)
 	// used to encrypt TOTP seeds at rest. Without it, TOTP enrolment is disabled
 	// (we never store seeds in plaintext). MFATOTPEncryptionKeyPrevious holds
@@ -187,18 +181,14 @@ func MustLoadAPIConfig(logger *slog.Logger) *APIConfig {
 		c.BillingWebSearchFloorMicroRappen = billing.DefaultWebSearchFloorMicroRappen
 	}
 
-	if strings.TrimSpace(c.PaddleAPIBase) == "" {
-		c.PaddleAPIBase = "https://api.paddle.com"
-	}
-
 	for _, override := range []struct {
 		envVar string
 		apply  func(string)
 	}{
+		{envVar: "COGNOS_MOLLIE_API_KEY_FILE", apply: func(value string) { c.MollieAPIKey = value }},
+		{envVar: "COGNOS_GOODVAT_API_KEY_FILE", apply: func(value string) { c.GoodVatAPIKey = value }},
 		{envVar: "COGNOS_INFOMANIAK_API_KEY_FILE", apply: func(value string) { c.InfomaniakAPIKey = value }},
 		{envVar: "COGNOS_REQUESTY_API_KEY_FILE", apply: func(value string) { c.RequestyAPIKey = value }},
-		{envVar: "COGNOS_PADDLE_API_KEY_FILE", apply: func(value string) { c.PaddleAPIKey = value }},
-		{envVar: "COGNOS_PADDLE_WEBHOOK_SECRET_FILE", apply: func(value string) { c.PaddleWebhookSecret = value }},
 		{envVar: "COGNOS_MFA_TOTP_ENCRYPTION_KEY_FILE", apply: func(value string) { c.MFATOTPEncryptionKey = value }},
 		{envVar: "COGNOS_MFA_TOTP_ENCRYPTION_KEY_PREVIOUS_FILE", apply: func(value string) { c.MFATOTPEncryptionKeyPrevious = value }},
 	} {

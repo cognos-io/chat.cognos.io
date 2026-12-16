@@ -57,11 +57,10 @@ func (r *PocketBaseRepo) StateForUser(userID string) (State, error) {
 		BalanceMicroRappen:    balanceMicroRappen,
 		TrialSeedRappen:       int64(record.GetInt("trial_seed_granted_rappen")),
 		BillingUserID:         record.Id,
-		PaddlePriceID:         record.GetString("paddle_price_id"),
 		PlanStartedAt:         record.GetDateTime("plan_started_at").Time().UTC(),
 		PlanEndsAt:            record.GetDateTime("plan_ends_at").Time().UTC(),
-		CycleStartAt:          record.GetDateTime("paddle_cycle_start_at").Time().UTC(),
-		CycleEndAt:            record.GetDateTime("paddle_cycle_end_at").Time().UTC(),
+		CycleStartAt:          record.GetDateTime("cycle_start_at").Time().UTC(),
+		CycleEndAt:            record.GetDateTime("cycle_end_at").Time().UTC(),
 		RefundEligibleUntilAt: record.GetDateTime("refund_eligible_until_at").Time().UTC(),
 		PastDue:               record.GetBool("past_due"),
 		SoftAlertCycleStartAt: record.GetDateTime("payg_soft_alert_cycle_start_at").Time().UTC(),
@@ -104,9 +103,8 @@ func (r *PocketBaseRepo) StateForOrg(orgID string) (State, error) {
 		Interval: record.GetString("billing_interval"),
 		// Orgs are balance-free: pooled Business usage, nothing to deplete.
 		BillingUserID: record.Id,
-		PaddlePriceID: record.GetString("paddle_price_id"),
-		CycleStartAt:  record.GetDateTime("paddle_cycle_start_at").Time().UTC(),
-		CycleEndAt:    record.GetDateTime("paddle_cycle_end_at").Time().UTC(),
+		CycleStartAt:  record.GetDateTime("cycle_start_at").Time().UTC(),
+		CycleEndAt:    record.GetDateTime("cycle_end_at").Time().UTC(),
 		PastDue:       record.GetBool("past_due"),
 	}, nil
 }
@@ -289,7 +287,7 @@ func (r *PocketBaseRepo) billingRecordsForUser(app core.App, userID string, limi
 }
 
 // AckPAYGSoftAlert stamps payg_soft_alert_cycle_start_at with the Account's
-// current paddle cycle start so the soft warning stays quiet for this cycle.
+// current billing cycle start so the soft warning stays quiet for this cycle.
 // Idempotent: re-acking the same cycle is a no-op. Returns ErrStateNotFound
 // when there is no billing row.
 func (r *PocketBaseRepo) AckPAYGSoftAlert(userID string) error {
@@ -305,7 +303,7 @@ func (r *PocketBaseRepo) AckPAYGSoftAlert(userID string) error {
 	}
 
 	record := records[0]
-	cycleStart := record.GetDateTime("paddle_cycle_start_at").Time().UTC()
+	cycleStart := record.GetDateTime("cycle_start_at").Time().UTC()
 	if record.GetString("billing_interval") != "" {
 		anchor := record.GetDateTime("plan_started_at").Time()
 		if anchor.IsZero() {

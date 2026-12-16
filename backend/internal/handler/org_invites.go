@@ -16,9 +16,7 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 
 	"github.com/cognos-io/chat.cognos.io/backend/internal/auth"
-	"github.com/cognos-io/chat.cognos.io/backend/internal/billing"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/organisations"
-	"github.com/cognos-io/chat.cognos.io/backend/internal/paddle"
 )
 
 // ---------------------------------------------------------------------------
@@ -231,7 +229,6 @@ func OrgInvitesRevoke(app core.App) func(e *core.RequestEvent) error {
 func OrgInvitesAccept(
 	app core.App,
 	orgRepo organisations.Repo,
-	seatUpdater paddle.SeatQuantityUpdater,
 ) func(e *core.RequestEvent) error {
 	orgLocks := newKeyedMutex()
 
@@ -296,29 +293,14 @@ func OrgInvitesAccept(
 			dbx.Params{"org": orgID},
 		)
 		if billingErr == nil && billingRecord != nil && billingRecord.GetString("plan_type") == "business" {
-			subscriptionID := billingRecord.GetString("paddle_subscription_id")
-			priceID := billingRecord.GetString("paddle_price_id")
-			if subscriptionID == "" || priceID == "" || seatUpdater == nil {
-				if !app.IsDev() {
-					return apis.NewApiError(http.StatusServiceUnavailable, "Organisation Seat billing is unavailable. Please try again.", nil)
-				}
-			} else {
-				members, err := orgRepo.ListMembers(orgID)
-				if err != nil {
-					return apis.NewApiError(http.StatusInternalServerError, "Failed to calculate Organisation Seats.", err)
-				}
-				if err := seatUpdater.UpdateSubscriptionQuantity(
-					e.Request.Context(),
-					subscriptionID,
-					priceID,
-					int(billing.BilledOrgSeatQuantity(int64(len(members)+1))),
-					"prorated_immediately",
-				); err != nil {
-					return apis.NewApiError(http.StatusBadGateway, "Could not add the Organisation Seat. Please try again.", err)
-				}
+			members, err := orgRepo.ListMembers(orgID)
+			if err != nil {
+				return apis.NewInternalServerError("Cannot count members", nil)
+			}
+			if billingRecord.GetInt("seat_quantity") <= len(members) {
+				return apis.NewApiError(http.StatusConflict, "The Owner must add a Seat first.", nil)
 			}
 		}
-
 		role, err := orgRepo.ReactivateOrCreateMembership(orgID, user.ID)
 		if err != nil {
 			return apis.NewApiError(http.StatusInternalServerError, "Failed to accept invite.", err)

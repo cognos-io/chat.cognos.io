@@ -24,7 +24,7 @@ const (
 	// MicroRappenPerRappen is the precision we meter usage at internally. A
 	// single chat turn costs a fraction of one rappen, so we accumulate the
 	// exact cost in micro-rappen and only round to whole rappen when money
-	// actually leaves the system (balance display, Paddle charge).
+	// actually leaves the system (balance display, Mollie charge).
 	MicroRappenPerRappen = 1_000_000
 
 	// DefaultWebSearchFloorMicroRappen is the per-search floor fee added to a
@@ -68,13 +68,12 @@ type State struct {
 	BillingUserID      string
 
 	// Dashboard fields (zero/empty when not applicable).
-	PaddlePriceID         string
 	PlanStartedAt         time.Time
 	PlanEndsAt            time.Time // set when a cancellation is scheduled
-	CycleStartAt          time.Time // current Paddle billing cycle start
+	CycleStartAt          time.Time // current Mollie billing cycle start
 	CycleEndAt            time.Time // renewal / next-charge boundary
 	RefundEligibleUntilAt time.Time
-	PastDue               bool // a renewal payment failed; Paddle is dunning
+	PastDue               bool // a renewal payment failed; Mollie is dunning
 	// SoftAlertCycleStartAt is the cycle start the Account last acknowledged
 	// the PAYG soft warning for (OP-014). Empty means never acknowledged.
 	SoftAlertCycleStartAt time.Time

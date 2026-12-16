@@ -6,7 +6,7 @@ import "pgregory.net/rapid"
 
 // Property: ComputeCycleSummary clamps malformed inputs to zero and preserves
 // the contract max(usage, commit) for the expected bill while never producing a
-// negative overage. This pins the PAYG cycle math used to reconcile Paddle
+// negative overage. This pins the PAYG cycle math used to reconcile historical
 // invoices against local usage.
 func TestComputeCycleSummaryProperties(t *testing.T) {
 	t.Parallel()

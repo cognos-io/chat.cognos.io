@@ -15,20 +15,14 @@ import (
 
 const defaultBillingTransactionLimit = 50
 
-// PlanMeta describes what a Paddle price activates, so the dashboard can show
-// the interval and (when inactive) the previously-held plan.
-type PlanMeta struct {
-	Plan     billing.PlanType
-	Interval string // "monthly" | "annual" | ""
-}
-
 type billingResponse struct {
-	Currency       string               `json:"currency"`
-	Catalogue      [3]billing.Offer     `json:"catalogue"`
-	Entitlements   billing.Entitlements `json:"entitlements"`
-	AllowanceCents int64                `json:"allowance_cents"`
-	ResetAt        string               `json:"reset_at,omitempty"`
-	PlanType       billing.PlanType     `json:"plan_type"`
+	CheckoutEnabled bool                 `json:"checkout_enabled"`
+	Currency        string               `json:"currency"`
+	Catalogue       [3]billing.Offer     `json:"catalogue"`
+	Entitlements    billing.Entitlements `json:"entitlements"`
+	AllowanceCents  int64                `json:"allowance_cents"`
+	ResetAt         string               `json:"reset_at,omitempty"`
+	PlanType        billing.PlanType     `json:"plan_type"`
 	// active | cancels_soon | inactive | trial — drives the dashboard state.
 	Status                string           `json:"status"`
 	Interval              string           `json:"interval,omitempty"`
@@ -58,10 +52,7 @@ type billingTransactionsResponse struct {
 type BillingGetParams struct {
 	Logger    *slog.Logger
 	StateRepo billing.StateRepo
-	// PlanByPrice maps a Paddle price id to its plan + interval.
-	PlanByPrice map[string]PlanMeta
-	// MinCommitRappen is the configured PAYG minimum commit per cycle.
-	MinCommitRappen int64
+	Payments  *billing.Payments
 }
 
 type BillingTransactionsParams struct {
@@ -94,7 +85,13 @@ func BillingGet(params BillingGetParams) func(e *core.RequestEvent) error {
 			return apis.NewApiError(http.StatusInternalServerError, "Failed to load billing state", err)
 		}
 
-		resp := buildBillingResponse(state, params.PlanByPrice)
+		resp := buildBillingResponse(state)
+		resp.CheckoutEnabled = params.Payments != nil
+		snapshot, err := params.Payments.Snapshot("account:"+owner.ID, billing.Amounts{AllowanceCents: resp.AllowanceCents})
+		if err != nil {
+			return apis.NewApiError(500, "Cannot load monthly allowance.", nil)
+		}
+		resp.AllowanceCents = snapshot.AllowanceCents
 		if repo, ok := params.StateRepo.(interface{ HasBusinessSeat(string) (bool, error) }); ok && resp.Entitlements.PersonaLimit > 0 {
 			active, err := repo.HasBusinessSeat(owner.ID)
 			if err != nil {
@@ -110,9 +107,8 @@ func BillingGet(params BillingGetParams) func(e *core.RequestEvent) error {
 
 // buildBillingResponse derives the dashboard view from raw billing state. A
 // scheduled cancellation (plan_ends_at set while still on a paid plan) reads as
-// "cancels_soon"; once Paddle ends it the plan becomes inactive.
-func buildBillingResponse(state billing.State, planByPrice map[string]PlanMeta) billingResponse {
-	meta := planByPrice[state.PaddlePriceID]
+// "cancels_soon"; at expiry the plan becomes inactive.
+func buildBillingResponse(state billing.State) billingResponse {
 
 	resp := billingResponse{
 		Currency:              billing.Currency,
@@ -120,7 +116,6 @@ func buildBillingResponse(state billing.State, planByPrice map[string]PlanMeta) 
 		Entitlements:          state.Entitlements(),
 		AllowanceCents:        state.PlanType.Offer().AllowanceCents,
 		PlanType:              state.PlanType,
-		Interval:              meta.Interval,
 		BalanceEUR:            float64(state.BalanceMicroRappen) / (100 * billing.MicroRappenPerRappen),
 		TrialSeedEUR:          float64(state.TrialSeedRappen) / 100,
 		RefundEligibleUntilAt: formatBillingTime(state.RefundEligibleUntilAt),
@@ -155,7 +150,6 @@ func buildBillingResponse(state billing.State, planByPrice map[string]PlanMeta) 
 	default:
 		resp.Status = "inactive"
 		resp.CycleEndAt = formatBillingTime(state.PlanEndsAt)
-		resp.PreviousPlanType = meta.Plan
 	}
 
 	return resp
@@ -245,10 +239,10 @@ type billingUsageResponse struct {
 }
 
 type BillingUsageParams struct {
-	Logger          *slog.Logger
-	StateRepo       billing.StateRepo
-	UsageRepo       billing.UsageRepo
-	MinCommitRappen int64
+	Payments  *billing.Payments
+	Logger    *slog.Logger
+	StateRepo billing.StateRepo
+	UsageRepo billing.UsageRepo
 }
 
 // BillingUsage returns the user's per-model usage for the current billing
@@ -288,7 +282,7 @@ func BillingUsage(params BillingUsageParams) func(e *core.RequestEvent) error {
 		}
 
 		if state, stateErr := params.StateRepo.StateForUser(owner.ID); stateErr == nil && state.PlanType.PersonalSubscription() {
-			minCommit := state.PlanType.Offer().AllowanceCents
+
 			usageRappen := billing.CeilRappenFromMicro(summary.TotalCostMicroRappen())
 			interval := state.Interval
 			if interval == "" {
@@ -298,6 +292,11 @@ func BillingUsage(params BillingUsageParams) func(e *core.RequestEvent) error {
 			if err != nil {
 				return apis.NewApiError(http.StatusInternalServerError, "Invalid statement", err)
 			}
+			amounts, err = params.Payments.Snapshot("account:"+owner.ID, amounts)
+			if err != nil {
+				return apis.NewApiError(500, "Cannot load usage.", nil)
+			}
+			minCommit := amounts.AllowanceCents
 			response.Amounts = &amounts
 			alert := billing.EvaluatePAYGSoftAlert(
 				state.PlanType,
@@ -325,7 +324,7 @@ func usageAnchor(s billing.State) time.Time {
 	return s.CycleStartAt
 }
 
-// usagePeriodStart picks the start of the usage window: the current Paddle
+// usagePeriodStart picks the start of the usage window: the current Mollie
 // cycle if subscribed, else the plan start (trial), else a 30-day fallback.
 func usagePeriodStart(repo billing.StateRepo, userID string) time.Time {
 	state, err := repo.StateForUser(userID)

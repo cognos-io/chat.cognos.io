@@ -50,7 +50,7 @@ func seedModelPlanUsage(
 }
 
 func TestCostRiskSince(t *testing.T) {
-	app := setupBillingApp(t, nil)
+	app := setupTestApp(t)
 	repo := billing.NewPocketBaseRepo(app)
 
 	otherUser, err := app.FindFirstRecordByData("users", "email", "test2@example.com")
@@ -81,7 +81,7 @@ func TestCostRiskSince(t *testing.T) {
 }
 
 func TestFlagFairUseOutliers(t *testing.T) {
-	app := setupBillingApp(t, nil)
+	app := setupTestApp(t)
 	repo := billing.NewPocketBaseRepo(app)
 
 	otherUser, err := app.FindFirstRecordByData("users", "email", "test2@example.com")
@@ -126,7 +126,7 @@ func TestFlagFairUseOutliers(t *testing.T) {
 // A threshold above everyone's usage flags nobody (the job never fires on
 // normal accounts).
 func TestFlagFairUseOutliersNoneUnderThreshold(t *testing.T) {
-	app := setupBillingApp(t, nil)
+	app := setupTestApp(t)
 	repo := billing.NewPocketBaseRepo(app)
 	now := time.Now().UTC()
 
@@ -144,7 +144,7 @@ func TestFlagFairUseOutliersNoneUnderThreshold(t *testing.T) {
 }
 
 func TestFlagFairUseOutliersIncludesExactThreshold(t *testing.T) {
-	app := setupBillingApp(t, nil)
+	app := setupTestApp(t)
 	repo := billing.NewPocketBaseRepo(app)
 	now := time.Now().UTC()
 	seedPlanUsage(t, app, "fairuseexact001", testUserID, "unlimited", billing.DefaultFairUseAlertRappen, now.Add(-time.Hour))

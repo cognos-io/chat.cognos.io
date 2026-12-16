@@ -1,18 +1,15 @@
 package billing
 
-// DefaultPAYGMinCommitRappen is the EUR 15.00 minimum commit billed per PAYG
-// cycle (spec, BILLING_PAYG_MIN_COMMIT_RAPPEN). It must match the
-// cognos-payg Paddle price. Usage above this is posted as a one-time overage
-// charge at cycle end.
+// Legacy reporting baseline. Active EUR fees come from the offer catalogue.
 const DefaultPAYGMinCommitRappen = 1500
 
 // CycleSummary is the locally-computed view of a closed PAYG cycle: what the
-// user actually used, what we therefore expect Paddle to bill, and the overage
+// user actually used, what we therefore expect the legacy calculation to bill, and the overage
 // (above the minimum commit) we must post as a one-time charge.
 type CycleSummary struct {
 	// LocalUsageRappen is the user-facing cost of all usage in the cycle.
 	LocalUsageRappen int64
-	// LocalExpectedBillRappen is max(usage, commit) — what Paddle should bill.
+	// LocalExpectedBillRappen is max(usage, commit) — what the legacy calculation should bill.
 	LocalExpectedBillRappen int64
 	// OverageChargeRappen is max(0, usage - commit) — the one-time charge.
 	OverageChargeRappen int64
@@ -20,7 +17,7 @@ type CycleSummary struct {
 
 // OrgCycleSummary is the locally-computed view of a closed pooled org cycle
 // (docs/business_processes/organisation-lifecycle.md): total org-attributed usage, the
-// billed seat count, what we expect Paddle to invoice, and the one-time
+// billed seat count, what we expect the legacy calculation to invoice, and the one-time
 // overage above the pooled floor.
 type OrgCycleSummary struct {
 	// PooledUsageRappen is the org-attributed cost of all usage in the cycle.
@@ -28,7 +25,7 @@ type OrgCycleSummary struct {
 	// SeatQuantity is the number of billed Seats for the cycle (the N of the
 	// pooled floor N x commit).
 	SeatQuantity int64
-	// LocalExpectedBillRappen is max(usage, seats x commit) — what Paddle
+	// LocalExpectedBillRappen is max(usage, seats x commit) — what the legacy calculation
 	// should bill in total across the recurring seat charge and the overage.
 	LocalExpectedBillRappen int64
 	// OverageChargeRappen is max(0, usage - seats x commit) — the one-time

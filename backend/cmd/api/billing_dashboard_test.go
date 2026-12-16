@@ -1,7 +1,6 @@
 package main
 
 import (
-	"context"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -13,15 +12,7 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/tests"
 
 	"github.com/cognos-io/chat.cognos.io/backend/internal/billing"
-	"github.com/cognos-io/chat.cognos.io/backend/internal/paddle"
 )
-
-func setupBillingApp(t testing.TB, client paddle.Client) *tests.TestApp {
-	return setupTestAppWithHookParams(t, appHookParams{
-		Config:       checkoutConfig(),
-		PaddleClient: client,
-	})
-}
 
 func updateUserBilling(t testing.TB, app *tests.TestApp, userID string, fields map[string]any) {
 	t.Helper()
@@ -74,12 +65,11 @@ func TestBillingGetReportsActivePersonal(t *testing.T) {
 			`"cancel_at_period_end":false`,
 		},
 		TestAppFactory: func(t testing.TB) *tests.TestApp {
-			app := setupBillingApp(t, nil)
+			app := setupTestApp(t)
 			updateUserBilling(t, app, testUserID, map[string]any{
-				"plan_type":           "personal",
-				"paddle_price_id":     "pri_unl_monthly",
-				"paddle_cycle_end_at": "2026-07-01 00:00:00.000Z",
-				"plan_ends_at":        "",
+				"plan_type":    "personal",
+				"cycle_end_at": "2026-07-01 00:00:00.000Z",
+				"plan_ends_at": "",
 			})
 			return app
 		},
@@ -103,12 +93,11 @@ func TestBillingGetExposesProAllowance(t *testing.T) {
 			`"allowance_cents":1500`,
 		},
 		TestAppFactory: func(t testing.TB) *tests.TestApp {
-			app := setupBillingApp(t, nil)
+			app := setupTestApp(t)
 			updateUserBilling(t, app, testUserID, map[string]any{
-				"plan_type":           "pro",
-				"paddle_price_id":     "pri_payg",
-				"paddle_cycle_end_at": "2026-07-01 00:00:00.000Z",
-				"plan_ends_at":        "",
+				"plan_type":    "pro",
+				"cycle_end_at": "2026-07-01 00:00:00.000Z",
+				"plan_ends_at": "",
 			})
 			return app
 		},
@@ -129,12 +118,11 @@ func TestBillingGetReportsPastDue(t *testing.T) {
 			`"status":"past_due"`,
 		},
 		TestAppFactory: func(t testing.TB) *tests.TestApp {
-			app := setupBillingApp(t, nil)
+			app := setupTestApp(t)
 			updateUserBilling(t, app, testUserID, map[string]any{
-				"plan_type":           "personal",
-				"paddle_price_id":     "pri_unl_monthly",
-				"paddle_cycle_end_at": "2026-07-01 00:00:00.000Z",
-				"past_due":            true,
+				"plan_type":    "personal",
+				"cycle_end_at": "2026-07-01 00:00:00.000Z",
+				"past_due":     true,
 			})
 			return app
 		},
@@ -155,11 +143,10 @@ func TestBillingGetReportsCancelsSoon(t *testing.T) {
 			`"cancel_at_period_end":true`,
 		},
 		TestAppFactory: func(t testing.TB) *tests.TestApp {
-			app := setupBillingApp(t, nil)
+			app := setupTestApp(t)
 			updateUserBilling(t, app, testUserID, map[string]any{
-				"plan_type":       "personal",
-				"paddle_price_id": "pri_unl_monthly",
-				"plan_ends_at":    "2026-07-01 00:00:00.000Z",
+				"plan_type":    "personal",
+				"plan_ends_at": "2026-07-01 00:00:00.000Z",
 			})
 			return app
 		},
@@ -180,11 +167,10 @@ func TestBillingGetReportsInactiveWithoutLegacyOffer(t *testing.T) {
 			`"allowance_cents":0`,
 		},
 		TestAppFactory: func(t testing.TB) *tests.TestApp {
-			app := setupBillingApp(t, nil)
+			app := setupTestApp(t)
 			updateUserBilling(t, app, testUserID, map[string]any{
-				"plan_type":       "inactive",
-				"paddle_price_id": "pri_unl_monthly",
-				"plan_ends_at":    "2026-05-14 00:00:00.000Z",
+				"plan_type":    "inactive",
+				"plan_ends_at": "2026-05-14 00:00:00.000Z",
 			})
 			return app
 		},
@@ -202,10 +188,10 @@ func TestBillingUsageAggregatesByModel(t *testing.T) {
 		ExpectedStatus:  http.StatusOK,
 		ExpectedContent: []string{`"by_model"`},
 		TestAppFactory: func(t testing.TB) *tests.TestApp {
-			app := setupBillingApp(t, nil)
+			app := setupTestApp(t)
 			updateUserBilling(t, app, testUserID, map[string]any{
-				"plan_type":             "pro",
-				"paddle_cycle_start_at": "2026-06-01 00:00:00.000Z",
+				"plan_type":      "pro",
+				"cycle_start_at": "2026-06-01 00:00:00.000Z",
 			})
 			// In-period rows: 2× model-a, 1× model-b.
 			seedUsageRow(t, app, "usagerowaaaaaa1", testUserID, "model-a", 100, "2026-06-05 00:00:00.000Z")
@@ -263,10 +249,10 @@ func TestBillingUsagePaygSoftAlertSunny(t *testing.T) {
 			`"min_commit_eur":15`,
 		},
 		TestAppFactory: func(t testing.TB) *tests.TestApp {
-			app := setupBillingApp(t, nil)
+			app := setupTestApp(t)
 			updateUserBilling(t, app, testUserID, map[string]any{
-				"plan_type":             "pro",
-				"paddle_cycle_start_at": "2026-06-01 00:00:00.000Z",
+				"plan_type":      "pro",
+				"cycle_start_at": "2026-06-01 00:00:00.000Z",
 			})
 			// EUR 22.40 total → overage EUR 7.40.
 			seedUsageRow(t, app, "softalerta00001", testUserID, "model-a", 2240, "2026-06-05 00:00:00.000Z")
@@ -313,10 +299,10 @@ func TestBillingUsagePaygSoftAlertUnderMinimum(t *testing.T) {
 			`"show":false`,
 		},
 		TestAppFactory: func(t testing.TB) *tests.TestApp {
-			app := setupBillingApp(t, nil)
+			app := setupTestApp(t)
 			updateUserBilling(t, app, testUserID, map[string]any{
-				"plan_type":             "pro",
-				"paddle_cycle_start_at": "2026-06-01 00:00:00.000Z",
+				"plan_type":      "pro",
+				"cycle_start_at": "2026-06-01 00:00:00.000Z",
 			})
 			seedUsageRow(t, app, "softalertu00001", testUserID, "model-a", 900, "2026-06-05 00:00:00.000Z")
 			return app
@@ -335,10 +321,10 @@ func TestBillingUsagePaygSoftAlertOmitsForUnlimited(t *testing.T) {
 		ExpectedStatus:  http.StatusOK,
 		ExpectedContent: []string{`"by_model"`},
 		TestAppFactory: func(t testing.TB) *tests.TestApp {
-			app := setupBillingApp(t, nil)
+			app := setupTestApp(t)
 			updateUserBilling(t, app, testUserID, map[string]any{
-				"plan_type":             "trial",
-				"paddle_cycle_start_at": "2026-06-01 00:00:00.000Z",
+				"plan_type":      "trial",
+				"cycle_start_at": "2026-06-01 00:00:00.000Z",
 			})
 			seedUsageRow(t, app, "softalertx00001", testUserID, "model-a", 99_999, "2026-06-05 00:00:00.000Z")
 			return app
@@ -369,7 +355,7 @@ func TestBillingPaygSoftAlertAck(t *testing.T) {
 				`"status":401`,
 			},
 			TestAppFactory: func(t testing.TB) *tests.TestApp {
-				return setupBillingApp(t, nil)
+				return setupTestApp(t)
 			},
 		}
 		scenario.Test(t)
@@ -383,10 +369,10 @@ func TestBillingPaygSoftAlertAck(t *testing.T) {
 			URL:            "/api/v1/billing/payg-soft-alert/ack",
 			ExpectedStatus: http.StatusNoContent,
 			TestAppFactory: func(t testing.TB) *tests.TestApp {
-				app := setupBillingApp(t, nil)
+				app := setupTestApp(t)
 				updateUserBilling(t, app, testUserID, map[string]any{
-					"plan_type":             "pro",
-					"paddle_cycle_start_at": "2026-06-01 00:00:00.000Z",
+					"plan_type":      "pro",
+					"cycle_start_at": "2026-06-01 00:00:00.000Z",
 				})
 				return app
 			},
@@ -419,10 +405,10 @@ func TestBillingUsagePaygSoftAlertAlreadyAcked(t *testing.T) {
 			`"show":false`,
 		},
 		TestAppFactory: func(t testing.TB) *tests.TestApp {
-			app := setupBillingApp(t, nil)
+			app := setupTestApp(t)
 			updateUserBilling(t, app, testUserID, map[string]any{
 				"plan_type":                      "pro",
-				"paddle_cycle_start_at":          "2026-06-01 00:00:00.000Z",
+				"cycle_start_at":                 "2026-06-01 00:00:00.000Z",
 				"payg_soft_alert_cycle_start_at": "2026-06-01 00:00:00.000Z",
 			})
 			seedUsageRow(t, app, "softalertackd01", testUserID, "model-a", 5000, "2026-06-05 00:00:00.000Z")
@@ -445,10 +431,10 @@ func TestBillingUsagePaygSoftAlertExactMinimum(t *testing.T) {
 			`"overage_eur":0`,
 		},
 		TestAppFactory: func(t testing.TB) *tests.TestApp {
-			app := setupBillingApp(t, nil)
+			app := setupTestApp(t)
 			updateUserBilling(t, app, testUserID, map[string]any{
-				"plan_type":             "pro",
-				"paddle_cycle_start_at": "2026-06-01 00:00:00.000Z",
+				"plan_type":      "pro",
+				"cycle_start_at": "2026-06-01 00:00:00.000Z",
 			})
 			seedUsageRow(t, app, "softalertexact1", testUserID, "model-a", 1500, "2026-06-05 00:00:00.000Z")
 			return app
@@ -469,10 +455,10 @@ func TestBillingUsagePaygSoftAlertRearmsNextCycle(t *testing.T) {
 			`"show":true`,
 		},
 		TestAppFactory: func(t testing.TB) *tests.TestApp {
-			app := setupBillingApp(t, nil)
+			app := setupTestApp(t)
 			updateUserBilling(t, app, testUserID, map[string]any{
 				"plan_type":                      "pro",
-				"paddle_cycle_start_at":          "2026-06-01 00:00:00.000Z",
+				"cycle_start_at":                 "2026-06-01 00:00:00.000Z",
 				"payg_soft_alert_cycle_start_at": "2026-05-01 00:00:00.000Z",
 			})
 			seedUsageRow(t, app, "softalertrearm1", testUserID, "model-a", 2000, "2026-06-05 00:00:00.000Z")
@@ -491,10 +477,10 @@ func TestBillingPaygSoftAlertAckDoesNotTouchOtherUser(t *testing.T) {
 		URL:            "/api/v1/billing/payg-soft-alert/ack",
 		ExpectedStatus: http.StatusNoContent,
 		TestAppFactory: func(t testing.TB) *tests.TestApp {
-			app := setupBillingApp(t, nil)
+			app := setupTestApp(t)
 			updateUserBilling(t, app, testUserID, map[string]any{
-				"plan_type":             "pro",
-				"paddle_cycle_start_at": "2026-06-01 00:00:00.000Z",
+				"plan_type":      "pro",
+				"cycle_start_at": "2026-06-01 00:00:00.000Z",
 			})
 			// Other seeded user (test2) also on PAYG this cycle - must stay
 			// untouched when test1 acks.
@@ -503,8 +489,8 @@ func TestBillingPaygSoftAlertAckDoesNotTouchOtherUser(t *testing.T) {
 				t.Fatalf("find test2: %v", err)
 			}
 			updateUserBilling(t, app, other.Id, map[string]any{
-				"plan_type":             "pro",
-				"paddle_cycle_start_at": "2026-06-01 00:00:00.000Z",
+				"plan_type":      "pro",
+				"cycle_start_at": "2026-06-01 00:00:00.000Z",
 			})
 			return app
 		},
@@ -526,106 +512,4 @@ func TestBillingPaygSoftAlertAckDoesNotTouchOtherUser(t *testing.T) {
 	scenario.Test(t)
 }
 
-func TestBillingCancelSchedulesCancellation(t *testing.T) {
-	t.Parallel()
-	fake := &fakePaddleClient{}
-	scenario := tests.ApiScenario{
-		Name:            "cancel schedules at period end",
-		Method:          http.MethodPost,
-		URL:             "/api/v1/billing/cancel",
-		ExpectedStatus:  http.StatusOK,
-		ExpectedContent: []string{`"status":"cancels_soon"`},
-		TestAppFactory: func(t testing.TB) *tests.TestApp {
-			app := setupBillingApp(t, fake)
-			updateUserBilling(t, app, testUserID, map[string]any{
-				"plan_type":              "personal",
-				"paddle_subscription_id": "sub_1",
-				"paddle_cycle_end_at":    "2026-07-01 00:00:00.000Z",
-			})
-			return app
-		},
-		BeforeTestFunc: withRecordAuth("users", "test1@example.com"),
-		AfterTestFunc: func(t testing.TB, app *tests.TestApp, _ *http.Response) {
-			if fake.canceledID != "sub_1" {
-				t.Errorf("paddle CancelSubscription called with %q, want sub_1", fake.canceledID)
-			}
-			record, _ := app.FindFirstRecordByData("user_billing", "user_id", testUserID)
-			if record.GetString("plan_ends_at") == "" {
-				t.Error("plan_ends_at should be set after cancel (cancels_soon)")
-			}
-		},
-	}
-	scenario.Test(t)
-}
-
-func TestBillingCancelWithoutSubscription(t *testing.T) {
-	t.Parallel()
-	scenario := tests.ApiScenario{
-		Name:            "cancel with no active subscription",
-		Method:          http.MethodPost,
-		URL:             "/api/v1/billing/cancel",
-		ExpectedStatus:  http.StatusBadRequest,
-		ExpectedContent: []string{"No active subscription"},
-		TestAppFactory: func(t testing.TB) *tests.TestApp {
-			return setupBillingApp(t, &fakePaddleClient{}) // default trial row, no subscription
-		},
-		BeforeTestFunc: withRecordAuth("users", "test1@example.com"),
-	}
-	scenario.Test(t)
-}
-
-func TestBillingCancelSurfacesPaddleError(t *testing.T) {
-	t.Parallel()
-	fake := &fakePaddleClient{subErr: context.DeadlineExceeded}
-	scenario := tests.ApiScenario{
-		Name:            "cancel returns 502 when paddle fails",
-		Method:          http.MethodPost,
-		URL:             "/api/v1/billing/cancel",
-		ExpectedStatus:  http.StatusBadGateway,
-		ExpectedContent: []string{"Failed to cancel subscription"},
-		// Cause goes to the log's data.details, never to the caller.
-		NotExpectedContent: []string{"context deadline exceeded"},
-		TestAppFactory: func(t testing.TB) *tests.TestApp {
-			app := setupBillingApp(t, fake)
-			updateUserBilling(t, app, testUserID, map[string]any{
-				"plan_type":              "personal",
-				"paddle_subscription_id": "sub_1",
-			})
-			return app
-		},
-		BeforeTestFunc: withRecordAuth("users", "test1@example.com"),
-	}
-	scenario.Test(t)
-}
-
-func TestBillingResumeClearsCancellation(t *testing.T) {
-	t.Parallel()
-	fake := &fakePaddleClient{}
-	scenario := tests.ApiScenario{
-		Name:            "resume clears the scheduled cancellation",
-		Method:          http.MethodPost,
-		URL:             "/api/v1/billing/resume",
-		ExpectedStatus:  http.StatusOK,
-		ExpectedContent: []string{`"status":"active"`},
-		TestAppFactory: func(t testing.TB) *tests.TestApp {
-			app := setupBillingApp(t, fake)
-			updateUserBilling(t, app, testUserID, map[string]any{
-				"plan_type":              "personal",
-				"paddle_subscription_id": "sub_1",
-				"plan_ends_at":           "2026-07-01 00:00:00.000Z",
-			})
-			return app
-		},
-		BeforeTestFunc: withRecordAuth("users", "test1@example.com"),
-		AfterTestFunc: func(t testing.TB, app *tests.TestApp, _ *http.Response) {
-			if fake.resumedID != "sub_1" {
-				t.Errorf("paddle ResumeSubscription called with %q, want sub_1", fake.resumedID)
-			}
-			record, _ := app.FindFirstRecordByData("user_billing", "user_id", testUserID)
-			if record.GetString("plan_ends_at") != "" {
-				t.Errorf("plan_ends_at should be cleared after resume, got %q", record.GetString("plan_ends_at"))
-			}
-		},
-	}
-	scenario.Test(t)
-}
+const testUserID = "uvi8zmr78j9y5hz"

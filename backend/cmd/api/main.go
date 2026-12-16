@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/tls"
 	"fmt"
+	"github.com/go-co-op/gocron/v2"
 	"io"
 	"log/slog"
 	"net/http"
@@ -28,9 +29,8 @@ import (
 	"github.com/cognos-io/chat.cognos.io/backend/internal/hooks"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/mfa"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/oauth"
-	"github.com/cognos-io/chat.cognos.io/backend/internal/paddle"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/retention"
-	"github.com/go-co-op/gocron/v2"
+
 	bifrostschemas "github.com/maximhq/bifrost/core/schemas"
 	"github.com/spf13/cobra"
 
@@ -54,7 +54,6 @@ type appHookParams struct {
 	CompleteBillingGate     handler.CompleteBillingGateFunc
 	CompletionStopper       *handler.CompletionStopper
 	CatalogueService        catalogue.Service
-	PaddleClient            paddle.Client
 	// Attachment storage caps. Zero means "use the handler default". Exposed
 	// here primarily so tests can inject tiny caps without uploading real
 	// megabytes/gigabytes.
@@ -327,52 +326,14 @@ func bindAppHooks(
 			)
 		}
 
-		paddleClient := params.PaddleClient
-		// Public checkout is paused. Only explicitly injected test clients can collect.
-		paddlePrices := map[string]string{}
-		paddleWebhookSecret := ""
-		paddleMinCommitRappen := int64(billing.DefaultPAYGMinCommitRappen)
-		paddleOveragePriceID := ""
-		paddlePriceOrgSeat := ""
-		paddlePriceToPlan := map[string]billing.PlanType{}
-		if paddleClient != nil && params.Config != nil {
-			if params.Config.BillingPaygMinCommitRappen > 0 {
-				paddleMinCommitRappen = params.Config.BillingPaygMinCommitRappen
-			}
-			paddleOveragePriceID = params.Config.PaddlePricePAYGOverage
-			paddlePriceOrgSeat = params.Config.PaddlePriceOrgSeat
-			paddlePrices = map[string]string{
-				"payg":              params.Config.PaddlePricePAYG,
-				"unlimited_monthly": params.Config.PaddlePriceUnlimitedMonthly,
-				"unlimited_annual":  params.Config.PaddlePriceUnlimitedAnnual,
-			}
-			paddleWebhookSecret = params.Config.PaddleWebhookSecret
-			// Reverse map: which plan does each configured price activate?
-			for priceID, plan := range map[string]billing.PlanType{
-				params.Config.PaddlePricePAYG:             billing.PlanTypePayG,
-				params.Config.PaddlePriceUnlimitedMonthly: billing.PlanTypeUnlimited,
-				params.Config.PaddlePriceUnlimitedAnnual:  billing.PlanTypeUnlimited,
-			} {
-				if priceID != "" {
-					paddlePriceToPlan[priceID] = plan
-				}
+		var payments *billing.Payments
+		if cfg := params.Config; cfg != nil {
+			var setupErr error
+			payments, setupErr = billing.NewPayments(app, billing.PaymentConfig{Mode: cfg.BillingMode, PublicURL: cfg.BillingPublicURL, MockURL: cfg.BillingMockURL, MollieKey: cfg.MollieAPIKey, GoodVatKey: cfg.GoodVatAPIKey})
+			if setupErr != nil {
+				return setupErr
 			}
 		}
-
-		// Plan + interval per price, for the billing dashboard.
-		paddlePlanByPrice := map[string]handler.PlanMeta{}
-		if paddleClient != nil && params.Config != nil {
-			for priceID, meta := range map[string]handler.PlanMeta{
-				params.Config.PaddlePricePAYG:             {Plan: billing.PlanTypePayG, Interval: "monthly"},
-				params.Config.PaddlePriceUnlimitedMonthly: {Plan: billing.PlanTypeUnlimited, Interval: "monthly"},
-				params.Config.PaddlePriceUnlimitedAnnual:  {Plan: billing.PlanTypeUnlimited, Interval: "annual"},
-			} {
-				if priceID != "" {
-					paddlePlanByPrice[priceID] = meta
-				}
-			}
-		}
-
 		completionStopper := params.CompletionStopper
 		if completionStopper == nil {
 			completionStopper = handler.NewCompletionStopper()
@@ -407,19 +368,12 @@ func bindAppHooks(
 			usageEmitter,
 			params.CompleteBillingGate,
 			completionStopper,
-			paddleClient,
-			paddlePrices,
-			paddleWebhookSecret,
-			paddlePriceToPlan,
+			payments,
 			billingRepo,
-			paddlePlanByPrice,
-			paddleMinCommitRappen,
-			paddleOveragePriceID,
 			params.AttachmentMaxFileBytes,
 			params.AttachmentStorageCapBytes,
 			mfaKeyring,
 			oauth.NewStore(app),
-			paddlePriceOrgSeat,
 		)
 
 		hooks.SoftDelete(app)
@@ -444,6 +398,15 @@ func bindAppHooks(
 		hooks.EnforceCognosPasswordBoundaries(app)
 
 		if params.CronScheduler != nil {
+			if payments != nil {
+				if _, err := params.CronScheduler.NewJob(gocron.DurationJob(time.Minute), gocron.NewTask(func() {
+					if err := payments.Run(); err != nil {
+						app.Logger().Error("Billing reconciliation requires attention")
+					}
+				})); err != nil {
+					return err
+				}
+			}
 			expiredMessagesRepo := chat.NewPocketBaseMessageRepo(app)
 			_, err := cleanUpExpiredMessageJob(
 				params.CronScheduler,
@@ -498,18 +461,6 @@ func bindAppHooks(
 				}
 			}
 
-			if paddleClient != nil && paddleOveragePriceID != "" {
-				_, err = retryPaygOverageJob(
-					params.CronScheduler,
-					app.Logger(),
-					billingRepo,
-					paddleClient,
-					paddleOveragePriceID,
-				)
-				if err != nil {
-					return err
-				}
-			}
 		}
 
 		return e.Next()

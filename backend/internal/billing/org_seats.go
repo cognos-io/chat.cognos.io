@@ -13,7 +13,7 @@ func BilledOrgSeatQuantity(activeMembers int64) int64 {
 	return activeMembers
 }
 
-// ClampOrgSeatQuantity enforces MinOrgSeatQuantity on a Paddle-reported quantity.
+// ClampOrgSeatQuantity enforces MinOrgSeatQuantity on a purchased quantity.
 func ClampOrgSeatQuantity(reported int64) int64 {
 	if reported < MinOrgSeatQuantity {
 		return MinOrgSeatQuantity

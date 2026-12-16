@@ -16,7 +16,6 @@ import (
 	"github.com/cognos-io/chat.cognos.io/backend/internal/auth"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/billing"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/organisations"
-	"github.com/cognos-io/chat.cognos.io/backend/internal/paddle"
 )
 
 // Organisation handlers (/api/v1/orgs). Access model, per
@@ -173,23 +172,10 @@ func OrganisationMembersList(app core.App) func(e *core.RequestEvent) error {
 // Org billing (checkout, status, portal, usage)
 // ---------------------------------------------------------------------------
 
-type OrganisationBillingCheckoutParams struct {
-	Logger  *slog.Logger
-	Client  paddle.Client
-	PriceID string
-	App     core.App
-}
-
 type OrganisationBillingGetParams struct {
-	Logger          *slog.Logger
-	MinCommitRappen int64
-	App             core.App
-}
-
-type OrganisationBillingPortalParams struct {
-	Logger *slog.Logger
-	Client paddle.Client
-	App    core.App
+	Logger   *slog.Logger
+	Payments *billing.Payments
+	App      core.App
 }
 
 type OrganisationUsageParams struct {
@@ -199,7 +185,6 @@ type OrganisationUsageParams struct {
 
 type OrganisationDissolveParams struct {
 	Logger *slog.Logger
-	Client paddle.Client
 	App    core.App
 }
 
@@ -208,6 +193,7 @@ type dissolveOrganisationRequest struct {
 }
 
 type orgBillingResponse struct {
+	CheckoutEnabled        bool             `json:"checkout_enabled"`
 	PlanType               billing.PlanType `json:"plan_type"`
 	PastDue                bool             `json:"past_due"`
 	SeatQuantity           int64            `json:"seat_quantity"`
@@ -269,32 +255,9 @@ func OrganisationDissolve(params OrganisationDissolveParams) func(e *core.Reques
 			)
 		}
 
-		billingRecords, err := params.App.FindRecordsByFilter(
-			"org_billing",
-			"organisation = {:organisation}",
-			"",
-			1,
-			0,
-			dbx.Params{"organisation": org.ID},
-		)
-		if err != nil {
-			return apis.NewApiError(http.StatusInternalServerError, "Failed to inspect Organisation billing", err)
+		if billing.OpenObligations(params.App, "org:"+org.ID) {
+			return apis.NewApiError(http.StatusConflict, "Cancel billing and settle outstanding payments first.", nil)
 		}
-		if len(billingRecords) == 1 {
-			billingRecord := billingRecords[0]
-			if subscriptionID := billingRecord.GetString("paddle_subscription_id"); subscriptionID != "" {
-				if params.Client == nil {
-					return apis.NewApiError(http.StatusServiceUnavailable, "Billing is not configured", nil)
-				}
-				if err := params.Client.CancelSubscription(e.Request.Context(), subscriptionID); err != nil {
-					if params.Logger != nil {
-						params.Logger.Error("paddle org cancellation failed", "err", err, "org_id", org.ID)
-					}
-					return upstreamError("Failed to cancel Organisation subscription", err)
-				}
-			}
-		}
-
 		dissolvedAt := time.Now().UTC()
 		if err := params.App.RunInTransaction(func(txApp core.App) error {
 			// Re-read inside the write transaction so every Project that belongs
@@ -366,75 +329,6 @@ func OrganisationDissolve(params OrganisationDissolveParams) func(e *core.Reques
 
 var errOrgProjectDeletionConfirmationRequired = errors.New("organisation Project deletion confirmation required")
 
-// OrganisationBillingCheckout creates a Paddle hosted checkout for every
-// currently-active Organisation Seat. custom_data carries org_id so the
-// webhook can route the subscription to the correct Organisation.
-func OrganisationBillingCheckout(params OrganisationBillingCheckoutParams) func(e *core.RequestEvent) error {
-	return func(e *core.RequestEvent) error {
-		org, role, err := memberOrganisationOr404(params.App, e)
-		if err != nil {
-			return err
-		}
-		if role != organisations.RoleOwner {
-			return apis.NewForbiddenError("Only the organisation owner can manage billing", nil)
-		}
-
-		if params.Client == nil || params.PriceID == "" {
-			return apis.NewApiError(http.StatusServiceUnavailable, "Billing is not configured", nil)
-		}
-
-		user := auth.ExtractUser(e)
-		if user == nil {
-			return apis.NewUnauthorizedError("User not authenticated", nil)
-		}
-
-		customerID := orgCustomerID(params.App, org.ID)
-		members, err := organisations.NewPocketBaseRepo(params.App).ListMembers(org.ID)
-		if err != nil {
-			return apis.NewApiError(http.StatusInternalServerError, "Failed to calculate Organisation Seats", err)
-		}
-		quantity := int(billing.BilledOrgSeatQuantity(int64(len(members))))
-
-		result, err := params.Client.CreateCheckout(e.Request.Context(), paddle.CheckoutRequest{
-			PriceID:    params.PriceID,
-			UserID:     user.ID,
-			CustomerID: customerID,
-			OrgID:      org.ID,
-			Quantity:   quantity,
-		})
-		if err != nil {
-			if params.Logger != nil {
-				params.Logger.Error("paddle org checkout failed",
-					"err", err, "org_id", org.ID, "seats", quantity,
-				)
-			}
-			return upstreamError("Failed to start checkout", err)
-		}
-
-		if result.CustomerID != "" {
-			if orgRec, err := params.App.FindRecordById("organisations", org.ID); err == nil && orgRec != nil {
-				if orgRec.GetString("paddle_customer_id") != result.CustomerID {
-					orgRec.Set("paddle_customer_id", result.CustomerID)
-					if err := params.App.Save(orgRec); err != nil && params.Logger != nil {
-						params.Logger.Error("failed to persist paddle_customer_id on org", "err", err)
-					}
-				}
-			}
-		}
-
-		// Target is the opaque Paddle transaction id - useful for billing
-		// reconciliation, never content.
-		organisations.RecordAudit(
-			params.App, org.ID, user.ID,
-			organisations.AuditBillingCheckoutStarted, result.TransactionID,
-		)
-
-		return e.JSON(http.StatusOK, map[string]string{
-			"checkout_url": result.CheckoutURL,
-		})
-	}
-}
-
 // OrganisationBillingGet returns the Organisation's current billing snapshot:
 // plan, seat count, cycle window, and pooled PAYG usage so far. All amounts
 // are in whole rappen - the internal micro-rappen precision is never leaked.
@@ -450,7 +344,7 @@ func OrganisationBillingGet(params OrganisationBillingGetParams) func(e *core.Re
 
 		record, err := params.App.FindFirstRecordByData("org_billing", "organisation", org.ID)
 		if err != nil || record == nil {
-			return e.JSON(http.StatusOK, orgBillingResponse{
+			return e.JSON(http.StatusOK, orgBillingResponse{CheckoutEnabled: params.Payments != nil,
 				PlanType: billing.PlanTypeInactive,
 			})
 		}
@@ -460,8 +354,8 @@ func OrganisationBillingGet(params OrganisationBillingGetParams) func(e *core.Re
 		pendingQty := int64(record.GetInt("pending_seat_quantity"))
 		pastDue := record.GetBool("past_due")
 
-		cycleStart := record.GetDateTime("paddle_cycle_start_at").Time().UTC()
-		cycleEnd := record.GetDateTime("paddle_cycle_end_at").Time().UTC()
+		cycleStart := record.GetDateTime("cycle_start_at").Time().UTC()
+		cycleEnd := record.GetDateTime("cycle_end_at").Time().UTC()
 
 		interval := record.GetString("billing_interval")
 		if interval != "" {
@@ -488,12 +382,15 @@ func OrganisationBillingGet(params OrganisationBillingGetParams) func(e *core.Re
 		var amounts billing.Amounts
 		if planType == billing.PlanTypeBusiness {
 			amounts, err = billing.Statement(planType, interval, seatQty, pooledUsageRappen, false)
+			if err == nil {
+				amounts, err = params.Payments.Snapshot("org:"+org.ID, amounts)
+			}
 			if err != nil {
 				return apis.NewApiError(http.StatusInternalServerError, "Invalid Business statement", err)
 			}
 		}
 
-		return e.JSON(http.StatusOK, orgBillingResponse{
+		return e.JSON(http.StatusOK, orgBillingResponse{CheckoutEnabled: params.Payments != nil,
 			PlanType:               planType,
 			PastDue:                pastDue,
 			SeatQuantity:           seatQty,
@@ -506,50 +403,6 @@ func OrganisationBillingGet(params OrganisationBillingGetParams) func(e *core.Re
 			AllowanceCents:         amounts.AllowanceCents,
 			PooledUsageRappen:      amounts.UsedCents,
 			ProjectedOverageRappen: amounts.ExcessCents,
-		})
-	}
-}
-
-// OrganisationBillingPortal mints an authenticated Paddle customer-portal link
-// for the Organisation's owner.
-func OrganisationBillingPortal(params OrganisationBillingPortalParams) func(e *core.RequestEvent) error {
-	return func(e *core.RequestEvent) error {
-		org, role, err := memberOrganisationOr404(params.App, e)
-		if err != nil {
-			return err
-		}
-		if role != organisations.RoleOwner {
-			return apis.NewForbiddenError("Only the organisation owner can manage billing", nil)
-		}
-
-		if params.Client == nil {
-			return apis.NewApiError(http.StatusServiceUnavailable, "Billing is not configured", nil)
-		}
-
-		customerID := orgCustomerID(params.App, org.ID)
-		if customerID == "" {
-			return apis.NewApiError(http.StatusConflict, "No billing account yet", nil)
-		}
-
-		var subscriptionIDs []string
-		if rec, err := params.App.FindFirstRecordByData("org_billing", "organisation", org.ID); err == nil && rec != nil {
-			if subID := rec.GetString("paddle_subscription_id"); subID != "" {
-				subscriptionIDs = []string{subID}
-			}
-		}
-
-		session, err := params.Client.CreatePortalSession(
-			e.Request.Context(), customerID, subscriptionIDs,
-		)
-		if err != nil {
-			if params.Logger != nil {
-				params.Logger.Error("paddle org portal session failed", "err", err, "org_id", org.ID)
-			}
-			return upstreamError("Failed to open billing portal", err)
-		}
-
-		return e.JSON(http.StatusOK, map[string]string{
-			"portal_url": session.OverviewURL,
 		})
 	}
 }
@@ -572,8 +425,8 @@ func OrganisationUsage(params OrganisationUsageParams) func(e *core.RequestEvent
 			return e.JSON(http.StatusOK, orgUsageResponse{})
 		}
 
-		cycleStart := record.GetDateTime("paddle_cycle_start_at").Time().UTC()
-		cycleEnd := record.GetDateTime("paddle_cycle_end_at").Time().UTC()
+		cycleStart := record.GetDateTime("cycle_start_at").Time().UTC()
+		cycleEnd := record.GetDateTime("cycle_end_at").Time().UTC()
 		if record.GetString("billing_interval") != "" {
 			cycleStart, cycleEnd = billing.MonthlyWindow(cycleStart, time.Now())
 		}
@@ -602,25 +455,6 @@ func OrganisationUsage(params OrganisationUsageParams) func(e *core.RequestEvent
 // Helpers
 // ---------------------------------------------------------------------------
 
-// orgCustomerID resolves the organisation's Paddle customer id. It prefers the
-// id persisted on the organisations record, falling back to the org_billing row.
-func orgCustomerID(app core.App, orgID string) string {
-	if org, err := app.FindRecordById("organisations", orgID); err == nil && org != nil {
-		if id := org.GetString("paddle_customer_id"); id != "" {
-			return id
-		}
-	}
-	if rec, err := app.FindFirstRecordByData("org_billing", "organisation", orgID); err == nil && rec != nil {
-		if id := rec.GetString("paddle_customer_id"); id != "" {
-			return id
-		}
-	}
-	return ""
-}
-
-// orgUsageSince aggregates per-member usage metadata from org-attributed ledger
-// rows in the half-open cycle window [start, end). top_models contains up to
-// three model ids ordered by spend desc.
 func orgUsageSince(app core.App, orgID string, start, end time.Time) ([]orgUsageMember, int64, error) {
 	type row struct {
 		UserID      string `db:"user_id"`
@@ -771,4 +605,30 @@ func organisationToResponse(
 		PolicyRetentionDays: org.PolicyRetentionDays,
 		PolicyMFARequired:   org.PolicyMFARequired,
 	}
+}
+
+const balanceTransactionsColl = "balance_transactions"
+const webhookPBDateLayout = "2006-01-02 15:04:05.000Z"
+
+// sumOrgPAYGUsageMicro totals the microrappen cost of org-attributed `usage`
+// ledger rows in the half-open cycle window [start, end).
+func sumOrgPAYGUsageMicro(app core.App, orgID string, start, end time.Time) (int64, error) {
+	var result struct {
+		Total int64 `db:"total"`
+	}
+	err := app.DB().NewQuery(`
+		SELECT COALESCE(SUM(user_cost_microrappen), 0) AS total
+		FROM ` + balanceTransactionsColl + `
+		WHERE organisation = {:org_id} AND currency = {:currency}
+		  AND type = {:type}
+		  AND occurred_at >= {:start}
+		  AND occurred_at < {:end}
+	`).Bind(dbx.Params{
+		"org_id":   orgID,
+		"currency": billing.Currency,
+		"type":     billing.UsageTransactionType,
+		"start":    start.UTC().Format(webhookPBDateLayout),
+		"end":      end.UTC().Format(webhookPBDateLayout),
+	}).One(&result)
+	return result.Total, err
 }

@@ -12,7 +12,7 @@ import (
 func TestUpstreamError(t *testing.T) {
 	t.Parallel()
 
-	cause := errors.New("paddle transactions returned 403: {\"error\":{\"code\":\"forbidden\"}}")
+	cause := errors.New("Mollie transactions returned 403: {\"error\":{\"code\":\"forbidden\"}}")
 
 	t.Run("carries the cause as raw error data", func(t *testing.T) {
 		t.Parallel()
