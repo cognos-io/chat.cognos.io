@@ -12,7 +12,10 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 
     .cognos-logo__svg {
       display: block;
-      width: 100%;
+      width: auto;
+      margin-inline: auto;
+      background: var(--brand-bird, var(--cog-shell-bird)) left center / auto 100%
+        no-repeat;
       height: 100%;
     }
   `,

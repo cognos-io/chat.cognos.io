@@ -20,6 +20,7 @@ import { CognosIconButtonComponent } from '../../primitives/icon-button/icon-but
       <div class="cog-sheet">
         <button
           aria-hidden="true"
+          tabindex="-1"
           class="cog-sheet__scrim"
           type="button"
           (click)="onClose()"
@@ -135,6 +136,12 @@ import { CognosIconButtonComponent } from '../../primitives/icon-button/icon-but
         background: var(--cog-surface);
         padding: var(--cog-space-150) var(--cog-space-200)
           calc(var(--cog-space-150) + env(safe-area-inset-bottom));
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .cog-sheet__panel {
+          animation: none;
+        }
       }
 
       @keyframes cog-sheet-enter {

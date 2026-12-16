@@ -1,6 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="bird" viewBox="0 0 156 138" fill="none" stroke="#142134" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.5" aria-hidden="true">
 <path d="M60 103L55 133L45 135M55 133L60 136M87 107L88 133L78 135M88 133L94 136" stroke-width="4"/>
-<g class="body">
+<style>
+#covered:target .wing { transform-origin: 85px 87px; transform: translate(-5px,-14px) rotate(-149deg) scale(1.08); }
+#covered:target .head { transform-origin: 68px 60px; transform: rotate(9deg); }
+</style>
+<g class="body" id="covered">
 <path d="M106 74Q131 88 151 79Q146 91 132 95L149 97Q141 106 116 105L131 112Q110 116 94 106" fill="#15243a"/>
 <path d="M30 55Q35 18 74 22C116 28 99 72 128 90C112 133 22 129 24 81Q24 70 30 55Z" fill="#ffca30"/>
 <path d="M35 91C50 107 90 113 113 97Q102 115 74 115Q42 114 35 91" fill="#f5ac14" stroke="none"/>

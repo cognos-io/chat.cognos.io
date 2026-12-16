@@ -40,10 +40,11 @@ Use semantic colour tokens in components. Foundation colours belong only in them
 
 ## Themes
 
-Shell is the default accent. Use `--cog-brand` for high-contrast actions and
-`--cog-selected-*` for highlighted details. The homepage preview and chat history selector
-pair `--cog-shell-yellow` with `--cog-shell-ink` in both themes. Keep the bird on the
-homepage and the empty welcome screen. Hide it when writing starts.
+Shell is the default accent. Use `--cog-brand` for high-contrast actions and `--cog-selected-*` for
+highlighted details. The homepage preview and chat history selector pair `--cog-shell-yellow` with
+`--cog-shell-ink` in both themes. Use `--cog-shell-highlight` for detected values in the draft. The
+bird in the wordmark covers its eyes while original values are visible. Keep the larger illustration
+on the homepage and welcome screen.
 
 Select the theme on the document element.
 

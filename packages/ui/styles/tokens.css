@@ -6,6 +6,8 @@
 :root {
   /* Shell artwork and controls retain their colours in both themes. */
   --cog-shell-bird: url('../bird.svg');
+  --cog-shell-bird-covered: url('../bird.svg#covered');
+  --cog-shell-highlight: color-mix(in srgb, var(--cog-shell-yellow) 32%, transparent);
   --cog-shell-yellow: #ffcf15;
   --cog-shell-ink: #1c1d21;
   --cog-shell-bezel: #27292a;
