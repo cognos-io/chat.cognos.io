@@ -152,6 +152,10 @@ func buildBillingResponse(state billing.State) billingResponse {
 		resp.CycleEndAt = formatBillingTime(state.PlanEndsAt)
 	}
 
+	if state.PastDue && !state.PlanType.PersonalSubscription() {
+		// A chargeback can arrive before the initial payment is projected.
+		resp.Status = "past_due"
+	}
 	return resp
 }
 

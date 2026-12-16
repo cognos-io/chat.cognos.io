@@ -31,9 +31,36 @@ func accountRow(app core.App, subject string) (*core.Record, error) {
 	return r, err
 }
 
+// Never rewrite plan dates, Seat counts or pending reductions on a failed
+// collection. Those describe the last settled contract.
+func suspend(tx core.App, subject string) error {
+	r, err := accountRow(tx, subject)
+	if err != nil {
+		return err
+	}
+	if r.IsNew() {
+		r.Set("plan_type", string(PlanTypeInactive))
+	}
+	r.Set("past_due", true)
+	return tx.Save(r)
+}
+
+// A chargeback is a subject-wide hold, including when it concerns an older
+// payment. A later provider reversal alone is not operator approval.
+func checkCollection(app core.App, subject string, seats int64) error {
+	var held int
+	if err := app.DB().NewQuery("SELECT EXISTS(SELECT 1 FROM billing_orders WHERE subject={:s} AND disputed>0)").Bind(dbx.Params{"s": subject}).Row(&held); err != nil {
+		return err
+	}
+	if held != 0 {
+		return ErrConflict
+	}
+	return checkCapacity(app, subject, seats)
+}
+
 // Project the contract into the same rows the completion and entitlement gates use.
 // The transaction that advances the schedule also updates these rows.
-func projectBilling(app core.App, c contract, t Terms, pastDue bool) error {
+func projectBilling(app core.App, c contract, t Terms) error {
 	r, err := accountRow(app, c.Subject)
 	if err != nil {
 		return err
@@ -42,14 +69,22 @@ func projectBilling(app core.App, c contract, t Terms, pastDue bool) error {
 	if c.Due == 0 {
 		plan = PlanTypeInactive
 	}
+	previousBusiness := r.GetString("plan_type") == string(PlanTypeBusiness)
 	r.Set("plan_type", string(plan))
 	r.Set("billing_interval", t.Interval)
-	r.Set("past_due", pastDue)
+	r.Set("past_due", false)
 	r.Set("cycle_start_at", time.Unix(c.Anchor, 0).UTC())
 	r.Set("cycle_end_at", time.Unix(c.Renewal, 0).UTC())
 	if isOrg(c.Subject) {
+		pending := t.Seats
+		old := int64(r.GetInt("seat_quantity"))
+		if requested := int64(r.GetInt("pending_seat_quantity")); previousBusiness && requested > 0 && requested < old {
+			// Preserve reductions across cancellation toggles, card repairs, and
+			// prepaid months. A paid upgrade adds just its purchased delta.
+			pending = min(t.Seats, requested+max(t.Seats-old, 0))
+		}
 		r.Set("seat_quantity", t.Seats)
-		r.Set("pending_seat_quantity", t.Seats)
+		r.Set("pending_seat_quantity", pending)
 	} else {
 		r.Set("plan_started_at", time.Unix(c.Anchor, 0).UTC())
 		r.Set("plan_ends_at", nil)
@@ -61,12 +96,15 @@ func projectBilling(app core.App, c contract, t Terms, pastDue bool) error {
 }
 
 func advance(app core.App, c contract, t Terms) error {
+	if err := checkCollection(app, c.Subject, t.Seats); err != nil {
+		return err
+	}
 	if err := exec(app, `UPDATE billing_contracts SET terms={:t},mandate={:m},anchor={:a},due={:d},
  renewal={:n},cancel={:cancel},revision=revision+1 WHERE subject={:s} AND revision={:r}`,
 		dbx.Params{"t": encode(t), "m": c.Mandate, "a": c.Anchor, "d": c.Due, "n": c.Renewal, "cancel": c.Cancel, "s": c.Subject, "r": c.Revision}); err != nil {
 		return err
 	}
-	return projectBilling(app, c, t, false)
+	return projectBilling(app, c, t)
 }
 
 func (p *Payments) Cancel(subject string, cancel bool) error {
@@ -118,6 +156,22 @@ func (p *Payments) Reconcile(ctx context.Context, id string) error {
 		return ErrReview
 	}
 	now := p.now().Unix()
+	// Check the verified payment even on replay, before granting any access.
+	disputed, err := amount(pay.AmountChargedBack)
+	if err != nil || disputed > d.Gross {
+		return ErrReview
+	}
+	if disputed > 0 {
+		return p.app.RunInTransaction(func(tx core.App) error {
+			if err := exec(tx, "UPDATE billing_orders SET disputed=MAX(disputed,{:amount}),checkout='' WHERE id={:id}", dbx.Params{"amount": disputed, "id": o.ID}); err != nil {
+				return err
+			}
+			return suspend(tx, o.Subject)
+		})
+	}
+	if o.Disputed > 0 {
+		return nil
+	}
 	if pay.Status != "paid" {
 		if o.State != "open" {
 			return nil
@@ -128,7 +182,7 @@ func (p *Payments) Reconcile(ctx context.Context, id string) error {
 				state := "failed"
 				if o.Period.Valid {
 					state = "debt"
-					if err := projectBilling(tx, c, d.Terms, true); err != nil {
+					if err := suspend(tx, c.Subject); err != nil {
 						return err
 					}
 				}
@@ -195,18 +249,9 @@ func amount(a mollie.Amount) (int64, error) {
 }
 
 func (p *Payments) documents(ctx context.Context, o order, d StatementData, pay mollie.Payment, now int64) error {
-	refunded, e1 := amount(pay.AmountRefunded)
-	disputed, e2 := amount(pay.AmountChargedBack)
-	if e1 != nil || e2 != nil || refunded < o.Refunded || refunded+disputed > d.Gross {
+	refunded, err := amount(pay.AmountRefunded)
+	if err != nil || refunded < o.Refunded || refunded > d.Gross {
 		return ErrReview
-	}
-	if disputed != o.Disputed {
-		if err := exec(p.app, "UPDATE billing_orders SET disputed={:v} WHERE id={:id}", dbx.Params{"v": disputed, "id": o.ID}); err != nil {
-			return err
-		}
-		if disputed > 0 {
-			return ErrReview
-		}
 	}
 	if o.Sale != "" && o.Documents != "[]" && refunded == o.Refunded {
 		return exec(p.app, "UPDATE billing_orders SET checked={:now} WHERE id={:id}", dbx.Params{"now": now, "id": o.ID})
@@ -283,6 +328,8 @@ type Invoice struct {
 }
 
 type History struct {
+	MinimumSeats     int64     `json:"minimum_seats,omitempty"`
+	ReviewRequired   bool      `json:"review_required"`
 	Invoices         []Invoice `json:"invoices"`
 	Pending          bool      `json:"pending"`
 	DocumentsPending bool      `json:"documents_pending"`
@@ -299,6 +346,13 @@ type History struct {
 
 func (p *Payments) History(subject string) (History, error) {
 	h := History{Invoices: []Invoice{}}
+	if isOrg(subject) {
+		n, err := activeMembers(p.app, subjectID(subject))
+		if err != nil {
+			return h, err
+		}
+		h.MinimumSeats = BilledOrgSeatQuantity(n)
+	}
 	c, err := p.contract(subject)
 	if errors.Is(err, sql.ErrNoRows) {
 		return h, nil
@@ -319,10 +373,11 @@ func (p *Payments) History(subject string) (History, error) {
 	h.Cancel = c.Cancel != 0
 	h.Repair = c.Due > 0 && c.Mandate == ""
 	var rows []order
-	if err := p.app.DB().NewQuery("SELECT * FROM billing_orders WHERE subject={:s} AND state NOT IN ('quoted','failed') ORDER BY created DESC").Bind(dbx.Params{"s": subject}).All(&rows); err != nil {
+	if err := p.app.DB().NewQuery("SELECT * FROM billing_orders WHERE subject={:s} AND (state NOT IN ('quoted','failed') OR disputed>0) ORDER BY created DESC").Bind(dbx.Params{"s": subject}).All(&rows); err != nil {
 		return h, err
 	}
 	for _, o := range rows {
+		h.ReviewRequired = h.ReviewRequired || o.Disputed > 0 || o.State == "review"
 		var d StatementData
 		if json.Unmarshal([]byte(o.Quote), &d) != nil {
 			return h, ErrReview
@@ -355,6 +410,11 @@ func (p *Payments) History(subject string) (History, error) {
 		if h.Refundable == "" && o.Disputed == 0 && o.Refunded == 0 && o.RefundRequested == 0 && p.now().Unix()-o.Paid < 14*86400 {
 			h.Refundable = o.ID
 		}
+	}
+	if h.ReviewRequired {
+		h.Repair = false
+		h.Checkout = ""
+		h.Refundable = ""
 	}
 	return h, nil
 }

@@ -16,6 +16,7 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 
 	"github.com/cognos-io/chat.cognos.io/backend/internal/auth"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/billing"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/organisations"
 )
 
@@ -287,29 +288,25 @@ func OrgInvitesAccept(
 			})
 		}
 
-		billingRecord, billingErr := app.FindFirstRecordByFilter(
-			"org_billing",
-			"organisation = {:org}",
-			dbx.Params{"org": orgID},
-		)
-		if billingErr == nil && billingRecord != nil && billingRecord.GetString("plan_type") == "business" {
-			members, err := orgRepo.ListMembers(orgID)
+		var role organisations.Role
+		err = app.RunInTransaction(func(tx core.App) error {
+			if err := billing.ReserveMembership(tx, orgID); err != nil {
+				return err
+			}
+			var err error
+			role, err = organisations.NewPocketBaseRepo(tx).ReactivateOrCreateMembership(orgID, user.ID)
 			if err != nil {
-				return apis.NewInternalServerError("Cannot count members", nil)
+				return err
 			}
-			if billingRecord.GetInt("seat_quantity") <= len(members) {
-				return apis.NewApiError(http.StatusConflict, "The Owner must add a Seat first.", nil)
-			}
+			invite.Set("consumed_at", time.Now().UTC())
+			invite.Set("consumed_by", user.ID)
+			return tx.Save(invite)
+		})
+		if errors.Is(err, billing.ErrConflict) {
+			return apis.NewApiError(http.StatusConflict, "The Owner must add a Seat first.", nil)
 		}
-		role, err := orgRepo.ReactivateOrCreateMembership(orgID, user.ID)
 		if err != nil {
-			return apis.NewApiError(http.StatusInternalServerError, "Failed to accept invite.", err)
-		}
-
-		invite.Set("consumed_at", time.Now().UTC())
-		invite.Set("consumed_by", user.ID)
-		if err := app.Save(invite); err != nil {
-			return apis.NewApiError(http.StatusInternalServerError, "Failed to update invite.", err)
+			return apis.NewInternalServerError("Failed to accept invite.", nil)
 		}
 
 		organisations.RecordAudit(app, orgID, user.ID, organisations.AuditInviteAccepted, invite.Id)

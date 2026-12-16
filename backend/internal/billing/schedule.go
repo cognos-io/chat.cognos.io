@@ -76,7 +76,11 @@ func (p *Payments) close(ctx context.Context, c contract) error {
 	if err != nil {
 		return err
 	}
-	d := nextStatement(c, t, CeilRappenFromMicro(micro), allowance)
+	next, err := renewalTerms(p.app, c, t)
+	if err != nil {
+		return err
+	}
+	d := nextStatement(c, next, CeilRappenFromMicro(micro), allowance)
 	if err := p.rate(ctx, &d); err != nil {
 		return err
 	}
@@ -88,6 +92,17 @@ func (p *Payments) close(ctx context.Context, c contract) error {
 		state = "debt"
 	}
 	err = p.app.RunInTransaction(func(tx core.App) error {
+		// Memberships may change while the tax quote is in flight.
+		latest, err := renewalTerms(tx, c, t)
+		if err != nil {
+			return err
+		}
+		if latest.Seats != next.Seats {
+			return ErrConflict
+		}
+		if err := checkCollection(tx, c.Subject, next.Seats); err != nil {
+			return err
+		}
 		if err := exec(tx, `INSERT INTO billing_orders(id,subject,kind,state,created,started,revision,period,quote)
  SELECT {:id},subject,'cycle',{:st},{:now},{:now},revision,due,{:q} FROM billing_contracts WHERE subject={:s} AND revision={:r} AND due={:due}`,
 			dbx.Params{"id": id, "s": c.Subject, "st": state, "now": now, "q": encode(d), "r": c.Revision, "due": c.Due}); err != nil {
@@ -96,10 +111,10 @@ func (p *Payments) close(ctx context.Context, c contract) error {
 		if state == "closed" {
 			c.Due = d.Next
 			c.Renewal = d.Renewal
-			return advance(tx, c, t)
+			return advance(tx, c, d.Terms)
 		}
 		if state == "debt" {
-			return projectBilling(tx, c, t, true)
+			return suspend(tx, c.Subject)
 		}
 		return nil
 	})
@@ -189,6 +204,9 @@ func (p *Payments) Recover(ctx context.Context, s string, repair bool) (string, 
 			if err := exec(tx, "UPDATE billing_orders SET state='failed',period=NULL WHERE id={:id} AND state='debt'", dbx.Params{"id": old.ID}); err != nil {
 				return err
 			}
+		}
+		if err := checkCollection(tx, s, d.Terms.Seats); err != nil {
+			return err
 		}
 		d.Terms.Consent = now
 		return exec(tx, `INSERT INTO billing_orders(id,subject,kind,state,created,started,revision,period,quote) SELECT {:id},subject,{:k},'creating',{:now},{:now},revision,{:per},{:q} FROM billing_contracts WHERE subject={:s} AND revision={:rev}`, dbx.Params{"id": id, "k": kind, "now": now, "per": period, "q": encode(d), "s": s, "rev": c.Revision})

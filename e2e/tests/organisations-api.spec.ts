@@ -884,3 +884,68 @@ test('only the Owner may quote Business Seats on the Organisation', async () => 
     await b.api.dispose();
   }
 });
+
+test('Business checkout respects active members at quote, checkout and invitation acceptance', async () => {
+  const owner = await provisionApiUser(),
+    member = await provisionApiUser(),
+    extra = await provisionApiUser();
+  try {
+    const org = await (
+      await owner.api.post('/api/v1/orgs', { data: { name: 'Seat count' } })
+    ).json();
+    const path = '/api/v1/orgs/' + org.id;
+    const quote = (seats: number) =>
+      owner.api.post(path + '/billing/quote', {
+        data: {
+          name: 'Seat test',
+          country: 'DEU',
+          postal_code: '10115',
+          street: 'Test 1',
+          city: 'Berlin',
+          plan: 'business',
+          interval: 'monthly',
+          seats,
+        },
+      });
+    const invite = async (user: typeof owner) => {
+      const { token } = await (
+        await owner.api.post(path + '/invites', {
+          data: { role: 'member', email: user.account.email },
+        })
+      ).json();
+      return user.api.post('/api/v1/org-invites/accept', { data: { token } });
+    };
+    const start = (quote_id: string) =>
+      owner.api.post(path + '/billing/checkout', { data: { quote_id, consent: true } });
+    const first = await (await quote(1)).json();
+    expect((await invite(member)).status()).toBe(200);
+    expect(
+      (await (await owner.api.get(path + '/billing/invoices')).json()).minimum_seats,
+    ).toBe(2);
+    expect((await quote(1)).status()).toBe(409);
+    expect((await start(first.id)).status()).toBe(409);
+    const checkout = await start((await (await quote(2)).json()).id);
+    expect(checkout.status()).toBe(200);
+    expect((await invite(extra)).status()).toBe(409);
+    const url = (await checkout.json()).checkout_url;
+    await owner.api.post(url, { maxRedirects: 0 });
+    const id = new URL(url).pathname.split('/').pop()!;
+    expect((await owner.api.post('/webhooks/mollie', { form: { id } })).status()).toBe(
+      200,
+    );
+    await owner.api.delete(path + '/members/' + member.userId);
+    const state = async () => (await owner.api.get(path + '/billing')).json();
+    expect(await state()).toMatchObject({ seat_quantity: 2, pending_seat_quantity: 1 });
+    for (const action of ['cancel', 'resume']) {
+      expect((await owner.api.post(path + '/billing/' + action)).status()).toBe(200);
+      expect(await state()).toMatchObject({
+        seat_quantity: 2,
+        pending_seat_quantity: 1,
+      });
+    }
+    expect((await invite(member)).status()).toBe(200);
+    expect(await state()).toMatchObject({ seat_quantity: 2, pending_seat_quantity: 2 });
+  } finally {
+    await Promise.all([owner, member, extra].map((u) => u.api.dispose()));
+  }
+});

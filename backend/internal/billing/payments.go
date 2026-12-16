@@ -206,6 +206,9 @@ func (p *Payments) Quote(ctx context.Context, subject string, in Purchase) (Prev
 	if _, err := Statement(in.Plan, in.Interval, in.Seats, 0, true); err != nil {
 		return Preview{}, ErrInvalid
 	}
+	if err := checkCollection(p.app, subject, in.Seats); err != nil {
+		return Preview{}, err
+	}
 	in.Country = strings.ToUpper(in.Country)
 	if len(in.Country) != 3 || strings.Trim(in.Country, "ABCDEFGHIJKLMNOPQRSTUVWXYZ") != "" {
 		return Preview{}, ErrInvalid
@@ -297,16 +300,28 @@ func (p *Payments) Checkout(ctx context.Context, subject, id string) (string, er
 	if err != nil || o.Subject != subject {
 		return "", ErrInvalid
 	}
-	if o.State == "open" && o.Checkout != "" {
-		return o.Checkout, nil
-	}
+
 	now := p.now().Unix()
 	var d StatementData
-	if json.Unmarshal([]byte(o.Quote), &d) != nil || o.State != "quoted" || o.Revision != c.Revision || now-o.Created > 600 || c.Due != 0 && now >= c.Due {
+	if json.Unmarshal([]byte(o.Quote), &d) != nil {
+		return "", ErrConflict
+	}
+	if o.State == "open" && o.Checkout != "" {
+		if err := checkCollection(p.app, subject, d.Terms.Seats); err != nil {
+			return "", err
+		}
+		return o.Checkout, nil
+	}
+	if o.State != "quoted" || o.Revision != c.Revision || now-o.Created > 600 || c.Due != 0 && now >= c.Due {
 		return "", ErrConflict
 	}
 	d.Terms.Consent = now
-	if err := exec(p.app, `UPDATE billing_orders SET state='creating',started={:now},quote={:q} WHERE id={:id} AND state='quoted' AND revision=(SELECT revision FROM billing_contracts WHERE subject={:s})`, dbx.Params{"now": now, "id": id, "s": subject, "q": encode(d)}); err != nil {
+	if err := p.app.RunInTransaction(func(tx core.App) error {
+		if err := checkCollection(tx, subject, d.Terms.Seats); err != nil {
+			return err
+		}
+		return exec(tx, `UPDATE billing_orders SET state='creating',started={:now},quote={:q} WHERE id={:id} AND state='quoted' AND revision=(SELECT revision FROM billing_contracts WHERE subject={:s})`, dbx.Params{"now": now, "id": id, "s": subject, "q": encode(d)})
+	}); err != nil {
 		return "", err
 	}
 	return p.create(ctx, id)
@@ -327,6 +342,9 @@ func (p *Payments) create(ctx context.Context, id string) (string, error) {
 	}
 	if o.Revision != c.Revision {
 		return "", p.hold(id)
+	}
+	if err := checkCollection(p.app, o.Subject, d.Terms.Seats); err != nil {
+		return "", err
 	}
 	if c.Customer == "" {
 		customer, err := p.card.Customer(ctx, id)
