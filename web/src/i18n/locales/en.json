@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Cognos - AI you can tell anything",
+    "title": "Cognos - Check before you send.",
     "description": "Private AI chat with encrypted saved history. Cognos hides detected personal details before sending and uses approved AI providers for live answers in your chosen region."
   },
   "nav": {
@@ -16,34 +16,28 @@
     "blog": "Blog"
   },
   "hero": {
-    "badge": "Private AI",
-    "titleBefore": "The AI you can finally",
-    "titleEm": "tell everything.",
-    "titleAfter": "",
-    "lead": "Cognos hides the personal details it detects before an AI provider reads your message to reply. We can’t read your saved chats.",
+    "title": "Check before you send.",
+    "lead": "Write with AI at work. Cognos hides the email addresses and phone numbers it detects in your browser before sending your message.",
+    "example": "Fictional example. Nothing is sent.",
+    "ask": "Ask",
+    "call": "to call",
+    "invoice": "about the £420 invoice.",
+    "permit": "about permit A-17.",
+    "project": "about Project Finch.",
+    "email": "Email address",
+    "phone": "Phone number",
+    "show": "Select a bar to reveal a detail.",
+    "hide": "Select either detail to hide it again.",
+    "draft": "Your draft",
+    "next": "Another example",
+    "invoiceNote": "Cognos and the AI provider can still read the amount. Check for anything else you need to remove.",
+    "permitNote": "Cognos and the AI provider can still read the permit reference. Check for anything else you need to remove.",
+    "projectNote": "Cognos and the AI provider can still read the project name. Check for anything else you need to remove.",
     "ctaPrimary": "Get started",
-    "ctaSecondary": "See how it works",
-    "finehint": "Try it first - free starter credit, no card needed · From CHF 15/month · Cancel anytime",
     "assure": {
       "zeroKnowledge": "No copy we can read",
       "swiss": "Kept in Switzerland or Europe",
       "openProtocol": "Never used to train AI"
-    },
-    "them": {
-      "label": "other-ai.com · saved forever",
-      "snippet": "\"Here are my bank statements - can I afford to take three months off work?\"",
-      "tagStored": "Saved",
-      "tagTrained": "Trained on",
-      "tagReadable": "Readable",
-      "leak": "kept forever · could be handed over"
-    },
-    "us": {
-      "name": "Cognos",
-      "badge": "Private",
-      "bubble": "\"Here are my bank statements - can I afford to take three months off work?\"",
-      "reply": "Yes - with room to spare. Here's a month-by-month plan based on what you actually spend…",
-      "fpTitle": "Only you can open this",
-      "fpMeta": "Locked with your key"
     }
   },
   "contrast": {
@@ -72,32 +66,26 @@
     }
   },
   "how": {
-    "eyebrow": "How it works",
-    "title": "Privacy isn't a setting here. It's how it's built.",
-    "lead": "Four things happen every time you hit send - automatically, without you lifting a finger.",
+    "title": "How it works",
     "cta": "Get started",
     "steps": [
       {
-        "title": "1 · Your details get hidden",
-        "body": "Things like your email, bank details and ID are swapped for placeholders - before your message ever leaves your screen."
+        "title": "Write as usual",
+        "body": "With redaction on, Cognos checks your draft in your browser. Review it before sending. It can miss details."
       },
       {
-        "title": "2 · An approved AI answers",
-        "body": "Your message is readable while an approved AI provider processes the live request in your chosen region. Provider retention is disabled and checked before approval."
+        "title": "Send less to the AI",
+        "body": "Cognos replaces detected details with labels. Cognos and the AI provider can read the rest to answer you."
       },
       {
-        "title": "3 · Your chat gets locked away",
-        "body": "We save your conversation in a form we can't read. No readable copy is ever kept."
-      },
-      {
-        "title": "4 · Only you hold the key",
-        "body": "Your chats open with your key - a private key only you have. Your password just signs you in."
+        "title": "Get the details back",
+        "body": "Your browser puts the original details back into the reply. Saved chats are encrypted. Cognos keeps no copy it can read."
       }
     ]
   },
   "redaction": {
     "eyebrow": "Hiding your details",
-    "title": "Your details are hidden before the AI ever sees them.",
+    "title": "How Cognos hides personal details",
     "lead": "Type or paste anything. Cognos looks for things like emails, phone numbers, bank details and ID numbers and swaps detected values for placeholders before sending. Check the preview: detection is best-effort and may not find every sensitive value. The AI answers using the placeholders, and Cognos restores the real values for authorised viewers.",
     "you": "What you see",
     "ai": "What the AI sees",

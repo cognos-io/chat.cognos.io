@@ -265,10 +265,7 @@ const blogIndexRoute: MdRoute = {
 const homeRoute: MdRoute = {
   path: '/',
   group: 'main',
-  title: (t) =>
-    [t('hero.titleBefore'), t('hero.titleEm'), t('hero.titleAfter')]
-      .filter((part) => part.trim() !== '')
-      .join(' '),
+  title: (t) => t('hero.title'),
   description: (t) => t('meta.description'),
   body: (t, lang) => {
     const plan = (key: 'individuals' | 'business') => {
@@ -314,7 +311,6 @@ const homeRoute: MdRoute = {
         2,
         inline(t('how.title'), lang),
         joinParts([
-          inline(t('how.lead'), lang),
           titledBullets(
             t.raw<{ title: string; body: string }[]>('how.steps') ?? [],
             lang,

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Cognos - Die KI, der du alles erzählen kannst",
+    "title": "Cognos - Prüfe, was du sendest.",
     "description": "Privater KI-Chat mit verschlüsselt gespeichertem Verlauf. Cognos versteckt erkannte persönliche Angaben vor dem Senden und nutzt geprüfte KI-Anbieter für Live-Antworten in deiner gewählten Region."
   },
   "nav": {
@@ -16,34 +16,28 @@
     "blog": "Blog"
   },
   "hero": {
-    "badge": "Private KI",
-    "titleBefore": "Die KI, der du endlich",
-    "titleEm": "alles erzählen kannst.",
-    "titleAfter": "",
-    "lead": "Cognos verbirgt erkannte persönliche Angaben, bevor ein KI-Anbieter deine Nachricht liest und beantwortet. Deine gespeicherten Chats können wir nicht lesen.",
+    "title": "Prüfe, was du sendest.",
+    "lead": "Nutze KI bei der Arbeit. Cognos verbirgt die E-Mail-Adressen und Telefonnummern, die es in deinem Browser erkennt, bevor du die Nachricht sendest.",
+    "example": "Fiktives Beispiel. Es wird nichts gesendet.",
+    "ask": "Bitte",
+    "call": "um Rückruf unter",
+    "invoice": "zur Rechnung über 420 £.",
+    "permit": "zur Bewilligung A-17.",
+    "project": "zum Projekt Fink.",
+    "email": "E-Mail-Adresse",
+    "phone": "Telefonnummer",
+    "show": "Wähle einen Balken, um die Angabe zu sehen.",
+    "hide": "Wähle eine Angabe, um sie wieder zu verbergen.",
+    "draft": "Dein Entwurf",
+    "next": "Anderes Beispiel",
+    "invoiceNote": "Cognos und der KI-Anbieter sehen den Betrag. Prüfe, was du noch entfernen möchtest.",
+    "permitNote": "Cognos und der KI-Anbieter sehen die Nummer der Bewilligung. Prüfe, was du noch entfernen möchtest.",
+    "projectNote": "Cognos und der KI-Anbieter sehen den Projektnamen. Prüfe, was du noch entfernen möchtest.",
     "ctaPrimary": "Loslegen",
-    "ctaSecondary": "So funktioniert's",
-    "finehint": "Probier es zuerst aus - Startguthaben geschenkt, keine Karte nötig · Ab CHF 15/Monat · Jederzeit kündbar",
     "assure": {
       "zeroKnowledge": "Keine lesbare Kopie",
       "swiss": "In der Schweiz oder in Europa",
       "openProtocol": "Nie zum KI-Training genutzt"
-    },
-    "them": {
-      "label": "other-ai.com · für immer gespeichert",
-      "snippet": "\"Hier sind meine Kontoauszüge - kann ich mir drei Monate frei leisten?\"",
-      "tagStored": "Gespeichert",
-      "tagTrained": "Zum Training genutzt",
-      "tagReadable": "Lesbar",
-      "leak": "für immer aufbewahrt · könnte weitergegeben werden"
-    },
-    "us": {
-      "name": "Cognos",
-      "badge": "Privat",
-      "bubble": "\"Hier sind meine Kontoauszüge - kann ich mir drei Monate frei leisten?\"",
-      "reply": "Ja - mit Luft nach oben. Hier ist ein Plan Monat für Monat, basierend auf dem, was du wirklich ausgibst…",
-      "fpTitle": "Nur du kannst das öffnen",
-      "fpMeta": "Mit deinem Schlüssel weggeschlossen"
     }
   },
   "contrast": {
@@ -72,32 +66,26 @@
     }
   },
   "how": {
-    "eyebrow": "So funktioniert's",
-    "title": "Privatsphäre ist hier keine Einstellung. Sie ist eingebaut.",
-    "lead": "Vier Dinge passieren jedes Mal, wenn du auf Senden tippst - automatisch, ohne dass du etwas tun musst.",
+    "title": "So funktioniert's",
     "cta": "Loslegen",
     "steps": [
       {
-        "title": "1 · Deine Angaben werden versteckt",
-        "body": "Dinge wie deine E-Mail, Bankdaten und Ausweisnummer werden durch Platzhalter ersetzt - bevor deine Nachricht deinen Bildschirm verlässt."
+        "title": "Schreib wie gewohnt",
+        "body": "Bei aktiver Schwärzung prüft Cognos deinen Entwurf im Browser. Lies ihn vor dem Senden durch. Cognos kann Angaben übersehen."
       },
       {
-        "title": "2 · Eine geprüfte KI antwortet",
-        "body": "Deine Nachricht ist lesbar, während ein geprüfter KI-Anbieter die Live-Anfrage in deiner gewählten Region verarbeitet. Die Speicherung beim Anbieter ist deaktiviert und wird vor der Freigabe geprüft."
+        "title": "Weniger an die KI senden",
+        "body": "Cognos ersetzt erkannte Angaben durch Platzhalter. Cognos und der KI-Anbieter können den Rest lesen, um zu antworten."
       },
       {
-        "title": "3 · Dein Chat wird weggeschlossen",
-        "body": "Wir speichern dein Gespräch in einer Form, die wir nicht lesen können. Es wird nie eine lesbare Kopie aufbewahrt."
-      },
-      {
-        "title": "4 · Nur du hast den Schlüssel",
-        "body": "Deine Chats öffnen sich mit deinem Schlüssel - einem privaten Schlüssel, den nur du hast. Dein Passwort meldet dich nur an."
+        "title": "Mit den richtigen Angaben antworten",
+        "body": "Dein Browser setzt die Angaben in die Antwort ein. Gespeicherte Chats sind verschlüsselt. Cognos behält keine lesbare Kopie."
       }
     ]
   },
   "redaction": {
     "eyebrow": "Deine Daten bleiben verborgen",
-    "title": "Deine Daten sind verborgen, bevor die KI sie je sieht.",
+    "title": "So verbirgt Cognos persönliche Angaben",
     "lead": "Schreib oder füg etwas ein. Cognos sucht nach E-Mail-Adressen, Telefonnummern, Bankdaten und Ausweisnummern und ersetzt erkannte Werte vor dem Senden durch Platzhalter. Prüfe die Vorschau: Die Erkennung ist bestmöglich, findet aber vielleicht nicht jeden sensiblen Wert. Die KI antwortet mit Platzhaltern; Cognos stellt die echten Werte für berechtigte Personen wieder her.",
     "you": "Was du siehst",
     "ai": "Was die KI sieht",

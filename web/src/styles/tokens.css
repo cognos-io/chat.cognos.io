@@ -18,7 +18,7 @@
   --brand-hover: var(--cog-brand-hover);
   --brand-deep: var(--cog-brand-pressed);
   --brand-bg: var(--cog-selected-bg);
-  --brand-bright: var(--cog-success-border);
+  --brand-bright: var(--cog-shell-yellow);
 
   /* Ink & surface */
   --ink: var(--cog-text);
@@ -39,27 +39,23 @@
   --on-brand: var(--cog-on-brand);
 
   /* Type — aligned to the cog font families */
-  --ff-display: var(--cog-font-noto);
+  --ff-display: var(--cog-font-system);
   --ff-body: var(--cog-font-system);
   --ff-mono: var(--cog-font-mono);
 
   /* Motion — identical curve to the designer's easing */
   --ease: var(--cog-ease-standard);
 
-  /* Brand-tinted decorative shadows/glows, derived from the brand token */
-  --glow-brand: color-mix(in srgb, var(--brand) 22%, transparent);
-  --shadow-brand-sm: 0 10px 24px -10px color-mix(in srgb, var(--brand) 60%, transparent);
-  --shadow-brand-md: 0 16px 30px -12px color-mix(in srgb, var(--brand) 65%, transparent);
-  --shadow-brand-lg: 0 40px 70px -22px color-mix(in srgb, var(--brand) 40%, transparent);
-  --shadow-ink: 0 30px 60px -24px color-mix(in srgb, var(--ink) 28%, transparent);
+  --shadow-brand-sm: var(--cog-shadow-raised);
+  --shadow-brand-md: var(--cog-shadow-overlay);
+  --shadow-brand-lg: var(--cog-shadow-raised);
+  --shadow-ink: var(--cog-shadow-raised);
 
   /* Marketing-only semantic aliases, still derived from cog tokens. */
-  --cta-bg-start: var(--brand-hover);
-  --cta-bg-end: var(--brand-deep);
   --cta-muted: color-mix(in srgb, var(--on-brand) 74%, var(--brand-bright));
   --cta-ghost-border: color-mix(in srgb, var(--on-brand) 30%, transparent);
   --cta-ghost-hover: color-mix(in srgb, var(--on-brand) 8%, transparent);
   --window-close: var(--danger);
-  --window-minimise: var(--warning);
-  --window-maximise: var(--success);
+  --window-minimise: var(--cog-shell-yellow);
+  --window-maximise: var(--cog-success);
 }

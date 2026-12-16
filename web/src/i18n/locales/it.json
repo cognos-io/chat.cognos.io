@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Cognos - l'IA a cui puoi dire tutto",
+    "title": "Cognos - Controlla prima di inviare.",
     "description": "Chat IA privata con cronologia salvata in una forma che non possiamo leggere. Cognos nasconde i dati personali rilevati prima dell'invio e usa fornitori di IA approvati per le risposte in diretta nella regione che scegli."
   },
   "nav": {
@@ -16,34 +16,28 @@
     "blog": "Blog"
   },
   "hero": {
-    "badge": "IA privata",
-    "titleBefore": "L'IA a cui puoi finalmente",
-    "titleEm": "dire tutto.",
-    "titleAfter": "",
-    "lead": "Cognos nasconde i dati personali che rileva prima che un fornitore di IA legga il tuo messaggio per rispondere. Non possiamo leggere le tue chat salvate.",
+    "title": "Controlla prima di inviare.",
+    "lead": "Usa l’IA al lavoro. Prima dell’invio, Cognos nasconde gli indirizzi e-mail e i numeri di telefono che rileva nel browser.",
+    "example": "Esempio fittizio. Non viene inviato nulla.",
+    "ask": "Chiedi a",
+    "call": "di chiamare il",
+    "invoice": "per la fattura di 420 £.",
+    "permit": "per il permesso A-17.",
+    "project": "per il progetto Fringuello.",
+    "email": "Indirizzo e-mail",
+    "phone": "Telefono",
+    "show": "Seleziona una barra per vedere il dato.",
+    "hide": "Seleziona un dato per nasconderlo di nuovo.",
+    "draft": "La tua bozza",
+    "next": "Altro esempio",
+    "invoiceNote": "Cognos e il fornitore di IA vedono ancora l’importo. Controlla se vuoi togliere altro.",
+    "permitNote": "Cognos e il fornitore di IA vedono ancora il riferimento del permesso. Controlla se vuoi togliere altro.",
+    "projectNote": "Cognos e il fornitore di IA vedono ancora il nome del progetto. Controlla se vuoi togliere altro.",
     "ctaPrimary": "Inizia ora",
-    "ctaSecondary": "Guarda come funziona",
-    "finehint": "Provalo prima - credito iniziale in regalo, senza carta · Da CHF 15/mese · Disdici quando vuoi",
     "assure": {
       "zeroKnowledge": "Nessuna copia leggibile",
       "swiss": "Tenuta in Svizzera o in Europa",
       "openProtocol": "Mai usata per addestrare l'IA"
-    },
-    "them": {
-      "label": "other-ai.com · salvato per sempre",
-      "snippet": "\"Ecco i miei estratti conto - posso permettermi di prendermi tre mesi di pausa dal lavoro?\"",
-      "tagStored": "Salvato",
-      "tagTrained": "Usato per l'addestramento",
-      "tagReadable": "Leggibile",
-      "leak": "tenuto per sempre · potrebbe essere consegnato"
-    },
-    "us": {
-      "name": "Cognos",
-      "badge": "Privato",
-      "bubble": "\"Ecco i miei estratti conto - posso permettermi di prendermi tre mesi di pausa dal lavoro?\"",
-      "reply": "Sì - e con un po' di margine. Ecco un piano mese per mese basato su quanto spendi davvero…",
-      "fpTitle": "Solo tu puoi aprirla",
-      "fpMeta": "Chiusa con la tua chiave"
     }
   },
   "contrast": {
@@ -72,32 +66,26 @@
     }
   },
   "how": {
-    "eyebrow": "Come funziona",
-    "title": "Qui la privacy non è un'impostazione. È come è fatta.",
-    "lead": "Quattro cose succedono ogni volta che premi invio - in automatico, senza che tu muova un dito.",
+    "title": "Come funziona",
     "cta": "Inizia ora",
     "steps": [
       {
-        "title": "1 · I tuoi dati vengono nascosti",
-        "body": "Cose come la tua email, i dati bancari e il documento vengono sostituiti con segnaposti - prima che il messaggio lasci il tuo schermo."
+        "title": "Scrivi come sempre",
+        "body": "Se attivi l’oscuramento, Cognos controlla la bozza nel browser. Rileggila prima di inviarla. Qualche dato può sfuggire."
       },
       {
-        "title": "2 · Risponde un'IA approvata",
-        "body": "Il tuo messaggio è leggibile mentre un fornitore di IA approvato elabora la richiesta in diretta nella regione che scegli. La conservazione da parte del fornitore viene disattivata e verificata prima dell'approvazione."
+        "title": "Invia meno dati all’IA",
+        "body": "Cognos sostituisce i dati rilevati con etichette. Cognos e il fornitore di IA possono leggere il resto per risponderti."
       },
       {
-        "title": "3 · La tua chat viene messa sotto chiave",
-        "body": "Salviamo la tua conversazione in una forma che non possiamo leggere. Nessuna copia leggibile viene mai tenuta."
-      },
-      {
-        "title": "4 · La chiave ce l'hai solo tu",
-        "body": "Le tue chat si aprono con la tua chiave - una chiave privata che hai solo tu. La password serve solo per accedere."
+        "title": "Ritrova i tuoi dati",
+        "body": "Il browser reinserisce i dati nella risposta. Le chat salvate sono cifrate. Cognos non conserva copie leggibili."
       }
     ]
   },
   "redaction": {
     "eyebrow": "I tuoi dati, nascosti",
-    "title": "I tuoi dati sono nascosti prima ancora che l’IA li veda.",
+    "title": "Come Cognos nasconde i dati personali",
     "lead": "Scrivi o incolla quello che vuoi. Cognos cerca e-mail, numeri di telefono, dati bancari e numeri identificativi e sostituisce i valori rilevati prima dell'invio. Controlla l'anteprima: il rilevamento fa del suo meglio, ma potrebbe non trovare tutti i dati sensibili. L'IA risponde con segnaposto e Cognos ripristina i valori reali per le persone autorizzate.",
     "you": "Quello che vedi tu",
     "ai": "Quello che vede l’IA",

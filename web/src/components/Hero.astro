@@ -1,4 +1,5 @@
 ---
+import bird from '@cognos/ui/bird.svg?raw';
 import Icon from './Icon.astro';
 import { signUpUrl } from '../config';
 import type { Translator } from '../i18n/ui';
@@ -7,81 +8,105 @@ interface Props {
   t: Translator;
 }
 const { t } = Astro.props;
+const examples = [
+  { email: 'lea@example.com', phone: '+44 7700 900123', subject: 'invoice' },
+  { email: 'jo@example.net', phone: '+44 7700 900321', subject: 'permit' },
+  { email: 'sam@example.org', phone: '+44 7700 900456', subject: 'project' },
+];
 ---
 
 <header class="hero" id="top">
-  <div class="hero-bg">
-    <span class="mesh1"></span><span class="mesh2"></span><span class="grid-lines"></span>
-  </div>
-  <div class="wrap">
-    <div class="split split--6-6">
-      <div>
-        <span class="hero-badge eyebrow"><span class="dot"></span> {t('hero.badge')}</span>
-        <h1 class="hero-h">
-          {t('hero.titleBefore')} <span class="em">{t('hero.titleEm')}</span> {t('hero.titleAfter')}
-        </h1>
-        <p class="hero-lead">{t('hero.lead')}</p>
-        <div class="hero-cta">
-          <a
-            class="btn btn-primary btn-lg"
-            href={signUpUrl('hero')}
-            data-track="cta_click"
-            data-track-location="hero"
-            data-track-target="signup"
-          >
-            <Icon name="Lock" size={17} /> {t('hero.ctaPrimary')}
-          </a>
-          <a class="btn btn-outline btn-lg" href="#how">
-            {t('hero.ctaSecondary')} <Icon name="ArrowRight" size={17} />
-          </a>
-        </div>
-        <div class="hero-finehint">
-          <Icon name="Check" size={13} /> {t('hero.finehint')}
-        </div>
-        <div class="hero-assure">
-          <span><Icon name="ShieldCheck" size={15} /> {t('hero.assure.zeroKnowledge')}</span>
-          <span><Icon name="MapPin" size={15} /> {t('hero.assure.swiss')}</span>
-          <span><Icon name="CodeXml" size={15} /> {t('hero.assure.openProtocol')}</span>
-        </div>
-      </div>
-
-      <div>
-        <div class="hero-visual">
-          <!-- Their AI (the fear) -->
-          <div class="card-float card-them reveal">
-            <div class="winbar">
-              <i class="winbar__dot--close"></i><i class="winbar__dot--minimise"></i><i
-                class="winbar__dot--maximise"></i>
-              <span class="lbl">{t('hero.them.label')}</span>
+  <div class="wrap hero__layout">
+    <div class="hero__intro">
+      <h1>{t('hero.title')}</h1>
+      <p>{t('hero.lead')}</p>
+    </div>
+    <div class="preview" role="group" aria-label={t('hero.example')} data-preview>
+      <div class="preview__screen">
+        <span class="preview__bird" set:html={bird} aria-hidden="true" />
+        {examples.map(({ email, phone, subject }, index) => (
+          <div class="preview__message" hidden={index !== 0} data-message>
+            <div>{t('hero.ask')}{' '}
+              <button type="button" aria-label={t('hero.email')} aria-pressed="false">
+                <span class="preview__value">{email}</span>
+                <span class="preview__cover"><Icon name="Eye" size={17} />{t('hero.email')}</span>
+              </button>
             </div>
-            <div class="snippet">{t('hero.them.snippet')}</div>
-            <div class="tags">
-              <span class="pill pill-red"><Icon name="Database" size={12} /> {t('hero.them.tagStored')}</span>
-              <span class="pill pill-red"><Icon name="Brain" size={12} /> {t('hero.them.tagTrained')}</span>
-              <span class="pill pill-red"><Icon name="Eye" size={12} /> {t('hero.them.tagReadable')}</span>
+            <div>{t('hero.call')}{' '}
+              <button type="button" aria-label={t('hero.phone')} aria-pressed="false">
+                <span class="preview__value">{phone}</span>
+                <span class="preview__cover"><Icon name="Eye" size={17} />{t('hero.phone')}</span>
+              </button>
             </div>
-            <div class="leakbar"><Icon name="TriangleAlert" size={13} /> {t('hero.them.leak')}</div>
+            <div>{t('hero.' + subject)}</div>
           </div>
-
-          <!-- Cognos (the safety) -->
-          <div class="card-float card-us float-y reveal">
-            <div class="ushead">
-              <span class="av"><Icon name="Lock" size={15} /></span>
-              <span class="nm">{t('hero.us.name')}</span>
-              <span class="pill pill-green"><Icon name="ShieldCheck" size={12} /> {t('hero.us.badge')}</span>
-            </div>
-            <div class="ubub">{t('hero.us.bubble')}</div>
-            <div class="reply">{t('hero.us.reply')}</div>
-            <div class="fp">
-              <span class="sh"><Icon name="KeyRound" size={15} /></span>
-              <div>
-                <div class="t">{t('hero.us.fpTitle')}</div>
-                <div class="m">{t('hero.us.fpMeta')}</div>
-              </div>
-            </div>
-          </div>
-        </div>
+        ))}
+        <div class="preview__hint" aria-live="polite" data-hint data-show={t('hero.show')} data-hide={t('hero.hide')}>{t('hero.show')}</div>
       </div>
+      <div class="preview__controls">
+        <div class="preview__switch">
+          <button type="button" aria-pressed="false" data-draft>{t('hero.draft')}</button>
+          <button type="button" aria-pressed="true" data-provider>{t('redaction.ai')}</button>
+        </div>
+        <button type="button" data-next aria-label={t('hero.next')} title={t('hero.next')}>
+          <Icon name="RotateCcw" size={18} /><span>{t('hero.next')}</span>
+        </button>
+      </div>
+    </div>
+    <div class="hero__actions">
+      <div class="hero__note" aria-live="polite">
+        {examples.map(({ subject }, index) => (
+          <p hidden={index !== 0} data-note>{t('hero.' + subject + 'Note')}</p>
+        ))}
+      </div>
+      <a class="btn btn-primary btn-lg" href={signUpUrl('hero')} data-track="cta_click"
+        data-track-location="hero" data-track-target="signup">
+        {t('hero.ctaPrimary')} <Icon name="ArrowRight" size={18} />
+      </a>
+      <small>{t('hero.example')}</small>
     </div>
   </div>
 </header>
+
+<script>
+  for (const preview of document.querySelectorAll<HTMLElement>('[data-preview]')) {
+    const messages = preview.querySelectorAll<HTMLElement>('[data-message]');
+    const notes = preview.closest('header')!.querySelectorAll<HTMLElement>('[data-note]');
+    const draft = preview.querySelector<HTMLButtonElement>('[data-draft]')!;
+    const provider = preview.querySelector<HTMLButtonElement>('[data-provider]')!;
+    const hint = preview.querySelector<HTMLElement>('[data-hint]')!;
+    let index = 0;
+
+    function update(show?: boolean) {
+      const buttons = Array.from(messages[index].querySelectorAll('button'));
+      if (show !== undefined) {
+        for (const button of buttons) button.ariaPressed = String(show);
+      }
+      const values = buttons.map((button) => button.ariaPressed === 'true');
+      const allVisible = values.every(Boolean);
+      draft.ariaPressed = String(allVisible);
+      provider.ariaPressed = String(!values.some(Boolean));
+      hint.textContent = (allVisible ? hint.dataset.hide : hint.dataset.show)!;
+      for (const [i, button] of buttons.entries()) {
+        const value = button.querySelector<HTMLElement>('.preview__value')!;
+        if (values[i]) button.setAttribute('aria-description', value.textContent);
+        else button.removeAttribute('aria-description');
+      }
+    }
+
+    for (const button of preview.querySelectorAll<HTMLButtonElement>('[data-message] button')) {
+      button.addEventListener('click', () => {
+        button.ariaPressed = String(button.ariaPressed !== 'true');
+        update();
+      });
+    }
+    draft.addEventListener('click', () => update(true));
+    provider.addEventListener('click', () => update(false));
+    preview.querySelector('[data-next]')!.addEventListener('click', () => {
+      messages[index].hidden = notes[index].hidden = true;
+      index = (index + 1) % messages.length;
+      messages[index].hidden = notes[index].hidden = false;
+      update(false);
+    });
+  }
+</script>

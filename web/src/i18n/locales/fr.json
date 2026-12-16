@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Cognos - l'IA à qui vous pouvez tout confier",
+    "title": "Cognos - Vérifiez avant d’envoyer.",
     "description": "Chat IA privé avec historique enregistré sous une forme illisible pour nous. Cognos masque les informations personnelles détectées avant l'envoi et utilise des fournisseurs d'IA approuvés pour les réponses en direct dans la région choisie."
   },
   "nav": {
@@ -16,34 +16,28 @@
     "blog": "Blog"
   },
   "hero": {
-    "badge": "IA privée",
-    "titleBefore": "L'IA à qui vous pouvez enfin",
-    "titleEm": "tout confier.",
-    "titleAfter": "",
-    "lead": "Cognos masque les données personnelles détectées avant qu’un fournisseur d’IA lise votre message pour y répondre. Nous ne pouvons pas lire vos discussions enregistrées.",
+    "title": "Vérifiez avant d’envoyer.",
+    "lead": "Travaillez avec l’IA. Avant l’envoi, Cognos masque les adresses e-mail et les numéros de téléphone détectés dans votre navigateur.",
+    "example": "Exemple fictif. Rien n’est envoyé.",
+    "ask": "Invitez",
+    "call": "à appeler le",
+    "invoice": "pour la facture de 420 £.",
+    "permit": "pour le permis A-17.",
+    "project": "pour le projet Pinson.",
+    "email": "Adresse e-mail",
+    "phone": "Téléphone",
+    "show": "Sélectionnez une barre pour afficher une donnée.",
+    "hide": "Sélectionnez une donnée pour la masquer.",
+    "draft": "Votre brouillon",
+    "next": "Autre exemple",
+    "invoiceNote": "Cognos et le fournisseur d’IA voient encore le montant. Vérifiez ce que vous souhaitez retirer.",
+    "permitNote": "Cognos et le fournisseur d’IA voient encore la référence du permis. Vérifiez ce que vous souhaitez retirer.",
+    "projectNote": "Cognos et le fournisseur d’IA voient encore le nom du projet. Vérifiez ce que vous souhaitez retirer.",
     "ctaPrimary": "Commencer",
-    "ctaSecondary": "Voir comment ça marche",
-    "finehint": "Essayez d'abord - crédit de départ offert, sans carte · À partir de CHF 15/mois · Résiliable à tout moment",
     "assure": {
       "zeroKnowledge": "Aucune copie lisible",
       "swiss": "Gardé en Suisse ou en Europe",
       "openProtocol": "Jamais utilisé pour entraîner l'IA"
-    },
-    "them": {
-      "label": "other-ai.com · gardé pour toujours",
-      "snippet": "« Voici mes relevés bancaires - puis-je me permettre de prendre trois mois de congé ? »",
-      "tagStored": "Enregistré",
-      "tagTrained": "Sert à l'apprentissage",
-      "tagReadable": "Lisible",
-      "leak": "gardé pour toujours · peut être transmis"
-    },
-    "us": {
-      "name": "Cognos",
-      "badge": "Privé",
-      "bubble": "« Voici mes relevés bancaires - puis-je me permettre de prendre trois mois de congé ? »",
-      "reply": "Oui - avec même un peu de marge. Voici un plan mois par mois basé sur ce que vous dépensez vraiment…",
-      "fpTitle": "Vous seul pouvez l'ouvrir",
-      "fpMeta": "Sous clé, la vôtre"
     }
   },
   "contrast": {
@@ -72,32 +66,26 @@
     }
   },
   "how": {
-    "eyebrow": "Comment ça marche",
-    "title": "Ici, la confidentialité n'est pas un réglage. C'est la façon dont c'est construit.",
-    "lead": "Quatre choses se passent chaque fois que vous envoyez un message - automatiquement, sans que vous ayez à lever le petit doigt.",
+    "title": "Comment ça marche",
     "cta": "Commencer",
     "steps": [
       {
-        "title": "1 · Vos informations sont masquées",
-        "body": "Des choses comme votre e-mail, vos coordonnées bancaires et votre pièce d'identité sont remplacées par des repères - avant même que votre message ne quitte votre écran."
+        "title": "Rédigez comme d’habitude",
+        "body": "Si le masquage est activé, Cognos examine le brouillon dans votre navigateur. Relisez-le avant l’envoi. Certaines données peuvent passer inaperçues."
       },
       {
-        "title": "2 · Une IA approuvée répond",
-        "body": "Votre message est lisible pendant qu'un fournisseur d'IA approuvé traite la demande en direct dans la région choisie. La conservation chez le fournisseur est désactivée et vérifiée avant son approbation."
+        "title": "Envoyez moins de données à l’IA",
+        "body": "Cognos remplace les données détectées par des étiquettes. Cognos et le fournisseur d’IA peuvent lire le reste pour vous répondre."
       },
       {
-        "title": "3 · Votre conversation est mise sous clé",
-        "body": "Nous enregistrons votre conversation sous une forme que nous ne pouvons pas lire. Aucune copie lisible n'est jamais gardée."
-      },
-      {
-        "title": "4 · Vous seul avez la clé",
-        "body": "Vos conversations s'ouvrent avec votre clé - une clé privée que vous seul possédez. Votre mot de passe sert seulement à vous connecter."
+        "title": "Retrouvez vos données",
+        "body": "Votre navigateur rétablit les données dans la réponse. Vos discussions enregistrées sont chiffrées. Cognos ne garde aucune copie lisible."
       }
     ]
   },
   "redaction": {
     "eyebrow": "Vos informations, masquées",
-    "title": "Vos informations sont masquées avant même que l’IA ne les voie.",
+    "title": "Comment Cognos masque vos données personnelles",
     "lead": "Écrivez ou collez ce que vous voulez. Cognos recherche les e-mails, numéros de téléphone, coordonnées bancaires et numéros d'identité, puis remplace les valeurs détectées avant l'envoi. Vérifiez l'aperçu : la détection fait de son mieux, mais peut manquer des informations sensibles. L'IA répond avec les repères et Cognos restaure les vraies valeurs pour les personnes autorisées.",
     "you": "Ce que vous voyez",
     "ai": "Ce que l’IA voit",
