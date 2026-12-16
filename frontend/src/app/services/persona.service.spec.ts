@@ -1,14 +1,14 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { of } from 'rxjs';
-import { Subject } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 
 import { Base64 } from 'js-base64';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { defaultPersonaId } from '@app/interfaces/persona';
 
+import { BillingService } from './billing.service';
 import { CognosApiService } from './cognos-api.service';
 import { CryptoService } from './crypto.service';
 import { ErrorService } from './error.service';
@@ -71,6 +71,7 @@ describe('PersonaService', () => {
     TestBed.configureTestingModule({
       providers: [
         PersonaService,
+        { provide: BillingService, useValue: { quotaChanges$: new Subject() } },
         { provide: CognosApiService, useValue: api },
         { provide: CryptoService, useValue: cryptoService },
         { provide: ErrorService, useValue: { alert: vi.fn() } },
@@ -103,6 +104,75 @@ describe('PersonaService', () => {
     TestBed.resetTestingModule();
   });
 
+  function quotaFixture() {
+    const records = ['one', 'two', 'three', 'four', 'five'].map((id, i) => ({
+      id,
+      user: 'user1',
+      data: Base64.fromUint8Array(ciphertext),
+      plan_read_only: i >= 3,
+    }));
+    api.listPersonas.mockReturnValueOnce(of(records));
+    api.deletePersona.mockReturnValue(of(undefined));
+    keyPair$.next(keyPair);
+    return records;
+  }
+  it('reconciles remaining Persona permissions from the server, including omitted false flags', () => {
+    const records = quotaFixture();
+    service.selectPersona('five');
+    expect(service.selectedPersona().id).toBe(defaultPersonaId);
+    api.listPersonas.mockReturnValueOnce(
+      of([...records.slice(1, 4), { ...records[4], plan_read_only: undefined }]),
+    );
+    service.deletePersona(service.customPersonas()[0]).subscribe();
+    expect(service.getPersona('one')()).toBeUndefined();
+    expect(service.getPersona('four')()?.planReadOnly).toBe(true);
+    service.selectPersona('five');
+    expect(service.selectedPersona().id).toBe('five');
+  });
+  it('keeps the surviving cache and successful deletion when the refresh fails', () => {
+    quotaFixture();
+    api.listPersonas.mockReturnValueOnce(throwError(() => new Error('offline')));
+    const deleted = vi.fn();
+    service.deletePersona(service.customPersonas()[0]).subscribe(deleted);
+    expect(deleted).toHaveBeenCalledOnce();
+    expect(service.customPersonas().map((p) => p.id)).toEqual([
+      'two',
+      'three',
+      'four',
+      'five',
+    ]);
+    expect(service.getPersona('four')()?.planReadOnly).toBe(true);
+    expect(api.listPersonas).toHaveBeenCalledTimes(2);
+  });
+  it('cancels stale quota requests on another deletion and on vault lock', () => {
+    const records = quotaFixture();
+    const first = new Subject<unknown[]>(),
+      second = new Subject<unknown[]>();
+    api.listPersonas.mockReturnValueOnce(first).mockReturnValueOnce(second);
+    service.deletePersona(service.customPersonas()[0]).subscribe();
+    expect(first.observed).toBe(true);
+    service.deletePersona(service.customPersonas()[0]).subscribe();
+    expect(first.observed).toBe(false);
+    expect(second.observed).toBe(true);
+    keyPair$.next(undefined);
+    expect(second.observed).toBe(false);
+    second.next(records);
+    expect(service.customPersonas()).toEqual([]);
+  });
+  it('supersedes an in-flight unlock when the plan changes', () => {
+    const stale = new Subject<unknown[]>();
+    api.listPersonas
+      .mockReturnValueOnce(stale)
+      .mockReturnValueOnce(
+        of([
+          { id: 'replacement', data: Base64.fromUint8Array(ciphertext), user: 'user1' },
+        ]),
+      );
+    keyPair$.next(keyPair);
+    TestBed.inject(BillingService).quotaChanges$.next('personas');
+    expect(stale.observed).toBe(false);
+    expect(service.getPersona('replacement')()).toBeDefined();
+  });
   it('defaults to the simple assistant persona on first load', () => {
     expect(service.selectedPersona().id).toBe(defaultPersonaId);
   });

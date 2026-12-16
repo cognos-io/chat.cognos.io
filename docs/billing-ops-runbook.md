@@ -41,6 +41,24 @@ Only use invented details. Do not upload logs or traces.
   `(cd backend && go test ./internal/billing/... ./internal/mollie/... ./internal/goodvat/... ./db/...)`
   for billing arithmetic, provider contracts and migrations.
 
+### Caps and scheduled downgrades
+
+Run the following commands from the root. The first generates cases for fractional spend,
+alert acknowledgement and twelve successive monthly closes. Replay failures with the
+`-rapid.seed` value reported by Rapid.
+
+```sh
+(cd backend && go test ./internal/billing -run 'Test(SpendingCap|UsageMonitoring|ScheduledDowngrade)Property' -rapid.checks=1000 -count=1)
+(cd backend && go test ./cmd/api -run 'Test(SpendingCap|ScheduledDowngrade|DowngradeReadOnly|PaymentOwnerOnly)' -count=1)
+```
+
+- Set a cap of €0. Text within the allowance can proceed. Image generation must return
+  `SPENDING_CAP_UNBOUNDED`. Remove the cap to allow metered extras again.
+- Schedule Personal with four Projects and four custom Personas. Choose three of each.
+  Keep Pro to undo the switch. Schedule again and verify a paid renewal. The fixtures
+  simulate the date change without changing the system clock. With €22 of closing Usage,
+  expect €7 excess plus €29 or €290 before tax. A Business Seat only lifts the Persona quota.
+
 ### Review regressions
 
 Run from the repository root. The tests use isolated records and local HTTP fixtures.

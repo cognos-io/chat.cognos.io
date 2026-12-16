@@ -64,11 +64,13 @@ func (p *Payments) close(ctx context.Context, c contract) error {
 	if json.Unmarshal([]byte(c.Terms), &t) != nil || t.fee() <= 0 {
 		return ErrReview
 	}
-	start := previousBoundary(c.Anchor, c.Due, 1)
-	var micro int64
-	err := p.app.DB().NewQuery(`SELECT COALESCE(SUM(user_cost_microrappen),0) FROM balance_transactions
- WHERE type='usage' AND currency='EUR' AND occurred_at>={:a} AND occurred_at<{:b} AND
- (({:org}=1 AND organisation={:id}) OR ({:org}=0 AND user_id={:id} AND organisation='' AND plan_type IN ('personal','pro')))`).Bind(dbx.Params{"org": isOrg(c.Subject), "id": subjectID(c.Subject), "a": time.Unix(start, 0).UTC().Format(pbDateLayout), "b": time.Unix(c.Due, 0).UTC().Format(pbDateLayout)}).Row(&micro)
+	// Once due, Reserve refuses new work. Wait for earlier calls to
+	// settle before reading the closing month's ledger.
+	var pending int
+	if err := p.app.DB().NewQuery("SELECT count(*) FROM billing_holds WHERE subject={:s} AND period={:d} AND expires>{:now}").Bind(dbx.Params{"s": c.Subject, "d": c.Due, "now": p.now().Unix()}).Row(&pending); err != nil || pending != 0 {
+		return err
+	}
+	micro, err := periodUsage(p.app, c)
 	if err != nil {
 		return err
 	}
@@ -226,4 +228,13 @@ func (p *Payments) Recover(ctx context.Context, s string, repair bool) (string, 
 		return "", err
 	}
 	return p.create(ctx, id)
+}
+
+func periodUsage(app core.App, c contract) (int64, error) {
+	start := previousBoundary(c.Anchor, c.Due, 1)
+	var micro int64
+	err := app.DB().NewQuery(`SELECT COALESCE(SUM(user_cost_microrappen),0) FROM balance_transactions
+ WHERE type='usage' AND currency='EUR' AND occurred_at>={:a} AND occurred_at<{:b} AND
+ (({:org}=1 AND organisation={:id}) OR ({:org}=0 AND user_id={:id} AND organisation='' AND plan_type IN ('personal','pro')))`).Bind(dbx.Params{"org": isOrg(c.Subject), "id": subjectID(c.Subject), "a": time.Unix(start, 0).UTC().Format(pbDateLayout), "b": time.Unix(c.Due, 0).UTC().Format(pbDateLayout)}).Row(&micro)
+	return micro, err
 }

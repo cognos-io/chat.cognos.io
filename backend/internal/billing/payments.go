@@ -119,6 +119,8 @@ type Preview struct {
 }
 
 type contract struct {
+	Cap                                     int64
+	Choice                                  string
 	Subject, Mode, Customer, Mandate, Terms string
 	Anchor, Due, Renewal, Cancel, Revision  int64
 }

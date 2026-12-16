@@ -90,6 +90,9 @@ import { MessageListComponent } from '../message-list/message-list.component';
           <app-early-habit class="conversation-detail__habit" />
         }
 
+        @if (messageService.usageNotice(); as notice) {
+          <p class="conversation-detail__retry" role="alert">{{ t(notice) }}</p>
+        }
         @if (messageService.sendFailed()) {
           <div class="conversation-detail__retry" role="alert">
             <cog-icon name="triangle-alert" [size]="18" tone="danger" />

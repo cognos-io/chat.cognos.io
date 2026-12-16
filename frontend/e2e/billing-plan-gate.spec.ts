@@ -263,3 +263,38 @@ test('an overdue payment rolls back the outgoing turn and opens payment recovery
   await page.getByRole('button', { name: 'Review payment' }).first().click();
   await expect(page).toHaveURL(/account\/billing/);
 });
+
+test('a cap restores the draft without disabling the composer', async ({ page }) => {
+  const user = buildVaultFixture('user_capped', 'capped@example.com');
+  const conversation = buildConversationFixture(user, 'conv_capped', 'Overdue payment');
+  await wireChatShell(page, user, conversation, 'conv_capped');
+  await page.route(API + '/api/v1/billing', (r) =>
+    r.fulfill({ json: { plan_type: 'pro', status: 'active', interval: 'monthly' } }),
+  );
+  await page.route(API + '/api/v1/billing/usage', (r) =>
+    r.fulfill({ json: { by_model: [] } }),
+  );
+  await page.route(API + '/api/v1/conversations/conv_capped/complete', (r) =>
+    r.fulfill({
+      status: 402,
+      json: { error: 'SPENDING_CAP', message: 'A payment is capped.' },
+    }),
+  );
+  const loaded = page.waitForResponse((r) =>
+    r.url().includes('/conversations/conv_capped/messages'),
+  );
+  await page.goto('/c/conv_capped');
+  await loaded;
+  await expect(
+    page.getByText('Get started by sending a message using the composer below.'),
+  ).toBeVisible();
+  await page
+    .getByLabel('Message Cognos — stored encrypted; sent to your provider to reply')
+    .fill('capped test turn');
+  await page.getByRole('button', { name: 'Send' }).click();
+  await expect(page.getByText(/This request could exceed/)).toBeVisible();
+  await expect(page.locator('textarea:visible').first()).toHaveValue(
+    'capped test turn',
+  );
+  await expect(page.getByRole('button', { name: 'Send' })).toBeEnabled();
+});

@@ -41,3 +41,15 @@ label:has(input[type='checkbox']) {
   grid-template-columns: auto 1fr;
   align-items: start;
 }
+
+summary {
+  cursor: pointer;
+}
+details,
+fieldset label {
+  overflow-wrap: anywhere;
+}
+fieldset,
+details[open] summary {
+  margin-block: var(--cog-space-150);
+}

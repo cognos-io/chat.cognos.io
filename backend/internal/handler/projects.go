@@ -21,6 +21,7 @@ import (
 const projectKeyWrappingsCollection = "project_key_wrappings"
 
 type projectRecordResponse struct {
+	PlanReadOnly         bool   `json:"plan_read_only,omitempty"`
 	ID                   string `json:"id"`
 	Created              string `json:"created"`
 	Updated              string `json:"updated"`
@@ -259,6 +260,11 @@ func ProjectsUpdate(app core.App) func(e *core.RequestEvent) error {
 			if err != nil {
 				return err
 			}
+			if current.GetString("organisation") == "" {
+				if err := checkEditable(tx, current.GetString("creator"), current.Id, false); err != nil {
+					return err
+				}
+			}
 			archive := strings.TrimSpace(req.ArchivedAt)
 			if archive == "" && current.GetString("archived_at") != "" && current.GetString("organisation") == "" {
 				if err := checkCreationLimit(tx, current.GetString("creator"), false); err != nil {
@@ -347,6 +353,9 @@ func requireProjectContentWritable(app core.App, project *core.Record) error {
 	}
 	if project == nil {
 		return nil
+	}
+	if project.GetString("organisation") == "" {
+		return requireEditable(app, project.GetString("creator"), project.Id, false)
 	}
 	return requireOrgBillingWritable(app, project.GetString("organisation"))
 }
@@ -449,6 +458,7 @@ func callerWrappedProjectKey(app core.App, projectID, userID string, keyVersion 
 // Return only the effective capability. Never expose another Account's
 // subscription. Resolve each owner once per list request.
 func projectPresenter(app core.App) func(*core.Record) projectRecordResponse {
+	locked := make(map[string]map[string]bool)
 	capabilities := make(map[billing.Subject]bool)
 	return func(record *core.Record) projectRecordResponse {
 		subject := billing.UserSubject(record.GetString("creator"))
@@ -465,7 +475,13 @@ func projectPresenter(app core.App) func(*core.Record) projectRecordResponse {
 		if version < 1 {
 			version = 1
 		}
+		if subject.Kind == billing.SubjectUser {
+			if _, loaded := locked[subject.ID]; !loaded {
+				locked[subject.ID], _ = billing.ReadOnlyIDs(app, subject.ID, false)
+			}
+		}
 		return projectRecordResponse{
+			PlanReadOnly:         locked[subject.ID][record.Id],
 			ID:                   record.Id,
 			ProjectMemoryEnabled: enabled,
 			Created:              record.GetString("created"),

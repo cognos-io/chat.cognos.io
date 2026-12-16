@@ -15,6 +15,7 @@ const (
 )
 
 type UsageRecord struct {
+	Hold   *Hold
 	UserID string
 	// OrganisationID attributes the usage to an Organisation's pooled PAYG
 	// cycle (org-owned Project scope). Empty for personal usage. UserID is

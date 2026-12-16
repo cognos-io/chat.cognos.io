@@ -879,11 +879,29 @@ export const parseCompletionBillingRestriction = (
 //   guaranteed to fail until the Organisation's billing is fixed.
 // - 'retryable': everything else. Keep the user's message and show the inline
 //   retry card.
-export type CompletionFailureHandling = 'locked' | 'org_blocked' | 'retryable';
+export type CompletionFailureHandling =
+  'locked' | 'org_blocked' | 'retryable' | 'usage';
 
+function usageNoticeKey(error: unknown): string | null {
+  if (!(error instanceof HttpErrorResponse)) return null;
+  if (error.status === 403 && error.error?.data?.error === 'PLAN_LIMIT')
+    return 'billing.payments.readOnly';
+  if (error.status !== 402) return null;
+  switch (error.error?.error) {
+    case 'PERIOD_CLOSING':
+      return 'billing.payments.closing';
+    case 'SPENDING_CAP':
+      return 'billing.payments.capBlocked';
+    case 'SPENDING_CAP_UNBOUNDED':
+      return 'billing.payments.unbounded';
+    default:
+      return null;
+  }
+}
 export const classifyCompletionFailure = (
   error: unknown,
 ): CompletionFailureHandling => {
+  if (usageNoticeKey(error)) return 'usage';
   if (parseOrgCompletionBillingRestriction(error)) {
     return 'org_blocked';
   }
@@ -989,6 +1007,7 @@ export class MessageService {
   // user's message in the thread and remember the (already-redacted) request so
   // an inline "Retry" affordance can re-send it without re-typing or re-redacting.
   private _failedRequest: MessageRequest | null = null;
+  readonly usageNotice = signal<string | null>(null);
   private readonly _sendFailed = signal(false);
   readonly sendFailed = this._sendFailed.asReadonly();
   // Feeds already-redacted requests straight into the send pipeline (bypassing
@@ -1062,6 +1081,7 @@ export class MessageService {
             // banner never leaks onto a different thread.
             this._failedRequest = null;
             this._sendFailed.set(false);
+            this.usageNotice.set(null);
 
             if (!conversation) {
               return of(initialState);
@@ -1102,6 +1122,7 @@ export class MessageService {
           // A fresh send clears any prior failed-send retry affordance.
           this._failedRequest = null;
           this._sendFailed.set(false);
+          this.usageNotice.set(null);
           const conversation = this._conversationService.conversation();
           if (!conversation) {
             return;
@@ -1832,7 +1853,7 @@ export class MessageService {
           return EMPTY;
         }
 
-        if (handling === 'locked') {
+        if (handling === 'locked' || handling === 'usage') {
           // Billing lock / email-not-verified: the locked-composer surface
           // carries the recovery path, so clear the optimistic turn entirely.
           return of({
@@ -1852,6 +1873,7 @@ export class MessageService {
           // optimistic transcript turn to avoid implying it was delivered.
           this._failedRequest = null;
           this._sendFailed.set(false);
+          this.usageNotice.set(null);
           return of({
             status: MessageStatus.ErrorSending,
             messages: removeStreamingCompletionMessages(
@@ -2605,6 +2627,9 @@ export class MessageService {
   private reportCompletionError(err: unknown): CompletionFailureHandling {
     const handling = classifyCompletionFailure(err);
     switch (handling) {
+      case 'usage':
+        this.usageNotice.set(usageNoticeKey(err));
+        break;
       case 'org_blocked': {
         // Org billing pause (fail closed): surface the org banner and preserve
         // the member's composer draft (persona PER-006). The banner owns the
@@ -2650,6 +2675,7 @@ export class MessageService {
     }
     this._failedRequest = null;
     this._sendFailed.set(false);
+    this.usageNotice.set(null);
     // Drop the kept optimistic user turn; the resend re-adds it with the same id.
     this.state.deleteMessage({
       messageId: request.requestId,

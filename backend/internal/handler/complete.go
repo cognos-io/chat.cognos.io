@@ -338,6 +338,11 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 		if req.PersonaID == "" {
 			return apis.NewBadRequestError("Persona ID is required", nil)
 		}
+		if params.App != nil {
+			if err := requireEditable(params.App, owner.ID, req.PersonaID, true); err != nil {
+				return err
+			}
+		}
 		if req.SystemPrompt == "" {
 			return apis.NewBadRequestError("System prompt is required", nil)
 		}
@@ -539,6 +544,8 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 		// Project — the Organisation. Post-completion usage recording
 		// attributes to this subject.
 		billingSubject := billing.UserSubject(owner.ID)
+		var hold *billing.Hold
+		usdToEURRate := completionUSDToEURRate(params)
 
 		if params.CompleteBillingGate != nil {
 			restriction, err := params.CompleteBillingGate(owner, model, req)
@@ -581,10 +588,23 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 					InputTokens:  estimatedInputTokens,
 					OutputTokens: int64(effectiveMaxOutput),
 					SearchCount:  estimatedSearchCount,
-				}, completionUSDToEURRate(params))
+				}, usdToEURRate)
 				if restriction := params.BillingService.EvaluateAccess(state, estimatedCost.CostMicroRappen); restriction != nil {
 					return e.JSON(http.StatusPaymentRequired, completeBillingRestrictionResponse(*restriction, estimatedCost.CostEUR))
 				}
+				bound := params.BillingService.TextBound(model, effectiveMaxOutput, usdToEURRate)
+				if enableWebSearch {
+					bound = 0
+				}
+				var denied *billing.AccessRestriction
+				hold, denied, err = billing.Reserve(params.App, billingSubject, bound)
+				if err != nil {
+					return apis.NewApiError(503, "Unable to reserve usage.", err)
+				}
+				if denied != nil {
+					return e.JSON(http.StatusPaymentRequired, completeBillingRestrictionResponse(*denied, 0))
+				}
+				defer hold.Release()
 				billingState = &state
 			}
 		}
@@ -785,7 +805,6 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 			}
 		}
 
-		usdToEURRate := completionUSDToEURRate(params)
 		eventID := uuid.NewString()
 
 		costBreakdown := params.BillingService.CalculateCost(model, billing.Usage{
@@ -797,6 +816,7 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 			SearchCount:              int64(gatewayResp.Usage.SearchCount),
 		}, usdToEURRate)
 
+		hold.Limit(&costBreakdown, usdToEURRate)
 		if billingState != nil {
 			if params.BillingLedgerRepo != nil {
 				usageRecord := params.BillingService.BuildUsageRecord(*billingState, billing.BuildUsageRecordInput{
@@ -812,6 +832,7 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 					OutputTokens:   gatewayResp.Usage.OutputTokens,
 					SearchCount:    int64(gatewayResp.Usage.SearchCount),
 				})
+				usageRecord.Hold = hold
 				if err := params.BillingLedgerRepo.RecordUsage(usageRecord); err != nil {
 					params.Logger.Error("failed to record billing usage", "err", err)
 				}

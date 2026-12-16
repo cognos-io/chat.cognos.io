@@ -69,7 +69,9 @@ export class PersonaEditorComponent {
   protected readonly makeDefault = signal(false);
   protected readonly saving = signal(false);
 
-  protected readonly readOnly = computed(() => this.persona()?.source === 'cognos');
+  protected readonly readOnly = computed(
+    () => this.persona()?.source === 'cognos' || !!this.persona()?.planReadOnly,
+  );
   protected readonly isEditing = computed(
     () => this.persona() !== null && this.persona()?.source === 'user',
   );

@@ -26,8 +26,7 @@ import (
 const compactionMaxOutputTokens = 2000
 
 // CompactionHandlerParams carries the dependencies the compaction endpoints
-// need. Billing deps are optional: compaction records usage best-effort but is
-// never gated (it is background work and must not 402 — spec §10.2, §13).
+// need. A hard cap covers both attempts at producing the summary.
 type CompactionHandlerParams struct {
 	App              core.App
 	Logger           *slog.Logger
@@ -210,6 +209,29 @@ func CompactionCreate(params CompactionHandlerParams) func(e *core.RequestEvent)
 			return apis.NewApiError(http.StatusServiceUnavailable, "Provider is unavailable", nil)
 		}
 
+		var resolved billing.ResolvedState
+		fx := float64(1)
+		if params.FXRateProvider != nil {
+			fx = params.FXRateProvider.USDToEUR()
+		}
+		if params.BillingStateRepo != nil && params.BillingService != nil {
+			resolved, err = billing.ResolveState(params.BillingStateRepo, owner.ID, conversationID)
+			if err != nil && !errors.Is(err, billing.ErrStateNotFound) {
+				return apis.NewApiError(503, "Unable to verify billing.", err)
+			}
+			if err == nil {
+				bound := params.BillingService.TextBound(model, compactionMaxOutputTokens, fx)
+				var denied *billing.AccessRestriction
+				resolved.Hold, denied, err = billing.Reserve(params.App, resolved.Subject, 2*bound)
+				if err != nil {
+					return apis.NewApiError(503, "Unable to reserve usage.", err)
+				}
+				if denied != nil {
+					return e.JSON(http.StatusPaymentRequired, completeBillingRestrictionResponse(*denied, 0))
+				}
+				defer resolved.Hold.Release()
+			}
+		}
 		parsed, outputMode, usage, err := runCompaction(params, model, prior, inputMessages)
 		if err != nil {
 			params.Logger.Error("compaction generation failed", "provider", model.ProviderID, "err", err)
@@ -240,7 +262,9 @@ func CompactionCreate(params CompactionHandlerParams) func(e *core.RequestEvent)
 			return apis.NewApiError(http.StatusInternalServerError, "Failed to save compaction", err)
 		}
 
-		recordCompactionUsage(params, owner.ID, conversationID, userTier, model, usage)
+		if resolved.Subject.ID != "" {
+			recordCompactionUsage(params, owner.ID, resolved, fx, userTier, model, usage)
+		}
 
 		return e.JSON(http.StatusOK, createCompactionResponse{
 			compactionRecordResponse: toRecordResponse(record),
@@ -323,28 +347,12 @@ func addUsage(a, b gateway.Usage) gateway.Usage {
 func recordCompactionUsage(
 	params CompactionHandlerParams,
 	userID string,
-	conversationID string,
+	resolved billing.ResolvedState, usdToEURRate float64,
 	userTier catalogue.PrivacyTier,
 	model catalogue.Model,
 	usage gateway.Usage,
 ) {
-	if params.BillingService == nil || params.BillingStateRepo == nil {
-		return
-	}
-	resolved, err := billing.ResolveState(params.BillingStateRepo, userID, conversationID)
-	if err != nil {
-		if !errors.Is(err, billing.ErrStateNotFound) {
-			params.Logger.Error("compaction billing state lookup failed", "err", err)
-		}
-		return
-	}
 	state := resolved.State
-
-	usdToEURRate := float64(1)
-	if params.FXRateProvider != nil {
-		usdToEURRate = params.FXRateProvider.USDToEUR()
-	}
-
 	cost := params.BillingService.CalculateCost(model, billing.Usage{
 		InputTokens:              usage.InputTokens,
 		OutputTokens:             usage.OutputTokens,
@@ -353,6 +361,7 @@ func recordCompactionUsage(
 		ProviderCostUSD:          usage.ProviderCostUSD,
 	}, usdToEURRate)
 
+	resolved.Hold.Limit(&cost, usdToEURRate)
 	eventID := uuid.NewString()
 	if params.BillingLedgerRepo != nil {
 		usageRecord := params.BillingService.BuildUsageRecord(state, billing.BuildUsageRecordInput{
@@ -365,6 +374,7 @@ func recordCompactionUsage(
 			InputTokens:    usage.InputTokens,
 			OutputTokens:   usage.OutputTokens,
 		})
+		usageRecord.Hold = resolved.Hold
 		if err := params.BillingLedgerRepo.RecordUsage(usageRecord); err != nil {
 			params.Logger.Error("failed to record compaction billing usage", "err", err)
 		}

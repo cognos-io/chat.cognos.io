@@ -99,9 +99,19 @@ func advance(app core.App, c contract, t Terms) error {
 	if err := checkCollection(app, c.Subject, t.Seats); err != nil {
 		return err
 	}
-	if err := exec(app, `UPDATE billing_contracts SET terms={:t},mandate={:m},anchor={:a},due={:d},
+	// Cancellation supersedes a scheduled downgrade. Settlement keeps the
+	// selection through intermediate monthly closes and Personal renewals.
+	var prior Terms
+	if c.Choice != "" && json.Unmarshal([]byte(c.Terms), &prior) != nil {
+		return ErrReview
+	}
+	if c.Due == 0 || (t.Plan == PlanTypePro && (c.Cancel != 0 || prior.Plan == PlanTypePersonal)) {
+		c.Choice = ""
+	}
+	if err := exec(app, `UPDATE billing_contracts SET
+ choice={:choice},terms={:t},mandate={:m},anchor={:a},due={:d},
  renewal={:n},cancel={:cancel},revision=revision+1 WHERE subject={:s} AND revision={:r}`,
-		dbx.Params{"t": encode(t), "m": c.Mandate, "a": c.Anchor, "d": c.Due, "n": c.Renewal, "cancel": c.Cancel, "s": c.Subject, "r": c.Revision}); err != nil {
+		dbx.Params{"choice": c.Choice, "t": encode(t), "m": c.Mandate, "a": c.Anchor, "d": c.Due, "n": c.Renewal, "cancel": c.Cancel, "s": c.Subject, "r": c.Revision}); err != nil {
 		return err
 	}
 	return projectBilling(app, c, t)
@@ -406,21 +416,25 @@ type Invoice struct {
 }
 
 type History struct {
-	CollectionPaused bool      `json:"collection_paused"`
-	MinimumSeats     int64     `json:"minimum_seats,omitempty"`
-	ReviewRequired   bool      `json:"review_required"`
-	Invoices         []Invoice `json:"invoices"`
-	Pending          bool      `json:"pending"`
-	DocumentsPending bool      `json:"documents_pending"`
-	Repair           bool      `json:"repair"`
-	Outstanding      int64     `json:"outstanding"`
-	Cancel           bool      `json:"cancelled"`
-	Renewal          int64     `json:"renewal"`
-	Reset            int64     `json:"reset"`
-	Seats            int64     `json:"seats"`
-	Interval         string    `json:"interval"`
-	Refundable       string    `json:"refundable,omitempty"`
-	Checkout         string    `json:"checkout_url,omitempty"`
+	Plan             PlanType   `json:"plan"`
+	Cap              *int64     `json:"cap_cents"`
+	Downgrade        *Selection `json:"downgrade"`
+	Eligible         *Selection `json:"eligible,omitempty"`
+	CollectionPaused bool       `json:"collection_paused"`
+	MinimumSeats     int64      `json:"minimum_seats,omitempty"`
+	ReviewRequired   bool       `json:"review_required"`
+	Invoices         []Invoice  `json:"invoices"`
+	Pending          bool       `json:"pending"`
+	DocumentsPending bool       `json:"documents_pending"`
+	Repair           bool       `json:"repair"`
+	Outstanding      int64      `json:"outstanding"`
+	Cancel           bool       `json:"cancelled"`
+	Renewal          int64      `json:"renewal"`
+	Reset            int64      `json:"reset"`
+	Seats            int64      `json:"seats"`
+	Interval         string     `json:"interval"`
+	Refundable       string     `json:"refundable,omitempty"`
+	Checkout         string     `json:"checkout_url,omitempty"`
 }
 
 func (p *Payments) History(subject string) (History, error) {
@@ -447,6 +461,19 @@ func (p *Payments) History(subject string) (History, error) {
 	h.Interval = terms.Interval
 	if c.Due > 0 {
 		h.Renewal = c.Renewal
+		h.Plan = terms.Plan
+		if c.Cap >= 0 {
+			h.Cap = &c.Cap
+		}
+		if terms.Plan == PlanTypePro {
+			h.Eligible, err = eligible(p.app, subjectID(subject))
+			if err != nil {
+				return h, err
+			}
+			if c.Choice != "" && json.Unmarshal([]byte(c.Choice), &h.Downgrade) != nil {
+				return h, ErrReview
+			}
+		}
 	}
 	h.Reset = c.Due
 	h.Cancel = c.Cancel != 0

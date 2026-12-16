@@ -86,6 +86,7 @@ export const ProjectData = z.object({
 export type ProjectData = z.infer<typeof ProjectData>;
 
 export interface ProjectRecord {
+  plan_read_only?: boolean;
   id: string;
   created: string;
   updated: string;

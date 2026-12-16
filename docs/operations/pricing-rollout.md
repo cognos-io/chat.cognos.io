@@ -16,6 +16,10 @@ checklist tracks work through launch. Paid checkout remains disabled.
   Keep saved work readable. Gate the guided document tool and live cards in Angular.
 - [x] Show allowance remaining, excess and monthly reset in Account billing. Show the 80%
   warning there and keep the 100% acknowledgement. Show pooled Usage in Organisation billing.
+- [x] Enforce personal and pooled monthly caps before provider calls. Charge only settled
+  Usage and wait for active requests before closing the period.
+- [x] Schedule or undo Pro to Personal at base renewal. Keep the selected Projects and
+  Personas editable and preserve the rest for reading, export and deletion.
 
 The detailed items below stay open where part of a requirement still needs implementation
 or release evidence. See the [local checks](../billing-ops-runbook.md#local-checks).
@@ -113,10 +117,10 @@ These details affect customer bills or access. They are separate from the agreed
   period on termination. Persist one charge intent per subject and period. Retry failures
   without duplicating charges. Test missed jobs, replay, out-of-order events and refunds.
 - [ ] Extend `billing/payg_soft_alert.go` to record each threshold once per subject and period,
-  including a single request crossing both. Enforce caps in `EvaluateAccess` and
-  `EvaluateOrgAccess` before chargeable work. Reserve the upper bound atomically across
-  concurrent requests, settle actual cost and release unused reservations. Handle retries,
-  interrupted streams, cancellations and failures. Block unbounded work under a hard cap.
+  including a single request crossing both.
+- [x] Reserve after the Account and Organisation access checks and before provider work.
+  Test concurrent calls, settlement, partial release and rejection of unbounded requests.
+- [ ] Verify forced disconnects and process restarts under load with provider test credentials.
 - [ ] Add Go table and property tests for charges, threshold resets and concurrent pooled spend.
   Reconcile subscription revenue separately from overage, supplier cost and payment fees.
   Retire Unlimited-specific alerts while retaining cost monitoring.

@@ -75,6 +75,7 @@ const PersonaIconValue = z.unknown().optional().transform(coercePersonaIcon);
 const PersonaColorValue = z.unknown().optional().transform(coercePersonaColor);
 
 export const Persona = z.object({
+  planReadOnly: z.boolean().optional(),
   id: z.string(),
   name: z.string(),
   description: z.string(),

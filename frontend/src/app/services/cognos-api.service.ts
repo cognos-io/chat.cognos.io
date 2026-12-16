@@ -773,7 +773,7 @@ interface ApiPersonaUpdateRequest {
 }
 
 interface ApiPersonasListResponse {
-  items: PersonasResponse[];
+  items: (PersonasResponse & { plan_read_only?: boolean })[];
 }
 
 // mapCompleteRequest and mapCompleteResponse are exported as pure helpers so
@@ -2193,7 +2193,7 @@ export class CognosApiService {
     );
   }
 
-  listPersonas(): Observable<PersonasResponse[]> {
+  listPersonas(): Observable<ApiPersonasListResponse['items']> {
     return this._http
       .get<ApiPersonasListResponse>(`${this._baseUrl}/api/v1/personas`, {
         headers: this.authHeaders(),

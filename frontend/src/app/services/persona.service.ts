@@ -19,6 +19,7 @@ import {
 import { providedPersonas } from '@app/personas/provided-personas';
 import { PersonasResponse } from '@app/types/pocketbase-types';
 
+import { BillingService, watchQuota } from './billing.service';
 import { CognosApiService } from './cognos-api.service';
 import { CryptoService } from './crypto.service';
 import { ErrorService } from './error.service';
@@ -47,6 +48,7 @@ export interface PersonaGroup {
   providedIn: 'root',
 })
 export class PersonaService {
+  private readonly _billing = inject(BillingService);
   private readonly _api = inject(CognosApiService);
   private readonly _cryptoService = inject(CryptoService);
   private readonly _vaultService = inject(VaultService);
@@ -67,15 +69,18 @@ export class PersonaService {
   readonly defaultPersona = computed(() => {
     const saved = this._preferences.defaultPersonaId();
     return (
-      this.personaList().find((persona) => persona.id === saved) ?? fallbackPersona
+      this.personaList().find(
+        (persona) => persona.id === saved && !persona.planReadOnly,
+      ) ?? fallbackPersona
     );
   });
 
   readonly selectedPersona = computed(() => {
     const selectedId = this._selectedPersonaId();
     return (
-      this.personaList().find((persona) => persona.id === selectedId) ??
-      this.defaultPersona()
+      this.personaList().find(
+        (persona) => persona.id === selectedId && !persona.planReadOnly,
+      ) ?? this.defaultPersona()
     );
   });
 
@@ -137,7 +142,12 @@ export class PersonaService {
             this._customPersonas.set([]);
             return of([]);
           }
-          return this.loadCustomPersonas();
+          return watchQuota(
+            this._billing.quotaChanges$,
+            'personas',
+            () => this.loadCustomPersonas(),
+            () => this.refreshPermissions(),
+          );
         }),
       )
       .subscribe((personas) => this._customPersonas.set(personas));
@@ -145,7 +155,7 @@ export class PersonaService {
 
   selectPersona(id: string): void {
     const persona = this.personaList().find((candidate) => candidate.id === id);
-    if (persona) {
+    if (persona && !persona.planReadOnly) {
       this._selectedPersonaId.set(id);
       this._preferences.markRecentPersona(id);
     }
@@ -250,15 +260,16 @@ export class PersonaService {
 
     return this._api.deletePersona(persona.recordId).pipe(
       tap(() => {
+        const wasSelected = this.selectedPersona().id === persona.id;
         this._customPersonas.update((personas) =>
           personas.filter((candidate) => candidate.recordId !== persona.recordId),
         );
         if (this._preferences.isPersonaPinned(persona.id)) {
           this._preferences.unpinPersona(persona.id);
         }
-        if (this.selectedPersona().id === persona.id) {
-          this.selectPersona(this.defaultPersona().id);
-        }
+        if (wasSelected) this.selectPersona(this.defaultPersona().id);
+        if (this._customPersonas().some((p) => p.planReadOnly))
+          this._billing.quotaChanges$.next('personas');
       }),
       catchError((error) => {
         console.error('Failed to delete persona');
@@ -280,6 +291,24 @@ export class PersonaService {
         .join('\n')
         .toLowerCase()
         .includes(trimmed),
+    );
+  }
+
+  private refreshPermissions(): Observable<Persona[]> {
+    return this._api.listPersonas().pipe(
+      map((records) => {
+        // Patch only permissions. Keep concurrent edits, additions and deletions.
+        const flags = new Map(records.map((r) => [r.id, !!r.plan_read_only]));
+        return this._customPersonas().map((p) =>
+          flags.has(p.id) && flags.get(p.id) !== !!p.planReadOnly
+            ? { ...p, planReadOnly: flags.get(p.id) }
+            : p,
+        );
+      }),
+      tap({
+        error: () =>
+          this._errorService.alert(this._transloco.translate('errors.loadPersonas')),
+      }),
     );
   }
 
@@ -318,7 +347,9 @@ export class PersonaService {
     );
   }
 
-  private decryptPersonaRecord(record: PersonasResponse): Persona {
+  private decryptPersonaRecord(
+    record: PersonasResponse & { plan_read_only?: boolean },
+  ): Persona {
     const userKeyPair = this._vaultService.keyPair();
     if (!userKeyPair) {
       throw new Error('User key pair not found');
@@ -335,6 +366,7 @@ export class PersonaService {
     return Persona.parse({
       id: record.id,
       recordId: record.id,
+      planReadOnly: record.plan_read_only,
       name: data.name,
       description: data.description,
       systemPrompt: data.system_prompt,

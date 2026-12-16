@@ -35,7 +35,7 @@ org-owned Project?}
   R -- yes --> O{org business
 and not past due?}
   O -- no --> X0[402 ORG_BILLING_*]
-  O -- yes --> OK
+  O -- yes --> H
   R -- no --> E[EstimateUpperBoundCost]
   E --> S[Load billing state]
   S --> P{plan_type?}
@@ -43,10 +43,24 @@ and not past due?}
   P -- trial --> A{balance ≥ estimate?}
   A -- no --> X2[402 TRIAL_EXHAUSTED]
   A -- yes --> OK
-  P -- Personal or Pro --> OK
+  P -- Personal or Pro --> H
+  H{Usage reservation allowed?} -- yes --> OK
+  H -- no --> X4[402 cap or period closing]
   P -- past due --> X3[402 PAYMENT_REQUIRED]
   OK[gateway call]
 ```
+
+Paid work reserves a slot for the resolved subject. With a
+[spending cap](./billing-plan-management.md#spending-caps), the monthly allowance plus cap must
+cover settled Usage, concurrent reservations and the full input context plus bounded output at the
+customer rate. Compaction reserves for both attempts. Requests without a bound return
+`SPENDING_CAP_UNBOUNDED`. Insufficient room returns `SPENDING_CAP`. The composer preserves the
+draft. It can still send cheaper requests.
+
+Settlement uses the request start time. The ledger insert and release share a transaction.
+Cognos absorbs any supplier overrun beyond the reservation. Failed requests release their
+holds. Abandoned holds expire after an hour and cannot settle late. The scheduler waits for
+active holds and further calls return `PERIOD_CLOSING` until the next month opens.
 
 Trial preflight checks the estimated upper bound before the Provider call. The
 [Usage ledger](./usage-ledger.md) debits the actual cost of the completed request.

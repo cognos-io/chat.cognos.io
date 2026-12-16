@@ -12,9 +12,9 @@ Charge customers worldwide in EUR only. Keep the [six offers](../launch-pricing.
 The [test implementation](../billing-ops-runbook.md) supports mock and provider test modes.
 Production stays off. Local fixtures cover hosted checkout, declines, invoice ownership,
 partial credits, chargeback holds and replay. The scheduler handles monthly close,
-final excess and Seat reductions at monthly and annual renewal. Keep OP-005 open until
-we verify provider behaviour, paid access after refunds, operational alerts, caps
-and plan downgrades.
+final excess, scheduled Pro downgrades and Seat reductions at base renewal. Local tests
+cover cap enforcement and delayed payment recovery. Keep OP-005 open until we verify provider
+behaviour, paid access after refunds and operational alerts.
 
 | System  | Responsibility                                                                       |
 | ------- | ------------------------------------------------------------------------------------ |
@@ -205,6 +205,9 @@ never moves an allowance boundary. Examples below exclude tax and assume no prio
 | Two annual Business Seats start              | 2 × 550                            |  1,100 |
 | Those Seats use 35 and 12 in one month       | 47 less the shared 40              |      7 |
 
+- [x] Test a paid Pro to Personal renewal after a decline with mock Mollie and GoodVat.
+  Charge the new fee and only the previous month's excess over the Pro allowance.
+- [x] Wait for active Usage reservations before quoting the closing period.
 - [ ] Close each period once. Zero due means no debit. At renewal combine prior excess
   and the next base fee on one itemised invoice. Keep separate line periods and tax amounts.
   Twelve monthly allowances never become one annual pool. Bill only assigned Usage once.

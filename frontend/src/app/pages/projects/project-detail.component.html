@@ -26,9 +26,13 @@
         }
       </div>
       <div class="project-detail__header-actions">
-        <cog-button appearance="default" icon="settings" (click)="openSettings()">
-          {{ t('projects.settings.open') }}
-        </cog-button>
+        @if (project.record.plan_read_only) {
+          <span role="status">{{ t('billing.payments.readOnly') }}</span>
+        } @else {
+          <cog-button appearance="default" icon="settings" (click)="openSettings()">
+            {{ t('projects.settings.open') }}
+          </cog-button>
+        }
       </div>
     </header>
 
@@ -46,7 +50,7 @@
           <cog-icon name="settings" [size]="15" tone="text-subtle" />
           {{ t('projects.instructions.heading') }}
         </span>
-        @if (!editingInstructions()) {
+        @if (!editingInstructions() && !project.record.plan_read_only) {
           <button
             type="button"
             class="project-detail__icon-action"
@@ -119,7 +123,7 @@
         <cog-button
           appearance="primary"
           icon="plus"
-          [disabled]="creatingChat()"
+          [disabled]="creatingChat() || !!project.record.plan_read_only"
           (click)="startChat()"
         >
           {{ creatingChat() ? t('projects.creating') : t('projects.newChat') }}

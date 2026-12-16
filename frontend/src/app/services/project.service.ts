@@ -6,6 +6,7 @@ import {
   Observable,
   Subject,
   catchError,
+  concatMap,
   forkJoin,
   from,
   map,
@@ -28,7 +29,7 @@ import {
   sortProjectsByUpdated,
 } from '../interfaces/project';
 import { AuthService } from './auth.service';
-import { BillingService } from './billing.service';
+import { BillingService, watchQuota } from './billing.service';
 import { CognosApiService } from './cognos-api.service';
 import { CryptoService } from './crypto.service';
 import { OrganisationService } from './organisation.service';
@@ -74,14 +75,18 @@ export class ProjectService {
       this._auth.logout$.pipe(map(() => initialState)),
       // Reload (or clear) projects whenever the user's key pair changes —
       // unlocking the vault makes decryption possible; locking clears it.
-      this._vaultService.keyPair$.pipe(
-        switchMap((keyPair) => {
-          if (!keyPair) {
-            return of(initialState);
-          }
-          return this.fetchProjects().pipe(map((projects) => ({ projects })));
-        }),
-      ),
+      (state) =>
+        this._vaultService.keyPair$.pipe(
+          switchMap((keyPair) => {
+            if (!keyPair) return of(initialState);
+            return watchQuota(
+              this._billing.quotaChanges$,
+              'projects',
+              () => this.fetchProjects(),
+              () => this.refreshPermissions(() => state().projects),
+            ).pipe(map((projects) => ({ projects })));
+          }),
+        ),
       // Create a project when newProject emits.
       (state) =>
         this.newProject$.pipe(
@@ -107,13 +112,20 @@ export class ProjectService {
       // Delete a project when deleteProject emits.
       (state) =>
         this.deleteProject$.pipe(
-          switchMap((projectId) =>
+          concatMap((projectId) =>
             this._api.deleteProject(projectId).pipe(
               catchError((error) => {
                 console.error(error);
                 return EMPTY;
               }),
               map(() => {
+                if (
+                  state().projects.some(
+                    (p) => p.record.id !== projectId && p.record.plan_read_only,
+                  )
+                ) {
+                  this._billing.quotaChanges$.next('projects');
+                }
                 let selectedProjectId = state().selectedProjectId;
                 if (projectId === selectedProjectId) {
                   selectedProjectId = '';
@@ -270,6 +282,28 @@ export class ProjectService {
           contentKey,
         })),
       );
+  }
+
+  private refreshPermissions(current: () => Project[]): Observable<Project[]> {
+    return this._api.listProjects().pipe(
+      map((records) => {
+        const flags = new Map(records.map((r) => [r.id, r]));
+        return current().map((p) => {
+          const updated = flags.get(p.record.id);
+          if (!updated || p.record.organisation) return p;
+          const { plan_read_only, project_memory_enabled } = updated;
+          if (
+            p.record.plan_read_only === plan_read_only &&
+            p.record.project_memory_enabled === project_memory_enabled
+          )
+            return p;
+          return {
+            ...p,
+            record: { ...p.record, plan_read_only, project_memory_enabled },
+          };
+        });
+      }),
+    );
   }
 
   private fetchProjects(): Observable<Array<Project>> {

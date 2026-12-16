@@ -195,6 +195,13 @@ func (r *PocketBaseRepo) EnsureTrialState(userID string, seedRappen int64) error
 
 func (r *PocketBaseRepo) RecordUsage(record UsageRecord) error {
 	return r.app.RunInTransaction(func(txApp core.App) error {
+		occurred := time.Now().UTC()
+		if record.Hold != nil {
+			if err := record.Hold.settle(txApp, record); err != nil {
+				return err
+			}
+			occurred = record.Hold.started
+		}
 		// Org-attributed usage never mutates any balance: orgs are pure
 		// pooled PAYG (no trial, no prepaid credit) and the acting member's
 		// personal balance must stay untouched. The OrganisationID guard is
@@ -245,7 +252,7 @@ func (r *PocketBaseRepo) RecordUsage(record UsageRecord) error {
 		if record.OrganisationID != "" {
 			transactionRecord.Set("organisation", record.OrganisationID)
 		}
-		transactionRecord.Set("occurred_at", time.Now().UTC())
+		transactionRecord.Set("occurred_at", occurred)
 		transactionRecord.Set("type", record.Type)
 		transactionRecord.Set("amount_rappen", record.AmountRappen)
 		transactionRecord.Set("event_id", record.EventID)

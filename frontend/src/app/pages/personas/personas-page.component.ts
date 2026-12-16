@@ -67,7 +67,15 @@ export class PersonasPageComponent {
 
   protected readonly query = signal('');
   protected readonly viewMode = signal<ViewMode>('grid');
-  protected readonly editing = signal<EditorTarget | null>(null);
+  private readonly target = signal<EditorTarget | null>(null);
+  protected readonly editing = computed(() => {
+    const target = this.target();
+    if (!target?.persona?.recordId) return target;
+    const persona = this._personas
+      .customPersonas()
+      .find((p) => p.id === target.persona?.id);
+    return persona ? { ...target, persona } : null;
+  });
 
   protected readonly selectedId = computed(() => this._personas.selectedPersona().id);
 
@@ -154,20 +162,20 @@ export class PersonasPageComponent {
   }
 
   protected openNew(): void {
-    this.editing.set({ persona: null, seed: null });
+    this.target.set({ persona: null, seed: null });
   }
 
   protected openEditor(persona: Persona, event: Event): void {
     event.stopPropagation();
-    this.editing.set({ persona, seed: null });
+    this.target.set({ persona, seed: null });
   }
 
   protected onDuplicate(seed: PersonaInput): void {
-    this.editing.set({ persona: null, seed });
+    this.target.set({ persona: null, seed });
   }
 
   protected closeEditor(): void {
-    this.editing.set(null);
+    this.target.set(null);
   }
 
   // Escape closes the editor sheet if it is open, otherwise it leaves the
