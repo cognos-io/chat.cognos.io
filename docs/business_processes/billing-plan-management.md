@@ -79,10 +79,20 @@ the composer offers payment recovery and leaves the Message unsent.
 
 Cognos closes each monthly period once. Annual renewals include the next year's base fee.
 Cancellation stops the next base fee and preserves final excess. A declined renewal pauses paid
-requests until the payer settles the balance. An invoice delay alone leaves paid access intact.
+requests until the payer settles the balance. If only monthly excess is unpaid on an annual Plan,
+the Account retains each prepaid monthly allowance until expiry. Work with an unknown maximum cost
+and further extras pause until settlement. Cancellation remains available. Recovery keeps the
+original dates. A confirmed decline requires a fresh payment authorised by the payer.
+
+An invoice delay alone leaves paid access intact.
 Payment history keeps existing invoices visible while a credit note is pending. A temporary mandate
 lookup failure leaves the current period open for retry. An
 [operational pause](../billing-ops-runbook.md#pause-new-collection) stops new charges while payment
 verification and document delivery continue. The Account holder or Owner can request a refund for
-operator review within 14 days. See the [runbook](../billing-ops-runbook.md) for recovery and launch
-gates.
+operator review within 14 days. A full refund of the current base term or upgrade pauses paid
+access and collection pending review. Partial refunds, historical refunds and credits for excess
+alone leave the current Plan active. Open obligations prevent Account deletion.
+
+Cognos queues notices at 80% and 100% of the monthly allowance and on payment outcomes. Only a
+verified recipient receives email. See the [runbook](../billing-ops-runbook.md) for recovery and
+launch gates.

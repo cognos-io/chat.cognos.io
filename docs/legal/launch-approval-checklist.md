@@ -35,8 +35,6 @@ owner records evidence for every external item below.
       host, region and any fallback. Check abuse review, optional diagnostics, images and search
       against the host's terms. Record any separate retention for opt-in tools in the data
       processing policy.
-- [ ] Confirm Paddle's controller/processor roles, checkout disclosures, cookies, tax-record
-  retention, and international transfers against the production agreement and configuration.
 - [ ] Confirm Mollie and GoodVat controller/processor roles, checkout disclosures, cookies,
       tax-record retention, and international transfers against the production agreement and
       configuration.
