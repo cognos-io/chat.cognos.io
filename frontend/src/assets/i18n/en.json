@@ -313,6 +313,7 @@
   },
   "billing": {
     "payments": {
+      "review": "Your payment needs review. Contact support before making another payment.",
       "missing": "Update your card before the next payment.",
       "choose": "Choose {{ plan }}",
       "name": "Billing name",
@@ -348,9 +349,9 @@
       "titleTrialUsedUp": "Your trial credits are used up"
     },
     "pastDue": {
-      "body": "Update your card to keep your plan — your access continues for now.",
+      "body": "Sending is paused until the payment issue is resolved.",
       "title": "We couldn't take your last payment",
-      "updateCard": "Update card"
+      "updateCard": "Review payment"
     },
     "paygSoftAlert": {
       "body": "Includes {{ min }} each month. Unused amounts expire. Usage resets monthly. Extra usage is billed automatically each month, even on annual plans. Prices exclude applicable VAT.",

@@ -313,6 +313,7 @@
   },
   "billing": {
     "payments": {
+      "review": "Il pagamento richiede una verifica. Contatta l’assistenza prima di pagare di nuovo.",
       "missing": "Aggiorna la carta prima del prossimo pagamento.",
       "choose": "Scegli {{ plan }}",
       "name": "Intestatario della fattura",
@@ -348,9 +349,9 @@
       "titleTrialUsedUp": "I tuoi crediti di prova sono esauriti"
     },
     "pastDue": {
-      "body": "Aggiorna la tua carta per mantenere il piano — il tuo accesso continua per ora.",
+      "body": "L’invio è sospeso finché il problema di pagamento non viene risolto.",
       "title": "Non siamo riusciti ad addebitare il tuo ultimo pagamento",
-      "updateCard": "Aggiorna carta"
+      "updateCard": "Verifica pagamento"
     },
     "paygSoftAlert": {
       "body": "{{ min }} al mese inclusi. Il saldo inutilizzato scade. Il credito si rinnova ogni mese. L’utilizzo extra viene addebitato automaticamente ogni mese, anche con i piani annuali. Prezzi IVA esclusa.",

@@ -313,6 +313,7 @@
   },
   "billing": {
     "payments": {
+      "review": "Deine Zahlung muss geprüft werden. Kontaktiere den Support vor einer weiteren Zahlung.",
       "missing": "Aktualisiere deine Karte vor der nächsten Zahlung.",
       "choose": "{{ plan }} wählen",
       "name": "Rechnungsname",
@@ -348,9 +349,9 @@
       "titleTrialUsedUp": "Dein Testguthaben ist aufgebraucht"
     },
     "pastDue": {
-      "body": "Aktualisiere deine Karte, um deinen Tarif zu behalten — dein Zugang bleibt vorerst bestehen.",
+      "body": "Du kannst wieder Nachrichten senden, sobald das Zahlungsproblem gelöst ist.",
       "title": "Wir konnten deine letzte Zahlung nicht einziehen",
-      "updateCard": "Karte aktualisieren"
+      "updateCard": "Zahlung prüfen"
     },
     "paygSoftAlert": {
       "body": "Monatlich {{ min }} inklusive. Restbeträge verfallen. Das Guthaben wird monatlich erneuert. Mehrverbrauch wird auch im Jahresabo jeden Monat automatisch abgerechnet. Preise zzgl. anfallender MwSt.",

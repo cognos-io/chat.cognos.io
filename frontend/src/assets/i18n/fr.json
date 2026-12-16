@@ -313,6 +313,7 @@
   },
   "billing": {
     "payments": {
+      "review": "Votre paiement nécessite une vérification. Contactez le support avant tout autre paiement.",
       "missing": "Mettez à jour votre carte avant le prochain paiement.",
       "choose": "Choisir {{ plan }}",
       "name": "Nom de facturation",
@@ -348,9 +349,9 @@
       "titleTrialUsedUp": "Vos crédits d'essai sont épuisés"
     },
     "pastDue": {
-      "body": "Mettez à jour votre carte pour conserver votre offre — votre accès continue pour le moment.",
+      "body": "L’envoi est suspendu jusqu’à la résolution du problème de paiement.",
       "title": "Nous n'avons pas pu prélever votre dernier paiement",
-      "updateCard": "Mettre à jour la carte"
+      "updateCard": "Vérifier le paiement"
     },
     "paygSoftAlert": {
       "body": "{{ min }} par mois inclus. Le solde non utilisé expire. Le crédit est renouvelé chaque mois. Le dépassement est facturé automatiquement chaque mois, même avec un abonnement annuel. Prix hors TVA applicable.",

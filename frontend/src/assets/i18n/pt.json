@@ -313,6 +313,7 @@
   },
   "billing": {
     "payments": {
+      "review": "Precisamos de verificar o teu pagamento. Contacta o apoio antes de voltares a pagar.",
       "missing": "Atualiza o teu cartão antes do próximo pagamento.",
       "choose": "Escolher {{ plan }}",
       "name": "Nome de faturação",
@@ -348,9 +349,9 @@
       "titleTrialUsedUp": "Os teus créditos de teste acabaram"
     },
     "pastDue": {
-      "body": "Atualiza o teu cartão para manteres o teu plano — o teu acesso continua por agora.",
+      "body": "O envio está em pausa até ser resolvido o problema de pagamento.",
       "title": "Não conseguimos cobrar o teu último pagamento",
-      "updateCard": "Atualizar cartão"
+      "updateCard": "Verificar pagamento"
     },
     "paygSoftAlert": {
       "body": "Inclui {{ min }} por mês. O saldo não utilizado expira. O crédito é renovado mensalmente. A utilização adicional é faturada automaticamente todos os meses, mesmo nos planos anuais. Preços sem IVA aplicável.",

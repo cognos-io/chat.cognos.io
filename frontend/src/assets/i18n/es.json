@@ -313,6 +313,7 @@
   },
   "billing": {
     "payments": {
+      "review": "Tenemos que revisar tu pago. Contacta con soporte antes de volver a pagar.",
       "missing": "Actualiza tu tarjeta antes del próximo pago.",
       "choose": "Elegir {{ plan }}",
       "name": "Nombre de facturación",
@@ -348,9 +349,9 @@
       "titleTrialUsedUp": "Has agotado tus créditos de prueba"
     },
     "pastDue": {
-      "body": "Actualiza tu tarjeta para mantener tu plan — tu acceso continúa por ahora.",
+      "body": "El envío está en pausa hasta que se resuelva el problema de pago.",
       "title": "No pudimos cobrar tu último pago",
-      "updateCard": "Actualizar tarjeta"
+      "updateCard": "Revisar pago"
     },
     "paygSoftAlert": {
       "body": "{{ min }} al mes incluidos. El saldo sin usar caduca. El crédito se renueva cada mes. El uso adicional se factura automáticamente cada mes, también en los planes anuales. Precios sin el IVA aplicable.",
