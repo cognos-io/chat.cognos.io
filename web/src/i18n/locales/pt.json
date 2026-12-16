@@ -1125,14 +1125,14 @@
                     "Modelos de IA suíços",
                     "A tua mensagem e a respetiva resposta, enquanto a IA trabalha",
                     "Suíça",
-                    "<a href=\"/pt/data-processing\">Tratamento de dados</a>"
+                    "<a href=\"/pt/data-processing#infomaniak\">Tratamento de dados</a>"
                   ],
                   [
                     "Requesty",
                     "Gateway de IA",
                     "A tua mensagem, a resposta e os detalhes do modelo",
                     "UE / RU",
-                    "<a href=\"/pt/data-processing\">Tratamento de dados</a>"
+                    "<a href=\"/pt/data-processing#requesty\">Tratamento de dados</a>"
                   ],
                   [
                     "Fornecedores de IA via Requesty",
@@ -4541,7 +4541,7 @@
     "direct": "Fornecedor direto · consulta as condições abaixo",
     "lead": "As conversas guardadas são cifradas. Para responder, a Cognos e os serviços escolhidos processam o texto visível. Vê quem o recebe e o que declara guardar.",
     "routes": "Verificar um modelo",
-    "guide": "Escolhe um fornecedor para veres os modelos. A Requesty indica o registo da nossa chave e as políticas de conservação e treino de cada modelo. A Cognos analisa em separado as definições da organização e as condições do fornecedor.",
+    "guide": "Escolhe um modelo para veres que empresas receberiam o teu texto. Quem o desenvolve pode não ser quem o aloja.",
     "fail": "Verificações indisponíveis. As definições estão por confirmar.",
     "loading": "A verificar definições…",
     "method": "Como verificamos",
@@ -4555,5 +4555,22 @@
     "retentionOn": "Conteúdo guardado",
     "trainingOn": "Permitido",
     "scope": "Para o título, o modelo pode voltar a receber a primeira mensagem. Para um resumo, pode receber mensagens anteriores. É usado o modelo escolhido nesse momento."
+  },
+  "processing": {
+    "chain": "Quem processa o teu texto",
+    "contract": "Retenção zero por contrato",
+    "reviewed": "Revisto",
+    "unknownHost": "Fornecedor por confirmar",
+    "requesty": "Envia o texto visível ao fornecedor do modelo. Regista o número de tokens e o custo.",
+    "infomaniak": "Processa pedidos na Suíça. As condições excluem o treino e permitem registos para faturação e funcionamento.",
+    "vertex": "A Google aplica regras distintas à cache, ao controlo de abusos e à pesquisa.",
+    "azure": "Consoante a configuração, a Microsoft pode guardar conteúdo sinalizado para investigar abusos.",
+    "bedrock": "A conservação na AWS depende do modelo e das definições regionais da conta.",
+    "nebius": "A Nebius oferece processamento sem retenção. A cobertura depende do contrato.",
+    "inceptron": "A Inceptron elimina o conteúdo após o processamento, salvo se o cliente ativar a retenção temporária para diagnóstico.",
+    "mistral": "A Mistral oferece retenção zero mediante aprovação para certas API. Os ficheiros guardados e os agentes ficam de fora. O treino é configurado à parte.",
+    "scope": "Só para o texto das mensagens e respostas. Cada empresa exige uma revisão contratual própria.",
+    "planned": "Mistral AI · acesso direto previsto",
+    "criteria": "Preferimos fornecedores que se comprometam por escrito a eliminar textos e respostas após o processamento e a excluí-los do treino. «Revisto» significa que a Cognos verificou esse compromisso para este modelo e região. Uma política pública ou uma definição da API não bastam."
   }
 }

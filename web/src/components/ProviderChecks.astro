@@ -4,10 +4,11 @@ import type { Lang, Translator } from '../i18n/ui';
 interface Props { t: Translator; lang: Lang }
 const { t, lang } = Astro.props;
 ---
-<div class="provider-checks" data-checks={JSON.stringify(t.raw('checks'))} data-lang={lang}
+<div class="provider-checks" data-checks={JSON.stringify(t.raw('checks'))} data-lang={lang} data-processing={JSON.stringify(t.raw('processing'))}
      data-url={APP_URL+'/api/v1/public/models?view=trust'}>
   <select hidden aria-label={t('checks.routes')}></select>
   <div role="status" aria-live="polite" aria-atomic="true">
+    <div class="chain"></div>
     <strong>{t('checks.fail')}</strong>
     <dl></dl>
     <small></small>
@@ -16,7 +17,9 @@ const { t, lang } = Astro.props;
 
 <script>
   type Answer = 'yes' | 'no' | 'unknown';
+  interface Party {name:string; policy:string;reviewed_at?:string;expires_at?:string;}
   interface Row {
+    processors?:Party[];
     name: string; provider: string; host: string; region: string;
     verification: null | {
       status: 'checked' | 'warning' | 'unknown';
@@ -26,6 +29,8 @@ const { t, lang } = Astro.props;
   }
   async function render(root: HTMLElement) {
     const t:Record<string,string> = JSON.parse(root.dataset.checks!);
+    const labels:Record<string,string>=JSON.parse(root.dataset.processing!);
+    const chain=root.querySelector<HTMLElement>('.chain')!;
     const select=root.querySelector('select')!;
     const status=root.querySelector('strong')!;
     const note=root.querySelector('small')!;
@@ -49,7 +54,7 @@ const { t, lang } = Astro.props;
       const rows:Row[]=(await res.json()).models;
       if(!Array.isArray(rows)||!rows.length)throw Error();
       const host=(r:Row)=>r.host||r.provider||t.missing;
-      rows.sort((a,b)=>host(a).localeCompare(host(b))||a.name.localeCompare(b.name));
+      rows.sort((a,b)=>a.provider.localeCompare(b.provider)||host(a).localeCompare(host(b))||a.name.localeCompare(b.name));
       let group:HTMLOptGroupElement|undefined;
       for(const [i,row] of rows.entries()){
         if(!group || group.label!==host(row)){
@@ -57,8 +62,9 @@ const { t, lang } = Astro.props;
           group.label=host(row);
           select.append(group);
         }
-        const region=row.region?' · '+row.region.toUpperCase():'';
-        group.append(new Option(host(row)+' · '+row.name+region,String(i)));
+        const place=row.region?.toLowerCase()==='switzerland'?'CH':row.region?.toUpperCase();
+        const region=place?' · '+place:'';
+        group.append(new Option(row.name+region,String(i)));
       }
       let expiry:number|undefined;
       function show(){
@@ -66,8 +72,50 @@ const { t, lang } = Astro.props;
         list.replaceChildren();
         const row=rows[Number(select.value)];
         const v=row.verification;
+        chain.replaceChildren();
+        const parties=row.processors??[];
+        let expires=Infinity;
+        if(parties.length){
+          const heading=document.createElement('b');
+          heading.textContent=labels.chain;
+          const path=document.createElement('p');
+          path.append('Cognos');
+          const contracts=document.createElement('dl');
+          const title=document.createElement('b');
+          title.textContent=labels.contract;
+          for(const party of parties){
+            path.append(' → ');
+            const linked=/^[a-z]+$/.test(party.policy) && document.getElementById(party.policy);
+            const name=party.name||labels.unknownHost;
+            if(linked){
+              const a=document.createElement('a');
+              a.href='#'+party.policy;
+              a.textContent=name;
+              path.append(a);
+            }else path.append(name);
+            const line=document.createElement('div');
+            const dt=document.createElement('dt');
+            const dd=document.createElement('dd');
+            dt.textContent=name;
+            const remaining=Date.parse(party.expires_at??'')-Date.now();
+            const reviewed=Date.parse(party.reviewed_at??'');
+            if(linked && remaining>0 && reviewed<=Date.now()){
+              dd.textContent=labels.reviewed+' · '+date(party.reviewed_at);
+              expires=Math.min(expires,remaining);
+            }else dd.textContent=t.missing;
+            line.append(dt,dd);
+            contracts.append(line);
+          }
+          const scope=document.createElement('small');
+          scope.textContent=labels.scope;
+          chain.append(heading,path,title,contracts,scope);
+        }
         note.textContent='';
-        if(!v && row.provider==='Infomaniak'){status.textContent=t.direct;return}
+        if(!v){
+          status.textContent=parties.length?'':t.missing;
+          if(Number.isFinite(expires))expiry=window.setTimeout(show,Math.min(2147483647,expires+1));
+          return;
+        }
         const left=Date.parse(v?.expires_at??'')-Date.now();
         const current=left>0 && left<=3600000 ? v:null;
         const checked=current?.status==='checked' && current.logging==='no' &&
@@ -80,13 +128,15 @@ const { t, lang } = Astro.props;
         put(t.api,date(current?.checked_at));
         put(t.review,date(current?.reviewed_at));
         note.textContent=checked?t.limit:t.caution;
-        if(current)expiry=window.setTimeout(show,left+1);
+        if(current)expires=Math.min(expires,left);
+        if(Number.isFinite(expires))expiry=window.setTimeout(show,Math.min(2147483647,expires+1));
       }
       select.value=String(Math.max(0,rows.findIndex(r=>r.verification)));
       show();
       select.hidden=false;
       select.onchange=show;
     }catch{
+      chain.replaceChildren();
       status.textContent=t.fail;
       list.replaceChildren();
       select.hidden=true;
@@ -113,9 +163,13 @@ select{
 }
 select:focus-visible{outline:var(--cog-border-width-strong) solid var(--cog-brand);outline-offset:var(--cog-space-025)}
 strong{display:block;margin-block:var(--cog-space-150)}
-dl,small{font-size:var(--cog-fs-body-sm);line-height:var(--cog-lh-body)}
+strong:empty,.chain:empty{display:none}
+.chain{margin-block:var(--cog-space-200)}
+.chain :global(p){margin:var(--cog-space-050) 0 var(--cog-space-200)}
+.chain :global(a){text-decoration:underline; text-underline-offset:var(--cog-space-025)}
+.provider-checks :global(dl),.provider-checks :global(small){font-size:var(--cog-fs-body-sm);line-height:var(--cog-lh-body)}
 dl:global(:empty){display:none}
-dl :global(div){display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--cog-space-050) var(--cog-space-100);
+ .provider-checks :global(dl div){display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--cog-space-050) var(--cog-space-100);
   border-top:var(--cog-border-width) solid var(--cog-border);padding-block:var(--cog-space-075)}
-dl :global(dd){margin:0;font-weight:var(--cog-fw-semibold)}
+ .provider-checks :global(dl dd){margin:0;font-weight:var(--cog-fw-semibold)}
 </style>

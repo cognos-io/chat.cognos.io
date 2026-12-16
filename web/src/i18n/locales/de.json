@@ -1119,14 +1119,14 @@
                     "Schweizer KI-Modelle",
                     "Deine Nachricht und ihre Antwort, während die KI arbeitet",
                     "Schweiz",
-                    "<a href=\"/de/data-processing\">Datenverarbeitung</a>"
+                    "<a href=\"/de/data-processing#infomaniak\">Datenverarbeitung</a>"
                   ],
                   [
                     "Requesty",
                     "KI-Gateway",
                     "Deine Nachricht, ihre Antwort und Modelldaten",
                     "EU / UK",
-                    "<a href=\"/de/data-processing\">Datenverarbeitung</a>"
+                    "<a href=\"/de/data-processing#requesty\">Datenverarbeitung</a>"
                   ],
                   [
                     "KI-Anbieter über Requesty",
@@ -4539,7 +4539,7 @@
     "direct": "Direkter Anbieter · siehe Bedingungen unten",
     "lead": "Gespeicherte Chats sind verschlüsselt. Für die Antwort verarbeiten Cognos und die gewählten Dienste den sichtbaren Text. Prüfe, wer ihn erhält und was laut Anbieter gespeichert wird.",
     "routes": "Modell prüfen",
-    "guide": "Wähle einen Host für die Modellliste. Requesty meldet die Protokollierung für unseren Schlüssel sowie Speicherung und Training je Modell. Cognos prüft die Organisationseinstellungen und die Bedingungen des Hosts separat.",
+    "guide": "Wähle ein Modell, um zu sehen, welche Unternehmen deinen Text erhalten würden. Entwickler und Host können sich unterscheiden.",
     "fail": "Aktuelle Prüfung nicht verfügbar. Die Einstellungen sind unbestätigt.",
     "loading": "Modelleinstellungen werden geprüft…",
     "method": "So prüfen wir",
@@ -4553,5 +4553,22 @@
     "retentionOn": "Inhalte gespeichert",
     "trainingOn": "Zulässig",
     "scope": "Für einen Titel kann das gewählte Modell die erste Nachricht erneut erhalten, für eine Zusammenfassung frühere Nachrichten. Es gilt jeweils die aktuelle Modellwahl."
+  },
+  "processing": {
+    "chain": "Wer deinen Text verarbeitet",
+    "contract": "Vertraglich zugesicherte Löschung nach der Verarbeitung",
+    "reviewed": "Geprüft",
+    "unknownHost": "Host unbestätigt",
+    "requesty": "Leitet sichtbaren Text an den Host weiter. Nutzungsdaten enthalten Tokenanzahl und Kosten.",
+    "infomaniak": "Verarbeitet Anfragen in der Schweiz. Die API-Bedingungen schliessen Training aus und erlauben Daten für Abrechnung und Betrieb.",
+    "vertex": "Für Zwischenspeicherung, Missbrauchsprüfungen und Suche gelten bei Google eigene Regeln.",
+    "azure": "Je nach Konfiguration kann Microsoft auffällige Inhalte zur Prüfung speichern.",
+    "bedrock": "Die Speicherung bei AWS hängt vom Modell und den regionalen Kontoeinstellungen ab.",
+    "nebius": "Nebius bietet die Verarbeitung ohne anschliessende Speicherung an. Es gilt die jeweilige Vereinbarung.",
+    "inceptron": "Inceptron löscht Inhalte nach der Verarbeitung, ausser die Kundschaft aktiviert eine vorübergehende Speicherung zur Fehlersuche.",
+    "mistral": "Mistral bietet für freigegebene Anfragen an unterstützte APIs die Verarbeitung ohne Speicherung an. Gespeicherte Dateien und Agenten sind ausgenommen. Für Training gelten separate Einstellungen.",
+    "scope": "Nur für Nachrichtentext und Antworten. Für jedes Unternehmen prüfen wir die Vertragsbedingungen separat.",
+    "planned": "Mistral AI · Direktanbindung geplant",
+    "criteria": "Wir bevorzugen Anbieter, die schriftlich zusichern, Texte und Antworten nach der Verarbeitung zu löschen und vom Training auszuschliessen. «Geprüft» bedeutet, dass Cognos dies für dieses Modell und diese Region geprüft hat. Eine öffentliche Richtlinie oder API-Einstellung allein reicht nicht aus."
   }
 }

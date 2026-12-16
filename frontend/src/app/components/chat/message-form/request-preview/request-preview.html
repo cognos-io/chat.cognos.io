@@ -142,20 +142,14 @@
           <p class="alert">{{ t('review.search') }}</p>
           } @else {
           <small>{{ t('review.noSearch') }}</small>
-          } @if (model().providerId === 'requesty') { @if (p.webSearch ||
-          p.attachmentContexts?.length || prepared()?.imageGeneration) {
+          } @if (p.webSearch || p.attachmentContexts?.length ||
+          prepared()?.imageGeneration) {
           <p class="alert">{{ t('checks.limit') }}</p>
           }
-          <app-provider-checks [evidence]="model().verification" />
-          } @else {
-          <details>
-            <summary>{{ t('review.retention') }}</summary>
-            <p>{{ t('review.terms') }}</p>
-            <a [href]="policy()" target="_blank" rel="noopener noreferrer"
-              >{{ t('chat.privacy.links.subprocessors') }} ↗</a
-            >
-          </details>
-          }
+          <app-provider-checks
+            [processors]="model().processors"
+            [evidence]="model().verification"
+          />
         </div>
       </div>
       } @else if (failed()) {
@@ -166,7 +160,10 @@
       <div cogDialogFooter class="foot">
         @if (risk(); as notice) {
         <div class="risk">
-          <span class="alert" role="status">{{ t('checks.' + notice) }}</span>
+          <span class="alert" role="status"
+            >{{ t(blocked() && model().contractRequired ? 'processing.blocked' :
+            'checks.' + notice) }}</span
+          >
           @if (alternatives().length) {
           <select
             #choice

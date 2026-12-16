@@ -1119,14 +1119,14 @@
                     "Modelli di IA svizzeri",
                     "Il tuo messaggio e la sua risposta, mentre l’IA lavora",
                     "Svizzera",
-                    "<a href=\"/it/data-processing\">Trattamento dei dati</a>"
+                    "<a href=\"/it/data-processing#infomaniak\">Trattamento dei dati</a>"
                   ],
                   [
                     "Requesty",
                     "Gateway IA",
                     "Il tuo messaggio, la risposta e i dettagli del modello",
                     "UE / UK",
-                    "<a href=\"/it/data-processing\">Trattamento dei dati</a>"
+                    "<a href=\"/it/data-processing#requesty\">Trattamento dei dati</a>"
                   ],
                   [
                     "Fornitori di IA tramite Requesty",
@@ -4538,7 +4538,7 @@
     "direct": "Fornitore diretto · vedi le condizioni sotto",
     "lead": "Le chat salvate sono cifrate. Per rispondere, Cognos e i servizi scelti elaborano il testo visibile. Verifica chi lo riceve e cosa dichiara di conservare.",
     "routes": "Verifica un modello",
-    "guide": "Scegli un gestore per vedere i modelli. Requesty indica se la nostra chiave registra i contenuti e le regole di conservazione e addestramento di ogni modello. Cognos verifica separatamente le impostazioni dell’organizzazione e le condizioni del gestore.",
+    "guide": "Scegli un modello per vedere quali aziende riceverebbero il testo. Chi sviluppa il modello può essere diverso da chi lo ospita.",
     "fail": "Controlli non disponibili. Le impostazioni sono da confermare.",
     "loading": "Verifica delle impostazioni…",
     "method": "Come verifichiamo",
@@ -4552,5 +4552,22 @@
     "retentionOn": "Contenuti conservati",
     "trainingOn": "Consentito",
     "scope": "Per il titolo, il modello può ricevere di nuovo il primo messaggio. Per un riepilogo, può ricevere messaggi precedenti. Si usa il modello selezionato in quel momento."
+  },
+  "processing": {
+    "chain": "Chi tratta il tuo testo",
+    "contract": "Conservazione zero per contratto",
+    "reviewed": "Verificato",
+    "unknownHost": "Gestore da confermare",
+    "requesty": "Inoltra il testo visibile al gestore del modello. Registra il numero di token e il costo.",
+    "infomaniak": "Elabora le richieste in Svizzera. Le condizioni escludono l’addestramento e consentono registri per fatturazione e gestione.",
+    "vertex": "Google applica regole diverse a cache, controlli sugli abusi e ricerca.",
+    "azure": "In base alla configurazione, Microsoft può conservare i contenuti segnalati per verificare eventuali abusi.",
+    "bedrock": "La conservazione su AWS dipende dal modello e dalle impostazioni regionali dell’account.",
+    "nebius": "Nebius offre elaborazione senza conservazione. La copertura dipende dal contratto.",
+    "inceptron": "Inceptron elimina i contenuti dopo l’elaborazione, salvo se il cliente attiva la conservazione temporanea per il debug.",
+    "mistral": "Mistral offre conservazione zero previa approvazione per alcune API. I file salvati e gli agenti sono esclusi. L’addestramento si configura separatamente.",
+    "scope": "Solo per il testo dei messaggi e delle risposte. Ogni azienda richiede una verifica contrattuale distinta.",
+    "planned": "Mistral AI · accesso diretto previsto",
+    "criteria": "Preferiamo fornitori che si impegnano per iscritto a eliminare testi e risposte dopo l’elaborazione e a escluderli dall’addestramento. «Verificato» indica che Cognos ha esaminato l’impegno per questo modello e questa regione. Una politica pubblica o un’impostazione API da sola non basta."
   }
 }

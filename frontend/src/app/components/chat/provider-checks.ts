@@ -5,7 +5,7 @@ import { interval } from 'rxjs';
 
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 
-import { Verification } from '@app/interfaces/model';
+import { Processor, Verification } from '@app/interfaces/model';
 
 import { environment } from '@environments/environment';
 
@@ -32,6 +32,13 @@ import { environment } from '@environments/environment';
     .warning {
       color: var(--cog-warning-text);
     }
+    section {
+      padding-block: var(--cog-space-100);
+      border-top: var(--cog-border-width) solid var(--cog-border);
+    }
+    section p {
+      margin: var(--cog-space-050) 0;
+    }
     dl {
       margin: 0;
     }
@@ -57,35 +64,67 @@ import { environment } from '@environments/environment';
   template: `<ng-container *transloco="let t">
     <details>
       <summary [class.warning]="state()?.status === 'warning'">
-        {{ t('checks.' + (state()?.status || 'unknown')) }}
+        {{
+          t(
+            evidence() ? 'checks.' + (state()?.status || 'unknown') : 'processing.chain'
+          )
+        }}
       </summary>
-      <dl>
-        @for (field of fields; track field) {
-          <div>
-            <dt>{{ t('checks.' + field) }}</dt>
-            <dd>
-              {{
-                t(
-                  'checks.' +
-                    (state()?.[field] === 'no'
-                      ? field + 'Off'
-                      : state()?.[field] === 'yes'
-                        ? field + 'On'
-                        : 'missing')
-                )
-              }}
-            </dd>
-          </div>
+      @if (processors()?.length) {
+        @for (p of processors(); track $index) {
+          <section>
+            @if (p.policy !== 'unknown') {
+              <a
+                [href]="link() + '#' + p.policy"
+                target="_blank"
+                rel="noopener noreferrer"
+                >{{ p.name }} ↗</a
+              >
+              <p>{{ t('processing.' + p.policy) }}</p>
+            } @else {
+              <b>{{ p.name || t('processing.unknownHost') }}</b>
+            }
+            <div>
+              <span>{{ t('processing.contract') }}</span>
+              <b>{{
+                reviewDate(p)
+                  ? t('processing.reviewed') + ' · ' + reviewDate(p)
+                  : t('checks.missing')
+              }}</b>
+            </div>
+          </section>
         }
-        <div>
-          <dt>{{ t('checks.api') }}</dt>
-          <dd>{{ date(state()?.checked_at) || t('checks.missing') }}</dd>
-        </div>
-        <div>
-          <dt>{{ t('checks.review') }}</dt>
-          <dd>{{ date(state()?.reviewed_at) || t('checks.missing') }}</dd>
-        </div>
-      </dl>
+        <p>{{ t('processing.scope') }}</p>
+      }
+      @if (evidence()) {
+        <dl>
+          @for (field of fields; track field) {
+            <div>
+              <dt>{{ t('checks.' + field) }}</dt>
+              <dd>
+                {{
+                  t(
+                    'checks.' +
+                      (state()?.[field] === 'no'
+                        ? field + 'Off'
+                        : state()?.[field] === 'yes'
+                          ? field + 'On'
+                          : 'missing')
+                  )
+                }}
+              </dd>
+            </div>
+          }
+          <div>
+            <dt>{{ t('checks.api') }}</dt>
+            <dd>{{ date(state()?.checked_at) || t('checks.missing') }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('checks.review') }}</dt>
+            <dd>{{ date(state()?.reviewed_at) || t('checks.missing') }}</dd>
+          </div>
+        </dl>
+      }
       <p>{{ t('checks.limit') }}</p>
       <a [href]="link()" target="_blank" rel="noopener noreferrer"
         >{{ t('checks.title') }} ↗</a
@@ -94,6 +133,12 @@ import { environment } from '@environments/environment';
   >`,
 })
 export class ProviderChecks {
+  readonly processors = input<Processor[]>();
+  protected reviewDate(p: Processor) {
+    this.tick();
+    if (!this.historical() && !(Date.parse(p.expires_at ?? '') > Date.now())) return '';
+    return this.date(p.reviewed_at);
+  }
   readonly evidence = input<Verification>();
   readonly historical = input(false);
   private readonly lang = inject(TranslocoService);

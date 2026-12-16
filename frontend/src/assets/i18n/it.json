@@ -2195,5 +2195,21 @@
     "trainingOn": "Consentito",
     "stop": "Verifiche incomplete. Rimuovi i dati riservati.",
     "switch": "Scegli un modello verificato"
+  },
+  "processing": {
+    "chain": "Chi tratta il tuo testo",
+    "contract": "Conservazione zero per contratto",
+    "reviewed": "Verificato",
+    "unknownHost": "Gestore da confermare",
+    "blocked": "Servono la verifica del contratto e controlli completi sulla privacy.",
+    "requesty": "Inoltra il testo visibile al gestore del modello. Registra il numero di token e il costo.",
+    "infomaniak": "Elabora le richieste in Svizzera. Le condizioni escludono l’addestramento e consentono registri per fatturazione e gestione.",
+    "vertex": "Google applica regole diverse a cache, controlli sugli abusi e ricerca.",
+    "azure": "In base alla configurazione, Microsoft può conservare i contenuti segnalati per verificare eventuali abusi.",
+    "bedrock": "La conservazione su AWS dipende dal modello e dalle impostazioni regionali dell’account.",
+    "nebius": "Nebius offre elaborazione senza conservazione. La copertura dipende dal contratto.",
+    "inceptron": "Inceptron elimina i contenuti dopo l’elaborazione, salvo se il cliente attiva la conservazione temporanea per il debug.",
+    "mistral": "Mistral offre conservazione zero previa approvazione per alcune API. I file salvati e gli agenti sono esclusi. L’addestramento si configura separatamente.",
+    "scope": "Solo per il testo dei messaggi e delle risposte. Ogni azienda richiede una verifica contrattuale distinta."
   }
 }

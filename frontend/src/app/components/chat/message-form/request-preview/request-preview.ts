@@ -13,7 +13,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 
 import { interval } from 'rxjs';
 
-import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { TranslocoModule } from '@jsverse/transloco';
 
 import {
   CognosButtonComponent,
@@ -34,8 +34,6 @@ import {
   ReviewAction,
 } from '@app/services/message.service';
 import { ModelService } from '@app/services/model.service';
-
-import { environment } from '@environments/environment';
 
 import { ProviderChecks } from '../../provider-checks';
 
@@ -65,7 +63,6 @@ export class RequestPreview implements OnDestroy {
   readonly approved = output<MessageRequest>();
   protected readonly service = inject(MessageService);
   private readonly models = inject(ModelService);
-  private readonly lang = inject(TranslocoService);
   private readonly dialog =
     viewChild.required<ElementRef<HTMLDialogElement>>('previewDialog');
   protected readonly prepared = signal<MessageRequest | null>(null);
@@ -85,14 +82,29 @@ export class RequestPreview implements OnDestroy {
   private readonly clock = toSignal(interval(30000));
   protected readonly risk = computed(() => {
     this.clock();
-    if (!this.payload() || this.model().providerId !== 'requesty') return '';
+    if (!this.payload()) return '';
+    if (this.contractBlocked()) return 'stop';
+    if (this.model().providerId !== 'requesty') return '';
     const v = this.model().verification;
     if (!v || !(Date.parse(v.expires_at ?? '') > Date.now()) || v.status === 'unknown')
       return 'stop';
     return v.status === 'warning' ? 'warning' : '';
   });
+  private readonly contractBlocked = computed(() => {
+    this.clock();
+    const m = this.model();
+    return (
+      !!m.contractRequired &&
+      (!m.isEligible ||
+        !m.processors?.length ||
+        m.processors.some((p) => !(Date.parse(p.expires_at ?? '') > Date.now())))
+    );
+  });
   protected readonly blocked = computed(
-    () => !!this.model().verification?.strict && !!this.risk(),
+    () =>
+      this.contractBlocked() ||
+      (!!this.risk() &&
+        !!(this.model().verification?.strict || this.model().contractRequired)),
   );
   protected readonly alternatives = computed(() => {
     this.clock();
@@ -151,14 +163,6 @@ export class RequestPreview implements OnDestroy {
     }
     return { contacts: [...contacts], amounts: [...amounts].slice(0, 5) };
   });
-  protected policy() {
-    const lang = this.lang.getActiveLang();
-    return (
-      environment.marketingBaseUrl +
-      (lang === 'en' ? '' : '/' + lang) +
-      '/data-processing'
-    );
-  }
   protected readonly hidden = signal<string[]>([]);
   protected readonly warnVisible = computed(
     () => !!this.prepared()?.redactionDeselected?.length && this.redactionEnabled(),

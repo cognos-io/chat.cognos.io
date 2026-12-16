@@ -2195,5 +2195,21 @@
     "trainingOn": "Permitido",
     "stop": "Faltan controles. Elimina los datos confidenciales.",
     "switch": "Elegir un modelo comprobado"
+  },
+  "processing": {
+    "chain": "Quién procesa tu texto",
+    "contract": "Retención cero por contrato",
+    "reviewed": "Revisado",
+    "unknownHost": "Proveedor sin confirmar",
+    "blocked": "Se requiere revisar el contrato y completar los controles de privacidad.",
+    "requesty": "Envía el texto visible al proveedor del modelo. Registra el número de tokens y el coste.",
+    "infomaniak": "Procesa solicitudes en Suiza. Sus condiciones excluyen el entrenamiento y permiten registros de facturación y funcionamiento.",
+    "vertex": "Google aplica reglas distintas a la caché, los controles de abuso y la búsqueda.",
+    "azure": "Según la configuración, Microsoft puede conservar contenido marcado para investigar abusos.",
+    "bedrock": "La conservación en AWS depende del modelo y de los ajustes regionales de la cuenta.",
+    "nebius": "Nebius ofrece procesamiento sin conservación. La cobertura depende del contrato.",
+    "inceptron": "Inceptron elimina el contenido tras procesarlo salvo que el cliente active el almacenamiento temporal para depuración.",
+    "mistral": "Mistral ofrece retención cero previa aprobación para ciertas API. Los archivos guardados y los agentes quedan fuera. El entrenamiento se configura aparte.",
+    "scope": "Solo para el texto de mensajes y respuestas. Cada empresa requiere una revisión contractual propia."
   }
 }

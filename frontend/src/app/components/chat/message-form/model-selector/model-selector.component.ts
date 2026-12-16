@@ -914,6 +914,7 @@ export class ModelSelectorComponent implements OnInit {
     model: Model,
     t: (key: string, params?: Record<string, string>) => string,
   ): string {
+    if (model.ineligibilityReason === 'contract') return t('processing.blocked');
     if (model.ineligibilityReason === 'verification') return t('checks.unknown');
     return localizedModelIneligibility(model, this._modelService.privacyTier(), t);
   }

@@ -39,6 +39,7 @@ const comparisonSources = {
 };
 
 interface Section {
+  policy?: string;
   title: string;
   body: string;
   links?: Record<string, string>;
@@ -76,20 +77,16 @@ export function trustPage(path: string, t: Translator): TrustPage {
           links: {
             'Requesty · API':
               'https://docs.requesty.ai/api-reference/endpoint/manage-apikey/manage-api-key-get',
-            ['Requesty · ' + tr('models')]:
+            'Requesty · API /models':
               'https://docs.requesty.ai/api-reference/endpoint/models-list',
             'Requesty · ZDR': 'https://docs.requesty.ai/features/compliance-report',
           },
         },
-        ...providers.filter((section) =>
-          [
-            'Microsoft Azure',
-            'Amazon Bedrock',
-            'Google Vertex AI',
-            'Nebius · Inceptron',
-            'Infomaniak',
-            tr('data.search'),
-          ].includes(section.title),
+        ...providers.filter(
+          (section) =>
+            section.policy ||
+            section.title === tr('data.search') ||
+            section.title === tr('data.handling'),
         ),
       ],
     };
@@ -123,11 +120,12 @@ export function trustPage(path: string, t: Translator): TrustPage {
         { title: 'Cognos', body: tr('data.processing') + ' ' + tr('providers') },
         {
           title: tr('data.handling'),
-          body: tr('data.retention') + ' ' + tr('data.training'),
+          body: tr('data.retention') + ' ' + t('processing.criteria'),
         },
         {
+          policy: 'requesty',
           title: 'Requesty',
-          body: tr('data.gateway') + ' ' + tr('data.providers'),
+          body: tr('data.gateway') + ' ' + t('processing.requesty'),
           links: {
             [t('footer.company.privacy')]: 'https://www.requesty.ai/privacy',
             [t('footer.company.terms')]: 'https://www.requesty.ai/terms',
@@ -137,6 +135,7 @@ export function trustPage(path: string, t: Translator): TrustPage {
           },
         },
         {
+          policy: 'azure',
           title: 'Microsoft Azure',
           body: tr('data.azure'),
           links: {
@@ -148,6 +147,7 @@ export function trustPage(path: string, t: Translator): TrustPage {
           },
         },
         {
+          policy: 'bedrock',
           title: 'Amazon Bedrock',
           body: tr('data.aws'),
           links: {
@@ -157,6 +157,7 @@ export function trustPage(path: string, t: Translator): TrustPage {
           },
         },
         {
+          policy: 'vertex',
           title: 'Google Vertex AI',
           body: tr('data.google'),
           links: {
@@ -167,21 +168,41 @@ export function trustPage(path: string, t: Translator): TrustPage {
           },
         },
         {
-          title: 'Nebius · Inceptron',
-          body: tr('data.eu'),
+          policy: 'nebius',
+          title: 'Nebius',
+          body: t('processing.nebius'),
           links: {
             'Requesty · Nebius': 'https://www.requesty.ai/models/nebius',
             Nebius: 'https://nebius.com/services/token-factory/inference-service',
+          },
+        },
+        {
+          policy: 'inceptron',
+          title: 'Inceptron',
+          body: t('processing.inceptron'),
+          links: {
             'Requesty · Kimi K2.6': 'https://www.requesty.ai/model/moonshot/kimi-k2.6',
             Inceptron: 'https://www.inceptron.io/privacy',
           },
         },
         {
+          policy: 'infomaniak',
           title: 'Infomaniak',
           body: tr('data.ch'),
           links: {
             'Infomaniak · API §6':
               'https://welcome.infomaniak.com/api/components/cgu/latest?id=87&locale=en_GB#page=3',
+          },
+        },
+        {
+          policy: 'mistral',
+          title: t('processing.planned'),
+          body: t('processing.mistral'),
+          links: {
+            'Mistral AI · ZDR':
+              'https://help.mistral.ai/en/articles/347612-can-i-activate-zero-data-retention-zdr',
+            'Mistral AI · FAQ':
+              'https://help.mistral.ai/en/articles/347629-where-do-you-store-my-data-or-my-organization-s-data',
           },
         },
         {

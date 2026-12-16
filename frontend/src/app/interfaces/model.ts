@@ -14,6 +14,14 @@ export const Pricing = z.object({
 });
 export type Pricing = z.infer<typeof Pricing>;
 
+export const Processor = z.object({
+  policy: z.string(),
+  name: z.string(),
+  reviewed_at: z.string().optional(),
+  expires_at: z.string().optional(),
+});
+export type Processor = z.infer<typeof Processor>;
+
 const declaration = z.enum(['yes', 'no', 'unknown']);
 export const Verification = z.object({
   status: z.enum(['checked', 'unknown', 'warning']),
@@ -35,6 +43,8 @@ export const Model = z.object({
   displayName: z.string().default(''),
   slug: z.string(),
   providerId: z.string(),
+  processors: z.array(Processor).optional(),
+  contractRequired: z.boolean().optional(),
   verification: Verification.optional(),
   modelHost: z.string().optional(),
   providerName: z.string().optional(),

@@ -1649,14 +1649,14 @@
                     "Swiss AI models",
                     "Your message and its answer, while the AI works",
                     "Switzerland",
-                    "<a href=\"/data-processing\">Data processing policy</a>"
+                    "<a href=\"/data-processing#infomaniak\">Data processing policy</a>"
                   ],
                   [
                     "Requesty",
                     "AI gateway",
                     "Your message, its answer and model details",
                     "EU / UK",
-                    "<a href=\"/data-processing\">Data processing policy</a>"
+                    "<a href=\"/data-processing#requesty\">Data processing policy</a>"
                   ],
                   [
                     "AI providers via Requesty",
@@ -5065,7 +5065,7 @@
     "direct": "Direct provider · see its terms below",
     "lead": "Saved chats are encrypted. When you ask a question, Cognos and the selected services process the visible text to answer. Check who receives it and what they say they keep.",
     "routes": "Check a model",
-    "guide": "Choose a host to see its models. Requesty reports the logging setting for our key and each model’s retention and training policies. Cognos reviews the organisation controls and host terms separately.",
+    "guide": "Choose a model to see which companies would receive your text. A model’s developer may differ from its host.",
     "fail": "Current checks are unavailable. Treat these settings as unconfirmed.",
     "loading": "Checking model settings…",
     "method": "How we check",
@@ -5079,5 +5079,22 @@
     "retentionOn": "Content retained",
     "trainingOn": "Permitted",
     "scope": "For a title, the selected model can receive the first message again. For a summary, it can receive earlier messages. Both use the model selected at that time."
+  },
+  "processing": {
+    "chain": "Who processes your text",
+    "contract": "Contractual zero retention",
+    "reviewed": "Reviewed",
+    "unknownHost": "Host unconfirmed",
+    "requesty": "Forwards visible text to the model host. Usage records include token counts and cost.",
+    "infomaniak": "Processes requests in Switzerland. Its API terms exclude training and allow records for billing and operations.",
+    "vertex": "Google’s rules vary for caching, abuse checks and search.",
+    "azure": "Microsoft may keep flagged content for an abuse review, depending on the setup.",
+    "bedrock": "AWS retention depends on the model and the account’s regional settings.",
+    "nebius": "Nebius offers zero retention for inference. Coverage depends on the service agreement.",
+    "inceptron": "Inceptron discards content after processing unless the customer enables temporary storage for debugging.",
+    "mistral": "Mistral offers zero retention for approved requests to supported APIs. Stored files and agents are outside that scope. Training preferences are separate.",
+    "scope": "For message text and replies only. Each company needs its own contract review.",
+    "planned": "Mistral AI · planned direct service",
+    "criteria": "We prefer providers that commit in writing to discard your text and replies after processing and exclude training. “Reviewed” means Cognos checked that commitment for this model and region. A published policy or an API setting alone is insufficient."
   }
 }

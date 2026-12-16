@@ -694,6 +694,7 @@ export const applyCompletionStreamResponse = (
               decryptedData: {
                 ...message.decryptedData,
                 ...receipt,
+                ...(resp.processors ? { processors: resp.processors } : {}),
                 ...(resp.verification ? { verification: resp.verification } : {}),
               },
             }

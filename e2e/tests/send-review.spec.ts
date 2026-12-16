@@ -27,6 +27,11 @@ for (const width of [390, 1280]) {
       await review.click({ timeout: 3000 });
       await expect(modal).toBeVisible();
       await expect(modal.getByText('Privacy checks incomplete')).toBeVisible();
+      await modal.getByText('Privacy checks incomplete').click();
+      await expect(modal.locator('a[href$="/trust#requesty"]')).toBeVisible();
+      await expect(modal.locator('a[href$="/trust#vertex"]')).toBeVisible();
+      await expect(modal).toContainText('Contractual zero retention');
+      await modal.getByText('Privacy checks incomplete').click();
       await expect(modal).not.toContainText('lea@example.com');
       await modal.getByLabel('Review every message').check();
       const first = await modal.getByTestId('draft-text').textContent();
@@ -79,6 +84,7 @@ for (const width of [390, 1280]) {
       await openInfo('user', 0);
       const dialog = page.getByRole('dialog', { name: 'Sent message info' });
       await expect(dialog).toContainText('Privacy checks incomplete');
+      await expect(dialog.locator('a[href$="/trust#vertex"]')).toHaveCount(1);
       await expect(dialog).toContainText('£420');
       await expect(dialog).toContainText('[[PII_EMAIL_');
       await expect(dialog).not.toContainText('lea@example.com');

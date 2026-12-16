@@ -22,6 +22,7 @@ import {
   Model,
   ModelsCatalogueResponse,
   PrivacyTier,
+  Processor,
   Verification,
 } from '@app/interfaces/model';
 import {
@@ -128,6 +129,7 @@ export interface CompleteRequest {
 }
 
 export interface CompleteResponse {
+  processors?: Processor[];
   verification?: Verification;
   requestId?: string;
   userMessageId?: string;
@@ -284,7 +286,9 @@ interface ApiModel {
   input_context_tokens: number;
   max_output_tokens?: number;
   pricing: ApiPricing;
+  processors?: Processor[];
   verification?: Verification;
+  contract_required?: boolean;
   model_host?: string;
   no_retention?: boolean;
   is_open_source?: boolean;
@@ -417,6 +421,7 @@ export interface ApiCreateCompactionResponse extends ApiCompactionRecord {
 }
 
 interface ApiCompleteResponse {
+  processors?: Processor[];
   verification?: Verification;
   request_id?: string;
   user_message_id?: string;
@@ -863,6 +868,7 @@ export const mapGenerateImageRequest = (
 export const mapCompleteResponse = (
   response: ApiCompleteResponse,
 ): CompleteResponse => ({
+  ...(response.processors ? { processors: response.processors } : {}),
   ...(response.verification ? { verification: response.verification } : {}),
   requestId: response.request_id,
   userMessageId: response.user_message_id,
@@ -2555,6 +2561,8 @@ export class CognosApiService {
         inputUsdPerMillionTokens: model.pricing.input_usd_per_million_tokens,
         outputUsdPerMillionTokens: model.pricing.output_usd_per_million_tokens,
       },
+      processors: model.processors,
+      contractRequired: model.contract_required,
       verification: model.verification,
       modelHost: model.model_host,
       noRetention: model.no_retention,

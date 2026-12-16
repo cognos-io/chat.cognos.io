@@ -2195,5 +2195,21 @@
     "trainingOn": "Permitted",
     "stop": "Checks incomplete. Remove confidential details.",
     "switch": "Choose a checked model"
+  },
+  "processing": {
+    "chain": "Who processes your text",
+    "contract": "Contractual zero retention",
+    "reviewed": "Reviewed",
+    "unknownHost": "Host unconfirmed",
+    "blocked": "A contract review and complete privacy checks are required.",
+    "requesty": "Forwards visible text to the model host. Usage records include token counts and cost.",
+    "infomaniak": "Processes requests in Switzerland. Its API terms exclude training and allow records for billing and operations.",
+    "vertex": "Google’s rules vary for caching, abuse checks and search.",
+    "azure": "Microsoft may keep flagged content for an abuse review, depending on the setup.",
+    "bedrock": "AWS retention depends on the model and the account’s regional settings.",
+    "nebius": "Nebius offers zero retention for inference. Coverage depends on the service agreement.",
+    "inceptron": "Inceptron discards content after processing unless the customer enables temporary storage for debugging.",
+    "mistral": "Mistral offers zero retention for approved requests to supported APIs. Stored files and agents are outside that scope. Training preferences are separate.",
+    "scope": "For message text and replies only. Each company needs its own contract review."
   }
 }

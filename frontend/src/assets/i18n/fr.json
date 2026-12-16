@@ -2195,5 +2195,21 @@
     "trainingOn": "Autorisé",
     "stop": "Vérifications incomplètes. Retirez les données confidentielles.",
     "switch": "Choisir un modèle vérifié"
+  },
+  "processing": {
+    "chain": "Qui traite votre texte",
+    "contract": "Engagement contractuel de non-conservation",
+    "reviewed": "Vérifié",
+    "unknownHost": "Hébergeur à confirmer",
+    "blocked": "Un examen du contrat et des contrôles de confidentialité complets sont requis.",
+    "requesty": "Transmet le texte visible à l’hébergeur. Les données d’utilisation incluent le nombre de jetons et le coût.",
+    "infomaniak": "Traite les demandes en Suisse. Ses conditions excluent l’entraînement et permettent de conserver des données de facturation et d’exploitation.",
+    "vertex": "Google applique des règles distinctes au cache, aux contrôles des abus et à la recherche.",
+    "azure": "Selon les réglages, Microsoft peut conserver le contenu signalé pour examiner un abus.",
+    "bedrock": "La conservation chez AWS dépend du modèle et des réglages régionaux du compte.",
+    "nebius": "Nebius propose le traitement sans conservation. La couverture dépend du contrat.",
+    "inceptron": "Inceptron supprime le contenu après traitement, sauf si le client active la conservation temporaire pour le débogage.",
+    "mistral": "Mistral propose la non-conservation sur demande approuvée pour certaines API. Les fichiers stockés et les agents sont exclus. L’entraînement se règle séparément.",
+    "scope": "Uniquement pour le texte des messages et des réponses. Chaque société nécessite un examen contractuel distinct."
   }
 }

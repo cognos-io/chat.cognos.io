@@ -95,3 +95,57 @@ test('trust distinguishes a checked text route, an unknown route and network fai
   await page.reload();
   await expect(panel).toContainText('Current checks are unavailable');
 });
+
+test('the processor chain follows the service, even when a different company made the model', async ({
+  page,
+}) => {
+  const direct = { name: 'Infomaniak', policy: 'infomaniak' };
+  const gateway = { name: 'Requesty', policy: 'requesty' };
+  const host = { name: 'Google Vertex AI', policy: 'vertex' };
+  const expiry = new Date(Date.now() + 600000).toISOString();
+  const reviewed = new Date().toISOString();
+  await page.route('**/api/v1/public/models?view=trust', (r) =>
+    r.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      json: {
+        models: [
+          { name: 'Mistral Small', provider: direct.name, processors: [direct] },
+          {
+            name: 'Example',
+            provider: gateway.name,
+            host: host.name,
+            processors: [
+              gateway,
+              { ...host, reviewed_at: reviewed, expires_at: expiry },
+            ],
+            verification: {},
+          },
+        ],
+      },
+    }),
+  );
+  await page.goto('/trust');
+  const panel = page.locator('[data-checks]');
+  await expect(panel.locator('a[href="#requesty"]')).toBeVisible();
+  await expect(panel.locator('a[href="#vertex"]')).toBeVisible();
+  await expect(panel).toContainText('Contractual zero retention');
+  await expect(panel).toContainText('Unconfirmed');
+  await expect(panel).toContainText('Reviewed');
+  await panel.locator('select').selectOption({ index: 0 });
+  await expect(panel.locator('a[href="#infomaniak"]')).toBeVisible();
+  await expect(panel.locator('a[href="#requesty"]')).toHaveCount(0);
+  await expect(panel).not.toContainText('Requesty content logging');
+  await expect(panel.locator('a[href="#mistral"]')).toHaveCount(0);
+  for (const id of [
+    'mistral',
+    'requesty',
+    'infomaniak',
+    'bedrock',
+    'vertex',
+    'azure',
+    'nebius',
+    'inceptron',
+  ]) {
+    await expect(page.locator('#' + id + ' a[href^="https://"]').first()).toBeVisible();
+  }
+});

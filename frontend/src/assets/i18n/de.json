@@ -2195,5 +2195,21 @@
     "trainingOn": "Zulässig",
     "stop": "Prüfung unvollständig. Entferne vertrauliche Angaben.",
     "switch": "Geprüftes Modell wählen"
+  },
+  "processing": {
+    "chain": "Wer deinen Text verarbeitet",
+    "contract": "Vertraglich zugesicherte Löschung nach der Verarbeitung",
+    "reviewed": "Geprüft",
+    "unknownHost": "Host unbestätigt",
+    "blocked": "Vertragsprüfung und vollständige Datenschutzprüfung erforderlich.",
+    "requesty": "Leitet sichtbaren Text an den Host weiter. Nutzungsdaten enthalten Tokenanzahl und Kosten.",
+    "infomaniak": "Verarbeitet Anfragen in der Schweiz. Die API-Bedingungen schliessen Training aus und erlauben Daten für Abrechnung und Betrieb.",
+    "vertex": "Für Zwischenspeicherung, Missbrauchsprüfungen und Suche gelten bei Google eigene Regeln.",
+    "azure": "Je nach Konfiguration kann Microsoft auffällige Inhalte zur Prüfung speichern.",
+    "bedrock": "Die Speicherung bei AWS hängt vom Modell und den regionalen Kontoeinstellungen ab.",
+    "nebius": "Nebius bietet die Verarbeitung ohne anschliessende Speicherung an. Es gilt die jeweilige Vereinbarung.",
+    "inceptron": "Inceptron löscht Inhalte nach der Verarbeitung, ausser die Kundschaft aktiviert eine vorübergehende Speicherung zur Fehlersuche.",
+    "mistral": "Mistral bietet für freigegebene Anfragen an unterstützte APIs die Verarbeitung ohne Speicherung an. Gespeicherte Dateien und Agenten sind ausgenommen. Für Training gelten separate Einstellungen.",
+    "scope": "Nur für Nachrichtentext und Antworten. Für jedes Unternehmen prüfen wir die Vertragsbedingungen separat."
   }
 }

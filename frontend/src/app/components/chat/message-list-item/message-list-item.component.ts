@@ -185,8 +185,9 @@ import { ProviderChecks } from '../provider-checks';
                     </div>
                   }
                 }
-                @if (data.verification) {
+                @if (data.processors?.length || data.verification) {
                   <app-provider-checks
+                    [processors]="data.processors"
                     [evidence]="data.verification"
                     [historical]="true"
                   />
