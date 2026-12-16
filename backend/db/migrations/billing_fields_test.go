@@ -1,6 +1,7 @@
 package migrations
 
 import (
+	"strings"
 	"testing"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -126,8 +127,6 @@ func TestPersonasSchemaStoresEncryptedUserOwnedData(t *testing.T) {
 	}
 }
 
-// Edge: the Paddle event id is the natural idempotency key — re-inserting the
-// same event id must be rejected so webhook re-delivery is a no-op.
 func TestTrialSeedOverridesUniqueEmail(t *testing.T) {
 	app := bootMigratedApp(t)
 	collection := mustCollection(t, app, "trial_seed_overrides")
@@ -144,5 +143,26 @@ func TestTrialSeedOverridesUniqueEmail(t *testing.T) {
 	dup.Set("rappen", 999)
 	if err := app.Save(dup); err == nil {
 		t.Fatal("expected duplicate trial_seed_overrides email to be rejected")
+	}
+}
+
+func TestDirectBillingSchema(t *testing.T) {
+	app := bootMigratedApp(t)
+	for _, name := range []string{"user_billing", "org_billing", "users", "organisations", "balance_transactions"} {
+		c := mustCollection(t, app, name)
+		for _, k := range c.Fields.FieldNames() {
+			if strings.HasPrefix(k, "paddle_") {
+				t.Errorf("obsolete %s.%s", name, k)
+			}
+		}
+	}
+	for _, name := range []string{"paddle_events", "org_cycle_summaries", "payg_cycle_summaries", "refunds", "billing_contracts", "billing_orders"} {
+		if _, err := app.FindCollectionByNameOrId(name); err == nil {
+			t.Errorf("unexpected public collection %s", name)
+		}
+	}
+	var count int
+	if err := app.DB().NewQuery("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('billing_contracts','billing_orders')").Row(&count); err != nil || count != 2 {
+		t.Fatalf("private tables: %d, %v", count, err)
 	}
 }
