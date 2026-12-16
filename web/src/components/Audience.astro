@@ -25,7 +25,7 @@ const euros = (cents: number) => formatter.format(cents / 100);
       <h2 class="sec-h">
         {t('audience.titleLine1')}<br />{t('audience.titleLine2')}
       </h2>
-      <p>{t('audience.lead')}</p>
+      <p>{t('audience.lead')} <a class="roadmap-link" href={localizedPath(lang,'/trust')}>{t('checks.title')} <Icon name="ArrowUpRight" size={15}/></a></p>
     </div>
 
     <div class="grid grid--3 section-grid price-grid">
@@ -34,10 +34,10 @@ const euros = (cents: number) => formatter.format(cents / 100);
         const featured = plan === 'pro';
         const ref = plan === 'business' ? 'pricing_business' : featured ? 'pricing_pro' : 'pricing_individuals';
         return (
-          <div class="reveal">
+          <div class="reveal price-column">
             <div class:list={['price-card', { 'price-card--featured': featured }]}>
               <div class="price-head"><h3>{t(key + '.title')}</h3></div>
-              <p class="price-sub">{t(key + '.tagline')}</p>
+              <p class="price-tagline">{t(key + '.tagline')}</p>
               <div class="price-figure">
                 <span class="price-amt">{euros(monthly_cents)}</span>
                 <span class="price-per">{t(key + '.period')}</span>

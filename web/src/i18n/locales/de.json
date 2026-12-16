@@ -181,8 +181,8 @@
     "eyebrow": "Einfache Preise",
     "titleLine1": "Bezahl für die KI.",
     "titleLine2": "Die Privatsphäre gibt's gratis.",
-    "lead": "Deine Daten sind in allen Abos gleich geschützt. Beim Jahresabo sind zwei Monate gratis.",
-    "vatNote": "Das Guthaben wird monatlich erneuert. Mehrverbrauch wird auch im Jahresabo jeden Monat automatisch abgerechnet. Preise zzgl. anfallender MwSt.",
+    "lead": "Gespeicherte Chats sind in jedem Abo verschlüsselt. Beim Jahresabo zahlst du für zehn Monate.",
+    "vatNote": "Dein Guthaben gilt jeweils für einen Monat. Mehrverbrauch rechnen wir auch beim Jahresabo monatlich ab. Unter Abrechnung kannst du ein Ausgabenlimit setzen. Preise ohne MwSt.",
     "roadmap": "Zwei Plätze teilen sich 40 €. Bei 47 € Nutzung beträgt die Monatsrechnung 117 € vor MwSt. ",
     "roadmapLink": "Eine Organisation, eine Rechnung",
     "roadmapAfter": "",
@@ -200,7 +200,7 @@
       },
       "pro": {
         "title": "Pro",
-        "tagline": "Für wiederkehrende Aufgaben",
+        "tagline": "Für laufende Projekte",
         "items": [
           "Jeden Monat 15 € Nutzung inklusive",
           "Beliebig viele Projekte und eigene Personas",
@@ -234,7 +234,7 @@
       },
       {
         "title": "Modellanbieter und Speicherung",
-        "body": "Wir wählen Anbieter, die sich verpflichten, deine Inhalte nicht zum Training zu nutzen. Die Speicherdauer hängt vom Dienst und den Werkzeugen ab."
+        "body": "Cognos nutzt deine Chats nicht für KI-Training. Für Training und Aufbewahrung gelten die Bedingungen des gewählten Anbieters."
       },
       {
         "title": "Wo deine Chats gespeichert sind",
@@ -1062,7 +1062,7 @@
                 "Hosting- und Backup-Anbieter verarbeiten vor allem gespeicherte Daten, die verschlüsselt bleiben, sowie technische Angaben wie Zeitstempel",
                 "der Zahlungsanbieter verarbeitet Zahlungs- und Rechnungsdaten",
                 "der E-Mail-Anbieter verarbeitet deine E-Mail-Adresse und die E-Mails, die wir dir senden",
-                "Cognos und der Anbieter verarbeiten den sichtbaren Text für die Antwort. Frühere Nachrichten und Antworten können mitgesendet werden. Wir wählen Anbieter, die sich verpflichten, deine Inhalte nicht zum Training zu nutzen. Die Speicherdauer hängt vom Dienst und den Werkzeugen ab."
+                "Cognos und der Anbieter verarbeiten den sichtbaren Text für die Antwort. Frühere Nachrichten und Antworten können mitgesendet werden. Cognos nutzt deine Chats nicht für KI-Training. Für Training und Aufbewahrung gelten die Bedingungen des gewählten Anbieters."
               ]
             },
             {
@@ -1201,7 +1201,7 @@
               "ul": [
                 "<b>Dein Gerät</b> hält die Schlüssel. Deine Chats werden hier entschlüsselt und gelesen, nirgendwo sonst.",
                 "<b>Unsere Server</b> speichern deine Chats verschlüsselt, geben deine Nachricht an die KI weiter und verschlüsseln die Antwort wieder. Sie behalten nie eine für uns lesbare Kopie.",
-                "Cognos und der Anbieter verarbeiten den sichtbaren Text für die Antwort. Frühere Nachrichten und Antworten können mitgesendet werden. Wir wählen Anbieter, die sich verpflichten, deine Inhalte nicht zum Training zu nutzen. Die Speicherdauer hängt vom Dienst und den Werkzeugen ab."
+                "Cognos und der Anbieter verarbeiten den sichtbaren Text für die Antwort. Frühere Nachrichten und Antworten können mitgesendet werden. Cognos nutzt deine Chats nicht für KI-Training. Für Training und Aufbewahrung gelten die Bedingungen des gewählten Anbieters."
               ]
             }
           ]
@@ -1435,7 +1435,7 @@
           "Dein Browser öffnet den gespeicherten Chat. Auch ohne Schwärzung behält Cognos keine lesbare Kopie.",
           "Bei aktiver Schwärzung prüft Cognos deinen Entwurf im Browser. Lies ihn vor dem Senden durch. Cognos kann Angaben übersehen.",
           "Wähle, wo das Modell läuft. Das ändert weder den Speicherort deiner Chats noch den Ort, an dem Cognos Anfragen verarbeitet.",
-          "Wir wählen Anbieter, die sich verpflichten, deine Inhalte nicht zum Training zu nutzen. Die Speicherdauer hängt vom Dienst und den Werkzeugen ab."
+          "Cognos nutzt deine Chats nicht für KI-Training. Für Training und Aufbewahrung gelten die Bedingungen des gewählten Anbieters."
         ]
       },
       "pricing": {
@@ -1672,7 +1672,7 @@
                 "ul": [
                   "<b>Dein Gerät</b> hält die Schlüssel. Deine Chats werden nur hier entsperrt und gelesen, sonst nirgends.",
                   "<b>Unsere Server</b> speichern deine Chats verschlossen und leiten deine Nachricht an die KI weiter. Sie behalten nie eine für uns lesbare Kopie.",
-                  "Cognos und der Anbieter verarbeiten den sichtbaren Text für die Antwort. Frühere Nachrichten und Antworten können mitgesendet werden. Wir wählen Anbieter, die sich verpflichten, deine Inhalte nicht zum Training zu nutzen. Die Speicherdauer hängt vom Dienst und den Werkzeugen ab."
+                  "Cognos und der Anbieter verarbeiten den sichtbaren Text für die Antwort. Frühere Nachrichten und Antworten können mitgesendet werden. Cognos nutzt deine Chats nicht für KI-Training. Für Training und Aufbewahrung gelten die Bedingungen des gewählten Anbieters."
                 ]
               },
               {
@@ -4495,7 +4495,7 @@
       "ch": "Bei direkt über Infomaniak bereitgestellten Schweizer Modellen beschränken die API-Bedingungen die Verarbeitung auf die Anfrage und schliessen Training aus. Nutzungsdaten werden separat gespeichert.",
       "tools": "Die Suche ist aus, bis du sie für eine Nachricht einschaltest. Anhänge können Text oder Bilder enthalten, die mitgesendet werden. Prüfe die Vorschau. Ein Suchdienst kann eine Anfrage aus dem Chat erhalten.",
       "search": "Websuche",
-      "training": "Wir wählen Anbieter, die sich verpflichten, deine Inhalte nicht zum Training zu nutzen. Die Speicherdauer hängt vom Dienst und den Werkzeugen ab.",
+      "training": "Cognos nutzt deine Chats nicht für KI-Training. Für Training und Aufbewahrung gelten die Bedingungen des gewählten Anbieters.",
       "updated": "Geprüft"
     },
     "country": "Schweiz"
@@ -4516,11 +4516,11 @@
     "direct": "Direkter Anbieter · siehe Bedingungen unten",
     "lead": "Gespeicherte Chats sind verschlüsselt. Für die Antwort verarbeiten Cognos und die gewählten Dienste den sichtbaren Text. Prüfe, wer ihn erhält und was laut Anbieter gespeichert wird.",
     "routes": "Modell prüfen",
-    "guide": "Wähle ein Modell, um zu sehen, welche Unternehmen deinen Text erhalten würden. Entwickler und Host können sich unterscheiden.",
+    "guide": "Wähle ein Modell und sieh nach, wer deine Texte verarbeitet. Wir holen Bestätigungen ein und zeigen dir, was wir für die beteiligten Anbieter belegen können.",
     "fail": "Aktuelle Prüfung nicht verfügbar. Die Einstellungen sind unbestätigt.",
     "loading": "Modelleinstellungen werden geprüft…",
     "method": "So prüfen wir",
-    "how": "Wir prüfen alle 15 Minuten. Bei einem Fehler entfällt das betroffene Ergebnis. Ergebnisse verfallen nach einer Stunde, unsere manuelle Prüfung nach 30 Tagen. Nutzungsdaten wie Tokenanzahl und Kosten bleiben separat gespeichert.",
+    "how": "Bei Requesty prüfen wir die Einstellungen und die veröffentlichten Regeln des Modellbetreibers. API-Ergebnisse gelten eine Stunde, manuelle Prüfungen 30 Tage. Nutzungsdaten werden separat erfasst.",
     "our": "So geht Cognos mit deinen Daten um",
     "policy": "Wir trainieren keine Modelle mit deinen Chats. Die Verschlüsselung gilt auch ohne Schwärzung. Aktiviere die Schwärzung, damit dein Browser erkannte Angaben vor dem Senden durch Codes ersetzt. Prüfe die Vorschau auf übersehene Angaben.",
     "loggingOff": "Aus",
@@ -4536,7 +4536,7 @@
     "contract": "Vertraglich zugesicherte Löschung nach der Verarbeitung",
     "reviewed": "Geprüft",
     "unknownHost": "Host unbestätigt",
-    "requesty": "Leitet sichtbaren Text an den Host weiter. Nutzungsdaten enthalten Tokenanzahl und Kosten.",
+    "requesty": "Leitet sichtbaren Text an den Host weiter. Nutzungsdaten enthalten Tokenanzahl und Kosten. Sende über Requesty keine Daten von Kindern, amtlichen Kennnummern oder Kartendaten (§ 8.3).",
     "infomaniak": "Verarbeitet Anfragen in der Schweiz. Die API-Bedingungen schliessen Training aus und erlauben Daten für Abrechnung und Betrieb.",
     "vertex": "Für Zwischenspeicherung, Missbrauchsprüfungen und Suche gelten bei Google eigene Regeln.",
     "azure": "Je nach Konfiguration kann Microsoft auffällige Inhalte zur Prüfung speichern.",
@@ -4545,7 +4545,26 @@
     "inceptron": "Inceptron löscht Inhalte nach der Verarbeitung, ausser die Kundschaft aktiviert eine vorübergehende Speicherung zur Fehlersuche.",
     "mistral": "Mistral bietet für freigegebene Anfragen an unterstützte APIs die Verarbeitung ohne Speicherung an. Gespeicherte Dateien und Agenten sind ausgenommen. Für Training gelten separate Einstellungen.",
     "scope": "Nur für Nachrichtentext und Antworten. Für jedes Unternehmen prüfen wir die Vertragsbedingungen separat.",
-    "planned": "Mistral AI · Direktanbindung geplant",
+    "directMistral": "Mistral AI",
     "criteria": "Wir bevorzugen Anbieter, die schriftlich zusichern, Texte und Antworten nach der Verarbeitung zu löschen und vom Training auszuschliessen. «Geprüft» bedeutet, dass Cognos dies für dieses Modell und diese Region geprüft hat. Eine öffentliche Richtlinie oder API-Einstellung allein reicht nicht aus."
+  },
+  "evidence": {
+    "contractual": "Vertraglich abgesichert",
+    "policy": "Anbieterrichtlinie bestätigt",
+    "pending": "Bestätigung ausstehend",
+    "contractualDetail": "Wir haben die Einstellungen und Verträge aller beteiligten Anbieter geprüft. Sie schliessen die Aufbewahrung der Texte nach der Verarbeitung und die Nutzung fürs Training aus.",
+    "policyDetail": "Die geprüften Richtlinien und Einstellungen sehen weder Aufbewahrung noch Training vor. Wir klären noch die vertragliche Abdeckung.",
+    "pendingDetail": "Wir sammeln Nachweise für diese Anbieter. Unten findest du die verfügbaren Bedingungen.",
+    "outside": "Diese Anfrage umfasst mehr als Text. Die Prüfungen gelten nur für Text.",
+    "scope": "Diese Übersicht gilt für Texte und Antworten der gewählten Anbieter. Nutzungs- und Abrechnungsdaten sind davon ausgenommen.",
+    "note": "Eine Momentaufnahme der Nachweise von Cognos. Die Links führen zu den aktuellen Bedingungen. Die Übersicht belegt weder den tatsächlichen Übertragungsweg noch die Löschung.",
+    "download": "Verarbeitungsübersicht herunterladen",
+    "statement": "Verarbeitungsübersicht",
+    "generated": "Erstellt",
+    "history": "Zum Zeitpunkt dieser Nachricht",
+    "model": "Modell",
+    "region": "Modellregion",
+    "until": "Prüfung gültig bis",
+    "policyReview": "Richtlinie geprüft"
   }
 }

@@ -314,7 +314,7 @@
     "payments": {
       "personalCap": "Plafond de dépenses personnel",
       "poolCap": "Plafond de dépenses commun",
-      "capHelp": "Le plafond mensuel couvre les dépassements hors taxes. Saisissez 0 pour les empêcher. Un plafond bloque les images, les recherches web et les demandes sans coût maximal connu.",
+      "capHelp": "Limitez les dépassements mensuels hors taxes. Choisissez 0 € pour éviter les frais d’utilisation supplémentaires. Un plafond désactive les images, la recherche web et les demandes sans coût maximal connu.",
       "noCap": "Les dépassements sont facturés sans plafond.",
       "currentCap": "Dépassements limités à {{amount}} par mois.",
       "capLabel": "Plafond mensuel des dépassements (EUR)",
@@ -364,7 +364,8 @@
       "cancel": "Arrêter le renouvellement",
       "resume": "Réactiver le renouvellement",
       "inactive": "Inactif",
-      "error": "Vérifiez vos données et le statut du paiement avant de réessayer."
+      "error": "Vérifiez vos données et le statut du paiement avant de réessayer.",
+      "preview": "Vérifiez le total avant de payer. Vous saisirez les données de votre carte sur le site de Mollie."
     },
     "lock": {
       "body": "Vos discussions restent chiffrées et lisibles. Choisissez une offre pour recommencer à envoyer des messages.",
@@ -484,13 +485,14 @@
         "title": "Activation de votre offre…"
       },
       "assurances": {
-        "encrypted": {
-          "body": "Nous stockons des jetons de paiement, jamais les numéros de carte.",
-          "title": "Facturation chiffrée"
+        "payment": {
+          "body": "Mollie traite les paiements par carte. GoodVat nous aide à calculer les taxes et à établir les factures.",
+          "title": "Paiement avec Mollie",
+          "beforeLaunch": "Dès l’ouverture des paiements, Mollie traitera les paiements par carte. GoodVat calculera les taxes et établira les factures."
         },
-        "noLockIn": {
-          "body": "Changez d'offre ou annulez depuis les paramètres à tout moment.",
-          "title": "Sans engagement"
+        "cap": {
+          "body": "Fixez un plafond de 0 € pour rester dans votre forfait. Tout plafond désactive aussi la recherche web et la création d’images.",
+          "title": "Limiter les frais supplémentaires"
         },
         "readable": {
           "body": "Même si votre abonnement s'arrête, vous pouvez toujours consulter et télécharger vos anciennes discussions — vous ne pouvez simplement plus envoyer de nouveaux messages.",
@@ -503,7 +505,7 @@
         "text": "Prix en EUR hors TVA applicable."
       },
       "guarantee": {
-        "body": "Ce n'est pas pour vous ? Résiliez à tout moment — votre offre reste active jusqu'à la fin de la période payée. Demandez un remboursement dans les 14 jours suivant un paiement et nous vous remboursons intégralement.",
+        "body": "Vous pouvez arrêter le renouvellement dans Facturation. Pour demander un remboursement, contactez-nous dans les 14 jours suivant le paiement.",
         "title": "Fenêtre de remboursement de 14 jours"
       },
       "intervalAria": "Intervalle de facturation",
@@ -513,8 +515,8 @@
         "sendingPaused": "Envoi en pause",
         "trialUsedUp": "Crédits d'essai épuisés"
       },
-      "subtitle": "La même confidentialité pour toutes les offres. Deux mois offerts avec la facturation annuelle.",
-      "title": "Continuez, en toute confidentialité",
+      "subtitle": "Vos conversations enregistrées sont chiffrées avec chaque offre. Payez douze mois au prix de dix avec la formule annuelle.",
+      "title": "Choisissez votre offre",
       "yearly": "Annuel",
       "offers": {
         "personal": {
@@ -530,7 +532,7 @@
         },
         "pro": {
           "title": "Pro",
-          "tagline": "Tâches récurrentes",
+          "tagline": "Pour vos projets réguliers",
           "items": {
             "0": "15 € d’utilisation inclus par mois",
             "1": "Nombre de projets et de personas personnalisés sans limite",
@@ -551,7 +553,7 @@
           "annual": "par an · par place"
         }
       },
-      "rules": "Le crédit est renouvelé chaque mois. Le dépassement est facturé automatiquement chaque mois, même avec un abonnement annuel. Prix hors TVA applicable.",
+      "rules": "Votre crédit est renouvelé chaque mois. Les dépassements sont facturés chaque mois, même avec la formule annuelle. Fixez un plafond dans Facturation. Prix hors TVA.",
       "paused": "Les achats ne sont pas encore ouverts.",
       "limit": "Limite atteinte. Comparez les offres pour voir les fonctions incluses.",
       "premium": "Cette fonction est incluse dans Pro et Business.",
@@ -631,9 +633,9 @@
           "title": "Prise en charge multi-modèle"
         },
         "noRetention": {
-          "medium": "Nous choisissons des fournisseurs qui s’engagent à ne pas entraîner leurs modèles avec vos contenus. La conservation dépend du service et des outils utilisés.",
-          "small": "Fournisseurs approuvés uniquement",
-          "title": "Fournisseurs approuvés uniquement"
+          "medium": "Cognos n’utilise pas vos conversations pour entraîner l’IA. Consultez les conditions du fournisseur choisi pour l’entraînement et la conservation.",
+          "small": "Entraînement et conservation",
+          "title": "Entraînement et conservation"
         },
         "onlyYou": {
           "medium": "Votre navigateur ouvre la conversation enregistrée. Même sans masquage, Cognos n’en conserve aucune copie lisible.",
@@ -1211,7 +1213,7 @@
     "privacy": {
       "title": "Confidentialité et sécurité",
       "seeDetails": "Voir les détails de confidentialité",
-      "receipt": "{{model}} · Région du modèle d’IA {{region}} · stocké chiffré · non utilisé pour l’entraînement · suppression automatique : {{retention}}",
+      "receipt": "{{model}} · Région du modèle d’IA {{region}} · stocké chiffré · suppression automatique : {{retention}}",
       "gateway": {
         "ch_only": "Suisse",
         "eu": "UE",
@@ -1231,8 +1233,8 @@
           "copy": "Vous et les personnes avec qui vous partagez cette discussion pouvez ouvrir les messages enregistrés sur vos appareils."
         },
         "training": {
-          "title": "Non utilisé pour l’entraînement",
-          "copy": "Nous choisissons des fournisseurs qui s’engagent à ne pas entraîner leurs modèles avec vos contenus. La conservation dépend du service et des outils utilisés."
+          "title": "Entraînement et conservation",
+          "copy": "Cognos n’utilise pas vos conversations pour entraîner l’IA. Consultez les conditions du fournisseur choisi pour l’entraînement et la conservation."
         },
         "search": {
           "title": "La recherche est locale",
@@ -2250,7 +2252,7 @@
     "reviewed": "Vérifié",
     "unknownHost": "Hébergeur à confirmer",
     "blocked": "Un examen du contrat et des contrôles de confidentialité complets sont requis.",
-    "requesty": "Transmet le texte visible à l’hébergeur. Les données d’utilisation incluent le nombre de jetons et le coût.",
+    "requesty": "Transmet le texte visible à l’hébergeur. Les données d’utilisation incluent le nombre de jetons et le coût. N’envoyez pas de données d’enfants, d’identifiants officiels ni de données de carte de paiement via Requesty (§ 8.3).",
     "infomaniak": "Traite les demandes en Suisse. Ses conditions excluent l’entraînement et permettent de conserver des données de facturation et d’exploitation.",
     "vertex": "Google applique des règles distinctes au cache, aux contrôles des abus et à la recherche.",
     "azure": "Selon les réglages, Microsoft peut conserver le contenu signalé pour examiner un abus.",
@@ -2259,5 +2261,24 @@
     "inceptron": "Inceptron supprime le contenu après traitement, sauf si le client active la conservation temporaire pour le débogage.",
     "mistral": "Mistral propose la non-conservation sur demande approuvée pour certaines API. Les fichiers stockés et les agents sont exclus. L’entraînement se règle séparément.",
     "scope": "Uniquement pour le texte des messages et des réponses. Chaque société nécessite un examen contractuel distinct."
+  },
+  "evidence": {
+    "contractual": "Protection contractuelle",
+    "policy": "Politique du fournisseur confirmée",
+    "pending": "En attente de confirmation",
+    "contractualDetail": "Nous avons vérifié les réglages et les contrats de chaque prestataire. Ils excluent la conservation des textes après traitement et leur utilisation pour l’entraînement.",
+    "policyDetail": "Les politiques et réglages vérifiés excluent la conservation des textes et leur utilisation pour l’entraînement. Nous vérifions encore la couverture contractuelle.",
+    "pendingDetail": "Nous réunissons les justificatifs pour ces prestataires. Vous pouvez consulter les conditions disponibles ci-dessous.",
+    "outside": "Cette demande inclut d’autres éléments. Les vérifications portent uniquement sur le texte.",
+    "scope": "Ce relevé concerne le texte et les réponses pour les prestataires sélectionnés. Les données d’utilisation et de facturation sont distinctes.",
+    "note": "Ce relevé présente les justificatifs dont dispose Cognos. Les liens renvoient aux conditions actuelles. Il ne certifie ni le trajet réel des données ni leur suppression.",
+    "download": "Télécharger le relevé de traitement",
+    "statement": "Relevé de traitement",
+    "generated": "Généré le",
+    "history": "Au moment de ce message",
+    "model": "Modèle",
+    "region": "Région du modèle",
+    "until": "Vérification valable jusqu’au",
+    "policyReview": "Politique vérifiée"
   }
 }

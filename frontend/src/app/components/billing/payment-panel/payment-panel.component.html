@@ -174,7 +174,10 @@
     (!manage() ||
       (h && !h.collection_paused && !h.cancelled && !h.pending && !h.outstanding))
   ) {
-    <h2>{{ t('billing.pricing.offers.' + plan() + '.title') }}</h2>
+    <h2 id="checkout-plan" tabindex="-1">
+      {{ t('billing.pricing.offers.' + plan() + '.title') }}
+    </h2>
+    <p class="payment-note">{{ t(key + 'preview') }}</p>
     <form (submit)="preview($event)" (input)="resetQuote()">
       <fieldset [disabled]="busy()">
         @if (orgId()) {
@@ -205,6 +208,7 @@
             >{{ t(key + field)
             }}<input
               [name]="field"
+              [attr.autocomplete]="autocomplete[field]"
               [required]="field !== 'region' && field !== 'tax_id'"
               [attr.pattern]="field === 'country' ? '[a-zA-Z]{3}' : null"
               [attr.placeholder]="field === 'country' ? 'DEU, CHE, GBR' : null"
@@ -214,7 +218,7 @@
       <button type="submit" [disabled]="busy()">{{ t(key + 'calculate') }}</button>
     </form>
     @if (quote(); as q) {
-      <p role="status">
+      <p role="status" class="total">
         {{ t(key + 'net') }} {{ euros(q.net / 100) }} + {{ t(key + 'tax') }}
         {{ euros(q.tax / 100) }} = <strong>{{ euros(q.gross / 100) }}</strong>
       </p>

@@ -13,7 +13,10 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+
+import { interval } from 'rxjs';
 
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 
@@ -25,7 +28,7 @@ import {
 } from '@cognos/ui-angular';
 
 import { localizedModelIneligibility } from '@app/i18n/model-ineligibility';
-import { Model } from '@app/interfaces/model';
+import { Model, textEvidence } from '@app/interfaces/model';
 import { ModelService } from '@app/services/model.service';
 import { ProjectService } from '@app/services/project.service';
 import { UserPreferencesService } from '@app/services/user-preferences.service';
@@ -151,8 +154,8 @@ export type ModelSelectorLayout = 'dropdown' | 'sheet';
                   </cog-lozenge>
                 </span>
 
-                @if (model.isEligible && model.verification; as check) {
-                  <small>{{ t('checks.' + privacyStatus(check)) }}</small>
+                @if (model.isEligible && model.supportsTextCompletion) {
+                  <small>{{ t(privacyStatus(model)) }}</small>
                 }
                 @if (strengthPills(model).length) {
                   <span class="model-selector__pills">
@@ -905,8 +908,11 @@ export class ModelSelectorComponent implements OnInit {
     return 'model-selector-ineligible-' + model.id;
   }
 
-  protected privacyStatus(check: NonNullable<Model['verification']>) {
-    return Date.parse(check.expires_at ?? '') > Date.now() ? check.status : 'unknown';
+  private readonly evidenceTick = toSignal(interval(15000));
+  protected privacyStatus(model: Model) {
+    this.evidenceTick();
+    const evidence = textEvidence(model);
+    return evidence.warning ? 'checks.warning' : 'evidence.' + evidence.level;
   }
 
   protected ineligibilityReason(

@@ -147,6 +147,11 @@
           <p class="alert">{{ t('checks.limit') }}</p>
           }
           <app-provider-checks
+            [name]="model().displayName || model().name"
+            [provider]="model().providerName || model().providerId"
+            [host]="model().modelHost"
+            [region]="model().hostingRegion"
+            [extras]="!!(p.webSearch || p.attachmentContexts?.length || prepared()?.imageGeneration)"
             [processors]="model().processors"
             [evidence]="model().verification"
           />

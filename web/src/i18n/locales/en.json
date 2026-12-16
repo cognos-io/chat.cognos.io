@@ -181,8 +181,8 @@
     "eyebrow": "Simple pricing",
     "titleLine1": "Pay for the AI.",
     "titleLine2": "The privacy comes free.",
-    "lead": "All plans include the same privacy protections. Annual billing gives you two months free.",
-    "vatNote": "Usage resets monthly. Extra usage is billed automatically each month, even on annual plans. Prices exclude applicable VAT.",
+    "lead": "Your saved chats are encrypted on every plan. Pay yearly for the price of ten months.",
+    "vatNote": "Your allowance resets monthly. We bill extra usage each month, even on annual plans. Set a spending cap in Billing to limit extras. Prices exclude VAT.",
     "roadmap": "Two seats share €40. At €47 of usage the monthly bill is €117 before VAT. ",
     "roadmapLink": "One Organisation, one invoice",
     "roadmapAfter": "",
@@ -200,7 +200,7 @@
       },
       "pro": {
         "title": "Pro",
-        "tagline": "Recurring work",
+        "tagline": "For ongoing projects",
         "items": [
           "€15 of usage included each month",
           "No limit on Projects or custom Personas",
@@ -234,7 +234,7 @@
       },
       {
         "title": "Model providers and retention",
-        "body": "We choose providers that agree not to train on your content. Retention depends on the service and tools you use."
+        "body": "Cognos doesn’t train AI on your chats. Check the selected provider’s terms for training and retention."
       },
       {
         "title": "Where your chats are kept",
@@ -1588,7 +1588,7 @@
                 "hosting and backup providers mainly handle stored data that stays locked, plus technical details like timestamps",
                 "the payments provider handles payment and invoice details",
                 "the email provider handles your email address and the emails we send you",
-                "Cognos and the provider process the visible text to answer. Earlier messages and replies can go with it. We choose providers that agree not to train on your content. Retention depends on the service and tools you use."
+                "Cognos and the provider process the visible text to answer. Earlier messages and replies can go with it. Cognos doesn’t train AI on your chats. Check the selected provider’s terms for training and retention."
               ]
             },
             {
@@ -1727,7 +1727,7 @@
               "ul": [
                 "<b>Your device</b> holds the keys. Your chats are unlocked and read here, and nowhere else.",
                 "<b>Our servers</b> store your chats locked, pass your message to the AI, and lock the answer away again. They never keep a copy we can read.",
-                "Cognos and the provider process the visible text to answer. Earlier messages and replies can go with it. We choose providers that agree not to train on your content. Retention depends on the service and tools you use."
+                "Cognos and the provider process the visible text to answer. Earlier messages and replies can go with it. Cognos doesn’t train AI on your chats. Check the selected provider’s terms for training and retention."
               ]
             }
           ]
@@ -1961,7 +1961,7 @@
           "Your browser opens the saved chat. Cognos keeps no copy it can read, even with redaction off.",
           "With redaction on, Cognos checks your draft in your browser. Review it before sending. It can miss details.",
           "Choose where the model runs. This setting doesn’t move saved chats or change where Cognos handles requests.",
-          "We choose providers that agree not to train on your content. Retention depends on the service and tools you use."
+          "Cognos doesn’t train AI on your chats. Check the selected provider’s terms for training and retention."
         ]
       },
       "pricing": {
@@ -2199,7 +2199,7 @@
                 "ul": [
                   "<b>Your device</b> holds the keys. Your chats are unlocked and read here, and nowhere else.",
                   "<b>Our servers</b> store your chats locked and pass your message to the AI. They never keep a copy we can read.",
-                  "Cognos and the provider process the visible text to answer. Earlier messages and replies can go with it. We choose providers that agree not to train on your content. Retention depends on the service and tools you use."
+                  "Cognos and the provider process the visible text to answer. Earlier messages and replies can go with it. Cognos doesn’t train AI on your chats. Check the selected provider’s terms for training and retention."
                 ]
               },
               {
@@ -5017,7 +5017,7 @@
       "ch": "For Swiss models served directly by Infomaniak, its API terms limit message processing to the request and exclude training. Usage metadata is kept separately.",
       "tools": "Search is off unless you enable it for a message. Attached files may contribute extracted text or images. Check the preview before sending. A search service can receive a query based on the conversation.",
       "search": "Web search",
-      "training": "We choose providers that agree not to train on your content. Retention depends on the service and tools you use.",
+      "training": "Cognos doesn’t train AI on your chats. Check the selected provider’s terms for training and retention.",
       "updated": "Reviewed"
     },
     "country": "Switzerland"
@@ -5038,11 +5038,11 @@
     "direct": "Direct provider · see its terms below",
     "lead": "Saved chats are encrypted. When you ask a question, Cognos and the selected services process the visible text to answer. Check who receives it and what they say they keep.",
     "routes": "Check a model",
-    "guide": "Choose a model to see which companies would receive your text. A model’s developer may differ from its host.",
+    "guide": "Choose a model to see who processes your text. We’re collecting confirmation from providers and show what we can verify for each route.",
     "fail": "Current checks are unavailable. Treat these settings as unconfirmed.",
     "loading": "Checking model settings…",
     "method": "How we check",
-    "how": "We check every 15 minutes. A failed check clears the affected result. Results expire after an hour and our manual review after 30 days. Usage data such as token counts and cost is kept separately.",
+    "how": "The Requesty check covers settings and the host’s published policy. API results expire after an hour and manual reviews after 30 days. Usage records are separate.",
     "our": "How Cognos handles your work",
     "policy": "We never train models on your chats. Encryption applies even with redaction off. Turn redaction on to replace detected details with codes in your browser before sending. Check the preview for anything it missed.",
     "loggingOff": "Off",
@@ -5058,7 +5058,7 @@
     "contract": "Contractual zero retention",
     "reviewed": "Reviewed",
     "unknownHost": "Host unconfirmed",
-    "requesty": "Forwards visible text to the model host. Usage records include token counts and cost.",
+    "requesty": "Forwards visible text to the model host. Usage records include token counts and cost. Keep children’s data, government identifiers and payment card details out of requests sent through Requesty (§8.3).",
     "infomaniak": "Processes requests in Switzerland. Its API terms exclude training and allow records for billing and operations.",
     "vertex": "Google’s rules vary for caching, abuse checks and search.",
     "azure": "Microsoft may keep flagged content for an abuse review, depending on the setup.",
@@ -5067,7 +5067,26 @@
     "inceptron": "Inceptron discards content after processing unless the customer enables temporary storage for debugging.",
     "mistral": "Mistral offers zero retention for approved requests to supported APIs. Stored files and agents are outside that scope. Training preferences are separate.",
     "scope": "For message text and replies only. Each company needs its own contract review.",
-    "planned": "Mistral AI · planned direct service",
+    "directMistral": "Mistral AI",
     "criteria": "We prefer providers that commit in writing to discard your text and replies after processing and exclude training. “Reviewed” means Cognos checked that commitment for this model and region. A published policy or an API setting alone is insufficient."
+  },
+  "evidence": {
+    "contractual": "Contractually protected",
+    "policy": "Provider policy confirmed",
+    "pending": "Awaiting confirmation",
+    "contractualDetail": "We checked the settings and agreements for every company on this route. They cover no retention of text after processing and no training on it.",
+    "policyDetail": "The published rules and settings we checked indicate no text retention or training. We’re still confirming contract coverage.",
+    "pendingDetail": "We’re gathering evidence for this route. You can review the available terms below.",
+    "outside": "This request includes more than text. The checks below cover text only.",
+    "scope": "This statement describes the selected route for text and replies. Usage and billing records are separate.",
+    "note": "A snapshot of the evidence available to Cognos. The links open current terms. This is not a record of the final network path or a certificate of deletion.",
+    "download": "Download processing statement",
+    "statement": "Processing statement",
+    "generated": "Generated",
+    "history": "At the time of this message",
+    "model": "Model",
+    "region": "Model region",
+    "until": "Review valid until",
+    "policyReview": "Policy reviewed"
   }
 }

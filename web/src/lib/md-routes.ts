@@ -525,12 +525,15 @@ export const mdRoutes: MdRoute[] = [
       const { lead, sections } = trustPage(path, t);
       return joinParts([
         lead,
-        ...sections.map(({ title, body, links }) =>
+        ...sections.map(({ title, body, links, levels }) =>
           mdSection(
             2,
             title,
             joinParts([
               body,
+              ...(levels ?? []).map(
+                ({ label, description }) => '**' + label + '**\n\n' + description,
+              ),
               ...Object.entries(links ?? {}).map(
                 ([label, href]) => '[' + label + '](' + href + ')',
               ),

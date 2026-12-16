@@ -314,7 +314,7 @@
     "payments": {
       "personalCap": "Persönliches Ausgabenlimit",
       "poolCap": "Gemeinsames Ausgabenlimit",
-      "capHelp": "Das Limit gilt jeden Monat für die Nutzung über dem Guthaben vor Steuern. Mit 0 vermeidest du Zusatzkosten. Ein Limit sperrt Bilder, Websuchen und Anfragen ohne bekannten Höchstpreis.",
+      "capHelp": "Begrenze den monatlichen Mehrverbrauch vor Steuern. Mit 0 € fallen keine Zusatzkosten für die Nutzung an. Ein Limit deaktiviert Bilder, Websuche und Anfragen ohne bekannten Höchstpreis.",
       "noCap": "Zusätzliche Nutzung wird ohne Limit verrechnet.",
       "currentCap": "Monatliche Zusatzkosten bis {{amount}}.",
       "capLabel": "Monatslimit für zusätzliche Nutzung (EUR)",
@@ -364,7 +364,8 @@
       "cancel": "Verlängerung stoppen",
       "resume": "Verlängerung aktivieren",
       "inactive": "Inaktiv",
-      "error": "Prüfe deine Angaben und den Zahlungsstatus vor einem weiteren Versuch."
+      "error": "Prüfe deine Angaben und den Zahlungsstatus vor einem weiteren Versuch.",
+      "preview": "Prüfe vor der Zahlung den Gesamtbetrag. Deine Kartendaten gibst du bei Mollie ein."
     },
     "lock": {
       "body": "Deine Chats bleiben verschlüsselt und lesbar. Wähle einen Tarif, um wieder Nachrichten zu senden.",
@@ -484,13 +485,14 @@
         "title": "Dein Tarif wird aktiviert…"
       },
       "assurances": {
-        "encrypted": {
-          "body": "Wir speichern Zahlungs-Token, niemals Kartennummern.",
-          "title": "Verschlüsselte Abrechnung"
+        "payment": {
+          "body": "Mollie wickelt Kartenzahlungen ab. GoodVat hilft uns, die Steuer zu berechnen und Rechnungen auszustellen.",
+          "title": "Zahlung mit Mollie",
+          "beforeLaunch": "Sobald du bezahlen kannst, wickelt Mollie Kartenzahlungen ab. GoodVat berechnet die Steuer und stellt Rechnungen aus."
         },
-        "noLockIn": {
-          "body": "Wechsle oder kündige jederzeit in den Einstellungen.",
-          "title": "Keine Bindung"
+        "cap": {
+          "body": "Mit einem Limit von 0 € bleibst du im enthaltenen Guthaben. Jedes Limit deaktiviert auch die Websuche und die Bilderstellung.",
+          "title": "Zusatzkosten begrenzen"
         },
         "readable": {
           "body": "Auch wenn dein Abo endet, kannst du deine früheren Chats weiterhin lesen und herunterladen – du kannst nur keine neuen Nachrichten mehr senden.",
@@ -503,7 +505,7 @@
         "text": "Preise in EUR zzgl. anfallender MwSt."
       },
       "guarantee": {
-        "body": "Nicht das Richtige? Kündige jederzeit — dein Tarif läuft bis zum Ende des bezahlten Zeitraums weiter. Beantrage innerhalb von 14 Tagen nach einer Zahlung eine Rückerstattung, und wir erstatten sie vollständig.",
+        "body": "Unter Abrechnung kannst du die Verlängerung stoppen. Beantrage eine Rückerstattung innerhalb von 14 Tagen nach der Zahlung.",
         "title": "14-Tage-Rückerstattungsfenster"
       },
       "intervalAria": "Abrechnungsintervall",
@@ -513,8 +515,8 @@
         "sendingPaused": "Senden pausiert",
         "trialUsedUp": "Testguthaben aufgebraucht"
       },
-      "subtitle": "Deine Daten sind in allen Abos gleich geschützt. Beim Jahresabo sind zwei Monate gratis.",
-      "title": "Privat weitermachen",
+      "subtitle": "Gespeicherte Chats sind in jedem Abo verschlüsselt. Beim Jahresabo zahlst du für zehn Monate.",
+      "title": "Wähle dein Abo",
       "yearly": "Jährlich",
       "offers": {
         "personal": {
@@ -530,7 +532,7 @@
         },
         "pro": {
           "title": "Pro",
-          "tagline": "Für wiederkehrende Aufgaben",
+          "tagline": "Für laufende Projekte",
           "items": {
             "0": "Jeden Monat 15 € Nutzung inklusive",
             "1": "Beliebig viele Projekte und eigene Personas",
@@ -551,7 +553,7 @@
           "annual": "pro Jahr · pro Platz"
         }
       },
-      "rules": "Das Guthaben wird monatlich erneuert. Mehrverbrauch wird auch im Jahresabo jeden Monat automatisch abgerechnet. Preise zzgl. anfallender MwSt.",
+      "rules": "Dein Guthaben gilt jeweils für einen Monat. Mehrverbrauch rechnen wir auch beim Jahresabo monatlich ab. Unter Abrechnung kannst du ein Ausgabenlimit setzen. Preise ohne MwSt.",
       "paused": "Der Kauf ist noch nicht möglich.",
       "limit": "Abolimit erreicht. Vergleiche die enthaltenen Leistungen.",
       "premium": "Diese Funktion ist in Pro und Business enthalten.",
@@ -631,9 +633,9 @@
           "title": "Unterstützung mehrerer Modelle"
         },
         "noRetention": {
-          "medium": "Wir wählen Anbieter, die sich verpflichten, deine Inhalte nicht zum Training zu nutzen. Die Speicherdauer hängt vom Dienst und den Werkzeugen ab.",
-          "small": "Nur geprüfte Anbieter",
-          "title": "Nur geprüfte Anbieter"
+          "medium": "Cognos nutzt deine Chats nicht für KI-Training. Für Training und Aufbewahrung gelten die Bedingungen des gewählten Anbieters.",
+          "small": "Training und Aufbewahrung",
+          "title": "Training und Aufbewahrung"
         },
         "onlyYou": {
           "medium": "Dein Browser öffnet den gespeicherten Chat. Auch ohne Schwärzung behält Cognos keine lesbare Kopie.",
@@ -1211,7 +1213,7 @@
     "privacy": {
       "title": "Datenschutz & Sicherheit",
       "seeDetails": "Datenschutzdetails ansehen",
-      "receipt": "{{model}} · Region des KI-Modells {{region}} · verschlüsselt gespeichert · nicht fürs Training genutzt · automatisch löschen: {{retention}}",
+      "receipt": "{{model}} · Region des KI-Modells {{region}} · verschlüsselt gespeichert · automatisch löschen: {{retention}}",
       "gateway": {
         "ch_only": "Schweiz",
         "eu": "EU",
@@ -1231,8 +1233,8 @@
           "copy": "Du und die Personen, mit denen du den Chat teilst, könnt gespeicherte Nachrichten auf euren Geräten öffnen."
         },
         "training": {
-          "title": "Nicht fürs Training genutzt",
-          "copy": "Wir wählen Anbieter, die sich verpflichten, deine Inhalte nicht zum Training zu nutzen. Die Speicherdauer hängt vom Dienst und den Werkzeugen ab."
+          "title": "Training und Aufbewahrung",
+          "copy": "Cognos nutzt deine Chats nicht für KI-Training. Für Training und Aufbewahrung gelten die Bedingungen des gewählten Anbieters."
         },
         "search": {
           "title": "Suche läuft lokal",
@@ -2250,7 +2252,7 @@
     "reviewed": "Geprüft",
     "unknownHost": "Host unbestätigt",
     "blocked": "Vertragsprüfung und vollständige Datenschutzprüfung erforderlich.",
-    "requesty": "Leitet sichtbaren Text an den Host weiter. Nutzungsdaten enthalten Tokenanzahl und Kosten.",
+    "requesty": "Leitet sichtbaren Text an den Host weiter. Nutzungsdaten enthalten Tokenanzahl und Kosten. Sende über Requesty keine Daten von Kindern, amtlichen Kennnummern oder Kartendaten (§ 8.3).",
     "infomaniak": "Verarbeitet Anfragen in der Schweiz. Die API-Bedingungen schliessen Training aus und erlauben Daten für Abrechnung und Betrieb.",
     "vertex": "Für Zwischenspeicherung, Missbrauchsprüfungen und Suche gelten bei Google eigene Regeln.",
     "azure": "Je nach Konfiguration kann Microsoft auffällige Inhalte zur Prüfung speichern.",
@@ -2259,5 +2261,24 @@
     "inceptron": "Inceptron löscht Inhalte nach der Verarbeitung, ausser die Kundschaft aktiviert eine vorübergehende Speicherung zur Fehlersuche.",
     "mistral": "Mistral bietet für freigegebene Anfragen an unterstützte APIs die Verarbeitung ohne Speicherung an. Gespeicherte Dateien und Agenten sind ausgenommen. Für Training gelten separate Einstellungen.",
     "scope": "Nur für Nachrichtentext und Antworten. Für jedes Unternehmen prüfen wir die Vertragsbedingungen separat."
+  },
+  "evidence": {
+    "contractual": "Vertraglich abgesichert",
+    "policy": "Anbieterrichtlinie bestätigt",
+    "pending": "Bestätigung ausstehend",
+    "contractualDetail": "Wir haben die Einstellungen und Verträge aller beteiligten Anbieter geprüft. Sie schliessen die Aufbewahrung der Texte nach der Verarbeitung und die Nutzung fürs Training aus.",
+    "policyDetail": "Die geprüften Richtlinien und Einstellungen sehen weder Aufbewahrung noch Training vor. Wir klären noch die vertragliche Abdeckung.",
+    "pendingDetail": "Wir sammeln Nachweise für diese Anbieter. Unten findest du die verfügbaren Bedingungen.",
+    "outside": "Diese Anfrage umfasst mehr als Text. Die Prüfungen gelten nur für Text.",
+    "scope": "Diese Übersicht gilt für Texte und Antworten der gewählten Anbieter. Nutzungs- und Abrechnungsdaten sind davon ausgenommen.",
+    "note": "Eine Momentaufnahme der Nachweise von Cognos. Die Links führen zu den aktuellen Bedingungen. Die Übersicht belegt weder den tatsächlichen Übertragungsweg noch die Löschung.",
+    "download": "Verarbeitungsübersicht herunterladen",
+    "statement": "Verarbeitungsübersicht",
+    "generated": "Erstellt",
+    "history": "Zum Zeitpunkt dieser Nachricht",
+    "model": "Modell",
+    "region": "Modellregion",
+    "until": "Prüfung gültig bis",
+    "policyReview": "Richtlinie geprüft"
   }
 }

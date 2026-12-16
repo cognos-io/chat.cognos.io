@@ -14,7 +14,7 @@ alone cannot identify the company handling the data.
   covering Requesty and binding terms for the selected upstream host. One agreement can cover
   both if it explicitly binds both services. Record each party separately. Confirm the
   configured key, aliases, fallback destinations, retries and caching with the provider.
-- **Direct Mistral AI is planned.** Before enabling it, obtain approval for
+- **Direct Mistral AI (opt-in).** Before enabling it, obtain approval for
   [zero retention on supported stateless requests](https://help.mistral.ai/en/articles/347612-can-i-activate-zero-data-retention-zdr).
   Confirm the setting in Admin, check training separately and retain the applicable contract. Review
   the
@@ -70,7 +70,18 @@ never an API key. Set both flags only when supported by the agreement.
 ]
 ```
 
-Use one record per direct route with `infomaniak` as both provider and party.
+The app, Trust page and downloadable statement use the same three levels for text.
+
+- **Contractually protected** requires a current contract review for each party and,
+  for Requesty, current gateway checks. Set `kind` to `contract` or omit it.
+- **Provider policy confirmed** requires current Requesty checks or a direct review
+  with `"kind": "policy"`. Record the source and check the service settings before
+  setting both flags. A policy review never satisfies strict contract mode.
+- **Awaiting confirmation** covers missing or expired evidence. A warning about
+  retention, training or logging takes priority. Tools and files are outside this review.
+
+Use one record per direct route. Use `infomaniak` for both provider and party,
+or `mistral-eu` for the provider and `mistral` for the party.
 For Requesty, use two records with the same route and region. The second party matches
 the host prefix, currently `vertex`, `azure`, `bedrock`, `nebius`, `inceptron` or `mistral`.
 A missing or duplicate match, unknown host, expired review or missing reference leaves

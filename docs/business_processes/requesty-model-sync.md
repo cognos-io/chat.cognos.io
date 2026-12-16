@@ -46,10 +46,11 @@ exactly `eu`. See [web-search](./web-search.md).
 
 ## Retention evidence
 
-New Requesty Models start with `no_retention: false`. Automatic discovery and
-approval in Requesty continue. A separate read-only check uses the complete
-Provider Model ID, including the region, for retention evidence. It ignores the local
-flag, including values on older rows. The catalogue capability matching rules stay the same.
+Discovery stores the retention declaration used for admission. A separate read-only
+check uses the complete Provider Model ID, including the region, and the Account settings
+at Requesty. The API reports `no_retention: true` only when these checks pass. An approved
+route can remain available while these checks are pending unless strict mode is enabled.
+A passing check alone does not establish a contractual guarantee.
 The [operator guide](../legal/requesty-evidence.md) covers evidence, expiry and strict mode.
 
 The optional [contract requirement](../legal/provider-contracts.md) applies after discovery.

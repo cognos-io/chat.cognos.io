@@ -72,6 +72,32 @@ describe('automatic chat starter', () => {
   const global = makeModel({ ...small, id: 'global', privacyTier: 'global' });
   const models = [global, swiss, small];
 
+  it('allows an approved gateway while checks are pending, respecting strict mode and eligibility', () => {
+    const pending = makeModel({
+      ...small,
+      providerId: 'requesty',
+      noRetention: false,
+      verification: {
+        status: 'unknown',
+        logging: 'unknown',
+        retention: 'no',
+        training: 'unknown',
+      },
+    });
+    expect(resolveDefaultModel({ models: [pending] })).toBe(pending);
+    expect(resolveDefaultModel({ models: [pending, swiss] })).toBe(swiss);
+    for (const override of [
+      { isEligible: false },
+      { contractRequired: true },
+      { verification: { ...pending.verification!, strict: true } },
+      { verification: { ...pending.verification!, status: 'warning' as const } },
+    ]) {
+      expect(
+        resolveDefaultModel({ models: [{ ...pending, ...override }] }),
+      ).toBeUndefined();
+    }
+  });
+
   it('prefers a qualifying EU model and respects a saved or Swiss-only choice', () => {
     expect(resolveDefaultModel({ models })).toBe(small);
     expect(resolveDefaultModel({ models, userDefaultId: 'swiss' })).toBe(swiss);

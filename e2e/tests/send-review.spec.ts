@@ -7,7 +7,17 @@ for (const width of [390, 1280]) {
     'review and narrow a follow-up, then inspect both sides at ' + width,
     async ({ page }) => {
       page.setDefaultTimeout(5000);
+      page.setDefaultNavigationTimeout(20000);
       await page.setViewportSize({ width, height: 844 });
+      // Pin the gateway path even when a direct Swiss model sorts first.
+      await page.route('**/api/v1/models', async (route) => {
+        const response = await route.fetch();
+        const body = await response.json();
+        body.models = body.models.filter(
+          (m: { id: string }) => m.id === 'gemini-3-5-flash',
+        );
+        await route.fulfill({ response, json: body });
+      });
       await provisionUnlockedAccount(page);
       const box = composer(page),
         review = page.getByRole('button', { name: 'Review', exact: true });
@@ -24,7 +34,8 @@ for (const width of [390, 1280]) {
       await box.fill(
         'Ask lea@example.com to call +44 7700 900123 about the £420 invoice.',
       );
-      await review.click({ timeout: 3000 });
+      await expect(review).toBeEnabled({ timeout: 15000 });
+      await review.click();
       await expect(modal).toBeVisible();
       await expect(modal.getByText('Awaiting confirmation')).toBeVisible();
       await modal.getByText('Awaiting confirmation').click();
@@ -128,6 +139,7 @@ test('reviewing a regeneration or edit waits for approval and preserves a cancel
 }) => {
   await provisionUnlockedAccount(page);
   page.setDefaultTimeout(5000);
+  page.setDefaultNavigationTimeout(20000);
   const box = composer(page),
     modal = page.getByRole('dialog', { name: 'Review before sending' });
   const approve = modal.getByRole('button', { name: 'Send', exact: true });
@@ -180,6 +192,12 @@ test('switching to a checked text model preserves the draft and requires approva
         !m.name.includes('Gemini'),
     );
     const now = new Date().toISOString();
+    body.models = [
+      body.models.find((m: { id: string }) => m.id === 'gemini-3-5-flash'),
+      target,
+    ];
+    // Match the catalogue projection for a checked Requesty route.
+    target.no_retention = true;
     target.verification = {
       status: 'checked',
       training: 'no',

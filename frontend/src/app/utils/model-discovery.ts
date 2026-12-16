@@ -537,7 +537,13 @@ export function resolveDefaultModel(input: ResolveDefaultInput): Model | undefin
   const capability = input.requiredCapability ?? null;
   const permitted = input.models.filter(
     (model) =>
-      model.noRetention !== false &&
+      // The server approves the route before attaching account-specific checks.
+      // An outstanding review is distinct from a provider reporting retention.
+      (model.noRetention !== false ||
+        (model.providerId === 'requesty' &&
+          model.verification?.status === 'unknown' &&
+          !model.verification.strict &&
+          !model.contractRequired)) &&
       (input.privacyTier !== 'ch_only' || model.privacyTier === 'ch_only') &&
       (input.privacyTier !== 'eu' || model.privacyTier !== 'global'),
   );

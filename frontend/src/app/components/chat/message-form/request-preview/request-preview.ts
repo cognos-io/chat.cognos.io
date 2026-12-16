@@ -22,6 +22,7 @@ import {
   CognosIconComponent,
 } from '@cognos/ui-angular';
 
+import { textEvidence } from '@app/interfaces/model';
 import {
   REDACTION_TYPES,
   TOKEN_RE,
@@ -85,19 +86,14 @@ export class RequestPreview implements OnDestroy {
     if (!this.payload()) return '';
     if (this.contractBlocked()) return 'stop';
     if (this.model().providerId !== 'requesty') return '';
-    const v = this.model().verification;
-    if (!v || !(Date.parse(v.expires_at ?? '') > Date.now()) || v.status === 'unknown')
-      return 'stop';
-    return v.status === 'warning' ? 'warning' : '';
+    const result = textEvidence(this.model());
+    return result.warning ? 'warning' : result.level === 'pending' ? 'stop' : '';
   });
   private readonly contractBlocked = computed(() => {
     this.clock();
     const m = this.model();
     return (
-      !!m.contractRequired &&
-      (!m.isEligible ||
-        !m.processors?.length ||
-        m.processors.some((p) => !(Date.parse(p.expires_at ?? '') > Date.now())))
+      !!m.contractRequired && (!m.isEligible || textEvidence(m).level !== 'contractual')
     );
   });
   protected readonly blocked = computed(
@@ -118,11 +114,7 @@ export class RequestPreview implements OnDestroy {
       return [];
     return this.models
       .visibleTextModels()
-      .filter(
-        (m) =>
-          m.verification?.status === 'checked' &&
-          Date.parse(m.verification.expires_at ?? '') > Date.now(),
-      );
+      .filter((m) => m.isEligible && textEvidence(m).level !== 'pending');
   });
   protected changeModel(id: string) {
     if (!this.alternatives().some((m) => m.id === id)) return;

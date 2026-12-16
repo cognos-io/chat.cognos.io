@@ -181,8 +181,8 @@
     "eyebrow": "Prezzi semplici",
     "titleLine1": "Paghi per l'IA.",
     "titleLine2": "La privacy è inclusa.",
-    "lead": "La stessa privacy per tutti i piani. Con la fatturazione annuale hai due mesi gratis.",
-    "vatNote": "Il credito si rinnova ogni mese. L’utilizzo extra viene addebitato automaticamente ogni mese, anche con i piani annuali. Prezzi IVA esclusa.",
+    "lead": "Le chat salvate sono cifrate con ogni piano. Con il pagamento annuale hai un anno al prezzo di dieci mesi.",
+    "vatNote": "Il credito si rinnova ogni mese. L’uso extra viene fatturato ogni mese anche con i piani annuali. Puoi impostare un limite in Fatturazione. Prezzi IVA esclusa.",
     "roadmap": "Due posti condividono 40 €. Con 47 € di utilizzo, la fattura mensile è di 117 € prima dell’IVA. ",
     "roadmapLink": "Una sola organizzazione, una sola fattura",
     "roadmapAfter": "",
@@ -200,7 +200,7 @@
       },
       "pro": {
         "title": "Pro",
-        "tagline": "Attività ricorrenti",
+        "tagline": "Per i progetti in corso",
         "items": [
           "15 € di utilizzo inclusi al mese",
           "Nessun limite a progetti e profili personalizzati",
@@ -234,7 +234,7 @@
       },
       {
         "title": "Fornitori di modelli e conservazione",
-        "body": "Scegliamo fornitori che si impegnano a non usare i tuoi contenuti per addestrare i modelli. La conservazione dipende dal servizio e dagli strumenti che usi."
+        "body": "Cognos non usa le tue chat per addestrare l’IA. Consulta le condizioni del fornitore scelto per l’addestramento e la conservazione."
       },
       {
         "title": "Dove sono salvate le tue chat",
@@ -1062,7 +1062,7 @@
                 "i fornitori di hosting e backup trattano soprattutto dati archiviati che restano bloccati, oltre a dettagli tecnici come le marche temporali",
                 "il fornitore di pagamenti tratta i dettagli di pagamento e fattura",
                 "il fornitore di e-mail tratta il tuo indirizzo e-mail e le e-mail che ti inviamo",
-                "Cognos e il fornitore elaborano il testo visibile per rispondere. Possono ricevere anche i messaggi e le risposte precedenti. Scegliamo fornitori che si impegnano a non usare i tuoi contenuti per addestrare i modelli. La conservazione dipende dal servizio e dagli strumenti che usi."
+                "Cognos e il fornitore elaborano il testo visibile per rispondere. Possono ricevere anche i messaggi e le risposte precedenti. Cognos non usa le tue chat per addestrare l’IA. Consulta le condizioni del fornitore scelto per l’addestramento e la conservazione."
               ]
             },
             {
@@ -1201,7 +1201,7 @@
               "ul": [
                 "<b>Il tuo dispositivo</b> custodisce le chiavi. Le tue chat vengono sbloccate e lette qui, e da nessun’altra parte.",
                 "<b>I nostri server</b> archiviano le tue chat bloccate, passano il tuo messaggio all’IA e ribloccano la risposta. Non conservano mai una copia che possiamo leggere.",
-                "Cognos e il fornitore elaborano il testo visibile per rispondere. Possono ricevere anche i messaggi e le risposte precedenti. Scegliamo fornitori che si impegnano a non usare i tuoi contenuti per addestrare i modelli. La conservazione dipende dal servizio e dagli strumenti che usi."
+                "Cognos e il fornitore elaborano il testo visibile per rispondere. Possono ricevere anche i messaggi e le risposte precedenti. Cognos non usa le tue chat per addestrare l’IA. Consulta le condizioni del fornitore scelto per l’addestramento e la conservazione."
               ]
             }
           ]
@@ -1435,7 +1435,7 @@
           "Il browser apre la chat salvata. Anche se disattivi l’oscuramento, Cognos non conserva una copia leggibile.",
           "Se attivi l’oscuramento, Cognos controlla la bozza nel browser. Rileggila prima di inviarla. Qualche dato può sfuggire.",
           "Scegli dove viene eseguito il modello. Questa scelta non cambia il luogo in cui le chat sono salvate o quello in cui Cognos elabora le richieste.",
-          "Scegliamo fornitori che si impegnano a non usare i tuoi contenuti per addestrare i modelli. La conservazione dipende dal servizio e dagli strumenti che usi."
+          "Cognos non usa le tue chat per addestrare l’IA. Consulta le condizioni del fornitore scelto per l’addestramento e la conservazione."
         ]
       },
       "pricing": {
@@ -1672,7 +1672,7 @@
                 "ul": [
                   "<b>Il tuo dispositivo</b> custodisce le chiavi. Le tue chat vengono sbloccate e lette qui, e da nessun'altra parte.",
                   "<b>I nostri server</b> conservano le tue chat chiuse a chiave e inoltrano il tuo messaggio all'IA. Non ne conservano mai una copia che possiamo leggere.",
-                  "Cognos e il fornitore elaborano il testo visibile per rispondere. Possono ricevere anche i messaggi e le risposte precedenti. Scegliamo fornitori che si impegnano a non usare i tuoi contenuti per addestrare i modelli. La conservazione dipende dal servizio e dagli strumenti che usi."
+                  "Cognos e il fornitore elaborano il testo visibile per rispondere. Possono ricevere anche i messaggi e le risposte precedenti. Cognos non usa le tue chat per addestrare l’IA. Consulta le condizioni del fornitore scelto per l’addestramento e la conservazione."
                 ]
               },
               {
@@ -4494,7 +4494,7 @@
       "ch": "Per i modelli svizzeri forniti direttamente da Infomaniak, i termini dell’API limitano il trattamento alla richiesta ed escludono l’addestramento. I metadati di utilizzo sono conservati separatamente.",
       "tools": "La ricerca è disattivata finché non la attivi per un messaggio. Gli allegati possono fornire testo o immagini. Verifica l’anteprima. Un motore di ricerca può ricevere una richiesta basata sulla chat.",
       "search": "Ricerca sul web",
-      "training": "Scegliamo fornitori che si impegnano a non usare i tuoi contenuti per addestrare i modelli. La conservazione dipende dal servizio e dagli strumenti che usi.",
+      "training": "Cognos non usa le tue chat per addestrare l’IA. Consulta le condizioni del fornitore scelto per l’addestramento e la conservazione.",
       "updated": "Verificato"
     },
     "country": "Svizzera"
@@ -4515,11 +4515,11 @@
     "direct": "Fornitore diretto · vedi le condizioni sotto",
     "lead": "Le chat salvate sono cifrate. Per rispondere, Cognos e i servizi scelti elaborano il testo visibile. Verifica chi lo riceve e cosa dichiara di conservare.",
     "routes": "Verifica un modello",
-    "guide": "Scegli un modello per vedere quali aziende riceverebbero il testo. Chi sviluppa il modello può essere diverso da chi lo ospita.",
+    "guide": "Scegli un modello per vedere chi elabora il testo. Stiamo raccogliendo le conferme dei fornitori e mostriamo ciò che possiamo verificare in ogni caso.",
     "fail": "Controlli non disponibili. Le impostazioni sono da confermare.",
     "loading": "Verifica delle impostazioni…",
     "method": "Come verifichiamo",
-    "how": "Verifichiamo ogni 15 minuti. In caso di errore rimuoviamo il risultato interessato. I risultati scadono dopo un’ora e la verifica manuale dopo 30 giorni. I dati di utilizzo come numero di token e costi sono conservati separatamente.",
+    "how": "Per Requesty controlliamo le impostazioni e le politiche pubblicate da chi ospita il modello. I risultati dell’API scadono dopo un’ora e le verifiche manuali dopo 30 giorni. I dati di utilizzo sono separati.",
     "our": "Come Cognos tratta i tuoi dati",
     "policy": "Non addestriamo modelli sulle tue chat. La cifratura resta attiva anche senza oscuramento. Attivalo per sostituire i dati rilevati con codici nel browser prima dell’invio. Controlla nell’anteprima se è sfuggito qualcosa.",
     "loggingOff": "Disattivata",
@@ -4535,7 +4535,7 @@
     "contract": "Conservazione zero per contratto",
     "reviewed": "Verificato",
     "unknownHost": "Gestore da confermare",
-    "requesty": "Inoltra il testo visibile al gestore del modello. Registra il numero di token e il costo.",
+    "requesty": "Inoltra il testo visibile al gestore del modello. Registra il numero di token e il costo. Non inviare tramite Requesty dati di minori, identificativi ufficiali o dati di carte di pagamento (§ 8.3).",
     "infomaniak": "Elabora le richieste in Svizzera. Le condizioni escludono l’addestramento e consentono registri per fatturazione e gestione.",
     "vertex": "Google applica regole diverse a cache, controlli sugli abusi e ricerca.",
     "azure": "In base alla configurazione, Microsoft può conservare i contenuti segnalati per verificare eventuali abusi.",
@@ -4544,7 +4544,26 @@
     "inceptron": "Inceptron elimina i contenuti dopo l’elaborazione, salvo se il cliente attiva la conservazione temporanea per il debug.",
     "mistral": "Mistral offre conservazione zero previa approvazione per alcune API. I file salvati e gli agenti sono esclusi. L’addestramento si configura separatamente.",
     "scope": "Solo per il testo dei messaggi e delle risposte. Ogni azienda richiede una verifica contrattuale distinta.",
-    "planned": "Mistral AI · accesso diretto previsto",
+    "directMistral": "Mistral AI",
     "criteria": "Preferiamo fornitori che si impegnano per iscritto a eliminare testi e risposte dopo l’elaborazione e a escluderli dall’addestramento. «Verificato» indica che Cognos ha esaminato l’impegno per questo modello e questa regione. Una politica pubblica o un’impostazione API da sola non basta."
+  },
+  "evidence": {
+    "contractual": "Protezione contrattuale",
+    "policy": "Politica del fornitore confermata",
+    "pending": "In attesa di conferma",
+    "contractualDetail": "Abbiamo verificato le impostazioni e i contratti di ogni fornitore. Escludono la conservazione dei testi dopo l’elaborazione e il loro uso per l’addestramento.",
+    "policyDetail": "Le politiche e le impostazioni verificate indicano che i testi non vengono conservati né usati per l’addestramento. Stiamo verificando la copertura contrattuale.",
+    "pendingDetail": "Stiamo raccogliendo la documentazione di questi fornitori. Puoi consultare le condizioni disponibili qui sotto.",
+    "outside": "La richiesta include altri elementi. Le verifiche riguardano solo il testo.",
+    "scope": "Il rapporto riguarda i testi e le risposte dei fornitori selezionati. I dati di utilizzo e fatturazione sono trattati separatamente.",
+    "note": "Il rapporto riassume le informazioni a disposizione di Cognos. I link rimandano alle condizioni attuali. Non certifica il percorso effettivo dei dati né la loro cancellazione.",
+    "download": "Scarica il rapporto sul trattamento",
+    "statement": "Rapporto sul trattamento",
+    "generated": "Generato il",
+    "history": "Al momento di questo messaggio",
+    "model": "Modello",
+    "region": "Regione del modello",
+    "until": "Verifica valida fino al",
+    "policyReview": "Politica verificata"
   }
 }

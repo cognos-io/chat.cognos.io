@@ -181,8 +181,8 @@
     "eyebrow": "Des tarifs simples",
     "titleLine1": "Payez pour l'IA.",
     "titleLine2": "La confidentialité est offerte.",
-    "lead": "La même confidentialité pour toutes les offres. Deux mois offerts avec la facturation annuelle.",
-    "vatNote": "Le crédit est renouvelé chaque mois. Le dépassement est facturé automatiquement chaque mois, même avec un abonnement annuel. Prix hors TVA applicable.",
+    "lead": "Vos conversations enregistrées sont chiffrées avec chaque offre. Payez douze mois au prix de dix avec la formule annuelle.",
+    "vatNote": "Votre crédit est renouvelé chaque mois. Les dépassements sont facturés chaque mois, même avec la formule annuelle. Fixez un plafond dans Facturation. Prix hors TVA.",
     "roadmap": "Deux places partagent 40 €. Pour 47 € d’utilisation, la facture mensuelle est de 117 € hors TVA. ",
     "roadmapLink": "Une organisation, une facture",
     "roadmapAfter": "",
@@ -200,7 +200,7 @@
       },
       "pro": {
         "title": "Pro",
-        "tagline": "Tâches récurrentes",
+        "tagline": "Pour vos projets réguliers",
         "items": [
           "15 € d’utilisation inclus par mois",
           "Nombre de projets et de personas personnalisés sans limite",
@@ -234,7 +234,7 @@
       },
       {
         "title": "Fournisseurs de modèles et conservation",
-        "body": "Nous choisissons des fournisseurs qui s’engagent à ne pas entraîner leurs modèles avec vos contenus. La conservation dépend du service et des outils utilisés."
+        "body": "Cognos n’utilise pas vos conversations pour entraîner l’IA. Consultez les conditions du fournisseur choisi pour l’entraînement et la conservation."
       },
       {
         "title": "Où sont conservées vos discussions",
@@ -1062,7 +1062,7 @@
                 "les prestataires d’hébergement et de sauvegarde traitent surtout des données stockées qui restent verrouillées, ainsi que des détails techniques comme les horodatages",
                 "le prestataire de paiement traite les détails de paiement et de facturation",
                 "le prestataire d’e-mail traite votre adresse e-mail et les e-mails que nous vous envoyons",
-                "Cognos et le fournisseur traitent le texte visible pour répondre. Des messages et réponses antérieurs peuvent aussi être transmis. Nous choisissons des fournisseurs qui s’engagent à ne pas entraîner leurs modèles avec vos contenus. La conservation dépend du service et des outils utilisés."
+                "Cognos et le fournisseur traitent le texte visible pour répondre. Des messages et réponses antérieurs peuvent aussi être transmis. Cognos n’utilise pas vos conversations pour entraîner l’IA. Consultez les conditions du fournisseur choisi pour l’entraînement et la conservation."
               ]
             },
             {
@@ -1201,7 +1201,7 @@
               "ul": [
                 "<b>Votre appareil</b> détient les clés. Vos conversations sont déverrouillées et lues ici, et nulle part ailleurs.",
                 "<b>Nos serveurs</b> stockent vos conversations verrouillées, transmettent votre message à l’IA, puis reverrouillent la réponse. Ils ne conservent jamais une copie que nous pouvons lire.",
-                "Cognos et le fournisseur traitent le texte visible pour répondre. Des messages et réponses antérieurs peuvent aussi être transmis. Nous choisissons des fournisseurs qui s’engagent à ne pas entraîner leurs modèles avec vos contenus. La conservation dépend du service et des outils utilisés."
+                "Cognos et le fournisseur traitent le texte visible pour répondre. Des messages et réponses antérieurs peuvent aussi être transmis. Cognos n’utilise pas vos conversations pour entraîner l’IA. Consultez les conditions du fournisseur choisi pour l’entraînement et la conservation."
               ]
             }
           ]
@@ -1435,7 +1435,7 @@
           "Votre navigateur ouvre la conversation enregistrée. Même sans masquage, Cognos n’en conserve aucune copie lisible.",
           "Si le masquage est activé, Cognos examine le brouillon dans votre navigateur. Relisez-le avant l’envoi. Certaines données peuvent passer inaperçues.",
           "Choisissez où le modèle fonctionne. Cela ne change ni le lieu de stockage des conversations ni celui où Cognos traite les requêtes.",
-          "Nous choisissons des fournisseurs qui s’engagent à ne pas entraîner leurs modèles avec vos contenus. La conservation dépend du service et des outils utilisés."
+          "Cognos n’utilise pas vos conversations pour entraîner l’IA. Consultez les conditions du fournisseur choisi pour l’entraînement et la conservation."
         ]
       },
       "pricing": {
@@ -1672,7 +1672,7 @@
                 "ul": [
                   "<b>Votre appareil</b> détient les clés. Vos discussions sont déverrouillées et lues ici, et nulle part ailleurs.",
                   "<b>Nos serveurs</b> stockent vos discussions verrouillées et transmettent votre message à l'IA. Ils ne conservent jamais de copie que nous puissions lire.",
-                  "Cognos et le fournisseur traitent le texte visible pour répondre. Des messages et réponses antérieurs peuvent aussi être transmis. Nous choisissons des fournisseurs qui s’engagent à ne pas entraîner leurs modèles avec vos contenus. La conservation dépend du service et des outils utilisés."
+                  "Cognos et le fournisseur traitent le texte visible pour répondre. Des messages et réponses antérieurs peuvent aussi être transmis. Cognos n’utilise pas vos conversations pour entraîner l’IA. Consultez les conditions du fournisseur choisi pour l’entraînement et la conservation."
                 ]
               },
               {
@@ -4498,7 +4498,7 @@
       "ch": "Pour les modèles suisses fournis directement par Infomaniak, les conditions de l’API limitent le traitement à la requête et excluent l’entraînement. Les métadonnées d’utilisation sont conservées séparément.",
       "tools": "La recherche est désactivée sauf si vous l’activez pour un message. Du texte ou des images des pièces jointes peuvent être transmis. Vérifiez l’aperçu. Un moteur de recherche peut recevoir une requête issue de la conversation.",
       "search": "Recherche en ligne",
-      "training": "Nous choisissons des fournisseurs qui s’engagent à ne pas entraîner leurs modèles avec vos contenus. La conservation dépend du service et des outils utilisés.",
+      "training": "Cognos n’utilise pas vos conversations pour entraîner l’IA. Consultez les conditions du fournisseur choisi pour l’entraînement et la conservation.",
       "updated": "Vérifié"
     },
     "country": "Suisse"
@@ -4519,11 +4519,11 @@
     "direct": "Fournisseur direct · voir ses conditions ci-dessous",
     "lead": "Les discussions enregistrées sont chiffrées. Pour répondre, Cognos et les services choisis traitent le texte visible. Vérifiez qui le reçoit et ce que ces services déclarent conserver.",
     "routes": "Vérifier un modèle",
-    "guide": "Choisissez un modèle pour voir quelles sociétés recevraient votre texte. Le développeur du modèle peut différer de son hébergeur.",
+    "guide": "Choisissez un modèle pour savoir qui traite vos textes. Nous recueillons les confirmations des fournisseurs et indiquons ce que nous pouvons vérifier pour chacun.",
     "fail": "Contrôles indisponibles. Ces réglages restent à confirmer.",
     "loading": "Vérification des réglages…",
     "method": "Nos vérifications",
-    "how": "Nous vérifions toutes les 15 minutes. Un échec efface le résultat concerné. Les résultats expirent après une heure et notre examen manuel après 30 jours. Les données d’utilisation comme le nombre de jetons et le coût sont conservées séparément.",
+    "how": "Pour Requesty, nous vérifions les réglages et les règles publiées par l’hébergeur du modèle. Les résultats de l’API expirent après une heure et les vérifications manuelles après 30 jours. Les données d’utilisation sont distinctes.",
     "our": "Comment Cognos traite vos données",
     "policy": "Nous n’entraînons aucun modèle sur vos discussions. Le chiffrement reste actif sans masquage. Activez le masquage pour que votre navigateur remplace les données détectées par des codes avant l’envoi. Vérifiez les éventuels oublis dans l’aperçu.",
     "loggingOff": "Désactivée",
@@ -4539,7 +4539,7 @@
     "contract": "Engagement contractuel de non-conservation",
     "reviewed": "Vérifié",
     "unknownHost": "Hébergeur à confirmer",
-    "requesty": "Transmet le texte visible à l’hébergeur. Les données d’utilisation incluent le nombre de jetons et le coût.",
+    "requesty": "Transmet le texte visible à l’hébergeur. Les données d’utilisation incluent le nombre de jetons et le coût. N’envoyez pas de données d’enfants, d’identifiants officiels ni de données de carte de paiement via Requesty (§ 8.3).",
     "infomaniak": "Traite les demandes en Suisse. Ses conditions excluent l’entraînement et permettent de conserver des données de facturation et d’exploitation.",
     "vertex": "Google applique des règles distinctes au cache, aux contrôles des abus et à la recherche.",
     "azure": "Selon les réglages, Microsoft peut conserver le contenu signalé pour examiner un abus.",
@@ -4548,7 +4548,26 @@
     "inceptron": "Inceptron supprime le contenu après traitement, sauf si le client active la conservation temporaire pour le débogage.",
     "mistral": "Mistral propose la non-conservation sur demande approuvée pour certaines API. Les fichiers stockés et les agents sont exclus. L’entraînement se règle séparément.",
     "scope": "Uniquement pour le texte des messages et des réponses. Chaque société nécessite un examen contractuel distinct.",
-    "planned": "Mistral AI · accès direct prévu",
+    "directMistral": "Mistral AI",
     "criteria": "Nous privilégions les prestataires qui s’engagent par écrit à supprimer vos textes et réponses après traitement et à exclure leur utilisation pour l’entraînement. « Vérifié » signifie que Cognos a examiné cet engagement pour ce modèle et cette région. Une politique publique ou un réglage d’API ne suffit pas."
+  },
+  "evidence": {
+    "contractual": "Protection contractuelle",
+    "policy": "Politique du fournisseur confirmée",
+    "pending": "En attente de confirmation",
+    "contractualDetail": "Nous avons vérifié les réglages et les contrats de chaque prestataire. Ils excluent la conservation des textes après traitement et leur utilisation pour l’entraînement.",
+    "policyDetail": "Les politiques et réglages vérifiés excluent la conservation des textes et leur utilisation pour l’entraînement. Nous vérifions encore la couverture contractuelle.",
+    "pendingDetail": "Nous réunissons les justificatifs pour ces prestataires. Vous pouvez consulter les conditions disponibles ci-dessous.",
+    "outside": "Cette demande inclut d’autres éléments. Les vérifications portent uniquement sur le texte.",
+    "scope": "Ce relevé concerne le texte et les réponses pour les prestataires sélectionnés. Les données d’utilisation et de facturation sont distinctes.",
+    "note": "Ce relevé présente les justificatifs dont dispose Cognos. Les liens renvoient aux conditions actuelles. Il ne certifie ni le trajet réel des données ni leur suppression.",
+    "download": "Télécharger le relevé de traitement",
+    "statement": "Relevé de traitement",
+    "generated": "Généré le",
+    "history": "Au moment de ce message",
+    "model": "Modèle",
+    "region": "Région du modèle",
+    "until": "Vérification valable jusqu’au",
+    "policyReview": "Politique vérifiée"
   }
 }

@@ -181,8 +181,8 @@
     "eyebrow": "Preços simples",
     "titleLine1": "Paga pela IA.",
     "titleLine2": "A privacidade é grátis.",
-    "lead": "A mesma privacidade em todos os planos. A faturação anual inclui dois meses grátis.",
-    "vatNote": "O crédito é renovado mensalmente. A utilização adicional é faturada automaticamente todos os meses, mesmo nos planos anuais. Preços sem IVA aplicável.",
+    "lead": "As conversas guardadas são cifradas em todos os planos. Paga um ano pelo preço de dez meses.",
+    "vatNote": "O saldo renova-se todos os meses. O uso extra é faturado mensalmente, mesmo nos planos anuais. Podes definir um limite em Faturação. Preços sem IVA.",
     "roadmap": "Dois lugares partilham 40 €. Com 47 € de utilização, a fatura mensal é de 117 € antes de IVA. ",
     "roadmapLink": "Uma organização, uma fatura",
     "roadmapAfter": "",
@@ -200,7 +200,7 @@
       },
       "pro": {
         "title": "Pro",
-        "tagline": "Tarefas recorrentes",
+        "tagline": "Para projetos em curso",
         "items": [
           "15 € de utilização incluídos por mês",
           "Sem limite de projetos ou personas personalizadas",
@@ -234,7 +234,7 @@
       },
       {
         "title": "Fornecedores de modelos e conservação",
-        "body": "Escolhemos fornecedores que se comprometem a não treinar os seus modelos com o teu conteúdo. A conservação depende do serviço e das ferramentas que usas."
+        "body": "A Cognos não usa as tuas conversas para treinar a IA. Consulta as condições de treino e conservação do fornecedor escolhido."
       },
       {
         "title": "Onde são guardadas as tuas conversas",
@@ -1062,7 +1062,7 @@
                 "os fornecedores de alojamento e de cópias de segurança tratam sobretudo dados guardados que permanecem bloqueados, além de detalhes técnicos como marcas temporais",
                 "o fornecedor de pagamentos trata os detalhes de pagamento e fatura",
                 "o fornecedor de e-mail trata o teu endereço de e-mail e os e-mails que te enviamos",
-                "A Cognos e o fornecedor processam o texto visível para responder. As mensagens e respostas anteriores também podem ser enviadas. Escolhemos fornecedores que se comprometem a não treinar os seus modelos com o teu conteúdo. A conservação depende do serviço e das ferramentas que usas."
+                "A Cognos e o fornecedor processam o texto visível para responder. As mensagens e respostas anteriores também podem ser enviadas. A Cognos não usa as tuas conversas para treinar a IA. Consulta as condições de treino e conservação do fornecedor escolhido."
               ]
             },
             {
@@ -1207,7 +1207,7 @@
               "ul": [
                 "<b>O teu dispositivo</b> guarda as chaves. As tuas conversas são desbloqueadas e lidas aqui, e em mais lado nenhum.",
                 "<b>Os nossos servidores</b> guardam as tuas conversas bloqueadas, passam a tua mensagem à IA e voltam a bloquear a resposta. Nunca guardam uma cópia que consigamos ler.",
-                "A Cognos e o fornecedor processam o texto visível para responder. As mensagens e respostas anteriores também podem ser enviadas. Escolhemos fornecedores que se comprometem a não treinar os seus modelos com o teu conteúdo. A conservação depende do serviço e das ferramentas que usas."
+                "A Cognos e o fornecedor processam o texto visível para responder. As mensagens e respostas anteriores também podem ser enviadas. A Cognos não usa as tuas conversas para treinar a IA. Consulta as condições de treino e conservação do fornecedor escolhido."
               ]
             }
           ]
@@ -1441,7 +1441,7 @@
           "O teu navegador abre a conversa guardada. Mesmo com a ocultação desativada, a Cognos não conserva uma cópia legível.",
           "Com a ocultação ativa, o Cognos analisa o rascunho no teu navegador. Revê o texto antes do envio. Alguns dados podem passar despercebidos.",
           "Escolhe onde o modelo funciona. Isto não altera o local onde as conversas são guardadas nem onde a Cognos processa os pedidos.",
-          "Escolhemos fornecedores que se comprometem a não treinar os seus modelos com o teu conteúdo. A conservação depende do serviço e das ferramentas que usas."
+          "A Cognos não usa as tuas conversas para treinar a IA. Consulta as condições de treino e conservação do fornecedor escolhido."
         ]
       },
       "pricing": {
@@ -1678,7 +1678,7 @@
                 "ul": [
                   "<b>O teu dispositivo</b> guarda as chaves. As tuas conversas são desbloqueadas e lidas aqui, e em mais lado nenhum.",
                   "<b>Os nossos servidores</b> guardam as tuas conversas trancadas e transmitem a tua mensagem à IA. Nunca guardam uma cópia que consigamos ler.",
-                  "A Cognos e o fornecedor processam o texto visível para responder. As mensagens e respostas anteriores também podem ser enviadas. Escolhemos fornecedores que se comprometem a não treinar os seus modelos com o teu conteúdo. A conservação depende do serviço e das ferramentas que usas."
+                  "A Cognos e o fornecedor processam o texto visível para responder. As mensagens e respostas anteriores também podem ser enviadas. A Cognos não usa as tuas conversas para treinar a IA. Consulta as condições de treino e conservação do fornecedor escolhido."
                 ]
               },
               {
@@ -4497,7 +4497,7 @@
       "ch": "Nos modelos suíços disponibilizados diretamente pela Infomaniak, as condições da API limitam o tratamento ao pedido e excluem o treino. Os metadados de utilização ficam guardados em separado.",
       "tools": "A pesquisa está desligada até a ativares para uma mensagem. Os anexos podem enviar texto ou imagens. Revê a pré-visualização. Um motor de pesquisa pode receber uma consulta baseada na conversa.",
       "search": "Pesquisa na Web",
-      "training": "Escolhemos fornecedores que se comprometem a não treinar os seus modelos com o teu conteúdo. A conservação depende do serviço e das ferramentas que usas.",
+      "training": "A Cognos não usa as tuas conversas para treinar a IA. Consulta as condições de treino e conservação do fornecedor escolhido.",
       "updated": "Revisto"
     },
     "country": "Suíça"
@@ -4518,11 +4518,11 @@
     "direct": "Fornecedor direto · consulta as condições abaixo",
     "lead": "As conversas guardadas são cifradas. Para responder, a Cognos e os serviços escolhidos processam o texto visível. Vê quem o recebe e o que declara guardar.",
     "routes": "Verificar um modelo",
-    "guide": "Escolhe um modelo para veres que empresas receberiam o teu texto. Quem o desenvolve pode não ser quem o aloja.",
+    "guide": "Escolhe um modelo para veres quem trata o teu texto. Estamos a recolher confirmações dos fornecedores e mostramos o que podemos verificar em cada caso.",
     "fail": "Verificações indisponíveis. As definições estão por confirmar.",
     "loading": "A verificar definições…",
     "method": "Como verificamos",
-    "how": "Verificamos a cada 15 minutos. Uma falha elimina o resultado afetado. Os resultados expiram após uma hora e a revisão manual após 30 dias. Os dados de utilização, como o número de tokens e o custo, são guardados em separado.",
+    "how": "Na Requesty verificamos as definições e as políticas publicadas por quem aloja o modelo. Os resultados da API expiram ao fim de uma hora e as verificações manuais ao fim de 30 dias. A utilização é registada em separado.",
     "our": "Como a Cognos trata os teus dados",
     "policy": "Não treinamos modelos com as tuas conversas. A cifragem mantém-se mesmo sem ocultação. Ativa a ocultação para que o navegador substitua os dados detetados por códigos antes do envio. Confirma na pré-visualização se ficou algo de fora.",
     "loggingOff": "Desativado",
@@ -4538,7 +4538,7 @@
     "contract": "Retenção zero por contrato",
     "reviewed": "Revisto",
     "unknownHost": "Fornecedor por confirmar",
-    "requesty": "Envia o texto visível ao fornecedor do modelo. Regista o número de tokens e o custo.",
+    "requesty": "Envia o texto visível ao fornecedor do modelo. Regista o número de tokens e o custo. Não envies dados de menores, identificadores oficiais ou dados de cartões de pagamento através da Requesty (§ 8.3).",
     "infomaniak": "Processa pedidos na Suíça. As condições excluem o treino e permitem registos para faturação e funcionamento.",
     "vertex": "A Google aplica regras distintas à cache, ao controlo de abusos e à pesquisa.",
     "azure": "Consoante a configuração, a Microsoft pode guardar conteúdo sinalizado para investigar abusos.",
@@ -4547,7 +4547,26 @@
     "inceptron": "A Inceptron elimina o conteúdo após o processamento, salvo se o cliente ativar a retenção temporária para diagnóstico.",
     "mistral": "A Mistral oferece retenção zero mediante aprovação para certas API. Os ficheiros guardados e os agentes ficam de fora. O treino é configurado à parte.",
     "scope": "Só para o texto das mensagens e respostas. Cada empresa exige uma revisão contratual própria.",
-    "planned": "Mistral AI · acesso direto previsto",
+    "directMistral": "Mistral AI",
     "criteria": "Preferimos fornecedores que se comprometam por escrito a eliminar textos e respostas após o processamento e a excluí-los do treino. «Revisto» significa que a Cognos verificou esse compromisso para este modelo e região. Uma política pública ou uma definição da API não bastam."
+  },
+  "evidence": {
+    "contractual": "Proteção contratual",
+    "policy": "Política do fornecedor confirmada",
+    "pending": "A aguardar confirmação",
+    "contractualDetail": "Verificámos as definições e os contratos de cada fornecedor. Excluem a conservação dos textos após o tratamento e a sua utilização para treino.",
+    "policyDetail": "As políticas e as definições verificadas indicam que os textos não são conservados nem usados para treino. Estamos a confirmar a cobertura contratual.",
+    "pendingDetail": "Estamos a reunir a documentação destes fornecedores. Podes consultar as condições disponíveis abaixo.",
+    "outside": "Este pedido inclui outros elementos. As verificações abrangem apenas o texto.",
+    "scope": "Este relatório abrange o texto e as respostas dos fornecedores escolhidos. Os registos de utilização e faturação são tratados à parte.",
+    "note": "O relatório reúne a informação disponível para a Cognos. As ligações remetem para as condições atuais. Não comprova o percurso real dos dados nem a sua eliminação.",
+    "download": "Descarregar relatório de tratamento",
+    "statement": "Relatório de tratamento",
+    "generated": "Gerado em",
+    "history": "No momento desta mensagem",
+    "model": "Modelo",
+    "region": "Região do modelo",
+    "until": "Verificação válida até",
+    "policyReview": "Política verificada"
   }
 }

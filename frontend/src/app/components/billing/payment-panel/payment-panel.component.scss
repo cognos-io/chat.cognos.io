@@ -5,7 +5,9 @@ label {
   gap: var(--cog-space-100);
 }
 section {
-  padding: var(--cog-space-200);
+  padding: var(--cog-space-250);
+  border: var(--cog-border-width) solid var(--cog-border);
+  gap: var(--cog-space-150);
   color: var(--cog-text);
   background: var(--cog-surface);
   border-radius: var(--cog-radius-lg);
@@ -27,7 +29,7 @@ input,
 select,
 button {
   padding: var(--cog-space-100);
-  border: 1px solid var(--cog-border);
+  border: var(--cog-border-width) solid var(--cog-border);
   border-radius: var(--cog-radius-sm);
   background: var(--cog-app-bg);
   color: inherit;
@@ -36,6 +38,9 @@ button {
 }
 button {
   cursor: pointer;
+  background: var(--cog-brand);
+  color: var(--cog-on-brand);
+  font-weight: var(--cog-fw-semibold);
 }
 label:has(input[type='checkbox']) {
   grid-template-columns: auto 1fr;
@@ -52,4 +57,71 @@ fieldset label {
 fieldset,
 details[open] summary {
   margin-block: var(--cog-space-150);
+}
+
+:host,
+form,
+section,
+label {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+h2,
+h3,
+p {
+  margin: 0;
+  line-height: var(--cog-lh-body);
+}
+h2 {
+  font-size: var(--cog-fs-h-md);
+  scroll-margin-block: var(--cog-space-300);
+}
+h3 {
+  font-size: var(--cog-fs-h-sm);
+}
+label,
+p {
+  font-size: var(--cog-fs-body-sm);
+}
+p {
+  color: var(--cog-text-subtle);
+}
+legend,
+summary,
+label {
+  font-weight: var(--cog-fw-medium);
+}
+input:not([type='checkbox']),
+select,
+button {
+  min-block-size: var(--cog-space-600);
+  font-size: var(--cog-fs-body);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+input[type='checkbox'] {
+  accent-color: var(--cog-brand);
+}
+button:disabled {
+  opacity: var(--cog-opacity-disabled, 0.55);
+  cursor: default;
+}
+button:enabled:hover {
+  background: var(--cog-brand-hover);
+}
+:is(summary, button, input, select, h2):focus-visible {
+  outline: var(--cog-border-width-strong) solid var(--cog-brand);
+  outline-offset: var(--cog-space-025);
+}
+.total {
+  background: var(--cog-shell-highlight);
+  padding: var(--cog-space-150);
+  border-radius: var(--cog-radius-sm);
+  color: var(--cog-text);
+}
+.total strong {
+  font-size: var(--cog-fs-h-sm);
+}
+[role='alert'] {
+  color: var(--cog-danger-text);
 }

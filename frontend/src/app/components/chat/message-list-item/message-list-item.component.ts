@@ -189,7 +189,21 @@ import { ProviderChecks } from '../provider-checks';
                   <app-provider-checks
                     [processors]="data.processors"
                     [evidence]="data.verification"
-                    [historical]="true"
+                    [recordedAt]="message.createdAt.getTime()"
+                    [name]="data.served_model_name || ''"
+                    [provider]="
+                      data.served_provider_name || data.served_provider_id || ''
+                    "
+                    [host]="data.served_host"
+                    [region]="data.served_hosting_region"
+                    [extras]="
+                      !!(
+                        data.request_scope?.search ||
+                        data.request_scope?.files ||
+                        data.attachments?.length ||
+                        data.citations?.length
+                      )
+                    "
                   />
                 }
                 @if (data.request_scope; as scope) {

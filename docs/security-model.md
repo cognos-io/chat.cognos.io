@@ -71,7 +71,11 @@ Approved providers must have:
 
 - explicit approval
 - documented data-region information
-- confirmed **no data retention**
+- documented evidence for the retention policy of the selected route
+
+Model admission and contractual evidence are separate. A declaration or a settings
+check cannot establish contract coverage. The [evidence guide](legal/provider-contracts.md)
+explains the three levels and how to require reviewed agreements before processing text.
 
 ## 3. What the server can and cannot see
 
@@ -736,7 +740,7 @@ flowchart LR
     store[("Ciphertext at rest")]
   end
 
-  subgraph provider["AI provider - no retention"]
+  subgraph provider["AI provider - route policy applies"]
     llm["Sees placeholders only:<br/>aliases [M3], never real IDs;<br/>[[PII_…]] tokens, never originals"]
   end
 

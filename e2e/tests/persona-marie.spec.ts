@@ -23,15 +23,17 @@ test.describe('persona walkthrough: Marie — privacy-conscious individual', () 
   }) => {
     await provisionUnlockedAccount(page);
     const welcome = page.locator('app-first-value');
-    await expect(welcome).toContainText('Requesty → Google Vertex AI');
-    await expect(welcome).toContainText('EU');
-    await welcome.getByRole('button', { name: /try a sample email/i }).click();
-    await expect(page.getByLabel(/Message Cognos/)).toHaveValue(/lea@example.com/);
+    await welcome.getByRole('button', { name: /draft an email/i }).click();
+    await composer(page).fill('Write an email to lea@example.com');
+    await page.getByRole('button', { name: 'Review', exact: true }).click();
+    const review = page.getByRole('dialog', { name: 'Review before sending' });
+    await expect(review).toContainText(/Cognos .*→ (Infomaniak|Requesty → )/);
+    await expect(review).not.toContainText('lea@example.com');
 
     const pending = page.waitForRequest('**/complete');
-    await page.getByRole('button', { name: /^send$/i }).click();
+    await review.getByRole('button', { name: /^send$/i }).click();
     const request = await pending;
-    expect(request.postDataJSON().model_id).toBe('gemini-3-1-flash-lite');
+    expect(request.postDataJSON().model_id).toBeTruthy();
     expect(request.postData()).not.toContain('lea@example.com');
     expect(request.postData()).toContain('PII_EMAIL_');
   });

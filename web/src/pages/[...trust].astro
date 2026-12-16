@@ -29,10 +29,13 @@ const tabs=comparison?Object.entries(comparisons).map(([id,label])=>({
   navLabel={eyebrow} tocLabel={t('pages.tocLabel')} tabs={tabs}
   updatedLabel={dated?t('trust.data.updated'):undefined} updatedValue={dated?'2026-12-16':undefined}
   asideItems={page.sections.map(({title,policy},i)=>({label:title,href:policy?'#'+policy:'#section-'+(i+1)}))}>
-  {page.sections.map(({title,body,links,policy},i)=>(
+  {page.sections.map(({title,body,links,policy,levels},i)=>(
     <section id={policy || 'section-'+(i+1)}>
       <h2><span class="text-page__section-number">{i+1}</span>{title}</h2>
       <p>{body}</p>
+      {levels && <dl class="evidence">
+        {levels.map(({label,description})=><div><dt>{label}</dt><dd>{description}</dd></div>)}
+      </dl>}
       {path==='/trust' && i===0 && <ProviderChecks t={t} lang={lang} />}
       {links && <p class="sources">{Object.entries(links).map(([label,href])=>(
         <a href={href}>{label} <Icon name="ArrowUpRight" size={15}/></a>
@@ -50,6 +53,9 @@ const tabs=comparison?Object.entries(comparisons).map(([id,label])=>({
 </TextPage>
 <style>
   section {scroll-margin-block-start:var(--cog-space-1000, 6rem)}
+  .evidence div { border-top:var(--cog-border-width) solid var(--cog-border); padding-block:var(--cog-space-150); }
+  .evidence dt { font-weight:var(--cog-fw-semibold); }
+  .evidence dd { margin:var(--cog-space-050) 0 0; line-height:var(--cog-lh-body); }
   .sources { display:flex; flex-wrap:wrap; gap:var(--cog-space-100) var(--cog-space-250); }
   .sources a { display:inline-flex; align-items:center; gap:var(--cog-space-050); overflow-wrap:anywhere; }
   .next { margin-block:var(--cog-space-400); }

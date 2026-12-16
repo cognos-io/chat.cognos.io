@@ -314,7 +314,7 @@
     "payments": {
       "personalCap": "Personal spending cap",
       "poolCap": "Shared spending cap",
-      "capHelp": "The cap applies each month above the allowance, before tax. Set 0 to prevent extras. A cap blocks images, web searches and requests without a known maximum cost.",
+      "capHelp": "Set a monthly limit for usage above your allowance, before tax. Set it to €0 to avoid extra usage charges. A cap disables images, web search and requests without a known maximum cost.",
       "noCap": "Extra usage is billed without a cap.",
       "currentCap": "Monthly extras capped at {{amount}}.",
       "capLabel": "Monthly cap on extra usage (EUR)",
@@ -364,7 +364,8 @@
       "cancel": "Stop renewal",
       "resume": "Resume renewal",
       "inactive": "Inactive",
-      "error": "Check your details and payment status before trying again."
+      "error": "Check your details and payment status before trying again.",
+      "preview": "Review the total before you pay. You’ll enter your card details on Mollie’s site."
     },
     "lock": {
       "body": "Your chats stay encrypted and readable. Choose a plan to start sending again.",
@@ -484,13 +485,14 @@
         "title": "Activating your plan…"
       },
       "assurances": {
-        "encrypted": {
-          "body": "We store payment tokens, never card numbers.",
-          "title": "Encrypted billing"
+        "payment": {
+          "body": "Mollie handles card payments. GoodVat helps calculate tax and issue invoices.",
+          "title": "Payment with Mollie",
+          "beforeLaunch": "When checkout opens, Mollie will handle card payments and GoodVat will calculate tax and issue invoices."
         },
-        "noLockIn": {
-          "body": "Switch plans or cancel from settings anytime.",
-          "title": "No lock-in"
+        "cap": {
+          "body": "Set a €0 cap to stay within your allowance. A cap also disables web search and image generation.",
+          "title": "Limit extra charges"
         },
         "readable": {
           "body": "Even if your subscription stops, you can still read and download your past chats - you just can't send new messages.",
@@ -503,7 +505,7 @@
         "text": "Prices in EUR, plus applicable VAT."
       },
       "guarantee": {
-        "body": "Not the right fit? Cancel anytime - your plan runs to the end of what you've paid for. Ask for a refund within 14 days of a payment and we refund it in full.",
+        "body": "You can stop renewal in Billing. To request a refund, contact us within 14 days of payment.",
         "title": "14-day refund window"
       },
       "intervalAria": "Billing interval",
@@ -513,8 +515,8 @@
         "sendingPaused": "Sending paused",
         "trialUsedUp": "Trial credits used up"
       },
-      "subtitle": "All plans include the same privacy protections. Annual billing gives you two months free.",
-      "title": "Keep going, privately",
+      "subtitle": "Your saved chats are encrypted on every plan. Pay yearly for the price of ten months.",
+      "title": "Choose your plan",
       "yearly": "Yearly",
       "offers": {
         "personal": {
@@ -530,7 +532,7 @@
         },
         "pro": {
           "title": "Pro",
-          "tagline": "Recurring work",
+          "tagline": "For ongoing projects",
           "items": {
             "0": "€15 of usage included each month",
             "1": "No limit on Projects or custom Personas",
@@ -551,7 +553,7 @@
           "annual": "per year · per seat"
         }
       },
-      "rules": "Usage resets monthly. Extra usage is billed automatically each month, even on annual plans. Prices exclude applicable VAT.",
+      "rules": "Your allowance resets monthly. We bill extra usage each month, even on annual plans. Set a spending cap in Billing to limit extras. Prices exclude VAT.",
       "paused": "Paid checkout is not open yet.",
       "limit": "Plan limit reached. Compare plans to see what is included.",
       "premium": "This feature is included in Pro and Business.",
@@ -631,9 +633,9 @@
           "title": "Multi-model support"
         },
         "noRetention": {
-          "medium": "We choose providers that agree not to train on your content. Retention depends on the service and tools you use.",
-          "small": "Approved providers only",
-          "title": "Approved providers only"
+          "medium": "Cognos doesn’t train AI on your chats. Check the selected provider’s terms for training and retention.",
+          "small": "Training and retention",
+          "title": "Training and retention"
         },
         "onlyYou": {
           "medium": "Your browser opens the saved chat. Cognos keeps no copy it can read, even with redaction off.",
@@ -1211,7 +1213,7 @@
     "privacy": {
       "title": "Privacy & security",
       "seeDetails": "See privacy details",
-      "receipt": "{{model}} · AI model region {{region}} · stored encrypted · not used for training · auto-delete: {{retention}}",
+      "receipt": "{{model}} · AI model region {{region}} · stored encrypted · auto-delete: {{retention}}",
       "gateway": {
         "ch_only": "Switzerland",
         "eu": "EU",
@@ -1231,8 +1233,8 @@
           "copy": "You and the people you share the chat with can open saved messages on your devices."
         },
         "training": {
-          "title": "Not used for training",
-          "copy": "We choose providers that agree not to train on your content. Retention depends on the service and tools you use."
+          "title": "Training and retention",
+          "copy": "Cognos doesn’t train AI on your chats. Check the selected provider’s terms for training and retention."
         },
         "search": {
           "title": "Search runs locally",
@@ -2250,7 +2252,7 @@
     "reviewed": "Reviewed",
     "unknownHost": "Host unconfirmed",
     "blocked": "A contract review and complete privacy checks are required.",
-    "requesty": "Forwards visible text to the model host. Usage records include token counts and cost.",
+    "requesty": "Forwards visible text to the model host. Usage records include token counts and cost. Keep children’s data, government identifiers and payment card details out of requests sent through Requesty (§8.3).",
     "infomaniak": "Processes requests in Switzerland. Its API terms exclude training and allow records for billing and operations.",
     "vertex": "Google’s rules vary for caching, abuse checks and search.",
     "azure": "Microsoft may keep flagged content for an abuse review, depending on the setup.",
@@ -2259,5 +2261,24 @@
     "inceptron": "Inceptron discards content after processing unless the customer enables temporary storage for debugging.",
     "mistral": "Mistral offers zero retention for approved requests to supported APIs. Stored files and agents are outside that scope. Training preferences are separate.",
     "scope": "For message text and replies only. Each company needs its own contract review."
+  },
+  "evidence": {
+    "contractual": "Contractually protected",
+    "policy": "Provider policy confirmed",
+    "pending": "Awaiting confirmation",
+    "contractualDetail": "We checked the settings and agreements for every company on this route. They cover no retention of text after processing and no training on it.",
+    "policyDetail": "The published rules and settings we checked indicate no text retention or training. We’re still confirming contract coverage.",
+    "pendingDetail": "We’re gathering evidence for this route. You can review the available terms below.",
+    "outside": "This request includes more than text. The checks below cover text only.",
+    "scope": "This statement describes the selected route for text and replies. Usage and billing records are separate.",
+    "note": "A snapshot of the evidence available to Cognos. The links open current terms. This is not a record of the final network path or a certificate of deletion.",
+    "download": "Download processing statement",
+    "statement": "Processing statement",
+    "generated": "Generated",
+    "history": "At the time of this message",
+    "model": "Model",
+    "region": "Model region",
+    "until": "Review valid until",
+    "policyReview": "Policy reviewed"
   }
 }

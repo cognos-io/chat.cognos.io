@@ -5,31 +5,28 @@ interface Props { t: Translator; lang: Lang }
 const { t, lang } = Astro.props;
 ---
 <div class="provider-checks" data-checks={JSON.stringify(t.raw('checks'))} data-lang={lang} data-processing={JSON.stringify(t.raw('processing'))}
-     data-url={APP_URL+'/api/v1/public/models?view=trust'}>
+     data-evidence={JSON.stringify(t.raw('evidence'))} data-url={APP_URL+'/api/v1/public/models?view=trust'}>
   <select hidden aria-label={t('checks.routes')}></select>
   <div role="status" aria-live="polite" aria-atomic="true">
-    <div class="chain"></div>
     <strong>{t('checks.fail')}</strong>
+    <p class="reason"></p>
+    <div class="chain"></div>
     <dl></dl>
     <small></small>
   </div>
+  <button hidden type="button" class="btn btn-outline">{t('evidence.download')}</button>
 </div>
 
 <script>
-  type Answer = 'yes' | 'no' | 'unknown';
-  interface Party {name:string; policy:string;reviewed_at?:string;expires_at?:string;}
-  interface Row {
-    processors?:Party[];
-    name: string; provider: string; host: string; region: string;
-    verification: null | {
-      status: 'checked' | 'warning' | 'unknown';
-      logging: Answer; retention: Answer; training: Answer;
-      checked_at?: string; reviewed_at?: string; expires_at?: string;
-    };
-  }
+  import {assess, downloadStatement, fields, type Route as Row} from '@cognos/ui/processing';
   async function render(root: HTMLElement) {
     const t:Record<string,string> = JSON.parse(root.dataset.checks!);
     const labels:Record<string,string>=JSON.parse(root.dataset.processing!);
+    const words:Record<string,string>=JSON.parse(root.dataset.evidence!);
+    const reason=root.querySelector<HTMLElement>('.reason')!;
+    const download=root.querySelector('button')!;
+    const dictionary:Record<string,Record<string,string>>={checks:t,evidence:words,processing:labels};
+    const translate=(key:string)=>{const [section,id]=key.split('.');return dictionary[section][id]};
     const chain=root.querySelector<HTMLElement>('.chain')!;
     const select=root.querySelector('select')!;
     const status=root.querySelector('strong')!;
@@ -71,10 +68,16 @@ const { t, lang } = Astro.props;
         window.clearTimeout(expiry);
         list.replaceChildren();
         const row=rows[Number(select.value)];
-        const v=row.verification;
+        const result=assess(row);
+        const v=result.v;
+        status.textContent=words[result.level];
+        reason.textContent=result.warning?t.warning:words[result.reason];
+        download.onclick=()=>downloadStatement(row,root.dataset.lang!,translate);
+        download.hidden=false;
         chain.replaceChildren();
         const parties=row.processors??[];
-        let expires=Infinity;
+        const remaining=result.expires-Date.now();
+        if(Number.isFinite(remaining))expiry=window.setTimeout(show,Math.min(2147483647,remaining+1));
         if(parties.length){
           const heading=document.createElement('b');
           heading.textContent=labels.chain;
@@ -83,7 +86,7 @@ const { t, lang } = Astro.props;
           const contracts=document.createElement('dl');
           const title=document.createElement('b');
           title.textContent=labels.contract;
-          for(const party of parties){
+          for(const {party,contract,policy,reviewed} of result.reviews){
             path.append(' → ');
             const linked=/^[a-z]+$/.test(party.policy) && document.getElementById(party.policy);
             const name=party.name||labels.unknownHost;
@@ -97,12 +100,8 @@ const { t, lang } = Astro.props;
             const dt=document.createElement('dt');
             const dd=document.createElement('dd');
             dt.textContent=name;
-            const remaining=Date.parse(party.expires_at??'')-Date.now();
-            const reviewed=Date.parse(party.reviewed_at??'');
-            if(linked && remaining>0 && reviewed<=Date.now()){
-              dd.textContent=labels.reviewed+' · '+date(party.reviewed_at);
-              expires=Math.min(expires,remaining);
-            }else dd.textContent=t.missing;
+            dd.textContent=contract?labels.reviewed+' · '+date(reviewed):t.missing;
+            if(policy)dt.textContent+=' · '+words.policyReview+' · '+date(reviewed);
             line.append(dt,dd);
             contracts.append(line);
           }
@@ -110,26 +109,14 @@ const { t, lang } = Astro.props;
           scope.textContent=labels.scope;
           chain.append(heading,path,title,contracts,scope);
         }
-        note.textContent='';
-        if(!v){
-          status.textContent=parties.length?'':t.missing;
-          if(Number.isFinite(expires))expiry=window.setTimeout(show,Math.min(2147483647,expires+1));
-          return;
-        }
-        const left=Date.parse(v?.expires_at??'')-Date.now();
-        const current=left>0 && left<=3600000 ? v:null;
-        const checked=current?.status==='checked' && current.logging==='no' &&
-          current.retention==='no' && current.training==='no' && current.reviewed_at && current.checked_at;
-        status.textContent=checked?t.checked:current?.status==='warning'?t.warning:t.unknown;
-        for(const key of ['logging','retention','training'] as const){
-          const value=current?.[key];
+        note.textContent=t.limit;
+        if(!row.verification)return;
+        for(const key of fields){
+          const value=v?.[key];
           put(t[key],value==='no'?t[key+'Off']:value==='yes'?t[key+'On']:t.missing);
         }
-        put(t.api,date(current?.checked_at));
-        put(t.review,date(current?.reviewed_at));
-        note.textContent=checked?t.limit:t.caution;
-        if(current)expires=Math.min(expires,left);
-        if(Number.isFinite(expires))expiry=window.setTimeout(show,Math.min(2147483647,expires+1));
+        put(t.api,date(v?.checked_at));
+        put(t.review,date(v?.reviewed_at));
       }
       select.value=String(Math.max(0,rows.findIndex(r=>r.verification)));
       show();
@@ -137,6 +124,8 @@ const { t, lang } = Astro.props;
       select.onchange=show;
     }catch{
       chain.replaceChildren();
+      download.hidden=true;
+      reason.textContent='';
       status.textContent=t.fail;
       list.replaceChildren();
       select.hidden=true;
@@ -161,7 +150,11 @@ select{
   background:var(--cog-surface);color:inherit;
   border:var(--cog-border-width) solid var(--cog-border);border-radius:var(--cog-radius-sm);
 }
-select:focus-visible{outline:var(--cog-border-width-strong) solid var(--cog-brand);outline-offset:var(--cog-space-025)}
+button[hidden]{display:none}
+button{margin-top:var(--cog-space-200);white-space:normal;max-width:100%;height:auto;}
+.reason{margin-block:var(--cog-space-100)}
+strong{font-size:var(--cog-fs-h-sm)}
+select:focus-visible,button:focus-visible{outline:var(--cog-border-width-strong) solid var(--cog-brand);outline-offset:var(--cog-space-025)}
 strong{display:block;margin-block:var(--cog-space-150)}
 strong:empty,.chain:empty{display:none}
 .chain{margin-block:var(--cog-space-200)}

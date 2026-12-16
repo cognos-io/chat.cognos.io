@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { assess } from '@cognos/ui/processing';
+
 import { Tag } from './tag';
 
 export const PrivacyTier = z.enum(['ch_only', 'eu', 'global']);
@@ -16,6 +18,8 @@ export type Pricing = z.infer<typeof Pricing>;
 
 export const Processor = z.object({
   policy: z.string(),
+  policy_reviewed_at: z.string().optional(),
+  policy_expires_at: z.string().optional(),
   name: z.string(),
   reviewed_at: z.string().optional(),
   expires_at: z.string().optional(),
@@ -136,3 +140,15 @@ export const loadingModel: Model = {
   reasoningEfforts: [],
   isEligible: false,
 };
+
+export function textEvidence(m: Model) {
+  return assess({
+    name: m.displayName || m.name,
+    provider: m.providerName || m.providerId,
+    host: m.modelHost,
+    region: m.hostingRegion,
+    processors: m.processors,
+    verification: m.verification,
+    extras: !m.supportsTextCompletion,
+  });
+}

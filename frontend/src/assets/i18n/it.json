@@ -314,7 +314,7 @@
     "payments": {
       "personalCap": "Limite di spesa personale",
       "poolCap": "Limite di spesa condiviso",
-      "capHelp": "Il limite mensile riguarda l’uso extra prima delle imposte. Imposta 0 per evitare costi extra. Il limite blocca immagini, ricerche web e richieste senza costo massimo noto.",
+      "capHelp": "Limita la spesa mensile extra prima delle imposte. Imposta 0 € per evitare costi di utilizzo extra. Il limite disattiva le immagini, la ricerca web e le richieste senza costo massimo noto.",
       "noCap": "L’uso extra viene fatturato senza limite.",
       "currentCap": "Spesa extra massima di {{amount}} al mese.",
       "capLabel": "Limite mensile per l’uso extra (EUR)",
@@ -364,7 +364,8 @@
       "cancel": "Annulla rinnovo",
       "resume": "Riattiva rinnovo",
       "inactive": "Inattivo",
-      "error": "Controlla i dati e lo stato del pagamento prima di riprovare."
+      "error": "Controlla i dati e lo stato del pagamento prima di riprovare.",
+      "preview": "Controlla il totale prima di pagare. Inserirai i dati della carta sul sito di Mollie."
     },
     "lock": {
       "body": "Le tue chat restano cifrate e leggibili. Scegli un piano per ricominciare a inviare messaggi.",
@@ -484,13 +485,14 @@
         "title": "Attivazione del tuo piano…"
       },
       "assurances": {
-        "encrypted": {
-          "body": "Memorizziamo token di pagamento, mai i numeri di carta.",
-          "title": "Fatturazione cifrata"
+        "payment": {
+          "body": "Mollie gestisce i pagamenti con carta. GoodVat ci aiuta a calcolare le imposte e a emettere fatture.",
+          "title": "Pagamento con Mollie",
+          "beforeLaunch": "Quando i pagamenti saranno disponibili, Mollie gestirà i pagamenti con carta. GoodVat calcolerà le imposte ed emetterà le fatture."
         },
-        "noLockIn": {
-          "body": "Cambia piano o disdici dalle impostazioni quando vuoi.",
-          "title": "Nessun vincolo"
+        "cap": {
+          "body": "Imposta un limite di 0 € per usare solo il credito incluso. Qualsiasi limite disattiva anche la ricerca sul web e la creazione di immagini.",
+          "title": "Limita le spese extra"
         },
         "readable": {
           "body": "Anche se il tuo abbonamento termina, puoi sempre leggere e scaricare le chat precedenti: semplicemente non puoi più inviare nuovi messaggi.",
@@ -503,7 +505,7 @@
         "text": "Prezzi in EUR più IVA applicabile."
       },
       "guarantee": {
-        "body": "Non fa per te? Disdici quando vuoi — il tuo piano resta attivo fino alla fine del periodo pagato. Chiedi un rimborso entro 14 giorni da un pagamento e te lo rimborsiamo per intero.",
+        "body": "Puoi interrompere il rinnovo in Fatturazione. Per chiedere un rimborso, contattaci entro 14 giorni dal pagamento.",
         "title": "Finestra di rimborso di 14 giorni"
       },
       "intervalAria": "Intervallo di fatturazione",
@@ -513,8 +515,8 @@
         "sendingPaused": "Invio in pausa",
         "trialUsedUp": "Crediti di prova esauriti"
       },
-      "subtitle": "La stessa privacy per tutti i piani. Con la fatturazione annuale hai due mesi gratis.",
-      "title": "Continua, in privato",
+      "subtitle": "Le chat salvate sono cifrate con ogni piano. Con il pagamento annuale hai un anno al prezzo di dieci mesi.",
+      "title": "Scegli il tuo piano",
       "yearly": "Annuale",
       "offers": {
         "personal": {
@@ -530,7 +532,7 @@
         },
         "pro": {
           "title": "Pro",
-          "tagline": "Attività ricorrenti",
+          "tagline": "Per i progetti in corso",
           "items": {
             "0": "15 € di utilizzo inclusi al mese",
             "1": "Nessun limite a progetti e profili personalizzati",
@@ -551,7 +553,7 @@
           "annual": "all’anno · per posto"
         }
       },
-      "rules": "Il credito si rinnova ogni mese. L’utilizzo extra viene addebitato automaticamente ogni mese, anche con i piani annuali. Prezzi IVA esclusa.",
+      "rules": "Il credito si rinnova ogni mese. L’uso extra viene fatturato ogni mese anche con i piani annuali. Puoi impostare un limite in Fatturazione. Prezzi IVA esclusa.",
       "paused": "Gli acquisti non sono ancora disponibili.",
       "limit": "Hai raggiunto il limite. Confronta le funzioni dei piani.",
       "premium": "Questa funzione è inclusa in Pro e Business.",
@@ -631,9 +633,9 @@
           "title": "Supporto multi-modello"
         },
         "noRetention": {
-          "medium": "Scegliamo fornitori che si impegnano a non usare i tuoi contenuti per addestrare i modelli. La conservazione dipende dal servizio e dagli strumenti che usi.",
-          "small": "Solo fornitori approvati",
-          "title": "Solo fornitori approvati"
+          "medium": "Cognos non usa le tue chat per addestrare l’IA. Consulta le condizioni del fornitore scelto per l’addestramento e la conservazione.",
+          "small": "Addestramento e conservazione",
+          "title": "Addestramento e conservazione"
         },
         "onlyYou": {
           "medium": "Il browser apre la chat salvata. Anche se disattivi l’oscuramento, Cognos non conserva una copia leggibile.",
@@ -1211,7 +1213,7 @@
     "privacy": {
       "title": "Privacy e sicurezza",
       "seeDetails": "Vedi i dettagli sulla privacy",
-      "receipt": "{{model}} · Regione del modello di IA {{region}} · archiviato cifrato · non usato per l’addestramento · eliminazione automatica: {{retention}}",
+      "receipt": "{{model}} · Regione del modello di IA {{region}} · archiviato cifrato · eliminazione automatica: {{retention}}",
       "gateway": {
         "ch_only": "Svizzera",
         "eu": "UE",
@@ -1231,8 +1233,8 @@
           "copy": "Tu e le persone con cui condividi la chat potete aprire i messaggi salvati sui vostri dispositivi."
         },
         "training": {
-          "title": "Non usato per l’addestramento",
-          "copy": "Scegliamo fornitori che si impegnano a non usare i tuoi contenuti per addestrare i modelli. La conservazione dipende dal servizio e dagli strumenti che usi."
+          "title": "Addestramento e conservazione",
+          "copy": "Cognos non usa le tue chat per addestrare l’IA. Consulta le condizioni del fornitore scelto per l’addestramento e la conservazione."
         },
         "search": {
           "title": "La ricerca è locale",
@@ -2250,7 +2252,7 @@
     "reviewed": "Verificato",
     "unknownHost": "Gestore da confermare",
     "blocked": "Servono la verifica del contratto e controlli completi sulla privacy.",
-    "requesty": "Inoltra il testo visibile al gestore del modello. Registra il numero di token e il costo.",
+    "requesty": "Inoltra il testo visibile al gestore del modello. Registra il numero di token e il costo. Non inviare tramite Requesty dati di minori, identificativi ufficiali o dati di carte di pagamento (§ 8.3).",
     "infomaniak": "Elabora le richieste in Svizzera. Le condizioni escludono l’addestramento e consentono registri per fatturazione e gestione.",
     "vertex": "Google applica regole diverse a cache, controlli sugli abusi e ricerca.",
     "azure": "In base alla configurazione, Microsoft può conservare i contenuti segnalati per verificare eventuali abusi.",
@@ -2259,5 +2261,24 @@
     "inceptron": "Inceptron elimina i contenuti dopo l’elaborazione, salvo se il cliente attiva la conservazione temporanea per il debug.",
     "mistral": "Mistral offre conservazione zero previa approvazione per alcune API. I file salvati e gli agenti sono esclusi. L’addestramento si configura separatamente.",
     "scope": "Solo per il testo dei messaggi e delle risposte. Ogni azienda richiede una verifica contrattuale distinta."
+  },
+  "evidence": {
+    "contractual": "Protezione contrattuale",
+    "policy": "Politica del fornitore confermata",
+    "pending": "In attesa di conferma",
+    "contractualDetail": "Abbiamo verificato le impostazioni e i contratti di ogni fornitore. Escludono la conservazione dei testi dopo l’elaborazione e il loro uso per l’addestramento.",
+    "policyDetail": "Le politiche e le impostazioni verificate indicano che i testi non vengono conservati né usati per l’addestramento. Stiamo verificando la copertura contrattuale.",
+    "pendingDetail": "Stiamo raccogliendo la documentazione di questi fornitori. Puoi consultare le condizioni disponibili qui sotto.",
+    "outside": "La richiesta include altri elementi. Le verifiche riguardano solo il testo.",
+    "scope": "Il rapporto riguarda i testi e le risposte dei fornitori selezionati. I dati di utilizzo e fatturazione sono trattati separatamente.",
+    "note": "Il rapporto riassume le informazioni a disposizione di Cognos. I link rimandano alle condizioni attuali. Non certifica il percorso effettivo dei dati né la loro cancellazione.",
+    "download": "Scarica il rapporto sul trattamento",
+    "statement": "Rapporto sul trattamento",
+    "generated": "Generato il",
+    "history": "Al momento di questo messaggio",
+    "model": "Modello",
+    "region": "Regione del modello",
+    "until": "Verifica valida fino al",
+    "policyReview": "Politica verificata"
   }
 }

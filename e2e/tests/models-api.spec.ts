@@ -67,12 +67,15 @@ test.describe('models catalogue API', () => {
       expect(
         body.models.find((model) => model.id === 'gemini-3-5-flash'),
       ).toMatchObject({
-        provider_name: 'Requesty → Google Vertex AI',
+        provider_name: 'Requesty',
+        model_host: 'Google Vertex AI',
         privacy_tier: 'eu',
-        no_retention: true,
+        no_retention: false,
+        verification: { status: 'unknown' },
       });
       for (const model of body.models) {
-        expect(model.no_retention).toBe(true);
+        // The mock has approved hosts but no account-specific logging attestation.
+        expect(model.no_retention).toBe(model.provider_id !== 'requesty');
         // Required, structurally significant fields the frontend depends
         // on for selection + display.
         expect(model.id).toBeTruthy();

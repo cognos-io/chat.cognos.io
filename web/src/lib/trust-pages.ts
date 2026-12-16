@@ -1,3 +1,5 @@
+import { sources } from '@cognos/ui/processing';
+
 import { COMPANY, CONTACT_EMAILS } from '../config';
 import type { Translator } from '../i18n/ui';
 
@@ -39,6 +41,7 @@ const comparisonSources = {
 };
 
 interface Section {
+  levels?: { label: string; description: string }[];
   policy?: string;
   title: string;
   body: string;
@@ -74,6 +77,10 @@ export function trustPage(path: string, t: Translator): TrustPage {
         {
           title: t('checks.method'),
           body: t('checks.how') + ' ' + t('checks.limit'),
+          levels: ['contractual', 'policy', 'pending'].map((level) => ({
+            label: t('evidence.' + level),
+            description: t('evidence.' + level + 'Detail'),
+          })),
           links: {
             'Requesty · API':
               'https://docs.requesty.ai/api-reference/endpoint/manage-apikey/manage-api-key-get',
@@ -127,8 +134,9 @@ export function trustPage(path: string, t: Translator): TrustPage {
           title: 'Requesty',
           body: tr('data.gateway') + ' ' + t('processing.requesty'),
           links: {
+            ...sources['requesty'],
             [t('footer.company.privacy')]: 'https://www.requesty.ai/privacy',
-            [t('footer.company.terms')]: 'https://www.requesty.ai/terms',
+
             'Requesty · ZDR': 'https://docs.requesty.ai/features/data-privacy',
             'Requesty · Approved Models':
               'https://docs.requesty.ai/features/approved-models',
@@ -190,19 +198,17 @@ export function trustPage(path: string, t: Translator): TrustPage {
           title: 'Infomaniak',
           body: tr('data.ch'),
           links: {
-            'Infomaniak · API §6':
+            ...sources['infomaniak'],
+            'Infomaniak · API §6 (EN)':
               'https://welcome.infomaniak.com/api/components/cgu/latest?id=87&locale=en_GB#page=3',
           },
         },
         {
           policy: 'mistral',
-          title: t('processing.planned'),
+          title: t('processing.directMistral'),
           body: t('processing.mistral'),
           links: {
-            'Mistral AI · ZDR':
-              'https://help.mistral.ai/en/articles/347612-can-i-activate-zero-data-retention-zdr',
-            'Mistral AI · FAQ':
-              'https://help.mistral.ai/en/articles/347629-where-do-you-store-my-data-or-my-organization-s-data',
+            ...sources['mistral'],
           },
         },
         {
