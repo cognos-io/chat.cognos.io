@@ -19,7 +19,7 @@ E2E_POCKETBASE_DIR=$(mktemp -d) \
   E2E_POCKETBASE_URL=https://127.0.0.1:8097 \
   E2E_AI_MOCK_URL=http://127.0.0.1:18087 \
   E2E_AI_MOCK_HEALTH_URL=http://127.0.0.1:18087/health \
-  pnpm --dir e2e exec playwright test billing-api.spec.ts organisations-api.spec.ts hosted-billing.spec.ts persona-sophie.spec.ts --workers=2
+  pnpm --dir e2e exec playwright test billing-api.spec.ts organisations-api.spec.ts hosted-billing.spec.ts web-search-api.spec.ts persona-sophie.spec.ts --workers=2
 ```
 
 Replace `--workers=2` with `--headed --workers=1` to watch or run `just e2e-api` for the API suite.
@@ -40,6 +40,29 @@ Only use invented details. Do not upload logs or traces.
 - Run
   `(cd backend && go test ./internal/billing/... ./internal/mollie/... ./internal/goodvat/... ./db/...)`
   for billing arithmetic, provider contracts and migrations.
+
+### Financial correctness
+
+Run from the repository root. These tests use local fixtures without provider credentials.
+
+```sh
+(cd backend && go test -race ./internal/billing -rapid.checks=1000 -count=1)
+(cd backend && go test ./internal/handler ./cmd/api -run 'Test(CompactionSumsRetryCharges|CompletionsUseFXRate|DeferredAnnualUsage|BusinessSeatRenewal)' -count=1)
+```
+
+- The FX fixture simulates a weekend, a feed outage and recovery. Mock and off modes
+  use `BILLING_FX_RATE_FALLBACK_USD_EUR` (default 0.92). In provider test mode, allow HTTPS
+  to `api.frankfurter.dev`. Compare the stored `fx_rate_usd_eur` with the
+  [USD/EUR feed](https://api.frankfurter.dev/v2/rate/USD/EUR) at refresh. Investigate
+  repeated `USD/EUR refresh failed` warnings. Never reprice old rows.
+- Keep `COGNOS_BILLING_MARGIN_BPS=2500`. Verify Requesty's reported USD cost against
+  an invoice for synthetic Usage. The default assumes the 5% fee is included. Set
+  `COGNOS_BILLING_REQUESTY_REPORTS_LIST=true` only for fee-exclusive reports.
+  Both fixtures give €1.15 customer cost and €0.966 supplier cost at USD 1 list and 0.92 FX.
+  If the catalogue includes fees or reporting varies by route, keep checkout off until corrected.
+- The annual Pro fixture closes €1.99 and €0.01 of excess without provider calls. At term
+  end it adds €0.01 of final excess. Expect €392.01 on renewal or €2.01 on cancellation
+  before tax. Repeated payment confirmation leaves one invoice and zero deferred balance.
 
 ### Caps and scheduled downgrades
 

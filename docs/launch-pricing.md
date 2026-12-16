@@ -58,6 +58,9 @@ must preserve existing work and the ability to retrieve it.
   the allowance. Offer an optional hard spending cap. Explain automatic overage before checkout.
 - For a full month, excess Usage is `max(0, metered Usage - monthly allowance)`. Multiply the
   Business allowance by billed Seats before subtracting. Keep each Organisation separate.
+- Defer standalone monthly excess below €2 before tax until renewal or cancellation. Collect it in
+  full at term end.
+  [See the billing rules](./business_processes/billing-plan-management.md#small-standalone-charges).
 - A Personal Account using €6 owes €29. A Pro Account using €23 owes €47.
   Two Business Seats using €35 and €12 share €40 and owe €117 together. An annual
   Pro Account with the same €23 of Usage owes only €8 extra for that month.

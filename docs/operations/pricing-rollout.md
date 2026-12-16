@@ -1,6 +1,6 @@
 # Implement the launch Plans
 
-OP-040 · Working checklist · 15 December 2026
+OP-040 · Working checklist · 16 December 2026
 
 The [accepted price and entitlement table](../launch-pricing.md) defines the outcome. This
 checklist tracks work through launch. Paid checkout remains disabled.
@@ -95,18 +95,25 @@ These details affect customer bills or access. They are separate from the agreed
 
 ## 3. Meter and settle each month exactly once
 
-- [ ] Replace `USDToCHF` in `backend/internal/billing/fx_rate.go` with a USD-to-EUR rate.
-  Update the live feed, cache, fallback configuration and deployment examples together.
-  Record the EUR per USD rate with each charge. Use it for reconciliation without repricing
-  old Usage. Test stale and inverted quotes, missing rates and estimates at the spending cap.
-  With USD 1 of list cost and €0.92 per dollar, 25% markup yields €1.15 of metered Usage.
-  Keep fixed Plan fees in EUR and convert MRR to CHF separately for reporting.
-- [ ] Trace `gateway/bifrost_client.go` through `billing.Service.CalculateCost` and
-  `EstimateUpperBoundCost`. Compare a synthetic Requesty invoice and reported total against
-  catalogue rates. Establish whether each input includes the fee before normalising it.
-  Keep supplier cost separate from the list-price basis. Apply 2,500 basis points once.
-  Check config overrides, cached tokens, images, compaction and web search, including the
-  existing search floor and open points OP-029 and OP-030.
+### Financial correctness before recovery work
+
+- [x] Fetch the [Frankfurter USD/EUR reference rate](https://frankfurter.dev/) daily.
+  Validate the currency pair and observation date. Bound retries during outages. Keep mock
+  tests offline. Use the same rate for the reservation and the final ledger entry.
+- [x] Test a USD 1 list price against a synthetic USD 1.05 Requesty invoice. Mark up the list price
+  once. Preserve supplier totals across retries. Verify estimates and cached input accounting.
+- [x] Carry standalone monthly excess below €2 until term end. Test the threshold,
+  cancellation and replay. Show the balance separately and explain it in all six languages.
+
+### Release evidence
+
+- [ ] Verify the deployed FX fallback and markup settings. Reconcile a sample ledger entry
+  using its stored EUR per USD rate. At €0.92 per dollar, USD 1 list costs €1.15 in Usage.
+  Keep Plan fees in EUR. Translate MRR to CHF separately for reporting.
+- [ ] Compare a Requesty invoice to the catalogue and reported totals for text, cached tokens and
+      images. Confirm the fee basis setting before launch. Validate the per-search fee and image
+      costs under OP-029 and OP-030. See the
+      [runbook](../billing-ops-runbook.md#financial-correctness).
 - [ ] Replace the shared minimum-commit assumption in `billing/payg.go`.
   Pass the period's allowance into `ComputeCycleSummary` and `ComputeOrgCycleSummary`.
   Persist period boundaries, price version and Seat changes. Aggregate millionths of a cent before

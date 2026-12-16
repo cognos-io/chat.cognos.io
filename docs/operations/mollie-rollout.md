@@ -1,11 +1,24 @@
 # Move Cognos billing to Mollie and GoodVat
 
-OP-005 · Pre-launch implementation plan · 15 December 2026
+OP-005 · Pre-launch implementation plan · 16 December 2026
 
 **Scope agreed.** Implement direct billing after the [pricing rollout](./pricing-rollout.md). There
 are no live customers. Break the billing API and replace test fixtures as needed. Skip
 customer transfer, subscription imports, dual billing and legacy checkout compatibility.
 Charge customers worldwide in EUR only. Keep the [six offers](../launch-pricing.md) intact.
+
+## Remaining delivery order
+
+1. Financial correctness. [Local checks](../billing-ops-runbook.md#financial-correctness)
+   cover the daily FX feed, supplier fees and small standalone balances. Verify provider
+   totals and deferred invoice timing before launch.
+2. Recovery. Reconcile failed overage on prepaid Plans, retries, refunds and access changes.
+3. Notifications. Deduplicate Usage warnings. Send payment and recovery emails and alert
+   operators about stalled jobs and unmatched transactions.
+4. Infrastructure. Replace legacy checkout and CHF settings, mount test credentials and
+   exercise Mollie and GoodVat with synthetic purchases on the deployed test stack.
+5. Launch decision. Reconcile invoices, credits and payouts. Verify merchant approval,
+   registrations, filing responsibilities and public wording before enabling live charges.
 
 ## Selected approach
 
@@ -199,6 +212,8 @@ never moves an allowance boundary. Examples below exclude tax and assume no prio
 | Monthly Pro renews after 23 Usage            | 39 next month + 8 excess           |     47 |
 | Annual Pro starts                            | Full year, 15 allowance each month |    390 |
 | Annual Pro closes month 1 at 10 Usage        | Unused 5 expires                   |      0 |
+| Annual Pro closes a month at 16.99 Usage     | Carry 1.99 to term end             |      0 |
+| Annual Pro closes a month at 17 Usage        | 17 less 15                         |      2 |
 | Annual Pro closes month 2 at 23 Usage        | 23 less 15                         |      8 |
 | Annual Pro renews after 23 Usage in month 12 | 390 next year + 8 excess           |    398 |
 | Same annual Pro cancels at term end instead  | Last 8 excess only                 |      8 |
@@ -211,12 +226,12 @@ never moves an allowance boundary. Examples below exclude tax and assume no prio
 - [ ] Close each period once. Zero due means no debit. At renewal combine prior excess
   and the next base fee on one itemised invoice. Keep separate line periods and tax amounts.
   Twelve monthly allowances never become one annual pool. Bill only assigned Usage once.
-- [ ] Proposed small-charge rule for approval. Invoice monthly. If a standalone balance is
-  below the viable collection threshold, carry the debt into the next collection and show it
-  separately. Never roll unused allowance forward. Agree a maximum deferral and final write-off
-  rule before enabling deferral. Otherwise collect every positive supported amount monthly.
-  For a net overage X, contribution before other costs is 0.16 × X minus actual payment fees
-  and settlement FX, assuming Requesty costs 1.05 times list and Cognos charges 1.25 times list.
+- [x] Defer each standalone monthly excess below €2 before tax until renewal or cancellation.
+  Record it on that month's closed statement. Show the sum separately. At term end collect
+  the full sum with any final excess and renewal fee. Never carry an allowance forward.
+  Quote and invoice deferred Usage at collection.
+- [ ] Verify invoice timing and tax treatment of deferred Usage with the adviser before
+  live collection, including changes of address, registration and tax rate.
 - [ ] Preview and confirm changes. For an annual Seat added halfway through a term, charge
   the remaining term fraction of EUR 550 and add only the remaining month fraction of EUR 20
   to that month's pool. Apply the same principle to Plan upgrades. Avoid charging a new full
