@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -290,11 +291,19 @@ func TestPaymentReviewHolds(t *testing.T) {
 
 // Verify both the next base fee and a seven-euro overage through recovery.
 func recoveryServer(t *testing.T, app *tests.TestApp, fee int64, today time.Time) *billing.Payments {
+	return recoveryForLines(t, app, today, []int64{fee, 700}, nil)
+}
+
+func recoveryForLines(t *testing.T, app *tests.TestApp, today time.Time, lines []int64, quotes *atomic.Int32) *billing.Payments {
+	var total int64
+	for _, line := range lines {
+		total += line
+	}
 	var payment mollie.Payment
 	return reviewPayments(t, app, func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/mollie/payments":
-			if err := json.NewDecoder(r.Body).Decode(&payment); err != nil || payment.Amount != mollie.EUR(fee+700) {
+			if err := json.NewDecoder(r.Body).Decode(&payment); err != nil || payment.Amount != mollie.EUR(total) {
 				t.Error("wrong recovery amount")
 				w.WriteHeader(400)
 				return
@@ -311,25 +320,94 @@ func recoveryServer(t *testing.T, app *tests.TestApp, fee int64, today time.Time
 			_ = json.NewEncoder(w).Encode(payment)
 			return
 		case "/goodvat/transactions":
-			gross := goodvat.EUR(fee + 700)
+			gross := goodvat.EUR(total)
 			doc := goodvat.Document{ID: "inv", Number: "1", Kind: "INVOICE", PDF: "http://" + r.Host + "/documents/inv", NetAmount: gross, TaxAmount: goodvat.EUR(0), TotalAmount: gross, TransactionID: "sale", TestMode: true}
 			_ = json.NewEncoder(w).Encode(goodvat.Sale{ID: "sale", ExternalID: payment.Metadata.Reference, TestMode: true, Currency: "EUR", Subtotal: gross, TotalTax: doc.TaxAmount, Total: gross, Documents: []goodvat.Document{doc}})
 			return
 		}
-		var cart goodvat.Cart
-		if err := json.NewDecoder(r.Body).Decode(&cart); err != nil || len(cart.Items) != 2 {
-			t.Error("expected two lines")
+		if quotes != nil {
+			quotes.Add(1)
+		}
+		if r.URL.Path != "/goodvat/tax/calculate" {
+			t.Errorf("unexpected provider path %s", r.URL.Path)
 			w.WriteHeader(400)
 			return
 		}
-		q := goodvat.Quote{InvoiceSubtotal: goodvat.EUR(fee + 700), TotalTax: goodvat.EUR(0), GrandTotal: goodvat.EUR(fee + 700)}
+		var cart goodvat.Cart
+		if err := json.NewDecoder(r.Body).Decode(&cart); err != nil || len(cart.Items) != len(lines) {
+			t.Errorf("expected %d lines", len(lines))
+			w.WriteHeader(400)
+			return
+		}
+		q := goodvat.Quote{InvoiceSubtotal: goodvat.EUR(total), TotalTax: goodvat.EUR(0), GrandTotal: goodvat.EUR(total)}
 		for i, line := range cart.Items {
 			n, _ := line.Amount.Cents()
-			if n != []int64{fee, 700}[i] {
+			if n != lines[i] {
 				t.Errorf("line %d: got %d cents", i, n)
 			}
 			q.LineItems = append(q.LineItems, goodvat.RatedLine{ID: line.ID, TaxAmount: goodvat.EUR(0), TotalAmountWithTax: line.Amount, ZeroTaxReason: "EXEMPT"})
 		}
 		_ = json.NewEncoder(w).Encode(q)
 	})
+}
+
+func TestDeferredAnnualUsage(t *testing.T) {
+	for _, cancel := range []bool{false, true} {
+		t.Run(map[bool]string{true: "end", false: "renew"}[cancel], func(t *testing.T) {
+			app := setupTestApp(t)
+			defer app.Cleanup()
+			now := time.Now().UTC()
+			end := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
+			anchor := end.AddDate(-1, 0, 0)
+			subject := "account:" + testUserID
+			insertContract(t, app, subject, billing.Terms{Plan: billing.PlanTypePro, Interval: "annual", Seats: 1}, anchor, end.AddDate(0, -2, 0), end)
+			if cancel {
+				if _, err := app.DB().NewQuery("UPDATE billing_contracts SET cancel=1").Execute(); err != nil {
+					t.Fatal(err)
+				}
+			}
+			// Two closes below the floor. Even after the sum reaches EUR 2 it
+			// stays earmarked for term end. The final month costs one extra cent.
+			for i, v := range []int{1699, 1501, 1501} {
+				seedUsageRow(t, app, []string{"usagedirect0001", "usagedirect0002", "usagedirect0003"}[i], testUserID, "model", v, end.AddDate(0, i-2, 0).Add(-time.Hour).Format("2006-01-02 15:04:05.000Z"))
+			}
+			if _, err := app.DB().NewQuery("UPDATE balance_transactions SET plan_type='pro'").Execute(); err != nil {
+				t.Fatal(err)
+			}
+			fee := int64(39000)
+			if cancel {
+				fee = 0
+			}
+			var quotes atomic.Int32
+			lines := []int64{1, 200}
+			if !cancel {
+				lines = append([]int64{fee}, lines...)
+			}
+			p := recoveryForLines(t, app, now, lines, &quotes)
+			for i, carry := range []int64{199, 200, 0, 0} {
+				if err := p.Run(); err != nil {
+					t.Fatal(err)
+				}
+				h, err := p.History(subject)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if i < 2 && (quotes.Load() != 0 || h.Outstanding != 0) || i >= 2 && (quotes.Load() != 1 || h.Outstanding != fee+201) || h.DeferredCents != carry {
+					t.Fatalf("close %d: quotes=%d outstanding=%d deferred=%d, want deferred=%d", i, quotes.Load(), h.Outstanding, h.DeferredCents, carry)
+				}
+			}
+			if _, err := p.Recover(t.Context(), subject, false); err != nil {
+				t.Fatal(err)
+			}
+			for range 2 {
+				if err := p.Reconcile(t.Context(), "tr_recovery"); err != nil {
+					t.Fatal(err)
+				}
+			}
+			h, err := p.History(subject)
+			if err != nil || h.DeferredCents != 0 || h.Outstanding != 0 || len(h.Invoices) != 1 || h.Invoices[0].Gross != fee+201 || (h.Reset == 0) != cancel || quotes.Load() != 1 {
+				t.Fatalf("unexpected settlement after replay %+v, %v", h, err)
+			}
+		})
+	}
 }

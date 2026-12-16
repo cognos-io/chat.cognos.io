@@ -65,16 +65,29 @@ func TestScheduledDowngradeProperty(t *testing.T) {
 		terms := Terms{Plan: PlanTypePro, Seats: 1, Interval: "annual"}
 		c := contract{Anchor: anchor, Due: boundary(anchor, 1), Renewal: boundary(anchor, 12), Choice: "{}", Subject: "account:test"}
 		previous := anchor
+		var carried, total, billed int64
 		for i := 1; i <= 12; i++ {
 			usage := rapid.Int64Range(0, 5000).Draw(t, "monthlyUsage")
 			next, err := renewalTerms(nil, c, terms)
 			if err != nil {
 				t.Fatal(err)
 			}
-			d := nextStatement(c, next, usage, terms.allowance())
+			d := nextStatement(c, next, usage, terms.allowance(), carried)
 			want := max(usage-1500, 0)
+			total += want
+			billed += d.Net
+			if i < 12 && want < 200 {
+				if d.DeferredCents != want {
+					t.Fatal("lost monthly excess")
+				}
+				carried += d.DeferredCents
+				want = 0
+			}
 			if i == 12 {
-				want += 29000
+				want += 29000 + carried
+				if billed != total+29000 {
+					t.Fatal("annual collection does not conserve excess")
+				}
 			}
 			if d.From != previous || d.Next <= c.Due || d.Net != want || (next.Plan == PlanTypePersonal) != (i == 12) {
 				t.Fatalf("incorrect statement at month %d", i)

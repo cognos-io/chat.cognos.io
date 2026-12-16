@@ -17,7 +17,10 @@ func TestDirectStatement(t *testing.T) {
 	}{
 		{"monthly base and excess", PlanTypePersonal, "monthly", 1, 1234, 3134, 1, false},
 		{"annual base prepaid", PlanTypePro, "annual", 1, 1500, 0, 1, false},
-		{"annual excess only", PlanTypePro, "annual", 1, 1525, 25, 1, false},
+		{"small annual excess waits", PlanTypePro, "annual", 1, 1699, 0, 1, false},
+		{"threshold collected", PlanTypePro, "annual", 1, 1700, 200, 1, false},
+		{"tiny final excess", PlanTypePro, "annual", 1, 1501, 1, 12, true},
+		{"pooled deferred", PlanTypeBusiness, "annual", 2, 4199, 0, 2, true},
 		{"annual renewal with excess", PlanTypePro, "annual", 1, 2300, 39800, 12, false},
 		{"final excess", PlanTypePro, "annual", 1, 2300, 800, 12, true},
 		{"no early annual expiry", PlanTypeBusiness, "annual", 2, 3999, 0, 1, true},
@@ -32,7 +35,7 @@ func TestDirectStatement(t *testing.T) {
 			if tt.cancel {
 				c.Cancel = 1
 			}
-			d := nextStatement(c, terms, tt.used, terms.allowance())
+			d := nextStatement(c, terms, tt.used, terms.allowance(), 0)
 			if d.Net != tt.want || d.From != boundary(anchor, tt.month-1) {
 				t.Fatal(d.Net, d.From)
 			}
