@@ -153,7 +153,7 @@ test('exhausting the trial locks the composer and shows the in-chat banners', as
   await expect(page.getByPlaceholder('Write a message')).toBeVisible();
 
   const composer = page.getByLabel(
-    'Message Cognos — stored encrypted; sent to your provider to reply',
+    'Message Cognos - stored encrypted; sent to your provider to reply',
   );
   await composer.fill('This should trip the plan gate');
   await page.getByRole('button', { name: 'Send' }).click();
@@ -191,7 +191,7 @@ test('inactive users keep read access but cannot send', async ({ page }) => {
   await expect(page.getByText('Sending is paused')).toBeVisible();
   await expect(
     page.getByLabel(
-      'Message Cognos — stored encrypted; sent to your provider to reply',
+      'Message Cognos - stored encrypted; sent to your provider to reply',
     ),
   ).toHaveCount(0);
   // No trial card for a non-trial plan.
@@ -216,9 +216,7 @@ test('a locked banner CTA opens the pricing page', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Choose a plan' }).click();
   await expect(page).toHaveURL(/\/pricing/);
-  await expect(
-    page.getByRole('heading', { name: 'Keep going, privately' }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Choose your plan' })).toBeVisible();
 });
 
 test('an overdue payment rolls back the outgoing turn and opens payment recovery', async ({
@@ -248,11 +246,9 @@ test('an overdue payment rolls back the outgoing turn and opens payment recovery
   );
   await page.goto('/c/conv_overdue');
   await loaded;
-  await expect(
-    page.getByText('Get started by sending a message using the composer below.'),
-  ).toBeVisible();
+  await expect(page.getByRole('textbox', { name: /Message Cognos/ })).toBeEditable();
   await page
-    .getByLabel('Message Cognos — stored encrypted; sent to your provider to reply')
+    .getByLabel('Message Cognos - stored encrypted; sent to your provider to reply')
     .fill('overdue test turn');
   await page.getByRole('button', { name: 'Send' }).click();
   await expect(page.getByText("We couldn't take your last payment")).toBeVisible();
@@ -283,11 +279,9 @@ test('a cap restores the draft without disabling the composer', async ({ page })
   );
   await page.goto('/c/conv_capped');
   await loaded;
-  await expect(
-    page.getByText('Get started by sending a message using the composer below.'),
-  ).toBeVisible();
+  await expect(page.getByRole('textbox', { name: /Message Cognos/ })).toBeEditable();
   await page
-    .getByLabel('Message Cognos — stored encrypted; sent to your provider to reply')
+    .getByLabel('Message Cognos - stored encrypted; sent to your provider to reply')
     .fill('capped test turn');
   await page.getByRole('button', { name: 'Send' }).click();
   await expect(page.getByText(/This request could exceed/)).toBeVisible();

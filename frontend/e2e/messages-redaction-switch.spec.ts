@@ -455,7 +455,7 @@ test('redacted values persist across a switch after sending in-session', async (
   await expect(page.getByRole('heading', { name: 'Money chat' })).toBeVisible();
 
   const composer = page.getByLabel(
-    'Message Cognos — stored encrypted; sent to your provider to reply',
+    'Message Cognos - stored encrypted; sent to your provider to reply',
   );
   await composer.fill(`Please transfer to ${iban}`);
   await page.getByRole('button', { name: 'Send' }).click();

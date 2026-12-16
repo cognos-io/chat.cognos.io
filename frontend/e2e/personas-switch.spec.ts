@@ -186,7 +186,7 @@ test('switches persona multiple times within one conversation', async ({ page })
   await expect(page.getByRole('heading', { name: 'Switch test' })).toBeVisible();
 
   const composer = page.getByLabel(
-    'Message Cognos — stored encrypted; sent to your provider to reply',
+    'Message Cognos - stored encrypted; sent to your provider to reply',
   );
 
   const chips = page.getByRole('group', { name: 'Quick persona switch' });

@@ -111,7 +111,7 @@ test('disabling redaction in settings turns it off for future messages', async (
   );
 
   const composer = page.getByLabel(
-    'Message Cognos — stored encrypted; sent to your provider to reply',
+    'Message Cognos - stored encrypted; sent to your provider to reply',
   );
 
   // Default ON: detection flags the email.

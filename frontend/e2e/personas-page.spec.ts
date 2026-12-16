@@ -168,7 +168,7 @@ test('keeps the chat sidebar and closes on Escape', async ({ page }) => {
   // Start on the chat home and open personas from the current assistant.
   await page.goto('/');
   const composer = page.getByLabel(
-    'Message Cognos — stored encrypted; sent to your provider to reply',
+    'Message Cognos - stored encrypted; sent to your provider to reply',
   );
   await expect(composer).toBeVisible();
 

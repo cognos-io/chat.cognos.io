@@ -492,7 +492,7 @@ test('project instructions are prepended to the chat system prompt', async ({
     await expect(page.getByRole('heading', { name: 'Policy chat' })).toBeVisible();
 
     const composer = page.getByLabel(
-      'Message Cognos — stored encrypted; sent to your provider to reply',
+      'Message Cognos - stored encrypted; sent to your provider to reply',
     );
     await composer.fill('Draft a memo.');
     await page.getByRole('button', { name: 'Send' }).click();
@@ -664,7 +664,7 @@ test('PII in project instructions is redacted before reaching the model and hydr
   await expect(page.getByRole('heading', { name: 'Policy chat' })).toBeVisible();
 
   await page
-    .getByLabel('Message Cognos — stored encrypted; sent to your provider to reply')
+    .getByLabel('Message Cognos - stored encrypted; sent to your provider to reply')
     .fill('Draft the memo.');
   await page.getByRole('button', { name: 'Send' }).click();
 
