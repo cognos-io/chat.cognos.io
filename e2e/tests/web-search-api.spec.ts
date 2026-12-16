@@ -206,18 +206,17 @@ test.beforeAll(async () => {
 });
 
 test.describe('web search /conversations/{id}/complete API', () => {
-  test('capable model + default on: citations + anchors stream and persist encrypted', async () => {
+  test('capable model + explicit opt-in: citations + anchors stream and persist encrypted', async () => {
     const user = await provisionApiUser();
     try {
       const { conversationID, keyPair } = await createConversationWithRealKey(user);
 
-      // No web_search field → defaults on. A capable Requesty model → the tool
-      // goes on the wire, which the mock reflects with web-search events.
       const res = await user.api.post(
         `/api/v1/conversations/${conversationID}/complete`,
         {
           data: {
             model_id: WEB_SEARCH_MODEL_ID,
+            web_search: true,
             persona_id: DEFAULT_PERSONA_ID,
             system_prompt: DEFAULT_SYSTEM_PROMPT,
             messages: [{ role: 'user', content: 'what is the minimum wage' }],
@@ -291,6 +290,7 @@ test.describe('web search /conversations/{id}/complete API', () => {
         {
           data: {
             model_id: WEB_SEARCH_MODEL_ID,
+            web_search: true,
             persona_id: DEFAULT_PERSONA_ID,
             system_prompt: DEFAULT_SYSTEM_PROMPT,
             messages: [
@@ -321,33 +321,36 @@ test.describe('web search /conversations/{id}/complete API', () => {
     }
   });
 
-  test('web_search:false sends no tool — no citations, plain reply', async () => {
-    const user = await provisionApiUser();
-    try {
-      const { conversationID } = await createConversationWithRealKey(user);
-      const res = await user.api.post(
-        `/api/v1/conversations/${conversationID}/complete`,
-        {
-          data: {
-            model_id: WEB_SEARCH_MODEL_ID,
-            persona_id: DEFAULT_PERSONA_ID,
-            system_prompt: DEFAULT_SYSTEM_PROMPT,
-            web_search: false,
-            messages: [{ role: 'user', content: 'what is the minimum wage' }],
-          },
-        },
-      );
-      expect(res.ok(), `complete: ${res.status()} ${await res.text()}`).toBe(true);
+  for (const choice of [false, undefined]) {
+    test('search stays off when web_search is ' + String(choice), async () => {
+      const user = await provisionApiUser();
+      try {
+        const { conversationID } = await createConversationWithRealKey(user);
+        const res = await user.api.post(
+          `/api/v1/conversations/${conversationID}/complete`,
+          {
+            data: {
+              model_id: WEB_SEARCH_MODEL_ID,
+              web_search: choice,
+              persona_id: DEFAULT_PERSONA_ID,
+              system_prompt: DEFAULT_SYSTEM_PROMPT,
 
-      const stream = await readWebSearchStream(res);
-      expect(stream.deltaText).toBe(MOCK_DEFAULT_REPLY);
-      expect(stream.citations).toHaveLength(0);
-      expect(stream.anchors).toHaveLength(0);
-      expect(stream.activities).toHaveLength(0);
-    } finally {
-      await user.api.dispose();
-    }
-  });
+              messages: [{ role: 'user', content: 'what is the minimum wage' }],
+            },
+          },
+        );
+        expect(res.ok(), `complete: ${res.status()} ${await res.text()}`).toBe(true);
+
+        const stream = await readWebSearchStream(res);
+        expect(stream.deltaText).toBe(MOCK_DEFAULT_REPLY);
+        expect(stream.citations).toHaveLength(0);
+        expect(stream.anchors).toHaveLength(0);
+        expect(stream.activities).toHaveLength(0);
+      } finally {
+        await user.api.dispose();
+      }
+    });
+  }
 
   test('non-capable Infomaniak model + web_search:true: tool dropped, completion succeeds', async () => {
     const user = await provisionApiUser();
@@ -391,6 +394,7 @@ test.describe('web search /conversations/{id}/complete API', () => {
         {
           data: {
             model_id: WEB_SEARCH_MODEL_ID,
+            web_search: true,
             persona_id: DEFAULT_PERSONA_ID,
             system_prompt: DEFAULT_SYSTEM_PROMPT,
             persist: false,
@@ -417,7 +421,7 @@ test.describe('web search /conversations/{id}/complete API', () => {
     try {
       const { conversationID, keyPair } = await createConversationWithRealKey(user);
 
-      // Web search (default on) alongside a transient attachment context: the
+      // Web search (explicitly enabled) alongside a transient attachment context: the
       // tool still goes on the wire and citations come back, and the attachment
       // text is folded into the user turn — the two contexts do not clash.
       const res = await user.api.post(
@@ -425,6 +429,7 @@ test.describe('web search /conversations/{id}/complete API', () => {
         {
           data: {
             model_id: WEB_SEARCH_MODEL_ID,
+            web_search: true,
             persona_id: DEFAULT_PERSONA_ID,
             system_prompt: DEFAULT_SYSTEM_PROMPT,
             messages: [
@@ -468,6 +473,7 @@ test.describe('web search /conversations/{id}/complete API', () => {
         {
           data: {
             model_id: WEB_SEARCH_AZURE_MODEL_ID,
+            web_search: true,
             persona_id: DEFAULT_PERSONA_ID,
             system_prompt: DEFAULT_SYSTEM_PROMPT,
             messages: [{ role: 'user', content: 'what is the minimum wage' }],
@@ -517,13 +523,14 @@ test.describe('web search billing: per-search floor fee', () => {
       const metered = await isMeteredPlan(user);
       const { conversationID } = await createConversationWithRealKey(user);
 
-      // Default on, capable model, no [cost] sentinel: the mock reports zero
+      // Opted in, capable model, no [cost] sentinel: the mock reports zero
       // provider cost, so any charge at all can only come from the floor fee.
       const res = await user.api.post(
         `/api/v1/conversations/${conversationID}/complete`,
         {
           data: {
             model_id: WEB_SEARCH_MODEL_ID,
+            web_search: true,
             persona_id: DEFAULT_PERSONA_ID,
             system_prompt: DEFAULT_SYSTEM_PROMPT,
             messages: [{ role: 'user', content: 'what is the minimum wage' }],
@@ -559,6 +566,7 @@ test.describe('web search billing: per-search floor fee', () => {
         {
           data: {
             model_id: WEB_SEARCH_MODEL_ID,
+            web_search: true,
             persona_id: DEFAULT_PERSONA_ID,
             system_prompt: DEFAULT_SYSTEM_PROMPT,
             messages: [

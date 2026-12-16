@@ -435,7 +435,7 @@ describe('mapCompleteRequest', () => {
     expect(wire.request_id).toBeUndefined();
     expect(wire.max_output_tokens).toBeUndefined();
     expect(wire.persist).toBeUndefined();
-    // web_search is omitted unless the user explicitly opts out.
+    // web_search defaults to off when omitted.
     expect(wire.web_search).toBeUndefined();
   });
 

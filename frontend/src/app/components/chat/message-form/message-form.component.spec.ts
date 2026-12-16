@@ -58,7 +58,10 @@ describe('MessageFormComponent', () => {
   const imageGenerationEnabled = signal(false);
   const selectedModelUnsupported = signal(false);
   const selectedModelTextIncompatible = signal(false);
+  const webSearchEnabled = signal(false);
   const composerTools = {
+    webSearchEnabled,
+    setWebSearch: (value: boolean) => webSearchEnabled.set(value),
     imageGenerationEnabled,
     selectedModelUnsupported,
     selectedModelTextIncompatible,
@@ -267,8 +270,10 @@ describe('MessageFormComponent', () => {
     fixture.detectChanges();
     expect(component.confirmLeave()).toBe(true);
     component.messageForm.controls.content.setValue('Still writing');
+    composerTools.setWebSearch(true);
     temporary.set(true);
     fixture.detectChanges();
+    expect(webSearchEnabled()).toBe(false);
     expect(component.confirmLeave()).toBe(false);
     expect(confirm).toHaveBeenCalledTimes(1);
     expect(component.messageForm.controls.content.value).toBe('Still writing');
@@ -302,9 +307,20 @@ describe('MessageFormComponent', () => {
       redactionCandidatesContent: '',
       redactionCandidates: [],
       // Image generation is off by default.
+      webSearch: false,
       imageGeneration: false,
     });
     expect(component.messageForm.controls.content.value).toBe('');
+  });
+
+  it('only sends the search choice with the current message', () => {
+    component.messageForm.controls.content.setValue('Find a source');
+    composerTools.setWebSearch(true);
+    component.sendMessage();
+    expect(messageService.sendMessage$.next).toHaveBeenCalledWith(
+      expect.objectContaining({ webSearch: true }),
+    );
+    expect(webSearchEnabled()).toBe(false);
   });
 
   it('restores the previous message after a send error', () => {

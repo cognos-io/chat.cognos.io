@@ -53,10 +53,7 @@ type completeRequest struct {
 	// provider. It is wrapped as untrusted material, counted by the billing gate,
 	// and never persisted or logged.
 	AttachmentContexts []completionAttachmentInput `json:"attachment_contexts,omitempty"`
-	// WebSearch opts this turn into provider-native web search. Nil (omitted)
-	// means the default: on for search-capable models. The client sends an
-	// explicit false to opt out. The tool is only ever sent for search-capable,
-	// Requesty-routed models; it is silently dropped otherwise (never a 400).
+	// Web search requires explicit consent on this request.
 	WebSearch *bool `json:"web_search,omitempty"`
 }
 
@@ -91,13 +88,9 @@ const maxSystemPromptChars = 20000
 // any other provider.
 const requestyProviderID = "requesty"
 
-// webSearchEnabledForModel is the server-side web-search gate. Web search is
-// opt-out — nil (omitted) or an explicit true requests it — but it only ever
-// reaches the provider for a search-capable, Requesty-routed model. Any other
-// model silently drops the tool (never a 400), so switching to a non-capable
-// model mid-conversation degrades gracefully (spec,).
+// Omission and unsupported models never enable search.
 func webSearchEnabledForModel(reqWebSearch *bool, model catalogue.Model) bool {
-	requested := reqWebSearch == nil || *reqWebSearch
+	requested := reqWebSearch != nil && *reqWebSearch
 	return requested && model.SupportsWebSearch && model.ProviderID == requestyProviderID
 }
 
@@ -400,12 +393,7 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 			return apis.NewBadRequestError("Reasoning effort is not supported for this model", nil)
 		}
 
-		// Web search is opt-out (default on when omitted) but only ever reaches the
-		// provider for search-capable, Requesty-routed models. Otherwise the tool
-		// is silently dropped — no 400 — so switching to a non-capable model
-		// mid-conversation degrades gracefully (spec,). Computed here,
-		// before the billing gate below, so the pre-call estimate can add a
-		// worst-case search fee.
+		// Apply consent and capability checks before estimating the search fee.
 		enableWebSearch := webSearchEnabledForModel(req.WebSearch, model)
 
 		// Image attachments require a vision-capable model. The UI gates this, but

@@ -214,6 +214,7 @@ export type MessageRequest = {
   // When true, the request generates an image instead of a text completion.
   // Routed to the conversation image endpoint rather than /complete.
   imageGeneration?: boolean;
+  webSearch?: boolean;
   // User-uploaded attachments (docs/business_processes/attachment-processing.md). `attachmentIds`
   // are the conversation_attachments records to link to the new user message;
   // `attachmentContexts` is the transient provider context (never persisted).
@@ -1722,7 +1723,7 @@ export class MessageService {
       requestId: messageRequest.requestId,
       reasoningEffort: this._modelService.selectedReasoningEffort() || undefined,
       contextSummary,
-      webSearch: this.webSearchRequestFlag(),
+      webSearch: messageRequest.webSearch === true,
       attachmentIds: messageRequest.attachmentIds,
       attachmentContexts: messageRequest.attachmentContexts,
     };
@@ -2395,7 +2396,7 @@ export class MessageService {
       requestId,
       reasoningEffort: this._modelService.selectedReasoningEffort() || undefined,
       contextSummary,
-      webSearch: this.webSearchRequestFlag(),
+      webSearch: false,
     };
 
     // Only requestId + parentMessageId are read by the streaming helpers.
@@ -2737,14 +2738,6 @@ export class MessageService {
         return index === 0 ? of(chunkEvent) : of(chunkEvent).pipe(delay(0));
       }),
     );
-  }
-
-  // webSearchRequestFlag maps the composer's web-search state onto the request
-  // field (spec): `false` when search is off (opted out, or the model can't
-  // search), otherwise `undefined` so the field is omitted and the backend
-  // applies its auto-on default for capable models.
-  private webSearchRequestFlag(): boolean | undefined {
-    return this._composerTools.webSearchEnabled() ? undefined : false;
   }
 
   private createMessageContext(): {

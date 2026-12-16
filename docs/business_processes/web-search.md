@@ -14,8 +14,8 @@ The rule: **the tool is attached only when all three hold, and is silently
 dropped otherwise - never a 400, because search is best-effort, not the
 requested operation** (contrast [model-capability-gating](./model-capability-gating.md)):
 
-1. the request didn't opt out (`webSearch` defaults to **true**; the composer
-   toggle sends `false`),
+1. the sender turns on search for this message (`web_search: true`). The composer clears the choice
+   after sending or changing chats. Omitted and false both mean off,
 2. the model has `supports_web_search` - which only EU-hosted Requesty models
    can carry (see [requesty-model-sync](./requesty-model-sync.md)),
 3. the provider is Requesty (Infomaniak never searches).

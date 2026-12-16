@@ -624,10 +624,9 @@ from the union above.)
 
 ## 17. Web search (provider-native)
 
-The model can search the web during a completion when the selected model supports it (on by
-default for capable models; per-conversation opt-out in the composer). Cognos never calls a
-search engine itself: the backend attaches one `web_search` tool declaration and the AI
-provider performs the search.
+The model can search the web during a completion when the selected model supports it (off by
+default, with an explicit opt-in per message). Cognos never calls a search engine itself: the
+backend attaches one `web_search` tool declaration and the AI provider performs the search.
 
 What this changes about exposure:
 
@@ -637,7 +636,7 @@ What this changes about exposure:
 - The query reaches the **provider's search backend** (e.g. Google's index behind Gemini
   grounding). That backend's retention sits **outside** both Cognos's no-persistence boundary
   and Requesty's documented zero-retention proxying. This is the feature's residual exposure
-  and the reason for the opt-out and the plain-language disclosure in the composer.
+  and the reason for the opt-in and the plain-language disclosure in the composer.
 - Some providers return **redirect URLs** for sources (e.g. Vertex grounding links via
   `vertexaisearch.cloud.google.com`). The backend resolves these **server-side, once per
   completion** (fixed-prefix allowlist; destination captured from the redirect header, never

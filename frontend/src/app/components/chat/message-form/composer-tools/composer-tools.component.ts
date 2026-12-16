@@ -26,8 +26,7 @@ import { ModelService } from '@app/services/model.service';
   ],
   template: `
     <div class="composer-tools" *transloco="let t">
-      <!-- Web search: on by default for capable models, per-conversation
-           opt-out; disabled with a hint when the selected model can't search. -->
+      <!-- Web search applies to the next message only. -->
       <div
         class="composer-tools__row"
         [class.composer-tools__row--disabled]="!tools.webSearchSupported()"

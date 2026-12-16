@@ -735,7 +735,7 @@ interface RedactionPreviewGroup {
               [class.message-form__tools--open]="toolsMenuOpen()"
               appearance="subtle"
               [size]="isMobile() ? 'lg' : 'md'"
-              icon="plus"
+              [icon]="composerTools.webSearchEnabled() ? 'search' : 'plus'"
               type="button"
               [title]="t('chat.composer.tools.label')"
               [attr.aria-expanded]="toolsMenuOpen()"
@@ -780,7 +780,7 @@ interface RedactionPreviewGroup {
           <div class="message-form__controls">
             @if (isMobile()) {
               <cog-icon-button
-                name="settings"
+                [name]="composerTools.webSearchEnabled() ? 'search' : 'settings'"
                 size="lg"
                 [title]="t('chat.composer.options')"
                 [selected]="optionsOpen() || anyToolActive()"
@@ -1969,7 +1969,11 @@ export class MessageFormComponent {
   readonly toolsMenuOpen = signal(false);
 
   // Any tool active — used to highlight the "Tools" button.
-  readonly anyToolActive = computed(() => this.composerTools.imageGenerationEnabled());
+  readonly anyToolActive = computed(
+    () =>
+      this.composerTools.imageGenerationEnabled() ||
+      this.composerTools.webSearchEnabled(),
+  );
 
   toggleToolsMenu(): void {
     this.toolsMenuOpen.update((open) => !open);
@@ -1996,6 +2000,14 @@ export class MessageFormComponent {
       ? undefined
       : this._conversationService.conversation()?.record.id,
   );
+
+  // Switching modes on an unsent draft keeps the text, but clears search consent.
+  private readonly _resetSearch = effect(() => {
+    this.temporary();
+    this._draftId();
+    this._drafts.session();
+    this.composerTools.setWebSearch(false);
+  });
 
   private readonly _draftEffect = effect((onCleanup) => {
     const drafts = this._drafts.session();
@@ -2671,6 +2683,7 @@ export class MessageFormComponent {
       redactionCustom: this._customRedactions(),
       redactionCandidatesContent: this._redactionCandidatesContent(),
       redactionCandidates: this.redactionCandidates(),
+      webSearch: this.composerTools.webSearchEnabled(),
       imageGeneration: this.composerTools.imageGenerationEnabled(),
       attachmentIds: attachmentInputs.attachmentIds.length
         ? attachmentInputs.attachmentIds
@@ -2686,7 +2699,9 @@ export class MessageFormComponent {
 
   private _dispatchSend(contentValue: string) {
     this._previousMessage = contentValue;
-    this.messageService.sendMessage$.next(this.composeRequest(contentValue));
+    const request = this.composeRequest(contentValue);
+    this.composerTools.setWebSearch(false);
+    this.messageService.sendMessage$.next(request);
     this.attachments.clear();
     this.attachmentNotice.set(null);
     this._firstValueJourney.resetStarter();

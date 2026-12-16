@@ -48,7 +48,20 @@ async function provisionUnlockedAccount(page: Page): Promise<void> {
   await createEncryptedBackup(page);
 }
 
+async function openOptions(page: Page) {
+  const options = page.getByRole('button', { name: 'Message options' });
+  if (await options.isVisible()) await options.click();
+}
+async function closeOptions(page: Page) {
+  const sheet = page.getByRole('dialog', { name: 'Message options' });
+  if (await sheet.isVisible()) {
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+  }
+}
+
 async function selectWebSearchModel(page: Page): Promise<void> {
+  await openOptions(page);
   const trigger = page.locator('.message-form__model');
   await expect(trigger).toBeVisible();
   await trigger.click();
@@ -59,12 +72,26 @@ async function selectWebSearchModel(page: Page): Promise<void> {
   await option.waitFor();
   await option.click();
   await expect(trigger).toContainText(WEB_SEARCH_MODEL_NAME);
+  await closeOptions(page);
 }
 
 async function sendWebSearchQuery(page: Page): Promise<void> {
+  await openOptions(page);
+  await page.getByRole('button', { name: 'Tools' }).click();
+  const toggle = page.locator('app-composer-tools').getByRole('switch').first();
+  await expect(toggle).not.toBeChecked();
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+  await page.keyboard.press('Escape');
+  await closeOptions(page);
   await page.getByLabel(MESSAGE_LABEL).fill('What is the minimum wage in Geneva?');
   await page.getByRole('button', { name: /^send$/i }).click();
   await expect(page.getByText(MOCK_REPLY_TAIL)).toBeVisible();
+  await openOptions(page);
+  await page.getByRole('button', { name: 'Tools' }).click();
+  await expect(toggle).not.toBeChecked();
+  await page.keyboard.press('Escape');
+  await closeOptions(page);
 }
 
 test.describe('web search', () => {
@@ -76,7 +103,7 @@ test.describe('web search', () => {
     await setModelFlag(WEB_SEARCH_MODEL_ID, 'supports_web_search', false);
   });
 
-  test('capable model shows the strength pill and an on-by-default toggle', async ({
+  test('capable model shows the strength pill and an opt-in toggle', async ({
     page,
   }) => {
     await provisionUnlockedAccount(page);
@@ -91,11 +118,11 @@ test.describe('web search', () => {
     await expect(option).toContainText(/web search/i);
     await option.click();
 
-    // The Tools menu row is a live toggle, on by default for a capable model.
+    // The Tools menu row is a live toggle, off by default for a capable model.
     await page.getByRole('button', { name: 'Tools' }).click();
     const toggle = page.locator('app-composer-tools').getByRole('switch').first();
     await expect(toggle).toBeVisible();
-    await expect(toggle).toBeChecked();
+    await expect(toggle).not.toBeChecked();
     await expect(toggle).toBeEnabled();
   });
 
@@ -264,19 +291,11 @@ test.describe('web search', () => {
     ).toBeVisible();
   });
 
-  test('opting out sends no web search tool, so the reply has no sources', async ({
+  test('without opt-in the browser sends no web search tool, so the reply has no sources', async ({
     page,
   }) => {
     await provisionUnlockedAccount(page);
     await selectWebSearchModel(page);
-
-    // Turn web search OFF in the Tools menu before sending.
-    await page.getByRole('button', { name: 'Tools' }).click();
-    const toggle = page.locator('app-composer-tools').getByRole('switch').first();
-    await expect(toggle).toBeChecked();
-    await toggle.click();
-    await expect(toggle).not.toBeChecked();
-    await page.keyboard.press('Escape'); // dismiss the tools menu
 
     // With the tool dropped, the mock provider returns its default reply and no
     // citations (mirrors the "no tool on the wire" API-level assertion).

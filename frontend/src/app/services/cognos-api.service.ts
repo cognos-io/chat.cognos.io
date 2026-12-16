@@ -118,9 +118,7 @@ export interface CompleteRequest {
   // provider context (spec). Empty/omitted for messages without uploads.
   attachmentIds?: string[];
   attachmentContexts?: CompleteAttachmentContext[];
-  // Web-search opt-out (docs/business_processes/web-search.md). Sent explicitly
-  // `false` when the user turns search off (or the model can't search); omitted
-  // otherwise so the backend applies its auto-on default for capable models.
+  // Only an explicit true allows a search on this turn.
   webSearch?: boolean;
 }
 
