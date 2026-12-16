@@ -7,6 +7,7 @@ for (const base of ['/', '/de/', '/fr/', '/es/', '/pt/', '/it/']) {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(base);
       for (const slug of [
+        'trust',
         'data-processing',
         'impressum',
         'encrypted-ai-chat',
@@ -47,3 +48,50 @@ for (const base of ['/', '/de/', '/fr/', '/es/', '/pt/', '/it/']) {
     },
   );
 }
+
+test('trust distinguishes a checked text route, an unknown route and network failure', async ({
+  page,
+}) => {
+  const now = new Date().toISOString();
+  const v = {
+    status: 'checked',
+    logging: 'no',
+    retention: 'no',
+    training: 'no',
+    checked_at: now,
+    reviewed_at: now,
+    expires_at: new Date(Date.now() + 600000).toISOString(),
+  };
+  const url = '**/api/v1/public/models?view=trust';
+  await page.route(url, (r) =>
+    r.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      json: {
+        models: [
+          {
+            name: 'A',
+            provider: 'Requesty',
+            host: 'Google Vertex AI',
+            verification: v,
+          },
+          {
+            name: 'B',
+            provider: 'Requesty',
+            host: 'Google Vertex AI',
+            verification: { ...v, expires_at: now },
+          },
+        ],
+      },
+    }),
+  );
+  await page.goto('/trust');
+  const panel = page.locator('[data-checks]');
+  for (const s of ['Off', 'Zero days', 'Excluded'])
+    await expect(panel).toContainText(s);
+  await panel.locator('select').selectOption('1');
+  await expect(panel).toContainText('Unconfirmed');
+  await expect(panel).not.toContainText('Zero days');
+  await page.route(url, (r) => r.abort());
+  await page.reload();
+  await expect(panel).toContainText('Current checks are unavailable');
+});

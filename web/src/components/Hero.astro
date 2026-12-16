@@ -59,7 +59,7 @@ const [before, after] = t('hero.question').split('lea@example.com');
         <p data-only="draft" hidden>{t('hero.amount')}</p>
         <p data-only="on" hidden>{t('hero.masked')}</p>
         <p data-only="off" hidden>{t('hero.visible')}</p>
-        <p data-only="provider" class="work__explain" hidden>{t('trust.processing')}</p>
+        <p data-only="provider" class="work__explain" hidden>{t('trust.processing')} <a href={localizedPath(lang,'/trust')}>{t('checks.title')}</a></p>
       </div>
       <label hidden><input type="checkbox" checked autocomplete="off" />{t('hero.protect')}</label>
       <small>{t('hero.example')}</small>

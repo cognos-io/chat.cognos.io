@@ -6,6 +6,7 @@ export const trustPaths = [
   '/encrypted-ai-chat',
   '/multiple-ai-models',
   '/data-processing',
+  '/trust',
   '/impressum',
   ...Object.keys(comparisons).map((k) => '/compare/' + k),
 ];
@@ -57,6 +58,42 @@ export function trustPage(path: string, t: Translator): TrustPage {
     sections,
     lead,
   });
+  if (path === '/trust') {
+    const providers = trustPage('/data-processing', t).sections;
+    return {
+      title: t('checks.title'),
+      heading: t('checks.title'),
+      lead: t('checks.lead'),
+      sections: [
+        { title: t('checks.routes'), body: t('checks.guide') },
+        {
+          title: t('checks.our'),
+          body: [t('checks.policy'), t('checks.scope'), tr('ownership')].join(' '),
+        },
+        {
+          title: t('checks.method'),
+          body: t('checks.how') + ' ' + t('checks.limit'),
+          links: {
+            'Requesty · API':
+              'https://docs.requesty.ai/api-reference/endpoint/manage-apikey/manage-api-key-get',
+            ['Requesty · ' + tr('models')]:
+              'https://docs.requesty.ai/api-reference/endpoint/models-list',
+            'Requesty · ZDR': 'https://docs.requesty.ai/features/compliance-report',
+          },
+        },
+        ...providers.filter((section) =>
+          [
+            'Microsoft Azure',
+            'Amazon Bedrock',
+            'Google Vertex AI',
+            'Nebius · Inceptron',
+            'Infomaniak',
+            tr('data.search'),
+          ].includes(section.title),
+        ),
+      ],
+    };
+  }
   if (path === '/impressum') {
     return page(
       'legal',

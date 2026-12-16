@@ -1,4 +1,5 @@
 ---
+import ProviderChecks from '../components/ProviderChecks.astro';
 import {locales,localizedPath,useTranslations,type Lang} from '../i18n/ui';
 import {comparisons,trustPage,trustPaths} from '../lib/trust-pages';
 import {signUpUrl} from '../config';
@@ -16,7 +17,7 @@ const {lang,path}=Astro.props;
 const t=useTranslations(lang);
 const page=trustPage(path,t);
 const comparison=path.startsWith('/compare/');
-const notice=path==='/impressum'||path==='/data-processing';
+const notice=path==='/trust'||path==='/impressum'||path==='/data-processing';
 const dated=comparison||path==='/data-processing';
 const eyebrow=notice?t('footer.company.heading'):comparison?t('trust.privacy'):page.title;
 const tabs=comparison?Object.entries(comparisons).map(([id,label])=>({
@@ -32,12 +33,14 @@ const tabs=comparison?Object.entries(comparisons).map(([id,label])=>({
     <section id={'section-'+(i+1)}>
       <h2><span class="text-page__section-number">{i+1}</span>{title}</h2>
       <p>{body}</p>
+      {path==='/trust' && i===0 && <ProviderChecks t={t} lang={lang} />}
       {links && <p class="sources">{Object.entries(links).map(([label,href])=>(
         <a href={href}>{label} <Icon name="ArrowUpRight" size={15}/></a>
       ))}</p>}
     </section>
   ))}
   <div class="sources next">
+    {path!=='/trust' && <a href={localizedPath(lang,'/trust')}>{t('checks.title')}</a>}
     {path!=='/data-processing' && <a href={localizedPath(lang,'/data-processing')}>{t('trust.policy')}</a>}
     <a href={localizedPath(lang,'/privacy')}>{t('footer.company.privacy')}</a>
     <a href={localizedPath(lang,'/subprocessors')}>{t('footer.company.subprocessors')}</a>

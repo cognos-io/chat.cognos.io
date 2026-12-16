@@ -1,0 +1,121 @@
+---
+import { APP_URL } from '../config';
+import type { Lang, Translator } from '../i18n/ui';
+interface Props { t: Translator; lang: Lang }
+const { t, lang } = Astro.props;
+---
+<div class="provider-checks" data-checks={JSON.stringify(t.raw('checks'))} data-lang={lang}
+     data-url={APP_URL+'/api/v1/public/models?view=trust'}>
+  <select hidden aria-label={t('checks.routes')}></select>
+  <div role="status" aria-live="polite" aria-atomic="true">
+    <strong>{t('checks.fail')}</strong>
+    <dl></dl>
+    <small></small>
+  </div>
+</div>
+
+<script>
+  type Answer = 'yes' | 'no' | 'unknown';
+  interface Row {
+    name: string; provider: string; host: string; region: string;
+    verification: null | {
+      status: 'checked' | 'warning' | 'unknown';
+      logging: Answer; retention: Answer; training: Answer;
+      checked_at?: string; reviewed_at?: string; expires_at?: string;
+    };
+  }
+  async function render(root: HTMLElement) {
+    const t:Record<string,string> = JSON.parse(root.dataset.checks!);
+    const select=root.querySelector('select')!;
+    const status=root.querySelector('strong')!;
+    const note=root.querySelector('small')!;
+    const list=root.querySelector('dl')!;
+    const date=(value?:string)=> value && Number.isFinite(Date.parse(value)) ?
+      new Date(value).toLocaleString(root.dataset.lang==='en'?'en-GB':root.dataset.lang,{dateStyle:'medium',timeStyle:'short'}) : t.missing;
+    const put=(label:string,value:string)=>{
+      const row=document.createElement('div');
+      const term=document.createElement('dt');
+      term.textContent=label;
+      const answer=document.createElement('dd');
+      answer.textContent=value;
+      row.append(term,answer);
+      list.append(row);
+    };
+    status.textContent=t.loading;
+    try {
+      const res=await fetch(root.dataset.url!,{credentials:'omit',referrerPolicy:'no-referrer',
+        cache:'no-store',signal:AbortSignal.timeout(10000)});
+      if(!res.ok)throw Error();
+      const rows:Row[]=(await res.json()).models;
+      if(!Array.isArray(rows)||!rows.length)throw Error();
+      const host=(r:Row)=>r.host||r.provider||t.missing;
+      rows.sort((a,b)=>host(a).localeCompare(host(b))||a.name.localeCompare(b.name));
+      let group:HTMLOptGroupElement|undefined;
+      for(const [i,row] of rows.entries()){
+        if(!group || group.label!==host(row)){
+          group=document.createElement('optgroup');
+          group.label=host(row);
+          select.append(group);
+        }
+        const region=row.region?' · '+row.region.toUpperCase():'';
+        group.append(new Option(host(row)+' · '+row.name+region,String(i)));
+      }
+      let expiry:number|undefined;
+      function show(){
+        window.clearTimeout(expiry);
+        list.replaceChildren();
+        const row=rows[Number(select.value)];
+        const v=row.verification;
+        note.textContent='';
+        if(!v && row.provider==='Infomaniak'){status.textContent=t.direct;return}
+        const left=Date.parse(v?.expires_at??'')-Date.now();
+        const current=left>0 && left<=3600000 ? v:null;
+        const checked=current?.status==='checked' && current.logging==='no' &&
+          current.retention==='no' && current.training==='no' && current.reviewed_at && current.checked_at;
+        status.textContent=checked?t.checked:current?.status==='warning'?t.warning:t.unknown;
+        for(const key of ['logging','retention','training'] as const){
+          const value=current?.[key];
+          put(t[key],value==='no'?t[key+'Off']:value==='yes'?t[key+'On']:t.missing);
+        }
+        put(t.api,date(current?.checked_at));
+        put(t.review,date(current?.reviewed_at));
+        note.textContent=checked?t.limit:t.caution;
+        if(current)expiry=window.setTimeout(show,left+1);
+      }
+      select.value=String(Math.max(0,rows.findIndex(r=>r.verification)));
+      show();
+      select.hidden=false;
+      select.onchange=show;
+    }catch{
+      status.textContent=t.fail;
+      list.replaceChildren();
+      select.hidden=true;
+      note.textContent=t.caution;
+    }
+  }
+  document.querySelectorAll<HTMLElement>('[data-checks]').forEach(render);
+</script>
+
+<style>
+.provider-checks{
+  border:var(--cog-border-width) solid var(--cog-border);
+  border-radius:var(--cog-radius-lg);
+  background:var(--cog-surface);
+  padding:var(--cog-space-200);
+  margin-block:var(--cog-space-200);
+  overflow-wrap:anywhere;
+}
+select{
+  width:100%;min-width:0;min-height:44px;
+  padding:var(--cog-space-100);font:inherit;
+  background:var(--cog-surface);color:inherit;
+  border:var(--cog-border-width) solid var(--cog-border);border-radius:var(--cog-radius-sm);
+}
+select:focus-visible{outline:var(--cog-border-width-strong) solid var(--cog-brand);outline-offset:var(--cog-space-025)}
+strong{display:block;margin-block:var(--cog-space-150)}
+dl,small{font-size:var(--cog-fs-body-sm);line-height:var(--cog-lh-body)}
+dl:global(:empty){display:none}
+dl :global(div){display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--cog-space-050) var(--cog-space-100);
+  border-top:var(--cog-border-width) solid var(--cog-border);padding-block:var(--cog-space-075)}
+dl :global(dd){margin:0;font-weight:var(--cog-fw-semibold)}
+</style>

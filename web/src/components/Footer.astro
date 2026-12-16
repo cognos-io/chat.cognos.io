@@ -42,6 +42,7 @@ const year = new Date().getFullYear();
         <h2 class="footer-heading">{t('footer.security.heading')}</h2>
         <a class="flink" href={page('/encrypted-ai-chat')}>{t('trust.keys')}</a>
         <a class="flink" href={page('/multiple-ai-models')}>{t('trust.models')}</a>
+        <a class="flink" href={page('/trust')}>{t('checks.title')}</a>
         <a class="flink" href={page('/data-processing')}>{t('trust.policy')}</a>
         {['ChatGPT', 'Claude', 'Gemini'].map(name => (
           <a class="flink" href={page('/compare/' + name.toLowerCase())}>{t('trust.with')} {name}</a>
