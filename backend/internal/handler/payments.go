@@ -65,6 +65,24 @@ func Payments(app core.App, p *billing.Payments, action string) func(*core.Reque
 		var result any = map[string]bool{"ok": true}
 		var err error
 		switch action {
+		case "cap":
+			var in struct {
+				Cap json.RawMessage `json:"cap_cents"`
+			}
+			var cents *int64
+			if !readPayment(e, &in) || json.Unmarshal(in.Cap, &cents) != nil {
+				return apis.NewBadRequestError("Enter a cap in cents or null.", nil)
+			}
+			err = p.SetCap(s, cents)
+		case "downgrade":
+			var in struct {
+				billing.Selection
+				Undo bool `json:"undo"`
+			}
+			if !readPayment(e, &in) || in.Undo && (in.Projects != nil || in.Personas != nil) || !in.Undo && (in.Projects == nil || in.Personas == nil) {
+				return apis.NewBadRequestError("Choose Projects and Personas.", nil)
+			}
+			err = p.ScheduleDowngrade(s, in.Selection, in.Undo)
 		case "quote":
 			var in billing.Purchase
 			if !readPayment(e, &in) {

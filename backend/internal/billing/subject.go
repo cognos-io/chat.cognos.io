@@ -43,6 +43,7 @@ func (s Subject) OrganisationID() string {
 // Organisation's name so restriction copy can name it. OrganisationName is
 // operational metadata, never content.
 type ResolvedState struct {
+	Hold             *Hold
 	Subject          Subject
 	State            State
 	OrganisationName string

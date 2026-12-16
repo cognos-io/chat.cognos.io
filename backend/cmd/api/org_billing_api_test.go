@@ -326,7 +326,7 @@ func TestOrgUsageAggregatesPerMember(t *testing.T) {
 
 func TestPaymentOwnerOnly(t *testing.T) {
 	for _, role := range []string{"admin", "member"} {
-		for _, action := range []string{"quote", "checkout", "retry", "repair", "cancel", "resume", "refund-request", "invoices", "invoices/doc/pdf"} {
+		for _, action := range []string{"quote", "checkout", "retry", "repair", "cancel", "resume", "refund-request", "cap", "invoices", "invoices/doc/pdf"} {
 			method := http.MethodPost
 			if strings.HasPrefix(action, "invoices") {
 				method = http.MethodGet

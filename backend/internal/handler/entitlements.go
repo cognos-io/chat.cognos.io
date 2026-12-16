@@ -55,3 +55,24 @@ func checkCreationLimit(app core.App, userID string, persona bool) error {
 	}
 	return nil
 }
+
+func requireEditable(app core.App, user, id string, persona bool) error {
+	if err := checkEditable(app, user, id, persona); err != nil {
+		if err == errPlanLimit {
+			return planLimitError()
+		}
+		return apis.NewApiError(503, "Unable to verify plan limits.", err)
+	}
+	return nil
+}
+
+func checkEditable(app core.App, user, id string, persona bool) error {
+	locked, err := billing.ReadOnlyIDs(app, user, persona)
+	if err != nil {
+		return err
+	}
+	if locked[id] {
+		return errPlanLimit
+	}
+	return nil
+}

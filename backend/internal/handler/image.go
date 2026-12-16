@@ -253,6 +253,15 @@ func imageBillingGate(
 		return nil, &response, nil
 	}
 
+	hold, denied, err := billing.Reserve(params.App, resolved.Subject, 0)
+	if err != nil {
+		return nil, nil, apis.NewApiError(503, "Unable to reserve usage.", err)
+	}
+	if denied != nil {
+		response := completeBillingRestrictionResponse(*denied, 0)
+		return nil, &response, nil
+	}
+	resolved.Hold = hold
 	return &resolved, nil, nil
 }
 
@@ -325,6 +334,7 @@ func recordImageUsage(params CompleteHandlerParams, in recordImageUsageInput) bi
 			OperationType:       in.operationType,
 			GeneratedImageCount: in.generatedImageCount,
 		})
+		usageRecord.Hold = in.billingResolved.Hold
 		if err := params.BillingLedgerRepo.RecordUsage(usageRecord); err != nil {
 			params.Logger.Error("failed to record image billing usage", "err", err)
 		}
@@ -416,6 +426,9 @@ func GenerateConversationImage(params CompleteHandlerParams) func(e *core.Reques
 		}
 		if restriction != nil {
 			return e.JSON(http.StatusPaymentRequired, restriction)
+		}
+		if billingResolved != nil {
+			defer billingResolved.Hold.Release()
 		}
 
 		// Regenerate mode: parent the new image to an existing prompt message
@@ -612,6 +625,9 @@ func GenerateImage(params CompleteHandlerParams) func(e *core.RequestEvent) erro
 		}
 		if restriction != nil {
 			return e.JSON(http.StatusPaymentRequired, restriction)
+		}
+		if billingResolved != nil {
+			defer billingResolved.Hold.Release()
 		}
 
 		gatewayStartedAt := time.Now()

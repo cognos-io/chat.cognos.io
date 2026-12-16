@@ -93,7 +93,13 @@ func ReserveMembership(tx core.App, org string) error {
 // Renewal is the only boundary where a reduction changes the prepaid fee.
 // Annual subscriptions keep their full pool on intermediate monthly closes.
 func renewalTerms(app core.App, c contract, current Terms) (Terms, error) {
-	if !isOrg(c.Subject) || c.Due != c.Renewal || c.Cancel != 0 {
+	if c.Due != c.Renewal || c.Cancel != 0 {
+		return current, nil
+	}
+	if !isOrg(c.Subject) {
+		if current.Plan == PlanTypePro && c.Choice != "" {
+			current.Plan = PlanTypePersonal
+		}
 		return current, nil
 	}
 	org := subjectID(c.Subject)
