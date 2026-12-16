@@ -21,18 +21,23 @@ import (
 )
 
 var (
+	ErrPaused   = errors.New("payment collection paused")
 	ErrInvalid  = errors.New("invalid billing request")
 	ErrConflict = errors.New("billing operation conflicts with current state")
 	ErrReview   = errors.New("billing reconciliation required")
 )
 
-type PaymentConfig struct{ Mode, PublicURL, MockURL, MollieKey, GoodVatKey string }
+type PaymentConfig struct {
+	Mode, PublicURL, MockURL, MollieKey, GoodVatKey string
+	Paused                                          bool
+}
 type Payments struct {
-	app  core.App
-	mode string
-	card mollie.Client
-	vat  goodvat.Client
-	now  func() time.Time
+	paused bool
+	app    core.App
+	mode   string
+	card   mollie.Client
+	vat    goodvat.Client
+	now    func() time.Time
 }
 
 func origin(raw string, local bool) bool {
@@ -66,10 +71,14 @@ func NewPayments(app core.App, c PaymentConfig) (*Payments, error) {
 	default:
 		return nil, bad // no live collection before merchant and filing approval
 	}
-	return &Payments{app: app, mode: c.Mode, now: func() time.Time { return time.Now().UTC() },
+	return &Payments{app: app, paused: c.Paused, mode: c.Mode, now: func() time.Time { return time.Now().UTC() },
 		card: mollie.Client{Client: w.Client{Base: card, Key: c.MollieKey}, Mode: "test", PublicURL: c.PublicURL, MockURL: c.MockURL},
 		vat:  goodvat.Client{Client: w.Client{Base: tax, Key: c.GoodVatKey}, Test: true, MockURL: c.MockURL}}, nil
 }
+
+// Paused keeps existing payment notifications, history and documents available.
+func (p *Payments) Paused() bool          { return p != nil && p.paused }
+func (p *Payments) CheckoutEnabled() bool { return p != nil && !p.paused }
 
 type Purchase struct {
 	Plan     PlanType `json:"plan"`
@@ -115,6 +124,7 @@ type contract struct {
 }
 
 type order struct {
+	ReportedRefund                                                int64  `db:"reported_refund"`
 	ID                                                            string `db:"id"`
 	Subject, Kind, State, Quote, Checkout, Sale, Documents        string
 	Created, Started, Paid, Revision, Refunded, Disputed, Checked int64
@@ -158,7 +168,7 @@ func (p *Payments) order(id string) (order, error) {
 func OpenObligations(app core.App, s string) bool {
 	var n int
 	err := app.DB().NewQuery(`SELECT EXISTS(SELECT 1 FROM billing_contracts WHERE subject={:s} AND due>0)
- OR EXISTS(SELECT 1 FROM billing_orders WHERE subject={:s} AND (state IN ('creating','open','review','debt') OR refund_requested=1 OR disputed>0))`).Bind(dbx.Params{"s": s}).Row(&n)
+ OR EXISTS(SELECT 1 FROM billing_orders WHERE subject={:s} AND (state IN ('creating','open','review','debt') OR refund_requested=1 OR disputed>0 OR reported_refund>refunded OR (state='paid' AND kind!='repair' AND documents='[]')))`).Bind(dbx.Params{"s": s}).Row(&n)
 	return err != nil || n != 0
 }
 
@@ -197,6 +207,9 @@ func (p *Payments) rate(ctx context.Context, d *StatementData) error {
 }
 
 func (p *Payments) Quote(ctx context.Context, subject string, in Purchase) (Preview, error) {
+	if p.paused {
+		return Preview{}, ErrPaused
+	}
 	if in.Seats == 0 && !isOrg(subject) {
 		in.Seats = 1
 	}
@@ -292,6 +305,9 @@ func previousBoundary(anchor, end int64, months int) int64 {
 }
 
 func (p *Payments) Checkout(ctx context.Context, subject, id string) (string, error) {
+	if p.paused {
+		return "", ErrPaused
+	}
 	c, err := p.contract(subject)
 	if err != nil {
 		return "", ErrInvalid
@@ -327,7 +343,12 @@ func (p *Payments) Checkout(ctx context.Context, subject, id string) (string, er
 	return p.create(ctx, id)
 }
 
+const creationWindow = 55 * 60
+
 func (p *Payments) create(ctx context.Context, id string) (string, error) {
+	if p.paused {
+		return "", ErrPaused
+	}
 	o, err := p.order(id)
 	if err != nil || o.State != "creating" {
 		return "", ErrConflict
@@ -337,7 +358,7 @@ func (p *Payments) create(ctx context.Context, id string) (string, error) {
 		return "", ErrConflict
 	}
 	var d StatementData
-	if json.Unmarshal([]byte(o.Quote), &d) != nil || p.now().Unix()-o.Started >= 3300 {
+	if json.Unmarshal([]byte(o.Quote), &d) != nil || p.now().Unix()-o.Started >= creationWindow {
 		return "", p.hold(id)
 	}
 	if o.Revision != c.Revision {
@@ -356,8 +377,16 @@ func (p *Payments) create(ctx context.Context, id string) (string, error) {
 		}
 		c.Customer = customer
 	}
-	if o.Kind == "cycle" && (d.Mandate == "" || !p.card.Valid(ctx, c.Customer, d.Mandate)) {
-		return "", p.hold(id)
+	if o.Kind == "cycle" {
+		valid, err := p.card.MandateValid(ctx, c.Customer, d.Mandate)
+		if err != nil {
+			return "", ErrReview
+		}
+		// At this point a previous request using this key may have succeeded.
+		// Never create a replacement checkout without reviewing that attempt.
+		if !valid {
+			return "", p.hold(id)
+		}
 	}
 	payment, err := p.card.Create(ctx, c.Customer, d.Mandate, id, d.Gross, isOrg(o.Subject))
 	if err != nil {

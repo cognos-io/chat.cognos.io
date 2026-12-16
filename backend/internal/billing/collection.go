@@ -108,6 +108,9 @@ func advance(app core.App, c contract, t Terms) error {
 }
 
 func (p *Payments) Cancel(subject string, cancel bool) error {
+	if p.paused && !cancel {
+		return ErrPaused
+	}
 	c, err := p.contract(subject)
 	if err != nil || c.Due == 0 || p.now().Unix() >= c.Due {
 		return ErrConflict
@@ -198,7 +201,9 @@ func (p *Payments) Reconcile(ctx context.Context, id string) error {
 		}
 		if d.Mandate == "" {
 			c.Mandate = ""
-			if pay.MandateID != "" && p.card.Valid(ctx, c.Customer, pay.MandateID) {
+			// The paid term belongs to the payer even when the card cannot
+			// yet be verified for subsequent charges. Repair needs positive verification.
+			if valid, _ := p.card.MandateValid(ctx, c.Customer, pay.MandateID); valid {
 				c.Mandate = pay.MandateID
 			}
 			if o.Kind == "repair" && c.Mandate == "" {
@@ -250,48 +255,63 @@ func amount(a mollie.Amount) (int64, error) {
 
 func (p *Payments) documents(ctx context.Context, o order, d StatementData, pay mollie.Payment, now int64) error {
 	refunded, err := amount(pay.AmountRefunded)
-	if err != nil || refunded < o.Refunded || refunded > d.Gross {
+	if err != nil || refunded < o.ReportedRefund || refunded < o.Refunded || refunded > d.Gross {
 		return ErrReview
 	}
 	if o.Sale != "" && o.Documents != "[]" && refunded == o.Refunded {
 		return exec(p.app, "UPDATE billing_orders SET checked={:now} WHERE id={:id}", dbx.Params{"now": now, "id": o.ID})
 	}
-	sale, err := p.vat.Record(ctx, o.ID, pay.ID, time.Unix(o.Paid, 0).UTC(), d.Cart, d.Quote)
-	if err != nil || o.Sale != "" && o.Sale != sale.ID {
-		return ErrReview
+	// Keep the last good invoice available. Mark a confirmed refund before
+	// contacting GoodVat, even when this is the first payment notification.
+	if refunded > o.ReportedRefund {
+		if err := exec(p.app, "UPDATE billing_orders SET reported_refund={:n} WHERE id={:id} AND reported_refund<={:n} AND disputed=0", dbx.Params{"n": refunded, "id": o.ID}); err != nil {
+			return err
+		}
 	}
-	var credits int
+	var sale goodvat.Sale
+	if o.Sale == "" {
+		sale, err = p.vat.Record(ctx, o.ID, pay.ID, time.Unix(o.Paid, 0).UTC(), d.Cart, d.Quote)
+		if err != nil {
+			return ErrReview
+		}
+		// Persist the verified reference even when the PDF isn't ready yet.
+		if err := exec(p.app, "UPDATE billing_orders SET sale={:s} WHERE id={:id} AND sale IN ('',{:s}) AND disputed=0", dbx.Params{"s": sale.ID, "id": o.ID}); err != nil {
+			return err
+		}
+	} else {
+		sale, err = p.vat.Lookup(ctx, o.ID, o.Sale)
+		if err != nil {
+			return ErrReview
+		}
+	}
+	amounts := map[int64]int{}
 	if refunded > 0 {
 		refunds, err := p.card.Refunds(ctx, pay.ID)
 		if err != nil {
-			return err
-		}
-		var total int64
-		for _, r := range refunds {
-			if r.Status != "refunded" {
-				continue
-			}
-			n, err := amount(r.Amount)
-			if err != nil || r.PaymentID != pay.ID || r.ID == "" || n <= 0 || total+n > refunded {
-				return ErrReview
-			}
-			sale, err = p.vat.Credit(ctx, o.ID, sale.ID, r.ID, n)
-			if err != nil {
-				return err
-			}
-			total += n
-			credits++
-		}
-		if total != refunded {
 			return ErrReview
 		}
+		expected, err := settledRefunds(pay.ID, refunded, refunds)
+		if err != nil {
+			return err
+		}
+		for _, n := range expected {
+			amounts[n]++
+		}
+		sale, err = p.syncCredits(ctx, o.ID, sale, expected)
+		if err != nil {
+			return err
+		}
+	} else if len(sale.Refunds) > 0 {
+		return ErrReview
 	}
+	ids := map[string]bool{}
 	invoices := 0
 	var credited int64
 	for _, doc := range sale.Documents {
-		if doc.TransactionID != sale.ID || doc.ID == "" || doc.Number == "" || doc.TestMode != p.vat.Test || !p.vat.DocumentURL(doc.PDF) {
+		if ids[doc.ID] || doc.TransactionID != sale.ID || doc.ID == "" || doc.Number == "" || doc.TestMode != p.vat.Test || !p.vat.DocumentURL(doc.PDF) {
 			return ErrReview
 		}
+		ids[doc.ID] = true
 		switch doc.Kind {
 		case "INVOICE":
 			n, ne := doc.NetAmount.Cents()
@@ -303,20 +323,78 @@ func (p *Payments) documents(ctx context.Context, o order, d StatementData, pay 
 			invoices++
 		case "CREDIT_NOTE":
 			gross, err := doc.TotalAmount.Cents()
-			if err != nil || gross <= 0 || gross > refunded-credited {
+			if err != nil || gross <= 0 || gross > refunded-credited || amounts[gross] == 0 {
 				return ErrReview
 			}
 			credited += gross
-			credits--
+			amounts[gross]--
 		default:
 			return ErrReview
 		}
 	}
-	if invoices != 1 || credits != 0 || credited != refunded {
+	if invoices != 1 || credited != refunded {
 		return ErrReview
 	}
 	return exec(p.app, `UPDATE billing_orders SET sale={:s},documents={:docs},refunded={:r},checked={:now},
- refund_requested=CASE WHEN {:r}>refunded THEN 0 ELSE refund_requested END WHERE id={:id} AND refunded<={:r}`, dbx.Params{"id": o.ID, "s": sale.ID, "docs": encode(sale.Documents), "r": refunded, "now": now})
+ refund_requested=CASE WHEN {:r}>refunded THEN 0 ELSE refund_requested END WHERE id={:id} AND reported_refund={:r} AND refunded<={:r} AND disputed=0 AND sale={:s}`, dbx.Params{"id": o.ID, "s": sale.ID, "docs": encode(sale.Documents), "r": refunded, "now": now})
+}
+
+// Validate the complete processor snapshot before writing any credits.
+func settledRefunds(payment string, total int64, rows []mollie.Refund) (map[string]int64, error) {
+	expected := make(map[string]int64)
+	for _, r := range rows {
+		if r.Status != "refunded" {
+			continue
+		}
+		n, err := amount(r.Amount)
+		if err != nil || r.PaymentID != payment || r.ID == "" || expected[r.ID] != 0 || n <= 0 || n > total {
+			return nil, ErrReview
+		}
+		expected[r.ID] = n
+		total -= n
+	}
+	if total != 0 {
+		return nil, ErrReview
+	}
+	return expected, nil
+}
+
+func recordedCredits(sale goodvat.Sale, expected map[string]int64) (map[string]bool, error) {
+	seen := make(map[string]bool)
+	for _, r := range sale.Refunds {
+		n, err := r.Amount.Cents()
+		if err != nil || n <= 0 || expected[r.ExternalID] != n || seen[r.ExternalID] {
+			return nil, ErrReview
+		}
+		seen[r.ExternalID] = true
+	}
+	return seen, nil
+}
+
+// A refund may have reached GoodVat even if we did not receive its response.
+// Only send missing references, always with the original idempotency key.
+func (p *Payments) syncCredits(ctx context.Context, ref string, sale goodvat.Sale, expected map[string]int64) (goodvat.Sale, error) {
+	seen, err := recordedCredits(sale, expected)
+	if err != nil {
+		return goodvat.Sale{}, err
+	}
+	for id, n := range expected {
+		if seen[id] {
+			continue
+		}
+		sale, err = p.vat.Credit(ctx, ref, sale.ID, id, n)
+		if err != nil {
+			return goodvat.Sale{}, ErrReview
+		}
+		seen, err = recordedCredits(sale, expected)
+		if err != nil {
+			return goodvat.Sale{}, err
+		}
+	}
+	if len(seen) != len(expected) {
+		return goodvat.Sale{}, ErrReview
+	}
+	return sale, nil
 }
 
 type Invoice struct {
@@ -328,6 +406,7 @@ type Invoice struct {
 }
 
 type History struct {
+	CollectionPaused bool      `json:"collection_paused"`
 	MinimumSeats     int64     `json:"minimum_seats,omitempty"`
 	ReviewRequired   bool      `json:"review_required"`
 	Invoices         []Invoice `json:"invoices"`
@@ -345,7 +424,7 @@ type History struct {
 }
 
 func (p *Payments) History(subject string) (History, error) {
-	h := History{Invoices: []Invoice{}}
+	h := History{CollectionPaused: p.paused, Invoices: []Invoice{}}
 	if isOrg(subject) {
 		n, err := activeMembers(p.app, subjectID(subject))
 		if err != nil {
@@ -392,6 +471,9 @@ func (p *Payments) History(subject string) (History, error) {
 		if o.State != "paid" || d.Gross == 0 {
 			continue
 		}
+		if o.ReportedRefund > o.Refunded {
+			h.DocumentsPending = true
+		}
 		if o.Documents == "[]" {
 			h.DocumentsPending = true
 			continue
@@ -407,9 +489,13 @@ func (p *Payments) History(subject string) (History, error) {
 			}
 			h.Invoices = append(h.Invoices, Invoice{doc.ID, doc.Number, doc.Kind, gross, doc.PDF})
 		}
-		if h.Refundable == "" && o.Disputed == 0 && o.Refunded == 0 && o.RefundRequested == 0 && p.now().Unix()-o.Paid < 14*86400 {
+		if h.Refundable == "" && o.Disputed == 0 && o.ReportedRefund == 0 && o.Refunded == 0 && o.RefundRequested == 0 && p.now().Unix()-o.Paid < 14*86400 {
 			h.Refundable = o.ID
 		}
+	}
+	if p.paused {
+		h.Checkout = ""
+		h.Repair = false
 	}
 	if h.ReviewRequired {
 		h.Repair = false
@@ -420,5 +506,5 @@ func (p *Payments) History(subject string) (History, error) {
 }
 
 func (p *Payments) RequestRefund(s, id string) error {
-	return exec(p.app, `UPDATE billing_orders SET refund_requested=1 WHERE id={:id} AND subject={:s} AND paid>{:since} AND state='paid' AND sale!='' AND refunded=0 AND disputed=0 AND refund_requested=0`, dbx.Params{"id": id, "s": s, "since": p.now().Unix() - 14*86400})
+	return exec(p.app, `UPDATE billing_orders SET refund_requested=1 WHERE id={:id} AND subject={:s} AND paid>{:since} AND state='paid' AND documents!='[]' AND sale!='' AND reported_refund=0 AND refunded=0 AND disputed=0 AND refund_requested=0`, dbx.Params{"id": id, "s": s, "since": p.now().Unix() - 14*86400})
 }

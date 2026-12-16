@@ -313,6 +313,7 @@
   },
   "billing": {
     "payments": {
+      "paused": "Les nouveaux paiements sont temporairement suspendus. Vous pouvez toujours consulter vos factures.",
       "review": "Votre paiement nécessite une vérification. Contactez le support avant tout autre paiement.",
       "missing": "Mettez à jour votre carte avant le prochain paiement.",
       "choose": "Choisir {{ plan }}",
@@ -329,7 +330,7 @@
       "tax": "Taxe",
       "consent": "J’autorise les paiements récurrents par carte pour mon abonnement et les frais mensuels de dépassement, taxes comprises.",
       "pending": "En attente de confirmation du paiement.",
-      "docs": "Préparation de votre facture.",
+      "docs": "Préparation de votre facture ou de votre note de crédit.",
       "retry": "Payer le solde dû",
       "repair": "Modifier la carte",
       "pdf": "Télécharger",

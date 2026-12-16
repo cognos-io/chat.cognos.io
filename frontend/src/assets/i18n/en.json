@@ -313,6 +313,7 @@
   },
   "billing": {
     "payments": {
+      "paused": "New payments are temporarily paused. You can still view your invoices.",
       "review": "Your payment needs review. Contact support before making another payment.",
       "missing": "Update your card before the next payment.",
       "choose": "Choose {{ plan }}",
@@ -329,7 +330,7 @@
       "tax": "Tax",
       "consent": "I authorise recurring card payments for my plan and monthly charges for usage above the allowance, including applicable tax.",
       "pending": "Waiting for payment confirmation.",
-      "docs": "Preparing your invoice.",
+      "docs": "Preparing your invoice or credit note.",
       "retry": "Pay outstanding balance",
       "repair": "Update card",
       "pdf": "Download",

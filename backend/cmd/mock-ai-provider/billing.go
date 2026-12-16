@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/cognos-io/chat.cognos.io/backend/internal/billingwire"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/goodvat"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/mollie"
 )
@@ -86,8 +87,14 @@ func registerBillingMock(mux *http.ServeMux) {
 			w.WriteHeader(404)
 			return
 		}
-		v.Pay.AmountRefunded = mollie.EUR(100)
-		v.Refunds = []mollie.Refund{{ID: "re_" + v.Pay.ID, PaymentID: v.Pay.ID, Status: "refunded", Amount: v.Pay.AmountRefunded}}
+		n := len(v.Refunds) + 1
+		total, err := billingwire.Cents(v.Pay.Amount.Value)
+		if err != nil || int64(n)*100 > total {
+			w.WriteHeader(422)
+			return
+		}
+		v.Pay.AmountRefunded = mollie.EUR(int64(n) * 100)
+		v.Refunds = append(v.Refunds, mollie.Refund{ID: fmt.Sprintf("re_%s_%d", v.Pay.ID, n), PaymentID: v.Pay.ID, Status: "refunded", Amount: mollie.EUR(100)})
 		w.WriteHeader(204)
 	})
 	mux.HandleFunc("GET /pay/{id}", func(w http.ResponseWriter, r *http.Request) {
@@ -115,7 +122,7 @@ func registerBillingMock(mux *http.ServeMux) {
 				v.Pay.Status = "failed"
 			}
 		}
-		http.Redirect(w, r, v.Redirect, 303)
+		http.Redirect(w, r, v.Redirect, http.StatusSeeOther)
 	})
 	mux.HandleFunc("POST /goodvat/tax/calculate", func(w http.ResponseWriter, r *http.Request) {
 		var cart goodvat.Cart
@@ -166,29 +173,40 @@ func registerBillingMock(mux *http.ServeMux) {
 		}
 		writeJSON(w, 201, sales[id])
 	})
+	mux.HandleFunc("GET /goodvat/transactions/{id}", func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		defer mu.Unlock()
+		s, ok := sales[r.PathValue("id")]
+		if !ok {
+			w.WriteHeader(404)
+			return
+		}
+		writeJSON(w, 200, s)
+	})
 	mux.HandleFunc("POST /goodvat/transactions/{id}/refunds", func(w http.ResponseWriter, r *http.Request) {
 		mu.Lock()
 		defer mu.Unlock()
-		var refund struct {
-			ExternalID string
-			Amount     goodvat.Money
-		}
+		var refund goodvat.Refund
 		s, ok := sales[r.PathValue("id")]
 		if !ok || json.NewDecoder(r.Body).Decode(&refund) != nil {
 			w.WriteHeader(422)
 			return
 		}
-		if len(s.Refunds) == 0 {
-			s.Refunds = append(s.Refunds, refund)
-			doc := s.Documents[0]
-			doc.Kind = "CREDIT_NOTE"
-			doc.Number = "CN-" + doc.Number
-			doc.ID = "cn_" + s.ID
-			doc.TotalAmount = refund.Amount
-			doc.PDF += "?credit=1"
-			s.Documents = append(s.Documents, doc)
-			sales[s.ID] = s
+		for _, existing := range s.Refunds {
+			if existing.ExternalID == refund.ExternalID {
+				writeJSON(w, 200, s)
+				return
+			}
 		}
+		s.Refunds = append(s.Refunds, refund)
+		doc := s.Documents[0]
+		doc.Kind = "CREDIT_NOTE"
+		doc.Number = fmt.Sprintf("CN-%s-%d", doc.Number, len(s.Refunds))
+		doc.ID = "cn_" + refund.ExternalID
+		doc.TotalAmount = refund.Amount
+		doc.PDF += "?credit=" + doc.ID
+		s.Documents = append(s.Documents, doc)
+		sales[s.ID] = s
 		writeJSON(w, 200, s)
 	})
 	mux.HandleFunc("GET /documents/{id}", func(w http.ResponseWriter, r *http.Request) {
@@ -200,8 +218,11 @@ func registerBillingMock(mux *http.ServeMux) {
 			return
 		}
 		doc := s.Documents[0]
-		if r.URL.Query().Get("credit") == "1" && len(s.Documents) > 1 {
-			doc = s.Documents[1]
+		for _, credit := range s.Documents[1:] {
+			if r.URL.Query().Get("credit") == credit.ID {
+				doc = credit
+				break
+			}
 		}
 		fmt.Fprintf(w, "Local %s %s EUR %s", doc.Kind, doc.Number, strings.TrimSpace(doc.TotalAmount.Value.String()))
 	})

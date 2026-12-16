@@ -39,7 +39,11 @@ payment history also reloads access and usage. If a Completion returns `PAYMENT_
 the composer offers payment recovery and leaves the Message unsent.
 
 Cognos closes each monthly period once. Annual renewals include the next year's base fee.
-Cancellation stops the next base fee and preserves final excess. A declined renewal
-pauses paid requests until the payer settles the balance. An invoice delay alone leaves
-paid access intact. The Account holder or Owner can request a refund for operator review
-within 14 days. See the [runbook](../billing-ops-runbook.md) for recovery and launch gates.
+Cancellation stops the next base fee and preserves final excess. A declined renewal pauses paid
+requests until the payer settles the balance. An invoice delay alone leaves paid access intact.
+Payment history keeps existing invoices visible while a credit note is pending. A temporary mandate
+lookup failure leaves the current period open for retry. An
+[operational pause](../billing-ops-runbook.md#pause-new-collection) stops new charges while payment
+verification and document delivery continue. The Account holder or Owner can request a refund for
+operator review within 14 days. See the [runbook](../billing-ops-runbook.md) for recovery and launch
+gates.

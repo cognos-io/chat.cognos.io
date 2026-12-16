@@ -18,6 +18,7 @@ export type BillingStatus =
 // BillingApiResponse is the raw `GET /api/v1/billing` payload.
 export interface BillingApiResponse {
   checkout_enabled?: boolean;
+  collection_paused?: boolean;
   plan_type: BillingPlanType;
   status: BillingStatus;
   interval?: 'monthly' | 'annual';
@@ -105,6 +106,7 @@ export interface OrgCompletionBillingRestriction {
 }
 
 export interface PaymentHistory {
+  collection_paused?: boolean;
   minimum_seats?: number;
   review_required?: boolean;
   invoices: { id: string; number: string; kind: string; gross: number }[];

@@ -31,9 +31,9 @@ Only use invented details. Do not upload logs or traces.
   does not grant access. The test waits for the pending screen, posts the payment ID
   and checks the new plan and invoice without a page reload. It then stops renewal.
   If confirmation takes longer than the polling window, refresh payment history.
-- Annual Pro costs €390 before tax. The API test expects €464.10 at the fixture rate,
-  one invoice after replay and one €1 credit after a partial refund. Another Account cannot
-  open the invoice. Fixture links return text. Real PDF rendering requires provider testing.
+- Annual Pro costs €390 before tax. The API test expects €464.10 at the fixture rate, one invoice
+  after replay and two distinct €1 credits after two partial refunds. Another Account cannot open
+  the invoice. Fixture links return text. Verify PDFs with provider test accounts.
 - Business starts with one Seat. The API test declines a two-Seat payment, then confirms
   €110 before tax and €40 pooled monthly Usage. A third Seat changes the pool to €60 at
   the start of the term. Personal billing remains separate.
@@ -46,7 +46,7 @@ Only use invented details. Do not upload logs or traces.
 Run from the repository root. The tests use isolated records and local HTTP fixtures.
 
 ```sh
-(cd backend && go test ./cmd/api -count=1 -run 'Test(AnnualCollectionRecovery|BusinessSeatRenewal|PaymentReviewHolds|SharedProjectMemoryCapability|PaymentOwnerOnly)$')
+(cd backend && go test ./cmd/api -count=1 -run 'Test(AnnualCollectionRecovery|BusinessSeatRenewal|PaymentReviewHolds|SharedProjectMemoryCapability|PaymentOwnerOnly|CollectionPause|DocumentRecovery|MandateOutage|PaymentRetryWindow|ConcurrentCollections)$')
 ```
 
 - A two-Seat Organisation using €47 keeps €40 of included Usage for the closing month.
@@ -78,6 +78,21 @@ is irreversible. Back up existing development data first. Never share mock and t
 4. Keep production off. Merchant acceptance, country and card coverage, invoice accuracy,
    EU and UK registration, managed filing contracts, legal review and remittance are open.
 
+## Pause new collection
+
+Set `COGNOS_BILLING_PAUSED=true` on every API instance and restart them. Keep the existing
+billing mode, public URL and provider credentials. Check that the Account billing response
+has `collection_paused=true` and `checkout_enabled=false`.
+
+- New quotes, checkout, scheduled collections, card changes, recovery and resumption stop.
+  Existing hosted sessions and provider requests can still complete. Check their status.
+- The minute job and webhooks still verify existing payments, chargebacks and refunds.
+  Customers retain invoice access and can request refunds or stop eligible renewals.
+- An uncertain attempt moves to review after 55 minutes. Before restarting collection,
+  check all outstanding attempts and overdue periods. A pause preserves due dates.
+  Set `COGNOS_BILLING_PAUSED=false` and restart each instance to resume.
+- Use `COGNOS_BILLING_MODE=off` only for a full shutdown. It also stops reconciliation.
+
 ## Recovery
 
 The minute job reconciles open attempts and retries missing documents. It reviews older
@@ -86,17 +101,22 @@ payments daily. Inspect counts in the private billing tables with restricted ope
 ```sql
 SELECT state, COUNT(*) FROM billing_orders GROUP BY state;
 SELECT COUNT(*) FROM billing_orders WHERE refund_requested=1 OR disputed>0;
-SELECT COUNT(*) FROM billing_orders WHERE state='paid' AND kind!='repair' AND documents='[]';
+SELECT COUNT(*) FROM billing_orders WHERE state='paid' AND kind!='repair' AND (documents='[]' OR reported_refund>refunded);
 ```
 
 - **Uncertain attempt** Keep the original
   [idempotency key](https://docs.mollie.com/reference/api-idempotency). After 55 minutes the attempt
   requires review. Compare provider records with the stored reference before making any change.
   Never generate a replacement for a possible success.
+- **Mandate lookup failed** The scheduler leaves the due period open and retries verification.
+  Check the provider status. An unavailable lookup alone cannot create a debt.
 - **Failed renewal** Paid requests pause. The payer can authorise a new hosted payment for
   the outstanding balance. A zero-value card check cannot settle debt.
-- **Missing invoice** Check GoodVat by external reference and compare totals. Restore
-  document delivery without charging again. Do not publish document links in tickets.
+- **Missing document** Compare the [GoodVat sale](https://goodvat.com/api-reference/)
+  and its credit notes with Mollie. The job reads a known sale by ID and only sends missing
+  refund references. A higher `reported_refund` than `refunded` means Mollie has returned
+  money and the credit documents are still pending. Keep the original invoice available.
+  Do not create a replacement payment or post document links in tickets.
 - **Refund** A request queues operator review. Verify ownership, original charge, previous
   refunds and disputes. Issue an approved refund once in Mollie. Compare each settled refund
   with its GoodVat credit note. Escalate access changes and chargebacks for manual review.
@@ -106,6 +126,6 @@ SELECT COUNT(*) FROM billing_orders WHERE state='paid' AND kind!='repair' AND do
   Preserve the evidence and escalate for manual review. There is no automatic release.
   Keep references out of analytics. Check final excess and unresolved requests before deletion.
 
-If reconciliation fails repeatedly, stop testing, preserve the database and check outstanding
-attempts in both provider dashboards. Switching billing off also pauses reconciliation.
+If reconciliation fails repeatedly, pause new collection, preserve the database and check
+outstanding attempts in both provider dashboards.
 Review [overage evidence](./operations/payg-overage-validation.md) before launch.

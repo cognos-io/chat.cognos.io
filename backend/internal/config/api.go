@@ -100,6 +100,7 @@ type APIConfig struct {
 	// non-positive falls back to billing.DefaultWebSearchFloorMicroRappen —
 	// it must never resolve to zero, or search would be silently free.
 	BillingWebSearchFloorMicroRappen int64  `koanf:"billing.web_search_floor_micro_rappen"`
+	BillingPaused                    bool   `koanf:"billing.paused"`
 	BillingMode                      string `koanf:"billing.mode"`
 	BillingPublicURL                 string `koanf:"billing.public_url"`
 	BillingMockURL                   string `koanf:"billing.mock_url"`

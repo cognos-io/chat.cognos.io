@@ -83,6 +83,7 @@ export type OrgPlanState = 'business' | 'inactive';
 /** OrgBillingRecord is GET /api/v1/orgs/{id}/billing (Owner/Admin only). */
 export interface OrgBillingRecord {
   checkout_enabled?: boolean;
+  collection_paused?: boolean;
   plan_type: OrgPlanState;
   past_due: boolean;
   /** Seats billed this cycle. */

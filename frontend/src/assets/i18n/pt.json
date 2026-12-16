@@ -313,6 +313,7 @@
   },
   "billing": {
     "payments": {
+      "paused": "Os novos pagamentos estão temporariamente suspensos. Podes continuar a consultar as tuas faturas.",
       "review": "Precisamos de verificar o teu pagamento. Contacta o apoio antes de voltares a pagar.",
       "missing": "Atualiza o teu cartão antes do próximo pagamento.",
       "choose": "Escolher {{ plan }}",
@@ -329,7 +330,7 @@
       "tax": "Imposto",
       "consent": "Autorizo pagamentos recorrentes por cartão pelo meu plano e cobranças mensais pelo consumo adicional, com impostos incluídos.",
       "pending": "A aguardar confirmação de pagamento.",
-      "docs": "A preparar a tua fatura.",
+      "docs": "A preparar a tua fatura ou nota de crédito.",
       "retry": "Pagar saldo em dívida",
       "repair": "Alterar cartão",
       "pdf": "Descarregar",

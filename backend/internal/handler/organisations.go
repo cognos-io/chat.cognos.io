@@ -194,6 +194,7 @@ type dissolveOrganisationRequest struct {
 
 type orgBillingResponse struct {
 	CheckoutEnabled        bool             `json:"checkout_enabled"`
+	CollectionPaused       bool             `json:"collection_paused"`
 	PlanType               billing.PlanType `json:"plan_type"`
 	PastDue                bool             `json:"past_due"`
 	SeatQuantity           int64            `json:"seat_quantity"`
@@ -344,7 +345,7 @@ func OrganisationBillingGet(params OrganisationBillingGetParams) func(e *core.Re
 
 		record, err := params.App.FindFirstRecordByData("org_billing", "organisation", org.ID)
 		if err != nil || record == nil {
-			return e.JSON(http.StatusOK, orgBillingResponse{CheckoutEnabled: params.Payments != nil,
+			return e.JSON(http.StatusOK, orgBillingResponse{CheckoutEnabled: params.Payments.CheckoutEnabled(), CollectionPaused: params.Payments.Paused(),
 				PlanType: billing.PlanTypeInactive,
 			})
 		}
@@ -390,7 +391,7 @@ func OrganisationBillingGet(params OrganisationBillingGetParams) func(e *core.Re
 			}
 		}
 
-		return e.JSON(http.StatusOK, orgBillingResponse{CheckoutEnabled: params.Payments != nil,
+		return e.JSON(http.StatusOK, orgBillingResponse{CheckoutEnabled: params.Payments.CheckoutEnabled(), CollectionPaused: params.Payments.Paused(),
 			PlanType:               planType,
 			PastDue:                pastDue,
 			SeatQuantity:           seatQty,

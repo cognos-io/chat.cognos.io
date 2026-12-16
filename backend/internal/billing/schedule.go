@@ -88,7 +88,9 @@ func (p *Payments) close(ctx context.Context, c contract) error {
 	state := "creating"
 	if d.Gross == 0 {
 		state = "closed"
-	} else if d.Mandate == "" || !p.card.Valid(ctx, c.Customer, d.Mandate) {
+	} else if valid, err := p.card.MandateValid(ctx, c.Customer, d.Mandate); err != nil {
+		return ErrReview
+	} else if !valid {
 		state = "debt"
 	}
 	err = p.app.RunInTransaction(func(tx core.App) error {
@@ -133,8 +135,8 @@ func (p *Payments) Run() error {
 	now := p.now().Unix()
 	var work []order
 	err := p.app.DB().NewQuery(`SELECT o.* FROM billing_orders o JOIN billing_contracts c ON c.subject=o.subject WHERE c.mode={:mode} AND
- ((state='creating' AND started<={:old}) OR state='open' OR (state='paid' AND kind!='repair' AND (sale='' OR checked<{:day})))
- ORDER BY checked,created LIMIT 50`).Bind(dbx.Params{"mode": p.mode, "old": now - 30, "day": now - 86400}).All(&work)
+ ((state='creating' AND started<={:old} AND ({:paused}=0 OR started<={:expired})) OR state='open' OR (state='paid' AND kind!='repair' AND (documents='[]' OR reported_refund>refunded OR checked<{:day})))
+ ORDER BY checked,created LIMIT 50`).Bind(dbx.Params{"mode": p.mode, "old": now - 30, "paused": p.paused, "expired": now - creationWindow, "day": now - 86400}).All(&work)
 	if err != nil {
 		return ErrReview
 	}
@@ -147,7 +149,9 @@ func (p *Payments) Run() error {
 		if err := exec(p.app, "UPDATE billing_orders SET checked={:now} WHERE id={:id}", dbx.Params{"now": now, "id": o.ID}); err != nil {
 			return err
 		}
-		if o.State == "creating" {
+		if o.State == "creating" && now-o.Started >= creationWindow {
+			err = p.hold(o.ID)
+		} else if o.State == "creating" {
 			_, err = p.create(ctx, o.ID)
 		} else {
 			err = p.Reconcile(ctx, o.Payment.String)
@@ -155,6 +159,10 @@ func (p *Payments) Run() error {
 		if err != nil {
 			result = ErrReview
 		}
+	}
+	// Never issue a new debit or retry an ambiguous write during an operational pause.
+	if p.paused {
+		return result
 	}
 	var due []contract
 	err = p.app.DB().NewQuery(`SELECT * FROM billing_contracts c WHERE mode={:m} AND due>0 AND due<={:now} AND NOT EXISTS(
@@ -178,6 +186,9 @@ func (p *Payments) Run() error {
 // Recovery replaces a confirmed failed attempt. Repair is a zero-value card
 // verification, never settlement of an unpaid balance.
 func (p *Payments) Recover(ctx context.Context, s string, repair bool) (string, error) {
+	if p.paused {
+		return "", ErrPaused
+	}
 	c, err := p.contract(s)
 	if err != nil || c.Due == 0 || repair && c.Due <= p.now().Unix() {
 		return "", ErrConflict

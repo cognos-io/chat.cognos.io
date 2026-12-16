@@ -104,7 +104,7 @@ export class PaymentPanelComponent implements OnChanges {
       const settled = this.history()?.pending && (!h.pending || h.review_required);
       this.history.set(h);
       if (notify || settled) this.historyRefreshed.emit();
-      if (h.pending && !h.review_required && remaining > 0) {
+      if ((h.pending || h.documents_pending) && !h.review_required && remaining > 0) {
         this.poll = timer(2500)
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe(() => this.loadHistory(false, remaining - 1));

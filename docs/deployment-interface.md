@@ -177,6 +177,7 @@ is not mounted; pointing at a missing file intentionally fails startup.
 | `BILLING_FX_RATE_FALLBACK_USD_CHF`               | Required commercial decision                         | No     | Exchange-rate fallback                                     |
 | `COGNOS_CUSTOM_STORAGE_QUOTA_BYTES`              | Optional; defaults to 100 MB                         | No     | Free-tier cap on sealed custom-provider Message ciphertext |
 | `COGNOS_BILLING_MODE`                            | Defaults to off                                      | No     | mock for local fixtures or test for provider tests         |
+| `COGNOS_BILLING_PAUSED`                          | Defaults to false                                    | No     | Stop new charges while keeping reconciliation active       |
 | `COGNOS_BILLING_PUBLIC_URL`                      | Required when enabled                                | No     | App and webhook origin                                     |
 | `COGNOS_BILLING_MOCK_URL`                        | Local mock only                                      | No     | Test server origin                                         |
 | `COGNOS_MOLLIE_API_KEY_FILE`                     | Provider testing                                     | Yes    | Mounted test key                                           |

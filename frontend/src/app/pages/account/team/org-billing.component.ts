@@ -189,6 +189,7 @@ import { OverageDisplay, overageDisplay } from './org-overage';
         @if (billing(); as b) {
           @if (
             !b.checkout_enabled &&
+            !b.collection_paused &&
             !b.past_due &&
             b.plan_type === 'inactive' &&
             isOwner()
@@ -205,7 +206,7 @@ import { OverageDisplay, overageDisplay } from './org-overage';
           }
         }
       </cog-card>
-      @if (isOwner() && billing()?.checkout_enabled) {
+      @if (isOwner() && (billing()?.checkout_enabled || billing()?.collection_paused)) {
         <app-payment-panel
           plan="business"
           [orgId]="org().id"

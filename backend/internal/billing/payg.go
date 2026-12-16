@@ -1,6 +1,6 @@
 package billing
 
-// Legacy reporting baseline. Active EUR fees come from the offer catalogue.
+// DefaultPAYGMinCommitRappen is the legacy reporting baseline. Active EUR fees come from the offer catalogue.
 const DefaultPAYGMinCommitRappen = 1500
 
 // CycleSummary is the locally-computed view of a closed PAYG cycle: what the
