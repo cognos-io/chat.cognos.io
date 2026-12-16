@@ -420,6 +420,19 @@ test('hosted EUR checkout verifies payment, keeps ownership and records one invo
     ]);
     expect(documents.invoices[1].gross).toBe(100);
     expect(documents.refundable).toBeUndefined();
+
+    // A second partial refund must create just its own credit, even on replay.
+    expect((await a.api.post(url + '/refund')).ok()).toBeTruthy();
+    for (let i = 0; i < 2; i++)
+      expect((await a.api.post('/webhooks/mollie', { form: { id } })).status()).toBe(
+        200,
+      );
+    const updated = await (await a.api.get(path + 'invoices')).json();
+    expect(updated.documents_pending).toBe(false);
+    expect(updated.invoices.map((d: { gross: number }) => d.gross)).toEqual([
+      46410, 100, 100,
+    ]);
+    expect(new Set(updated.invoices.map((d: { id: string }) => d.id)).size).toBe(3);
   } finally {
     await a.api.dispose();
     await b.api.dispose();

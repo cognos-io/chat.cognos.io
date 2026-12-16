@@ -133,7 +133,7 @@ func (p *Payments) Run() error {
 	now := p.now().Unix()
 	var work []order
 	err := p.app.DB().NewQuery(`SELECT o.* FROM billing_orders o JOIN billing_contracts c ON c.subject=o.subject WHERE c.mode={:mode} AND
- ((state='creating' AND started<={:old}) OR state='open' OR (state='paid' AND kind!='repair' AND (sale='' OR checked<{:day})))
+ ((state='creating' AND started<={:old}) OR state='open' OR (state='paid' AND kind!='repair' AND (documents='[]' OR reported_refund>refunded OR checked<{:day})))
  ORDER BY checked,created LIMIT 50`).Bind(dbx.Params{"mode": p.mode, "old": now - 30, "day": now - 86400}).All(&work)
 	if err != nil {
 		return ErrReview

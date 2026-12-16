@@ -115,6 +115,7 @@ type contract struct {
 }
 
 type order struct {
+	ReportedRefund                                                int64  `db:"reported_refund"`
 	ID                                                            string `db:"id"`
 	Subject, Kind, State, Quote, Checkout, Sale, Documents        string
 	Created, Started, Paid, Revision, Refunded, Disputed, Checked int64
@@ -158,7 +159,7 @@ func (p *Payments) order(id string) (order, error) {
 func OpenObligations(app core.App, s string) bool {
 	var n int
 	err := app.DB().NewQuery(`SELECT EXISTS(SELECT 1 FROM billing_contracts WHERE subject={:s} AND due>0)
- OR EXISTS(SELECT 1 FROM billing_orders WHERE subject={:s} AND (state IN ('creating','open','review','debt') OR refund_requested=1 OR disputed>0))`).Bind(dbx.Params{"s": s}).Row(&n)
+ OR EXISTS(SELECT 1 FROM billing_orders WHERE subject={:s} AND (state IN ('creating','open','review','debt') OR refund_requested=1 OR disputed>0 OR reported_refund>refunded OR (state='paid' AND kind!='repair' AND documents='[]')))`).Bind(dbx.Params{"s": s}).Row(&n)
 	return err != nil || n != 0
 }
 

@@ -119,15 +119,17 @@ type Document struct {
 	TestMode                             bool
 }
 
+type Refund struct {
+	ExternalID string
+	Amount     Money
+}
+
 type Sale struct {
 	ID, ExternalID, Currency  string
 	TestMode                  bool
 	Subtotal, TotalTax, Total Money
 	Documents                 []Document
-	Refunds                   []struct {
-		ExternalID string
-		Amount     Money
-	}
+	Refunds                   []Refund
 }
 
 var idPattern = regexp.MustCompile("^[A-Za-z0-9_-]+$")
@@ -142,6 +144,16 @@ func (c Client) Record(ctx context.Context, ref, payment string, paid time.Time,
 	net, _ := q.InvoiceSubtotal.Cents()
 	tax, _ := q.TotalTax.Cents()
 	if len(s.Refunds) == 0 && (!matches(s.Subtotal, net) || !matches(s.TotalTax, tax) || !matches(s.Total, net+tax)) {
+		return Sale{}, w.ErrProvider
+	}
+	return s, nil
+}
+
+// Lookup reads the current revision, including refunds accepted before a
+// lost response. Never use an unverified sale to issue a credit.
+func (c Client) Lookup(ctx context.Context, ref, sale string) (Sale, error) {
+	var s Sale
+	if !idPattern.MatchString(sale) || c.Call(ctx, "/transactions/"+sale, "", nil, &s) != nil || s.ID != sale || !c.valid(s, ref) {
 		return Sale{}, w.ErrProvider
 	}
 	return s, nil
