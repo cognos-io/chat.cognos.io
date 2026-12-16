@@ -30,10 +30,10 @@
     "hide": "Sélectionnez une donnée pour la masquer.",
     "draft": "Votre brouillon",
     "next": "Autre exemple",
-    "invoiceNote": "Cognos et le fournisseur d’IA voient encore le montant. Vérifiez ce que vous souhaitez retirer.",
-    "permitNote": "Cognos et le fournisseur d’IA voient encore la référence du permis. Vérifiez ce que vous souhaitez retirer.",
-    "projectNote": "Cognos et le fournisseur d’IA voient encore le nom du projet. Vérifiez ce que vous souhaitez retirer.",
-    "ctaPrimary": "Commencer",
+    "invoiceNote": "L’IA voit le montant de 420 £ pendant la rédaction de sa réponse. Avant l’envoi, vérifiez si vous souhaitez masquer autre chose.",
+    "permitNote": "L’IA voit le numéro de permis A-17 pendant la rédaction de sa réponse. Avant l’envoi, vérifiez si vous souhaitez masquer autre chose.",
+    "projectNote": "L’IA voit le nom du projet Pinson pendant la rédaction de sa réponse. Avant l’envoi, vérifiez si vous souhaitez masquer autre chose.",
+    "ctaPrimary": "Créer votre compte",
     "assure": {
       "zeroKnowledge": "Aucune copie lisible",
       "swiss": "Gardé en Suisse ou en Europe",
@@ -67,7 +67,6 @@
   },
   "how": {
     "title": "Comment ça marche",
-    "cta": "Commencer",
     "steps": [
       {
         "title": "Rédigez comme d’habitude",
@@ -75,7 +74,7 @@
       },
       {
         "title": "Envoyez moins de données à l’IA",
-        "body": "Cognos remplace les données détectées par des étiquettes. Cognos et le fournisseur d’IA peuvent lire le reste pour vous répondre."
+        "body": "Cognos remplace les données détectées par des codes. Cognos et le fournisseur d’IA utilisent le reste du texte pour préparer la réponse."
       },
       {
         "title": "Retrouvez vos données",
@@ -134,7 +133,7 @@
     "flow": {
       "example": "Exemple de conversation",
       "title": "Comment vos données réapparaissent",
-      "lead": "Ici, votre navigateur détecte l’adresse e-mail et le numéro de téléphone. Il envoie un identifiant à la place de chaque donnée. Cognos et le fournisseur d’IA peuvent lire le reste, y compris les 420 £.",
+      "lead": "Votre navigateur remplace l’adresse e-mail et le numéro de téléphone par des codes. Cognos et le fournisseur d’IA ne peuvent lire le reste du texte, y compris les 420 £, que le temps de préparer la réponse. Les discussions enregistrées sont chiffrées.",
       "show": "Voir les identifiants",
       "restore": "Rétablir les données",
       "restored": "Votre navigateur rétablit les données dans la réponse.",

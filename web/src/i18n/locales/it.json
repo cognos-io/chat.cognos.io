@@ -30,10 +30,10 @@
     "hide": "Seleziona un dato per nasconderlo di nuovo.",
     "draft": "La tua bozza",
     "next": "Altro esempio",
-    "invoiceNote": "Cognos e il fornitore di IA vedono ancora l’importo. Controlla se vuoi togliere altro.",
-    "permitNote": "Cognos e il fornitore di IA vedono ancora il riferimento del permesso. Controlla se vuoi togliere altro.",
-    "projectNote": "Cognos e il fornitore di IA vedono ancora il nome del progetto. Controlla se vuoi togliere altro.",
-    "ctaPrimary": "Inizia ora",
+    "invoiceNote": "L’IA vede l’importo di 420 £ mentre risponde. Prima dell’invio, verifica se vuoi nascondere altro.",
+    "permitNote": "L’IA vede il numero di permesso A-17 mentre risponde. Prima dell’invio, verifica se vuoi nascondere altro.",
+    "projectNote": "L’IA vede il nome del progetto Fringuello mentre risponde. Prima dell’invio, verifica se vuoi nascondere altro.",
+    "ctaPrimary": "Crea il tuo account",
     "assure": {
       "zeroKnowledge": "Nessuna copia leggibile",
       "swiss": "Tenuta in Svizzera o in Europa",
@@ -67,7 +67,6 @@
   },
   "how": {
     "title": "Come funziona",
-    "cta": "Inizia ora",
     "steps": [
       {
         "title": "Scrivi come sempre",
@@ -75,7 +74,7 @@
       },
       {
         "title": "Invia meno dati all’IA",
-        "body": "Cognos sostituisce i dati rilevati con etichette. Cognos e il fornitore di IA possono leggere il resto per risponderti."
+        "body": "Cognos sostituisce i dati rilevati con codici. Cognos e il fornitore di IA usano il resto del testo per preparare la risposta."
       },
       {
         "title": "Ritrova i tuoi dati",
@@ -134,7 +133,7 @@
     "flow": {
       "example": "Esempio di conversazione",
       "title": "Come riappaiono i tuoi dati",
-      "lead": "Qui il browser rileva l’indirizzo e-mail e il numero di telefono. Invia un codice al posto di ciascun dato. Cognos e il fornitore di IA possono leggere il resto, compreso l’importo di 420 £.",
+      "lead": "Il browser sostituisce l’indirizzo e-mail e il numero di telefono con codici. Cognos e il fornitore di IA possono leggere il resto del testo, compreso l’importo di 420 £, solo mentre preparano la risposta. Le chat salvate sono cifrate.",
       "show": "Mostra codici",
       "restore": "Ripristina dati",
       "restored": "Il browser reinserisce i dati nella risposta.",

@@ -368,6 +368,12 @@ h2.sec-h {
   align-items: center;
   gap: var(--cog-space-100);
 }
+.nav-actions .btn-primary {
+  --brand: var(--cog-shell-yellow);
+  --on-brand: var(--cog-shell-ink);
+  --brand-hover: color-mix(in srgb, var(--brand) 88%, var(--cog-shell-white));
+  --brand-deep: color-mix(in srgb, var(--brand) 92%, var(--cog-shell-ink));
+}
 .nav-toggle {
   display: none;
   background: transparent;

@@ -30,10 +30,10 @@
     "hide": "Select either detail to hide it again.",
     "draft": "Your draft",
     "next": "Another example",
-    "invoiceNote": "Cognos and the AI provider can still read the amount. Check for anything else you need to remove.",
-    "permitNote": "Cognos and the AI provider can still read the permit reference. Check for anything else you need to remove.",
-    "projectNote": "Cognos and the AI provider can still read the project name. Check for anything else you need to remove.",
-    "ctaPrimary": "Get started",
+    "invoiceNote": "The AI sees £420 while it replies. Check for anything else you’d like to hide before sending.",
+    "permitNote": "The AI sees permit A-17 while it replies. Check for anything else you’d like to hide before sending.",
+    "projectNote": "The AI sees the name Project Finch while it replies. Check for anything else you’d like to hide before sending.",
+    "ctaPrimary": "Create your account",
     "assure": {
       "zeroKnowledge": "No copy we can read",
       "swiss": "Kept in Switzerland or Europe",
@@ -67,7 +67,6 @@
   },
   "how": {
     "title": "How it works",
-    "cta": "Get started",
     "steps": [
       {
         "title": "Write as usual",
@@ -75,7 +74,7 @@
       },
       {
         "title": "Send less to the AI",
-        "body": "Cognos replaces detected details with labels. Cognos and the AI provider can read the rest to answer you."
+        "body": "Cognos replaces detected details with codes. Cognos and the AI provider use the remaining text to prepare your reply."
       },
       {
         "title": "Get the details back",
@@ -134,7 +133,7 @@
     "flow": {
       "example": "Example conversation",
       "title": "How your details come back",
-      "lead": "Your browser spots the email address and phone number in this example. It sends an identifier in place of each one. Cognos and the AI provider can still read the rest, including £420.",
+      "lead": "Your browser replaces the email address and phone number with codes. Cognos and the AI provider can read the remaining text, including £420, only while preparing your reply. Saved chats are encrypted.",
       "show": "Show identifiers",
       "restore": "Restore details",
       "restored": "Your browser puts the details back in the reply.",

@@ -1,6 +1,4 @@
 ---
-import Icon from './Icon.astro';
-import { signUpUrl } from '../config';
 import type { Translator } from '../i18n/ui';
 
 interface Props {
@@ -48,10 +46,6 @@ const steps = t.raw<{ title: string; body: string }[]>('how.steps');
         </article>
       ))}
     </div>
-    <a class="btn btn-primary mt-200" href={signUpUrl('how_it_works')}
-      data-track="cta_click" data-track-location="how_it_works" data-track-target="signup">
-      {t('how.cta')} <Icon name="ArrowRight" size={17} />
-    </a>
   </div>
 </section>
 

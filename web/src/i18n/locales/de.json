@@ -30,10 +30,10 @@
     "hide": "Wähle eine Angabe, um sie wieder zu verbergen.",
     "draft": "Dein Entwurf",
     "next": "Anderes Beispiel",
-    "invoiceNote": "Cognos und der KI-Anbieter sehen den Betrag. Prüfe, was du noch entfernen möchtest.",
-    "permitNote": "Cognos und der KI-Anbieter sehen die Nummer der Bewilligung. Prüfe, was du noch entfernen möchtest.",
-    "projectNote": "Cognos und der KI-Anbieter sehen den Projektnamen. Prüfe, was du noch entfernen möchtest.",
-    "ctaPrimary": "Loslegen",
+    "invoiceNote": "Die KI sieht den Betrag von 420 £, während sie antwortet. Prüfe vor dem Senden, ob du noch etwas ausblenden möchtest.",
+    "permitNote": "Die KI sieht die Bewilligungsnummer A-17, während sie antwortet. Prüfe vor dem Senden, ob du noch etwas ausblenden möchtest.",
+    "projectNote": "Die KI sieht den Namen «Projekt Fink», während sie antwortet. Prüfe vor dem Senden, ob du noch etwas ausblenden möchtest.",
+    "ctaPrimary": "Konto erstellen",
     "assure": {
       "zeroKnowledge": "Keine lesbare Kopie",
       "swiss": "In der Schweiz oder in Europa",
@@ -67,7 +67,6 @@
   },
   "how": {
     "title": "So funktioniert's",
-    "cta": "Loslegen",
     "steps": [
       {
         "title": "Schreib wie gewohnt",
@@ -75,7 +74,7 @@
       },
       {
         "title": "Weniger an die KI senden",
-        "body": "Cognos ersetzt erkannte Angaben durch Platzhalter. Cognos und der KI-Anbieter können den Rest lesen, um zu antworten."
+        "body": "Cognos ersetzt erkannte Angaben durch Codes. Cognos und der KI-Anbieter nutzen den übrigen Text für deine Antwort."
       },
       {
         "title": "Mit den richtigen Angaben antworten",
@@ -134,7 +133,7 @@
     "flow": {
       "example": "Beispielchat",
       "title": "So kommen die Angaben zurück",
-      "lead": "Dein Browser erkennt hier die E-Mail-Adresse und die Telefonnummer. Er sendet stattdessen je einen Code. Cognos und der KI-Anbieter können den Rest lesen, auch die 420 £.",
+      "lead": "Dein Browser ersetzt die E-Mail-Adresse und die Telefonnummer durch Codes. Cognos und der KI-Anbieter können den übrigen Text einschliesslich der 420 £ nur lesen, während sie die Antwort erstellen. Gespeicherte Chats sind verschlüsselt.",
       "show": "Codes zeigen",
       "restore": "Details einblenden",
       "restored": "Dein Browser setzt die Angaben in der Antwort wieder ein.",
