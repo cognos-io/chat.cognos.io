@@ -107,13 +107,14 @@ test('authenticated user cannot send with an unavailable model', async ({ page }
   await expect(
     page.getByRole('heading', { name: 'Locked-down workspace' }),
   ).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Global Model' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'No models available' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Global Model' }).click();
+  await page.getByRole('button', { name: 'No models available' }).click();
   await expect(
     page.getByRole('option', { name: /Global Model.*Needs Global processing/ }),
   ).toBeDisabled();
 
+  await page.keyboard.press('Escape');
   const composer = page.getByLabel(
     'Message Cognos - stored encrypted; sent to your provider to reply',
   );

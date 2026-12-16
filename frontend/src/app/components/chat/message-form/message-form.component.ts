@@ -622,7 +622,15 @@ interface RedactionPreviewGroup {
               @if (isMobile()) {
                 {{ t('chat.privacy.rows.model') }} ·
               }
-              {{ modelService.selectedModel().displayName }}
+              {{
+                modelService.selectedModel().id
+                  ? modelService.selectedModel().displayName
+                  : t(
+                      modelService.cataloguePending()
+                        ? 'common.loading'
+                        : 'chat.models.noneAvailable'
+                    )
+              }}
               @if (modelService.selectedModel().isEligible) {
                 ·
                 {{

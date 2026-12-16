@@ -137,7 +137,10 @@ test('opens the conversation memory as a full-screen sheet on mobile', async ({
   await expect(page.getByText('Conversation memory')).toBeVisible();
 
   // The sheet fills the viewport edge to edge.
-  const box = await page.locator('.cog-dialog-surface').boundingBox();
+  const box = await page
+    .getByRole('dialog', { name: 'Conversation memory' })
+    .locator('.cog-dialog-surface')
+    .boundingBox();
   expect(box?.width).toBeGreaterThanOrEqual(389);
   expect(box?.height).toBeGreaterThanOrEqual(800);
 });

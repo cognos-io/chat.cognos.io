@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 )
@@ -44,7 +45,12 @@ type processingService struct {
 func NewProcessingService(service Service, file string, required bool) (Service, error) {
 	s := &processingService{Service: service, required: required}
 	if file != "" {
-		data, err := os.ReadFile(file)
+		root, err := os.OpenRoot(filepath.Dir(file))
+		if err != nil {
+			return nil, errors.New("cannot open processing contracts directory")
+		}
+		defer root.Close()
+		data, err := root.ReadFile(filepath.Base(file))
 		if err != nil || json.Unmarshal(data, &s.contracts) != nil {
 			return nil, errors.New("cannot load processing contracts file")
 		}

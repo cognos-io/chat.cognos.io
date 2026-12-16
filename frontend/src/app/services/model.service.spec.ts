@@ -380,6 +380,7 @@ describe('ModelService', () => {
 
   it('leaves the selection empty when none are eligible', () => {
     authUser$.next({ id: 'user-1' });
+    expect(service.cataloguePending()).toBe(true);
 
     const request = httpController.expectOne('http://localhost:8090/api/v1/models');
     request.flush({
@@ -422,6 +423,7 @@ describe('ModelService', () => {
       ],
     });
 
+    expect(service.cataloguePending()).toBe(false);
     expect(service.selectedModel().id).toBe('');
   });
 

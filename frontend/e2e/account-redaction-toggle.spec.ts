@@ -119,11 +119,15 @@ test('disabling redaction in settings turns it off for future messages', async (
   await expect(page.getByRole('heading', { name: 'Tickets' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'EU Model' })).toBeVisible();
   await composer.fill('Email jane@example.com please');
-  await expect(page.getByText('Redacting 1 sensitive value')).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Hiding 1 detail', exact: true }),
+  ).toBeVisible();
 
   // Turn it off in settings.
   await page.goto('/account');
-  await expect(page.getByRole('heading', { name: 'PII redaction' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Hide personal details' }),
+  ).toBeVisible();
   await page.getByRole('combobox', { name: 'Detection' }).selectOption('off');
   await expect(page.getByText(/Redaction is off/)).toBeVisible();
 
@@ -134,5 +138,6 @@ test('disabling redaction in settings turns it off for future messages', async (
   await composer.fill('Email jane@example.com please');
   // Give detection its debounce window, then assert nothing is flagged.
   await page.waitForTimeout(400);
-  await expect(page.getByText(/Redacting/)).toHaveCount(0);
+  await expect(page.getByText('Redaction off', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Hiding \d+ detail/ })).toHaveCount(0);
 });

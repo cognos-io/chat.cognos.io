@@ -179,7 +179,7 @@ test('a failed title update does not abort the answer stream', async ({ page }) 
     });
 
     await page
-      .getByLabel('Message Cognos — stored encrypted; sent to your provider to reply')
+      .getByLabel('Message Cognos - stored encrypted; sent to your provider to reply')
       .fill('Reply despite a title failure');
     await page.getByRole('button', { name: /^send$/i }).click();
 

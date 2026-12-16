@@ -146,9 +146,10 @@ export class AttachmentLibraryService {
         const entries = file.manifest.redactions ?? [];
         // Re-derive the redacted text by reusing the stored mappings, so the
         // provider sees the same stable placeholders as the original upload.
-        const candidates = detectSensitiveText(rawText);
+        const checkText = redact || entries.length > 0;
+        const candidates = checkText ? detectSensitiveText(rawText) : [];
         const result =
-          (redact || entries.length > 0) && candidates.length > 0
+          candidates.length > 0
             ? applyRedactions(rawText, candidates, entries, defaultTokenGenerator)
             : undefined;
         const tokens = new Set(result?.tokens);
@@ -159,7 +160,8 @@ export class AttachmentLibraryService {
           ...base,
           textContext: result?.redactedText ?? rawText,
           contextTruncated: file.manifest.ai.context_truncated,
-          redactionEntries: mappings.length > 0 ? mappings : undefined,
+          // An empty list means checked with no matches. Undefined means skipped.
+          redactionEntries: checkText ? mappings : undefined,
         };
       }),
     );

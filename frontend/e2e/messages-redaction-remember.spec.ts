@@ -188,7 +188,9 @@ test('a manually redacted value is auto-redacted in later messages', async ({
   // Message 2: the same value, typed normally — it is remembered, so the
   // composer flags it for redaction without any manual selection.
   await composer.fill('Remind Acme Corp tomorrow');
-  await expect(page.getByText('Redacting 1 sensitive value')).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Hiding 1 detail', exact: true }),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Send', exact: true }).click();
   await expect(page.getByText('reply 2')).toBeVisible();
 

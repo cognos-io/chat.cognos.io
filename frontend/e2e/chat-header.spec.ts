@@ -163,7 +163,7 @@ test('security modal shows the real device key fingerprint', async ({ page }) =>
   await expect(
     dialog.getByRole('heading', { name: 'Privacy & security' }),
   ).toBeVisible();
-  await expect(dialog.getByText('Encrypted on this device')).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Saved encrypted' })).toBeVisible();
   await expect(dialog.getByText('Device key')).toBeVisible();
   await expect(
     dialog.getByText(expectedFingerprint(userFixture.userKeyPair.publicKey)),

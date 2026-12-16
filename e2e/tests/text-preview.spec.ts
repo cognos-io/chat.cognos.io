@@ -97,7 +97,7 @@ test('phone options preserve the draft and leave attachments and preview in reac
   ).toBeAttached();
   await expect(sheet.getByText('Simple Assistant')).toBeVisible();
   await expect(sheet.getByText('Tools', { exact: true })).toBeVisible();
-  const model = sheet.getByRole('button', { name: /Gemini/ });
+  const model = sheet.getByRole('button', { name: /^Model · .+ · (Swiss|EU|Global)$/ });
   await expect(model).toBeVisible();
   await sheet
     .getByRole('combobox', { name: /Redact sensitive values/ })

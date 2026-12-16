@@ -232,7 +232,7 @@ function runParallelCompletionScenario(
       });
 
       await page
-        .getByLabel('Message Cognos — stored encrypted; sent to your provider to reply')
+        .getByLabel('Message Cognos - stored encrypted; sent to your provider to reply')
         .fill('Kick off both streams');
       await page.getByRole('button', { name: /^send$/i }).click();
 

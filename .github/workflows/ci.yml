@@ -256,6 +256,20 @@ jobs:
       - name: checkout
         uses: actions/checkout@v4
 
+      # Shared runners can exhaust Docker Hub's anonymous pull quota.
+      # Only mirror digest-pinned official images. Keep the source as fallback.
+      - name: configure a mirror for pinned base images
+        run: |
+          mkdir -p "$HOME/.config/containers"
+          cat > "$HOME/.config/containers/registries.conf" <<'EOF'
+          unqualified-search-registries = ["docker.io"]
+          [[registry]]
+          location = "docker.io/library"
+          mirror-by-digest-only = true
+          [[registry.mirror]]
+          location = "mirror.gcr.io/library"
+          EOF
+
       - name: build backend image
         run: >
           podman build

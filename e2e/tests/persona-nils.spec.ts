@@ -77,7 +77,7 @@ test.describe('persona walkthrough: Nils — org member professional', () => {
         // Friction #3: SAME account — no new identity, no second Emergency Kit.
         await expect(
           page.getByText(
-            'You joined with the Cognos account you already have — same sign-in, same Account Key, no new Emergency Kit.',
+            'You joined with the Cognos account you already have - same sign-in, same Account Key, no new Emergency Kit.',
           ),
         ).toBeVisible();
         // Billing separation stated up front (friction #1/secondary goal).
@@ -107,7 +107,7 @@ test.describe('persona walkthrough: Nils — org member professional', () => {
         // outside any Project still bills Nils personally (friction #1).
         await expect(page.getByTestId('workspace-context-badge')).toBeVisible();
         await expect(page.getByTestId('workspace-context-badge')).toContainText(
-          'Personal — billed to you',
+          'Personal - billed to you',
         );
         await expectNoRawI18nKeys(page, 'org workspace home');
         await shot('org-workspace-home');
@@ -196,7 +196,7 @@ test.describe('persona walkthrough: Nils — org member professional', () => {
         ).toBeVisible();
         await expect(
           page.getByText(
-            `Ask an owner or admin of ${ORG_NAME} to restore billing — this isn't something you did.`,
+            `Ask an owner or admin of ${ORG_NAME} to restore billing - this isn't something you did.`,
           ),
         ).toBeVisible();
         // MEMBER copy only — no admin actions for Nils.

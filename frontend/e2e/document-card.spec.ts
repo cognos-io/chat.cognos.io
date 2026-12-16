@@ -417,7 +417,7 @@ test('an unterminated persisted block fails open to plain markdown with no note'
 
   await expect(page.locator('.document-card')).toHaveCount(0);
   await expect(
-    assistant.getByText("Couldn't build this file — showing its content instead."),
+    assistant.getByText("Couldn't build this file - showing its content instead."),
   ).toHaveCount(0);
 });
 
@@ -485,7 +485,7 @@ test('a closed block with an invalid spec fails open with the documentInvalid no
     assistant.getByText('Body content that should stay visible.'),
   ).toBeVisible();
   await expect(
-    assistant.getByText("Couldn't build this file — showing its content instead."),
+    assistant.getByText("Couldn't build this file - showing its content instead."),
   ).toBeVisible();
   await expect(assistant.getByText(PROSE_AFTER)).toBeVisible();
 

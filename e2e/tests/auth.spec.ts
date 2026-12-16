@@ -43,7 +43,9 @@ test.describe('auth + account key flow', () => {
   }) => {
     await gotoRegister(page);
 
-    await expect(page.getByText(/Next, you’ll save an Account Key/)).toBeVisible();
+    await expect(
+      page.getByText(/Your Account Key opens your encrypted chats on a new device/),
+    ).toBeVisible();
     await expect(page.getByLabel('Confirm password')).toHaveCount(0);
 
     await page.getByLabel('Email').fill('single-pw@cognos-e2e.test');
@@ -231,7 +233,7 @@ test.describe('auth + account key flow', () => {
     // unlocked — no error toast, no stuck dialog.
     await expect(
       page.getByLabel(
-        'Message Cognos — stored encrypted; sent to your provider to reply',
+        'Message Cognos - stored encrypted; sent to your provider to reply',
       ),
     ).toBeVisible();
     await expect(page.getByText(/error creating your encrypted backup/i)).toHaveCount(
@@ -255,7 +257,7 @@ test.describe('auth + account key flow', () => {
 
     await expect(
       page.getByLabel(
-        'Message Cognos — stored encrypted; sent to your provider to reply',
+        'Message Cognos - stored encrypted; sent to your provider to reply',
       ),
     ).toBeVisible();
 
@@ -270,7 +272,7 @@ test.describe('auth + account key flow', () => {
     ).toBeHidden();
     await expect(
       page.getByLabel(
-        'Message Cognos — stored encrypted; sent to your provider to reply',
+        'Message Cognos - stored encrypted; sent to your provider to reply',
       ),
     ).toBeVisible();
 
@@ -283,7 +285,7 @@ test.describe('auth + account key flow', () => {
     ).toBeHidden();
     await expect(
       newPage.getByLabel(
-        'Message Cognos — stored encrypted; sent to your provider to reply',
+        'Message Cognos - stored encrypted; sent to your provider to reply',
       ),
     ).toBeVisible();
     await newPage.close();
@@ -306,7 +308,7 @@ test.describe('auth + account key flow', () => {
     await createEncryptedBackup(page);
     await expect(
       page.getByLabel(
-        'Message Cognos — stored encrypted; sent to your provider to reply',
+        'Message Cognos - stored encrypted; sent to your provider to reply',
       ),
     ).toBeVisible();
 
@@ -372,7 +374,7 @@ test.describe('auth + account key flow', () => {
 
     await expect(
       page.getByLabel(
-        'Message Cognos — stored encrypted; sent to your provider to reply',
+        'Message Cognos - stored encrypted; sent to your provider to reply',
       ),
     ).toBeVisible();
 
