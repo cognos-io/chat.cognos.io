@@ -82,7 +82,7 @@ describe('OrgAuditComponent', () => {
     expect(rows[0].textContent).toContain('user_owner');
     expect(rows[0].textContent).toContain('user_member');
     expect(fixture.nativeElement.textContent).toContain(
-      'Administrative metadata only — never conversation or Project content.',
+      'Administrative metadata only - never conversation or Project content.',
     );
   });
 

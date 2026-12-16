@@ -435,7 +435,7 @@ describe('MessageListItemComponent - document segment rendering', () => {
     expect(markdown.length).toBe(1);
     expect(markdown[0].content).toContain('<cog-doc broken>');
     expect(fixture.nativeElement.textContent).toContain(
-      "Couldn't build this file — showing its content instead.",
+      "Couldn't build this file - showing its content instead.",
     );
   });
 

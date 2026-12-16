@@ -130,7 +130,7 @@ describe('ProjectsPageComponent', () => {
     workspaces.activeOrg = null;
     fixture.detectChanges();
 
-    expect(badge()?.textContent).toContain('Personal — billed to you');
+    expect(badge()?.textContent).toContain('Personal - billed to you');
     expect(billingHint()?.textContent).toContain(
       'This project is personal — billed to you',
     );

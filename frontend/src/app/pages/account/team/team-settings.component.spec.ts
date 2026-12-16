@@ -323,7 +323,7 @@ describe('TeamSettingsComponent', () => {
     expect(component['tab']()).toBe('audit');
     expect(fixture.nativeElement.querySelector('app-org-audit')).not.toBeNull();
     expect(fixture.nativeElement.textContent).toContain(
-      'Administrative metadata only — never conversation or Project content.',
+      'Administrative metadata only - never conversation or Project content.',
     );
   });
 
