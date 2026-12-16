@@ -122,7 +122,7 @@ func registerBillingMock(mux *http.ServeMux) {
 				v.Pay.Status = "failed"
 			}
 		}
-		http.Redirect(w, r, v.Redirect, 303)
+		http.Redirect(w, r, v.Redirect, http.StatusSeeOther)
 	})
 	mux.HandleFunc("POST /goodvat/tax/calculate", func(w http.ResponseWriter, r *http.Request) {
 		var cart goodvat.Cart
