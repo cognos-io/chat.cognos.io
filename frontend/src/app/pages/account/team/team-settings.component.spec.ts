@@ -11,6 +11,7 @@ import { CognosToastService } from '@cognos/ui-angular';
 
 import { OrganisationRecord } from '@app/interfaces/organisation';
 import { AuthService } from '@app/services/auth.service';
+import { BillingService } from '@app/services/billing.service';
 import { CognosApiService } from '@app/services/cognos-api.service';
 import { ErrorService } from '@app/services/error.service';
 import { ModelService } from '@app/services/model.service';
@@ -36,11 +37,9 @@ describe('TeamSettingsComponent', () => {
   let component: TeamSettingsComponent;
   let listOrgs: ReturnType<typeof vi.fn>;
   let createOrg: ReturnType<typeof vi.fn>;
-  let createOrgCheckout: ReturnType<typeof vi.fn>;
   let refreshMemberships: ReturnType<typeof vi.fn>;
   let forgetMembership: ReturnType<typeof vi.fn>;
   let errorAlert: ReturnType<typeof vi.fn>;
-  let redirect: ReturnType<typeof vi.fn<(url: string) => void>>;
 
   const authUser = signal<unknown>({ id: 'user_me' });
 
@@ -48,13 +47,16 @@ describe('TeamSettingsComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TeamSettingsComponent],
       providers: [
+        {
+          provide: BillingService,
+          useValue: { refresh: vi.fn(), clearOrgSendingBlocked: vi.fn() },
+        },
         provideRouter([{ path: '**', component: TeamSettingsComponent }]),
         {
           provide: CognosApiService,
           useValue: {
             listOrgs,
             createOrg,
-            createOrgCheckout,
             listOrgMembers: vi.fn(() => of([])),
             removeOrgMember: vi.fn(() => of(undefined)),
             listOrgInvites: vi.fn(() => of([])),
@@ -62,7 +64,6 @@ describe('TeamSettingsComponent', () => {
             revokeOrgInvite: vi.fn(() => of(undefined)),
             getOrgBilling: vi.fn(() => of({})),
             getOrgUsage: vi.fn(() => of({})),
-            getOrgBillingPortal: vi.fn(() => of({ portal_url: '' })),
             renameOrg: vi.fn(() => of({})),
             listOrgAudit: vi.fn(() =>
               of({ page: 1, perPage: 25, totalItems: 0, totalPages: 0, items: [] }),
@@ -84,7 +85,6 @@ describe('TeamSettingsComponent', () => {
 
     fixture = TestBed.createComponent(TeamSettingsComponent);
     component = fixture.componentInstance;
-    component['redirect'] = redirect;
     fixture.detectChanges();
     await fixture.whenStable();
     return fixture;
@@ -95,11 +95,9 @@ describe('TeamSettingsComponent', () => {
     authUser.set({ id: 'user_me' });
     listOrgs = vi.fn(() => of<OrganisationRecord[]>([]));
     createOrg = vi.fn(() => of(makeOrg()));
-    createOrgCheckout = vi.fn(() => of({ checkout_url: 'https://checkout' }));
     refreshMemberships = vi.fn(() => of<OrganisationRecord[]>([]));
     forgetMembership = vi.fn();
     errorAlert = vi.fn();
-    redirect = vi.fn<(url: string) => void>();
   });
 
   // ---- Loading / error ------------------------------------------------------
@@ -179,19 +177,6 @@ describe('TeamSettingsComponent', () => {
     expect(errorAlert).not.toHaveBeenCalled();
   });
 
-  it('starts checkout and redirects on success', async () => {
-    await render();
-    fixture.detectChanges();
-
-    component['name'].set('New Co');
-    component['create']();
-
-    component['startCheckout'](component['createdOrg']()!.id);
-
-    expect(createOrgCheckout).toHaveBeenCalledWith(component['createdOrg']()!.id);
-    expect(redirect).toHaveBeenCalledWith('https://checkout');
-  });
-
   it('shows error alert when createOrg fails', async () => {
     TestBed.resetTestingModule();
     createOrg = vi.fn(() => throwError(() => new Error('boom')));
@@ -199,13 +184,16 @@ describe('TeamSettingsComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TeamSettingsComponent],
       providers: [
+        {
+          provide: BillingService,
+          useValue: { refresh: vi.fn(), clearOrgSendingBlocked: vi.fn() },
+        },
         provideRouter([{ path: '**', component: TeamSettingsComponent }]),
         {
           provide: CognosApiService,
           useValue: {
             listOrgs,
             createOrg,
-            createOrgCheckout,
             listOrgMembers: vi.fn(() => of([])),
             removeOrgMember: vi.fn(() => of(undefined)),
             listOrgInvites: vi.fn(() => of([])),
@@ -213,7 +201,6 @@ describe('TeamSettingsComponent', () => {
             revokeOrgInvite: vi.fn(() => of(undefined)),
             getOrgBilling: vi.fn(() => of({})),
             getOrgUsage: vi.fn(() => of({})),
-            getOrgBillingPortal: vi.fn(() => of({ portal_url: '' })),
             renameOrg: vi.fn(() => of({})),
           },
         },

@@ -50,7 +50,7 @@ func seedModelPlanUsage(
 }
 
 func TestCostRiskSince(t *testing.T) {
-	app := setupBillingApp(t, nil)
+	app := setupTestApp(t)
 	repo := billing.NewPocketBaseRepo(app)
 
 	otherUser, err := app.FindFirstRecordByData("users", "email", "test2@example.com")
@@ -81,7 +81,7 @@ func TestCostRiskSince(t *testing.T) {
 }
 
 func TestFlagFairUseOutliers(t *testing.T) {
-	app := setupBillingApp(t, nil)
+	app := setupTestApp(t)
 	repo := billing.NewPocketBaseRepo(app)
 
 	otherUser, err := app.FindFirstRecordByData("users", "email", "test2@example.com")
@@ -92,7 +92,7 @@ func TestFlagFairUseOutliers(t *testing.T) {
 	recent := now.Add(-5 * 24 * time.Hour)
 	old := now.Add(-40 * 24 * time.Hour)
 
-	// Heavy Unlimited user: CHF 250 across two rows in-window → over CHF 200.
+	// Heavy Unlimited user: EUR 250 across two rows in-window → over EUR 200.
 	seedPlanUsage(t, app, "fairuse00000001", testUserID, "unlimited", 15000, recent)
 	seedPlanUsage(t, app, "fairuse00000002", testUserID, "unlimited", 10000, recent)
 	// PAYG usage for the same user must NOT count (plan filter).
@@ -114,7 +114,7 @@ func TestFlagFairUseOutliers(t *testing.T) {
 	if flags[0].UserID != testUserID {
 		t.Errorf("flagged user = %q, want %q", flags[0].UserID, testUserID)
 	}
-	// CHF 250 = 25000 rappen — PAYG + out-of-window rows excluded.
+	// EUR 250 = 25000 rappen — PAYG + out-of-window rows excluded.
 	if flags[0].RollingCostRappen != 25000 {
 		t.Errorf("rolling cost = %d, want 25000", flags[0].RollingCostRappen)
 	}
@@ -126,7 +126,7 @@ func TestFlagFairUseOutliers(t *testing.T) {
 // A threshold above everyone's usage flags nobody (the job never fires on
 // normal accounts).
 func TestFlagFairUseOutliersNoneUnderThreshold(t *testing.T) {
-	app := setupBillingApp(t, nil)
+	app := setupTestApp(t)
 	repo := billing.NewPocketBaseRepo(app)
 	now := time.Now().UTC()
 
@@ -139,12 +139,12 @@ func TestFlagFairUseOutliersNoneUnderThreshold(t *testing.T) {
 		t.Fatalf("FlagFairUseOutliers: %v", err)
 	}
 	if len(flags) != 0 {
-		t.Errorf("flags = %d, want 0 (CHF 90 is under the CHF 200 threshold)", len(flags))
+		t.Errorf("flags = %d, want 0 (EUR 90 is under the EUR 200 threshold)", len(flags))
 	}
 }
 
 func TestFlagFairUseOutliersIncludesExactThreshold(t *testing.T) {
-	app := setupBillingApp(t, nil)
+	app := setupTestApp(t)
 	repo := billing.NewPocketBaseRepo(app)
 	now := time.Now().UTC()
 	seedPlanUsage(t, app, "fairuseexact001", testUserID, "unlimited", billing.DefaultFairUseAlertRappen, now.Add(-time.Hour))

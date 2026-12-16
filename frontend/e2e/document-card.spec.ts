@@ -34,7 +34,7 @@ const usageFixture = {
   cache_creation_input_tokens: 0,
   cache_read_input_tokens: 0,
   cost_usd: 0.02,
-  cost_chf: 0.02,
+  cost_eur: 0.02,
   cost_rappen: 2,
   used_provider_cost: true,
 };
@@ -73,6 +73,17 @@ const seedBaseRoutes = async (
   conversationFixture: ConversationFixture,
 ): Promise<void> => {
   await seedAuthenticatedUnlockState(page, userFixture);
+  await page.route(`${API}/api/v1/billing`, (route) =>
+    route.fulfill({
+      json: {
+        plan_type: 'trial',
+        balance_eur: 2,
+        trial_seed_eur: 2,
+        status: 'trial',
+        entitlements: { documents: true, project_memory: true },
+      },
+    }),
+  );
   await page.route(`${API}/api/v1/user-key-pair`, (r) =>
     r.fulfill({ json: userFixture.userKeyPairRecord }),
   );

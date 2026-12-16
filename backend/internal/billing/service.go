@@ -18,13 +18,13 @@ const (
 	PlanTypeInactive  PlanType = "inactive"
 
 	// DefaultMarginBPS is the markup applied to the provider's cost, in basis
-	// points (2200 = 22%). Configurable via billing.margin_bps.
-	DefaultMarginBPS = 2200
+	// points (2500 = 25%). Configurable via billing.margin_bps.
+	DefaultMarginBPS = 2500
 
 	// MicroRappenPerRappen is the precision we meter usage at internally. A
 	// single chat turn costs a fraction of one rappen, so we accumulate the
 	// exact cost in micro-rappen and only round to whole rappen when money
-	// actually leaves the system (balance display, Paddle charge).
+	// actually leaves the system (balance display, Mollie charge).
 	MicroRappenPerRappen = 1_000_000
 
 	// DefaultWebSearchFloorMicroRappen is the per-search floor fee added to a
@@ -59,6 +59,7 @@ var ErrStateNotFound = errors.New("billing state not found")
 
 type State struct {
 	PlanType PlanType
+	Interval string
 	// BalanceRappen is the whole-rappen projection of the balance for display.
 	BalanceRappen int64
 	// BalanceMicroRappen is the precise balance used for all accounting.
@@ -67,13 +68,12 @@ type State struct {
 	BillingUserID      string
 
 	// Dashboard fields (zero/empty when not applicable).
-	PaddlePriceID         string
 	PlanStartedAt         time.Time
 	PlanEndsAt            time.Time // set when a cancellation is scheduled
-	CycleStartAt          time.Time // current Paddle billing cycle start
+	CycleStartAt          time.Time // current Mollie billing cycle start
 	CycleEndAt            time.Time // renewal / next-charge boundary
 	RefundEligibleUntilAt time.Time
-	PastDue               bool // a renewal payment failed; Paddle is dunning
+	PastDue               bool // a renewal payment failed; Mollie is dunning
 	// SoftAlertCycleStartAt is the cycle start the Account last acknowledged
 	// the PAYG soft warning for (OP-014). Empty means never acknowledged.
 	SoftAlertCycleStartAt time.Time
@@ -136,7 +136,7 @@ type CostBreakdown struct {
 	CacheReadInputTokens     int64
 	ProviderCostUSD          float64
 	CostUSD                  float64
-	CostCHF                  float64
+	CostEUR                  float64
 	CostRappen               int64
 	// CostMicroRappen is the exact user cost in micro-rappen — the value used
 	// for accounting. CostRappen is the rounded projection for display only.
@@ -185,16 +185,16 @@ func NewServiceWithOptions(marginBPS, webSearchFloorMicroRappen int64) *Service 
 func (s *Service) CalculateCost(
 	model catalogue.Model,
 	usage Usage,
-	usdToCHFRate float64,
+	usdToEURRate float64,
 ) CostBreakdown {
 	providerCostUSD := s.providerCostUSD(model, usage)
 	userCostUSD := s.applyMargin(providerCostUSD)
-	costCHF := userCostUSD * usdToCHFRate
-	providerCostCHF := providerCostUSD * usdToCHFRate
+	costEUR := userCostUSD * usdToEURRate
+	providerCostEUR := providerCostUSD * usdToEURRate
 	// Round the usage-derived cost before adding the already-integral search
 	// fee. Combining both as floats before rounding can shift the fee by one
 	// micro-rappen at a rounding boundary.
-	baseCostMicroRappen := int64(math.Round(costCHF * 100 * MicroRappenPerRappen))
+	baseCostMicroRappen := int64(math.Round(costEUR * 100 * MicroRappenPerRappen))
 
 	// Web-search floor fee: added whenever the completion counted any search
 	// invocations, REGARDLESS of whether a provider-reported total was
@@ -207,17 +207,17 @@ func (s *Service) CalculateCost(
 	// WebSearchFloorMicroRappen is already a user-facing, post-margin price
 	// (the configured default is seeded from the provider's per-search fee
 	// *plus* margin baked in — see DefaultWebSearchFloorMicroRappen), so it
-	// is added directly in CHF/micro-rappen terms here rather than run back
+	// is added directly in EUR/micro-rappen terms here rather than run back
 	// through applyMargin, which would margin it a second time.
 	var searchFloorMicroRappen int64
 	if usage.SearchCount > 0 {
 		searchFloorMicroRappen = usage.SearchCount * s.WebSearchFloorMicroRappen
 	}
-	// 1 CHF = 100 rappen = 100 * MicroRappenPerRappen micro-rappen.
-	searchFloorCHF := float64(searchFloorMicroRappen) / (100 * MicroRappenPerRappen)
-	costCHF += searchFloorCHF
-	if usdToCHFRate > 0 {
-		userCostUSD += searchFloorCHF / usdToCHFRate
+	// 1 EUR = 100 rappen = 100 * MicroRappenPerRappen micro-rappen.
+	searchFloorEUR := float64(searchFloorMicroRappen) / (100 * MicroRappenPerRappen)
+	costEUR += searchFloorEUR
+	if usdToEURRate > 0 {
+		userCostUSD += searchFloorEUR / usdToEURRate
 	}
 
 	return CostBreakdown{
@@ -227,12 +227,12 @@ func (s *Service) CalculateCost(
 		CacheReadInputTokens:     usage.CacheReadInputTokens,
 		ProviderCostUSD:          providerCostUSD,
 		CostUSD:                  userCostUSD,
-		CostCHF:                  costCHF,
-		CostRappen:               int64(math.Round(costCHF * 100)),
-		// Add the integral search fee after rounding the usage-derived CHF cost
+		CostEUR:                  costEUR,
+		CostRappen:               int64(math.Round(costEUR * 100)),
+		// Add the integral search fee after rounding the usage-derived EUR cost
 		// so the configured per-search amount remains exactly additive.
 		CostMicroRappen:         baseCostMicroRappen + searchFloorMicroRappen,
-		ProviderCostMicroRappen: int64(math.Round(providerCostCHF * 100 * MicroRappenPerRappen)),
+		ProviderCostMicroRappen: int64(math.Round(providerCostEUR * 100 * MicroRappenPerRappen)),
 		UsedProviderCost:        usage.ProviderCostUSD != nil,
 		SearchCount:             usage.SearchCount,
 	}
@@ -241,7 +241,7 @@ func (s *Service) CalculateCost(
 func (s *Service) EstimateUpperBoundCost(
 	model catalogue.Model,
 	maxOutputTokens int,
-	usdToCHFRate float64,
+	usdToEURRate float64,
 ) CostBreakdown {
 	if maxOutputTokens <= 0 {
 		maxOutputTokens = model.MaxOutputTokens
@@ -250,7 +250,7 @@ func (s *Service) EstimateUpperBoundCost(
 	return s.CalculateCost(model, Usage{
 		InputTokens:  int64(model.InputContextTokens),
 		OutputTokens: int64(maxOutputTokens),
-	}, usdToCHFRate)
+	}, usdToEURRate)
 }
 
 func (s *Service) CanAfford(balanceMicroRappen, estimatedCostMicroRappen int64) bool {
@@ -258,6 +258,9 @@ func (s *Service) CanAfford(balanceMicroRappen, estimatedCostMicroRappen int64) 
 }
 
 func (s *Service) EvaluateAccess(state State, estimatedCostMicroRappen int64) *AccessRestriction {
+	if state.PastDue {
+		return &AccessRestriction{Error: "PAYMENT_REQUIRED", Message: "A payment is overdue.", NextStep: "subscribe"}
+	}
 	switch state.PlanType {
 	case PlanTypeInactive:
 		return &AccessRestriction{
@@ -281,9 +284,9 @@ func (s *Service) EvaluateAccess(state State, estimatedCostMicroRappen int64) *A
 }
 
 // EvaluateOrgAccess is the fail-closed gate for org subjects, run BEFORE the
-// generic EvaluateAccess and before any provider call. Only an active payg
+// generic EvaluateAccess and before any provider call. Only an active Business
 // org passes; everything else (inactive, past_due, and any state that is not
-// payg — orgs have no trial) blocks with an ORG_* 402 and must NEVER fall
+// Business, as orgs have no trial) blocks with an ORG_* 402 and must NEVER fall
 // back to the member's personal balance. Personal subjects always pass
 // through untouched so the caller can gate them with EvaluateAccess as
 // before.
@@ -297,7 +300,7 @@ func (s *Service) EvaluateOrgAccess(resolved ResolvedState) *AccessRestriction {
 		name = "your organisation"
 	}
 
-	if resolved.State.PlanType != PlanTypePayG {
+	if resolved.State.PlanType != PlanTypeBusiness {
 		return &AccessRestriction{
 			Error: OrgBillingInactiveError,
 			Message: fmt.Sprintf(

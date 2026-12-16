@@ -19,11 +19,11 @@ export interface OverageDisplay {
 
 type OverageInputs = Pick<
   OrgBillingRecord,
-  'floor_rappen' | 'pooled_usage_rappen' | 'projected_overage_rappen'
+  'allowance_cents' | 'pooled_usage_rappen' | 'projected_overage_rappen'
 >;
 
 export function overageDisplay(billing: OverageInputs): OverageDisplay {
-  const floor = Math.max(0, billing.floor_rappen);
+  const floor = Math.max(0, billing.allowance_cents);
   const usage = Math.max(0, billing.pooled_usage_rappen);
   const overageRappen = Math.max(0, billing.projected_overage_rappen);
 

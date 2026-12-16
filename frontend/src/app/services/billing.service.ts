@@ -1,49 +1,24 @@
-import { DOCUMENT } from '@angular/common';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 
 import { Observable, switchMap, take, takeWhile, tap, timer } from 'rxjs';
 
-import { TranslocoService } from '@jsverse/transloco';
-
-import { paddleLocaleFor } from '@app/i18n/languages';
+import { offerFor } from '@app/billing/pricing';
 import {
   BillingApiResponse,
   BillingState,
-  ChangePlanResponse,
-  CheckoutPlan,
-  CheckoutResponse,
   CompletionBillingRestriction,
   OrgCompletionBillingRestriction,
   PaygSoftAlert,
 } from '@app/interfaces/billing';
 import { Analytics } from '@app/services/analytics/analytics';
-import { AuthService } from '@app/services/auth.service';
 import { CognosApiService } from '@app/services/cognos-api.service';
-import { ErrorService } from '@app/services/error.service';
-import { LanguageService } from '@app/services/language.service';
-import { PaddleService } from '@app/services/paddle.service';
 import { parseOrgBillingRestriction } from '@app/utils/org-billing-restriction';
 
 // How long to wait for the subscription.created webhook before telling the user
 // it's taking longer than usual. ~100s at a cache-warm 2.5s cadence.
 const ACTIVATION_POLL_INTERVAL_MS = 2500;
 const ACTIVATION_POLL_MAX_ATTEMPTS = 40;
-
-// Fallback for the PAYG monthly minimum until the API responds. The server
-// value (payg_min_commit_chf) is authoritative — this only avoids showing
-// CHF 0.00 during the first load.
-const DEFAULT_PAYG_MIN_COMMIT_CHF = 15;
-
-// Which surface a checkout was started from — the `entry` prop on the
-// `checkout_started` analytics event (docs/business_processes/product-analytics.md).
-export type CheckoutEntry = 'pricing' | 'trial_lock' | 'billing';
-
-// The analytics `plan` prop is the coarse plan family, not the billing
-// interval (spec enum: payg | unlimited).
-const checkoutPlanProp = (plan: CheckoutPlan): 'payg' | 'unlimited' =>
-  plan === 'payg' ? 'payg' : 'unlimited';
 
 // BillingService is the frontend's single source of truth for the user's plan
 // state. It backs the trial pill/credit card, the locked-chat surfaces, and the
@@ -55,28 +30,18 @@ const checkoutPlanProp = (plan: CheckoutPlan): 'payg' | 'unlimited' =>
 })
 export class BillingService {
   private readonly _api = inject(CognosApiService);
-  private readonly _document = inject(DOCUMENT);
-  private readonly _errors = inject(ErrorService);
-  private readonly _paddle = inject(PaddleService);
   private readonly _router = inject(Router);
-  private readonly _auth = inject(AuthService);
-  private readonly _language = inject(LanguageService);
-  private readonly _transloco = inject(TranslocoService);
   private readonly _analytics = inject(Analytics);
 
-  // Last plan a checkout was started for, so `checkout_completed` (which the
-  // Paddle overlay reports without context) can carry the plan prop.
-  private _lastCheckoutPlan: 'payg' | 'unlimited' | null = null;
   // trial_exhausted fires at most once per session — the first blocking 402,
   // not every blocked send attempt.
   private _trialExhaustedTracked = false;
 
   private readonly _state = signal<BillingState | null>(null);
-  // This cycle's PAYG usage total (CHF); null until fetched for a PAYG plan.
-  private readonly _paygUsageChf = signal<number | null>(null);
+  // This cycle's PAYG usage total (EUR); null until fetched for a PAYG plan.
+  private readonly _paygUsageEur = signal<number | null>(null);
   // One-per-cycle soft alert when usage reaches the minimum (OP-014).
   private readonly _paygSoftAlert = signal<PaygSoftAlert | null>(null);
-  private readonly _checkoutPending = signal(false);
   private readonly _activating = signal(false);
   private readonly _activationSlow = signal(false);
 
@@ -84,6 +49,7 @@ export class BillingService {
   // A used-up trial keeps plan_type='trial' with a near-zero (but not always
   // exactly zero) balance, so the server 402 is the most reliable "you can no
   // longer send" signal mid-session.
+  private stateRevision = 0;
   private readonly _sendBlocked = signal(false);
 
   // Set when a /complete call in an org-owned Project is rejected because the
@@ -98,41 +64,34 @@ export class BillingService {
 
   readonly state = this._state.asReadonly();
   readonly planType = computed(() => this._state()?.planType ?? null);
-  readonly balanceChf = computed(() => this._state()?.balanceChf ?? 0);
-  readonly trialSeedChf = computed(() => this._state()?.trialSeedChf ?? 0);
+  readonly balanceEur = computed(() => this._state()?.balanceEur ?? 0);
+  readonly trialSeedEur = computed(() => this._state()?.trialSeedEur ?? 0);
   readonly isTrial = computed(() => this.planType() === 'trial');
-  // Unlimited plans aren't billed per message, so per-model cost framing is
-  // irrelevant and hidden for them.
-  readonly isUnlimited = computed(() => this.planType() === 'unlimited');
-  // Pay-as-you-go: metered usage billed monthly with a minimum charge. There
-  // is no prepaid credit and nothing to top up — usage below the minimum is
-  // covered by it, and anything above is added to the next invoice
-  // automatically by Paddle. The sidebar shows the running monthly cost.
-  readonly isPayg = computed(() => this.planType() === 'payg');
-  // The PAYG monthly minimum charge, as configured server-side.
-  readonly paygMinCommitChf = computed(
-    () => this._state()?.paygMinCommitChf ?? DEFAULT_PAYG_MIN_COMMIT_CHF,
+  readonly isMetered = computed(
+    () => this.planType() === 'personal' || this.planType() === 'pro',
   );
-  // This cycle's metered usage in CHF; null until the usage endpoint responds.
-  readonly paygUsageChf = computed(() => this._paygUsageChf());
+  readonly entitlements = computed(() => this._state()?.entitlements);
+  readonly allowanceEur = computed(() => this._state()?.allowanceEur ?? 0);
+  // This cycle's metered usage in EUR; null until the usage endpoint responds.
+  readonly paygUsageEur = computed(() => this._paygUsageEur());
   readonly paygSoftAlert = computed(() => this._paygSoftAlert());
 
   // True when the Account should see the one-per-cycle PAYG soft warning.
   readonly showPaygSoftAlert = computed(() => this._paygSoftAlert()?.show === true);
   // Usage beyond the minimum — the part that will appear as an extra line on
   // the next invoice. Zero while usage is still covered by the minimum.
-  readonly paygOverageChf = computed(() =>
-    Math.max(0, (this._paygUsageChf() ?? 0) - this.paygMinCommitChf()),
+  readonly paygOverageEur = computed(() =>
+    Math.max(0, (this._paygUsageEur() ?? 0) - this.allowanceEur()),
   );
 
   // Sending is locked when there's no active plan, or a trial whose credit is
   // spent (server said so this session, or the balance has reached zero).
   readonly isSendingLocked = computed(() => {
-    if (this.planType() === 'inactive') {
+    if (this.planType() === 'inactive' || this._state()?.status === 'past_due') {
       return true;
     }
     if (this.isTrial()) {
-      return this._sendBlocked() || this.balanceChf() <= 0;
+      return this._sendBlocked() || this.balanceEur() <= 0;
     }
     return false;
   });
@@ -140,27 +99,14 @@ export class BillingService {
   // A trial that can no longer send — drives the "used up" badge/messaging.
   readonly isTrialUsedUp = computed(() => this.isTrial() && this.isSendingLocked());
 
-  // A paid plan whose last renewal payment failed — Paddle is dunning. Access
-  // continues through the grace window; we surface a banner to fix the card.
+  // A failed renewal pauses paid requests until the balance is settled.
   readonly isPastDue = computed(() => this._state()?.status === 'past_due');
 
+  readonly checkoutEnabled = signal(false);
   constructor() {
     this.refresh();
-
-    // The Paddle.js overlay completes in-page (no redirect back), so reuse the
-    // activation poll the moment checkout completes.
-    this._paddle.checkoutCompleted$.pipe(takeUntilDestroyed()).subscribe(() => {
-      // Trial→paid conversion, attributed to the last-started plan. Paddle's
-      // webhooks stay the revenue source of truth (spec).
-      this._analytics.track(
-        'checkout_completed',
-        this._lastCheckoutPlan ? { plan: this._lastCheckoutPlan } : undefined,
-      );
-      this.pollActivation();
-    });
   }
 
-  readonly checkoutPending = this._checkoutPending.asReadonly();
   // True while we wait for the subscription webhook to flip us to a paid plan.
   readonly activating = this._activating.asReadonly();
   // True once the poll gives up — the plan may still be settling server-side.
@@ -168,23 +114,31 @@ export class BillingService {
 
   // fetchState fetches the authoritative plan state and syncs the signal. The
   // activation poll subscribes to this; `refresh` is the fire-and-forget form.
-  fetchState(): Observable<BillingApiResponse> {
+  fetchState(refreshUsage = true): Observable<BillingApiResponse> {
+    const revision = ++this.stateRevision;
     return this._api.getBilling().pipe(
       tap((res) => {
+        if (revision !== this.stateRevision) return;
+        if (res.plan_type !== 'trial') this._sendBlocked.set(false);
+        this.checkoutEnabled.set(!!res.checkout_enabled);
         this._state.set({
           planType: res.plan_type,
+          interval: res.interval,
           status: res.status,
-          balanceChf: res.balance_chf ?? 0,
-          trialSeedChf: res.trial_seed_chf ?? 0,
-          paygMinCommitChf: res.payg_min_commit_chf,
+          balanceEur: res.balance_eur ?? 0,
+          trialSeedEur: res.trial_seed_eur ?? 0,
+          allowanceEur:
+            (res.allowance_cents ?? offerFor(res.plan_type)?.allowance_cents ?? 0) /
+            100,
+          entitlements: res.entitlements,
         });
         // PAYG cost lives in the usage ledger, not the plan state, so keep the
         // sidebar's monthly total in step with every state refresh (including
         // the post-completion reconcile).
-        if (res.plan_type === 'payg') {
-          this._refreshPaygUsage();
+        if (this.isMetered()) {
+          if (refreshUsage) this._refreshPaygUsage();
         } else {
-          this._paygUsageChf.set(null);
+          this._paygUsageEur.set(null);
           this._paygSoftAlert.set(null);
         }
       }),
@@ -206,10 +160,15 @@ export class BillingService {
   // payload into the shared signals (soft alert + cycle total) without a
   // second round-trip.
   applyPaygUsage(usage: {
-    by_model: { cost_chf: number }[];
+    by_model: { cost_eur: number }[];
     payg_soft_alert?: PaygSoftAlert | null;
+    amounts?: { used_cents: number };
   }): void {
-    this._paygUsageChf.set(usage.by_model.reduce((sum, row) => sum + row.cost_chf, 0));
+    this._paygUsageEur.set(
+      usage.amounts
+        ? usage.amounts.used_cents / 100
+        : usage.by_model.reduce((sum, row) => sum + row.cost_eur, 0),
+    );
     this._paygSoftAlert.set(usage.payg_soft_alert ?? null);
   }
 
@@ -234,154 +193,6 @@ export class BillingService {
     this.fetchState().subscribe({
       error: () => {
         /* leave state as-is; the gate still relies on the 402 from /complete */
-      },
-    });
-  }
-
-  // beginCheckout creates a Paddle transaction for the plan, then opens the
-  // Paddle.js overlay for it. When the overlay isn't configured we fall back to
-  // a full redirect to the hosted checkout; Paddle returns the user to the
-  // pricing page with ?status=activating so the poll can take over.
-  beginCheckout(plan: CheckoutPlan, entry: CheckoutEntry): void {
-    if (this._checkoutPending()) {
-      return;
-    }
-    this._checkoutPending.set(true);
-
-    // Which prompt converts + plan preference. Fired on intent, before the
-    // transaction is created, so abandoned starts are visible too.
-    this._lastCheckoutPlan = checkoutPlanProp(plan);
-    this._analytics.track('checkout_started', {
-      plan: this._lastCheckoutPlan,
-      entry,
-    });
-
-    const origin = this._document.location.origin;
-    this._api
-      .createCheckout({
-        plan,
-        returnUrl: `${origin}/pricing?status=activating`,
-      })
-      .subscribe({
-        next: (res) => {
-          void this._launchCheckout(res);
-        },
-        error: () => {
-          this._checkoutPending.set(false);
-          this._errors.alert(this._transloco.translate('errors.startCheckout'));
-        },
-      });
-  }
-
-  // _launchCheckout prefers the in-page Paddle overlay (no navigation); on
-  // completion the constructor's subscription starts the activation poll. If the
-  // overlay can't open it falls back to the hosted checkout page.
-  private async _launchCheckout(res: CheckoutResponse): Promise<void> {
-    if (res.transaction_id && this._paddle.enabled) {
-      const opened = await this._paddle.openCheckout(
-        res.transaction_id,
-        this._auth.email(),
-        paddleLocaleFor(this._language.current()),
-      );
-      if (opened) {
-        this._checkoutPending.set(false);
-        return;
-      }
-    }
-    this._document.location.href = res.checkout_url;
-  }
-
-  // changePlan switches the user's existing subscription to another plan. When
-  // the backend reports `checkout` (no live subscription — first purchase or
-  // resubscribe) it falls back to the Paddle overlay/hosted checkout, mirroring
-  // beginCheckout. Otherwise it refreshes the authoritative state. The Observable
-  // lets the dashboard react (close the picker, reload) once the call resolves.
-  changePlan(plan: CheckoutPlan): Observable<ChangePlanResponse> {
-    const origin = this._document.location.origin;
-    return this._api
-      .changePlan({ plan, returnUrl: `${origin}/account/billing?status=activating` })
-      .pipe(
-        tap((res) => {
-          if (res.status === 'checkout' && res.checkout_url) {
-            // No live subscription — this is a fresh checkout started from the
-            // billing settings surface.
-            this._lastCheckoutPlan = checkoutPlanProp(plan);
-            this._analytics.track('checkout_started', {
-              plan: this._lastCheckoutPlan,
-              entry: 'billing',
-            });
-            void this._launchCheckout({
-              transaction_id: res.transaction_id,
-              checkout_url: res.checkout_url,
-            });
-          } else {
-            if (res.status === 'changed') {
-              // Up/downgrade pattern; both values are closed plan enums.
-              this._analytics.track('plan_changed', {
-                from: this.planType() ?? 'unknown',
-                to: checkoutPlanProp(plan),
-              });
-            }
-            this.refresh();
-          }
-        }),
-      );
-  }
-
-  // openPortal opens an authenticated Paddle customer-portal link in a new tab.
-  // The tab is opened synchronously (within the click) to dodge pop-up blockers,
-  // then pointed at the link once the backend mints it. 'payment' deep-links to
-  // the card form when available.
-  openPortal(target: 'overview' | 'payment' = 'overview'): void {
-    // Self-serve billing health.
-    this._analytics.track('billing_portal_opened');
-
-    const view = this._document.defaultView;
-    const tab = view?.open('about:blank', '_blank') ?? null;
-    if (tab) {
-      tab.opener = null;
-    }
-
-    this._api.createPortalSession().subscribe({
-      next: (res) => {
-        const url =
-          target === 'payment' && res.update_payment_url
-            ? res.update_payment_url
-            : res.overview_url;
-        if (tab) {
-          tab.location.href = url;
-        } else {
-          view?.open(url, '_blank');
-        }
-      },
-      error: () => {
-        tab?.close();
-        this._errors.alert(this._transloco.translate('errors.openPortal'));
-      },
-    });
-  }
-
-  // openInvoicePdf opens a Paddle PDF invoice in a new tab. Like openPortal, the
-  // tab is opened synchronously (within the click) to dodge pop-up blockers, then
-  // pointed at the short-lived URL the backend mints (ownership-checked server-side).
-  openInvoicePdf(transactionId: string): void {
-    const view = this._document.defaultView;
-    const tab = view?.open('about:blank', '_blank') ?? null;
-    if (tab) {
-      tab.opener = null;
-    }
-
-    this._api.getInvoicePdf(transactionId).subscribe({
-      next: (res) => {
-        if (tab) {
-          tab.location.href = res.url;
-        } else {
-          view?.open(res.url, '_blank');
-        }
-      },
-      error: () => {
-        tab?.close();
-        this._errors.alert(this._transloco.translate('errors.openInvoice'));
       },
     });
   }
@@ -422,26 +233,43 @@ export class BillingService {
   }
 
   private _isPaidPlan(state: BillingApiResponse): boolean {
-    return state.plan_type === 'payg' || state.plan_type === 'unlimited';
+    return (
+      state.status !== 'past_due' &&
+      (state.plan_type === 'personal' || state.plan_type === 'pro')
+    );
   }
 
   // applyTrialUsage optimistically reduces the displayed trial credit so the
   // pill tracks spend between refreshes. No-op for non-trial plans.
-  applyTrialUsage(costChf: number): void {
+  applyTrialUsage(costEur: number): void {
     const current = this._state();
-    if (!current || current.planType !== 'trial' || costChf <= 0) {
+    if (!current || current.planType !== 'trial' || costEur <= 0) {
       return;
     }
     this._state.set({
       ...current,
-      balanceChf: Math.max(0, current.balanceChf - costChf),
+      balanceEur: Math.max(0, current.balanceEur - costEur),
     });
   }
 
   // markSendingBlocked records a billing 402 from /complete so the locked-chat
   // surfaces appear immediately, and reflects an inactive plan locally.
   markSendingBlocked(restriction: CompletionBillingRestriction): void {
+    // Discard any in-flight snapshot that predates this authoritative 402.
+    this.stateRevision++;
     this._sendBlocked.set(true);
+    if (restriction.code === 'PAYMENT_REQUIRED') {
+      const current = this._state();
+      this._state.set({
+        planType: current?.planType ?? 'inactive',
+        balanceEur: 0,
+        trialSeedEur: 0,
+        ...current,
+        status: 'past_due',
+        entitlements: undefined,
+      });
+      return;
+    }
     // The server 402 with TRIAL_EXHAUSTED is the authoritative "trial used up"
     // signal (a used-up trial keeps a near-zero, not exactly zero, balance).
     if (restriction.code === 'TRIAL_EXHAUSTED' && !this._trialExhaustedTracked) {
@@ -452,8 +280,8 @@ export class BillingService {
       const current = this._state();
       this._state.set({
         planType: 'inactive',
-        balanceChf: 0,
-        trialSeedChf: current?.trialSeedChf ?? 0,
+        balanceEur: 0,
+        trialSeedEur: current?.trialSeedEur ?? 0,
       });
     }
   }

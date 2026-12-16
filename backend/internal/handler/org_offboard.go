@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"database/sql"
 	"errors"
 	"time"
 
@@ -105,7 +106,10 @@ func applyOffboardInTx(
 		"organisation = {:org}",
 		dbx.Params{"org": orgID},
 	)
-	if err == nil && billingRecord != nil {
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return err
+	}
+	if billingRecord != nil {
 		remaining, countErr := txApp.FindRecordsByFilter(
 			organisations.MembershipsCollectionName,
 			"organisation = {:org} && removed_at = ''",

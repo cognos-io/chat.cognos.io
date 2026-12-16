@@ -709,18 +709,18 @@ export type OrgWorkspaceFixture = {
     pending_seat_quantity: number;
     cycle_start_at: string;
     cycle_end_at: string;
-    floor_rappen: number;
+    allowance_cents: number;
     pooled_usage_rappen: number;
     projected_overage_rappen: number;
   };
   pastDueBilling: {
-    plan_type: 'payg';
+    plan_type: 'business';
     past_due: true;
     seat_quantity: number;
     pending_seat_quantity: number;
     cycle_start_at: string;
     cycle_end_at: string;
-    floor_rappen: number;
+    allowance_cents: number;
     pooled_usage_rappen: number;
     projected_overage_rappen: number;
   };
@@ -750,18 +750,18 @@ export const buildOrgWorkspaceFixture = (
     pending_seat_quantity: 0,
     cycle_start_at: '',
     cycle_end_at: '',
-    floor_rappen: 0,
+    allowance_cents: 0,
     pooled_usage_rappen: 0,
     projected_overage_rappen: 0,
   },
   pastDueBilling: {
-    plan_type: 'payg',
+    plan_type: 'business',
     past_due: true,
     seat_quantity: 1,
     pending_seat_quantity: 1,
     cycle_start_at: '2026-01-01T00:00:00.000Z',
     cycle_end_at: '2026-02-01T00:00:00.000Z',
-    floor_rappen: 1500,
+    allowance_cents: 1500,
     pooled_usage_rappen: 0,
     projected_overage_rappen: 0,
   },

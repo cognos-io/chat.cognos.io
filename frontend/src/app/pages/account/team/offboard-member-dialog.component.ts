@@ -10,7 +10,7 @@ import {
   CognosDialogSurfaceComponent,
 } from '@cognos/ui-angular';
 
-import { BILLING_PRICES } from '@app/billing/pricing';
+import { BUSINESS } from '@app/billing/pricing';
 
 /** Data passed to the offboard confirmation dialog. */
 export interface OffboardMemberDialogData {
@@ -85,7 +85,7 @@ export class OffboardMemberDialogComponent {
   private readonly _dialogRef = inject(DialogRef<boolean>);
 
   readonly data: OffboardMemberDialogData = inject(DIALOG_DATA);
-  protected readonly minSeats = BILLING_PRICES.orgSeatMinimum;
+  protected readonly minSeats = BUSINESS.minimum;
 
   close(): void {
     this._dialogRef.close(false);

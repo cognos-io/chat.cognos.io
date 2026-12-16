@@ -22,7 +22,6 @@ import (
 	"github.com/cognos-io/chat.cognos.io/backend/internal/mfa"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/oauth"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/organisations"
-	"github.com/cognos-io/chat.cognos.io/backend/internal/paddle"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/collectors"
 	"github.com/prometheus/client_golang/prometheus/promauto"
@@ -155,23 +154,24 @@ func addPocketBaseRoutes(
 	usageEmitter analytics.Emitter,
 	completeBillingGate handler.CompleteBillingGateFunc,
 	completionStopper *handler.CompletionStopper,
-	paddleClient paddle.Client,
-	paddlePrices map[string]string,
-	paddleWebhookSecret string,
-	paddlePriceToPlan map[string]billing.PlanType,
+	payments *billing.Payments,
 	billingUsageRepo billing.UsageRepo,
-	paddlePlanByPrice map[string]handler.PlanMeta,
-	paddleMinCommitRappen int64,
-	paddleOveragePriceID string,
 	attachmentMaxFileBytes int64,
 	attachmentStorageCapBytes int64,
 	mfaKeyring *mfa.SeedKeyring,
 	oauthStore *oauth.Store,
-	paddlePriceOrgSeat string,
 ) {
 	// Bake the API commit into every response so operators (and the SPA) can
 	// tell which binary is serving traffic — FE and API deploys can diverge.
 	e.Router.Bind(commitIdentityMiddleware())
+	e.Router.POST("/webhooks/mollie", handler.MollieWebhook(payments)).Bind(rateLimiterMiddleware(app))
+	for _, base := range []string{"/api/v1/billing", "/api/v1/orgs/{orgID}/billing"} {
+		for _, action := range []string{"quote", "checkout", "cancel", "resume", "repair", "refund-request", "retry"} {
+			e.Router.POST(base+"/"+action, handler.Payments(app, payments, action)).Bind(apis.RequireAuth(), rateLimiterMiddleware(app))
+		}
+		e.Router.GET(base+"/invoices", handler.Payments(app, payments, "invoices")).Bind(apis.RequireAuth(), rateLimiterMiddleware(app))
+		e.Router.GET(base+"/invoices/{id}/pdf", handler.Payments(app, payments, "pdf")).Bind(apis.RequireAuth(), rateLimiterMiddleware(app))
+	}
 
 	// Shared MFA dependencies for the auth-completion and management endpoints.
 	mfaStore := mfa.NewStore(app)
@@ -193,20 +193,6 @@ func addPocketBaseRoutes(
 		App:   app,
 		Store: oauthStore,
 	}
-	// Paddle webhook: unauthenticated (verified by HMAC) and unthrottled so we
-	// never drop Paddle's retries. Bad signatures are rejected before any write.
-	e.Router.POST(
-		"/webhooks/paddle",
-		handler.PaddleWebhook(handler.PaddleWebhookParams{
-			Logger:          logger,
-			WebhookSecret:   paddleWebhookSecret,
-			PriceToPlan:     paddlePriceToPlan,
-			MinCommitRappen: paddleMinCommitRappen,
-			Client:          paddleClient,
-			OveragePriceID:  paddleOveragePriceID,
-			Reconciler:      billing.NewPocketBaseRepo(app),
-		}),
-	)
 
 	e.Router.GET(
 		"/api/v1/models",
@@ -218,11 +204,9 @@ func addPocketBaseRoutes(
 
 	e.Router.GET(
 		"/api/v1/billing",
-		handler.BillingGet(handler.BillingGetParams{
-			Logger:          logger,
-			StateRepo:       billingStateRepo,
-			PlanByPrice:     paddlePlanByPrice,
-			MinCommitRappen: paddleMinCommitRappen,
+		handler.BillingGet(handler.BillingGetParams{Payments: payments,
+			Logger:    logger,
+			StateRepo: billingStateRepo,
 		}),
 	).Bind(
 		apis.RequireAuth(),
@@ -231,11 +215,10 @@ func addPocketBaseRoutes(
 
 	e.Router.GET(
 		"/api/v1/billing/usage",
-		handler.BillingUsage(handler.BillingUsageParams{
-			Logger:          logger,
-			StateRepo:       billingStateRepo,
-			UsageRepo:       billingUsageRepo,
-			MinCommitRappen: paddleMinCommitRappen,
+		handler.BillingUsage(handler.BillingUsageParams{Payments: payments,
+			Logger:    logger,
+			StateRepo: billingStateRepo,
+			UsageRepo: billingUsageRepo,
 		}),
 	).Bind(
 		apis.RequireAuth(),
@@ -255,102 +238,11 @@ func addPocketBaseRoutes(
 		)
 	}
 
-	e.Router.POST(
-		"/api/v1/billing/cancel",
-		handler.BillingCancel(handler.BillingSubscriptionParams{
-			Logger: logger,
-			Client: paddleClient,
-		}),
-	).Bind(
-		apis.RequireAuth(),
-		rateLimiterMiddleware(app),
-	)
-
-	e.Router.POST(
-		"/api/v1/billing/resume",
-		handler.BillingResume(handler.BillingSubscriptionParams{
-			Logger: logger,
-			Client: paddleClient,
-		}),
-	).Bind(
-		apis.RequireAuth(),
-		rateLimiterMiddleware(app),
-	)
-
 	e.Router.GET(
 		"/api/v1/billing/transactions",
 		handler.BillingTransactions(handler.BillingTransactionsParams{
 			Logger:           logger,
 			TransactionsRepo: billingTransactionsRepo,
-		}),
-	).Bind(
-		apis.RequireAuth(),
-		rateLimiterMiddleware(app),
-	)
-
-	e.Router.POST(
-		"/api/v1/billing/checkout",
-		handler.BillingCheckout(handler.BillingCheckoutParams{
-			Logger: logger,
-			Client: paddleClient,
-			Prices: paddlePrices,
-		}),
-	).Bind(
-		apis.RequireAuth(),
-		rateLimiterMiddleware(app),
-	)
-
-	e.Router.POST(
-		"/api/v1/billing/change-plan",
-		handler.BillingChangePlan(handler.BillingChangePlanParams{
-			Logger:          logger,
-			Client:          paddleClient,
-			Prices:          paddlePrices,
-			OveragePriceID:  paddleOveragePriceID,
-			MinCommitRappen: paddleMinCommitRappen,
-		}),
-	).Bind(
-		apis.RequireAuth(),
-		rateLimiterMiddleware(app),
-	)
-
-	e.Router.POST(
-		"/api/v1/billing/refund-request",
-		handler.BillingRefundRequest(handler.BillingRefundRequestParams{
-			Logger: logger,
-		}),
-	).Bind(
-		apis.RequireAuth(),
-		rateLimiterMiddleware(app),
-	)
-
-	e.Router.POST(
-		"/api/v1/billing/portal",
-		handler.BillingPortal(handler.BillingPortalParams{
-			Logger: logger,
-			Client: paddleClient,
-		}),
-	).Bind(
-		apis.RequireAuth(),
-		rateLimiterMiddleware(app),
-	)
-
-	e.Router.GET(
-		"/api/v1/billing/invoices",
-		handler.BillingInvoices(handler.BillingInvoicesParams{
-			Logger: logger,
-			Client: paddleClient,
-		}),
-	).Bind(
-		apis.RequireAuth(),
-		rateLimiterMiddleware(app),
-	)
-
-	e.Router.GET(
-		"/api/v1/billing/invoices/{id}/pdf",
-		handler.BillingInvoicePDF(handler.BillingInvoicePDFParams{
-			Logger: logger,
-			Client: paddleClient,
 		}),
 	).Bind(
 		apis.RequireAuth(),
@@ -617,39 +509,10 @@ func addPocketBaseRoutes(
 		rateLimiterMiddleware(app),
 	)
 
-	// Organisation billing: checkout, status, portal, usage.
-	// All gated by active membership; checkout and portal are owner-only,
-	// billing and usage are owner/admin.
-	e.Router.POST(
-		"/api/v1/orgs/{orgID}/billing/checkout",
-		handler.OrganisationBillingCheckout(handler.OrganisationBillingCheckoutParams{
-			Logger:  logger,
-			Client:  paddleClient,
-			PriceID: paddlePriceOrgSeat,
-			App:     app,
-		}),
-	).Bind(
-		apis.RequireAuth(),
-		rateLimiterMiddleware(app),
-	)
-
 	e.Router.GET(
 		"/api/v1/orgs/{orgID}/billing",
-		handler.OrganisationBillingGet(handler.OrganisationBillingGetParams{
-			Logger:          logger,
-			MinCommitRappen: paddleMinCommitRappen,
-			App:             app,
-		}),
-	).Bind(
-		apis.RequireAuth(),
-		rateLimiterMiddleware(app),
-	)
-
-	e.Router.GET(
-		"/api/v1/orgs/{orgID}/billing/portal",
-		handler.OrganisationBillingPortal(handler.OrganisationBillingPortalParams{
+		handler.OrganisationBillingGet(handler.OrganisationBillingGetParams{Payments: payments,
 			Logger: logger,
-			Client: paddleClient,
 			App:    app,
 		}),
 	).Bind(
@@ -674,7 +537,6 @@ func addPocketBaseRoutes(
 		"/api/v1/orgs/{orgID}",
 		handler.OrganisationDissolve(handler.OrganisationDissolveParams{
 			Logger: logger,
-			Client: paddleClient,
 			App:    app,
 		}),
 	).Bind(
@@ -708,13 +570,9 @@ func addPocketBaseRoutes(
 	)
 
 	// Invite acceptance (any authenticated user with the token).
-	var orgSeatUpdater paddle.SeatQuantityUpdater
-	if updater, ok := paddleClient.(paddle.SeatQuantityUpdater); ok {
-		orgSeatUpdater = updater
-	}
 	e.Router.POST(
 		"/api/v1/org-invites/accept",
-		handler.OrgInvitesAccept(app, organisations.NewPocketBaseRepo(app), orgSeatUpdater),
+		handler.OrgInvitesAccept(app, organisations.NewPocketBaseRepo(app)),
 	).Bind(
 		apis.RequireAuth(),
 		rateLimiterMiddleware(app),

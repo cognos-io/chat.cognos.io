@@ -165,7 +165,7 @@ test.describe('persona walkthrough: Thomas — solo employment lawyer', () => {
 
     await test.step('usage / trial credit visible after the turn', async () => {
       await expect
-        .soft(page.getByText(/CHF .* left of your CHF .* trial/))
+        .soft(page.getByText(/€.* left of your €.* trial/))
         .toBeVisible({ timeout: 15_000 });
       await shot('trial-credit-after-send');
     });
@@ -248,7 +248,7 @@ test.describe('persona walkthrough: Thomas — solo employment lawyer', () => {
     const thomasApi = await apiLogin(account);
     try {
       await test.step('trial credit exhausted → send blocked with clear copy', async () => {
-        // Drain credit to zero via superuser (no Paddle in e2e).
+        // Drain credit to zero via superuser (no external checkout in e2e).
         await setUserBillingBalance(thomasApi.userId, 0);
 
         const billingLoaded = page.waitForResponse(

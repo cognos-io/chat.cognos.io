@@ -59,7 +59,7 @@ test('exports a conversation with a generated image as a zip', async ({ page }) 
   );
   await page.route(`${API}/api/v1/billing`, (r) =>
     r.fulfill({
-      json: { plan_type: 'trial', status: 'trial', balance_chf: 2, trial_seed_chf: 2 },
+      json: { plan_type: 'trial', status: 'trial', balance_eur: 2, trial_seed_eur: 2 },
     }),
   );
   await page.route(`${API}/api/v1/billing/usage`, (r) =>

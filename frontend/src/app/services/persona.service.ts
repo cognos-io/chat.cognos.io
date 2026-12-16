@@ -202,7 +202,13 @@ export class PersonaService {
       }),
       catchError((error) => {
         console.error('Failed to create persona');
-        this._errorService.alert(this._transloco.translate('errors.savePersona'));
+        this._errorService.alert(
+          this._transloco.translate(
+            error?.error?.data?.error === 'PLAN_LIMIT'
+              ? 'billing.pricing.limit'
+              : 'errors.savePersona',
+          ),
+        );
         throw error;
       }),
     );

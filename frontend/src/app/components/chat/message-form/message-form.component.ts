@@ -174,6 +174,17 @@ interface RedactionPreviewGroup {
             </span>
           </div>
         </div>
+      } @else if (billing.isSendingLocked() && billing.isPastDue()) {
+        <div class="message-form__locked-wrap">
+          <div class="message-form__locked" role="status">
+            <span class="message-form__locked-copy">{{
+              t('billing.pastDue.body')
+            }}</span>
+            <cog-button appearance="primary" type="button" (click)="goToBilling()">{{
+              t('billing.pastDue.updateCard')
+            }}</cog-button>
+          </div>
+        </div>
       } @else if (billing.isSendingLocked()) {
         <div class="message-form__locked-wrap">
           <div class="message-form__locked" role="status">
@@ -2185,7 +2196,9 @@ export class MessageFormComponent {
   }
 
   goToBilling() {
-    void this._router.navigate(['/pricing']);
+    void this._router.navigate([
+      this.billing.isPastDue() ? '/account/billing' : '/pricing',
+    ]);
   }
 
   // Resend the email-verification link to the signed-in address. On success a

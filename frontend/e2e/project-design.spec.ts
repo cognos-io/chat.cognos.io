@@ -43,7 +43,7 @@ const seedBaseRoutes = async (
   });
   await page.route(`${API}/api/v1/billing`, async (route) => {
     await route.fulfill({
-      json: { plan_type: 'trial', status: 'trial', balance_chf: 2, trial_seed_chf: 2 },
+      json: { plan_type: 'trial', status: 'trial', balance_eur: 2, trial_seed_eur: 2 },
     });
   });
 };
@@ -409,7 +409,7 @@ test('project instructions are prepended to the chat system prompt', async ({
             cache_creation_input_tokens: 0,
             cache_read_input_tokens: 0,
             cost_usd: 0,
-            cost_chf: 0,
+            cost_eur: 0,
             cost_rappen: 0,
             used_provider_cost: true,
           },
@@ -646,7 +646,7 @@ test('PII in project instructions is redacted before reaching the model and hydr
             cache_creation_input_tokens: 0,
             cache_read_input_tokens: 0,
             cost_usd: 0,
-            cost_chf: 0,
+            cost_eur: 0,
             cost_rappen: 0,
             used_provider_cost: true,
           },

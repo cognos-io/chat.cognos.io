@@ -9,6 +9,7 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 
 	"github.com/cognos-io/chat.cognos.io/backend/internal/auth"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/billing"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/projectparticipants"
 )
 
@@ -158,6 +159,16 @@ func UserMemoryDelete(app core.App) func(e *core.RequestEvent) error {
 
 // --- Project memory (gated by active project membership) ---
 
+func projectMemoryEnabled(app core.App, project *core.Record) bool {
+	repo := billing.NewPocketBaseRepo(app)
+	if org := project.GetString("organisation"); org != "" {
+		state, err := repo.StateForOrg(org)
+		return err == nil && state.Entitlements().ProjectMemory
+	}
+	state, err := repo.StateForUser(project.GetString("creator"))
+	return err == nil && state.Entitlements().ProjectMemory
+}
+
 func projectMemberOr404(app core.App, e *core.RequestEvent, projectID string) (string, error) {
 	user := auth.ExtractUser(e)
 	if user == nil {
@@ -175,6 +186,9 @@ func projectMemberOr404(app core.App, e *core.RequestEvent, projectID string) (s
 		project, err := app.FindRecordById("projects", projectID)
 		if err != nil {
 			return "", apis.NewNotFoundError("Project not found", nil)
+		}
+		if project.GetString("organisation") == "" && !projectMemoryEnabled(app, project) {
+			return "", planLimitError()
 		}
 		if err := requireProjectContentWritable(app, project); err != nil {
 			return "", err

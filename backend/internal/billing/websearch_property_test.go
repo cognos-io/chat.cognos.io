@@ -59,7 +59,7 @@ func TestCalculateCostMonotonicProperty(t *testing.T) {
 // Property: the search fee is exactly additive — the micro-rappen cost of n
 // searches minus the cost of zero searches equals n × floor, precisely, whether
 // or not a provider cost is trusted. (Adding an integer number of micro-rappen
-// to the CHF total shifts the rounded result by exactly that integer.)
+// to the EUR total shifts the rounded result by exactly that integer.)
 func TestCalculateCostSearchFeeExactlyAdditiveProperty(t *testing.T) {
 	t.Parallel()
 

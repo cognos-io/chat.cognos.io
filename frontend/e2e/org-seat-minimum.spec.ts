@@ -5,7 +5,7 @@ import { expectNoRawI18nKeys } from './i18n-helpers';
 
 const API = 'http://localhost:8090';
 
-test('team create flow explains the three-seat minimum before checkout (sunny)', async ({
+test('team create flow explains the single seat before checkout (sunny)', async ({
   page,
 }) => {
   const userFixture = buildVaultFixture('user_org_seat_min', 'seat-min@example.com');
@@ -35,14 +35,12 @@ test('team create flow explains the three-seat minimum before checkout (sunny)',
 
   await page.goto('/account/team');
 
-  await expect(page.getByText(/minimum of 3 seats/i)).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText(/CHF 45/i)).toBeVisible();
+  await expect(page.getByText(/from one seat/i)).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(/€55/i)).toBeVisible();
   await expectNoRawI18nKeys(page, 'team create (seat minimum copy)');
 });
 
-test('active org billing panel shows the three-seat minimum note (edge)', async ({
-  page,
-}) => {
+test('active org billing panel shows the single seat note (edge)', async ({ page }) => {
   const userFixture = buildVaultFixture(
     'user_org_billing_min',
     'billing-min@example.com',
@@ -82,13 +80,13 @@ test('active org billing panel shows the three-seat minimum note (edge)', async 
   await page.route(`${API}/api/v1/orgs/${orgId}/billing`, async (route) => {
     await route.fulfill({
       json: {
-        plan_type: 'payg',
+        plan_type: 'business',
         past_due: false,
-        seat_quantity: 3,
-        pending_seat_quantity: 3,
+        seat_quantity: 1,
+        pending_seat_quantity: 1,
         cycle_start_at: '2026-06-01T00:00:00.000Z',
         cycle_end_at: '2026-07-01T00:00:00.000Z',
-        floor_rappen: 4500,
+        allowance_cents: 2000,
         pooled_usage_rappen: 0,
         projected_overage_rappen: 0,
       },
@@ -109,9 +107,12 @@ test('active org billing panel shows the three-seat minimum note (edge)', async 
   });
   await page.getByRole('button', { name: 'Billing & usage' }).click();
 
-  await expect(page.getByText(/billed for at least 3 seats/i)).toBeVisible();
+  await expect(page.getByText(/One seat includes the Owner/i)).toBeVisible();
   await expect(
-    page.locator('dt', { hasText: 'Floor' }).locator('..').getByText('CHF 45.00'),
+    page
+      .locator('dt', { hasText: 'Monthly allowance' })
+      .locator('..')
+      .getByText('€20.00'),
   ).toBeVisible();
   await expectNoRawI18nKeys(page, 'org billing tab (seat minimum)');
 });

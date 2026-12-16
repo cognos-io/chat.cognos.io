@@ -7,7 +7,7 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/tools/router"
 )
 
-// upstreamError builds the 502 we return when a third-party call (Paddle, a
+// upstreamError builds the 502 we return when a third-party call (Mollie, a
 // model gateway) fails. The cause travels as the ApiError's raw error data,
 // which PocketBase records as `data.details` on the request log entry so an
 // operator sees the actual failure next to the status and URL. The caller only

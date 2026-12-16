@@ -49,16 +49,17 @@ func (r *PocketBaseRepo) UsageSince(userID string, since time.Time) (UsageSummar
 			       COUNT(*) AS cnt,
 			       COALESCE(SUM(user_cost_microrappen), 0) AS cost
 			FROM ` + balanceTransactionsCollectionName + `
-			WHERE user_id = {:user_id}
+			WHERE user_id = {:user_id} AND organisation = '' AND currency = {:currency}
 			  AND type = {:type}
 			  AND occurred_at >= {:since}
 			GROUP BY model_id
 			ORDER BY cost DESC, cnt DESC
 		`).
 		Bind(dbx.Params{
-			"user_id": userID,
-			"type":    UsageTransactionType,
-			"since":   since.UTC().Format(pbDateLayout),
+			"user_id":  userID,
+			"currency": Currency,
+			"type":     UsageTransactionType,
+			"since":    since.UTC().Format(pbDateLayout),
 		}).
 		All(&rows)
 	if err != nil {

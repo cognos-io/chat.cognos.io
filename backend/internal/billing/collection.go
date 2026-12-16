@@ -1,0 +1,424 @@
+package billing
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"time"
+
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	w "github.com/cognos-io/chat.cognos.io/backend/internal/billingwire"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/goodvat"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/mollie"
+)
+
+func accountRow(app core.App, subject string) (*core.Record, error) {
+	if !isOrg(subject) {
+		return app.FindFirstRecordByData("user_billing", "user_id", subjectID(subject))
+	}
+	r, err := app.FindFirstRecordByData("org_billing", "organisation", subjectID(subject))
+	if errors.Is(err, sql.ErrNoRows) {
+		c, err := app.FindCollectionByNameOrId("org_billing")
+		if err != nil {
+			return nil, err
+		}
+		r = core.NewRecord(c)
+		r.Set("organisation", subjectID(subject))
+		return r, nil
+	}
+	return r, err
+}
+
+// Never rewrite plan dates, Seat counts or pending reductions on a failed
+// collection. Those describe the last settled contract.
+func suspend(tx core.App, subject string) error {
+	r, err := accountRow(tx, subject)
+	if err != nil {
+		return err
+	}
+	if r.IsNew() {
+		r.Set("plan_type", string(PlanTypeInactive))
+	}
+	r.Set("past_due", true)
+	return tx.Save(r)
+}
+
+// A chargeback is a subject-wide hold, including when it concerns an older
+// payment. A later provider reversal alone is not operator approval.
+func checkCollection(app core.App, subject string, seats int64) error {
+	var held int
+	if err := app.DB().NewQuery("SELECT EXISTS(SELECT 1 FROM billing_orders WHERE subject={:s} AND disputed>0)").Bind(dbx.Params{"s": subject}).Row(&held); err != nil {
+		return err
+	}
+	if held != 0 {
+		return ErrConflict
+	}
+	return checkCapacity(app, subject, seats)
+}
+
+// Project the contract into the same rows the completion and entitlement gates use.
+// The transaction that advances the schedule also updates these rows.
+func projectBilling(app core.App, c contract, t Terms) error {
+	r, err := accountRow(app, c.Subject)
+	if err != nil {
+		return err
+	}
+	plan := t.Plan
+	if c.Due == 0 {
+		plan = PlanTypeInactive
+	}
+	previousBusiness := r.GetString("plan_type") == string(PlanTypeBusiness)
+	r.Set("plan_type", string(plan))
+	r.Set("billing_interval", t.Interval)
+	r.Set("past_due", false)
+	r.Set("cycle_start_at", time.Unix(c.Anchor, 0).UTC())
+	r.Set("cycle_end_at", time.Unix(c.Renewal, 0).UTC())
+	if isOrg(c.Subject) {
+		pending := t.Seats
+		old := int64(r.GetInt("seat_quantity"))
+		if requested := int64(r.GetInt("pending_seat_quantity")); previousBusiness && requested > 0 && requested < old {
+			// Preserve reductions across cancellation toggles, card repairs, and
+			// prepaid months. A paid upgrade adds just its purchased delta.
+			pending = min(t.Seats, requested+max(t.Seats-old, 0))
+		}
+		r.Set("seat_quantity", t.Seats)
+		r.Set("pending_seat_quantity", pending)
+	} else {
+		r.Set("plan_started_at", time.Unix(c.Anchor, 0).UTC())
+		r.Set("plan_ends_at", nil)
+		if c.Cancel != 0 || c.Due == 0 {
+			r.Set("plan_ends_at", time.Unix(c.Renewal, 0).UTC())
+		}
+	}
+	return app.Save(r)
+}
+
+func advance(app core.App, c contract, t Terms) error {
+	if err := checkCollection(app, c.Subject, t.Seats); err != nil {
+		return err
+	}
+	if err := exec(app, `UPDATE billing_contracts SET terms={:t},mandate={:m},anchor={:a},due={:d},
+ renewal={:n},cancel={:cancel},revision=revision+1 WHERE subject={:s} AND revision={:r}`,
+		dbx.Params{"t": encode(t), "m": c.Mandate, "a": c.Anchor, "d": c.Due, "n": c.Renewal, "cancel": c.Cancel, "s": c.Subject, "r": c.Revision}); err != nil {
+		return err
+	}
+	return projectBilling(app, c, t)
+}
+
+func (p *Payments) Cancel(subject string, cancel bool) error {
+	c, err := p.contract(subject)
+	if err != nil || c.Due == 0 || p.now().Unix() >= c.Due {
+		return ErrConflict
+	}
+	var t Terms
+	if json.Unmarshal([]byte(c.Terms), &t) != nil {
+		return ErrReview
+	}
+	c.Cancel = 0
+	if cancel {
+		c.Cancel = 1
+	}
+	return p.app.RunInTransaction(func(tx core.App) error {
+		var count int
+		if err := tx.DB().NewQuery("SELECT count(*) FROM billing_orders WHERE subject={:s} AND state IN ('creating','open','review','debt')").Bind(dbx.Params{"s": subject}).Row(&count); err != nil || count != 0 {
+			return ErrConflict
+		}
+		return advance(tx, c, t)
+	})
+}
+
+func (p *Payments) Reconcile(ctx context.Context, id string) error {
+	// Resolve locally first. Unknown webhook IDs never trigger an outbound call.
+	var ref string
+	err := p.app.DB().NewQuery("SELECT id FROM billing_orders WHERE payment={:pay}").Bind(dbx.Params{"pay": id}).Row(&ref)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return ErrReview
+	}
+	o, err := p.order(ref)
+	if err != nil {
+		return ErrReview
+	}
+	c, err := p.contract(o.Subject)
+	if err != nil {
+		return ErrReview
+	}
+	var d StatementData
+	if json.Unmarshal([]byte(o.Quote), &d) != nil {
+		return ErrReview
+	}
+	pay, err := p.card.Get(ctx, id)
+	if err != nil || !pay.Matches(p.card.Mode, c.Customer, ref, d.Mandate, d.Gross) {
+		return ErrReview
+	}
+	now := p.now().Unix()
+	// Check the verified payment even on replay, before granting any access.
+	disputed, err := amount(pay.AmountChargedBack)
+	if err != nil || disputed > d.Gross {
+		return ErrReview
+	}
+	if disputed > 0 {
+		return p.app.RunInTransaction(func(tx core.App) error {
+			if err := exec(tx, "UPDATE billing_orders SET disputed=MAX(disputed,{:amount}),checkout='' WHERE id={:id}", dbx.Params{"amount": disputed, "id": o.ID}); err != nil {
+				return err
+			}
+			return suspend(tx, o.Subject)
+		})
+	}
+	if o.Disputed > 0 {
+		return nil
+	}
+	if pay.Status != "paid" {
+		if o.State != "open" {
+			return nil
+		}
+		switch pay.Status {
+		case "failed", "expired", "canceled":
+			return p.app.RunInTransaction(func(tx core.App) error {
+				state := "failed"
+				if o.Period.Valid {
+					state = "debt"
+					if err := suspend(tx, c.Subject); err != nil {
+						return err
+					}
+				}
+				return exec(tx, "UPDATE billing_orders SET state={:st},checkout='' WHERE id={:id} AND state='open'", dbx.Params{"st": state, "id": o.ID})
+			})
+		}
+		return nil
+	}
+	if o.State == "open" {
+		paid, err := time.Parse(time.RFC3339, pay.PaidAt)
+		if err != nil || o.Revision != c.Revision {
+			return ErrReview
+		}
+		if d.Mandate == "" {
+			c.Mandate = ""
+			if pay.MandateID != "" && p.card.Valid(ctx, c.Customer, pay.MandateID) {
+				c.Mandate = pay.MandateID
+			}
+			if o.Kind == "repair" && c.Mandate == "" {
+				return ErrReview
+			}
+		}
+		switch o.Kind {
+		case "first":
+			c.Anchor = paid.Unix()
+			c.Due = boundary(c.Anchor, 1)
+			c.Cancel = 0
+			c.Renewal = c.Due
+			if d.Terms.Interval == "annual" {
+				c.Renewal = boundary(c.Anchor, 12)
+			}
+		case "cycle", "recovery":
+			c.Due = d.Next
+			c.Renewal = d.Renewal
+		}
+		err = p.app.RunInTransaction(func(tx core.App) error {
+			if err := exec(tx, "UPDATE billing_orders SET state='paid',paid={:at},checkout='' WHERE id={:id} AND state='open'", dbx.Params{"at": paid.Unix(), "id": ref}); err != nil {
+				return err
+			}
+			return advance(tx, c, d.Terms)
+		})
+		if err != nil {
+			return err
+		}
+		o.Paid = paid.Unix()
+		o.State = "paid"
+	}
+	if o.State != "paid" || d.Gross == 0 {
+		return nil
+	}
+	// Paid access is durable before calling GoodVat. Replays can only repair
+	// missing documents, never start a new collection.
+	return p.documents(ctx, o, d, pay, now)
+}
+
+func amount(a mollie.Amount) (int64, error) {
+	if a == (mollie.Amount{}) {
+		return 0, nil
+	}
+	if a.Currency != "EUR" {
+		return 0, ErrReview
+	}
+	return w.Cents(a.Value)
+}
+
+func (p *Payments) documents(ctx context.Context, o order, d StatementData, pay mollie.Payment, now int64) error {
+	refunded, err := amount(pay.AmountRefunded)
+	if err != nil || refunded < o.Refunded || refunded > d.Gross {
+		return ErrReview
+	}
+	if o.Sale != "" && o.Documents != "[]" && refunded == o.Refunded {
+		return exec(p.app, "UPDATE billing_orders SET checked={:now} WHERE id={:id}", dbx.Params{"now": now, "id": o.ID})
+	}
+	sale, err := p.vat.Record(ctx, o.ID, pay.ID, time.Unix(o.Paid, 0).UTC(), d.Cart, d.Quote)
+	if err != nil || o.Sale != "" && o.Sale != sale.ID {
+		return ErrReview
+	}
+	var credits int
+	if refunded > 0 {
+		refunds, err := p.card.Refunds(ctx, pay.ID)
+		if err != nil {
+			return err
+		}
+		var total int64
+		for _, r := range refunds {
+			if r.Status != "refunded" {
+				continue
+			}
+			n, err := amount(r.Amount)
+			if err != nil || r.PaymentID != pay.ID || r.ID == "" || n <= 0 || total+n > refunded {
+				return ErrReview
+			}
+			sale, err = p.vat.Credit(ctx, o.ID, sale.ID, r.ID, n)
+			if err != nil {
+				return err
+			}
+			total += n
+			credits++
+		}
+		if total != refunded {
+			return ErrReview
+		}
+	}
+	invoices := 0
+	var credited int64
+	for _, doc := range sale.Documents {
+		if doc.TransactionID != sale.ID || doc.ID == "" || doc.Number == "" || doc.TestMode != p.vat.Test || !p.vat.DocumentURL(doc.PDF) {
+			return ErrReview
+		}
+		switch doc.Kind {
+		case "INVOICE":
+			n, ne := doc.NetAmount.Cents()
+			tax, te := doc.TaxAmount.Cents()
+			gross, ge := doc.TotalAmount.Cents()
+			if ne != nil || te != nil || ge != nil || n != d.Net || tax != d.Tax || gross != d.Gross {
+				return ErrReview
+			}
+			invoices++
+		case "CREDIT_NOTE":
+			gross, err := doc.TotalAmount.Cents()
+			if err != nil || gross <= 0 || gross > refunded-credited {
+				return ErrReview
+			}
+			credited += gross
+			credits--
+		default:
+			return ErrReview
+		}
+	}
+	if invoices != 1 || credits != 0 || credited != refunded {
+		return ErrReview
+	}
+	return exec(p.app, `UPDATE billing_orders SET sale={:s},documents={:docs},refunded={:r},checked={:now},
+ refund_requested=CASE WHEN {:r}>refunded THEN 0 ELSE refund_requested END WHERE id={:id} AND refunded<={:r}`, dbx.Params{"id": o.ID, "s": sale.ID, "docs": encode(sale.Documents), "r": refunded, "now": now})
+}
+
+type Invoice struct {
+	ID     string `json:"id"`
+	Number string `json:"number"`
+	Kind   string `json:"kind"`
+	Gross  int64  `json:"gross"`
+	PDF    string `json:"-"`
+}
+
+type History struct {
+	MinimumSeats     int64     `json:"minimum_seats,omitempty"`
+	ReviewRequired   bool      `json:"review_required"`
+	Invoices         []Invoice `json:"invoices"`
+	Pending          bool      `json:"pending"`
+	DocumentsPending bool      `json:"documents_pending"`
+	Repair           bool      `json:"repair"`
+	Outstanding      int64     `json:"outstanding"`
+	Cancel           bool      `json:"cancelled"`
+	Renewal          int64     `json:"renewal"`
+	Reset            int64     `json:"reset"`
+	Seats            int64     `json:"seats"`
+	Interval         string    `json:"interval"`
+	Refundable       string    `json:"refundable,omitempty"`
+	Checkout         string    `json:"checkout_url,omitempty"`
+}
+
+func (p *Payments) History(subject string) (History, error) {
+	h := History{Invoices: []Invoice{}}
+	if isOrg(subject) {
+		n, err := activeMembers(p.app, subjectID(subject))
+		if err != nil {
+			return h, err
+		}
+		h.MinimumSeats = BilledOrgSeatQuantity(n)
+	}
+	c, err := p.contract(subject)
+	if errors.Is(err, sql.ErrNoRows) {
+		return h, nil
+	}
+	if err != nil {
+		return h, err
+	}
+	var terms Terms
+	if json.Unmarshal([]byte(c.Terms), &terms) != nil {
+		return h, ErrReview
+	}
+	h.Seats = terms.Seats
+	h.Interval = terms.Interval
+	if c.Due > 0 {
+		h.Renewal = c.Renewal
+	}
+	h.Reset = c.Due
+	h.Cancel = c.Cancel != 0
+	h.Repair = c.Due > 0 && c.Mandate == ""
+	var rows []order
+	if err := p.app.DB().NewQuery("SELECT * FROM billing_orders WHERE subject={:s} AND (state NOT IN ('quoted','failed') OR disputed>0) ORDER BY created DESC").Bind(dbx.Params{"s": subject}).All(&rows); err != nil {
+		return h, err
+	}
+	for _, o := range rows {
+		h.ReviewRequired = h.ReviewRequired || o.Disputed > 0 || o.State == "review"
+		var d StatementData
+		if json.Unmarshal([]byte(o.Quote), &d) != nil {
+			return h, ErrReview
+		}
+		if o.State == "open" || o.State == "creating" || o.State == "review" || o.Disputed > 0 {
+			h.Pending = true
+			h.Checkout = o.Checkout
+		}
+		if o.State == "debt" {
+			h.Outstanding += d.Gross
+		}
+		if o.State != "paid" || d.Gross == 0 {
+			continue
+		}
+		if o.Documents == "[]" {
+			h.DocumentsPending = true
+			continue
+		}
+		var docs []goodvat.Document
+		if json.Unmarshal([]byte(o.Documents), &docs) != nil {
+			return h, ErrReview
+		}
+		for _, doc := range docs {
+			gross, err := doc.TotalAmount.Cents()
+			if err != nil {
+				return h, ErrReview
+			}
+			h.Invoices = append(h.Invoices, Invoice{doc.ID, doc.Number, doc.Kind, gross, doc.PDF})
+		}
+		if h.Refundable == "" && o.Disputed == 0 && o.Refunded == 0 && o.RefundRequested == 0 && p.now().Unix()-o.Paid < 14*86400 {
+			h.Refundable = o.ID
+		}
+	}
+	if h.ReviewRequired {
+		h.Repair = false
+		h.Checkout = ""
+		h.Refundable = ""
+	}
+	return h, nil
+}
+
+func (p *Payments) RequestRefund(s, id string) error {
+	return exec(p.app, `UPDATE billing_orders SET refund_requested=1 WHERE id={:id} AND subject={:s} AND paid>{:since} AND state='paid' AND sale!='' AND refunded=0 AND disputed=0 AND refund_requested=0`, dbx.Params{"id": id, "s": s, "since": p.now().Unix() - 14*86400})
+}

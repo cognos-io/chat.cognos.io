@@ -8,6 +8,7 @@ plans and implementation detail.
 | Question                              | Read                                                                              |
 | ------------------------------------- | --------------------------------------------------------------------------------- |
 | What does the product do now?         | [Business processes](./business_processes/README.md)                              |
+| What are the agreed launch prices?    | [Launch pricing and entitlements](./launch-pricing.md)                            |
 | What do Cognos terms mean?            | [Domain language](../CONTEXT.md)                                                  |
 | What can each API route access?       | [API permissions](./api-permissions.md)                                           |
 | Where can plaintext and keys exist?   | [Security model](./security-model.md)                                             |

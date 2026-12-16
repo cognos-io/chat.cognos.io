@@ -62,7 +62,7 @@ export class ProjectService {
   // sources
   readonly newProject$ = new Subject<ProjectData>();
   /** Emits when project creation fails so callers can reset loading UI. */
-  readonly projectCreateFailed$ = new Subject<void>();
+  readonly projectCreateFailed$ = new Subject<'limit' | void>();
   readonly deleteProject$ = new Subject<string>(); // projectId
 
   private readonly _billing = inject(BillingService);
@@ -88,9 +88,10 @@ export class ProjectService {
           switchMap((data) =>
             this.createProject(data).pipe(
               catchError((error) => {
-                console.error(error);
                 this._billing.applyOrgBillingRestriction(error);
-                this.projectCreateFailed$.next();
+                this.projectCreateFailed$.next(
+                  error?.error?.data?.error === 'PLAN_LIMIT' ? 'limit' : undefined,
+                );
                 return EMPTY;
               }),
               tap((project) => {

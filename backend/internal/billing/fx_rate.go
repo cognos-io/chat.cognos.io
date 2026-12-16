@@ -1,6 +1,7 @@
 package billing
 
 import (
+	"math"
 	"os"
 	"strconv"
 	"strings"
@@ -9,21 +10,21 @@ import (
 )
 
 const (
-	DefaultFXRateFallbackUSDCHF = 0.88
-	envFXRateFallbackUSDCHF     = "BILLING_FX_RATE_FALLBACK_USD_CHF"
+	DefaultFXRateFallbackUSDEUR = 0.92
+	envFXRateFallbackUSDEUR     = "BILLING_FX_RATE_FALLBACK_USD_EUR"
 )
 
 type FXRateProvider interface {
-	USDToCHF() float64
+	USDToEUR() float64
 }
 
 type StaticFXRateProvider struct {
 	Rate float64
 }
 
-func (p StaticFXRateProvider) USDToCHF() float64 {
-	if p.Rate <= 0 {
-		return DefaultFXRateFallbackUSDCHF
+func (p StaticFXRateProvider) USDToEUR() float64 {
+	if p.Rate <= 0 || math.IsInf(p.Rate, 0) || math.IsNaN(p.Rate) {
+		return DefaultFXRateFallbackUSDEUR
 	}
 	return p.Rate
 }
@@ -32,11 +33,11 @@ func NewFallbackFXRateProvider() FXRateProvider {
 	return StaticFXRateProvider{Rate: fallbackFXRateFromEnv()}
 }
 
-// DefaultFXRateCacheTTL is the cache window for the live USD→CHF rate.
+// DefaultFXRateCacheTTL is the cache window for the live USD→EUR rate.
 // 24 hours matches the spec's "refreshed daily" guidance.
 const DefaultFXRateCacheTTL = 24 * time.Hour
 
-// CachedFXRateProvider memoises an upstream provider's USD→CHF rate for a TTL
+// CachedFXRateProvider memoises an upstream provider's USD→EUR rate for a TTL
 // and refreshes on the next read after expiry. The wrapper is safe for
 // concurrent use and uses an injectable clock so tests can advance time
 // without sleeping.
@@ -63,11 +64,11 @@ func NewCachedFXRateProvider(upstream FXRateProvider, ttl time.Duration, now fun
 	return &CachedFXRateProvider{upstream: upstream, ttl: ttl, now: now}
 }
 
-// USDToCHF returns the cached upstream rate, refreshing it when the cache is
+// USDToEUR returns the cached upstream rate, refreshing it when the cache is
 // empty or older than the configured TTL. If the upstream returns a
-// non-positive rate, the cache falls back to DefaultFXRateFallbackUSDCHF so
+// non-positive rate, the cache falls back to DefaultFXRateFallbackUSDEUR so
 // downstream cost calculations never multiply by zero.
-func (p *CachedFXRateProvider) USDToCHF() float64 {
+func (p *CachedFXRateProvider) USDToEUR() float64 {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 
@@ -75,10 +76,10 @@ func (p *CachedFXRateProvider) USDToCHF() float64 {
 	if p.loadedAt.IsZero() || now.Sub(p.loadedAt) >= p.ttl {
 		var rate float64
 		if p.upstream != nil {
-			rate = p.upstream.USDToCHF()
+			rate = p.upstream.USDToEUR()
 		}
-		if rate <= 0 {
-			rate = DefaultFXRateFallbackUSDCHF
+		if rate <= 0 || math.IsInf(rate, 0) || math.IsNaN(rate) {
+			rate = DefaultFXRateFallbackUSDEUR
 		}
 		p.rate = rate
 		p.loadedAt = now
@@ -87,14 +88,14 @@ func (p *CachedFXRateProvider) USDToCHF() float64 {
 }
 
 func fallbackFXRateFromEnv() float64 {
-	raw := strings.TrimSpace(os.Getenv(envFXRateFallbackUSDCHF))
+	raw := strings.TrimSpace(os.Getenv(envFXRateFallbackUSDEUR))
 	if raw == "" {
-		return DefaultFXRateFallbackUSDCHF
+		return DefaultFXRateFallbackUSDEUR
 	}
 
 	rate, err := strconv.ParseFloat(raw, 64)
-	if err != nil || rate <= 0 {
-		return DefaultFXRateFallbackUSDCHF
+	if err != nil || rate <= 0 || math.IsInf(rate, 0) || math.IsNaN(rate) {
+		return DefaultFXRateFallbackUSDEUR
 	}
 
 	return rate

@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { TranslocoModule } from '@jsverse/transloco';
 
 import {
   CognosButtonComponent,
@@ -22,17 +22,18 @@ import {
   CognosProgressComponent,
 } from '@cognos/ui-angular';
 
-import { BILLING_PRICES } from '@app/billing/pricing';
+import { BUSINESS, euros } from '@app/billing/pricing';
+import { PaymentPanelComponent } from '@app/components/billing/payment-panel/payment-panel.component';
 import {
   OrgBillingRecord,
   OrgMemberUsageRecord,
   OrgUsageRecord,
   OrganisationRecord,
 } from '@app/interfaces/organisation';
+import { BillingService } from '@app/services/billing.service';
 import { CognosApiService } from '@app/services/cognos-api.service';
-import { ErrorService } from '@app/services/error.service';
 import { ModelService } from '@app/services/model.service';
-import { chfFromRappen } from '@app/utils/currency';
+import { eurFromRappen } from '@app/utils/currency';
 
 import { OverageDisplay, overageDisplay } from './org-overage';
 
@@ -50,6 +51,7 @@ import { OverageDisplay, overageDisplay } from './org-overage';
   selector: 'app-org-billing',
   standalone: true,
   imports: [
+    PaymentPanelComponent,
     DatePipe,
     CognosButtonComponent,
     CognosCalloutComponent,
@@ -84,7 +86,13 @@ import { OverageDisplay, overageDisplay } from './org-overage';
             }
           } @else if (b.plan_type === 'inactive') {
             <cog-callout tone="warning" icon="info">
-              {{ t('team.billing.inactiveBody') }}
+              {{
+                t(
+                  b.checkout_enabled
+                    ? 'billing.payments.inactive'
+                    : 'team.billing.inactiveBody'
+                )
+              }}
             </cog-callout>
             @if (!isOwner()) {
               <p class="org-billing__ask">{{ t('team.billing.inactiveAskOwner') }}</p>
@@ -122,11 +130,11 @@ import { OverageDisplay, overageDisplay } from './org-overage';
               </div>
               <div class="org-billing__stat">
                 <dt>{{ t('team.billing.floor') }}</dt>
-                <dd>{{ chf(b.floor_rappen) }}</dd>
+                <dd>{{ eur(b.allowance_cents) }}</dd>
               </div>
               <div class="org-billing__stat">
                 <dt>{{ t('team.billing.usageSoFar') }}</dt>
-                <dd>{{ chf(b.pooled_usage_rappen) }}</dd>
+                <dd>{{ eur(b.pooled_usage_rappen) }}</dd>
               </div>
             </dl>
 
@@ -141,7 +149,7 @@ import { OverageDisplay, overageDisplay } from './org-overage';
                     <cog-callout tone="warning" icon="triangle-alert">
                       <strong>{{
                         t('team.billing.projectedOverTitle', {
-                          amount: chf(ov.overageRappen),
+                          amount: eur(ov.overageRappen),
                         })
                       }}</strong>
                       {{
@@ -160,7 +168,7 @@ import { OverageDisplay, overageDisplay } from './org-overage';
                     <p class="org-billing__headroom">
                       {{
                         t('team.billing.projectedUnder', {
-                          amount: chf(ov.remainingRappen),
+                          amount: eur(ov.remainingRappen),
                         })
                       }}
                     </p>
@@ -179,30 +187,32 @@ import { OverageDisplay, overageDisplay } from './org-overage';
           </ng-container>
         }
         @if (billing(); as b) {
-          @if (b.past_due && isOwner()) {
+          @if (
+            !b.checkout_enabled &&
+            !b.past_due &&
+            b.plan_type === 'inactive' &&
+            isOwner()
+          ) {
             <ng-container card-actions>
               <cog-button
                 appearance="primary"
                 icon="credit-card"
-                [disabled]="actionPending()"
-                (click)="openPortal()"
-                >{{ t('team.billing.pastDueAction') }}</cog-button
-              >
-            </ng-container>
-          }
-          @if (!b.past_due && b.plan_type === 'inactive' && isOwner()) {
-            <ng-container card-actions>
-              <cog-button
-                appearance="primary"
-                icon="credit-card"
-                [disabled]="actionPending()"
-                (click)="startCheckout()"
+                [attr.aria-disabled]="true"
+                [disabled]="true"
                 >{{ t('team.billing.inactiveAction') }}</cog-button
               >
             </ng-container>
           }
         }
       </cog-card>
+      @if (isOwner() && billing()?.checkout_enabled) {
+        <app-payment-panel
+          plan="business"
+          [orgId]="org().id"
+          [manage]="true"
+          (historyRefreshed)="afterPayment()"
+        />
+      }
 
       <cog-card
         [heading]="t('team.billing.perMemberHeading')"
@@ -242,7 +252,7 @@ import { OverageDisplay, overageDisplay } from './org-overage';
                 @for (row of memberUsage(); track row.user) {
                   <tr>
                     <td>{{ row.display_name || row.user }}</td>
-                    <td class="org-billing__num">{{ chf(row.cost_rappen) }}</td>
+                    <td class="org-billing__num">{{ eur(row.cost_rappen) }}</td>
                     <td class="org-billing__num">{{ row.completions }}</td>
                     <td>{{ modelNames(row) }}</td>
                   </tr>
@@ -378,8 +388,6 @@ import { OverageDisplay, overageDisplay } from './org-overage';
 export class OrgBillingComponent {
   private readonly _api = inject(CognosApiService);
   private readonly _models = inject(ModelService);
-  private readonly _errors = inject(ErrorService);
-  private readonly _transloco = inject(TranslocoService);
   private readonly _destroyRef = inject(DestroyRef);
   private readonly _locale = inject(LOCALE_ID);
 
@@ -394,10 +402,8 @@ export class OrgBillingComponent {
   protected readonly usageLoading = signal(true);
   protected readonly usageError = signal(false);
 
-  protected readonly actionPending = signal(false);
-
-  protected readonly seatPrice = BILLING_PRICES.orgSeatMonthly;
-  protected readonly minSeats = BILLING_PRICES.orgSeatMinimum;
+  protected readonly seatPrice = euros(BUSINESS.monthly, 0);
+  protected readonly minSeats = BUSINESS.minimum;
 
   protected readonly isOwner = computed(() => this.org().role === 'owner');
 
@@ -415,7 +421,7 @@ export class OrgBillingComponent {
     if (billing?.past_due) {
       return 'team.billing.statusPastDue';
     }
-    if (billing?.plan_type === 'payg') {
+    if (billing?.plan_type === 'business') {
       return 'team.billing.statusActive';
     }
     return 'team.billing.statusInactive';
@@ -426,7 +432,7 @@ export class OrgBillingComponent {
     if (billing?.past_due) {
       return 'red';
     }
-    return billing?.plan_type === 'payg' ? 'green' : 'neutral';
+    return billing?.plan_type === 'business' ? 'green' : 'neutral';
   });
 
   constructor() {
@@ -438,7 +444,14 @@ export class OrgBillingComponent {
     this.load(this.org().id);
   }
 
+  private readonly personal = inject(BillingService);
+  protected afterPayment() {
+    this.personal.refresh();
+    this.reload();
+  }
+  private latestLoad = 0;
   private load(orgId: string): void {
+    const current = ++this.latestLoad;
     this.billingLoading.set(true);
     this.billingError.set(false);
     this._api
@@ -446,10 +459,14 @@ export class OrgBillingComponent {
       .pipe(takeUntilDestroyed(this._destroyRef))
       .subscribe({
         next: (billing) => {
+          if (current !== this.latestLoad) return;
           this.billing.set(billing);
+          if (billing.plan_type === 'business' && !billing.past_due)
+            this.personal.clearOrgSendingBlocked(orgId);
           this.billingLoading.set(false);
         },
         error: () => {
+          if (current !== this.latestLoad) return;
           this.billingLoading.set(false);
           this.billingError.set(true);
         },
@@ -462,18 +479,20 @@ export class OrgBillingComponent {
       .pipe(takeUntilDestroyed(this._destroyRef))
       .subscribe({
         next: (usage) => {
+          if (current !== this.latestLoad) return;
           this.usage.set(usage);
           this.usageLoading.set(false);
         },
         error: () => {
+          if (current !== this.latestLoad) return;
           this.usageLoading.set(false);
           this.usageError.set(true);
         },
       });
   }
 
-  protected chf(rappen: number): string {
-    return chfFromRappen(rappen);
+  protected eur(rappen: number): string {
+    return eurFromRappen(rappen);
   }
 
   protected cycleEndLabel(): string {
@@ -489,56 +508,5 @@ export class OrgBillingComponent {
     return row.top_models
       .map((id) => catalogue.find((model) => model.id === id)?.name ?? id)
       .join(', ');
-  }
-
-  /** Owner-only: fix a failed payment — the single actionable step. */
-  protected openPortal(): void {
-    if (this.actionPending()) {
-      return;
-    }
-    this.actionPending.set(true);
-    this._api
-      .getOrgBillingPortal(this.org().id)
-      .pipe(takeUntilDestroyed(this._destroyRef))
-      .subscribe({
-        next: (res) => {
-          this.actionPending.set(false);
-          this.openUrl(res.portal_url);
-        },
-        error: () => {
-          this.actionPending.set(false);
-          this._errors.alert(this._transloco.translate('team.billing.portalError'));
-        },
-      });
-  }
-
-  /** Owner-only: complete checkout for an Organisation without billing. */
-  protected startCheckout(): void {
-    if (this.actionPending()) {
-      return;
-    }
-    this.actionPending.set(true);
-    this._api
-      .createOrgCheckout(this.org().id)
-      .pipe(takeUntilDestroyed(this._destroyRef))
-      .subscribe({
-        next: (res) => {
-          this.actionPending.set(false);
-          this.redirect(res.checkout_url);
-        },
-        error: () => {
-          this.actionPending.set(false);
-          this._errors.alert(this._transloco.translate('team.create.checkoutError'));
-        },
-      });
-  }
-
-  // Thin navigation seams so tests can observe without leaving the page.
-  protected openUrl(url: string): void {
-    window.open(url, '_blank', 'noopener');
-  }
-
-  protected redirect(url: string): void {
-    window.location.assign(url);
   }
 }

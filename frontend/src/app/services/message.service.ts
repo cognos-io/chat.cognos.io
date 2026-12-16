@@ -464,6 +464,7 @@ export const applyCompletionStreamDelta = (
   delta: string,
   personaId: string,
   modelId: string,
+  documentsEnabled = true,
 ): Message[] => {
   const assistantId = streamingAssistantMessageId(request.requestId);
   const assistantIndex = existing.findIndex(
@@ -476,6 +477,7 @@ export const applyCompletionStreamDelta = (
         ? {
             ...message,
             isStreaming: true,
+            ...(!documentsEnabled && { suppressDocumentCards: true }),
             decryptedData: {
               ...message.decryptedData,
               content: `${message.decryptedData.content ?? ''}${delta}`,
@@ -492,6 +494,7 @@ export const applyCompletionStreamDelta = (
       parentMessageId: request.parentMessageId,
       createdAt: new Date(),
       isStreaming: true,
+      ...(!documentsEnabled && { suppressDocumentCards: true }),
       decryptedData: {
         content: delta,
         persona_id: personaId,
@@ -649,6 +652,7 @@ export const applyCompletionStreamResponse = (
   existing: ReadonlyArray<Message>,
   requestId: string,
   resp: CompleteResponse,
+  documentsEnabled = true,
 ): Message[] => {
   // Citations accumulated during streaming are NOT echoed on the terminal
   // `complete` event (they live in the persisted encrypted blob for reload), so
@@ -670,7 +674,8 @@ export const applyCompletionStreamResponse = (
 
   const built = buildCompletionMessages(messages, resp);
 
-  if (!citations?.length && !citationAnchors?.length) {
+  const suppressDocumentCards = !documentsEnabled || streaming?.suppressDocumentCards;
+  if (!suppressDocumentCards && !citations?.length && !citationAnchors?.length) {
     return built;
   }
 
@@ -678,6 +683,7 @@ export const applyCompletionStreamResponse = (
     message.record_id === resp.assistantMessage.id
       ? {
           ...message,
+          ...(suppressDocumentCards && { suppressDocumentCards: true }),
           decryptedData: {
             ...message.decryptedData,
             ...(citations?.length ? { citations } : {}),
@@ -828,11 +834,6 @@ export const isEmailNotVerifiedError = (error: unknown): boolean => {
 // /complete endpoint returns when billing blocks a send (spec). It
 // returns null for any other error so the caller falls back to a toast.
 //
-// The backend billing service (backend/internal/billing/service.go
-// EvaluateAccess) only emits two codes: INACTIVE and TRIAL_EXHAUSTED. PAYG has
-// no separate "exhausted" code — it accrues overage and is billed, and a lapsed
-// PAYG subscription surfaces here as INACTIVE — so both are handled already and
-// PAYG users get the same calm locked-composer state rather than a raw toast.
 export const parseCompletionBillingRestriction = (
   error: unknown,
 ): CompletionBillingRestriction | null => {
@@ -842,12 +843,16 @@ export const parseCompletionBillingRestriction = (
   const body = error.error as {
     error?: string;
     message?: string;
-    balance_chf?: number;
-    estimated_cost_chf?: number;
+    balance_eur?: number;
+    estimated_cost_eur?: number;
     next_step?: string;
   } | null;
   const code = body?.error;
-  if (code !== 'TRIAL_EXHAUSTED' && code !== 'INACTIVE') {
+  if (
+    code !== 'TRIAL_EXHAUSTED' &&
+    code !== 'INACTIVE' &&
+    code !== 'PAYMENT_REQUIRED'
+  ) {
     return null;
   }
   return {
@@ -855,9 +860,11 @@ export const parseCompletionBillingRestriction = (
     message:
       typeof body?.message === 'string' && body.message.trim() !== ''
         ? body.message
-        : 'Your account needs an active plan before you can keep chatting.',
-    balanceChf: body?.balance_chf,
-    estimatedCostChf: body?.estimated_cost_chf,
+        : code === 'PAYMENT_REQUIRED'
+          ? 'A payment is overdue.'
+          : 'Your account needs an active plan before you can keep chatting.',
+    balanceEur: body?.balance_eur,
+    estimatedCostEur: body?.estimated_cost_eur,
     nextStep: body?.next_step,
   };
 };
@@ -1537,7 +1544,7 @@ export class MessageService {
       this._scopedMemory.loadUserMemory().subscribe(swallow);
     }
     const projectId = conversation?.record.project;
-    if (projectId) {
+    if (projectId && this._scopedMemory.canUseProjectMemory(projectId)) {
       this._scopedMemory.loadProjectMemory(projectId).subscribe(swallow);
     }
   }
@@ -1740,6 +1747,7 @@ export class MessageService {
     // The streaming assistant placeholder is a child of the user message we just
     // added (record_id === requestId), not of the user message's parent — so the
     // active-path resolver threads it correctly while it streams.
+    const documentsEnabled = this._composerTools.documentsEnabled();
     const streamingRequest: MessageRequest = {
       ...messageRequest,
       parentMessageId: messageRequest.requestId,
@@ -1761,6 +1769,7 @@ export class MessageService {
                 event.delta,
                 request.personaId,
                 request.modelId,
+                documentsEnabled,
               ),
             };
           case 'reasoning_delta':
@@ -1800,6 +1809,7 @@ export class MessageService {
                 this.state().messages,
                 messageRequest.requestId,
                 event.response,
+                documentsEnabled,
               ),
             };
           case 'error':
@@ -2361,6 +2371,7 @@ export class MessageService {
     };
 
     // Only requestId + parentMessageId are read by the streaming helpers.
+    const documentsEnabled = this._composerTools.documentsEnabled();
     const streamingRequest: MessageRequest = {
       requestId,
       content: '',
@@ -2402,6 +2413,7 @@ export class MessageService {
                 event.delta,
                 request.personaId,
                 request.modelId,
+                documentsEnabled,
               ),
               // Surface the in-progress response as the active branch.
               branchSelections: {
@@ -2449,6 +2461,7 @@ export class MessageService {
                 this.state().messages,
                 requestId,
                 event.response,
+                documentsEnabled,
               ),
               // Keep the freshly generated branch selected.
               branchSelections: {

@@ -108,21 +108,19 @@ new provider begins processing personal data.
 
 ### Billing data
 
-Payments are handled by **Paddle**.
-
-Cognos does not store full payment card details. Paddle handles payment cards, tax, checkout, and
-invoices.
+Paid checkout is closed. Climacrux GmbH plans to use Mollie for card payments and GoodVat for tax
+calculations, invoices and credit notes. Cognos does not store full card details.
 
 Cognos may store:
 
-- Paddle customer and subscription IDs
+- payment customer, mandate and invoice references
 - billing status
 - invoice metadata
 - business name
 - VAT number
 - billing country
 - usage ledger data
-- limited card display details, such as brand, last four digits, or expiry, if provided by Paddle
+- limited card display details, such as brand, last four digits, or expiry, if provided by Mollie
 
 Billing records are linked to your account, but not to your chat content.
 
@@ -224,18 +222,18 @@ Some providers process only encrypted data or technical metadata. AI providers a
 process live prompts and responses in plaintext so the AI can answer. Stored chat history remains
 encrypted so Cognos cannot read it from storage.
 
-| Provider                  | What they do              | What they may process                               | Location     | Plaintext access?                                        |
-| ------------------------- | ------------------------- | --------------------------------------------------- | ------------ | -------------------------------------------------------- |
-| Hetzner                   | Hosting                   | Account data, encrypted stored data, logs, metadata | Germany / EU | No stored chat plaintext; may process technical metadata |
-| Bunny.net                 | CDN/DNS                   | IP addresses and request metadata                   | EU/global    | No chat content                                          |
-| BorgBase                  | Backups                   | Encrypted backups                                   | EU           | No chat content                                          |
-| Scaleway                  | Transactional email       | Email address and email metadata                    | EU           | Email content only                                       |
-| Paddle                    | Billing and subscriptions | Billing, tax, invoice, and payment metadata         | US / EU / UK | Billing data only                                        |
-| Infomaniak                | Swiss AI models           | Live prompts and responses                          | Switzerland  | Yes, for live AI requests                                |
-| Requesty                  | AI gateway                | Live prompts, responses, model metadata             | EU / UK      | Yes, for live AI requests                                |
-| AI providers via Requesty | AI responses              | Live prompts and responses                          | EU           | Yes, for live AI requests                                |
-| Plausible                 | Analytics, if enabled     | Aggregate usage events                              | EU           | No chat content                                          |
-| Google                    | Optional Google sign-in   | Google account identifiers needed to authenticate   | Global       | Authentication only; never chat contents or Account Key  |
+| Provider                     | What they do            | What they may process                               | Location       | Plaintext access?                                        |
+| ---------------------------- | ----------------------- | --------------------------------------------------- | -------------- | -------------------------------------------------------- |
+| Hetzner                      | Hosting                 | Account data, encrypted stored data, logs, metadata | Germany / EU   | No stored chat plaintext; may process technical metadata |
+| Bunny.net                    | CDN/DNS                 | IP addresses and request metadata                   | EU/global      | No chat content                                          |
+| BorgBase                     | Backups                 | Encrypted backups                                   | EU             | No chat content                                          |
+| Scaleway                     | Transactional email     | Email address and email metadata                    | EU             | Email content only                                       |
+| Mollie and GoodVat (planned) | Payments and tax        | Billing, invoice and payment details                | Pending review | Billing data only                                        |
+| Infomaniak                   | Swiss AI models         | Live prompts and responses                          | Switzerland    | Yes, for live AI requests                                |
+| Requesty                     | AI gateway              | Live prompts, responses, model metadata             | EU / UK        | Yes, for live AI requests                                |
+| AI providers via Requesty    | AI responses            | Live prompts and responses                          | EU             | Yes, for live AI requests                                |
+| Plausible                    | Analytics, if enabled   | Aggregate usage events                              | EU             | No chat content                                          |
+| Google                       | Optional Google sign-in | Google account identifiers needed to authenticate   | Global         | Authentication only; never chat contents or Account Key  |
 
 We require AI providers used with Cognos not to use Cognos user data for model training. Exact
 retention and routing terms depend on the provider and selected privacy tier. We use contractual
@@ -301,7 +299,7 @@ Repository-supported service integrations include:
 - Bunny.net, for CDN/DNS
 - BorgBase, for backups
 - Scaleway, for transactional email
-- Paddle, for payments, subscriptions, tax, and invoices
+- Mollie for payments and GoodVat for tax and invoices, once enabled
 - Infomaniak, for Swiss AI infrastructure
 - Requesty, for AI gateway services
 - Ghost, for marketing site infrastructure
@@ -333,7 +331,7 @@ such as:
 - encrypted vault-session data
 - authentication state
 
-Paddle may use its own cookies or storage during checkout.
+Mollie may use its own cookies or storage during checkout.
 
 If Plausible analytics is enabled, it is intended to be cookieless.
 

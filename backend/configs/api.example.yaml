@@ -51,7 +51,7 @@ requesty:
 
 # --- Billing ------------------------------------------------------------------
 # Starting trial balance granted to new accounts, in Swiss Rappen (centimes).
-# Must be > 0; defaults to 100 (CHF 1.00) when unset or non-positive.
+# Must be > 0; defaults to 100 (EUR 1.00) when unset or non-positive.
 # Env override: COGNOS_BILLING_TRIAL_SEED_RAPPEN
 #
 # Per-search floor fee added to a completion's cost whenever it used provider
@@ -59,34 +59,14 @@ requesty:
 # top of token/provider cost regardless of whether a provider-reported total
 # was trusted, because Requesty has not confirmed its reported cost includes
 # the provider's own search fee (docs/business_processes/web-search.md, Q1).
-# Must be > 0; defaults to 1_100_000 (CHF 0.011, ~USD 0.015 + margin) when unset
+# Must be > 0; defaults to 1_100_000 (EUR 0.011, ~USD 0.015 + margin) when unset
 # or non-positive — it must never resolve to zero, or search would be free.
 # Env override: COGNOS_BILLING_WEB_SEARCH_FLOOR_MICRO_RAPPEN
 billing:
   trial_seed_rappen: 100
   web_search_floor_micro_rappen: 1100000
 
-# --- Paddle (payments) --------------------------------------------------------
-# Optional: without api_key the /api/v1/billing/{checkout,portal,cancel,resume}
-# routes return 503. The frontend also needs a client-side token + environment
-# (frontend/src/environments/environment*.ts: paddleClientToken, paddleEnvironment)
-# to open the Paddle.js overlay; without it checkout falls back to a redirect.
-# api_base defaults to https://api.paddle.com (use the sandbox host for testing).
-# price_* are Paddle price IDs (pri_...). Env overrides: COGNOS_PADDLE_API_BASE,
-# COGNOS_PADDLE_API_KEY, COGNOS_PADDLE_WEBHOOK_SECRET, COGNOS_PADDLE_PRICE_PAYG,
-# COGNOS_PADDLE_PRICE_PAYG_OVERAGE, COGNOS_PADDLE_PRICE_UNLIMITED_MONTHLY,
-# COGNOS_PADDLE_PRICE_UNLIMITED_ANNUAL, COGNOS_PADDLE_PRICE_ORG_SEAT.
-# Secret-file overrides: COGNOS_PADDLE_API_KEY_FILE, COGNOS_PADDLE_WEBHOOK_SECRET_FILE.
-paddle:
-  api_base: "https://api.paddle.com"
-  api_key: ""
-  webhook_secret: ""
-  price_payg: ""
-  price_payg_overage: ""
-  price_unlimited_monthly: ""
-  price_unlimited_annual: ""
-  # Recurring CHF 15/month per Organisation Seat; checkout supplies quantity.
-  price_org_seat: ""
+# Checkout stays disabled until the Mollie and GoodVat rollout.
 
 # --- MFA (two-factor authentication) ------------------------------------------
 # Server-held key that encrypts authenticator-app (TOTP) seeds at rest. Base64
@@ -112,5 +92,5 @@ mfa:
   totp_encryption_key_previous: ""
 
 # --- Env-only (not loaded from YAML) ------------------------------------------
-# BILLING_FX_RATE_FALLBACK_USD_CHF — fallback USD→CHF rate when the live rate
-# is unavailable. Defaults to 0.88. Set via environment variable only.
+# BILLING_FX_RATE_FALLBACK_USD_EUR — fallback USD→EUR rate when the live rate
+# is unavailable. Defaults to 0.92. Set via environment variable only.

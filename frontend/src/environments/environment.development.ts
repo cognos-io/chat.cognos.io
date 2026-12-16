@@ -9,10 +9,6 @@ export const environment = {
   // that can't do it. Falls back to the first image-capable eligible model when
   // this id isn't in the catalogue.
   suggestedImageModelId: 'gemini-2-5-flash-image',
-  // Paddle.js: client-side token (publishable) + environment. Empty token
-  // disables the overlay and falls back to the hosted checkout URL.
-  paddleClientToken: 'test_c1107d12db43b5817816135fccf',
-  paddleEnvironment: 'sandbox' as 'sandbox' | 'production',
   // Analytics stay off in development: events go to console.debug only
   // (docs/business_processes/product-analytics.md — zero events from dev environments).
   analytics: {

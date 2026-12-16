@@ -323,15 +323,28 @@ test.describe('persona: Helix — import worker (PER-004)', () => {
       await expect(page.getByText('Helix synthetic 2')).toBeVisible();
       expect(requestBodies.join('\n')).not.toContain(privateMarker);
 
-      await page.getByRole('button', { name: 'Encrypt and import 2' }).click();
-      await expect
-        .soft(
+      // Hold the save response until the progress announcement has been
+      // observed. A local import can otherwise finish between browser polls.
+      let finishSave!: () => void;
+      const saving = new Promise<void>((resolve) => {
+        finishSave = resolve;
+      });
+      await page.route('**' + IMPORT_API_PATH, async (route) => {
+        const response = await route.fetch();
+        await saving;
+        await route.fulfill({ response });
+      });
+      try {
+        await page.getByRole('button', { name: 'Encrypt and import 2' }).click();
+        await expect(
           page
-            .locator('.conversation-import__progress')
+            .getByRole('status')
             .filter({ hasText: 'Encrypting and saving the selected Conversations' })
             .first(),
-        )
-        .toBeVisible({ timeout: 5_000 });
+        ).toBeVisible();
+      } finally {
+        finishSave();
+      }
       await expect(page).toHaveURL(/\/c\/[^/]+$/);
     });
 

@@ -5,7 +5,7 @@ import "testing"
 func TestComputeCycleSummary(t *testing.T) {
 	t.Parallel()
 
-	const commit = DefaultPAYGMinCommitRappen // 1500 = CHF 15.00
+	const commit = DefaultPAYGMinCommitRappen // 1500 = EUR 15.00
 
 	tests := []struct {
 		name         string
@@ -18,7 +18,7 @@ func TestComputeCycleSummary(t *testing.T) {
 		{"under the commit bills the floor", 342, 342, 1500, 0},
 		{"exactly the commit, no overage", 1500, 1500, 1500, 0},
 		{"one rappen over bills one rappen overage", 1501, 1501, 1501, 1},
-		{"well over the commit (CHF 23.40)", 2340, 2340, 2340, 840},
+		{"well over the commit (EUR 23.40)", 2340, 2340, 2340, 840},
 		{"negative usage is clamped to the floor", -50, 0, 1500, 0},
 	}
 

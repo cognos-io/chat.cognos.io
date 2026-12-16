@@ -6,7 +6,7 @@ name: organisation-lifecycle
 # Organisation Lifecycle
 
 An **Organisation** is a billing and administration boundary. The Account holder who creates it is
-the Owner; paid work remains unavailable until its Paddle subscription becomes active.
+the Owner; paid work remains unavailable until Mollie confirms payment.
 
 | Role   | Organisation scope                                          |
 | ------ | ----------------------------------------------------------- |
@@ -27,11 +27,8 @@ Attachments or Redaction mappings.
 Only the Owner may dissolve an Organisation, and the request must explicitly confirm deletion of
 every Organisation Project. Personal Accounts, Projects and billing remain untouched.
 
-The current handler schedules Paddle cancellation first, then deletes Organisation Projects,
-revokes Memberships and stamps `dissolved_at` in one local transaction. A Paddle failure leaves
-Cognos unchanged. The inverse failure window is tracked as
-[OP-013](../open-points.md#product-and-security-risks) until a persisted reconciler replaces this
-flow.
+The Owner must stop renewal and settle open obligations before dissolution. The handler deletes
+Organisation Projects, revokes Memberships and stamps `dissolved_at` locally.
 
 Account deletion is not Organisation dissolution. An Owner must transfer ownership or dissolve the
 Organisation before their Account can be deleted; see

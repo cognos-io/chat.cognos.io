@@ -32,7 +32,7 @@ async function setupModelSelector(page: Page, planType: string) {
   });
   await page.route(`${API}/api/v1/billing`, async (route) => {
     await route.fulfill({
-      json: { plan_type: planType, status: 'active', balance_chf: 5 },
+      json: { plan_type: planType, status: 'active', balance_eur: 5 },
     });
   });
   await page.route(`${API}/api/v1/billing/usage`, async (route) => {
@@ -74,16 +74,14 @@ async function setupModelSelector(page: Page, planType: string) {
   await expect(page.getByRole('listbox', { name: 'Pick your AI model' })).toBeVisible();
 }
 
-test('hides the per-model cost lozenge on the unlimited plan', async ({ page }) => {
-  await setupModelSelector(page, 'unlimited');
+test('shows the per-model cost lozenge on the pro plan', async ({ page }) => {
+  await setupModelSelector(page, 'pro');
 
-  // Cost is conveyed only by the lozenge; unlimited plans aren't billed per
-  // message, so it is hidden entirely.
-  await expect(page.locator('.model-selector__cost')).toHaveCount(0);
+  await expect(page.locator('.model-selector__cost').first()).toBeVisible();
 });
 
 test('shows the per-model cost lozenge on a metered plan', async ({ page }) => {
-  await setupModelSelector(page, 'payg');
+  await setupModelSelector(page, 'personal');
 
   await expect(page.locator('.model-selector__cost').first()).toBeVisible();
 });

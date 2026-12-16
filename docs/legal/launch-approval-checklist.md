@@ -30,8 +30,9 @@ owner records evidence for every external item below.
 - [ ] Confirm in contract and effective Provider configuration that live AI requests are not used
   for model training and Provider retention is disabled. Preserve dated evidence for each model
   route; disable any route that cannot meet both conditions.
-- [ ] Confirm Paddle's controller/processor roles, checkout disclosures, cookies, tax-record
-  retention, and international transfers against the production agreement and configuration.
+- [ ] Confirm Mollie and GoodVat controller/processor roles, checkout disclosures, cookies,
+      tax-record retention, and international transfers against the production agreement and
+      configuration.
 
 ## Retention and rights operations
 

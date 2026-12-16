@@ -1,7 +1,6 @@
 package main
 
 import (
-	"errors"
 	"net/http"
 	"strings"
 	"testing"
@@ -13,7 +12,6 @@ import (
 )
 
 func TestOrganisationDissolveDeletesConfirmedProjectsAndRevokesMemberships(t *testing.T) {
-	client := &fakeOrgPaddleClient{}
 	const (
 		orgID             = "orgdissolve0001"
 		projectID         = "orgdissproj0001"
@@ -27,16 +25,14 @@ func TestOrganisationDissolveDeletesConfirmedProjectsAndRevokesMemberships(t *te
 		Body:           strings.NewReader(`{"delete_projects":true}`),
 		ExpectedStatus: http.StatusNoContent,
 		TestAppFactory: func(t testing.TB) *tests.TestApp {
-			return setupTestAppWithOrgBilling(t, client)
+			return setupTestApp(t)
 		},
 		BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
 			seedOrganisation(t, app, orgID, "Acme GmbH", "test1@example.com")
 			seedOrgMembership(t, app, orgID, "test2@example.com", "member", false)
 			seedOrgOwnedProject(t, app, projectID, orgID, "test1@example.com")
 			seedOwnedProject(t, app, personalProjectID, "test1@example.com")
-			seedOrgBillingFields(t, app, orgID, map[string]any{
-				"paddle_subscription_id": "sub_org_dissolve",
-			})
+			seedOrgBillingFields(t, app, orgID, map[string]any{})
 			withRecordAuth("users", "test1@example.com")(t, app, e)
 		},
 		AfterTestFunc: func(t testing.TB, app *tests.TestApp, _ *http.Response) {
@@ -86,12 +82,6 @@ func TestOrganisationDissolveDeletesConfirmedProjectsAndRevokesMemberships(t *te
 				t.Errorf("org.dissolved audit target = %q, want %q", got, orgID)
 			}
 
-			client.mu.Lock()
-			cancelled := client.cancelledSubscriptionID
-			client.mu.Unlock()
-			if cancelled != "sub_org_dissolve" {
-				t.Errorf("CancelSubscription() subscription = %q, want %q", cancelled, "sub_org_dissolve")
-			}
 		},
 	}
 
@@ -99,7 +89,6 @@ func TestOrganisationDissolveDeletesConfirmedProjectsAndRevokesMemberships(t *te
 }
 
 func TestOrganisationDissolveRequiresProjectDeletionConfirmation(t *testing.T) {
-	client := &fakeOrgPaddleClient{}
 	const (
 		orgID     = "orgdissolve0002"
 		projectID = "orgdissproj0002"
@@ -112,14 +101,12 @@ func TestOrganisationDissolveRequiresProjectDeletionConfirmation(t *testing.T) {
 		ExpectedStatus:  http.StatusConflict,
 		ExpectedContent: []string{`"message":"Confirm deletion of every Organisation Project before dissolving."`},
 		TestAppFactory: func(t testing.TB) *tests.TestApp {
-			return setupTestAppWithOrgBilling(t, client)
+			return setupTestApp(t)
 		},
 		BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
 			seedOrganisation(t, app, orgID, "Acme GmbH", "test1@example.com")
 			seedOrgOwnedProject(t, app, projectID, orgID, "test1@example.com")
-			seedOrgBillingFields(t, app, orgID, map[string]any{
-				"paddle_subscription_id": "sub_must_not_cancel",
-			})
+			seedOrgBillingFields(t, app, orgID, map[string]any{})
 			withRecordAuth("users", "test1@example.com")(t, app, e)
 		},
 		AfterTestFunc: func(t testing.TB, app *tests.TestApp, _ *http.Response) {
@@ -132,12 +119,6 @@ func TestOrganisationDissolveRequiresProjectDeletionConfirmation(t *testing.T) {
 			}
 			if _, err := app.FindRecordById("projects", projectID); err != nil {
 				t.Errorf("FindRecordById(projects, %q) error = %v, want Project retained", projectID, err)
-			}
-			client.mu.Lock()
-			cancelled := client.cancelledSubscriptionID
-			client.mu.Unlock()
-			if cancelled != "" {
-				t.Errorf("CancelSubscription() subscription = %q, want no call", cancelled)
 			}
 		},
 	}
@@ -190,52 +171,7 @@ func TestOrganisationDissolveIsOwnerOnly(t *testing.T) {
 	}
 }
 
-func TestOrganisationDissolvePaddleFailureLeavesOrganisationActive(t *testing.T) {
-	client := &fakeOrgPaddleClient{cancelError: errors.New("paddle unavailable")}
-	const orgID = "orgdissolve0006"
-
-	scenario := tests.ApiScenario{
-		Name:            "failed subscription cancellation does not dissolve locally",
-		Method:          http.MethodDelete,
-		URL:             "/api/v1/orgs/" + orgID,
-		ExpectedStatus:  http.StatusBadGateway,
-		ExpectedContent: []string{`"message":"Failed to cancel Organisation subscription."`},
-		TestAppFactory: func(t testing.TB) *tests.TestApp {
-			return setupTestAppWithOrgBilling(t, client)
-		},
-		BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
-			seedOrganisation(t, app, orgID, "Acme GmbH", "test1@example.com")
-			seedOrgMembership(t, app, orgID, "test2@example.com", "member", false)
-			seedOrgBillingFields(t, app, orgID, map[string]any{
-				"paddle_subscription_id": "sub_cancel_fails",
-			})
-			withRecordAuth("users", "test1@example.com")(t, app, e)
-		},
-		AfterTestFunc: func(t testing.TB, app *tests.TestApp, _ *http.Response) {
-			org, err := app.FindRecordById("organisations", orgID)
-			if err != nil {
-				t.Fatalf("FindRecordById(organisations, %q) error = %v", orgID, err)
-			}
-			if !org.GetDateTime("dissolved_at").IsZero() {
-				t.Errorf("organisations[%q].dissolved_at is non-zero, want unchanged", orgID)
-			}
-			members, err := app.FindRecordsByFilter(
-				"org_memberships", "organisation = {:org} && removed_at = ''", "", 0, 0, dbx.Params{"org": orgID},
-			)
-			if err != nil {
-				t.Fatalf("FindRecordsByFilter(active org memberships) error = %v", err)
-			}
-			if len(members) != 2 {
-				t.Errorf("len(active org memberships) = %d, want 2 after Paddle failure", len(members))
-			}
-		},
-	}
-
-	scenario.Test(t)
-}
-
 func TestOrganisationDissolveWithoutSubscription(t *testing.T) {
-	client := &fakeOrgPaddleClient{}
 	const orgID = "orgdissolve0007"
 
 	scenario := tests.ApiScenario{
@@ -244,7 +180,7 @@ func TestOrganisationDissolveWithoutSubscription(t *testing.T) {
 		URL:            "/api/v1/orgs/" + orgID,
 		ExpectedStatus: http.StatusNoContent,
 		TestAppFactory: func(t testing.TB) *tests.TestApp {
-			return setupTestAppWithOrgBilling(t, client)
+			return setupTestApp(t)
 		},
 		BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
 			seedOrganisation(t, app, orgID, "Acme GmbH", "test1@example.com")
@@ -257,12 +193,6 @@ func TestOrganisationDissolveWithoutSubscription(t *testing.T) {
 			}
 			if org.GetDateTime("dissolved_at").Time().After(time.Now().UTC().Add(time.Second)) {
 				t.Errorf("organisations[%q].dissolved_at is unexpectedly in the future", orgID)
-			}
-			client.mu.Lock()
-			cancelled := client.cancelledSubscriptionID
-			client.mu.Unlock()
-			if cancelled != "" {
-				t.Errorf("CancelSubscription() subscription = %q, want no call", cancelled)
 			}
 		},
 	}

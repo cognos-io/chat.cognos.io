@@ -28,16 +28,16 @@ const inactiveBilling: OrgBillingRecord = {
   pending_seat_quantity: 0,
   cycle_start_at: '',
   cycle_end_at: '',
-  floor_rappen: 0,
+  allowance_cents: 0,
   pooled_usage_rappen: 0,
   projected_overage_rappen: 0,
 };
 
 const activeBilling: OrgBillingRecord = {
   ...inactiveBilling,
-  plan_type: 'payg',
+  plan_type: 'business',
   seat_quantity: 1,
-  floor_rappen: 1500,
+  allowance_cents: 1500,
 };
 
 const pastDueBilling: OrgBillingRecord = {

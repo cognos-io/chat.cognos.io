@@ -10,6 +10,7 @@ export type CtaLocation =
   | 'navbar'
   | 'hero'
   | 'how_it_works'
+  | 'pricing_pro'
   | 'pricing_individuals'
   | 'pricing_business'
   | 'cta_individuals'

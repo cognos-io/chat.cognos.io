@@ -14,7 +14,7 @@ import (
 	"github.com/cognos-io/chat.cognos.io/backend/internal/gateway"
 )
 
-func TestPocketBaseBillingRepoStateForUserMapsLegacyFlatRateAlias(t *testing.T) {
+func TestPocketBaseBillingRepoStateForUserLoadsPro(t *testing.T) {
 	t.Parallel()
 
 	app := setupTestApp(t)
@@ -22,7 +22,7 @@ func TestPocketBaseBillingRepoStateForUserMapsLegacyFlatRateAlias(t *testing.T) 
 
 	setUserBillingRecord(t, app, seedUserBillingRecordInput{
 		UserID:        "uvi8zmr78j9y5hz",
-		PlanType:      "flat_rate",
+		PlanType:      "pro",
 		BalanceRappen: 123,
 	})
 
@@ -34,8 +34,8 @@ func TestPocketBaseBillingRepoStateForUserMapsLegacyFlatRateAlias(t *testing.T) 
 	if got.BillingUserID == "" {
 		t.Error("StateForUser().BillingUserID = empty, want non-empty")
 	}
-	if got.PlanType != billing.PlanTypeUnlimited {
-		t.Errorf("StateForUser().PlanType = %q, want %q", got.PlanType, billing.PlanTypeUnlimited)
+	if got.PlanType != billing.PlanTypePro {
+		t.Errorf("StateForUser().PlanType = %q, want %q", got.PlanType, billing.PlanTypePro)
 	}
 	if got.BalanceRappen != 123 {
 		t.Errorf("StateForUser().BalanceRappen = %d, want %d", got.BalanceRappen, 123)
@@ -120,7 +120,7 @@ func TestPocketBaseBillingRepoRecordUsageUpdatesTrialBalanceAndWritesTransaction
 		AmountMicroRappen:       -12_000_000,
 		ProviderCostMicroRappen: 10_000_000,
 		UserCostMicroRappen:     12_000_000,
-		FXRateUSDCHF:            1,
+		FXRateUSDEUR:            1,
 		InputTokens:             8,
 		OutputTokens:            4,
 		SearchCount:             2,
@@ -220,7 +220,7 @@ func TestPocketBaseBillingRepoRecordUsageRollsBackTrialBalanceOnDuplicateEventID
 		AmountMicroRappen:       -12_000_000,
 		ProviderCostMicroRappen: 10_000_000,
 		UserCostMicroRappen:     12_000_000,
-		FXRateUSDCHF:            1,
+		FXRateUSDEUR:            1,
 		InputTokens:             8,
 		OutputTokens:            4,
 		BalanceAfterRappen:      &balanceAfter,
@@ -273,7 +273,7 @@ func TestCompletionsUsePocketBaseBillingReposByDefault(t *testing.T) {
 		ExpectedStatus: http.StatusOK,
 		ExpectedContent: []string{
 			`"content":"persisted reply"`,
-			`"cost_rappen":12`,
+			`"cost_rappen":13`,
 		},
 		TestAppFactory: func(t testing.TB) *tests.TestApp {
 			return setupTestAppWithHookParams(t, appHookParams{
@@ -289,14 +289,14 @@ func TestCompletionsUsePocketBaseBillingReposByDefault(t *testing.T) {
 			if err != nil {
 				t.Fatalf("FindFirstRecordByData(user_billing) error = %v", err)
 			}
-			// 200 rappen seed - 12.2 rappen (0.10 USD * 1.22 margin) = 187.8,
+			// 200 rappen seed - 12.5 rappen (0.10 USD * 1.25 margin) = 187.5,
 			// floored to 187 so we never overstate remaining credit. The precise
 			// balance lives in balance_microrappen.
 			if got := billingRecord.GetInt("balance_rappen"); got != 187 {
 				t.Fatalf("user_billing.balance_rappen = %d, want %d", got, 187)
 			}
-			if got := billingRecord.GetInt("balance_microrappen"); got != 187_800_000 {
-				t.Fatalf("user_billing.balance_microrappen = %d, want %d", got, 187_800_000)
+			if got := billingRecord.GetInt("balance_microrappen"); got != 187_500_000 {
+				t.Fatalf("user_billing.balance_microrappen = %d, want %d", got, 187_500_000)
 			}
 			count, err := app.CountRecords("balance_transactions")
 			if err != nil {
@@ -460,7 +460,7 @@ func TestPocketBaseBillingRepoRecordUsageAppliesDeltaInsideTransaction(t *testin
 				UserCostMicroRappen:     tc.costMicro,
 				UserCostRappen:          billing.CeilRappenFromMicro(tc.costMicro),
 				AmountRappen:            -billing.CeilRappenFromMicro(tc.costMicro),
-				FXRateUSDCHF:            1,
+				FXRateUSDEUR:            1,
 				BalanceAfterRappen:      &staleAfterRappen,
 				BalanceAfterMicroRappen: &staleAfterMicro,
 			}); err != nil {
@@ -541,7 +541,7 @@ func TestPocketBaseBillingRepoRecordUsageConcurrentDeductions(t *testing.T) {
 				Type:                    billing.UsageTransactionType,
 				AmountMicroRappen:       -costMicro,
 				UserCostMicroRappen:     costMicro,
-				FXRateUSDCHF:            1,
+				FXRateUSDEUR:            1,
 				BalanceAfterRappen:      &afterRappen,
 				BalanceAfterMicroRappen: &after,
 			})

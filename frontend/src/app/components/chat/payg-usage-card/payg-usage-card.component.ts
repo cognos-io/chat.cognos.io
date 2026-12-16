@@ -5,12 +5,13 @@ import { TranslocoModule } from '@jsverse/transloco';
 
 import { CognosButtonComponent, CognosIconComponent } from '@cognos/ui-angular';
 
+import { euros } from '@app/billing/pricing';
 import { BillingService } from '@app/services/billing.service';
 
 // PaygUsageCardComponent shows pay-as-you-go users their running cost for the
 // current cycle. PAYG has no prepaid credit: the monthly bill is
 // max(usage, minimum), so below the minimum we explain that usage is covered
-// by it, and above we show the overage that Paddle adds to the next invoice
+// by it, and above we show the overage that Cognos adds to the next invoice
 // automatically. Never a nudge or a lock. Rendered only for the PAYG plan.
 @Component({
   selector: 'app-payg-usage-card',
@@ -25,7 +26,7 @@ import { BillingService } from '@app/services/billing.service';
           {{ t('chat.payg.title') }}
         </span>
         @if (usage() !== null) {
-          <span class="payg-usage__amount">{{ chf(usage()!) }}</span>
+          <span class="payg-usage__amount">{{ eur(usage()!) }}</span>
         }
       </header>
 
@@ -33,12 +34,12 @@ import { BillingService } from '@app/services/billing.service';
         @if (overage() > 0) {
           {{
             t('chat.payg.overMinimum', {
-              overage: chf(overage()),
-              min: chf(minimum()),
+              overage: eur(overage()),
+              min: eur(minimum()),
             })
           }}
         } @else {
-          {{ t('chat.payg.underMinimum', { min: chf(minimum()) }) }}
+          {{ t('chat.payg.underMinimum', { min: eur(minimum()) }) }}
         }
       </p>
 
@@ -96,12 +97,12 @@ export class PaygUsageCardComponent {
   private readonly _router = inject(Router);
   public readonly billing = inject(BillingService);
 
-  protected readonly usage = computed(() => this.billing.paygUsageChf());
-  protected readonly minimum = computed(() => this.billing.paygMinCommitChf());
-  protected readonly overage = computed(() => this.billing.paygOverageChf());
+  protected readonly usage = computed(() => this.billing.paygUsageEur());
+  protected readonly minimum = computed(() => this.billing.allowanceEur());
+  protected readonly overage = computed(() => this.billing.paygOverageEur());
 
-  protected chf(amount: number): string {
-    return `CHF ${amount.toFixed(2)}`;
+  protected eur(amount: number): string {
+    return euros(amount);
   }
 
   protected goToBilling(): void {

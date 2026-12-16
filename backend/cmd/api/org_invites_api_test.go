@@ -5,18 +5,17 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
-	"errors"
+
 	"io"
 	"net/http"
-	"net/http/httptest"
-	"sort"
+
 	"strings"
-	"sync"
+
 	"testing"
 	"time"
 
 	"ganigeorgiev.com/pocketbase/dbx"
-	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"ganigeorgiev.com/pocketbase/pocketbase/tests"
 )
@@ -638,188 +637,6 @@ func TestOrgInvitesAcceptHappyPath(t *testing.T) {
 	scenario.Test(t)
 }
 
-func TestOrgInvitesAcceptUpdatesPaddleSeatQuantity(t *testing.T) {
-	fake := &fakeOrgPaddleClient{}
-
-	scenario := tests.ApiScenario{
-		Name:            "accept immediately adds the billed Paddle seat",
-		Method:          http.MethodPost,
-		URL:             "/api/v1/org-invites/accept",
-		Body:            strings.NewReader(`{"token":"accept-token-seat"}`),
-		ExpectedStatus:  http.StatusOK,
-		ExpectedContent: []string{"organisation"},
-		TestAppFactory: func(t testing.TB) *tests.TestApp {
-			return setupTestAppWithOrgBilling(t, fake)
-		},
-		BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
-			seedOrganisation(t, app, "orginvite000024", "Acme GmbH", "test1@example.com")
-			seedOrgBillingFields(t, app, "orginvite000024", map[string]any{
-				"paddle_subscription_id": "sub_org_seats",
-				"paddle_price_id":        "pri_org_seats",
-				"seat_quantity":          1,
-				"pending_seat_quantity":  1,
-			})
-			seedOrgInviteWithID(t, app, "orginvitacpt008", "orginvite000024", "test2@example.com", "member", "accept-token-seat", time.Now().UTC().Add(24*time.Hour), false)
-			withRecordAuth("users", "test2@example.com")(t, app, e)
-		},
-		AfterTestFunc: func(t testing.TB, _ *tests.TestApp, _ *http.Response) {
-			if fake.seatSubscriptionID != "sub_org_seats" {
-				t.Errorf("subscription id = %q, want sub_org_seats", fake.seatSubscriptionID)
-			}
-			if fake.seatPriceID != "pri_org_seats" {
-				t.Errorf("price id = %q, want pri_org_seats", fake.seatPriceID)
-			}
-			if fake.seatQuantity != 3 {
-				t.Errorf("quantity = %d, want 3 (minimum seats when adding second member)", fake.seatQuantity)
-			}
-			if fake.seatMode != "prorated_immediately" {
-				t.Errorf("mode = %q, want prorated_immediately", fake.seatMode)
-			}
-		},
-	}
-
-	scenario.Test(t)
-}
-
-func TestOrgInvitesAcceptSerialisesConcurrentSeatUpdates(t *testing.T) {
-	fake := &fakeOrgPaddleClient{
-		seatCallStarted: make(chan struct{}, 2),
-		seatCallRelease: make(chan struct{}, 2),
-	}
-	app := setupTestAppWithOrgBilling(t, fake)
-	seedOrganisation(t, app, "orginvite000026", "Acme GmbH", "test1@example.com")
-	seedOrgMembership(t, app, "orginvite000026", "test2@example.com", "member", false)
-	seedOrgBillingFields(t, app, "orginvite000026", map[string]any{
-		"paddle_subscription_id": "sub_org_concurrent",
-		"paddle_price_id":        "pri_org_seats",
-		"seat_quantity":          3,
-	})
-	seedOrgInviteWithID(t, app, "orginvitacpt010", "orginvite000026", "no_data@example.com", "member", "accept-token-concurrent-a", time.Now().UTC().Add(24*time.Hour), false)
-	seedOrgInviteWithID(t, app, "orginvitacpt011", "orginvite000026", "unverified@example.com", "member", "accept-token-concurrent-b", time.Now().UTC().Add(24*time.Hour), false)
-
-	baseRouter, err := apis.NewRouter(app)
-	if err != nil {
-		t.Fatalf("apis.NewRouter() error = %v", err)
-	}
-	var mux http.Handler
-	serveEvent := &core.ServeEvent{App: app, Router: baseRouter}
-	if err := app.OnServe().Trigger(serveEvent, func(e *core.ServeEvent) error {
-		mux, err = e.Router.BuildMux()
-		return err
-	}); err != nil {
-		t.Fatalf("OnServe.Trigger() error = %v", err)
-	}
-
-	tokenFor := func(email string) string {
-		t.Helper()
-		account, err := app.FindAuthRecordByEmail("users", email)
-		if err != nil {
-			t.Fatalf("FindAuthRecordByEmail(users, %q) error = %v", email, err)
-		}
-		token, err := account.NewAuthToken()
-		if err != nil {
-			t.Fatalf("NewAuthToken(%q) error = %v", email, err)
-		}
-		return token
-	}
-
-	accept := func(token, authToken string) int {
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/org-invites/accept", strings.NewReader(`{"token":"`+token+`"}`))
-		req.Header.Set("content-type", "application/json")
-		req.Header.Set("Authorization", authToken)
-		recorder := httptest.NewRecorder()
-		mux.ServeHTTP(recorder, req)
-		return recorder.Code
-	}
-
-	statuses := make(chan int, 2)
-	firstAuthToken := tokenFor("no_data@example.com")
-	secondAuthToken := tokenFor("unverified@example.com")
-	var requests sync.WaitGroup
-	requests.Add(2)
-	go func() {
-		defer requests.Done()
-		statuses <- accept("accept-token-concurrent-a", firstAuthToken)
-	}()
-	<-fake.seatCallStarted
-	go func() {
-		defer requests.Done()
-		statuses <- accept("accept-token-concurrent-b", secondAuthToken)
-	}()
-
-	select {
-	case <-fake.seatCallStarted:
-		// Both Paddle calls raced before either membership landed.
-		fake.seatCallRelease <- struct{}{}
-		fake.seatCallRelease <- struct{}{}
-	case <-time.After(250 * time.Millisecond):
-		// The second request is correctly waiting on the per-Organisation lock.
-		fake.seatCallRelease <- struct{}{}
-		<-fake.seatCallStarted
-		fake.seatCallRelease <- struct{}{}
-	}
-	requests.Wait()
-	close(statuses)
-	for status := range statuses {
-		if status != http.StatusOK {
-			t.Errorf("OrgInvitesAccept(concurrent) status = %d, want %d", status, http.StatusOK)
-		}
-	}
-
-	fake.mu.Lock()
-	quantities := append([]int(nil), fake.seatQuantities...)
-	fake.mu.Unlock()
-	sort.Ints(quantities)
-	if len(quantities) != 2 || quantities[0] != 3 || quantities[1] != 4 {
-		t.Errorf("UpdateSubscriptionQuantity(concurrent) quantities = %v, want [3 4]", quantities)
-	}
-}
-
-func TestOrgInvitesAcceptDoesNotCreateSeatWhenPaddleFails(t *testing.T) {
-	fake := &fakeOrgPaddleClient{seatError: errors.New("paddle unavailable")}
-
-	scenario := tests.ApiScenario{
-		Name:            "Paddle failure leaves invite and membership unchanged",
-		Method:          http.MethodPost,
-		URL:             "/api/v1/org-invites/accept",
-		Body:            strings.NewReader(`{"token":"accept-token-seat-fail"}`),
-		ExpectedStatus:  http.StatusBadGateway,
-		ExpectedContent: []string{"Could not add the Organisation Seat"},
-		TestAppFactory: func(t testing.TB) *tests.TestApp {
-			return setupTestAppWithOrgBilling(t, fake)
-		},
-		BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
-			seedOrganisation(t, app, "orginvite000025", "Acme GmbH", "test1@example.com")
-			seedOrgBillingFields(t, app, "orginvite000025", map[string]any{
-				"paddle_subscription_id": "sub_org_seats_fail",
-				"paddle_price_id":        "pri_org_seats",
-				"seat_quantity":          1,
-				"pending_seat_quantity":  1,
-			})
-			seedOrgInviteWithID(t, app, "orginvitacpt009", "orginvite000025", "test2@example.com", "member", "accept-token-seat-fail", time.Now().UTC().Add(24*time.Hour), false)
-			withRecordAuth("users", "test2@example.com")(t, app, e)
-		},
-		AfterTestFunc: func(t testing.TB, app *tests.TestApp, _ *http.Response) {
-			if _, err := app.FindFirstRecordByFilter(
-				"org_memberships",
-				"organisation = {:org} && user = {:user} && removed_at = ''",
-				dbx.Params{"org": "orginvite000025", "user": "xq9ndvc2kbrvrng"},
-			); err == nil {
-				t.Fatal("membership was created despite Paddle failure")
-			}
-			invite, err := app.FindRecordById("org_invites", "orginvitacpt009")
-			if err != nil {
-				t.Fatalf("FindRecordById invite: %v", err)
-			}
-			if !invite.GetDateTime("consumed_at").IsZero() {
-				t.Fatal("invite was consumed despite Paddle failure")
-			}
-		},
-	}
-
-	scenario.Test(t)
-}
-
 func TestOrgInvitesAcceptReactivatesAfterOffboard(t *testing.T) {
 	t.Parallel()
 
@@ -1085,8 +902,8 @@ func TestOrgMembersOffboardHappyPath(t *testing.T) {
 			if err != nil {
 				t.Fatalf("FindFirstRecordByFilter(org_billing) error = %v", err)
 			}
-			if billing.GetInt("pending_seat_quantity") != 3 {
-				t.Fatalf("pending_seat_quantity = %d, want 3 (one member remains, minimum 3 seats)", billing.GetInt("pending_seat_quantity"))
+			if billing.GetInt("pending_seat_quantity") != 1 {
+				t.Fatalf("pending_seat_quantity = %d, want 1 (one member remains)", billing.GetInt("pending_seat_quantity"))
 			}
 
 			// User personal record untouched

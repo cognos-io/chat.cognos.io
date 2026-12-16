@@ -10,6 +10,7 @@ import {
   CognosProgressComponent,
 } from '@cognos/ui-angular';
 
+import { euros } from '@app/billing/pricing';
 import { BillingService } from '@app/services/billing.service';
 
 // TrialCreditCardComponent sits above the sidebar profile button during the
@@ -49,8 +50,8 @@ import { BillingService } from '@app/services/billing.service';
       <p class="trial-credit__detail">
         {{
           t('chat.trial.detail', {
-            amount: 'CHF ' + balance().toFixed(2),
-            total: 'CHF ' + seed().toFixed(2),
+            amount: format(balance()),
+            total: format(seed()),
           })
         }}
       </p>
@@ -104,11 +105,12 @@ import { BillingService } from '@app/services/billing.service';
   `,
 })
 export class TrialCreditCardComponent {
+  protected readonly format = euros;
   private readonly _router = inject(Router);
   public readonly billing = inject(BillingService);
 
-  protected readonly balance = computed(() => Math.max(0, this.billing.balanceChf()));
-  protected readonly seed = computed(() => this.billing.trialSeedChf());
+  protected readonly balance = computed(() => Math.max(0, this.billing.balanceEur()));
+  protected readonly seed = computed(() => this.billing.trialSeedEur());
   protected readonly usedUp = computed(() => this.billing.isTrialUsedUp());
 
   // Meter shows the consumed fraction, so it fills as credit is spent and is

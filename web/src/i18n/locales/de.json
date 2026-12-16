@@ -23,7 +23,7 @@
     "lead": "KI kann bei Gesundheit, Geld und Sorgen helfen - genau bei den Dingen, die du vielleicht nicht in einem lesbaren Verlauf willst. Cognos speichert deine Chats in einer Form, die wir nicht lesen können. Vor einer Live-Anfrage an einen geprüften KI-Anbieter versteckt Cognos die persönlichen Angaben, die es erkennt.",
     "ctaPrimary": "Loslegen",
     "ctaSecondary": "So funktioniert's",
-    "finehint": "Probier es zuerst aus - Startguthaben geschenkt, keine Karte nötig · Ab CHF 15/Monat · Jederzeit kündbar",
+    "finehint": "Teste mit Gratisguthaben, ohne Karte. Ab 29 € pro Monat.",
     "assure": {
       "zeroKnowledge": "Keine lesbare Kopie",
       "swiss": "In der Schweiz oder in Europa",
@@ -217,40 +217,47 @@
     "eyebrow": "Einfache Preise",
     "titleLine1": "Bezahl für die KI.",
     "titleLine2": "Die Privatsphäre gibt's gratis.",
-    "lead": "Zwei Wege zu zahlen. Die gleiche Privatsphäre bei beiden. Nichts für dich? Kündige jederzeit - und innerhalb von 14 Tagen kannst du eine Rückerstattung beantragen.",
-    "vatNote": "Preise in CHF, MwSt. beim Checkout berechnet.",
-    "individuals": {
-      "title": "Zahl nach Verbrauch",
-      "currency": "CHF",
-      "amount": "15",
-      "period": "/ Monat mindestens",
-      "tagline": "Zahl nur für das, was du nutzt, ab CHF 15 pro Monat - alles darüber wird automatisch abgerechnet. Die meisten Alltags-Chats kosten nur ein paar Rappen.",
-      "items": [
-        "Jeder Chat bekommt den <b>vollen Schutz</b>",
-        "Selbstlöschende Nachrichten & Inkognito inklusive",
-        "Schweiz oder Europa, mit Dutzenden KI-Modellen",
-        "Mindestens CHF 15 pro Abrechnungsmonat; Mehrverbrauch wird automatisch abgerechnet"
-      ],
-      "cta": "Nach Verbrauch starten"
+    "lead": "Deine Daten sind in allen Abos gleich geschützt. Beim Jahresabo sind zwei Monate gratis.",
+    "vatNote": "Das Guthaben wird monatlich erneuert. Mehrverbrauch wird auch im Jahresabo jeden Monat automatisch abgerechnet. Preise zzgl. anfallender MwSt.",
+    "roadmap": "Zwei Plätze teilen sich 40 €. Bei 47 € Nutzung beträgt die Monatsrechnung 117 € vor MwSt. ",
+    "roadmapLink": "Eine Organisation, eine Rechnung",
+    "roadmapAfter": "",
+    "offers": {
+      "personal": {
+        "title": "Personal",
+        "tagline": "Für alltägliche Chats",
+        "items": [
+          "Jeden Monat 10 € Nutzung inklusive",
+          "3 persönliche Projekte und 3 eigene Personas",
+          "Persönliche Erinnerungen, Websuche und Bilderstellung"
+        ],
+        "period": "pro Monat",
+        "annual": "pro Jahr"
+      },
+      "pro": {
+        "title": "Pro",
+        "tagline": "Für wiederkehrende Aufgaben",
+        "items": [
+          "Jeden Monat 15 € Nutzung inklusive",
+          "Beliebig viele Projekte und eigene Personas",
+          "Projekterinnerungen und Erstellung von Word-, PDF- und Excel-Dateien"
+        ],
+        "period": "pro Monat",
+        "annual": "pro Jahr"
+      },
+      "business": {
+        "title": "Business",
+        "tagline": "Eine Organisation, eine Rechnung",
+        "items": [
+          "Jeder Platz trägt monatlich 20 € zum gemeinsamen Guthaben bei",
+          "Alles aus Pro, dazu gemeinsame Projekte und zentrale Abrechnung",
+          "Ab einem Platz. Die Projekte gehören der Organisation."
+        ],
+        "period": "pro Monat · pro Platz",
+        "annual": "pro Jahr · pro Platz"
+      }
     },
-    "business": {
-      "title": "Unbegrenzt",
-      "badge": "Bester Wert",
-      "currency": "CHF",
-      "amount": "150",
-      "period": "/ Monat",
-      "annual": "oder <b>CHF 1500 / Jahr</b> - zwei Monate gratis.",
-      "items": [
-        "<b>Unbegrenzte Chats</b>, über alle KI-Modelle, die wir anbieten",
-        "Bleib in der Schweiz, wann immer du willst",
-        "Behalte deinen ganzen Verlauf - immer privat",
-        "Lade alles herunter oder lösche es, jederzeit"
-      ],
-      "cta": "Unbegrenzt wählen"
-    },
-    "roadmap": "Für Teams: ab CHF 45/Monat (mindestens 3 Plätze) plus Verbrauch, eine Rechnung - für ausgewählte Designpartner verfügbar. ",
-    "roadmapLink": "Melde dich",
-    "roadmapAfter": "."
+    "cta": "Gratis testen"
   },
   "security": {
     "eyebrow": "Die Kurzfassung",
@@ -362,7 +369,7 @@
           "p": "Cognos ist eine verschlüsselte KI-Chat-App von <b>Climacrux GmbH</b>, St. Niklausenstrasse 96, 6047 Kastanienbaum, Schweiz."
         },
         {
-          "p": "Unser Bestellprozess läuft über unseren Online-Wiederverkäufer Paddle.com. Paddle.com ist der Merchant of Record für alle unsere Bestellungen, und Rückerstattungen werden über Paddle an deine ursprüngliche Zahlungsmethode zurückgezahlt. Diese Richtlinie folgt der <a href=\"https://www.paddle.com/legal/refund-policy\">Rückerstattungsrichtlinie von Paddle</a>."
+          "p": "Der kostenpflichtige Kauf ist noch nicht möglich."
         },
         {
           "p": "Diese Richtlinie erklärt, wie du kündigst und wie du eine Rückerstattung beantragst. Wenn etwas unklar ist, schreib an <a href=\"mailto:support@cognos.io\">support@cognos.io</a>."
@@ -377,7 +384,7 @@
                 "Du kannst jeden Tarif jederzeit selbst in der App kündigen. Dein Tarif läuft dann bis zum Ende der Periode, die du bereits bezahlt hast.",
                 "Beantrage innerhalb von 14 Tagen nach einer Zahlung eine Rückerstattung - wir erstatten diese Zahlung vollständig.",
                 "Du musst keinen Grund angeben, und es gibt nichts zu rechtfertigen.",
-                "Rückerstattungen werden über Paddle an die von dir verwendete Zahlungsmethode ausgezahlt.",
+                "Rückerstattungen gehen an das ursprüngliche Zahlungsmittel.",
                 "Deine gesetzlichen Verbraucherrechte gelten immer zusätzlich zu dieser Richtlinie."
               ]
             }
@@ -401,10 +408,10 @@
               "p": "Beantrage innerhalb von <b>14 Tagen</b> nach der Zahlung, die du zurückerstattet haben möchtest - wir erstatten sie vollständig."
             },
             {
-              "p": "Nutze die Option «Rückerstattung beantragen» in der App oder schreib von deiner Konto-E-Mail-Adresse an <a href=\"mailto:support@cognos.io\">support@cognos.io</a>. Du kannst auch direkt über die Quittung eine Rückerstattung beantragen, die Paddle dir per E-Mail geschickt hat."
+              "p": "Schreib uns von deiner Konto-E-Mail-Adresse an <a href=\"mailto:support@cognos.io\">support@cognos.io</a> und nenne die Rechnungsnummer."
             },
             {
-              "p": "Wir antworten innerhalb weniger Werktage. Paddle zahlt die Rückerstattung dann an deine ursprüngliche Zahlungsmethode zurück, innerhalb von 14 Tagen nach Genehmigung des Antrags; wie lange es dauert, bis sie sichtbar ist, hängt von deiner Bank oder deinem Kartenanbieter ab."
+              "p": "Wir antworten innerhalb weniger Werktage. Nach der Genehmigung veranlassen wir die Rückzahlung innerhalb von 14 Tagen."
             },
             {
               "p": "Wir lesen deine Chats nie, um eine Rückerstattung zu bearbeiten. Wir schauen nur die Zahlung selbst an; deine Gespräche bleiben gesperrt."
@@ -421,9 +428,6 @@
               "p": "Jede Zahlung kann einmal zurückerstattet werden."
             },
             {
-              "p": "Paddle erstattet nicht, wenn Anzeichen für Betrug, Rückerstattungsmissbrauch oder anderes manipulatives Verhalten vorliegen - siehe die <a href=\"https://www.paddle.com/legal/refund-policy\">Rückerstattungsrichtlinie von Paddle</a>."
-            },
-            {
               "p": "Unabhängig von Rückerstattungen erlauben unsere <a href=\"/de/terms\">Nutzungsbedingungen</a>, Konten zu sperren oder zu schliessen, die für Betrug, automatisierten Missbrauch, geteilte Zugangsdaten oder Weiterverkauf von Cognos genutzt werden. Das betrifft, wie ein Konto genutzt werden darf - nicht, ob du dein Geld zurückbekommen kannst."
             }
           ]
@@ -432,13 +436,7 @@
           "heading": "Deine gesetzlichen Rechte",
           "blocks": [
             {
-              "p": "Verbraucher in der Schweiz, der EU, dem EWR und im Vereinigten Königreich haben ausserdem ein 14-tägiges Widerrufsrecht beim Kauf gemäss der <a href=\"https://www.paddle.com/legal/refund-policy\">Rückerstattungsrichtlinie von Paddle</a> und, wo anwendbar, nach lokalem Recht."
-            },
-            {
               "p": "Nichts in dieser Richtlinie schränkt zwingende Rechte auf Rückerstattung, Widerruf, Kündigung oder andere Verbraucherrechte ein, die nach dem Recht gelten, wo du wohnst. Wo diese Rechte über diese Richtlinie hinausgehen, haben sie Vorrang."
-            },
-            {
-              "p": "Da Paddle der Merchant of Record ist, kannst du Zahlungsfragen auch direkt bei Paddle über die Quittung klären, die sie dir per E-Mail geschickt haben."
             }
           ]
         },
@@ -532,13 +530,6 @@
                     "Deine E-Mail-Adresse und Nachrichtendaten",
                     "EU",
                     "Nur die E-Mails, die wir senden"
-                  ],
-                  [
-                    "Paddle",
-                    "Zahlungen & Abos",
-                    "Abrechnungs-, Steuer- und Rechnungsdaten",
-                    "USA / EU / UK",
-                    "Nein - nur Abrechnungsdaten"
                   ],
                   [
                     "Infomaniak",
@@ -872,20 +863,20 @@
       },
       "pricing": {
         "title": "Einfacher Preis pro Person",
-        "body": "Unbegrenzt kostet CHF 150 pro Person / Monat, zzgl. MwSt. beim Checkout - unbegrenzte Chats über alle KI-Modelle, die wir anbieten. Oder zahl nach Verbrauch ab CHF 15/Monat."
+        "body": "Business kostet 55 € pro Platz und Monat oder 550 € pro Jahr, ab einem Platz. Jeder Platz bringt monatlich 20 € gemeinsames Guthaben. Preise in EUR zzgl. anfallender MwSt."
       },
       "team": {
         "eyebrow": "Für Teams",
-        "title": "Eine Organisation, eine Rechnung - für Designpartner",
-        "lead": "Das Team-Angebot ist für eine kleine Gruppe von Designpartnern verfügbar. Es umfasst:",
+        "title": "Eine Organisation, eine Rechnung",
+        "lead": "Business kostet 55 € pro Platz und Monat oder 550 € pro Jahr, ab einem Platz. Jeder Platz bringt monatlich 20 € gemeinsames Guthaben.",
         "points": [
-          "<b>Eine Organisation, eine Rechnung</b> - mindestens CHF 45/Monat (drei Plätze zu je CHF 15), plus das, was dein Team wirklich nutzt, gemeinsam abgerechnet",
+          "Zwei Plätze teilen sich 40 €. Bei 47 € Nutzung beträgt die Monatsrechnung 117 € vor MwSt.",
           "<b>Lade Leute selbst ein oder entferne sie</b> - ganz ohne IT-Projekt",
           "<b>Admins sehen Nutzung und Kosten</b> - nie die Chats von irgendjemandem",
           "<b>Die Arbeit bleibt bei der Firma</b> - Projekte gehören der Organisation, private Chats bleiben privat",
           "<b>Sauberer Austritt</b> - der Zugriff endet sofort, das eigene Konto bleibt unangetastet"
         ],
-        "footnote": "Einmal-Anmeldung ist noch nicht enthalten. Admin-Richtlinien sind bereits verfügbar. Erzähl uns unten von deinem Team; ausgewählte Designpartner nehmen wir persönlich an Bord."
+        "footnote": "Das Guthaben wird monatlich erneuert. Mehrverbrauch wird auch im Jahresabo jeden Monat automatisch abgerechnet. Preise zzgl. anfallender MwSt."
       },
       "form": {
         "heading": "Frag uns alles",
@@ -1073,7 +1064,7 @@
                   "to": "/docs/plans-and-pricing",
                   "icon": "CreditCard",
                   "title": "Tarife & Abrechnung",
-                  "body": "Testguthaben, Pay as you go und Unlimited."
+                  "body": "Teste mit Gratisguthaben, ohne Karte. Ab 29 € pro Monat."
                 }
               ]
             }
@@ -3097,9 +3088,9 @@
       "plans-and-pricing": {
         "navTitle": "Tarife & Preise",
         "metaTitle": "Tarife & Preise - Cognos-Dokumentation",
-        "metaDescription": "Starte mit kostenlosem Testguthaben und wähle dann Pay as you go oder Unlimited. Wie Cognos die Nutzung bepreist und wo du einen Tarif wählst.",
+        "metaDescription": "Teste mit Gratisguthaben, ohne Karte. Ab 29 € pro Monat. Deine Daten sind in allen Abos gleich geschützt. Beim Jahresabo sind zwei Monate gratis.",
         "title": "Tarife & Preise",
-        "lead": "Starte mit kostenlosem Testguthaben und wähle dann Pay as you go oder Unlimited. Zahlungen laufen über Paddle.",
+        "lead": "Teste mit Gratisguthaben, ohne Karte. Ab 29 € pro Monat. Deine Daten sind in allen Abos gleich geschützt. Beim Jahresabo sind zwei Monate gratis.",
         "time": "3 Min. Lesezeit",
         "updated": "22. Juli 2026",
         "sections": [
@@ -3115,12 +3106,16 @@
                       "Ein kostenloses Startguthaben. Ist es aufgebraucht, ist dein Konto schreibgeschützt, bis du einen Tarif wählst."
                     ],
                     [
-                      "<b>Pay as you go</b>",
-                      "Du zahlst für das, was du nutzt, mit einem monatlichen Minimum von CHF 15."
+                      "Personal",
+                      "29 € pro Monat · 290 € pro Jahr · Jeden Monat 10 € Nutzung inklusive · 3 persönliche Projekte und 3 eigene Personas · Persönliche Erinnerungen, Websuche und Bilderstellung"
                     ],
                     [
-                      "<b>Unlimited</b>",
-                      "Pauschal CHF 150 pro Monat (oder CHF 1'500 pro Jahr) im Rahmen der fairen Nutzung."
+                      "Pro",
+                      "39 € pro Monat · 390 € pro Jahr · Jeden Monat 15 € Nutzung inklusive · Beliebig viele Projekte und eigene Personas · Projekterinnerungen und Erstellung von Word-, PDF- und Excel-Dateien"
+                    ],
+                    [
+                      "Business",
+                      "55 € pro Monat · pro Platz · 550 € pro Jahr · pro Platz · Jeder Platz trägt monatlich 20 € zum gemeinsamen Guthaben bei · Alles aus Pro, dazu gemeinsame Projekte und zentrale Abrechnung · Ab einem Platz. Die Projekte gehören der Organisation."
                     ]
                   ]
                 }
@@ -3131,7 +3126,10 @@
             "heading": "Wie die Nutzung bepreist wird",
             "blocks": [
               {
-                "p": "Bei Pay as you go entsprechen deine Kosten für eine Nachricht den Kosten des KI-Anbieters plus 22% Marge, umgerechnet in Schweizer Franken. Jede ausgeführte <a href=\"/docs/web-search\">Websuche</a> kostet zusätzlich eine kleine Pauschale."
+                "p": "Das Guthaben wird monatlich erneuert. Mehrverbrauch wird auch im Jahresabo jeden Monat automatisch abgerechnet. Preise zzgl. anfallender MwSt."
+              },
+              {
+                "p": "Zwei Plätze teilen sich 40 €. Bei 47 € Nutzung beträgt die Monatsrechnung 117 € vor MwSt."
               }
             ]
           },
@@ -3139,14 +3137,7 @@
             "heading": "Wähle einen Tarif",
             "blocks": [
               {
-                "p": "Wähle oder wechsle einen Tarif auf der <a href=\"https://app.cognos.io/pricing\">Preisseite</a> oder in <a href=\"https://app.cognos.io/account/billing\">deinen Abrechnungseinstellungen</a>."
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/pricing.png",
-                  "alt": "Die Preisseite mit den Tarifkarten Pay as you go und Unlimited.",
-                  "caption": "Die Tarife Pay as you go und Unlimited."
-                }
+                "p": "<a href=\"https://app.cognos.io/pricing\">Abos vergleichen</a>. Der Kauf ist noch nicht möglich."
               },
               {
                 "note": {
@@ -3203,9 +3194,9 @@
       "managing-your-subscription": {
         "navTitle": "Abrechnung verwalten",
         "metaTitle": "Dein Abonnement verwalten - Cognos-Dokumentation",
-        "metaDescription": "Sieh deine Nutzung ein, lade Rechnungen herunter, wechsle den Tarif oder kündige - alles in deinen Abrechnungseinstellungen. Zahlungen werden von Paddle abgewickelt.",
+        "metaDescription": "Die Nutzung wird pro Arbeitsbereich monatlich erfasst. Das Guthaben wird monatlich erneuert. Mehrverbrauch wird auch im Jahresabo jeden Monat automatisch abgerechnet. Preise zzgl. anfallender MwSt.",
         "title": "Dein Abonnement verwalten",
-        "lead": "Sieh deine Nutzung ein, lade Rechnungen herunter, wechsle den Tarif oder kündige - alles in deinen Abrechnungseinstellungen.",
+        "lead": "Die Nutzung wird pro Arbeitsbereich monatlich erfasst. Das Guthaben wird monatlich erneuert. Mehrverbrauch wird auch im Jahresabo jeden Monat automatisch abgerechnet. Preise zzgl. anfallender MwSt.",
         "time": "2 Min.",
         "updated": "22. Juli 2026",
         "sections": [
@@ -3213,14 +3204,7 @@
             "heading": "Wo du hingehst",
             "blocks": [
               {
-                "p": "<a href=\"https://app.cognos.io/account/billing\">Tarif & Abrechnung</a> zeigt deinen aktuellen Tarif, die Nutzung in dieser Periode, deine Zahlungsmethode und den Rechnungsverlauf mit PDF-Downloads. Zahlungen und das Zahlungsportal werden von Paddle abgewickelt."
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/billing.png",
-                  "alt": "Die Seite Tarif & Abrechnung mit dem aktuellen Tarif und den Rechnungen.",
-                  "caption": "Die Seite Tarif & Abrechnung."
-                }
+                "p": "<a href=\"https://app.cognos.io/account/billing\">Abrechnung verwalten</a>. Die Nutzung wird pro Arbeitsbereich monatlich erfasst."
               }
             ]
           },
@@ -3228,7 +3212,7 @@
             "heading": "Ändern oder kündigen",
             "blocks": [
               {
-                "p": "Wechsle auf derselben Seite zwischen Pay as you go und Unlimited, oder kündige."
+                "p": "<a href=\"https://app.cognos.io/pricing\">Abos vergleichen</a>. Der Kauf ist noch nicht möglich."
               }
             ]
           },
@@ -3277,7 +3261,7 @@
               {
                 "note": {
                   "variant": "info",
-                  "body": "Organisationen stehen heute ausgewählten Design-Partnern zur Verfügung."
+                  "body": "Business kostet 55 € pro Platz und Monat oder 550 € pro Jahr, ab einem Platz. Jeder Platz bringt monatlich 20 € gemeinsames Guthaben."
                 }
               },
               {
@@ -3334,9 +3318,9 @@
       "seats-and-billing": {
         "navTitle": "Plätze & Abrechnung",
         "metaTitle": "Plätze & Abrechnung der Organisation - Cognos-Dokumentation",
-        "metaDescription": "Organisationen zahlen eine Rechnung: CHF 15 pro Platz und Monat, mit einem Minimum von drei Plätzen (CHF 45). Wie gebündelte Nutzung und Mehrverbrauch funktionieren.",
+        "metaDescription": "Business kostet 55 € pro Platz und Monat oder 550 € pro Jahr, ab einem Platz. Jeder Platz bringt monatlich 20 € gemeinsames Guthaben.",
         "title": "Plätze & Abrechnung",
-        "lead": "Organisationen zahlen eine Rechnung: CHF 15 pro Platz und Monat, mit einem Minimum von drei Plätzen (CHF 45).",
+        "lead": "Business kostet 55 € pro Platz und Monat oder 550 € pro Jahr, ab einem Platz. Jeder Platz bringt monatlich 20 € gemeinsames Guthaben.",
         "time": "3 Min. Lesezeit",
         "updated": "22. Juli 2026",
         "sections": [
@@ -3344,14 +3328,7 @@
             "heading": "Plätze",
             "blocks": [
               {
-                "p": "Jede aktive Mitgliedschaft belegt einen Platz, abgerechnet mit CHF 15 pro Platz und Monat. Eine Organisation wird immer für mindestens drei Plätze abgerechnet (CHF 45 pro Monat), auch bei weniger aktiven Personen."
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/team.png",
-                  "alt": "Die Team-Einstellungsseite mit Mitgliedern und Plätzen.",
-                  "caption": "Mitglieder und Plätze auf der Team-Seite."
-                }
+                "p": "Business kostet 55 € pro Platz und Monat oder 550 € pro Jahr, ab einem Platz. Jeder Platz bringt monatlich 20 € gemeinsames Guthaben."
               }
             ]
           },
@@ -3359,7 +3336,7 @@
             "heading": "Gebündelte Nutzung",
             "blocks": [
               {
-                "p": "Die Arbeit aller Mitglieder in Organisationsprojekten fliesst in eine Rechnung. Nutzung über dem kombinierten Platz-Floor wird am Ende des Zyklus als einzelne Mehrverbrauchsposition abgerechnet. Arbeit in der Organisation wird immer der Organisation berechnet - nie dem persönlichen Guthaben eines Mitglieds."
+                "p": "Zwei Plätze teilen sich 40 €. Bei 47 € Nutzung beträgt die Monatsrechnung 117 € vor MwSt. Das Guthaben wird monatlich erneuert. Mehrverbrauch wird auch im Jahresabo jeden Monat automatisch abgerechnet. Preise zzgl. anfallender MwSt."
               }
             ]
           },
@@ -3369,7 +3346,7 @@
               {
                 "ul": [
                   "Es gibt keinen Test für Organisationen - die Abrechnung beginnt ab dem ersten Tag.",
-                  "Das Entfernen eines Platzes mitten im Zyklus wird nicht erstattet; die Anzahl sinkt erst im nächsten Zyklus, und nie unter drei.",
+                  "Der Inhaber belegt einen Platz. Die Organisation teilt sich das Guthaben.",
                   "Läuft die Abrechnung der Organisation aus, werden ihre <a href=\"/docs/organisation-projects\">Projekte</a> für alle schreibgeschützt, bis es behoben ist."
                 ]
               }

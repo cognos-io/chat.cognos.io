@@ -95,7 +95,7 @@ describe('OrgGeneralComponent dissolution', () => {
   });
 
   it('keeps the action recoverable when dissolution fails', async () => {
-    dissolveOrg = vi.fn(() => throwError(() => new Error('Paddle unavailable')));
+    dissolveOrg = vi.fn(() => throwError(() => new Error('Cognos unavailable')));
     render();
     const dissolved = vi.fn();
     component.dissolved.subscribe(dissolved);

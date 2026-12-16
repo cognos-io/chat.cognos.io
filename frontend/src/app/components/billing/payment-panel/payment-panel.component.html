@@ -1,0 +1,130 @@
+<section *transloco="let t" [attr.aria-busy]="busy()">
+  @let key = 'billing.payments.';
+  @let h = history();
+  @if (manage()) {
+    @if (h?.renewal) {
+      <p>
+        {{ t(key + (h?.cancelled ? 'ends' : 'renew')) }}
+        {{ (h?.renewal ?? 0) * 1000 | date: 'mediumDate' }} · {{ t(key + 'reset') }}
+        {{ (h?.reset ?? 0) * 1000 | date: 'mediumDate' }}
+      </p>
+      <cog-button
+        [disabled]="busy() || !!h?.pending || !!h?.outstanding"
+        (click)="act(h?.cancelled ? 'resume' : 'cancel')"
+        >{{ t(key + (h?.cancelled ? 'resume' : 'cancel')) }}</cog-button
+      >
+    }
+    @if (h?.repair && !h?.outstanding) {
+      <p role="status">{{ t(key + 'missing') }}</p>
+    }
+    @if (h?.review_required) {
+      <p role="status">{{ t(key + 'review') }}</p>
+    } @else if (h?.pending) {
+      <p role="status">{{ t(key + 'pending') }}</p>
+      @if (h?.checkout_url) {
+        <a [href]="h?.checkout_url">{{ t(key + 'go') }}</a>
+      }
+    } @else if (h?.reset && !quote()) {
+      <label
+        ><input
+          type="checkbox"
+          [checked]="accepted()"
+          (change)="accepted.set(!accepted())"
+        />
+        {{ t(key + 'consent') }}</label
+      >
+      @if (h?.outstanding) {
+        <cog-button [disabled]="busy() || !accepted()" (click)="act('retry')"
+          >{{ t(key + 'retry') }} {{ euros((h?.outstanding ?? 0) / 100) }}</cog-button
+        >
+      } @else {
+        <cog-button [disabled]="busy() || !accepted()" (click)="act('repair')">{{
+          t(key + 'repair')
+        }}</cog-button>
+      }
+    }
+    @for (doc of h?.invoices; track doc.id) {
+      <cog-button [disabled]="busy()" (click)="download(doc.id)"
+        >{{ t(key + 'pdf') }} {{ doc.number }} ·
+        {{ euros(doc.gross / 100) }}</cog-button
+      >
+    }
+    @if (h?.documents_pending) {
+      <p role="status">{{ t(key + 'docs') }}</p>
+    }
+    @if (sent()) {
+      <p role="status">{{ t('billing.plan.refundSent') }}</p>
+    } @else if (h?.refundable) {
+      <cog-button [disabled]="busy()" (click)="act('refund-request')">{{
+        t('billing.plan.requestRefund')
+      }}</cog-button>
+    }
+    <cog-button [disabled]="busy()" (click)="refresh()">{{
+      t(key + 'refresh')
+    }}</cog-button>
+  }
+  @if (plan() && (!manage() || (h && !h.cancelled && !h.pending && !h.outstanding))) {
+    <h2>{{ t('billing.pricing.offers.' + plan() + '.title') }}</h2>
+    <form (submit)="preview($event)" (input)="resetQuote()">
+      <fieldset [disabled]="busy()">
+        @if (orgId()) {
+          <label
+            >{{ t('team.billing.seats')
+            }}<input
+              type="number"
+              name="seats"
+              [min]="h?.reset ? (h?.seats ?? 0) + 1 : (h?.minimum_seats ?? 1)"
+              [value]="h?.reset ? (h?.seats ?? 0) + 1 : (h?.minimum_seats ?? 1)"
+              required
+              max="10000"
+          /></label>
+          <label
+            >{{ t('billing.pricing.intervalAria')
+            }}<select name="interval">
+              @if (!h?.reset || h?.interval === 'monthly') {
+                <option value="monthly">{{ t('billing.pricing.monthly') }}</option>
+              }
+              @if (!h?.reset || h?.interval === 'annual') {
+                <option value="annual">{{ t('billing.pricing.yearly') }}</option>
+              }
+            </select></label
+          >
+        }
+        @for (field of fields; track field) {
+          <label
+            >{{ t(key + field)
+            }}<input
+              [name]="field"
+              [required]="field !== 'region' && field !== 'tax_id'"
+              [attr.pattern]="field === 'country' ? '[a-zA-Z]{3}' : null"
+              [attr.placeholder]="field === 'country' ? 'DEU, CHE, GBR' : null"
+          /></label>
+        }
+      </fieldset>
+      <button type="submit" [disabled]="busy()">{{ t(key + 'calculate') }}</button>
+    </form>
+    @if (quote(); as q) {
+      <p role="status">
+        {{ t(key + 'net') }} {{ euros(q.net / 100) }} + {{ t(key + 'tax') }}
+        {{ euros(q.tax / 100) }} = <strong>{{ euros(q.gross / 100) }}</strong>
+      </p>
+      <label
+        ><input
+          type="checkbox"
+          [checked]="accepted()"
+          (change)="accepted.set(!accepted())"
+        />
+        {{ t(key + 'consent') }}</label
+      >
+      <cog-button
+        appearance="primary"
+        [disabled]="busy() || !accepted()"
+        (click)="act('checkout')"
+        >{{ t(key + 'go') }}</cog-button
+      >
+    }
+  }
+  @if (error()) {
+    <p role="alert">{{ t(key + 'error') }}</p>
+  }
+</section>

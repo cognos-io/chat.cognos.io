@@ -172,18 +172,12 @@
   }
 }
 
-/* Usage + payment grid */
+/* Usage */
 .pb__grid {
   display: grid;
   gap: var(--cog-space-200);
   grid-template-columns: minmax(0, 1fr);
   margin-bottom: var(--cog-space-200);
-}
-
-@media (min-width: 720px) {
-  .pb__grid {
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  }
 }
 
 .pb__grid .pb__card {
@@ -262,9 +256,7 @@
   font-weight: var(--cog-fw-semibold);
 }
 
-.pb__usage-note,
-.pb__payment-note,
-.pb__invoices-note {
+.pb__usage-note {
   display: flex;
   align-items: flex-start;
   gap: var(--cog-space-050);
@@ -272,150 +264,4 @@
   color: var(--cog-text-subtle);
   font-size: var(--cog-fs-body-sm);
   line-height: var(--cog-lh-body-sm);
-}
-
-/* The Paddle note is separated from the card row by a divider. */
-.pb__payment-note {
-  margin-top: var(--cog-space-200);
-  padding-top: var(--cog-space-200);
-  border-top: var(--cog-border-width) solid var(--cog-border);
-}
-
-/* Placeholder card row — mirrors the brand badge + label layout used once a
-   real Paddle card (e.g. Visa •••• 4242) is wired in. */
-.pb__payment-card {
-  display: flex;
-  align-items: center;
-  gap: var(--cog-space-100);
-}
-
-.pb__payment-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: var(--cog-space-500);
-  height: calc(var(--cog-space-300) + var(--cog-space-050));
-  padding: 0 var(--cog-space-075);
-  border-radius: var(--cog-radius-sm);
-  background: var(--cog-text);
-  color: var(--cog-surface);
-  font-size: var(--cog-fs-caption);
-  font-weight: var(--cog-fw-bold);
-  font-style: italic;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.pb__payment-empty {
-  margin: 0;
-  color: var(--cog-text);
-  font-size: var(--cog-fs-body);
-  font-weight: var(--cog-fw-semibold);
-}
-
-.pb__payment-details {
-  display: grid;
-  gap: var(--cog-space-025);
-}
-
-.pb__payment-number {
-  color: var(--cog-text);
-  font-size: var(--cog-fs-body);
-  font-weight: var(--cog-fw-semibold);
-}
-
-.pb__payment-expiry {
-  color: var(--cog-text-subtle);
-  font-size: var(--cog-fs-body-sm);
-}
-
-/* Invoice list */
-.pb__invoice-list {
-  display: grid;
-  gap: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.pb__invoice {
-  display: flex;
-  align-items: center;
-  gap: var(--cog-space-150);
-  padding: var(--cog-space-150) 0;
-  border-bottom: var(--cog-border-width) solid var(--cog-border);
-}
-
-.pb__invoice:first-child {
-  padding-top: 0;
-}
-
-.pb__invoice-main {
-  display: grid;
-  gap: var(--cog-space-025);
-  flex: 1;
-  min-width: 0;
-}
-
-.pb__invoice-title {
-  color: var(--cog-text);
-  font-size: var(--cog-fs-body-sm);
-  font-weight: var(--cog-fw-semibold);
-}
-
-.pb__invoice-sub {
-  color: var(--cog-text-subtle);
-  font-size: var(--cog-fs-body-sm);
-}
-
-.pb__invoice-amount {
-  /* Fixed, right-aligned so the amounts (and the badges before them) line up
-     across rows regardless of value width. */
-  min-width: 6rem;
-  text-align: right;
-  color: var(--cog-text);
-  font-size: var(--cog-fs-body-sm);
-  font-weight: var(--cog-fw-semibold);
-  font-variant-numeric: tabular-nums;
-}
-
-.pb__invoice-download {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--cog-space-050);
-  border: 0;
-  border-radius: var(--cog-radius-sm);
-  background: none;
-  cursor: pointer;
-
-  &:hover {
-    background: var(--cog-surface-sunken);
-  }
-}
-
-/* Full-bleed grey footer band pinned to the card's bottom edge. */
-.pb__invoices-foot {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--cog-space-050);
-  margin: var(--cog-space-200) calc(-1 * var(--cog-space-250))
-    calc(-1 * var(--cog-space-250));
-  padding: var(--cog-space-150) var(--cog-space-250);
-  border-top: var(--cog-border-width) solid var(--cog-border);
-  border-radius: 0 0 var(--cog-radius-md) var(--cog-radius-md);
-  background: var(--cog-surface-sunken);
-  color: var(--cog-text-subtlest);
-  font-size: var(--cog-fs-caption);
-}
-
-/* The last invoice's divider would clash with the footer band's top border. */
-.pb__invoice:last-child {
-  border-bottom: none;
-}
-
-.pb__invoices-foot-name {
-  color: var(--cog-text-subtle);
-  font-weight: var(--cog-fw-semibold);
 }

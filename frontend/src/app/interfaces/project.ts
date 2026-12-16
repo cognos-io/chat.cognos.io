@@ -91,6 +91,7 @@ export interface ProjectRecord {
   updated: string;
   data: string;
   creator?: string;
+  project_memory_enabled?: boolean;
   // wrapped_project_key is the symmetric project content key sealed to the
   // current user's public key, embedded in list/get responses so the client
   // can decrypt `data` without a second request.

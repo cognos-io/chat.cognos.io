@@ -24,8 +24,8 @@ type UsageEvent struct {
 	ProviderCostUSD          float64
 	UsedProviderCost         bool
 	CostUSD                  float64
-	CostCHF                  float64
-	FXRateUSDCHF             float64
+	CostEUR                  float64
+	FXRateUSDEUR             float64
 	LatencyMS                int64
 }
 
@@ -37,7 +37,7 @@ type BuildUsageEventInput struct {
 	Model         catalogue.Model
 	PrivacyTier   catalogue.PrivacyTier
 	Cost          billing.CostBreakdown
-	FXRateUSDCHF  float64
+	FXRateUSDEUR  float64
 	LatencyMS     int64
 }
 
@@ -64,8 +64,8 @@ func BuildUsageEvent(input BuildUsageEventInput) UsageEvent {
 		ProviderCostUSD:          input.Cost.ProviderCostUSD,
 		UsedProviderCost:         input.Cost.UsedProviderCost,
 		CostUSD:                  input.Cost.CostUSD,
-		CostCHF:                  input.Cost.CostCHF,
-		FXRateUSDCHF:             input.FXRateUSDCHF,
+		CostEUR:                  input.Cost.CostEUR,
+		FXRateUSDEUR:             input.FXRateUSDEUR,
 		LatencyMS:                input.LatencyMS,
 	}
 }

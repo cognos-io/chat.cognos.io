@@ -17,7 +17,7 @@ interface CompleteResponseUsage {
   cache_creation_input_tokens?: number;
   cache_read_input_tokens?: number;
   cost_usd?: number;
-  cost_chf?: number;
+  cost_eur?: number;
   cost_rappen?: number;
   used_provider_cost?: boolean;
   reasoning_tokens?: number;

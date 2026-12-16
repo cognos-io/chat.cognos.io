@@ -312,6 +312,36 @@
     }
   },
   "billing": {
+    "payments": {
+      "review": "Your payment needs review. Contact support before making another payment.",
+      "missing": "Update your card before the next payment.",
+      "choose": "Choose {{ plan }}",
+      "name": "Billing name",
+      "country": "Country code (3 letters)",
+      "street": "Street",
+      "city": "Town or city",
+      "postal_code": "Postcode",
+      "region": "Region (optional)",
+      "tax_id": "Business tax ID (optional)",
+      "calculate": "Calculate tax",
+      "go": "Continue to Mollie",
+      "net": "Net",
+      "tax": "Tax",
+      "consent": "I authorise recurring card payments for my plan and monthly charges for usage above the allowance, including applicable tax.",
+      "pending": "Waiting for payment confirmation.",
+      "docs": "Preparing your invoice.",
+      "retry": "Pay outstanding balance",
+      "repair": "Update card",
+      "pdf": "Download",
+      "refresh": "Refresh payments",
+      "renew": "Renews on",
+      "ends": "Ends on",
+      "reset": "Allowance resets on",
+      "cancel": "Stop renewal",
+      "resume": "Resume renewal",
+      "inactive": "Inactive",
+      "error": "Check your details and payment status before trying again."
+    },
     "lock": {
       "body": "Your chats stay encrypted and readable. Choose a plan to start sending again.",
       "choosePlan": "Choose a plan",
@@ -319,14 +349,14 @@
       "titleTrialUsedUp": "Your trial credits are used up"
     },
     "pastDue": {
-      "body": "Update your card to keep your plan — your access continues for now.",
+      "body": "Sending is paused until the payment issue is resolved.",
       "title": "We couldn't take your last payment",
-      "updateCard": "Update card"
+      "updateCard": "Review payment"
     },
     "paygSoftAlert": {
-      "body": "You've reached your {{ min }} monthly minimum. Usage above that is added to your next invoice automatically — you can keep chatting.",
+      "body": "Includes {{ min }} each month. Unused amounts expire. Usage resets monthly. Extra usage is billed automatically each month, even on annual plans. Prices exclude applicable VAT.",
       "gotIt": "Got it",
-      "title": "You've reached your monthly minimum"
+      "title": "Your monthly allowance is used up."
     },
     "plan": {
       "actions": {
@@ -345,9 +375,7 @@
       "blurb": {
         "cancelsSoon": "Your plan is set to cancel. It keeps working until the end of the period.",
         "inactive": "Your chats stay encrypted and readable. Choose a plan to start sending again.",
-        "payg": "Pay for what you use on any model. Your monthly bill is at least CHF 15 — usage above that is billed automatically.",
-        "trial": "You're on the free trial. Choose a plan to keep sending once it runs out.",
-        "unlimited": "Unlimited messages across every Cognos model, with priority compute."
+        "trial": "You're on the free trial. Choose a plan to keep sending once it runs out."
       },
       "breadcrumbs": {
         "planBilling": "Plan & billing",
@@ -356,7 +384,7 @@
       "dateHeading": {
         "accessUntil": "Access until",
         "ended": "Ended",
-        "nextMinCharge": "Next minimum charge",
+        "nextMinCharge": "Renews",
         "renews": "Renews",
         "retrying": "Retrying payment",
         "trial": "Trial"
@@ -375,29 +403,28 @@
       },
       "invoices": {
         "downloadPdf": "Download invoice PDF",
-        "foot": "Invoices & VAT receipts are issued by Paddle.com Market Ltd, our merchant of record.",
+        "foot": "Contact support for billing questions.",
         "invoiceLabel": "Invoice {{ number }}",
-        "note": "Your invoices and VAT receipts are available in your Paddle portal.",
-        "openPortal": "Open Paddle portal",
+        "note": "Contact support for billing questions.",
         "title": "Invoices"
       },
       "names": {
         "none": "No plan",
-        "payg": "Pay as you go",
         "trial": "Trial",
-        "unlimited": "Unlimited"
+        "personal": "Personal",
+        "pro": "Pro",
+        "business": "Business"
       },
       "payment": {
         "card": "Card",
         "expires": "Expires {{ expiry }}",
         "noCard": "No card available",
-        "note": "Billing is processed by Paddle, our payment provider. We store a token, never your card number.",
+        "note": "Contact support for billing questions.",
         "title": "Payment method",
         "update": "Update"
       },
       "price": {
         "perMonth": "{{ price }} / month",
-        "perMonthMin": "{{ price }} / month min.",
         "perYear": "{{ price }} / year"
       },
       "refundSent": "Refund request sent — we'll be in touch.",
@@ -416,12 +443,14 @@
         "messagesSince": "messages since {{ date }}",
         "noLimit": "No limit",
         "noneRecorded": "No usage recorded yet this period.",
-        "notePayg": "Your monthly bill is at least {{ min }}. Usage above it is metered by token usage and added to your next invoice automatically.",
-        "noteUnlimited": "Unlimited covers normal individual use — compute is metered internally only to keep the service fair.",
-        "spentSince": "spent since {{ date }} · CHF 15 minimum",
+        "notePayg": "Usage resets monthly. Extra usage is billed automatically each month, even on annual plans. Prices exclude applicable VAT.",
+        "noteUnlimited": "Monthly usage is tracked separately for each workspace.",
+        "spentSince": "Used since {{ date }}",
         "title": "Usage this period",
-        "overMinimum": "{{ overage }} above your {{ min }} minimum will be added to your next invoice automatically.",
-        "underMinimum": "Covered by your {{ min }} monthly minimum — nothing extra is due this cycle."
+        "overMinimum": "{{ overage }} above the {{ min }} allowance will be billed automatically.",
+        "underMinimum": "Your allowance covers this usage. Includes {{ min }} each month. Unused amounts expire.",
+        "reset": "Allowance resets on {{ date }}",
+        "nearLimit": "You’ve used {{ percent }}% of your monthly allowance."
       }
     },
     "pricing": {
@@ -447,7 +476,7 @@
       "back": "Back to your chats",
       "footer": {
         "link": "Talk to us",
-        "text": "Prices in CHF, VAT added at checkout. Questions about a plan?"
+        "text": "Prices in EUR, plus applicable VAT."
       },
       "guarantee": {
         "body": "Not the right fit? Cancel anytime — your plan runs to the end of what you've paid for. Ask for a refund within 14 days of a payment and we refund it in full.",
@@ -456,45 +485,55 @@
       "intervalAria": "Billing interval",
       "monthly": "Monthly",
       "monthsFree": "2 months free",
-      "payg": {
-        "blurb": "Pay for what you use on any model. Your monthly bill is at least CHF 15 — usage above that is billed automatically.",
-        "cta": "Start pay as you go",
-        "features": {
-          "everyModel": "Works with every model and skill",
-          "noCommitment": "No annual commitment",
-          "overageAuto": "Usage above CHF 15 is billed automatically",
-          "payForUse": "Pay only for what you actually run"
-        },
-        "fine": "Usage is metered per message. Each month you pay CHF 15 or your actual usage, whichever is higher.",
-        "name": "Pay as you go",
-        "priceNote": "Billed monthly · cancel anytime",
-        "tag": "Flexible",
-        "unit": "/ month min."
-      },
       "status": {
         "sendingPaused": "Sending paused",
         "trialUsedUp": "Trial credits used up"
       },
-      "subtitle": "Your trial chats are still here and fully readable. Pick a plan to send new messages — same encryption, same privacy.",
+      "subtitle": "All plans include the same privacy protections. Annual billing gives you two months free.",
       "title": "Keep going, privately",
-      "unlimited": {
-        "blurb": "Unlimited messages across every Cognos model, with priority compute.",
-        "cta": "Go Unlimited",
-        "features": {
-          "cancel": "Cancel anytime — keeps working to period end",
-          "priority": "Priority compute on every model",
-          "skills": "All skills, prompt library and sharing",
-          "unlimited": "Unlimited messages on every model"
+      "yearly": "Yearly",
+      "offers": {
+        "personal": {
+          "title": "Personal",
+          "tagline": "Everyday conversations",
+          "items": {
+            "0": "€10 of usage included each month",
+            "1": "3 personal Projects and 3 custom Personas",
+            "2": "Personal memory, web search and image generation"
+          },
+          "period": "per month",
+          "annual": "per year"
         },
-        "fine": "Fair use applies",
-        "name": "Unlimited",
-        "perMonth": "/ month",
-        "perYear": "/ year",
-        "savesMonthly": "{{ yearly }}/yr saves you {{ saving }}",
-        "savesYearly": "Two months free vs monthly",
-        "tag": "Recommended"
+        "pro": {
+          "title": "Pro",
+          "tagline": "Recurring work",
+          "items": {
+            "0": "€15 of usage included each month",
+            "1": "No limit on Projects or custom Personas",
+            "2": "Project memory and Word, PDF and Excel generation"
+          },
+          "period": "per month",
+          "annual": "per year"
+        },
+        "business": {
+          "title": "Business",
+          "tagline": "One Organisation, one invoice",
+          "items": {
+            "0": "€20 pooled per seat each month",
+            "1": "Everything in Pro, plus shared Projects and central billing",
+            "2": "From one seat. The Organisation owns its Projects."
+          },
+          "period": "per month · per seat",
+          "annual": "per year · per seat"
+        }
       },
-      "yearly": "Yearly"
+      "rules": "Usage resets monthly. Extra usage is billed automatically each month, even on annual plans. Prices exclude applicable VAT.",
+      "paused": "Paid checkout is not open yet.",
+      "limit": "Plan limit reached. Compare plans to see what is included.",
+      "premium": "This feature is included in Pro and Business.",
+      "remaining": "Remaining",
+      "extra": "Additional usage",
+      "allowance": "Monthly allowance"
     },
     "switch": {
       "billingPeriod": "Billing period",
@@ -503,24 +542,10 @@
       "monthly": "Monthly",
       "monthsFree": "2 months free",
       "note": "Changes take effect immediately. You can ask for a refund within 14 days of a payment.",
-      "payg": {
-        "desc": "Pay for what you use on any model. Your monthly bill is at least CHF 15.",
-        "name": "Pay as you go",
-        "per": "/ mo min.",
-        "sub": "Metered usage on every model · billed monthly",
-        "tag": "Flexible"
-      },
       "perMonth": "/ month",
       "perYear": "/ year",
       "switch": "Switch",
-      "title": "Switch plan",
-      "unlimited": {
-        "desc": "Unlimited messages across every Cognos model, with priority compute.",
-        "name": "Unlimited",
-        "tag": "Recommended"
-      },
-      "unlimitedSubMonthly": "{{ yearly }} / yr saves you {{ saving }}",
-      "unlimitedSubYearly": "Two months free vs paying monthly",
+      "title": "Compare plans",
       "yearly": "Yearly"
     },
     "toasts": {
@@ -1041,7 +1066,7 @@
     },
     "sidebar": {
       "accountBilling": "Account & billing",
-      "creditLeft": "CHF {{ amount }} left",
+      "creditLeft": "Remaining · {{ amount }}",
       "help": "Help",
       "lock": "Lock",
       "lockTitle": "Locks your account and does not log you out.",
@@ -1051,9 +1076,10 @@
       "plan": {
         "inactive": "No active plan",
         "loading": "Loading…",
-        "payg": "Pay-As-You-Go",
         "trial": "Trial",
-        "unlimited": "Unlimited"
+        "personal": "Personal",
+        "pro": "Pro",
+        "business": "Business"
       },
       "viewPlans": "View plans"
     },
@@ -1118,9 +1144,9 @@
     },
     "payg": {
       "manage": "View billing",
-      "overMinimum": "{{ overage }} above your {{ min }} minimum — added to your next invoice automatically.",
+      "overMinimum": "{{ overage }} above the {{ min }} allowance will be billed automatically.",
       "title": "This month",
-      "underMinimum": "Included in your {{ min }} monthly minimum — nothing extra to pay."
+      "underMinimum": "Includes {{ min }} each month. Unused amounts expire."
     },
     "retry": {
       "title": "Your message wasn't sent",
@@ -1392,7 +1418,6 @@
     "listAuthMethods": "Unable to list auth methods",
     "loadPersonas": "Failed to load personas",
     "openInvoice": "Could not open the invoice. Please try again.",
-    "openPortal": "Could not open the billing portal. Please try again.",
     "refreshToken": "Error refreshing auth token",
     "resetPassword": "Unable to reset password. The link may have expired.",
     "savePersona": "Failed to save persona",
@@ -1400,7 +1425,6 @@
     "sendPasswordReset": "Unable to send password reset email",
     "sendVerification": "Unable to send verification email",
     "somethingWentWrong": "Something went wrong",
-    "startCheckout": "Could not start checkout. Please try again.",
     "startEmailChange": "Unable to start the email change",
     "updatePersona": "Failed to update persona",
     "updatePreferences": "Failed to update user preferences",
@@ -1842,15 +1866,15 @@
     "create": {
       "heading": "Create an Organisation",
       "intro": "Set up a new Organisation to collaborate with your team.",
-      "pricing": "From {{ minimumFloor }} per month — a minimum of {{ minSeats }} seats at {{ price }} each, billed monthly. Usage is pooled across your Organisation.",
+      "pricing": "Business costs €55 per seat per month or €550 per year, from one seat. Each seat adds €20 to the shared monthly allowance.",
       "nameLabel": "Organisation name",
       "namePlaceholder": "Acme Corp",
       "submit": "Create Organisation",
       "error": "Could not create the Organisation. Please try again.",
       "checkoutHeading": "{{ name }} is ready",
-      "checkoutIntro": "Add a payment method to activate your Organisation. You'll be billed for at least {{ minSeats }} seats ({{ minimumFloor }} per month at {{ price }} per seat). Usage above the pooled floor is shared across the team.",
-      "checkoutNote": "Your Organisation will be active once checkout completes. You can then invite team members and create Projects — you're billed for at least three seats even when the team is smaller.",
-      "checkoutCta": "Add payment method",
+      "checkoutIntro": "Business costs €55 per seat per month or €550 per year, from one seat. Each seat adds €20 to the shared monthly allowance.",
+      "checkoutNote": "Paid checkout is not open yet.",
+      "checkoutCta": "Paid checkout is not open yet.",
       "checkoutError": "Could not start checkout. Please try again."
     },
     "memberOnly": {
@@ -1932,21 +1956,21 @@
       "pastDueBody": "Payment failed. Organisation Projects are read-only until billing is restored.",
       "pastDueAction": "Update payment method",
       "pastDueAskOwner": "Ask an owner or admin to update the payment method.",
-      "inactiveBody": "This Organisation has no active billing. Add a payment method to enable full access.",
-      "inactiveAction": "Add payment method",
+      "inactiveBody": "Paid checkout is not open yet.",
+      "inactiveAction": "Paid checkout is not open yet.",
       "inactiveAskOwner": "Ask an owner or admin to add a payment method.",
       "seats": "Seats",
-      "seatsHint": "{{ price }} per seat per month (minimum {{ minSeats }} seats)",
-      "seatsMinimum": "Organisations are billed for at least {{ minSeats }} seats. Usage is pooled across the team.",
+      "seatsHint": "Business costs €55 per seat per month or €550 per year, from one seat. Each seat adds €20 to the shared monthly allowance.",
+      "seatsMinimum": "One seat includes the Owner. Usage is pooled across the Organisation.",
       "pendingSeats": "{{ count }} pending",
       "cycle": "Current cycle",
-      "floor": "Floor",
+      "floor": "Monthly allowance",
       "usageSoFar": "Usage so far",
       "progressLabel": "Usage progress: {{ percent }} percent",
       "projectedOverTitle": "Projected overage of {{ amount }}",
       "projectedOverBody": "at cycle close on {{ date }}",
-      "projectedAt": "On track to reach the floor by {{ date }}",
-      "projectedUnder": "{{ amount }} remaining under the floor",
+      "projectedAt": "The shared allowance may run out by {{ date }}.",
+      "projectedUnder": "{{ amount }} of shared usage remaining",
       "perMemberHeading": "Per-member usage",
       "metadataOnly": "Usage and costs only — no one can see anyone else's conversations.",
       "usageLoadError": "Could not load usage. Please try again.",
@@ -1954,8 +1978,7 @@
       "colMember": "Member",
       "colCost": "Cost",
       "colCompletions": "Completions",
-      "colModels": "Models",
-      "portalError": "Could not open the billing portal. Please try again."
+      "colModels": "Models"
     },
     "policies": {
       "heading": "Policies",

@@ -22,7 +22,7 @@ import {
 } from './helpers';
 
 // Shared plumbing for the persona-walkthrough browser specs (Sophie PER-005 /
-// Nils PER-006). The e2e stack has no Paddle, so org billing states are seeded
+// Nils PER-006). The e2e stack has no external checkout, so org billing states are seeded
 // directly into the locked `org_billing` collection via the e2e superuser —
 // the same test-only superuser the rest of the suite already uses to mark
 // emails verified (playwright.config.ts provisions it).
@@ -96,21 +96,21 @@ export async function apiLogin(account: TestAccount): Promise<AuthedApiUser> {
 }
 
 export interface OrgBillingSeed {
-  planType?: 'payg' | 'inactive';
+  planType?: 'business' | 'inactive';
   seats?: number;
   pastDue?: boolean;
 }
 
 /**
  * Upsert the org_billing record for an Organisation. Simulates what the
- * Paddle `subscription.activated` webhook would have written — the e2e stack
- * has no Paddle, and the collection rules are locked (superuser only).
+ * payment reconciler would have written — the e2e stack
+ * has no external checkout, and the collection rules are locked (superuser only).
  */
 export async function upsertOrgBilling(
   orgId: string,
   seed: OrgBillingSeed = {},
 ): Promise<void> {
-  const { planType = 'payg', seats = 1, pastDue = false } = seed;
+  const { planType = 'business', seats = 1, pastDue = false } = seed;
   const su = await superuserApi();
 
   const now = Date.now();
@@ -118,11 +118,9 @@ export async function upsertOrgBilling(
   const data = {
     organisation: orgId,
     plan_type: planType,
-    paddle_customer_id: `ctm_e2e_${orgId}`,
-    paddle_subscription_id: `sub_e2e_${orgId}`,
-    paddle_price_id: 'pri_e2e_org_seat',
-    paddle_cycle_start_at: new Date(now - 5 * day).toISOString(),
-    paddle_cycle_end_at: new Date(now + 25 * day).toISOString(),
+    billing_interval: 'monthly',
+    cycle_start_at: new Date(now - 5 * day).toISOString(),
+    cycle_end_at: new Date(now + 25 * day).toISOString(),
     seat_quantity: seats,
     pending_seat_quantity: seats,
     past_due: pastDue,
@@ -158,6 +156,7 @@ export async function upsertOrgBilling(
 export async function setUserBillingBalance(
   userId: string,
   balanceMicroRappen: number,
+  plan?: 'personal' | 'pro',
 ): Promise<void> {
   const balanceRappen = Math.floor(balanceMicroRappen / 1_000_000);
   const su = await superuserApi();
@@ -171,6 +170,13 @@ export async function setUserBillingBalance(
     `/api/collections/user_billing/records/${body.items[0].id}`,
     {
       data: {
+        ...(plan
+          ? {
+              plan_type: plan,
+              billing_interval: 'annual',
+              plan_started_at: '2026-01-31 12:00:00.000Z',
+            }
+          : {}),
         balance_microrappen: balanceMicroRappen,
         balance_rappen: balanceRappen,
       },
@@ -182,7 +188,7 @@ export async function setUserBillingBalance(
   await su.dispose();
 }
 
-/** Flip only the past_due flag (simulates a Paddle past_due webhook). */
+/** Flip only the past_due flag (simulates a failed payment). */
 export async function setOrgPastDue(orgId: string, pastDue: boolean): Promise<void> {
   const su = await superuserApi();
   const listed = await su.get('/api/collections/org_billing/records', {

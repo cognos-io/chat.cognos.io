@@ -4,8 +4,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Model } from '@app/interfaces/model';
+import { BillingService } from '@app/services/billing.service';
 import { ComposerToolsService } from '@app/services/composer-tools.service';
 import { ModelService } from '@app/services/model.service';
+import { OrgBillingContextService } from '@app/services/org-billing-context.service';
+import { OrganisationService } from '@app/services/organisation.service';
 
 import { ComposerToolsComponent } from './composer-tools.component';
 
@@ -50,6 +53,15 @@ describe('ComposerToolsComponent', () => {
       imports: [ComposerToolsComponent],
       providers: [
         ComposerToolsService,
+        {
+          provide: OrgBillingContextService,
+          useValue: { orgWorkspaceWritesBlocked: signal(false) },
+        },
+        {
+          provide: BillingService,
+          useValue: { entitlements: signal({ documents: true }) },
+        },
+        { provide: OrganisationService, useValue: { isOrgWorkspace: signal(false) } },
         {
           provide: ModelService,
           useValue: {
