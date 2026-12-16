@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Cognos - Vérifiez avant d’envoyer.",
-    "description": "Chat IA privé avec historique enregistré sous une forme illisible pour nous. Cognos masque les informations personnelles détectées avant l'envoi et utilise des fournisseurs d'IA approuvés pour les réponses en direct dans la région choisie."
+    "title": "Chat IA privé pour le travail | Cognos",
+    "description": "Examinez un contrat ou revoyez vos tarifs. Choisissez parmi plusieurs modèles d’IA. Vos conversations sont enregistrées sous forme chiffrée. Cognos ne peut pas ouvrir la copie enregistrée."
   },
   "nav": {
     "toggle": "Ouvrir le menu",
@@ -16,69 +16,35 @@
     "blog": "Blog"
   },
   "hero": {
-    "title": "Vérifiez avant d’envoyer.",
-    "lead": "Avant l’envoi à l’IA, Cognos remplace les adresses e-mail et les numéros de téléphone détectés par des codes. Votre navigateur rétablit ces données dans la réponse.",
-    "example": "Exemple fictif. Rien n’est envoyé.",
-    "ask": "Invitez",
-    "call": "à appeler le",
-    "invoice": "pour la facture de 420 £.",
-    "permit": "pour le permis A-17.",
-    "project": "pour le projet Pinson.",
-    "email": "Adresse e-mail",
-    "phone": "Téléphone",
-    "show": "Sélectionnez un identifiant pour voir la donnée.",
-    "hide": "Sélectionnez une donnée pour la masquer.",
+    "title": "L’IA pour vos dossiers confidentiels.",
+    "lead": "Examinez un contrat ou revoyez vos tarifs. Choisissez parmi plusieurs modèles d’IA. Vos conversations sont enregistrées sous forme chiffrée. Cognos ne peut pas ouvrir la copie enregistrée.",
+    "case": "Une décision tarifaire",
+    "question": "Faut-il proposer à lea@example.com une remise de 15 % pour un renouvellement de deux ans ?",
+    "answer": "Avec 15 % de remise, deux ans rapportent autant que 20,4 mois au prix fort. Le client resterait-il aussi longtemps sans remise ?",
     "draft": "Votre brouillon",
-    "next": "Autre exemple",
-    "invoiceNote": "L’IA voit le montant de 420 £ pendant la rédaction de sa réponse. Avant l’envoi, vérifiez si vous souhaitez masquer autre chose.",
-    "permitNote": "L’IA voit le numéro de permis A-17 pendant la rédaction de sa réponse. Avant l’envoi, vérifiez si vous souhaitez masquer autre chose.",
-    "projectNote": "L’IA voit le nom du projet Pinson pendant la rédaction de sa réponse. Avant l’envoi, vérifiez si vous souhaitez masquer autre chose.",
-    "ctaPrimary": "Créer votre compte",
-    "assure": {
-      "zeroKnowledge": "Aucune copie lisible",
-      "swiss": "Gardé en Suisse ou en Europe",
-      "openProtocol": "Jamais utilisé pour entraîner l'IA"
-    }
-  },
-  "contrast": {
-    "eyebrow": "La différence",
-    "title": "Même question. Résultat très différent.",
-    "lead": "Avec la plupart des IA, la confidentialité est un réglage que vous espérez avoir trouvé. Avec Cognos, c'est tout simplement comme ça que ça marche.",
-    "them": {
-      "title": "Une IA classique",
-      "items": [
-        "Garde vos messages - souvent pour toujours",
-        "S'en sert pour entraîner son prochain modèle",
-        "Employés et prestataires peuvent les lire",
-        "Peut les transmettre si un tribunal le demande",
-        "Stockés on ne sait où"
-      ]
-    },
-    "us": {
-      "title": "Cognos",
-      "items": [
-        "<b>N'en garde aucune copie lisible</b>",
-        "<b>Jamais utilisé pour entraîner l'IA</b>",
-        "<b>Vous seul pouvez ouvrir vos conversations</b> - avec votre clé",
-        "<b>Masque vos informations personnelles</b> avant le moindre envoi",
-        "<b>Vous choisissez où les modèles d’IA peuvent fonctionner</b>"
-      ]
-    }
+    "provider": "Ce que voit l’IA",
+    "saved": "Votre conversation enregistrée",
+    "masked": "Votre navigateur remplace l’adresse e-mail par un code. La remise et la durée restent visibles. Vérifiez si d’autres éléments vous semblent sensibles.",
+    "visible": "Cognos et le fournisseur du modèle reçoivent la question complète. Les conversations enregistrées restent chiffrées.",
+    "protect": "Masquer l’adresse e-mail pour l’IA",
+    "amount": "L’IA peut utiliser les 15 %. Vous pouvez retirer ce chiffre avant l’envoi.",
+    "example": "Exemple fictif. Rien n’est envoyé.",
+    "ctaPrimary": "Créer votre compte"
   },
   "how": {
     "title": "Comment ça marche",
     "steps": [
       {
-        "title": "Rédigez comme d’habitude",
-        "body": "Si le masquage est activé, Cognos examine le brouillon dans votre navigateur. Relisez-le avant l’envoi. Certaines données peuvent passer inaperçues."
+        "title": "Choisir un modèle",
+        "body": "Demandez un second avis sans repartir de zéro. Choisissez les régions où vos modèles peuvent fonctionner et gardez un historique chiffré."
       },
       {
-        "title": "Envoyez moins de données à l’IA",
-        "body": "Cognos remplace les données détectées par des codes. Cognos et le fournisseur d’IA utilisent le reste du texte pour préparer la réponse."
+        "title": "À l’envoi",
+        "body": "Cognos et le fournisseur traitent le texte visible pour répondre. Des messages et réponses antérieurs peuvent aussi être transmis."
       },
       {
-        "title": "Retrouvez vos données",
-        "body": "Votre navigateur rétablit les données dans la réponse. Vos discussions enregistrées sont chiffrées. Cognos ne garde aucune copie lisible."
+        "title": "À l’enregistrement",
+        "body": "Votre navigateur ouvre la conversation enregistrée. Même sans masquage, Cognos n’en conserve aucune copie lisible."
       }
     ]
   },
@@ -181,33 +147,33 @@
   },
   "features": {
     "eyebrow": "Ce que vous obtenez",
-    "title": "Une confidentialité que vous pouvez vraiment voir",
-    "lead": "Des réglages simples qui gardent votre vie bien à vous.",
+    "title": "Gardez le contrôle de vos conversations.",
+    "lead": "Demandez un second avis sans repartir de zéro. Choisissez les régions où vos modèles peuvent fonctionner et gardez un historique chiffré.",
     "items": [
       {
         "title": "Rien de lisible n'est gardé",
         "body": "Nous enregistrons le contenu de vos conversations sous une forme que nous ne pouvons pas lire. Les informations de compte, de facturation et de fonctionnement nécessaires sont conservées séparément."
       },
       {
-        "title": "Vos informations, masquées automatiquement",
+        "title": "Masquer les données détectées",
         "body": "Cognos masque les e-mails, coordonnées bancaires, numéros d'identité et mots de passe détectés avant l'envoi. Vérifiez l'aperçu, car la détection peut ne pas tout trouver."
       },
       {
         "title": "Choisissez où fonctionne l’IA",
         "body": "Choisissez la Suisse pour utiliser uniquement des modèles d’IA qui fonctionnent en Suisse.",
-        "pills": ["Suisse", "Europe", "Sans entraînement"]
+        "pills": ["Suisse", "Europe", "Choix du modèle"]
       },
       {
         "title": "Des messages qui s'effacent tout seuls",
-        "body": "Réglez une minuterie et votre conversation disparaît - de votre appareil et de chez nous. Effacé, c'est effacé."
+        "body": "Vos contenus vous appartiennent. Exportez vos conversations ou supprimez-les, manuellement ou automatiquement. Les droits des tiers restent applicables."
       },
       {
         "title": "Mode incognito",
-        "body": "Démarrez une conversation qui n'est jamais enregistrée. Fermez-la, et il ne reste rien."
+        "body": "Cette conversation reste hors de votre historique. L’IA traite les messages envoyés."
       },
       {
         "title": "Votre clé, vos données",
-        "body": "Seule votre clé ouvre vos conversations. Mot de passe oublié ? Réinitialisez-le - vos conversations restent en sécurité."
+        "body": "Gardez votre Clé de compte en lieu sûr. Elle vous servira à ouvrir vos conversations sur un nouvel appareil. Nous ne pouvons pas la remplacer."
       }
     ]
   },
@@ -253,23 +219,23 @@
   "security": {
     "eyebrow": "En résumé",
     "title": "Vous gardez le contrôle.",
-    "lead": "Pas de petits caractères. Voici exactement ce que nous faisons - et ne faisons pas - de vos conversations.",
+    "lead": "Votre travail est conservé sous forme chiffrée.",
     "items": [
       {
-        "title": "Nous n'en gardons aucune copie lisible",
-        "body": "Vos conversations sont enregistrées sous clé. Nous n'en gardons jamais une version que nous - ou quelqu'un d'autre - pourrions lire."
+        "title": "Conversation enregistrée et chiffrée",
+        "body": "Votre navigateur ouvre la conversation enregistrée. Même sans masquage, Cognos n’en conserve aucune copie lisible."
       },
       {
-        "title": "Jamais utilisé pour entraîner l'IA",
-        "body": "Vos mots n'entraînent le modèle de personne. Ni le nôtre, ni celui de l'IA. Jamais."
+        "title": "Fournisseurs de modèles et conservation",
+        "body": "Nous choisissons des fournisseurs qui s’engagent à ne pas entraîner leurs modèles avec vos contenus. La conservation dépend du service et des outils utilisés."
       },
       {
         "title": "Où sont conservées vos discussions",
         "body": "Cognos héberge son service principal en Allemagne et conserve les discussions chiffrées en Europe. Le choix de la région de l’IA ne change pas leur lieu de stockage."
       },
       {
-        "title": "Vous seul avez la clé",
-        "body": "Vos conversations s'ouvrent avec votre clé et rien d'autre - et vous pouvez tout supprimer quand vous voulez."
+        "title": "Protection post-quantique des conversations enregistrées",
+        "body": "Nous combinons deux méthodes pour protéger les clés de vos conversations enregistrées. L’une vise à résister aux attaques de futurs ordinateurs quantiques. Cette protection concerne le stockage. L’IA traite toujours le texte envoyé."
       }
     ]
   },
@@ -277,12 +243,12 @@
     "titleBefore": "Arrêtez de livrer votre vie privée à l'IA.",
     "titleMake": "Commencez à",
     "titleEm": "la protéger.",
-    "lead": "Posez les questions que vous n'oseriez jamais taper dans un chatbot ordinaire. Avec Cognos, elles restent les vôtres.",
+    "lead": "Reprenez votre travail là où vous l’avez laissé. Votre navigateur déchiffre vos conversations. Cognos n’en conserve aucune copie lisible.",
     "individuals": "Commencer",
     "business": "Pour les entreprises"
   },
   "footer": {
-    "desc": "L'IA privée. Nous n'en gardons aucune copie lisible - vous seul avez la clé.",
+    "desc": "Reprenez votre travail là où vous l’avez laissé. Votre navigateur déchiffre vos conversations. Cognos n’en conserve aucune copie lisible.",
     "product": {
       "heading": "Produit",
       "features": "Fonctionnalités",
@@ -1098,7 +1064,7 @@
                 "les prestataires d’hébergement et de sauvegarde traitent surtout des données stockées qui restent verrouillées, ainsi que des détails techniques comme les horodatages",
                 "le prestataire de paiement traite les détails de paiement et de facturation",
                 "le prestataire d’e-mail traite votre adresse e-mail et les e-mails que nous vous envoyons",
-                "les fournisseurs d’IA traitent votre message et sa réponse pendant que l’IA répond - le seul moment où votre message est lisible, et il n’est jamais conservé ensuite"
+                "Cognos et le fournisseur traitent le texte visible pour répondre. Des messages et réponses antérieurs peuvent aussi être transmis. Nous choisissons des fournisseurs qui s’engagent à ne pas entraîner leurs modèles avec vos contenus. La conservation dépend du service et des outils utilisés."
               ]
             },
             {
@@ -1153,21 +1119,21 @@
                     "Modèles d’IA suisses",
                     "Votre message et sa réponse, pendant que l’IA travaille",
                     "Suisse",
-                    "Brièvement, pendant que l’IA répond"
+                    "<a href=\"/fr/data-processing\">Traitement des données</a>"
                   ],
                   [
                     "Requesty",
                     "Passerelle IA",
                     "Votre message, sa réponse et les détails du modèle",
                     "UE / R.-U.",
-                    "Brièvement, pendant que l’IA répond"
+                    "<a href=\"/fr/data-processing\">Traitement des données</a>"
                   ],
                   [
                     "Fournisseurs d’IA via Requesty",
                     "Réponses de l’IA",
                     "Votre message et sa réponse, pendant que l’IA travaille",
-                    "UE",
-                    "Brièvement, pendant que l’IA répond"
+                    "Selon le modèle",
+                    "<a href=\"/fr/data-processing\">Traitement des données</a>"
                   ],
                   [
                     "Plausible",
@@ -1244,7 +1210,7 @@
               "ul": [
                 "<b>Votre appareil</b> détient les clés. Vos conversations sont déverrouillées et lues ici, et nulle part ailleurs.",
                 "<b>Nos serveurs</b> stockent vos conversations verrouillées, transmettent votre message à l’IA, puis reverrouillent la réponse. Ils ne conservent jamais une copie que nous pouvons lire.",
-                "<b>Le fournisseur d’IA approuvé</b> reçoit votre message pendant qu’il répond. Nous désactivons la conservation chez le fournisseur et la vérifions avant son approbation."
+                "Cognos et le fournisseur traitent le texte visible pour répondre. Des messages et réponses antérieurs peuvent aussi être transmis. Nous choisissons des fournisseurs qui s’engagent à ne pas entraîner leurs modèles avec vos contenus. La conservation dépend du service et des outils utilisés."
               ]
             }
           ]
@@ -1257,6 +1223,9 @@
             },
             {
               "p": "Seule votre clé peut la rouvrir, et cela se produit sur votre appareil lorsque vous vous connectez."
+            },
+            {
+              "p": "<b>Protection post-quantique des conversations enregistrées</b>. Nous combinons deux méthodes pour protéger les clés de vos conversations enregistrées. L’une vise à résister aux attaques de futurs ordinateurs quantiques. Cette protection concerne le stockage. L’IA traite toujours le texte envoyé."
             }
           ]
         },
@@ -1284,7 +1253,7 @@
               "p": "Nous ne pouvons pas lire vos conversations enregistrées, titres, résumés, mémoires ou fichiers depuis le stockage. Ils restent verrouillés par une clé que nous ne détenons pas."
             },
             {
-              "p": "Avant que votre message ne quitte votre appareil, Cognos masque aussi les données personnelles courantes - comme les e-mails, numéros de téléphone, coordonnées bancaires et numéros d’identité - derrière des marqueurs, de sorte que l’IA travaille avec des marqueurs plutôt qu’avec les vraies valeurs."
+              "p": "Si le masquage est activé, Cognos examine le brouillon dans votre navigateur. Relisez-le avant l’envoi. Certaines données peuvent passer inaperçues. Les conversations enregistrées restent chiffrées même sans masquage."
             }
           ]
         },
@@ -1314,7 +1283,7 @@
           "heading": "Examen indépendant",
           "blocks": [
             {
-              "p": "Les parties de Cognos qui traitent vos données sont ouvertes à l’inspection, afin que vous puissiez vérifier ce que nous faisons plutôt que de nous croire sur parole."
+              "p": "<a href=\"/fr/data-processing\">Traitement des données</a>"
             },
             {
               "p": "Cognos n’a pas encore réalisé d’audit de sécurité indépendant formel. Nous le dirons clairement ici dès que cela changera."
@@ -1329,7 +1298,7 @@
             },
             {
               "ul": [
-                "Pendant que l’IA répond, votre message doit être lisible par nos systèmes et le fournisseur d’IA. C’est le seul moment où il n’est pas verrouillé, et il n’est jamais conservé ensuite.",
+                "Cognos n’a pas besoin de votre Clé de compte pour répondre. Le service traite le message, l’historique pertinent et les réponses pour répondre ou résumer une conversation. Les contenus enregistrés sont chiffrés. Les données techniques comprennent les identifiants de modèles et les volumes d’utilisation.",
                 "Le masquage des données personnelles est automatique mais au mieux - il repère les éléments courants comme les e-mails et les numéros de carte, pas tout.",
                 "Si quelqu’un accède à votre appareil pendant qu’il est déverrouillé, il peut voir ce que vous voyez. Verrouiller ou se déconnecter protège un appareil que vous avez laissé.",
                 "Si vous perdez votre clé de compte, vos conversations ne peuvent pas être récupérées."
@@ -1437,10 +1406,10 @@
     },
     "business": {
       "metaTitle": "Cognos pour les entreprises - l'IA privée au travail",
-      "metaDescription": "Utilisez l'IA dans le travail client sans céder les données de vos clients. Les conversations sont conservées sous une forme que nous ne pouvons pas lire, traitées en Suisse ou en Europe, et jamais utilisées pour entraîner l'IA.",
+      "metaDescription": "Examinez un contrat ou revoyez vos tarifs. Choisissez parmi plusieurs modèles d’IA. Vos conversations sont enregistrées sous forme chiffrée. Cognos ne peut pas ouvrir la copie enregistrée.",
       "eyebrow": "Cognos pour les entreprises",
-      "title": "Une IA que vos clients approuveraient.",
-      "lead": "Votre équipe veut déjà travailler avec l'IA. La question est de savoir où finissent les informations de vos clients. Avec Cognos, les conversations sont conservées sous une forme que nous ne pouvons pas lire, traitées en Suisse ou en Europe, et jamais utilisées pour entraîner l'IA.",
+      "title": "Chat IA privé pour le travail",
+      "lead": "Examinez un contrat ou revoyez vos tarifs. Choisissez parmi plusieurs modèles d’IA. Vos conversations sont enregistrées sous forme chiffrée. Cognos ne peut pas ouvrir la copie enregistrée.",
       "who": {
         "eyebrow": "Pour qui",
         "title": "Conçu pour les métiers fondés sur la confidentialité",
@@ -1452,30 +1421,30 @@
           },
           {
             "title": "Fiduciaires & comptables",
-            "body": "Travaillez sur les chiffres et les déclarations - noms, numéros de compte et autres informations sont masqués avant tout envoi."
+            "body": "Le fournisseur a besoin de vos chiffres pour vérifier vos tarifs. Laissez-les pour le calcul ou retirez-les avant l’envoi. Le masquage peut omettre des données. Votre historique reste chiffré dans les deux cas."
           },
           {
             "title": "Santé",
-            "body": "Rédigez notes, courriers et rapports : les informations des patients restent masquées et aucune copie lisible de la conversation n'est conservée."
+            "body": "Partagez uniquement ce dont le modèle a besoin. Si le masquage est activé, Cognos examine le brouillon dans votre navigateur. Relisez-le avant l’envoi. Certaines données peuvent passer inaperçues."
           },
           {
             "title": "Agences & conseil",
-            "body": "Utilisez l'IA sur les projets de vos clients sans que leurs plans finissent dans les données d'entraînement de qui que ce soit."
+            "body": "Demandez un second avis sans repartir de zéro. Choisissez les régions où vos modèles peuvent fonctionner et gardez un historique chiffré."
           }
         ]
       },
       "why": {
         "eyebrow": "Pourquoi Cognos au travail",
-        "title": "La même IA. Sans l'exposition.",
+        "title": "Gardez la conversation et sa clé.",
         "body": [
-          "La plupart des outils d'IA gardent ce que votre équipe tape - et peuvent le lire. Chaque contrat collé, note de patient ou e-mail client devient alors un risque. Cognos fonctionne à l'inverse : nous ne conservons aucune copie lisible des conversations de votre équipe, et les informations personnelles sont masquées avant même l'envoi du message.",
-          "Votre choix limite les régions où les modèles d’IA peuvent fonctionner. Cognos traite les demandes en Allemagne et stocke les discussions chiffrées en Europe."
+          "Cognos et le fournisseur traitent le texte visible pour répondre. Des messages et réponses antérieurs peuvent aussi être transmis.",
+          "Cognos traite les demandes en Allemagne et stocke les conversations chiffrées en Europe."
         ],
         "points": [
-          "<b>Aucune copie que nous puissions lire</b> - les conversations de chacun ne s’ouvrent qu’avec sa propre clé",
-          "<b>Informations clients masquées automatiquement</b> avant tout envoi",
-          "<b>Vous choisissez où les modèles d’IA peuvent fonctionner</b>",
-          "<b>Jamais utilisé pour entraîner l’IA</b> - ni la nôtre, ni celle de quiconque"
+          "Votre navigateur ouvre la conversation enregistrée. Même sans masquage, Cognos n’en conserve aucune copie lisible.",
+          "Si le masquage est activé, Cognos examine le brouillon dans votre navigateur. Relisez-le avant l’envoi. Certaines données peuvent passer inaperçues.",
+          "Choisissez où le modèle fonctionne. Cela ne change ni le lieu de stockage des conversations ni celui où Cognos traite les requêtes.",
+          "Nous choisissons des fournisseurs qui s’engagent à ne pas entraîner leurs modèles avec vos contenus. La conservation dépend du service et des outils utilisés."
         ]
       },
       "pricing": {
@@ -1534,7 +1503,7 @@
       ],
       "pgp": "PGP disponible",
       "location": {
-        "title": "Zurich, Suisse",
+        "title": "Entreprise suisse",
         "body": "Climacrux GmbH · Une société suisse qui développe des logiciels pour un monde meilleur."
       },
       "hours": {
@@ -1712,7 +1681,7 @@
                 "ul": [
                   "<b>Votre appareil</b> détient les clés. Vos discussions sont déverrouillées et lues ici, et nulle part ailleurs.",
                   "<b>Nos serveurs</b> stockent vos discussions verrouillées et transmettent votre message à l'IA. Ils ne conservent jamais de copie que nous puissions lire.",
-                  "<b>Le fournisseur d'IA approuvé</b> ne voit votre message que pendant qu'il rédige une réponse. Nous demandons aux fournisseurs de ne pas l'utiliser pour entraîner leurs modèles."
+                  "Cognos et le fournisseur traitent le texte visible pour répondre. Des messages et réponses antérieurs peuvent aussi être transmis. Nous choisissons des fournisseurs qui s’engagent à ne pas entraîner leurs modèles avec vos contenus. La conservation dépend du service et des outils utilisés."
                 ]
               },
               {
@@ -2511,9 +2480,9 @@
         "metaTitle": "Recherche web - Documentation Cognos",
         "metaDescription": "Sur certains modèles, l'IA peut faire des recherches sur le web en répondant et citer ses sources. Comment l'activer et ce que cela coûte.",
         "title": "Recherche web",
-        "lead": "Sur certains modèles, l'IA peut faire des recherches sur le web pendant qu'elle répond, et citer ses sources.",
+        "lead": "Sur certains modèles, l'IA peut faire des recherches sur le web pendant qu'elle répond, et citer ses sources. La recherche est désactivée par défaut. Activez-la pour chaque message concerné. Le service de recherche peut conserver la requête.",
         "time": "2 min",
-        "updated": "22 juillet 2026",
+        "updated": "16 décembre 2026",
         "sections": [
           {
             "heading": "Activez-la",
@@ -2554,9 +2523,9 @@
       "temporary-conversations": {
         "navTitle": "Conversations temporaires",
         "metaTitle": "Conversations temporaires - Documentation Cognos",
-        "metaDescription": "Une conversation temporaire n'est jamais enregistrée - les messages restent dans votre navigateur jusqu'à sa fermeture. Quand en utiliser une et en quoi elle diffère des messages éphémères.",
+        "metaDescription": "Cette conversation reste hors de votre historique. L’IA traite les messages envoyés. Cognos et le fournisseur traitent le texte visible pour répondre. Des messages et réponses antérieurs peuvent aussi être transmis.",
         "title": "Conversations temporaires",
-        "lead": "Une conversation temporaire n'est jamais enregistrée. Les messages restent dans votre navigateur jusqu'à sa fermeture.",
+        "lead": "Cette conversation reste hors de votre historique. L’IA traite les messages envoyés. Cognos et le fournisseur traitent le texte visible pour répondre. Des messages et réponses antérieurs peuvent aussi être transmis.",
         "time": "2 min",
         "updated": "22 juillet 2026",
         "sections": [
@@ -4279,8 +4248,8 @@
       }
     },
     "cta": {
-      "title": "Des conversations que nous ne pouvons pas lire",
-      "body": "Cognos chiffre vos conversations avant qu'elles ne nous parviennent : nous n'en gardons aucune copie lisible. Rien à indexer, rien qui puisse fuiter, rien à remettre.",
+      "title": "Gardez la conversation et sa clé.",
+      "body": "Votre navigateur ouvre la conversation enregistrée. Même sans masquage, Cognos n’en conserve aucune copie lisible. Cognos et le fournisseur traitent le texte visible pour répondre. Des messages et réponses antérieurs peuvent aussi être transmis.",
       "action": "Essayer Cognos"
     },
     "posts": {
@@ -4443,5 +4412,118 @@
         ]
       }
     }
+  },
+  "trust": {
+    "swiss": "Entreprise suisse",
+    "pq": "Protection post-quantique des conversations enregistrées",
+    "pqBody": "Nous combinons deux méthodes pour protéger les clés de vos conversations enregistrées. L’une vise à résister aux attaques de futurs ordinateurs quantiques. Cette protection concerne le stockage. L’IA traite toujours le texte envoyé.",
+    "encrypted": "Conversation enregistrée et chiffrée",
+    "storage": "Votre navigateur ouvre la conversation enregistrée. Même sans masquage, Cognos n’en conserve aucune copie lisible.",
+    "processing": "Cognos et le fournisseur traitent le texte visible pour répondre. Des messages et réponses antérieurs peuvent aussi être transmis.",
+    "keys": "Chat IA chiffré avec votre propre clé",
+    "models": "Utiliser plusieurs modèles d’IA dans une conversation privée",
+    "policy": "Traitement des données",
+    "legal": "Mentions légales",
+    "compare": "Comparer les paramètres de confidentialité",
+    "with": "Comparer avec",
+    "difference": "Avec Cognos, votre navigateur déchiffre votre historique même avec un compte personnel. Essayez les modèles de plusieurs fournisseurs dans la même conversation. Vérifiez le contexte avant de changer.",
+    "control": "Gardez le contrôle de vos conversations.",
+    "privacy": "Comparatif de confidentialité",
+    "company": "Qui exploite Cognos ?",
+    "sources": "Consulter les règles des fournisseurs",
+    "agents": {
+      "title": "Besoin d’un assistant qui agit sur votre ordinateur ?",
+      "body": "Cognos réalise actuellement moins d’actions sur votre appareil. Vous pouvez examiner une offre sans ouvrir l’accès à tout un dossier. Nous étudions comment vous permettre d’autoriser chaque action et d’en limiter les accès."
+    },
+    "ownership": "Vos contenus vous appartiennent. Exportez vos conversations ou supprimez-les, manuellement ou automatiquement. Les droits des tiers restent applicables.",
+    "providers": "Cognos traite les demandes en Allemagne et stocke les conversations chiffrées en Europe.",
+    "region": "Choisissez où le modèle fonctionne. Cela ne change ni le lieu de stockage des conversations ni celui où Cognos traite les requêtes.",
+    "preview": "Avant de changer de modèle, vérifiez ce que le nouveau fournisseur recevra.",
+    "switch": "Changez de modèle. Gardez votre espace de travail.",
+    "intro": "Demandez un second avis sans repartir de zéro. Choisissez les régions où vos modèles peuvent fonctionner et gardez un historique chiffré.",
+    "chatgpt": {
+      "title": "Avec un compte personnel ChatGPT, vous pouvez désactiver l’entraînement. Un code PIN peut masquer une conversation. Business et Enterprise excluent l’entraînement par défaut. Les organisations éligibles peuvent gérer leurs clés.",
+      "body": "Dans ChatGPT, un navigateur peut agir pour vous sur des sites. Un avantage pour déléguer des tâches en ligne.",
+      "task": "Négocier un renouvellement",
+      "example": "Un code PIN peut masquer une discussion sur un écran partagé. Qui peut ouvrir l’offre enregistrée ? Dans Cognos, vous pouvez masquer l’adresse e-mail de votre client et laisser la remise visible pour le calcul. Le fournisseur du modèle voit cette remise."
+    },
+    "claude": {
+      "title": "Claude vous laisse choisir de contribuer à l’amélioration des modèles. Les conversations privées en mode incognito en sont exclues. Les offres professionnelles excluent l’entraînement par défaut. Certains clients Enterprise peuvent gérer leurs clés.",
+      "body": "Claude Cowork accède aux dossiers que vous connectez. Une option pour travailler sur de nombreux fichiers locaux.",
+      "task": "Relire un contrat",
+      "example": "Pour vérifier un délai de préavis, copiez uniquement la clause concernée dans une nouvelle discussion Cognos. Supprimez les noms et les références si nécessaire. Le modèle peut lire la clause, même si la discussion enregistrée est chiffrée."
+    },
+    "gemini": {
+      "title": "Gemini permet de gérer l’historique et l’amélioration des modèles. Les applications connectées ont leurs propres règles. Pour les offres Workspace éligibles, Google n’utilise pas vos contenus pour entraîner des modèles hors de votre domaine sans autorisation.",
+      "body": "Gemini peut utiliser le contexte des applications Google connectées. Un atout pour travailler avec Gmail ou Drive.",
+      "task": "Répondre à un client",
+      "example": "Pour garder le reste de votre boîte de réception à part, copiez la question dans Cognos. Vérifiez les noms et numéros de commande dans le brouillon. Le fournisseur peut lire ce que vous laissez visible. Vous pouvez rédiger la réponse sans connecter votre messagerie."
+    },
+    "vault": {
+      "heading": "Gardez la conversation et sa clé.",
+      "lead": "Reprenez votre travail là où vous l’avez laissé. Votre navigateur déchiffre vos conversations. Cognos n’en conserve aucune copie lisible.",
+      "sections": [
+        {
+          "title": "Qui peut ouvrir une conversation enregistrée ?",
+          "body": "Une personne disposant d’une copie de la base de données pourrait voir la date d’un message, par exemple. Cette copie seule ne permettrait pas de lire les négociations ni les clauses du contrat."
+        },
+        {
+          "title": "Une réinitialisation du mot de passe suffit-elle ?",
+          "body": "Votre mot de passe sert à vous connecter. Votre Clé de compte ouvre vos conversations sur un nouvel appareil. Conservez-la séparément. Toute personne ayant accès à votre navigateur déverrouillé peut lire les échanges. Verrouillez Cognos en partant."
+        },
+        {
+          "title": "Que deviennent les données visibles ?",
+          "body": "Le fournisseur a besoin de vos chiffres pour vérifier vos tarifs. Laissez-les pour le calcul ou retirez-les avant l’envoi. Le masquage peut omettre des données. Votre historique reste chiffré dans les deux cas."
+        },
+        {
+          "title": "Protection post-quantique des conversations enregistrées",
+          "body": "Nous combinons deux méthodes pour protéger les clés de vos conversations enregistrées. L’une vise à résister aux attaques de futurs ordinateurs quantiques. Cette protection concerne le stockage. L’IA traite toujours le texte envoyé."
+        },
+        {
+          "title": "Vos données",
+          "body": "Vos contenus vous appartiennent. Exportez vos conversations ou supprimez-les, manuellement ou automatiquement. Les droits des tiers restent applicables."
+        }
+      ]
+    },
+    "multimodel": {
+      "heading": "Changez de modèle. Gardez votre espace de travail.",
+      "lead": "Demandez un second avis sans repartir de zéro. Choisissez les régions où vos modèles peuvent fonctionner et gardez un historique chiffré.",
+      "sections": [
+        {
+          "title": "Comment changer de modèle sans repartir de zéro ?",
+          "body": "Demandez à un modèle de rédiger une offre de renouvellement. Dans la même conversation, sélectionnez un deuxième modèle et demandez-lui de relever les points faibles. Grâce à l’historique, vous évitez de recopier le contrat."
+        },
+        {
+          "title": "Puis-je éviter de communiquer la première version au second fournisseur ?",
+          "body": "Ouvrez une nouvelle conversation et copiez uniquement les extraits à relire. Vérifiez les éléments mémorisés et les fichiers. Un changement de modèle dans la même conversation peut transmettre les échanges précédents à un autre fournisseur."
+        },
+        {
+          "title": "Que change le choix de la Suisse ?",
+          "body": "La liste se limite aux modèles indiqués comme hébergés en Suisse. Une région plus large offre davantage de choix. Cette préférence concerne uniquement le modèle. D’autres étapes ont lieu ailleurs. Cognos traite les demandes en Allemagne et stocke les conversations chiffrées en Europe."
+        },
+        {
+          "title": "Qu’est-ce qui accompagne ce message ?",
+          "body": "Cognos et le fournisseur traitent le texte visible pour répondre. Des messages et réponses antérieurs peuvent aussi être transmis. La recherche en ligne peut envoyer une requête tirée de la conversation à un moteur de recherche. Ses propres règles de conservation s’appliquent."
+        }
+      ]
+    },
+    "data": {
+      "lead": "Les modèles disponibles varient. Les services suivants sont des exemples. L’entreprise qui exploite le modèle peut différer de celle qui le crée. Vérifiez le fournisseur et la région avant l’envoi.",
+      "processing": "Cognos n’a pas besoin de votre Clé de compte pour répondre. Le service traite le message, l’historique pertinent et les réponses pour répondre ou résumer une conversation. Les contenus enregistrés sont chiffrés. Les données techniques comprennent les identifiants de modèles et les volumes d’utilisation.",
+      "handling": "Fournisseurs de modèles et conservation",
+      "retention": "L’absence de conservation après traitement concerne les messages. Les données de compte, les volumes d’utilisation et la facturation sont exclus. L’utilisation des contenus pour l’entraînement est une question distincte.",
+      "providers": "Requesty indique que ces accès aux modèles excluent la conservation et l’entraînement. Les liens expliquent les conditions et exceptions. Les réglages et contrats déterminent ce qui s’applique à chaque requête.",
+      "gateway": "Cognos choisit les modèles autorisés dans Requesty. Requesty transmet la conversation à l’hébergeur sélectionné. Ses réglages de journalisation et de cache sont distincts des conditions de cet hébergeur.",
+      "azure": "Microsoft exclut les requêtes et les réponses de l’entraînement. Selon la configuration, un soupçon d’abus peut entraîner une conservation et un examen humain.",
+      "aws": "AWS exclut l’entraînement. La conservation dépend du modèle et des réglages du compte. Des règles supplémentaires concernent les contenus signalés.",
+      "google": "Google exige une autorisation pour l’entraînement sur les données des clients. Le cache, les contrôles d’abus et les outils d’image ont leurs propres règles. La recherche Google standard peut conserver les requêtes dérivées et leur contexte jusqu’à trois jours.",
+      "eu": "Nebius propose un mode sans conservation ni entraînement. Inceptron exclut l’entraînement et ne conserve normalement pas les messages. Le débogage facultatif peut nécessiter une conservation temporaire.",
+      "ch": "Pour les modèles suisses fournis directement par Infomaniak, les conditions de l’API limitent le traitement à la requête et excluent l’entraînement. Les métadonnées d’utilisation sont conservées séparément.",
+      "tools": "La recherche est désactivée sauf si vous l’activez pour un message. Du texte ou des images des pièces jointes peuvent être transmis. Vérifiez l’aperçu. Un moteur de recherche peut recevoir une requête issue de la conversation.",
+      "search": "Recherche en ligne",
+      "training": "Nous choisissons des fournisseurs qui s’engagent à ne pas entraîner leurs modèles avec vos contenus. La conservation dépend du service et des outils utilisés.",
+      "updated": "Vérifié"
+    },
+    "country": "Suisse"
   }
 }

@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Cognos - Controlla prima di inviare.",
-    "description": "Chat IA privata con cronologia salvata in una forma che non possiamo leggere. Cognos nasconde i dati personali rilevati prima dell'invio e usa fornitori di IA approvati per le risposte in diretta nella regione che scegli."
+    "title": "Chat IA privata per il lavoro | Cognos",
+    "description": "Esamina un contratto o rivedi i prezzi. Scegli tra diversi modelli di IA. Le chat vengono salvate in forma cifrata e Cognos non può aprire la copia salvata."
   },
   "nav": {
     "toggle": "Apri menu",
@@ -16,69 +16,35 @@
     "blog": "Blog"
   },
   "hero": {
-    "title": "Controlla prima di inviare.",
-    "lead": "Prima di inviare il messaggio all’IA, Cognos sostituisce con codici gli indirizzi e-mail e i numeri di telefono rilevati. Il browser li reinserisce nella risposta.",
-    "example": "Esempio fittizio. Non viene inviato nulla.",
-    "ask": "Chiedi a",
-    "call": "di chiamare il",
-    "invoice": "per la fattura di 420 £.",
-    "permit": "per il permesso A-17.",
-    "project": "per il progetto Fringuello.",
-    "email": "Indirizzo e-mail",
-    "phone": "Telefono",
-    "show": "Seleziona un codice per vedere il dato.",
-    "hide": "Seleziona un dato per nasconderlo di nuovo.",
+    "title": "L’IA per il lavoro che vuoi tenere riservato.",
+    "lead": "Esamina un contratto o rivedi i prezzi. Scegli tra diversi modelli di IA. Le chat vengono salvate in forma cifrata e Cognos non può aprire la copia salvata.",
+    "case": "Una scelta di prezzo",
+    "question": "Offriamo a lea@example.com uno sconto del 15% per un rinnovo di due anni?",
+    "answer": "Con il 15% di sconto, due anni rendono quanto 20,4 mesi a prezzo pieno. Il cliente resterebbe così a lungo anche senza sconto?",
     "draft": "La tua bozza",
-    "next": "Altro esempio",
-    "invoiceNote": "L’IA vede l’importo di 420 £ mentre risponde. Prima dell’invio, verifica se vuoi nascondere altro.",
-    "permitNote": "L’IA vede il numero di permesso A-17 mentre risponde. Prima dell’invio, verifica se vuoi nascondere altro.",
-    "projectNote": "L’IA vede il nome del progetto Fringuello mentre risponde. Prima dell’invio, verifica se vuoi nascondere altro.",
-    "ctaPrimary": "Crea il tuo account",
-    "assure": {
-      "zeroKnowledge": "Nessuna copia leggibile",
-      "swiss": "Tenuta in Svizzera o in Europa",
-      "openProtocol": "Mai usata per addestrare l'IA"
-    }
-  },
-  "contrast": {
-    "eyebrow": "La differenza",
-    "title": "Stessa domanda. Risultato molto diverso.",
-    "lead": "Con quasi tutte le IA, la privacy è un'impostazione che speri di aver trovato. Con Cognos è semplicemente come funziona.",
-    "them": {
-      "title": "Una tipica IA",
-      "items": [
-        "Conserva i tuoi messaggi - spesso per sempre",
-        "Li usa per addestrare il suo prossimo modello",
-        "Dipendenti e collaboratori possono leggerli",
-        "Possono essere consegnati se un tribunale lo chiede",
-        "Salvati chissà dove"
-      ]
-    },
-    "us": {
-      "title": "Cognos",
-      "items": [
-        "<b>Non tiene nessuna copia leggibile</b>",
-        "<b>Mai usata per addestrare l'IA</b>",
-        "<b>Solo tu puoi aprire le tue chat</b> - con la tua chiave",
-        "<b>Nasconde i tuoi dati personali</b> prima che parta qualsiasi cosa",
-        "<b>Scegli dove possono funzionare i modelli di IA</b>"
-      ]
-    }
+    "provider": "Cosa vede l’IA",
+    "saved": "La tua chat salvata",
+    "masked": "Il browser sostituisce l’indirizzo e-mail con un codice. Lo sconto e la durata restano visibili. Controlla se è sfuggito qualcosa.",
+    "visible": "Cognos e il fornitore del modello ricevono la domanda completa. Le chat salvate restano cifrate.",
+    "protect": "Nascondi l’e-mail all’IA",
+    "amount": "L’IA può usare il 15%. Se preferisci, puoi togliere la cifra.",
+    "example": "Esempio fittizio. Non viene inviato nulla.",
+    "ctaPrimary": "Crea il tuo account"
   },
   "how": {
     "title": "Come funziona",
     "steps": [
       {
-        "title": "Scrivi come sempre",
-        "body": "Se attivi l’oscuramento, Cognos controlla la bozza nel browser. Rileggila prima di inviarla. Qualche dato può sfuggire."
+        "title": "Scegli modello",
+        "body": "Chiedi un secondo parere senza ricominciare. Scegli le regioni in cui possono operare i modelli di IA e conserva un’unica cronologia cifrata."
       },
       {
-        "title": "Invia meno dati all’IA",
-        "body": "Cognos sostituisce i dati rilevati con codici. Cognos e il fornitore di IA usano il resto del testo per preparare la risposta."
+        "title": "Quando invii",
+        "body": "Cognos e il fornitore elaborano il testo visibile per rispondere. Possono ricevere anche i messaggi e le risposte precedenti."
       },
       {
-        "title": "Ritrova i tuoi dati",
-        "body": "Il browser reinserisce i dati nella risposta. Le chat salvate sono cifrate. Cognos non conserva copie leggibili."
+        "title": "Quando salvi",
+        "body": "Il browser apre la chat salvata. Anche se disattivi l’oscuramento, Cognos non conserva una copia leggibile."
       }
     ]
   },
@@ -181,33 +147,33 @@
   },
   "features": {
     "eyebrow": "Cosa ottieni",
-    "title": "Una privacy che puoi vedere davvero",
-    "lead": "Controlli semplici che tengono la tua vita solo tua.",
+    "title": "Mantieni il controllo delle chat.",
+    "lead": "Chiedi un secondo parere senza ricominciare. Scegli le regioni in cui possono operare i modelli di IA e conserva un’unica cronologia cifrata.",
     "items": [
       {
         "title": "Non si tiene niente di leggibile",
         "body": "Salviamo il contenuto delle chat in una forma che non possiamo leggere. I dati necessari per account, fatturazione e funzionamento vengono conservati separatamente."
       },
       {
-        "title": "I tuoi dati, nascosti in automatico",
+        "title": "Nascondi i dati rilevati",
         "body": "Cognos nasconde e-mail, dati bancari, numeri identificativi e password rilevati prima dell'invio. Controlla l'anteprima, perché il rilevamento potrebbe non trovare tutto."
       },
       {
         "title": "Scegli dove viene eseguita l’IA",
         "body": "Scegli la Svizzera per usare solo modelli di IA eseguiti in Svizzera.",
-        "pills": ["Svizzera", "Europa", "Nessun addestramento"]
+        "pills": ["Svizzera", "Europa", "Scelta del modello"]
       },
       {
         "title": "Messaggi che si cancellano da soli",
-        "body": "Imposta un timer e la tua chat sparisce - dal tuo dispositivo e da noi. Sparita vuol dire sparita."
+        "body": "I contenuti ti appartengono. Esporta le chat, imposta una scadenza o eliminale. Restano validi i diritti di terzi."
       },
       {
         "title": "Modalità in incognito",
-        "body": "Inizia una chat che non viene mai salvata. La chiudi, e non resta niente."
+        "body": "La chat non compare nella cronologia. L’IA elabora quello che invii."
       },
       {
         "title": "La tua chiave, i tuoi dati",
-        "body": "Solo la tua chiave apre le tue chat. Hai dimenticato la password? Reimpostala - le tue chat restano al sicuro."
+        "body": "Custodisci la Chiave dell’account in un luogo sicuro. Ti servirà per aprire le chat su un nuovo dispositivo. Non possiamo sostituirla."
       }
     ]
   },
@@ -253,23 +219,23 @@
   "security": {
     "eyebrow": "In breve",
     "title": "Il controllo resta a te.",
-    "lead": "Niente scritte in piccolo. Ecco esattamente cosa facciamo - e cosa non facciamo - con le tue chat.",
+    "lead": "Il tuo lavoro viene salvato in forma cifrata.",
     "items": [
       {
-        "title": "Non teniamo nessuna copia leggibile",
-        "body": "Le tue chat vengono salvate sotto chiave. Non teniamo mai una versione che noi - o chiunque altro - possa leggere."
+        "title": "Chat salvata e cifrata",
+        "body": "Il browser apre la chat salvata. Anche se disattivi l’oscuramento, Cognos non conserva una copia leggibile."
       },
       {
-        "title": "Mai usate per addestrare l'IA",
-        "body": "Le tue parole non addestrano il modello di nessuno. Non il nostro, non quello dell'IA. Mai."
+        "title": "Fornitori di modelli e conservazione",
+        "body": "Scegliamo fornitori che si impegnano a non usare i tuoi contenuti per addestrare i modelli. La conservazione dipende dal servizio e dagli strumenti che usi."
       },
       {
         "title": "Dove sono salvate le tue chat",
         "body": "Cognos ospita il servizio principale in Germania e conserva le chat cifrate in Europa. Cambiare la regione dell’IA non sposta le chat."
       },
       {
-        "title": "La chiave ce l'hai solo tu",
-        "body": "Le tue chat si aprono solo con la tua chiave - e puoi cancellare tutto quando vuoi."
+        "title": "Protezione post-quantistica per le chat salvate",
+        "body": "Combiniamo due metodi per proteggere le chiavi delle chat salvate. Uno è progettato per resistere agli attacchi dei futuri computer quantistici. Questa protezione riguarda i dati salvati. L’IA continua a elaborare il testo che invii."
       }
     ]
   },
@@ -277,12 +243,12 @@
     "titleBefore": "Smetti di consegnare la tua vita privata all'IA.",
     "titleMake": "Inizia a",
     "titleEm": "proteggerla.",
-    "lead": "Fai le domande che non scriveresti mai in un chatbot normale. Con Cognos restano tue.",
+    "lead": "Riprendi il lavoro da dove l’hai lasciato. Il browser decifra le chat salvate. Cognos non conserva una copia che possa leggere.",
     "individuals": "Inizia ora",
     "business": "Per le aziende"
   },
   "footer": {
-    "desc": "IA privata. Non teniamo nessuna copia leggibile delle tue chat - la chiave ce l'hai solo tu.",
+    "desc": "Riprendi il lavoro da dove l’hai lasciato. Il browser decifra le chat salvate. Cognos non conserva una copia che possa leggere.",
     "product": {
       "heading": "Prodotto",
       "features": "Funzioni",
@@ -1098,7 +1064,7 @@
                 "i fornitori di hosting e backup trattano soprattutto dati archiviati che restano bloccati, oltre a dettagli tecnici come le marche temporali",
                 "il fornitore di pagamenti tratta i dettagli di pagamento e fattura",
                 "il fornitore di e-mail tratta il tuo indirizzo e-mail e le e-mail che ti inviamo",
-                "i fornitori di IA trattano il tuo messaggio e la sua risposta mentre l’IA risponde - l’unico momento in cui il tuo messaggio è leggibile, e non viene mai conservato dopo"
+                "Cognos e il fornitore elaborano il testo visibile per rispondere. Possono ricevere anche i messaggi e le risposte precedenti. Scegliamo fornitori che si impegnano a non usare i tuoi contenuti per addestrare i modelli. La conservazione dipende dal servizio e dagli strumenti che usi."
               ]
             },
             {
@@ -1153,21 +1119,21 @@
                     "Modelli di IA svizzeri",
                     "Il tuo messaggio e la sua risposta, mentre l’IA lavora",
                     "Svizzera",
-                    "Brevemente, mentre l’IA risponde"
+                    "<a href=\"/it/data-processing\">Trattamento dei dati</a>"
                   ],
                   [
                     "Requesty",
                     "Gateway IA",
                     "Il tuo messaggio, la risposta e i dettagli del modello",
                     "UE / UK",
-                    "Brevemente, mentre l’IA risponde"
+                    "<a href=\"/it/data-processing\">Trattamento dei dati</a>"
                   ],
                   [
                     "Fornitori di IA tramite Requesty",
                     "Risposte dell’IA",
                     "Il tuo messaggio e la sua risposta, mentre l’IA lavora",
-                    "UE",
-                    "Brevemente, mentre l’IA risponde"
+                    "In base al modello",
+                    "<a href=\"/it/data-processing\">Trattamento dei dati</a>"
                   ],
                   [
                     "Plausible",
@@ -1244,7 +1210,7 @@
               "ul": [
                 "<b>Il tuo dispositivo</b> custodisce le chiavi. Le tue chat vengono sbloccate e lette qui, e da nessun’altra parte.",
                 "<b>I nostri server</b> archiviano le tue chat bloccate, passano il tuo messaggio all’IA e ribloccano la risposta. Non conservano mai una copia che possiamo leggere.",
-                "<b>Il fornitore di IA approvato</b> riceve il tuo messaggio mentre risponde. Disattiviamo la conservazione del fornitore e la verifichiamo prima dell’approvazione."
+                "Cognos e il fornitore elaborano il testo visibile per rispondere. Possono ricevere anche i messaggi e le risposte precedenti. Scegliamo fornitori che si impegnano a non usare i tuoi contenuti per addestrare i modelli. La conservazione dipende dal servizio e dagli strumenti che usi."
               ]
             }
           ]
@@ -1257,6 +1223,9 @@
             },
             {
               "p": "Solo la tua chiave può riaprirla, e ciò avviene sul tuo dispositivo quando accedi."
+            },
+            {
+              "p": "<b>Protezione post-quantistica per le chat salvate</b>. Combiniamo due metodi per proteggere le chiavi delle chat salvate. Uno è progettato per resistere agli attacchi dei futuri computer quantistici. Questa protezione riguarda i dati salvati. L’IA continua a elaborare il testo che invii."
             }
           ]
         },
@@ -1284,7 +1253,7 @@
               "p": "Non possiamo leggere le tue chat salvate, i titoli, i riassunti, la memoria o i file dall’archivio. Restano bloccati con una chiave che non possediamo."
             },
             {
-              "p": "Prima che il tuo messaggio lasci il tuo dispositivo, Cognos nasconde anche i dati personali comuni - come e-mail, numeri di telefono, dati bancari e numeri di documenti - dietro segnaposto, così l’IA lavora con i segnaposto invece che con i valori reali."
+              "p": "Se attivi l’oscuramento, Cognos controlla la bozza nel browser. Rileggila prima di inviarla. Qualche dato può sfuggire. Le chat salvate restano cifrate anche senza oscuramento."
             }
           ]
         },
@@ -1314,7 +1283,7 @@
           "heading": "Verifica indipendente",
           "blocks": [
             {
-              "p": "Le parti di Cognos che trattano i tuoi dati sono aperte all’ispezione, così puoi verificare ciò che facciamo invece di crederci sulla parola."
+              "p": "<a href=\"/it/data-processing\">Trattamento dei dati</a>"
             },
             {
               "p": "Cognos non ha ancora completato un audit di sicurezza indipendente formale. Lo diremo chiaramente qui non appena la cosa cambierà."
@@ -1329,7 +1298,7 @@
             },
             {
               "ul": [
-                "Mentre l’IA risponde, il tuo messaggio deve essere leggibile per i nostri sistemi e per il fornitore di IA. È l’unico momento in cui non è bloccato, e non viene mai conservato dopo.",
+                "Cognos non ha bisogno della Chiave dell’account per rispondere. Per rispondere o riassumere, il servizio elabora il messaggio, la cronologia pertinente e le risposte. I contenuti salvati sono cifrati. I registri tecnici includono identificativi dei modelli e conteggi di utilizzo.",
                 "Nascondere i dati personali è automatico ma al meglio possibile - coglie le cose comuni come e-mail e numeri di carta, non tutto.",
                 "Se qualcuno raggiunge il tuo dispositivo mentre è sbloccato, può vedere ciò che vedi tu. Bloccare o disconnettersi protegge un dispositivo da cui ti sei allontanato.",
                 "Se perdi la tua chiave dell’account, le tue chat non possono essere recuperate."
@@ -1437,10 +1406,10 @@
     },
     "business": {
       "metaTitle": "Cognos per le aziende - IA privata al lavoro",
-      "metaDescription": "Usa l'IA nel lavoro con i clienti senza consegnare i loro dati. Le chat sono conservate in una forma che non possiamo leggere, gestite in Svizzera o in Europa e mai usate per addestrare l'IA.",
+      "metaDescription": "Esamina un contratto o rivedi i prezzi. Scegli tra diversi modelli di IA. Le chat vengono salvate in forma cifrata e Cognos non può aprire la copia salvata.",
       "eyebrow": "Cognos per le aziende",
-      "title": "Un'IA che i tuoi clienti approverebbero.",
-      "lead": "Il tuo team vuole già lavorare con l'IA. La domanda è dove finiscono i dati dei tuoi clienti. Con Cognos le chat sono conservate in una forma che non possiamo leggere, gestite in Svizzera o in Europa e mai usate per addestrare l'IA.",
+      "title": "Chat IA privata per il lavoro",
+      "lead": "Esamina un contratto o rivedi i prezzi. Scegli tra diversi modelli di IA. Le chat vengono salvate in forma cifrata e Cognos non può aprire la copia salvata.",
       "who": {
         "eyebrow": "Per chi è",
         "title": "Pensato per il lavoro che vive di riservatezza",
@@ -1452,30 +1421,30 @@
           },
           {
             "title": "Commercialisti e fiduciarie",
-            "body": "Lavora su cifre e dichiarazioni - nomi, conti e altri dati vengono nascosti prima che qualcosa venga inviato."
+            "body": "Il fornitore ha bisogno delle cifre per verificare i prezzi. Lasciale per il calcolo o toglile prima dell’invio. Alcuni dati possono sfuggire al rilevamento. La cronologia resta cifrata in entrambi i casi."
           },
           {
             "title": "Sanità",
-            "body": "Scrivi note, lettere e referti mentre i dati dei pazienti restano nascosti e nessuna copia leggibile della chat viene conservata."
+            "body": "Condividi solo i dati necessari al modello. Se attivi l’oscuramento, Cognos controlla la bozza nel browser. Rileggila prima di inviarla. Qualche dato può sfuggire."
           },
           {
             "title": "Agenzie e consulenza",
-            "body": "Usa l'IA sui progetti dei clienti senza che i loro piani finiscano nei dati di addestramento di qualcuno."
+            "body": "Chiedi un secondo parere senza ricominciare. Scegli le regioni in cui possono operare i modelli di IA e conserva un’unica cronologia cifrata."
           }
         ]
       },
       "why": {
         "eyebrow": "Perché Cognos al lavoro",
-        "title": "La stessa IA. Senza l'esposizione.",
+        "title": "Conserva la conversazione e la chiave.",
         "body": [
-          "La maggior parte degli strumenti di IA conserva ciò che il tuo team scrive - e può leggerlo. Ogni contratto incollato, nota di un paziente o email di un cliente diventa un rischio. Cognos funziona al contrario: non conserviamo alcuna copia leggibile delle chat del tuo team, e i dati personali vengono nascosti prima ancora che il messaggio parta.",
-          "Scegli dove possono funzionare i modelli di IA. Cognos elabora le richieste in Germania e salva le chat cifrate in Europa."
+          "Cognos e il fornitore elaborano il testo visibile per rispondere. Possono ricevere anche i messaggi e le risposte precedenti.",
+          "Cognos elabora le richieste in Germania e conserva le chat cifrate in Europa."
         ],
         "points": [
-          "<b>Nessuna copia che possiamo leggere</b> - le chat di ogni persona si aprono solo con la sua chiave",
-          "<b>Dati dei clienti nascosti automaticamente</b> prima che qualcosa venga inviato",
-          "<b>Scegli dove possono funzionare i modelli di IA</b>",
-          "<b>Mai usato per addestrare l'IA</b> - né la nostra né quella di altri"
+          "Il browser apre la chat salvata. Anche se disattivi l’oscuramento, Cognos non conserva una copia leggibile.",
+          "Se attivi l’oscuramento, Cognos controlla la bozza nel browser. Rileggila prima di inviarla. Qualche dato può sfuggire.",
+          "Scegli dove viene eseguito il modello. Questa scelta non cambia il luogo in cui le chat sono salvate o quello in cui Cognos elabora le richieste.",
+          "Scegliamo fornitori che si impegnano a non usare i tuoi contenuti per addestrare i modelli. La conservazione dipende dal servizio e dagli strumenti che usi."
         ]
       },
       "pricing": {
@@ -1534,7 +1503,7 @@
       ],
       "pgp": "PGP disponibile",
       "location": {
-        "title": "Zurigo, Svizzera",
+        "title": "Azienda svizzera",
         "body": "Climacrux GmbH · Un'azienda svizzera che crea software per un mondo migliore."
       },
       "hours": {
@@ -1712,7 +1681,7 @@
                 "ul": [
                   "<b>Il tuo dispositivo</b> custodisce le chiavi. Le tue chat vengono sbloccate e lette qui, e da nessun'altra parte.",
                   "<b>I nostri server</b> conservano le tue chat chiuse a chiave e inoltrano il tuo messaggio all'IA. Non ne conservano mai una copia che possiamo leggere.",
-                  "<b>Il fornitore di IA approvato</b> vede il tuo messaggio solo mentre scrive una risposta. Chiediamo ai fornitori di non usarlo per l'addestramento."
+                  "Cognos e il fornitore elaborano il testo visibile per rispondere. Possono ricevere anche i messaggi e le risposte precedenti. Scegliamo fornitori che si impegnano a non usare i tuoi contenuti per addestrare i modelli. La conservazione dipende dal servizio e dagli strumenti che usi."
                 ]
               },
               {
@@ -2511,9 +2480,9 @@
         "metaTitle": "Ricerca web - Documentazione Cognos",
         "metaDescription": "Su alcuni modelli, l'IA può cercare informazioni sul web mentre risponde e citare le sue fonti. Come attivarla e quanto costa.",
         "title": "Ricerca web",
-        "lead": "Su alcuni modelli, l'IA può cercare informazioni sul web mentre risponde, e citarne le fonti.",
+        "lead": "Su alcuni modelli, l'IA può cercare informazioni sul web mentre risponde, e citarne le fonti. La ricerca è disattivata per impostazione predefinita. Attivala per ogni messaggio in cui vuoi usarla. Il servizio di ricerca può conservare la richiesta.",
         "time": "2 min",
-        "updated": "22 luglio 2026",
+        "updated": "16 dicembre 2026",
         "sections": [
           {
             "heading": "Attivala",
@@ -2554,9 +2523,9 @@
       "temporary-conversations": {
         "navTitle": "Conversazioni temporanee",
         "metaTitle": "Conversazioni temporanee - Documentazione Cognos",
-        "metaDescription": "Una conversazione temporanea non viene mai salvata - i messaggi restano nel tuo browser finché non lo chiudi. Quando usarne una e in cosa differisce dai messaggi che scompaiono.",
+        "metaDescription": "La chat non compare nella cronologia. L’IA elabora quello che invii. Cognos e il fornitore elaborano il testo visibile per rispondere. Possono ricevere anche i messaggi e le risposte precedenti.",
         "title": "Conversazioni temporanee",
-        "lead": "Una conversazione temporanea non viene mai salvata. I messaggi restano nel tuo browser finché non lo chiudi.",
+        "lead": "La chat non compare nella cronologia. L’IA elabora quello che invii. Cognos e il fornitore elaborano il testo visibile per rispondere. Possono ricevere anche i messaggi e le risposte precedenti.",
         "time": "2 min",
         "updated": "22 luglio 2026",
         "sections": [
@@ -4275,8 +4244,8 @@
       }
     },
     "cta": {
-      "title": "Conversazioni che non possiamo leggere",
-      "body": "Cognos cifra le tue conversazioni prima che ci arrivino, quindi non conserviamo nessuna copia che possiamo leggere. Nulla da indicizzare, nulla che possa uscire, nulla da consegnare.",
+      "title": "Conserva la conversazione e la chiave.",
+      "body": "Il browser apre la chat salvata. Anche se disattivi l’oscuramento, Cognos non conserva una copia leggibile. Cognos e il fornitore elaborano il testo visibile per rispondere. Possono ricevere anche i messaggi e le risposte precedenti.",
       "action": "Prova Cognos"
     },
     "posts": {
@@ -4439,5 +4408,118 @@
         ]
       }
     }
+  },
+  "trust": {
+    "swiss": "Azienda svizzera",
+    "pq": "Protezione post-quantistica per le chat salvate",
+    "pqBody": "Combiniamo due metodi per proteggere le chiavi delle chat salvate. Uno è progettato per resistere agli attacchi dei futuri computer quantistici. Questa protezione riguarda i dati salvati. L’IA continua a elaborare il testo che invii.",
+    "encrypted": "Chat salvata e cifrata",
+    "storage": "Il browser apre la chat salvata. Anche se disattivi l’oscuramento, Cognos non conserva una copia leggibile.",
+    "processing": "Cognos e il fornitore elaborano il testo visibile per rispondere. Possono ricevere anche i messaggi e le risposte precedenti.",
+    "keys": "Chat IA cifrata con la tua chiave",
+    "models": "Usare più modelli di IA in una chat privata",
+    "policy": "Trattamento dei dati",
+    "legal": "Note legali",
+    "compare": "Confronta le opzioni di riservatezza",
+    "with": "Confronta con",
+    "difference": "Con Cognos, il browser decifra la cronologia anche con un account personale. Prova modelli di diversi fornitori nella stessa chat. Prima di cambiare, verifica il contesto.",
+    "control": "Mantieni il controllo delle chat.",
+    "privacy": "Confronto sulla privacy",
+    "company": "Chi gestisce Cognos?",
+    "sources": "Consulta le politiche dei fornitori",
+    "agents": {
+      "title": "Ti serve un assistente che agisca sul tuo computer?",
+      "body": "Al momento Cognos esegue meno operazioni sul tuo dispositivo. Puoi esaminare un’offerta senza dare accesso a un’intera cartella. Stiamo studiando come permetterti di approvare ogni azione e limitarne l’accesso ai dati."
+    },
+    "ownership": "I contenuti ti appartengono. Esporta le chat, imposta una scadenza o eliminale. Restano validi i diritti di terzi.",
+    "providers": "Cognos elabora le richieste in Germania e conserva le chat cifrate in Europa.",
+    "region": "Scegli dove viene eseguito il modello. Questa scelta non cambia il luogo in cui le chat sono salvate o quello in cui Cognos elabora le richieste.",
+    "preview": "Prima di cambiare modello, verifica cosa riceverà il nuovo fornitore.",
+    "switch": "Cambia modello. Mantieni il tuo spazio di lavoro.",
+    "intro": "Chiedi un secondo parere senza ricominciare. Scegli le regioni in cui possono operare i modelli di IA e conserva un’unica cronologia cifrata.",
+    "chatgpt": {
+      "title": "Nei piani personali di ChatGPT puoi disattivare l’addestramento. Un PIN permette di nascondere una chat. Business ed Enterprise escludono l’addestramento per impostazione predefinita. Le organizzazioni idonee possono gestire le proprie chiavi.",
+      "body": "In ChatGPT un browser può agire per te sui siti. Può essere utile per delegare attività online.",
+      "task": "Negoziare un rinnovo",
+      "example": "Un PIN può nascondere una chat su uno schermo condiviso. Chi può aprire l’offerta salvata? In Cognos puoi nascondere l’e-mail del cliente e lasciare visibile lo sconto per il calcolo. Il fornitore del modello vede lo sconto."
+    },
+    "claude": {
+      "title": "Claude ti permette di scegliere se contribuire a migliorare i modelli. Le chat in incognito sono escluse. I piani commerciali escludono l’addestramento per impostazione predefinita. Alcuni clienti Enterprise possono gestire le proprie chiavi.",
+      "body": "Claude Cowork può lavorare nelle cartelle che colleghi. Può essere utile se ti servono molti file locali.",
+      "task": "Rivedere un contratto",
+      "example": "Per verificare un termine di preavviso, incolla solo la clausola pertinente in una nuova chat di Cognos. Elimina nomi e riferimenti se necessario. Il modello può leggere la clausola anche se la chat salvata è cifrata."
+    },
+    "gemini": {
+      "title": "Gemini offre controlli per la cronologia e il miglioramento dei modelli. Le app collegate hanno regole proprie. Nei piani Workspace idonei, Google non usa i tuoi contenuti per addestrare modelli al di fuori del tuo dominio senza autorizzazione.",
+      "body": "Gemini può usare il contesto delle app Google collegate. È utile se lavori con Gmail o Drive.",
+      "task": "Rispondere a un cliente",
+      "example": "Per tenere separato il resto della posta in arrivo, incolla la domanda in Cognos. Controlla nomi e numeri d’ordine nella bozza. Il fornitore può leggere ciò che lasci visibile. Puoi scrivere la risposta senza collegare la tua casella di posta."
+    },
+    "vault": {
+      "heading": "Conserva la conversazione e la chiave.",
+      "lead": "Riprendi il lavoro da dove l’hai lasciato. Il browser decifra le chat salvate. Cognos non conserva una copia che possa leggere.",
+      "sections": [
+        {
+          "title": "Chi può aprire una chat salvata?",
+          "body": "Chi ottenesse una copia del database potrebbe vedere, per esempio, quando è stato creato un messaggio. Quella copia da sola non permetterebbe di leggere la trattativa o le clausole del contratto."
+        },
+        {
+          "title": "Basta reimpostare la password?",
+          "body": "La password serve per accedere. La Chiave dell’account apre le chat sul nuovo dispositivo. Conservala separatamente. Chi usa il browser sbloccato può leggere le chat. Blocca Cognos quando ti allontani."
+        },
+        {
+          "title": "Cosa succede ai dati visibili?",
+          "body": "Il fornitore ha bisogno delle cifre per verificare i prezzi. Lasciale per il calcolo o toglile prima dell’invio. Alcuni dati possono sfuggire al rilevamento. La cronologia resta cifrata in entrambi i casi."
+        },
+        {
+          "title": "Protezione post-quantistica per le chat salvate",
+          "body": "Combiniamo due metodi per proteggere le chiavi delle chat salvate. Uno è progettato per resistere agli attacchi dei futuri computer quantistici. Questa protezione riguarda i dati salvati. L’IA continua a elaborare il testo che invii."
+        },
+        {
+          "title": "I tuoi dati",
+          "body": "I contenuti ti appartengono. Esporta le chat, imposta una scadenza o eliminale. Restano validi i diritti di terzi."
+        }
+      ]
+    },
+    "multimodel": {
+      "heading": "Cambia modello. Mantieni il tuo spazio di lavoro.",
+      "lead": "Chiedi un secondo parere senza ricominciare. Scegli le regioni in cui possono operare i modelli di IA e conserva un’unica cronologia cifrata.",
+      "sections": [
+        {
+          "title": "Come cambio modello senza ripartire da zero?",
+          "body": "Chiedi a un modello di preparare un’offerta di rinnovo. Nella stessa chat scegli un secondo modello e chiedigli di cercare punti deboli. La cronologia fornisce il contesto senza dover incollare di nuovo il contratto."
+        },
+        {
+          "title": "Posso evitare di mostrare la prima bozza al secondo fornitore?",
+          "body": "Apri una nuova chat e incolla solo i passaggi da rivedere. Controlla prima le memorie e i file. Cambiare modello nella stessa chat può inviare i messaggi precedenti a un altro fornitore."
+        },
+        {
+          "title": "Cosa cambia se scelgo solo la Svizzera?",
+          "body": "L’elenco include solo i modelli con sede indicata in Svizzera. Una regione più ampia offre più scelta. La selezione riguarda il modello. Altre parti del servizio operano all’estero. Cognos elabora le richieste in Germania e conserva le chat cifrate in Europa."
+        },
+        {
+          "title": "Che cosa viene inviato insieme al messaggio?",
+          "body": "Cognos e il fornitore elaborano il testo visibile per rispondere. Possono ricevere anche i messaggi e le risposte precedenti. La ricerca sul web può inviare una richiesta basata su questa chat a un motore di ricerca. Si applicano le sue regole di conservazione."
+        }
+      ]
+    },
+    "data": {
+      "lead": "I modelli disponibili variano. Questi servizi sono esempi. Il gestore di un modello può essere diverso da chi lo ha creato. Verifica il fornitore e la regione prima di inviare.",
+      "processing": "Cognos non ha bisogno della Chiave dell’account per rispondere. Per rispondere o riassumere, il servizio elabora il messaggio, la cronologia pertinente e le risposte. I contenuti salvati sono cifrati. I registri tecnici includono identificativi dei modelli e conteggi di utilizzo.",
+      "handling": "Fornitori di modelli e conservazione",
+      "retention": "La conservazione zero riguarda il contenuto dei messaggi dopo l’elaborazione. Sono esclusi i dati dell’account, i conteggi di utilizzo e la fatturazione. L’uso per l’addestramento è una questione distinta.",
+      "providers": "Requesty indica che questi accessi escludono la conservazione e l’addestramento. I link spiegano condizioni ed eccezioni. Le impostazioni e i contratti determinano cosa si applica alla richiesta.",
+      "gateway": "Cognos sceglie i modelli consentiti in Requesty. Requesty inoltra la chat al gestore scelto. Le sue impostazioni di registrazione e cache sono distinte dalle condizioni del gestore.",
+      "azure": "Microsoft esclude richieste e risposte dall’addestramento. In base alla configurazione, sospetti abusi possono comportare conservazione e verifica umana.",
+      "aws": "AWS esclude l’addestramento. La conservazione dipende dal modello e dalle impostazioni dell’account. Per i contenuti segnalati valgono regole aggiuntive.",
+      "google": "Google richiede l’autorizzazione per addestrare i modelli con i dati dei clienti. Cache, controlli sugli abusi e strumenti per immagini hanno condizioni proprie. La ricerca standard di Google può conservare le query derivate e il contesto fino a tre giorni.",
+      "eu": "Nebius offre una modalità senza conservazione né addestramento. Inceptron esclude l’addestramento e di norma non conserva i messaggi. Il debug facoltativo può comportare una conservazione temporanea.",
+      "ch": "Per i modelli svizzeri forniti direttamente da Infomaniak, i termini dell’API limitano il trattamento alla richiesta ed escludono l’addestramento. I metadati di utilizzo sono conservati separatamente.",
+      "tools": "La ricerca è disattivata finché non la attivi per un messaggio. Gli allegati possono fornire testo o immagini. Verifica l’anteprima. Un motore di ricerca può ricevere una richiesta basata sulla chat.",
+      "search": "Ricerca sul web",
+      "training": "Scegliamo fornitori che si impegnano a non usare i tuoi contenuti per addestrare i modelli. La conservazione dipende dal servizio e dagli strumenti che usi.",
+      "updated": "Verificato"
+    },
+    "country": "Svizzera"
   }
 }

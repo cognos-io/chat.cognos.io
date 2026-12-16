@@ -2,113 +2,145 @@
 import bird from '@cognos/ui/bird.svg?raw';
 import Icon from './Icon.astro';
 import { signUpUrl } from '../config';
-import type { Translator } from '../i18n/ui';
+import { localizedPath, type Lang, type Translator } from '../i18n/ui';
 
 interface Props {
   t: Translator;
+  lang: Lang;
 }
-const { t } = Astro.props;
-const examples = [
-  { email: 'lea@example.com', phone: '+44 7700 900123', subject: 'invoice', emailId: 'A8F2KD', phoneId: 'K3M9QX' },
-  { email: 'jo@example.net', phone: '+44 7700 900321', subject: 'permit', emailId: 'P5N7BX', phoneId: 'L3K4NJ' },
-  { email: 'sam@example.org', phone: '+44 7700 900456', subject: 'project', emailId: 'H2V6JY', phoneId: 'E9S2MR' },
-];
+const { t, lang } = Astro.props;
+const [before, after] = t('hero.question').split('lea@example.com');
 ---
 
 <header class="hero" id="top">
   <div class="wrap hero__layout">
     <div class="hero__intro">
+      <a class="origin" href={localizedPath(lang, '/impressum')}>
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+          <path fill="#da291c" d="M0 0h20v20H0z" />
+          <path fill="var(--cog-shell-white)" d="M8 4h4v4h4v4h-4v4H8v-4H4V8h4Z"/>
+        </svg>
+        {t('trust.swiss')}
+      </a>
       <h1>{t('hero.title')}</h1>
       <p>{t('hero.lead')}</p>
     </div>
-    <div class="preview" role="group" aria-label={t('hero.example')} data-preview>
-      <div class="preview__screen">
-        <span class="preview__bird" set:html={bird} aria-hidden="true" />
-        {examples.map(({ email, phone, subject, emailId, phoneId }, index) => (
-          <div class="preview__message" hidden={index !== 0} data-message>
-            <div>{t('hero.ask')}{' '}
-              <button type="button" data-kind={t('hero.email')} aria-pressed="false">
-                <span class="preview__value">{email}</span>
-                <span class="preview__cover">[[PII_EMAIL_{emailId}]]</span>
-              </button>
-            </div>
-            <div>{t('hero.call')}{' '}
-              <button type="button" data-kind={t('hero.phone')} aria-pressed="false">
-                <span class="preview__value">{phone}</span>
-                <span class="preview__cover">[[PII_PHONE_{phoneId}]]</span>
-              </button>
-            </div>
-            <div>{t('hero.' + subject)}</div>
-          </div>
-        ))}
-        <div class="preview__hint" aria-live="polite" data-hint data-show={t('hero.show')} data-hide={t('hero.hide')}>{t('hero.show')}</div>
-      </div>
-      <div class="preview__controls">
-        <div class="preview__switch">
-          <button type="button" aria-pressed="false" data-draft>{t('hero.draft')}</button>
-          <button type="button" aria-pressed="true" data-provider>{t('redaction.ai')}</button>
-        </div>
-        <button type="button" data-next aria-label={t('hero.next')} title={t('hero.next')}>
-          <Icon name="RotateCcw" size={18} /><span>{t('hero.next')}</span>
-        </button>
-      </div>
-    </div>
     <div class="hero__actions">
-      <div class="hero__note" aria-live="polite">
-        {examples.map(({ subject }, index) => (
-          <p hidden={index !== 0} data-note>{t('hero.' + subject + 'Note')}</p>
-        ))}
-      </div>
       <a class="btn btn-primary btn-lg" href={signUpUrl('hero')} data-track="cta_click"
         data-track-location="hero" data-track-target="signup">
         {t('hero.ctaPrimary')} <Icon name="ArrowRight" size={18} />
       </a>
+      <details>
+        <summary>{t('trust.pq')}</summary>
+        <p>{t('trust.pqBody')}</p>
+        <a href={localizedPath(lang, '/encrypted-ai-chat')}>{t('trust.keys')}</a>
+      </details>
+    </div>
+    <div class="exchange exchange__chat work" role="group" aria-label={t('hero.case')} data-preview data-revealed>
+      <div class="exchange__header">
+        <strong>{t('hero.case')}</strong>
+        <span class="work__bird" aria-hidden="true" set:html={bird} />
+      </div>
+      <div class="work__choices" hidden>
+        {['draft','provider','saved'].map(view => (
+          <button type="button" data-view={view} aria-pressed={view === 'saved' ? 'true' : 'false'}>{t('hero.'+view)}</button>
+        ))}
+      </div>
+      <div class="work__body" aria-live="polite" aria-atomic="true">
+        <div class="exchange__message exchange__message--user">
+          {before}<mark>lea@example.com</mark>{after}
+        </div>
+        <div data-only="saved">
+          <strong>Cognos</strong>
+          <p>{t('hero.answer')}</p>
+          <strong class="work__status"><Icon name="Lock" size={15} /> {t('trust.encrypted')}</strong>
+          <p class="work__explain">{t('trust.storage')}</p>
+        </div>
+        <p data-only="draft" hidden>{t('hero.amount')}</p>
+        <p data-only="on" hidden>{t('hero.masked')}</p>
+        <p data-only="off" hidden>{t('hero.visible')}</p>
+        <p data-only="provider" class="work__explain" hidden>{t('trust.processing')}</p>
+      </div>
+      <label hidden><input type="checkbox" checked autocomplete="off" />{t('hero.protect')}</label>
       <small>{t('hero.example')}</small>
     </div>
   </div>
 </header>
 
 <script>
-  for (const preview of document.querySelectorAll<HTMLElement>('[data-preview]')) {
-    const messages = preview.querySelectorAll<HTMLElement>('[data-message]');
-    const notes = preview.closest('header')!.querySelectorAll<HTMLElement>('[data-note]');
-    const draft = preview.querySelector<HTMLButtonElement>('[data-draft]')!;
-    const provider = preview.querySelector<HTMLButtonElement>('[data-provider]')!;
-    const hint = preview.querySelector<HTMLElement>('[data-hint]')!;
-    let index = 0;
-
-    function update(show?: boolean) {
-      const buttons = Array.from(messages[index].querySelectorAll('button'));
-      if (show !== undefined) {
-        for (const button of buttons) button.ariaPressed = String(show);
-      }
-      const values = buttons.map((button) => button.ariaPressed === 'true');
-      preview.toggleAttribute('data-revealed', values.some(Boolean));
-      const allVisible = values.every(Boolean);
-      draft.ariaPressed = String(allVisible);
-      provider.ariaPressed = String(!values.some(Boolean));
-      hint.textContent = (allVisible ? hint.dataset.hide : hint.dataset.show)!;
-      for (const [i, button] of buttons.entries()) {
-        const value = button.querySelector<HTMLElement>('.preview__value')!;
-        const code = button.querySelector<HTMLElement>('.preview__cover')!;
-        button.setAttribute('aria-label', button.dataset.kind + ' ' + (values[i] ? value : code).textContent);
+  for (const demo of document.querySelectorAll<HTMLElement>('[data-preview]')) {
+    const checkbox = demo.querySelector('input')!;
+    const value = demo.querySelector('mark')!;
+    const original = value.textContent;
+    const choices = demo.querySelectorAll<HTMLButtonElement>('[data-view]');
+    function select(view: string) {
+      const masked = checkbox.checked && view === 'provider';
+      demo.toggleAttribute('data-codes', masked);
+      demo.toggleAttribute('data-revealed', !masked);
+      value.textContent = masked ? '[[PII_EMAIL_A8F2KD]]' : original;
+      for (const button of choices) button.ariaPressed = String(button.dataset.view === view);
+      for (const part of demo.querySelectorAll<HTMLElement>('[data-only]')) {
+        const show = part.dataset.only;
+        part.hidden = show !== view && !(view === 'provider' && show === (masked ? 'on' : 'off'));
       }
     }
-
-    for (const button of preview.querySelectorAll<HTMLButtonElement>('[data-message] button')) {
-      button.addEventListener('click', () => {
-        button.ariaPressed = String(button.ariaPressed !== 'true');
-        update();
-      });
-    }
-    update(false);
-    draft.addEventListener('click', () => update(true));
-    provider.addEventListener('click', () => update(false));
-    preview.querySelector('[data-next]')!.addEventListener('click', () => {
-      messages[index].hidden = notes[index].hidden = true;
-      index = (index + 1) % messages.length;
-      messages[index].hidden = notes[index].hidden = false;
-      update(false);
-    });
+    for (const button of choices) button.onclick = () => select(button.dataset.view!);
+    checkbox.onchange = () => select('provider');
+    demo.querySelector('label')!.hidden = false;
+    demo.querySelector<HTMLElement>('.work__choices')!.hidden = false;
   }
 </script>
+<style>
+  .origin, .work__status, .work label:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: var(--cog-space-100);
+    font-weight: var(--cog-fw-semibold);
+    font-size: var(--cog-fs-body);
+  }
+  .origin { width: fit-content; margin-bottom: var(--cog-space-250); }
+  .origin:hover, details a { text-decoration: underline; }
+  .hero__actions details { font-size: var(--cog-fs-body); }
+  .hero__actions summary { cursor: pointer; font-weight: var(--cog-fw-semibold); }
+  .hero__actions details p { margin-block: var(--cog-space-100); }
+  .work.exchange {
+    grid-area: preview;
+    margin: 0;
+    align-self: center;
+    gap: var(--cog-space-200);
+    overflow-wrap: anywhere;
+    padding: clamp(var(--cog-space-150), 2vw, var(--cog-space-300));
+  }
+  .work__bird { display: block; width: var(--cog-space-500); }
+  .work__bird :global(svg) { display: block; width: 100%; }
+  .work[data-revealed] :global(.wing) {
+    transform-origin: 85px 87px;
+    transform: translate(-5px,-14px) rotate(-149deg) scale(1.08);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .work__bird :global(.wing) { transition: transform var(--cog-dur-sheet) var(--ease); }
+  }
+  .work__choices:not([hidden]) { display: flex; flex-wrap: wrap; gap: var(--cog-space-050); }
+  .work__choices button {
+    font: inherit;
+    font-size: var(--cog-fs-body);
+    font-weight: var(--cog-fw-semibold);
+    padding: var(--cog-space-075) var(--cog-space-100);
+    border: var(--cog-border-width) solid transparent;
+    border-radius: var(--cog-radius-sm);
+    background: transparent;
+    color: inherit;
+    min-height: var(--cog-space-500);
+    cursor: pointer;
+  }
+  .work__choices [aria-pressed=true] { background: var(--cog-shell-yellow); color: var(--cog-shell-ink); }
+  .work__choices button:hover { border-color: currentColor; }
+  .work__body { line-height: var(--cog-lh-body); display: grid; gap: var(--cog-space-200); grid-template-columns: minmax(0, 1fr); }
+  .work__body p { margin: var(--cog-space-050) 0 0; }
+  .work__explain { font-size: var(--cog-fs-body); color: var(--ink-sub); }
+  .work__status { margin-block: var(--cog-space-200) var(--cog-space-050); }
+  .work label { cursor: pointer; min-height: var(--cog-space-500); }
+  .work input { accent-color: var(--cog-shell-ink); width: var(--cog-space-250); height: var(--cog-space-250); }
+  .work:has(input:not(:checked)) mark { background: none; box-shadow: none; padding: 0; }
+  .work :focus-visible, summary:focus-visible { outline: var(--cog-space-025) solid currentColor; outline-offset: var(--cog-space-025); }
+</style>

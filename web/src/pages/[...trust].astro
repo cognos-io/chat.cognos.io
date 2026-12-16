@@ -1,0 +1,52 @@
+---
+import {locales,localizedPath,useTranslations,type Lang} from '../i18n/ui';
+import {comparisons,trustPage,trustPaths} from '../lib/trust-pages';
+import {signUpUrl} from '../config';
+import TextPage from '../components/TextPage.astro';
+import Icon from '../components/Icon.astro';
+
+export function getStaticPaths(){
+  return locales.flatMap(lang=>trustPaths.map(path=>({
+    params:{trust:localizedPath(lang,path).slice(1)},props:{lang,path}
+  })));
+}
+
+interface Props {lang:Lang;path:string}
+const {lang,path}=Astro.props;
+const t=useTranslations(lang);
+const page=trustPage(path,t);
+const comparison=path.startsWith('/compare/');
+const notice=path==='/impressum'||path==='/data-processing';
+const dated=comparison||path==='/data-processing';
+const eyebrow=notice?t('footer.company.heading'):comparison?t('trust.privacy'):page.title;
+const tabs=comparison?Object.entries(comparisons).map(([id,label])=>({
+  label,href:localizedPath(lang,'/compare/'+id),current:path==='/compare/'+id
+})):undefined;
+---
+<TextPage lang={lang} path={path} t={t} title={page.title+' | Cognos'}
+  description={page.lead} eyebrow={eyebrow} heading={page.heading} lead={page.lead}
+  navLabel={eyebrow} tocLabel={t('pages.tocLabel')} tabs={tabs}
+  updatedLabel={dated?t('trust.data.updated'):undefined} updatedValue={dated?'2026-12-16':undefined}
+  asideItems={page.sections.map(({title},i)=>({label:title,href:'#section-'+(i+1)}))}>
+  {page.sections.map(({title,body,links},i)=>(
+    <section id={'section-'+(i+1)}>
+      <h2><span class="text-page__section-number">{i+1}</span>{title}</h2>
+      <p>{body}</p>
+      {links && <p class="sources">{Object.entries(links).map(([label,href])=>(
+        <a href={href}>{label} <Icon name="ArrowUpRight" size={15}/></a>
+      ))}</p>}
+    </section>
+  ))}
+  <div class="sources next">
+    {path!=='/data-processing' && <a href={localizedPath(lang,'/data-processing')}>{t('trust.policy')}</a>}
+    <a href={localizedPath(lang,'/privacy')}>{t('footer.company.privacy')}</a>
+    <a href={localizedPath(lang,'/subprocessors')}>{t('footer.company.subprocessors')}</a>
+    <a href={localizedPath(lang,'/security')}>{t('footer.company.security')}</a>
+  </div>
+  {!notice && <a class="btn btn-primary" href={signUpUrl('cta_individuals')} data-track="cta_click" data-track-location="cta_individuals" data-track-target="signup">{t('hero.ctaPrimary')} <Icon name="ArrowRight" size={16}/></a>}
+</TextPage>
+<style>
+  .sources { display:flex; flex-wrap:wrap; gap:var(--cog-space-100) var(--cog-space-250); }
+  .sources a { display:inline-flex; align-items:center; gap:var(--cog-space-050); overflow-wrap:anywhere; }
+  .next { margin-block:var(--cog-space-400); }
+</style>

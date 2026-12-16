@@ -13,6 +13,7 @@ import {
   mdSection,
 } from './markdown';
 import { resolveMedia } from './media';
+import { trustPage, trustPaths } from './trust-pages';
 
 // The map of every markdown twin: one entry per page, rendered per locale by
 // `src/pages/[...mdpath].md.ts` and indexed by `/llms.txt`.
@@ -287,26 +288,8 @@ const homeRoute: MdRoute = {
 
     return joinParts([
       inline(t('hero.lead'), lang),
-      bullets(Object.values(t.raw<Record<string, string>>('hero.assure') ?? {}), lang),
-
-      mdSection(
-        2,
-        inline(t('contrast.title'), lang),
-        joinParts([
-          inline(t('contrast.lead'), lang),
-          mdSection(
-            3,
-            inline(t('contrast.them.title'), lang),
-            bullets(t.raw<string[]>('contrast.them.items') ?? [], lang),
-          ),
-          mdSection(
-            3,
-            inline(t('contrast.us.title'), lang),
-            bullets(t.raw<string[]>('contrast.us.items') ?? [], lang),
-          ),
-        ]),
-      ),
-
+      mdSection(2, t('trust.pq'), t('trust.pqBody')),
+      mdSection(2, t('trust.compare'), t('trust.difference')),
       mdSection(
         2,
         inline(t('how.title'), lang),
@@ -527,6 +510,30 @@ const contactRoute: MdRoute = {
  */
 export const mdRoutes: MdRoute[] = [
   homeRoute,
+  ...trustPaths.map((path): MdRoute => ({
+    path,
+    group: path === '/impressum' || path === '/data-processing' ? 'legal' : 'main',
+    title: (t) => trustPage(path, t).heading,
+    description: (t) => trustPage(path, t).lead,
+    body: (t) => {
+      const { lead, sections } = trustPage(path, t);
+      return joinParts([
+        lead,
+        ...sections.map(({ title, body, links }) =>
+          mdSection(
+            2,
+            title,
+            joinParts([
+              body,
+              ...Object.entries(links ?? {}).map(
+                ([label, href]) => '[' + label + '](' + href + ')',
+              ),
+            ]),
+          ),
+        ),
+      ]);
+    },
+  })),
   aboutRoute,
   businessRoute,
   contactRoute,

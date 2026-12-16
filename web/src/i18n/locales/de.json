@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Cognos - Prüfe, was du sendest.",
-    "description": "Privater KI-Chat mit verschlüsselt gespeichertem Verlauf. Cognos versteckt erkannte persönliche Angaben vor dem Senden und nutzt geprüfte KI-Anbieter für Live-Antworten in deiner gewählten Region."
+    "title": "Privater KI-Chat für die Arbeit | Cognos",
+    "description": "Prüfe einen Vertrag oder überdenke deine Preise. Wähle aus mehreren KI-Modellen. Deine gespeicherten Chats sind verschlüsselt. Cognos kann sie nicht öffnen."
   },
   "nav": {
     "toggle": "Menü öffnen",
@@ -16,69 +16,35 @@
     "blog": "Blog"
   },
   "hero": {
-    "title": "Prüfe, was du sendest.",
-    "lead": "Cognos ersetzt erkannte E-Mail-Adressen und Telefonnummern durch Codes, bevor die Nachricht an die KI geht. Dein Browser setzt die Angaben in der Antwort wieder ein.",
-    "example": "Fiktives Beispiel. Es wird nichts gesendet.",
-    "ask": "Bitte",
-    "call": "um Rückruf unter",
-    "invoice": "zur Rechnung über 420 £.",
-    "permit": "zur Bewilligung A-17.",
-    "project": "zum Projekt Fink.",
-    "email": "E-Mail-Adresse",
-    "phone": "Telefonnummer",
-    "show": "Wähle einen Code, um das Original zu sehen.",
-    "hide": "Wähle eine Angabe, um sie wieder zu verbergen.",
+    "title": "KI für deine vertrauliche Arbeit.",
+    "lead": "Prüfe einen Vertrag oder überdenke deine Preise. Wähle aus mehreren KI-Modellen. Deine gespeicherten Chats sind verschlüsselt. Cognos kann sie nicht öffnen.",
+    "case": "Eine Preisfrage",
+    "question": "Sollen wir lea@example.com bei einer Verlängerung um zwei Jahre 15 % Rabatt anbieten?",
+    "answer": "Mit 15 % Rabatt bringen zwei Jahre so viel ein wie 20,4 Monate zum vollen Preis. Würde die Kundschaft ohnehin so lange bleiben?",
     "draft": "Dein Entwurf",
-    "next": "Anderes Beispiel",
-    "invoiceNote": "Die KI sieht den Betrag von 420 £, während sie antwortet. Prüfe vor dem Senden, ob du noch etwas ausblenden möchtest.",
-    "permitNote": "Die KI sieht die Bewilligungsnummer A-17, während sie antwortet. Prüfe vor dem Senden, ob du noch etwas ausblenden möchtest.",
-    "projectNote": "Die KI sieht den Namen «Projekt Fink», während sie antwortet. Prüfe vor dem Senden, ob du noch etwas ausblenden möchtest.",
-    "ctaPrimary": "Konto erstellen",
-    "assure": {
-      "zeroKnowledge": "Keine lesbare Kopie",
-      "swiss": "In der Schweiz oder in Europa",
-      "openProtocol": "Nie zum KI-Training genutzt"
-    }
-  },
-  "contrast": {
-    "eyebrow": "Der Unterschied",
-    "title": "Gleiche Frage. Ganz anderes Ergebnis.",
-    "lead": "Bei den meisten KIs ist Privatsphäre eine Einstellung, von der du hoffst, dass du sie gefunden hast. Bei Cognos ist sie einfach da.",
-    "them": {
-      "title": "Eine normale KI",
-      "items": [
-        "Behält deine Nachrichten - oft für immer",
-        "Nutzt sie, um ihr nächstes Modell zu trainieren",
-        "Mitarbeitende und Firmen können sie lesen",
-        "Kann herausgegeben werden, wenn ein Gericht es verlangt",
-        "Gespeichert, wer weiss wo"
-      ]
-    },
-    "us": {
-      "title": "Cognos",
-      "items": [
-        "<b>Bewahrt keine lesbare Kopie auf</b>",
-        "<b>Nie zum KI-Training genutzt</b>",
-        "<b>Nur du kannst deine Chats öffnen</b> - mit deinem Schlüssel",
-        "<b>Versteckt deine persönlichen Angaben</b>, bevor irgendetwas rausgeht",
-        "<b>Du wählst, wo KI-Modelle laufen dürfen</b>"
-      ]
-    }
+    "provider": "Was die KI sieht",
+    "saved": "Dein gespeicherter Chat",
+    "masked": "Dein Browser ersetzt die E-Mail-Adresse durch einen Code. Rabatt und Laufzeit bleiben sichtbar. Prüfe, ob etwas übersehen wurde.",
+    "visible": "Die ganze Frage geht an Cognos und den Modellanbieter. Gespeicherte Chats bleiben verschlüsselt.",
+    "protect": "E-Mail-Adresse vor der KI verbergen",
+    "amount": "Die KI kann die 15 % verwenden. Du kannst die Zahl vorher entfernen.",
+    "example": "Fiktives Beispiel. Es wird nichts gesendet.",
+    "ctaPrimary": "Konto erstellen"
   },
   "how": {
     "title": "So funktioniert's",
     "steps": [
       {
-        "title": "Schreib wie gewohnt",
-        "body": "Bei aktiver Schwärzung prüft Cognos deinen Entwurf im Browser. Lies ihn vor dem Senden durch. Cognos kann Angaben übersehen."
+        "title": "Modell wählen",
+        "body": "Hol eine zweite Meinung ein, ohne neu anzufangen. Bestimme, in welchen Regionen deine KI-Modelle laufen dürfen. Dein Chatverlauf bleibt verschlüsselt."
       },
       {
-        "title": "Weniger an die KI senden",
-        "body": "Cognos ersetzt erkannte Angaben durch Codes. Cognos und der KI-Anbieter nutzen den übrigen Text für deine Antwort."
+        "title": "Beim Fragen",
+        "body": "Cognos und der Anbieter verarbeiten den sichtbaren Text für die Antwort. Frühere Nachrichten und Antworten können mitgesendet werden."
       },
       {
-        "title": "Mit den richtigen Angaben antworten",
-        "body": "Dein Browser setzt die Angaben in die Antwort ein. Gespeicherte Chats sind verschlüsselt. Cognos behält keine lesbare Kopie."
+        "title": "Beim Speichern",
+        "body": "Dein Browser öffnet den gespeicherten Chat. Auch ohne Schwärzung behält Cognos keine lesbare Kopie."
       }
     ]
   },
@@ -181,33 +147,33 @@
   },
   "features": {
     "eyebrow": "Das bekommst du",
-    "title": "Privatsphäre, die du wirklich siehst",
-    "lead": "Einfache Regler, die dein Leben dir überlassen.",
+    "title": "Behalte die Kontrolle über deine Chats.",
+    "lead": "Hol eine zweite Meinung ein, ohne neu anzufangen. Bestimme, in welchen Regionen deine KI-Modelle laufen dürfen. Dein Chatverlauf bleibt verschlüsselt.",
     "items": [
       {
         "title": "Nichts Lesbares bleibt zurück",
         "body": "Wir speichern Chat-Inhalte in einer Form, die wir nicht lesen können. Konto-, Abrechnungs- und Betriebsdaten werden getrennt aufbewahrt, soweit sie für den Dienst nötig sind."
       },
       {
-        "title": "Deine Angaben, automatisch versteckt",
+        "title": "Erkannte Angaben ausblenden",
         "body": "Cognos versteckt erkannte E-Mails, Bankdaten, Ausweisnummern und Passwörter vor dem Senden. Prüfe die Vorschau, denn die Erkennung findet vielleicht nicht alles."
       },
       {
         "title": "Wähle, wo die KI läuft",
         "body": "Wähle die Schweiz, um nur KI-Modelle zu nutzen, die in der Schweiz laufen.",
-        "pills": ["Schweiz", "Europa", "Kein Training"]
+        "pills": ["Schweiz", "Europa", "Modellwahl"]
       },
       {
         "title": "Nachrichten, die sich selbst löschen",
-        "body": "Stell einen Timer und dein Chat verschwindet - von deinem Gerät und bei uns. Weg ist weg."
+        "body": "Deine Inhalte gehören dir. Du kannst Chats exportieren, automatisch löschen lassen oder selbst löschen. Rechte Dritter bleiben bestehen."
       },
       {
         "title": "Inkognito-Modus",
-        "body": "Starte einen Chat, der nie gespeichert wird. Schliess ihn, und nichts bleibt zurück."
+        "body": "Der Chat erscheint nicht im Verlauf. Die KI verarbeitet deine Nachricht trotzdem."
       },
       {
         "title": "Dein Schlüssel, deine Daten",
-        "body": "Nur dein Schlüssel öffnet deine Chats. Passwort vergessen? Setz es zurück - deine Chats bleiben sicher."
+        "body": "Bewahre deinen Account-Schlüssel sicher auf. Du brauchst ihn, um deine Chats auf einem neuen Gerät zu öffnen. Wir können ihn nicht ersetzen."
       }
     ]
   },
@@ -253,23 +219,23 @@
   "security": {
     "eyebrow": "Die Kurzfassung",
     "title": "Du behältst die Kontrolle.",
-    "lead": "Kein Kleingedrucktes. Hier ist genau, was wir mit deinen Chats tun - und was nicht.",
+    "lead": "Deine Arbeit bleibt verschlüsselt gespeichert.",
     "items": [
       {
-        "title": "Wir bewahren keine lesbare Kopie auf",
-        "body": "Deine Chats werden weggeschlossen gespeichert. Wir behalten nie eine Version, die wir - oder sonst jemand - lesen können."
+        "title": "Verschlüsselt gespeichert",
+        "body": "Dein Browser öffnet den gespeicherten Chat. Auch ohne Schwärzung behält Cognos keine lesbare Kopie."
       },
       {
-        "title": "Nie zum KI-Training genutzt",
-        "body": "Deine Worte trainieren niemandes Modell. Nicht unseres, nicht das der KI. Nie."
+        "title": "Modellanbieter und Speicherung",
+        "body": "Wir wählen Anbieter, die sich verpflichten, deine Inhalte nicht zum Training zu nutzen. Die Speicherdauer hängt vom Dienst und den Werkzeugen ab."
       },
       {
         "title": "Wo deine Chats gespeichert sind",
         "body": "Cognos betreibt den Hauptdienst in Deutschland und speichert verschlüsselte Chats in Europa. Die Wahl der KI-Region ändert den Speicherort nicht."
       },
       {
-        "title": "Nur du hast den Schlüssel",
-        "body": "Deine Chats öffnen sich allein mit deinem Schlüssel - und du kannst alles löschen, wann immer du willst."
+        "title": "Post-Quanten-Schutz für gespeicherte Chats",
+        "body": "Wir kombinieren zwei Verfahren, um die Schlüssel deiner gespeicherten Chats zu schützen. Eines davon soll Angriffen künftiger Quantencomputer standhalten. Das schützt die gespeicherten Daten. Die KI verarbeitet weiterhin den gesendeten Text."
       }
     ]
   },
@@ -277,12 +243,12 @@
     "titleBefore": "Hör auf, dein Privatleben der KI zu überlassen.",
     "titleMake": "Fang an, es",
     "titleEm": "zu schützen.",
-    "lead": "Stell die Fragen, die du nie in einen normalen Chatbot tippen würdest. Mit Cognos bleiben sie dein.",
+    "lead": "Mach dort weiter, wo du aufgehört hast. Dein Browser entschlüsselt gespeicherte Chats. Bei Cognos bleibt keine lesbare Kopie.",
     "individuals": "Loslegen",
     "business": "Für Unternehmen"
   },
   "footer": {
-    "desc": "Private KI. Wir bewahren keine lesbare Kopie deiner Chats auf - nur du hast den Schlüssel.",
+    "desc": "Mach dort weiter, wo du aufgehört hast. Dein Browser entschlüsselt gespeicherte Chats. Bei Cognos bleibt keine lesbare Kopie.",
     "product": {
       "heading": "Produkt",
       "features": "Funktionen",
@@ -1098,7 +1064,7 @@
                 "Hosting- und Backup-Anbieter verarbeiten vor allem gespeicherte Daten, die verschlüsselt bleiben, sowie technische Angaben wie Zeitstempel",
                 "der Zahlungsanbieter verarbeitet Zahlungs- und Rechnungsdaten",
                 "der E-Mail-Anbieter verarbeitet deine E-Mail-Adresse und die E-Mails, die wir dir senden",
-                "KI-Anbieter verarbeiten deine Nachricht und ihre Antwort, während die KI antwortet - der einzige Moment, in dem deine Nachricht lesbar ist, und sie wird danach nie aufbewahrt"
+                "Cognos und der Anbieter verarbeiten den sichtbaren Text für die Antwort. Frühere Nachrichten und Antworten können mitgesendet werden. Wir wählen Anbieter, die sich verpflichten, deine Inhalte nicht zum Training zu nutzen. Die Speicherdauer hängt vom Dienst und den Werkzeugen ab."
               ]
             },
             {
@@ -1153,21 +1119,21 @@
                     "Schweizer KI-Modelle",
                     "Deine Nachricht und ihre Antwort, während die KI arbeitet",
                     "Schweiz",
-                    "Kurz, während die KI antwortet"
+                    "<a href=\"/de/data-processing\">Datenverarbeitung</a>"
                   ],
                   [
                     "Requesty",
                     "KI-Gateway",
                     "Deine Nachricht, ihre Antwort und Modelldaten",
                     "EU / UK",
-                    "Kurz, während die KI antwortet"
+                    "<a href=\"/de/data-processing\">Datenverarbeitung</a>"
                   ],
                   [
                     "KI-Anbieter über Requesty",
                     "KI-Antworten",
                     "Deine Nachricht und ihre Antwort, während die KI arbeitet",
-                    "EU",
-                    "Kurz, während die KI antwortet"
+                    "Je nach Modell",
+                    "<a href=\"/de/data-processing\">Datenverarbeitung</a>"
                   ],
                   [
                     "Plausible",
@@ -1244,7 +1210,7 @@
               "ul": [
                 "<b>Dein Gerät</b> hält die Schlüssel. Deine Chats werden hier entschlüsselt und gelesen, nirgendwo sonst.",
                 "<b>Unsere Server</b> speichern deine Chats verschlüsselt, geben deine Nachricht an die KI weiter und verschlüsseln die Antwort wieder. Sie behalten nie eine für uns lesbare Kopie.",
-                "<b>Der geprüfte KI-Anbieter</b> erhält deine Nachricht, während er antwortet. Wir deaktivieren die Speicherung beim Anbieter und prüfen dies vor der Freigabe."
+                "Cognos und der Anbieter verarbeiten den sichtbaren Text für die Antwort. Frühere Nachrichten und Antworten können mitgesendet werden. Wir wählen Anbieter, die sich verpflichten, deine Inhalte nicht zum Training zu nutzen. Die Speicherdauer hängt vom Dienst und den Werkzeugen ab."
               ]
             }
           ]
@@ -1257,6 +1223,9 @@
             },
             {
               "p": "Nur dein Schlüssel kann es wieder öffnen, und das geschieht auf deinem Gerät, wenn du dich anmeldest."
+            },
+            {
+              "p": "<b>Post-Quanten-Schutz für gespeicherte Chats</b>. Wir kombinieren zwei Verfahren, um die Schlüssel deiner gespeicherten Chats zu schützen. Eines davon soll Angriffen künftiger Quantencomputer standhalten. Das schützt die gespeicherten Daten. Die KI verarbeitet weiterhin den gesendeten Text."
             }
           ]
         },
@@ -1284,7 +1253,7 @@
               "p": "Wir können deine gespeicherten Chats, Titel, Zusammenfassungen, Erinnerungen oder Dateien nicht aus dem Speicher lesen. Sie bleiben mit einem Schlüssel verschlüsselt, den wir nicht besitzen."
             },
             {
-              "p": "Bevor deine Nachricht dein Gerät verlässt, verbirgt Cognos ausserdem gängige persönliche Angaben - wie E-Mails, Telefonnummern, Bankdaten und Ausweisnummern - hinter Platzhaltern, sodass die KI mit Platzhaltern statt mit den echten Werten arbeitet."
+              "p": "Bei aktiver Schwärzung prüft Cognos deinen Entwurf im Browser. Lies ihn vor dem Senden durch. Cognos kann Angaben übersehen. Gespeicherte Chats bleiben auch ohne Schwärzung verschlüsselt."
             }
           ]
         },
@@ -1314,7 +1283,7 @@
           "heading": "Unabhängige Prüfung",
           "blocks": [
             {
-              "p": "Die Teile von Cognos, die deine Daten verarbeiten, stehen zur Einsicht offen, sodass du überprüfen kannst, was wir tun, statt uns beim Wort zu nehmen."
+              "p": "<a href=\"/de/data-processing\">Datenverarbeitung</a>"
             },
             {
               "p": "Cognos hat noch kein formelles, unabhängiges Sicherheitsaudit abgeschlossen. Wir sagen es hier klar, sobald sich das ändert."
@@ -1329,7 +1298,7 @@
             },
             {
               "ul": [
-                "Während die KI antwortet, muss deine Nachricht für unsere Systeme und den KI-Anbieter lesbar sein. Das ist der einzige Moment, in dem sie nicht verschlüsselt ist, und sie wird danach nie aufbewahrt.",
+                "Cognos braucht deinen Account-Schlüssel nie für eine Antwort. Bei Antworten und Zusammenfassungen verarbeitet der Dienst deine Nachricht, den relevanten Verlauf und die Antworten. Gespeicherte Inhalte sind verschlüsselt. Betriebsdaten umfassen Modellkennungen und Nutzungszahlen.",
                 "Das Verbergen persönlicher Angaben erfolgt automatisch, ist aber nach bestem Bemühen - es erfasst gängige Dinge wie E-Mails und Kartennummern, aber nicht alles.",
                 "Wenn jemand an dein entsperrtes Gerät gelangt, kann er sehen, was du siehst. Sperren oder Abmelden schützt ein Gerät, von dem du dich entfernt hast.",
                 "Verlierst du deinen Account Key, können deine Chats nicht wiederhergestellt werden."
@@ -1437,10 +1406,10 @@
     },
     "business": {
       "metaTitle": "Cognos für Unternehmen - private KI bei der Arbeit",
-      "metaDescription": "Nutze KI für Kundenarbeit, ohne Kundendaten aus der Hand zu geben. Chats werden in einer Form gespeichert, die wir nicht lesen können - in der Schweiz oder in Europa, und nie zum KI-Training genutzt.",
+      "metaDescription": "Prüfe einen Vertrag oder überdenke deine Preise. Wähle aus mehreren KI-Modellen. Deine gespeicherten Chats sind verschlüsselt. Cognos kann sie nicht öffnen.",
       "eyebrow": "Cognos für Unternehmen",
-      "title": "KI, die deine Kundschaft absegnen würde.",
-      "lead": "Dein Team will längst mit KI arbeiten. Die Frage ist, wo die Angaben deiner Kundschaft landen. Bei Cognos werden Chats in einer Form gespeichert, die wir nicht lesen können - in der Schweiz oder in Europa, und nie zum KI-Training genutzt.",
+      "title": "Privater KI-Chat für die Arbeit",
+      "lead": "Prüfe einen Vertrag oder überdenke deine Preise. Wähle aus mehreren KI-Modellen. Deine gespeicherten Chats sind verschlüsselt. Cognos kann sie nicht öffnen.",
       "who": {
         "eyebrow": "Für wen es ist",
         "title": "Gebaut für Arbeit, die von Vertraulichkeit lebt",
@@ -1452,30 +1421,30 @@
           },
           {
             "title": "Treuhand & Buchhaltung",
-            "body": "Arbeite mit Zahlen und Abschlüssen - Namen, Kontodaten und andere Angaben werden versteckt, bevor etwas rausgeht."
+            "body": "Um deine Preise zu prüfen, braucht der Anbieter die Zahlen. Lass sie für die Berechnung stehen oder entferne sie vor dem Senden. Die Schwärzung kann Angaben übersehen. Dein gespeicherter Verlauf bleibt in beiden Fällen verschlüsselt."
           },
           {
             "title": "Gesundheitswesen",
-            "body": "Schreib Notizen, Briefe und Berichte, während Patientenangaben versteckt bleiben und keine lesbare Kopie des Chats aufbewahrt wird."
+            "body": "Teile nur die Angaben, die das Modell braucht. Bei aktiver Schwärzung prüft Cognos deinen Entwurf im Browser. Lies ihn vor dem Senden durch. Cognos kann Angaben übersehen."
           },
           {
             "title": "Agenturen & Beratungen",
-            "body": "Nutz KI für Kundenprojekte, ohne dass deren Pläne in irgendwelchen Trainingsdaten landen."
+            "body": "Hol eine zweite Meinung ein, ohne neu anzufangen. Bestimme, in welchen Regionen deine KI-Modelle laufen dürfen. Dein Chatverlauf bleibt verschlüsselt."
           }
         ]
       },
       "why": {
         "eyebrow": "Warum Cognos bei der Arbeit",
-        "title": "Die gleiche KI. Ohne das Risiko.",
+        "title": "Behalte den Chat und den Schlüssel.",
         "body": [
-          "Die meisten KI-Tools behalten, was dein Team tippt - und können es lesen. Damit wird jeder eingefügte Vertrag, jede Patientennotiz und jede Kunden-E-Mail zum Risiko. Cognos macht es andersherum: Wir bewahren keine lesbare Kopie der Chats deines Teams auf, und persönliche Angaben werden versteckt, bevor eine Nachricht überhaupt rausgeht.",
-          "Deine Wahl legt fest, wo KI-Modelle laufen dürfen. Cognos verarbeitet Anfragen in Deutschland und speichert verschlüsselte Chats in Europa."
+          "Cognos und der Anbieter verarbeiten den sichtbaren Text für die Antwort. Frühere Nachrichten und Antworten können mitgesendet werden.",
+          "Cognos verarbeitet Anfragen in Deutschland und speichert verschlüsselte Chats in Europa."
         ],
         "points": [
-          "<b>Keine lesbare Kopie bei uns</b> - die Chats jeder Person öffnen sich allein mit ihrem Schlüssel",
-          "<b>Kundendaten automatisch versteckt</b>, bevor etwas rausgeht",
-          "<b>Du wählst, wo KI-Modelle laufen dürfen</b>",
-          "<b>Nie zum KI-Training genutzt</b> - weder für unseres noch für irgendein anderes"
+          "Dein Browser öffnet den gespeicherten Chat. Auch ohne Schwärzung behält Cognos keine lesbare Kopie.",
+          "Bei aktiver Schwärzung prüft Cognos deinen Entwurf im Browser. Lies ihn vor dem Senden durch. Cognos kann Angaben übersehen.",
+          "Wähle, wo das Modell läuft. Das ändert weder den Speicherort deiner Chats noch den Ort, an dem Cognos Anfragen verarbeitet.",
+          "Wir wählen Anbieter, die sich verpflichten, deine Inhalte nicht zum Training zu nutzen. Die Speicherdauer hängt vom Dienst und den Werkzeugen ab."
         ]
       },
       "pricing": {
@@ -1534,7 +1503,7 @@
       ],
       "pgp": "PGP verfügbar",
       "location": {
-        "title": "Zürich, Schweiz",
+        "title": "Schweizer Unternehmen",
         "body": "Climacrux GmbH · Ein Schweizer Unternehmen, das Software für eine bessere Welt entwickelt."
       },
       "hours": {
@@ -1712,7 +1681,7 @@
                 "ul": [
                   "<b>Dein Gerät</b> hält die Schlüssel. Deine Chats werden nur hier entsperrt und gelesen, sonst nirgends.",
                   "<b>Unsere Server</b> speichern deine Chats verschlossen und leiten deine Nachricht an die KI weiter. Sie behalten nie eine für uns lesbare Kopie.",
-                  "<b>Der zugelassene KI-Anbieter</b> sieht deine Nachricht nur, während er eine Antwort verfasst. Wir verpflichten Anbieter, sie nicht zum Training zu verwenden."
+                  "Cognos und der Anbieter verarbeiten den sichtbaren Text für die Antwort. Frühere Nachrichten und Antworten können mitgesendet werden. Wir wählen Anbieter, die sich verpflichten, deine Inhalte nicht zum Training zu nutzen. Die Speicherdauer hängt vom Dienst und den Werkzeugen ab."
                 ]
               },
               {
@@ -2508,9 +2477,9 @@
         "metaTitle": "Websuche - Cognos-Dokumentation",
         "metaDescription": "Bei manchen Modellen kann die KI beim Antworten im Web nachschlagen und ihre Quellen angeben. Wie du sie aktivierst und was sie kostet.",
         "title": "Websuche",
-        "lead": "Bei manchen Modellen kann die KI beim Antworten im Web nachschlagen und ihre Quellen angeben.",
+        "lead": "Bei manchen Modellen kann die KI beim Antworten im Web nachschlagen und ihre Quellen angeben. Die Suche ist standardmässig aus. Aktiviere sie für jede Nachricht einzeln. Der Suchdienst kann die Suchanfrage speichern.",
         "time": "2 Min.",
-        "updated": "22. Juli 2026",
+        "updated": "16. Dezember 2026",
         "sections": [
           {
             "heading": "Aktivieren",
@@ -2551,9 +2520,9 @@
       "temporary-conversations": {
         "navTitle": "Temporäre Konversationen",
         "metaTitle": "Temporäre Konversationen - Cognos-Dokumentation",
-        "metaDescription": "Eine temporäre Konversation wird nie gespeichert - Nachrichten bleiben in deinem Browser, bis du ihn schliesst. Wann du sie nutzt und wie sie sich von verschwindenden Nachrichten unterscheidet.",
+        "metaDescription": "Der Chat erscheint nicht im Verlauf. Die KI verarbeitet deine Nachricht trotzdem. Cognos und der Anbieter verarbeiten den sichtbaren Text für die Antwort. Frühere Nachrichten und Antworten können mitgesendet werden.",
         "title": "Temporäre Konversationen",
-        "lead": "Eine temporäre Konversation wird nie gespeichert. Nachrichten bleiben in deinem Browser, bis du ihn schliesst.",
+        "lead": "Der Chat erscheint nicht im Verlauf. Die KI verarbeitet deine Nachricht trotzdem. Cognos und der Anbieter verarbeiten den sichtbaren Text für die Antwort. Frühere Nachrichten und Antworten können mitgesendet werden.",
         "time": "2 Min.",
         "updated": "22. Juli 2026",
         "sections": [
@@ -4276,8 +4245,8 @@
       }
     },
     "cta": {
-      "title": "Chats, die wir nicht lesen können",
-      "body": "Cognos verschlüsselt deine Unterhaltungen, bevor sie bei uns ankommen - wir bewahren keine Kopie auf, die wir lesen können. Nichts zu indexieren, nichts, was auslaufen kann, nichts zum Herausgeben.",
+      "title": "Behalte den Chat und den Schlüssel.",
+      "body": "Dein Browser öffnet den gespeicherten Chat. Auch ohne Schwärzung behält Cognos keine lesbare Kopie. Cognos und der Anbieter verarbeiten den sichtbaren Text für die Antwort. Frühere Nachrichten und Antworten können mitgesendet werden.",
       "action": "Cognos ausprobieren"
     },
     "posts": {
@@ -4440,5 +4409,118 @@
         ]
       }
     }
+  },
+  "trust": {
+    "swiss": "Schweizer Unternehmen",
+    "pq": "Post-Quanten-Schutz für gespeicherte Chats",
+    "pqBody": "Wir kombinieren zwei Verfahren, um die Schlüssel deiner gespeicherten Chats zu schützen. Eines davon soll Angriffen künftiger Quantencomputer standhalten. Das schützt die gespeicherten Daten. Die KI verarbeitet weiterhin den gesendeten Text.",
+    "encrypted": "Verschlüsselt gespeichert",
+    "storage": "Dein Browser öffnet den gespeicherten Chat. Auch ohne Schwärzung behält Cognos keine lesbare Kopie.",
+    "processing": "Cognos und der Anbieter verarbeiten den sichtbaren Text für die Antwort. Frühere Nachrichten und Antworten können mitgesendet werden.",
+    "keys": "Verschlüsselter KI-Chat mit eigenem Schlüssel",
+    "models": "Mehrere KI-Modelle in einem privaten Chat nutzen",
+    "policy": "Datenverarbeitung",
+    "legal": "Impressum",
+    "compare": "Datenschutz vergleichen",
+    "with": "Vergleich mit",
+    "difference": "Bei Cognos öffnet dein Browser deinen gespeicherten Verlauf schon mit einem privaten Konto. Du kannst im selben Chat Modelle verschiedener Anbieter nutzen. Prüfe vor dem Wechsel den Kontext.",
+    "control": "Behalte die Kontrolle über deine Chats.",
+    "privacy": "Datenschutz im Vergleich",
+    "company": "Wer betreibt Cognos?",
+    "sources": "Richtlinien der Anbieter ansehen",
+    "agents": {
+      "title": "Soll ein Assistent auf deinem Computer handeln?",
+      "body": "Cognos führt derzeit weniger Aktionen auf deinem Gerät aus. Du kannst eine Offerte prüfen, ohne einen ganzen Ordner freizugeben. Wir untersuchen, wie du jede Aktion einzeln erlauben und ihren Zugriff begrenzen kannst."
+    },
+    "ownership": "Deine Inhalte gehören dir. Du kannst Chats exportieren, automatisch löschen lassen oder selbst löschen. Rechte Dritter bleiben bestehen.",
+    "providers": "Cognos verarbeitet Anfragen in Deutschland und speichert verschlüsselte Chats in Europa.",
+    "region": "Wähle, wo das Modell läuft. Das ändert weder den Speicherort deiner Chats noch den Ort, an dem Cognos Anfragen verarbeitet.",
+    "preview": "Prüfe vor dem Modellwechsel, welche Angaben der neue Anbieter erhält.",
+    "switch": "Wechsle das Modell. Deine Arbeit bleibt hier.",
+    "intro": "Hol eine zweite Meinung ein, ohne neu anzufangen. Bestimme, in welchen Regionen deine KI-Modelle laufen dürfen. Dein Chatverlauf bleibt verschlüsselt.",
+    "chatgpt": {
+      "title": "Bei privaten ChatGPT-Konten kannst du das Training ausschalten. Eine PIN kann einzelne Chats verbergen. Bei Business und Enterprise ist Training standardmässig aus. Berechtigte Organisationen können Schlüssel selbst verwalten.",
+      "body": "In ChatGPT kann ein Browser für dich auf Websites handeln. Das ist praktisch, wenn du Aufgaben online erledigen lassen möchtest.",
+      "task": "Eine Verlängerung aushandeln",
+      "example": "Eine PIN kann einen Chat auf einem geteilten Bildschirm verbergen. Aber wer kann das gespeicherte Angebot öffnen? In Cognos kannst du die E-Mail-Adresse ausblenden und den Rabatt für die Berechnung stehen lassen. Der Modellanbieter sieht den Rabatt."
+    },
+    "claude": {
+      "title": "Bei Claude entscheidest du, ob du zur Modellverbesserung beiträgst. Inkognito-Chats sind davon ausgenommen. Bei Geschäftskonten ist Training standardmässig aus. Manche Enterprise-Kunden können eigene Schlüssel verwalten.",
+      "body": "Claude Cowork kann mit freigegebenen Ordnern arbeiten. Das kann bei vielen lokalen Dateien helfen.",
+      "task": "Einen Vertrag prüfen",
+      "example": "Kopiere für die Prüfung einer Kündigungsfrist nur die entsprechende Klausel in einen neuen Cognos-Chat. Entferne bei Bedarf Namen und Referenzen. Das Modell kann die Klausel lesen, auch wenn der gespeicherte Chat verschlüsselt ist."
+    },
+    "gemini": {
+      "title": "Bei Gemini kannst du Verlauf und Modellverbesserung steuern. Verbundene Apps haben eigene Regeln. Bei berechtigten Workspace-Abos trainiert Google ohne Erlaubnis keine Modelle ausserhalb deiner Domain mit deinen Inhalten.",
+      "body": "Gemini kann Informationen aus verbundenen Google-Apps nutzen. Das hilft bei der Arbeit mit Gmail oder Drive.",
+      "task": "Eine Kundenanfrage beantworten",
+      "example": "Kopiere nur die Frage in Cognos, wenn du den restlichen Posteingang für dich behalten möchtest. Prüfe den Entwurf auf Namen und Bestellnummern. Der Anbieter sieht alle Angaben, die du stehen lässt. Für die Antwort musst du dein Postfach nicht verbinden."
+    },
+    "vault": {
+      "heading": "Behalte den Chat und den Schlüssel.",
+      "lead": "Mach dort weiter, wo du aufgehört hast. Dein Browser entschlüsselt gespeicherte Chats. Bei Cognos bleibt keine lesbare Kopie.",
+      "sections": [
+        {
+          "title": "Wer kann einen gespeicherten KI-Chat öffnen?",
+          "body": "Mit einer Kopie der Datenbank könnte jemand etwa sehen, wann eine Nachricht erstellt wurde. Die Verhandlung oder die Vertragsbedingungen könnte diese Person aus der Kopie allein nicht lesen."
+        },
+        {
+          "title": "Reicht es, mein Passwort zurückzusetzen?",
+          "body": "Dein Passwort meldet dich an. Dein Account-Schlüssel öffnet gespeicherte Arbeit auf einem neuen Gerät. Bewahre ihn getrennt davon auf. Wer deinen entsperrten Browser benutzt, kann die Chats lesen. Sperre Cognos, wenn du weggehst."
+        },
+        {
+          "title": "Was passiert mit sichtbaren Angaben?",
+          "body": "Um deine Preise zu prüfen, braucht der Anbieter die Zahlen. Lass sie für die Berechnung stehen oder entferne sie vor dem Senden. Die Schwärzung kann Angaben übersehen. Dein gespeicherter Verlauf bleibt in beiden Fällen verschlüsselt."
+        },
+        {
+          "title": "Post-Quanten-Schutz für gespeicherte Chats",
+          "body": "Wir kombinieren zwei Verfahren, um die Schlüssel deiner gespeicherten Chats zu schützen. Eines davon soll Angriffen künftiger Quantencomputer standhalten. Das schützt die gespeicherten Daten. Die KI verarbeitet weiterhin den gesendeten Text."
+        },
+        {
+          "title": "Deine Daten",
+          "body": "Deine Inhalte gehören dir. Du kannst Chats exportieren, automatisch löschen lassen oder selbst löschen. Rechte Dritter bleiben bestehen."
+        }
+      ]
+    },
+    "multimodel": {
+      "heading": "Wechsle das Modell. Deine Arbeit bleibt hier.",
+      "lead": "Hol eine zweite Meinung ein, ohne neu anzufangen. Bestimme, in welchen Regionen deine KI-Modelle laufen dürfen. Dein Chatverlauf bleibt verschlüsselt.",
+      "sections": [
+        {
+          "title": "Wie wechsle ich das KI-Modell, ohne neu anzufangen?",
+          "body": "Lass ein Modell eine Offerte für die Vertragsverlängerung entwerfen. Öffne im selben Chat die Modellwahl und bitte ein zweites Modell, Schwachstellen zu suchen. Der Verlauf liefert den Kontext. Du musst den Vertrag nicht erneut einfügen."
+        },
+        {
+          "title": "Kann ich den ersten Entwurf vor dem zweiten Anbieter verbergen?",
+          "body": "Öffne einen neuen Chat und füge nur die gewünschten Auszüge ein. Prüfe vorher Erinnerungen und Dateien. Beim Modellwechsel im gleichen Chat können frühere Nachrichten an einen anderen Anbieter gehen."
+        },
+        {
+          "title": "Was ändert die Beschränkung auf die Schweiz?",
+          "body": "Die Liste zeigt nur Modelle mit Standort Schweiz. Eine grössere Region bietet mehr Auswahl. Die Einstellung gilt nur für das Modell. Andere Teile des Dienstes laufen weiterhin im Ausland. Cognos verarbeitet Anfragen in Deutschland und speichert verschlüsselte Chats in Europa."
+        },
+        {
+          "title": "Was wird mitgesendet?",
+          "body": "Cognos und der Anbieter verarbeiten den sichtbaren Text für die Antwort. Frühere Nachrichten und Antworten können mitgesendet werden. Die Websuche kann eine Suchanfrage aus diesem Chat an einen Suchdienst senden. Für die Speicherung gelten dessen eigene Regeln."
+        }
+      ]
+    },
+    "data": {
+      "lead": "Die Auswahl an Modellen variiert. Die folgenden Dienste sind Beispiele. Der Betreiber kann vom Hersteller des Modells abweichen. Prüfe vor dem Senden Anbieter und Region.",
+      "processing": "Cognos braucht deinen Account-Schlüssel nie für eine Antwort. Bei Antworten und Zusammenfassungen verarbeitet der Dienst deine Nachricht, den relevanten Verlauf und die Antworten. Gespeicherte Inhalte sind verschlüsselt. Betriebsdaten umfassen Modellkennungen und Nutzungszahlen.",
+      "handling": "Modellanbieter und Speicherung",
+      "retention": "Keine Speicherung nach der Verarbeitung bezieht sich auf Nachrichteninhalte. Konto-, Nutzungs- und Abrechnungsdaten sind davon ausgenommen. Ob Inhalte für das Training verwendet werden, ist eine eigene Frage.",
+      "providers": "Requesty führt diese Modellzugänge ohne Speicherung und Training. Die Links erklären Bedingungen und Ausnahmen. Einstellungen und Verträge bestimmen, was für eine Anfrage gilt.",
+      "gateway": "Cognos bestimmt, welche Modelle bei Requesty freigegeben sind. Requesty leitet den Chat an den ausgewählten Betreiber weiter. Seine Protokollierung und Zwischenspeicherung sind von den Bedingungen des Betreibers getrennt.",
+      "azure": "Microsoft schliesst Anfragen und Antworten vom Modelltraining aus. Bei Missbrauchsverdacht sind je nach Konfiguration Speicherung und Prüfung durch Mitarbeitende möglich.",
+      "aws": "AWS schliesst Modelltraining aus. Die Speicherung hängt vom Modell und den Kontoeinstellungen ab. Für markierte Inhalte gelten zusätzliche Regeln.",
+      "google": "Google braucht eine Erlaubnis für das Training mit Kundendaten. Für Zwischenspeicherung, Missbrauchsprüfung und Bildwerkzeuge gelten eigene Regeln. Die normale Google-Suchanbindung kann abgeleitete Suchanfragen und Kontext bis zu drei Tage speichern.",
+      "eu": "Nebius bietet einen Modus ohne Speicherung und Training an. Inceptron schliesst Training aus und speichert normalerweise keine Nachrichteninhalte. Eine optionale Fehlersuche kann eine vorübergehende Speicherung erfordern.",
+      "ch": "Bei direkt über Infomaniak bereitgestellten Schweizer Modellen beschränken die API-Bedingungen die Verarbeitung auf die Anfrage und schliessen Training aus. Nutzungsdaten werden separat gespeichert.",
+      "tools": "Die Suche ist aus, bis du sie für eine Nachricht einschaltest. Anhänge können Text oder Bilder enthalten, die mitgesendet werden. Prüfe die Vorschau. Ein Suchdienst kann eine Anfrage aus dem Chat erhalten.",
+      "search": "Websuche",
+      "training": "Wir wählen Anbieter, die sich verpflichten, deine Inhalte nicht zum Training zu nutzen. Die Speicherdauer hängt vom Dienst und den Werkzeugen ab.",
+      "updated": "Geprüft"
+    },
+    "country": "Schweiz"
   }
 }

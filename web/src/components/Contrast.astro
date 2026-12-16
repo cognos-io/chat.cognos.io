@@ -1,41 +1,31 @@
 ---
+import { localizedPath, type Translator, type Lang } from '../i18n/ui';
 import Icon from './Icon.astro';
-import type { Translator } from '../i18n/ui';
-
-interface Props {
-  t: Translator;
-}
-const { t } = Astro.props;
-// List copy carries light inline <b> emphasis; these are trusted, static,
-// author-controlled strings rendered with set:html.
-const themItems = t.raw<string[]>('contrast.them.items');
-const usItems = t.raw<string[]>('contrast.us.items');
+interface Props { t: Translator; lang: Lang }
+const {t,lang}=Astro.props;
 ---
-
-<section class="contrast sec-pad" id="compare">
+<section class="sec-pad band" id="compare">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="eyebrow">{t('contrast.eyebrow')}</span>
-      <h2 class="sec-h">{t('contrast.title')}</h2>
-      <p>{t('contrast.lead')}</p>
+    <div class="sec-head">
+      <h2 class="sec-h">{t('trust.compare')}</h2>
+      <p>{t('trust.difference')}</p>
     </div>
-    <div class="grid grid--2 section-grid">
-      <div class="vs-card vs-them reveal">
-        <div class="vh"><Icon name="TriangleAlert" size={15} /> {t('contrast.them.title')}</div>
-        <ul>
-          {themItems.map((item) => (
-            <li><Icon name="X" size={18} /> <span set:html={item} /></li>
-          ))}
-        </ul>
-      </div>
-      <div class="vs-card vs-us reveal">
-        <div class="vh"><Icon name="ShieldCheck" size={15} /> {t('contrast.us.title')}</div>
-        <ul>
-          {usItems.map((item) => (
-            <li><Icon name="Check" size={18} /> <span set:html={item} /></li>
-          ))}
-        </ul>
-      </div>
+    <div class="grid grid--3 section-grid">
+      {['ChatGPT','Claude','Gemini'].map(name => (
+        <a class="fcard" href={localizedPath(lang, '/compare/'+name.toLowerCase())}>
+          {t('trust.with')} {name} <Icon name="ArrowRight" size={18} />
+        </a>
+      ))}
     </div>
   </div>
 </section>
+<style>
+  a.fcard {
+    display:flex;
+    justify-content:space-between;
+    gap:var(--cog-space-100);
+    align-items:center;
+    font-weight:var(--cog-fw-semibold);
+  }
+  a.fcard:hover { background:var(--cog-shell-highlight); }
+</style>
