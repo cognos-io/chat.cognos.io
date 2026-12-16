@@ -102,3 +102,21 @@ func TestDirectProviderProcessing(t *testing.T) {
 		t.Fatal("missing configured file silently accepted")
 	}
 }
+
+func TestPolicyReviewDoesNotUnlockContractRoutes(t *testing.T) {
+	now := time.Now().UTC().Truncate(time.Second)
+	m := Model{ProviderID: "infomaniak", ProviderModelID: "example", HostingRegion: "switzerland", IsActive: true, SupportsTextCompletion: true}
+	row := contract{Provider: m.ProviderID, Party: m.ProviderID, Route: m.ProviderModelID, Region: m.HostingRegion, ReviewedAt: now, ExpiresAt: now.Add(time.Hour), Reference: "private document", ZeroRetention: true, NoTraining: true, Kind: "policy"}
+	s := processingService{contracts: []contract{row}, required: true}
+	got := s.apply(m, now)
+	if got.IsActive || got.Processors[0].ReviewedAt != "" || got.Processors[0].PolicyReviewedAt == "" {
+		t.Fatal("policy misclassified as contract or missing")
+	}
+	if s.apply(m, row.ExpiresAt).Processors[0].PolicyReviewedAt != "" {
+		t.Fatal("expired policy")
+	}
+	s.contracts[0].Kind = "invalid"
+	if s.apply(m, now).IsActive {
+		t.Fatal("unexpected evidence type passed")
+	}
+}

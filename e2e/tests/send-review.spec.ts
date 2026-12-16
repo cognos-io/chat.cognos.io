@@ -26,12 +26,23 @@ for (const width of [390, 1280]) {
       );
       await review.click({ timeout: 3000 });
       await expect(modal).toBeVisible();
-      await expect(modal.getByText('Privacy checks incomplete')).toBeVisible();
-      await modal.getByText('Privacy checks incomplete').click();
+      await expect(modal.getByText('Awaiting confirmation')).toBeVisible();
+      await modal.getByText('Awaiting confirmation').click();
       await expect(modal.locator('a[href$="/trust#requesty"]')).toBeVisible();
       await expect(modal.locator('a[href$="/trust#vertex"]')).toBeVisible();
       await expect(modal).toContainText('Contractual zero retention');
-      await modal.getByText('Privacy checks incomplete').click();
+      const file = page.waitForEvent('download');
+      await modal
+        .getByRole('button', { name: 'Download processing statement' })
+        .click();
+      const content = await (await file).createReadStream();
+      let html = '';
+      for await (const part of content) html += part;
+      expect(html).toContain('Awaiting confirmation');
+      expect(html).toContain('Google Vertex AI');
+      expect(html).toContain('https://www.requesty.ai/terms');
+      expect(html).not.toMatch(/lea@example|PII_EMAIL|420 invoice/);
+      await modal.getByText('Awaiting confirmation').click();
       await expect(modal).not.toContainText('lea@example.com');
       await modal.getByLabel('Review every message').check();
       const first = await modal.getByTestId('draft-text').textContent();
@@ -83,7 +94,9 @@ for (const width of [390, 1280]) {
       };
       await openInfo('user', 0);
       const dialog = page.getByRole('dialog', { name: 'Sent message info' });
-      await expect(dialog).toContainText('Privacy checks incomplete');
+      await expect(dialog).toContainText('Awaiting confirmation');
+      await dialog.locator('app-provider-checks summary').click();
+      await expect(dialog).toContainText('At the time of this message');
       await expect(dialog.locator('a[href$="/trust#vertex"]')).toHaveCount(1);
       await expect(dialog).toContainText('£420');
       await expect(dialog).toContainText('[[PII_EMAIL_');
@@ -188,7 +201,7 @@ test('switching to a checked text model preserves the draft and requires approva
   await modal.getByRole('combobox').selectOption({ index: 1 });
   await expect(modal).toContainText('Draft a short note');
   await expect(modal).not.toContainText('lea@example.com');
-  await modal.getByText('Text privacy settings checked').click();
+  await modal.getByText('Provider policy confirmed').click();
   await expect(modal).toContainText('Zero days');
   await expect(modal.getByRole('button', { name: 'Send', exact: true })).toBeEnabled();
 });

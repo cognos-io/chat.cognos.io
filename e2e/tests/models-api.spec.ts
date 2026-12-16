@@ -141,6 +141,9 @@ test('public trust view exposes route checks without routing or Account settings
     const direct = models.find(
       (m: { provider: string }) => m.provider === 'Infomaniak',
     );
+    expect(JSON.stringify(models)).not.toMatch(
+      /policy_reviewed_at|policy_expires_at|\"reference\"/,
+    );
     expect(direct.processors).toEqual([{ policy: 'infomaniak', name: 'Infomaniak' }]);
     const via = models.find((m: { host: string }) => m.host === 'Google Vertex AI');
     expect(via.processors).toEqual([

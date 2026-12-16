@@ -72,12 +72,22 @@ test('trust distinguishes a checked text route, an unknown route and network fai
             name: 'A',
             provider: 'Requesty',
             host: 'Google Vertex AI',
+            region: 'eu',
+            processors: [
+              { policy: 'requesty', name: 'Requesty' },
+              { policy: 'vertex', name: 'Google Vertex AI' },
+            ],
             verification: v,
           },
           {
             name: 'B',
             provider: 'Requesty',
             host: 'Google Vertex AI',
+            region: 'eu',
+            processors: [
+              { policy: 'requesty', name: 'Requesty' },
+              { policy: 'vertex', name: 'Google Vertex AI' },
+            ],
             verification: { ...v, expires_at: now },
           },
         ],
@@ -86,14 +96,17 @@ test('trust distinguishes a checked text route, an unknown route and network fai
   );
   await page.goto('/trust');
   const panel = page.locator('[data-checks]');
+  await expect(panel).toContainText('Provider policy confirmed');
   for (const s of ['Off', 'Zero days', 'Excluded'])
     await expect(panel).toContainText(s);
   await panel.locator('select').selectOption('1');
   await expect(panel).toContainText('Unconfirmed');
   await expect(panel).not.toContainText('Zero days');
+  await expect(panel).toContainText('Awaiting confirmation');
   await page.route(url, (r) => r.abort());
   await page.reload();
   await expect(panel).toContainText('Current checks are unavailable');
+  await expect(panel.getByRole('button')).toHaveCount(0);
 });
 
 test('the processor chain follows the service, even when a different company made the model', async ({
@@ -148,4 +161,58 @@ test('the processor chain follows the service, even when a different company mad
   ]) {
     await expect(page.locator('#' + id + ' a[href^="https://"]').first()).toBeVisible();
   }
+});
+
+test('statement reflects the selected route, expires and stays free of private fields', async ({
+  page,
+}) => {
+  await page.clock.install();
+  const now = await page.evaluate(() => Date.now());
+  const reviewed_at = new Date(now - 1000).toISOString();
+  const expires_at = new Date(now + 60000).toISOString();
+  const processors = [
+    {
+      name: 'Infomaniak',
+      policy: 'infomaniak',
+      reviewed_at,
+      expires_at,
+      reference: 'PRIVATE',
+    },
+  ];
+  await page.route('**/api/v1/public/models?view=trust', (r) =>
+    r.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      json: {
+        models: [
+          {
+            name: 'A <script>test</script>',
+            provider: 'Infomaniak',
+            region: 'switzerland',
+            processors,
+          },
+          {
+            name: 'B',
+            provider: 'Infomaniak',
+            region: 'switzerland',
+            processors: [{ policy: 'infomaniak', name: 'Infomaniak' }],
+          },
+        ],
+      },
+    }),
+  );
+  await page.goto('/trust');
+  const panel = page.locator('[data-checks]');
+  await expect(panel).toContainText('Contractually protected');
+  const result = page.waitForEvent('download');
+  await panel.getByRole('button', { name: 'Download processing statement' }).click();
+  let text = '';
+  for await (const part of await (await result).createReadStream()) text += part;
+  expect(text).toContain('Contractually protected');
+  expect(text).toContain('Climacrux GmbH');
+  expect(text).toContain('welcome.infomaniak.com');
+  expect(text).not.toMatch(/PRIVATE|<script>/);
+  await page.clock.fastForward(61000);
+  await expect(panel).toContainText('Awaiting confirmation');
+  await panel.locator('select').selectOption('1');
+  await expect(panel).not.toContainText('Contractually protected');
 });
