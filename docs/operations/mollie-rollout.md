@@ -232,14 +232,17 @@ never moves an allowance boundary. Examples below exclude tax and assume no prio
 - [x] Exercise chargeback holds before and after activation, including duplicate callbacks
   and reversals, with local Account and Organisation fixtures.
 - [ ] Verify dispute handling and document samples against provider test accounts.
-- [ ] Simulate quote failure, sync before and after Mollie confirmation, delayed documents,
-  replayed imports and partial credits. Use a fake clock for a full year plus renewal.
-- [ ] Add a server-side GoodVat client in `backend/internal/goodvat/`. Persist the statement and its
-      tax snapshot, billing subject, GoodVat contact and document IDs, Mollie attempts and
-      allocations. On confirmed payment, queue a durable reconciliation job. Alert on missing
-      documents. Never create a second invoice to recover from delayed sync. Enforce unique sale and
-      refund references. On ambiguous API writes, reconcile before retrying or flag for review. A
-      GoodVat outage after payment must never trigger another debit or suspend paid access.
+- [x] Test a delayed invoice, a lost credit response, repeated callbacks and two partial
+  refunds against the same invoice. Restart between document retries.
+- [x] Test concurrent renewal workers, mandate outages, uncertain payment retries inside and outside
+      the retry window and [pausing collection](../billing-ops-runbook.md#pause-new-collection).
+- [ ] Simulate quote failure and run a full year plus renewal with a fake clock.
+- [x] Record the GoodVat sale and document IDs in private billing records. Persist a
+  verified sale before waiting for its documents. Reconcile missing invoices and credits
+  from the existing sale, leaving paid access in place. Reuse the original idempotency
+  key on an ambiguous write and verify refund references before issuing credits.
+- [ ] Verify GoodVat contact mapping and line allocations against provider samples. Alert
+  operators on delayed documents and reconcile fee and payout reports.
 - [x] Implement a small Mollie client. Wire it in
   `backend/cmd/api/main.go` and `routes.go`. Use one Mollie Customer per billing subject,
   separate for an Account and each Organisation. Store the selected mandate, consent,
@@ -261,7 +264,7 @@ never moves an allowance boundary. Examples below exclude tax and assume no prio
       and EUR. Process state changes once. Reconcile delayed, duplicated, unknown and out-of-order
       notifications. Neither the redirect nor a posted ID proves payment. Detect later refunds and
       chargebacks even after a payment was marked paid.
-- [ ] Persist each due statement and a unique collection attempt before making a request.
+- [x] Persist each due statement and a unique collection attempt before making a request.
   Use `sequenceType=recurring` and the verified Customer and mandate. Lock per subject and
   period, and enforce unique line sources. Reuse the same
   [idempotency key](https://docs.mollie.com/reference/api-idempotency) for uncertain retries
@@ -271,8 +274,7 @@ never moves an allowance boundary. Examples below exclude tax and assume no prio
   Reconcile missed callbacks, pending attempts, partial refunds, disputes, fees and payouts.
   Track full and partial refunds against the original payment, issue each credit once and
   prevent refunding a disputed amount twice. Alert on overdue jobs and unmatched payments.
-  Test restarts, concurrent workers, timeout after acceptance and a lost response past one
-  hour. Keep payment IDs and billing details out of analytics and application logs.
+  Keep payment IDs and billing details out of analytics and application logs.
 - [ ] Own failed-payment recovery. Notify the payer, bound retries by decline reason, and
   offer hosted reauthorisation. Never collect both a replacement checkout and a retry.
   Distinguish unpaid renewal from unpaid excess on a prepaid year. Proposed policy for the
