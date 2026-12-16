@@ -126,6 +126,7 @@ test('public trust view exposes route checks without routing or Account settings
       expect(Object.keys(row).sort()).toEqual([
         'host',
         'name',
+        'processors',
         'provider',
         'region',
         'verification',
@@ -137,6 +138,15 @@ test('public trust view exposes route checks without routing or Account settings
           m.verification?.logging === 'unknown' && !m.verification?.reviewed_at,
       ),
     ).toBe(true);
+    const direct = models.find(
+      (m: { provider: string }) => m.provider === 'Infomaniak',
+    );
+    expect(direct.processors).toEqual([{ policy: 'infomaniak', name: 'Infomaniak' }]);
+    const via = models.find((m: { host: string }) => m.host === 'Google Vertex AI');
+    expect(via.processors).toEqual([
+      { policy: 'requesty', name: 'Requesty' },
+      { policy: 'vertex', name: 'Google Vertex AI' },
+    ]);
     expect(response.headers()['cache-control']).toContain('no-store');
   } finally {
     await api.dispose();

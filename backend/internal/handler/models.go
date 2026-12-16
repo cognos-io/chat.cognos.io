@@ -49,7 +49,7 @@ func PublicModelsGet(catalogueService catalogue.Service) func(e *core.RequestEve
 			for _, m := range models {
 				rows = append(rows, map[string]any{
 					"name": m.DisplayName, "host": m.ModelHost, "provider": m.ProviderName,
-					"region": m.HostingRegion, "verification": m.Verification,
+					"processors": m.Processors, "region": m.HostingRegion, "verification": m.Verification,
 				})
 			}
 			return e.JSON(http.StatusOK, map[string]any{"models": rows})
@@ -85,7 +85,10 @@ func ModelsGet(catalogueService catalogue.Service) func(e *core.RequestEvent) er
 				Model:      model,
 				IsEligible: isEligible,
 			}
-			if model.Verification != nil && model.Verification.Strict && model.Verification.Status != "checked" {
+			if model.ContractRequired && !model.IsActive {
+				responseModel.IsEligible = false
+				responseModel.IneligibilityReason = "contract"
+			} else if model.Verification != nil && model.Verification.Strict && model.Verification.Status != "checked" {
 				responseModel.IsEligible = false
 				responseModel.IneligibilityReason = "verification"
 			} else if !isEligible {

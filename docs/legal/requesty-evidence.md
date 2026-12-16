@@ -17,6 +17,9 @@ A privacy filter in the Model picker should use the same rules as the server.
 | Which routes can the serving key use?                              | [List Models](https://docs.requesty.ai/api-reference/endpoint/models-list), `GET /v1/models` with the serving key                                     | The response describes the available routes. Read `data_retention`, `data_retention_days`, `data_used_for_training`, `privacy_comments` and `geolocation`. These are catalogue declarations.                                |
 | Which host handled this reply?                                     | [Response headers](https://docs.requesty.ai/), including `x-requesty-provider`, and the returned model when available                                 | Validate what reaches Cognos through Bifrost for streaming, search and images. A Provider name establishes neither the exact region nor data deletion.                                                                      |
 
+For the separate contract check across direct providers and upstream hosts, see the
+[provider contract guide](provider-contracts.md).
+
 ## Configure the production organisation
 
 1. In Requesty Admin, keep the **Approved Models** list limited to approved hosts, exact

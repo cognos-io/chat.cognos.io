@@ -42,6 +42,10 @@ Provider Model ID, including the region, for retention evidence. It ignores the 
 flag, including values on older rows. The catalogue capability matching rules stay the same.
 The [operator guide](../legal/requesty-evidence.md) covers evidence, expiry and strict mode.
 
+The optional [contract requirement](../legal/provider-contracts.md) applies after discovery.
+It requires a current agreement review for Requesty and the exact upstream host, as well as
+passing settings checks, before a newly discovered Model can process text.
+
 ## How it runs
 
 ```mermaid

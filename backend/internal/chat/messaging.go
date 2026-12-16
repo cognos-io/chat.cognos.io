@@ -70,6 +70,7 @@ type MessageRecordData struct {
 // privacy receipt from what actually served the turn rather than the live
 // catalogue. Keep in sync with the frontend MessageData interface.
 type ServedModel struct {
+	Processors   []catalogue.Processor   `json:"processors,omitempty"`
 	Verification *catalogue.Verification `json:"verification,omitempty"`
 	ServedHost   string                  `json:"served_host,omitempty"`
 	// ServedModelName is the catalogue Name (full technical name) at serve time.

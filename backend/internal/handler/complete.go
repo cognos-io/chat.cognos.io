@@ -100,6 +100,7 @@ func webSearchEnabledForModel(reqWebSearch *bool, model catalogue.Model) bool {
 // render time. Catalogue metadata only — safe to store, never user content.
 func servedModelSnapshot(model catalogue.Model) chat.ServedModel {
 	return chat.ServedModel{
+		Processors:           model.Processors,
 		Verification:         model.Verification,
 		ServedHost:           model.ModelHost,
 		ServedModelName:      model.Name,
@@ -163,6 +164,7 @@ type assistantMessageResponse struct {
 }
 
 type completeResponse struct {
+	Processors       []catalogue.Processor    `json:"processors,omitempty"`
 	Verification     *catalogue.Verification  `json:"verification,omitempty"`
 	RequestID        string                   `json:"request_id,omitempty"`
 	UserMessageID    string                   `json:"user_message_id,omitempty"`
@@ -377,7 +379,7 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 			return apis.NewBadRequestError("Invalid model ID", nil)
 		}
 
-		if model.Verification != nil && model.Verification.Strict && ((req.WebSearch != nil && *req.WebSearch) || len(req.AttachmentContexts) > 0) {
+		if (model.ContractRequired || (model.Verification != nil && model.Verification.Strict)) && ((req.WebSearch != nil && *req.WebSearch) || len(req.AttachmentContexts) > 0) {
 			return apis.NewForbiddenError("Only text is allowed on this route", nil)
 		}
 		// Image-generation-only models (e.g. gemini-2.5-flash-image) can't answer
@@ -838,6 +840,7 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 		}
 
 		response := completeResponse{
+			Processors:   model.Processors,
 			Verification: model.Verification,
 			RequestID:    req.RequestID,
 			AssistantMessage: assistantMessageResponse{

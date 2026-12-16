@@ -405,7 +405,11 @@ func bindAppHooks(
 				EvidenceFile:  cfg.RequestyEvidenceFile,
 				Strict:        cfg.RequestyStrict,
 			})
-			catalogueService = checks
+			processing, err := catalogue.NewProcessingService(checks, cfg.ProcessingContractsFile, cfg.ProcessingRequireZDR)
+			if err != nil {
+				return err
+			}
+			catalogueService = processing
 			ctx, cancel := context.WithCancel(context.Background())
 			stopChecks = cancel
 			go checks.Run(ctx)

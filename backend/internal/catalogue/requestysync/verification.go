@@ -199,11 +199,7 @@ func (v *Verifier) check(m catalogue.Model, now time.Time) catalogue.Model {
 	m.NoRetention = c.Status == "checked"
 	if c.Strict {
 		m.IsActive = m.IsActive && c.Status == "checked"
-		m.SupportsImageGeneration = false
-		m.SupportsVision = false
-		m.SupportsWebSearch = false
-		m.SupportsFileInput = false
-		m.SupportsCacheHints = false
+		m.RestrictToText()
 	}
 	return m
 }

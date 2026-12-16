@@ -72,9 +72,12 @@ type APIConfig struct {
 	// Bifrost
 	BifrostLogLevel string `koanf:"bifrost.log_level"`
 	// Infomaniak (Swiss, OpenAI-compatible AI proxy)
-	InfomaniakAPIKey    string `koanf:"infomaniak.api_key"`
-	InfomaniakAPIURL    string `koanf:"infomaniak.url"`
-	InfomaniakProductID string `koanf:"infomaniak.product_id"`
+	InfomaniakAPIKey        string `koanf:"infomaniak.api_key"`
+	InfomaniakAPIURL        string `koanf:"infomaniak.url"`
+	InfomaniakProductID     string `koanf:"infomaniak.product_id"`
+	ProcessingContractsFile string `koanf:"processing.contracts_file"`
+	ProcessingRequireZDR    bool   `koanf:"processing.require_zdr"`
+
 	// Requesty (OpenAI-compatible EU gateway)
 	RequestyManagementKey string `koanf:"requesty.management_key"`
 	RequestyKeyID         string `koanf:"requesty.key_id"`

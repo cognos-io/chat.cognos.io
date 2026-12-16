@@ -41,8 +41,10 @@ type Verification struct {
 }
 
 type Model struct {
-	Verification *Verification `json:"verification,omitempty"`
-	ID           string        `json:"id"`
+	Processors       []Processor   `json:"processors,omitempty"`
+	ContractRequired bool          `json:"contract_required,omitempty"`
+	Verification     *Verification `json:"verification,omitempty"`
+	ID               string        `json:"id"`
 	// Name is the full technical name (e.g. "Claude Sonnet 4.6 (Bedrock)") for
 	// internal/operator use. DisplayName is the user-facing, de-jargoned name.
 	Name                string        `json:"name"`

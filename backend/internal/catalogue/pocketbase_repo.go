@@ -251,6 +251,8 @@ func modelHost(provider, route string) string {
 		return "Nebius"
 	case "inceptron":
 		return "Inceptron"
+	case "mistral":
+		return "Mistral AI"
 	}
 	return ""
 }
