@@ -603,6 +603,13 @@ h2.sec-h {
 .price-cta--featured:hover {
   box-shadow: var(--cog-shadow-raised);
 }
+.sec-head .roadmap-link {
+  display: flex;
+  align-items: center;
+  gap: var(--cog-space-050);
+  width: fit-content;
+  margin: var(--cog-space-100) auto 0;
+}
 .roadmap-link {
   color: var(--brand);
   font-weight: var(--cog-fw-semibold);
