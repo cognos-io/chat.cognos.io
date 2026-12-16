@@ -7,13 +7,13 @@
       "modeLabel": "Detection",
       "modes": {
         "off": "Off",
-        "simple": "Simple (fast)",
+        "simple": "Simple (email, phone and more)",
         "better": "Better (slower)",
         "comprehensive": "Comprehensive (sends data to Cognos servers)"
       },
       "on": "On",
       "off": "Off",
-      "disabledNote": "Redaction is off. New messages you send will include sensitive values in full. Conversations you already redacted stay protected."
+      "disabledNote": "Redaction is off. New messages you send will include sensitive values in full. Conversations you already redacted stay protected. Saved chats stay encrypted even with redaction off."
     },
     "breadcrumbs": {
       "account": "Account",
@@ -24,7 +24,7 @@
       "api": "API",
       "app": "App",
       "aria": "Deployed build identifiers",
-      "mismatch": "App and API builds differ — you may be seeing a partial deploy.",
+      "mismatch": "App and API builds differ - you may be seeing a partial deploy.",
       "unknown": "unknown"
     },
     "danger": {
@@ -48,7 +48,7 @@
     "data": {
       "download": "Download my data",
       "preparing": "Preparing…",
-      "subtitle": "Download all your conversations, personas, memory, projects and uploaded files — decrypted in your browser.",
+      "subtitle": "Download all your conversations, personas, memory, projects and uploaded files - decrypted in your browser.",
       "title": "Your data"
     },
     "dataProcessing": {
@@ -58,8 +58,8 @@
         "global": "Global"
       },
       "context": "{{ size }} context",
-      "footnoteMany": "{{ count }} more models unlock if you widen your processing region — still no-retention providers, still encrypted.",
-      "footnoteOne": "{{ count }} more model unlocks if you widen your processing region — still no-retention providers, still encrypted.",
+      "footnoteMany": "More models with a wider region · {{ count }}",
+      "footnoteOne": "More models with a wider region · {{ count }}",
       "modelCount": "{{ count }} models",
       "modelsAvailable": "Models available",
       "modelsOf": "{{ eligible }} of {{ total }}",
@@ -70,7 +70,7 @@
         "eu": "EU",
         "global": "Global"
       },
-      "retentionBody": "Your choice limits which models you can use. It does not move your saved chats.",
+      "retentionBody": "Choose where the model runs. This setting doesn’t move saved chats or change where Cognos handles requests.",
       "retentionTitle": "AI model region",
       "subtitle": "Choose where AI models can run. Cognos handles requests on servers in Germany and stores encrypted chats in Europe.",
       "tiers": {
@@ -103,7 +103,7 @@
       "oauthOnlyHint": "You sign in with Google. This Account's email address cannot be changed yet.",
       "send": "Send confirmation link",
       "sending": "Sending…",
-      "subtitle": "Your email only signs you in and receives account notices — it never unlocks your data. Changing it is safe and never affects your encrypted chats.",
+      "subtitle": "Your email only signs you in and receives account notices - it never unlocks your data. Changing it is safe and never affects your encrypted chats.",
       "title": "Email"
     },
     "errors": {
@@ -131,7 +131,7 @@
       "current": "Current password",
       "new": "New password",
       "newPlaceholder": "At least 12 characters",
-      "subtitle": "Your password only signs you in — it does not unlock your data (that's your Account Key). Changing it is safe and never affects your encrypted chats.",
+      "subtitle": "Your password only signs you in - it does not unlock your data (that's your Account Key). Changing it is safe and never affects your encrypted chats.",
       "title": "Password"
     },
     "profile": {
@@ -172,7 +172,7 @@
       "save": "Save",
       "saved": "Memory saved",
       "toggleTitle": "Personal memory",
-      "toggleSubtitle": "Let Cognos remember facts about you and add them to the context of new chats. Off by default — turn it on to start using memory.",
+      "toggleSubtitle": "Let Cognos remember facts about you and add them to the context of new chats. Off by default - turn it on to start using memory.",
       "toggleLabel": "Use personal memory",
       "on": "On",
       "off": "Off",
@@ -194,7 +194,7 @@
     "retention": {
       "title": "Auto-delete chats",
       "subtitle": "Choose when saved conversations are deleted. Applies to new and inheriting chats; you can override any single chat.",
-      "note": "Deletion is permanent — a deleted conversation and its messages can't be recovered. Counted from each chat's last activity.",
+      "note": "Deletion is permanent - a deleted conversation and its messages can't be recovered. Counted from each chat's last activity.",
       "options": {
         "never": "Never",
         "sevenDays": "After 7 days",
@@ -205,9 +205,9 @@
   "auth": {
     "confirmEmail": {
       "continueToLogin": "Continue to log in",
-      "error": "That link didn't work — it may have expired or already been used, or the password was incorrect.",
+      "error": "That link didn't work - it may have expired or already been used, or the password was incorrect.",
       "goToLogin": "Go to log in",
-      "lead": "Enter your password to finish changing your email. Your password only signs you in — this never affects your encrypted chats.",
+      "lead": "Enter your password to finish changing your email. Your password only signs you in - this never affects your encrypted chats.",
       "missingToken": "This confirmation link is missing its token. Try clicking the link from your email again.",
       "submit": "Confirm email change",
       "submitting": "Confirming your new email…",
@@ -219,7 +219,7 @@
       "lead": "Enter your email and we'll send you a link to set a new password. Your password is only used to sign in, so resetting it never affects your encrypted chats.",
       "sending": "Sending…",
       "sent": "If an account exists for {{ email }}, we've sent a password reset link. Check your inbox and follow the link to choose a new password.",
-      "sentNote": "Your password only signs you in — it never unlocks your encrypted chats, so resetting it is safe and leaves your history untouched.",
+      "sentNote": "Your password only signs you in - it never unlocks your encrypted chats, so resetting it is safe and leaves your history untouched.",
       "submit": "Send reset link",
       "title": "Reset your password",
       "errors": {
@@ -250,7 +250,7 @@
     "register": {
       "creating": "Creating account…",
       "haveAccount": "Already have an account?",
-      "lead": "Your password signs you in. Next, you’ll save an Account Key. You’ll need it to open your chats on a new device.",
+      "lead": "Your password signs you in. Your Account Key opens your encrypted chats on a new device. We can’t recover it for you.",
       "legalPrefix": "By creating an account you agree to our",
       "login": "Log in",
       "passwordPlaceholder": "At least 12 characters",
@@ -275,7 +275,7 @@
       "confirmNewPassword": "Confirm new password",
       "confirmPlaceholder": "Re-enter your password",
       "continueToLogin": "Continue to log in",
-      "error": "That reset link didn't work — it may have expired or already been used.",
+      "error": "That reset link didn't work - it may have expired or already been used.",
       "lead": "Pick a new password of at least 12 characters. Your password is only used to sign in, so this won't affect your encrypted chats.",
       "mismatch": "Passwords don't match.",
       "missingToken": "This reset link is missing its token. Request a new link and try again.",
@@ -283,12 +283,12 @@
       "requestNewLink": "Request a new link",
       "resetting": "Resetting…",
       "submit": "Reset password",
-      "success": "Your password has been reset. Your encrypted chats are untouched — your password only signs you in.",
+      "success": "Your password has been reset. Your encrypted chats are untouched - your password only signs you in.",
       "title": "Choose a new password"
     },
     "verify": {
       "continueToLogin": "Continue to log in",
-      "error": "That verification link didn't work — it may have expired or already been used.",
+      "error": "That verification link didn't work - it may have expired or already been used.",
       "goToLogin": "Go to log in",
       "missingToken": "This verification link is missing its token. Try clicking the link from your email again.",
       "success": "Email confirmed. Return to the tab where you started to continue writing.",
@@ -318,12 +318,12 @@
       "titleTrialUsedUp": "Your trial credits are used up"
     },
     "pastDue": {
-      "body": "Update your card to keep your plan — your access continues for now.",
+      "body": "Update your card to keep your plan - your access continues for now.",
       "title": "We couldn't take your last payment",
       "updateCard": "Update card"
     },
     "paygSoftAlert": {
-      "body": "You've reached your {{ min }} monthly minimum. Usage above that is added to your next invoice automatically — you can keep chatting.",
+      "body": "You've reached your {{ min }} monthly minimum. Usage above that is added to your next invoice automatically - you can keep chatting.",
       "gotIt": "Got it",
       "title": "You've reached your monthly minimum"
     },
@@ -344,7 +344,7 @@
       "blurb": {
         "cancelsSoon": "Your plan is set to cancel. It keeps working until the end of the period.",
         "inactive": "Your chats stay encrypted and readable. Choose a plan to start sending again.",
-        "payg": "Pay for what you use on any model. Your monthly bill is at least CHF 15 — usage above that is billed automatically.",
+        "payg": "Pay for what you use on any model. Your monthly bill is at least CHF 15 - usage above that is billed automatically.",
         "trial": "You're on the free trial. Choose a plan to keep sending once it runs out.",
         "unlimited": "Unlimited messages across every Cognos model, with priority compute."
       },
@@ -399,7 +399,7 @@
         "perMonthMin": "{{ price }} / month min.",
         "perYear": "{{ price }} / year"
       },
-      "refundSent": "Refund request sent — we'll be in touch.",
+      "refundSent": "Refund request sent - we'll be in touch.",
       "requestRefund": "Request a refund",
       "statusBadge": {
         "active": "Active",
@@ -416,17 +416,17 @@
         "noLimit": "No limit",
         "noneRecorded": "No usage recorded yet this period.",
         "notePayg": "Your monthly bill is at least {{ min }}. Usage above it is metered by token usage and added to your next invoice automatically.",
-        "noteUnlimited": "Unlimited covers normal individual use — compute is metered internally only to keep the service fair.",
+        "noteUnlimited": "Unlimited covers normal individual use - compute is metered internally only to keep the service fair.",
         "spentSince": "spent since {{ date }} · CHF 15 minimum",
         "title": "Usage this period",
         "overMinimum": "{{ overage }} above your {{ min }} minimum will be added to your next invoice automatically.",
-        "underMinimum": "Covered by your {{ min }} monthly minimum — nothing extra is due this cycle."
+        "underMinimum": "Covered by your {{ min }} monthly minimum - nothing extra is due this cycle."
       }
     },
     "pricing": {
       "activating": {
-        "normal": "Hang tight — we're confirming your payment. This usually takes a few seconds.",
-        "slow": "This is taking longer than usual. Your plan will appear here as soon as the payment is confirmed — no need to pay again.",
+        "normal": "Hang tight - we're confirming your payment. This usually takes a few seconds.",
+        "slow": "This is taking longer than usual. Your plan will appear here as soon as the payment is confirmed - no need to pay again.",
         "title": "Activating your plan…"
       },
       "assurances": {
@@ -439,7 +439,7 @@
           "title": "No lock-in"
         },
         "readable": {
-          "body": "Even if your subscription stops, you can still read and download your past chats — you just can't send new messages.",
+          "body": "Even if your subscription stops, you can still read and download your past chats - you just can't send new messages.",
           "title": "Your chats stay readable"
         }
       },
@@ -449,14 +449,14 @@
         "text": "Prices in CHF, VAT added at checkout. Questions about a plan?"
       },
       "guarantee": {
-        "body": "Not the right fit? Cancel anytime — your plan runs to the end of what you've paid for. Ask for a refund within 14 days of a payment and we refund it in full.",
+        "body": "Not the right fit? Cancel anytime - your plan runs to the end of what you've paid for. Ask for a refund within 14 days of a payment and we refund it in full.",
         "title": "14-day refund window"
       },
       "intervalAria": "Billing interval",
       "monthly": "Monthly",
       "monthsFree": "2 months free",
       "payg": {
-        "blurb": "Pay for what you use on any model. Your monthly bill is at least CHF 15 — usage above that is billed automatically.",
+        "blurb": "Pay for what you use on any model. Your monthly bill is at least CHF 15 - usage above that is billed automatically.",
         "cta": "Start pay as you go",
         "features": {
           "everyModel": "Works with every model and skill",
@@ -474,13 +474,13 @@
         "sendingPaused": "Sending paused",
         "trialUsedUp": "Trial credits used up"
       },
-      "subtitle": "Your trial chats are still here and fully readable. Pick a plan to send new messages — same encryption, same privacy.",
+      "subtitle": "Your trial chats are still here and fully readable. Pick a plan to send new messages - same encryption, same privacy.",
       "title": "Keep going, privately",
       "unlimited": {
         "blurb": "Unlimited messages across every Cognos model, with priority compute.",
         "cta": "Go Unlimited",
         "features": {
-          "cancel": "Cancel anytime — keeps working to period end",
+          "cancel": "Cancel anytime - keeps working to period end",
           "priority": "Priority compute on every model",
           "skills": "All skills, prompt library and sharing",
           "unlimited": "Unlimited messages on every model"
@@ -530,10 +530,10 @@
     "orgLock": {
       "titleInactive": "{{ org }} billing is paused",
       "titlePastDue": "{{ org }} has a payment issue",
-      "bodyInactive": "This chat is in a Project billed to {{ org }}, which has no active billing right now. Sending is paused for everyone in the organisation — your message is kept, and nothing is lost.",
+      "bodyInactive": "This chat is in a Project billed to {{ org }}, which has no active billing right now. Sending is paused for everyone in the organisation - your message is kept, and nothing is lost.",
       "bodyPastDue": "A payment for {{ org }} didn't go through, so Projects billed to {{ org }} are paused for everyone until billing is updated. Your message is kept, and nothing is lost.",
       "personalUnaffected": "Your personal workspace keeps working as usual.",
-      "memberNext": "Ask an owner or admin of {{ org }} to restore billing — this isn't something you did.",
+      "memberNext": "Ask an owner or admin of {{ org }} to restore billing - this isn't something you did.",
       "adminNextInactive": "Add a payment method to reactivate {{ org }}.",
       "adminNextPastDue": "Update the payment method for {{ org }} to lift the pause.",
       "openTeamBilling": "Open team billing"
@@ -544,7 +544,7 @@
       "modal": {
         "title": "Personal information redacted",
         "detected": "detected & protected on this device",
-        "explainer": "Cognos found a sensitive value in this message and replaced it with a placeholder before anything left your device. The AI model only ever sees the placeholder — never the real value.",
+        "explainer": "Cognos found a sensitive value in this message and replaced it with a placeholder before anything left your device. The AI model only ever sees the placeholder - never the real value.",
         "youSee": "You see",
         "modelSees": "The model sees",
         "notice": "The real value never leaves this device. Cognos sends only the placeholder to the model, then restores it in your browser when the reply comes back.",
@@ -581,14 +581,14 @@
           "title": "Multi-model support"
         },
         "noRetention": {
-          "medium": "We only route to approved providers with no-retention, no-training terms",
+          "medium": "We choose providers that agree not to train on your content. Retention depends on the service and tools you use.",
           "small": "Approved providers only",
-          "title": "No-retention providers"
+          "title": "Approved providers only"
         },
         "onlyYou": {
-          "medium": "Your chat history is stored encrypted — only you hold the keys to decrypt it",
+          "medium": "Your browser opens the saved chat. Cognos keeps no copy it can read, even with redaction off.",
           "small": "You hold the keys",
-          "title": "Only you can decrypt"
+          "title": "Keep the conversation. Keep the key."
         }
       }
     },
@@ -642,8 +642,8 @@
         }
       },
       "clearMessages": "Clear all messages",
-      "encrypted": "Private · we keep no copy we can read",
-      "label": "Message Cognos — stored encrypted; sent to your provider to reply",
+      "encrypted": "Your work stays encrypted in storage.",
+      "label": "Message Cognos - stored encrypted; sent to your provider to reply",
       "locked": {
         "body": "You can read everything here. Pick a plan to send new messages.",
         "comparePlans": "Compare plans",
@@ -660,7 +660,7 @@
         "label": "Tools",
         "webSearch": {
           "title": "Web search",
-          "description": "The model can look things up on the web. Your question may be sent to a search engine.",
+          "description": "Search for this message only. The search service may keep a query based on your chat.",
           "unsupported": "This model can't search the web. Choose another model to use it."
         },
         "documents": {
@@ -701,7 +701,7 @@
           "high": "Deep, multi-step deliberation. Slower."
         }
       },
-      "switchPersona": "Switch persona — {{ name }}",
+      "switchPersona": "Switch persona - {{ name }}",
       "attachments": {
         "add": "Attach file",
         "menu": {
@@ -761,7 +761,8 @@
       "shortcut": "{{ keys }} to send",
       "options": "Message options",
       "detectionScope": "For all new messages",
-      "persona": "Persona"
+      "persona": "Persona",
+      "simpleDetection": "Simple"
     },
     "conversation": {
       "drawerTitle": "Navigation",
@@ -778,7 +779,7 @@
       "temporaryChat": "Temporary chat",
       "saved": "Saved chat",
       "noHistory": "Temporary · Not saved to history",
-      "live": "While answering, Cognos and the AI provider read your message.",
+      "live": "Cognos and the provider process the visible text to answer. Earlier messages and replies can go with it.",
       "outcomeTemp": "This chat won’t appear in your history.",
       "outcomeSaved": "Your saved chat is encrypted.",
       "lockWarning": "Locking ends this temporary chat. Your next chat will be saved.",
@@ -796,7 +797,7 @@
       "shareProjectDisabled": "Chats in a project can't be shared with a public link.",
       "shareTitle": "Share entire chat",
       "shared": "Shared",
-      "sharedTitle": "This conversation is shared with a public link — manage sharing",
+      "sharedTitle": "This conversation is shared with a public link - manage sharing",
       "temporaryChat": "Temporary chat",
       "hideValues": "Hide sensitive values",
       "showValues": "Show sensitive values",
@@ -930,7 +931,7 @@
       "documentCreating": "Creating document…",
       "documentDefaultName": "Document",
       "documentFormulaWarning": "Some formulas in this spreadsheet may need checking.",
-      "documentInvalid": "Couldn't build this file — showing its content instead.",
+      "documentInvalid": "Couldn't build this file - showing its content instead.",
       "documentRenderFailed": "Couldn't create the file. Please try again.",
       "documentSaveFailed": "Couldn't save the file. Please try again.",
       "documentSaveToLibrary": "Save to library",
@@ -956,8 +957,8 @@
         "removed": "File removed",
         "private": "Private file attached"
       },
-      "encrypted": "Encrypted",
-      "encryptedWithTime": "Encrypted · {{ time }}",
+      "encrypted": "Saved encrypted",
+      "encryptedWithTime": "Saved encrypted · {{ time }}",
       "keep": "Keep this temporary message",
       "reasoningShow": "Show reasoning",
       "reasoningHide": "Hide reasoning",
@@ -1029,7 +1030,7 @@
         "placeholder": "Search models, e.g. “cheap”, “vision”, “private”…",
         "noResults": "No models match. Try clearing the search or filters.",
         "showHidden": "Show hidden matches",
-        "privacyNote": "Searched on this device — never sent to a server"
+        "privacyNote": "Searched on this device - never sent to a server"
       },
       "synonyms": {
         "lowCost": "cheap budget affordable inexpensive low cost",
@@ -1043,7 +1044,7 @@
       },
       "manageInSettings": "Manage models, defaults & hidden in Settings",
       "privacyFooter": "Stored encrypted · decrypted only to generate replies",
-      "projectDefaultUnavailable": "Your project's default model isn't available on your plan — using your own default instead.",
+      "projectDefaultUnavailable": "Your project's default model isn't available on your plan - using your own default instead.",
       "sort": {
         "label": "Sort models",
         "recommended": "Recommended",
@@ -1114,7 +1115,7 @@
     },
     "memory": {
       "title": "Conversation memory",
-      "intro": "Cognos summarises older messages to keep this chat within the model's limits. Review and edit what it remembers — one item per line.",
+      "intro": "Cognos summarises older messages to keep this chat within the model's limits. Review and edit what it remembers - one item per line.",
       "narrative": "Recent summary",
       "linePlaceholder": "One item per line",
       "empty": "Nothing has been compacted in this conversation yet.",
@@ -1123,7 +1124,7 @@
       "addAction": "Add to memory",
       "added": "Added to memory",
       "addError": "Couldn't add to memory. Please try again.",
-      "redactionInfo": "Sensitive values are stored redacted — the model only ever sees placeholders.",
+      "redactionInfo": "Sensitive values are stored redacted - the model only ever sees placeholders.",
       "redactedNote": "Stored redacted:",
       "addToConversation": "Conversation",
       "addToUser": "User",
@@ -1139,13 +1140,13 @@
     },
     "payg": {
       "manage": "View billing",
-      "overMinimum": "{{ overage }} above your {{ min }} minimum — added to your next invoice automatically.",
+      "overMinimum": "{{ overage }} above your {{ min }} minimum - added to your next invoice automatically.",
       "title": "This month",
-      "underMinimum": "Included in your {{ min }} monthly minimum — nothing extra to pay."
+      "underMinimum": "Included in your {{ min }} monthly minimum - nothing extra to pay."
     },
     "retry": {
       "title": "Your message wasn't sent",
-      "body": "Something interrupted the reply. Your message is still here — try sending it again.",
+      "body": "Something interrupted the reply. Your message is still here - try sending it again.",
       "action": "Retry"
     },
     "accuracyDisclaimer": "AI can make mistakes. Verify important information.",
@@ -1169,8 +1170,8 @@
       },
       "items": {
         "stored": {
-          "title": "Encrypted on this device",
-          "copy": "Messages are sealed in your browser before they’re stored. We keep no copy we can read."
+          "title": "Saved encrypted",
+          "copy": "Your browser opens the saved chat. Cognos keeps no copy it can read, even with redaction off."
         },
         "readable": {
           "title": "Who can read this message?",
@@ -1178,7 +1179,7 @@
         },
         "training": {
           "title": "Not used for training",
-          "copy": "Approved providers answer under no-retention, no-training terms. Your chats never become training data."
+          "copy": "We choose providers that agree not to train on your content. Retention depends on the service and tools you use."
         },
         "search": {
           "title": "Search runs locally",
@@ -1207,7 +1208,7 @@
       "verified": "Verified",
       "links": {
         "security": "How we keep it private",
-        "subprocessors": "Who processes your data"
+        "subprocessors": "Data processing policy"
       },
       "temporaryReceipt": "{{model}} · AI model region {{region}} · Temporary · Not saved to history"
     },
@@ -1228,10 +1229,10 @@
       "title": "Preview message and files",
       "on": "Redaction on",
       "off": "Redaction off",
-      "message": "What the AI sees",
-      "draftScope": "Only this draft is shown. Check for names, addresses and reference numbers. Cognos and the AI provider can read the text around the codes. Codes may change. Your browser restores the hidden details for you after sending.",
-      "offScope": "Redaction is off. Cognos and the AI provider can read this entire message. Check it before sending.",
-      "scope": "Local preview of this message and extracted text. Nothing has been sent to the model yet. Placeholder codes may change. Check for missed details. Earlier messages and system instructions are excluded.",
+      "message": "Preview draft",
+      "draftScope": "This preview shows the new draft. Earlier messages, replies, memory and relevant file content may also go to the provider. Cognos and the provider can read unhidden text. Check names and amounts before sending. Start a new chat to leave earlier messages out.",
+      "offScope": "Redaction is off. Cognos and the AI provider can read this entire message. Check it before sending. Earlier messages, replies and relevant file content may also be sent. Saved chats stay encrypted even with redaction off.",
+      "scope": "Local preview of this message and extracted text. Nothing has been sent to the model yet. Placeholder codes may change. Check for missed details. Earlier messages and system instructions are excluded. Earlier messages, replies and relevant file content may also be sent.",
       "filename": "Name sent instead of the original filename",
       "binary": "The image or original file is included. This preview cannot show or redact its contents.",
       "failed": "Preview unavailable. Close this window and check your message before sending."
@@ -1249,7 +1250,7 @@
     "branchVersions": "{{ count }} versions",
     "removeAttachment": "Remove attachment",
     "encryptingOnDevice": "Encrypting on this device",
-    "encryptRetry": "Couldn't encrypt — tap to retry",
+    "encryptRetry": "Couldn't encrypt - tap to retry",
     "skipToMessage": "Skip to message box"
   },
   "common": {
@@ -1274,7 +1275,7 @@
   },
   "library": {
     "title": "File library",
-    "subtitle": "Files you've uploaded, encrypted in your browser — reuse them across any chat.",
+    "subtitle": "Files you've uploaded, encrypted in your browser - reuse them across any chat.",
     "searchPlaceholder": "Search files",
     "empty": "No files in your library yet",
     "rename": "Rename",
@@ -1326,8 +1327,8 @@
     "contactHelp": {
       "done": "Done",
       "emailLabel": "Email:",
-      "introAfter": "— the founder, for direct support.",
-      "introBefore": "If you are having problems, you can contact me —",
+      "introAfter": "- the founder, for direct support.",
+      "introBefore": "If you are having problems, you can contact me -",
       "outro": "Let me know what you're having trouble with and I will be happy to help make it better with you.",
       "thanks": "Thank you for using Cognos.",
       "threemaLabel": "Threema:",
@@ -1357,8 +1358,8 @@
       },
       "title": "Share conversation",
       "subtitle": "End-to-end encrypted chat",
-      "body": "Anyone with this link can open and read this conversation — every message, past and future — until you stop sharing.",
-      "keyNote": "The decryption key lives inside the link itself and <strong>never reaches our servers</strong>. Anyone holding the link can read it — so share only with people you trust.",
+      "body": "Anyone with this link can open and read this conversation - every message, past and future - until you stop sharing.",
+      "keyNote": "The decryption key lives inside the link itself and <strong>never reaches our servers</strong>. Anyone holding the link can read it - so share only with people you trust.",
       "reasoningWarning": "Shared messages also include the model's reasoning (its “thinking”), which can restate your prompt and reveal details the final answer leaves out.",
       "checking": "Checking sharing status…",
       "publicLinkLabel": "Public link",
@@ -1401,7 +1402,7 @@
       "unlockIntro": "Enter your Account Key.",
       "kit": {
         "title": "COGNOS EMERGENCY KIT",
-        "intro": "Your Account Key is the only thing that can unlock your data.\nStore it somewhere safe and private — a password manager, or printed and\nlocked away. Anyone who has it can read your chats.",
+        "intro": "Your Account Key is the only thing that can unlock your data.\nStore it somewhere safe and private - a password manager, or printed and\nlocked away. Anyone who has it can read your chats.",
         "account": "Account: {{email}}",
         "keyLabel": "Account Key:",
         "what": "What it does:\n- Unlocks your encrypted chats on a new device.\n- Your password only signs you in; this key unlocks your data.",
@@ -1414,7 +1415,7 @@
     "retention": {
       "title": "Auto-delete this chat",
       "body": "Choose when this conversation is deleted, counted from its last activity.",
-      "note": "“Account default” follows your account setting. Deletion is permanent — messages can't be recovered.",
+      "note": "“Account default” follows your account setting. Deletion is permanent - messages can't be recovered.",
       "save": "Save",
       "saving": "Saving…",
       "saved": "Auto-delete updated",
@@ -1471,7 +1472,7 @@
       "instructionsLabel": "Instructions",
       "nameLabel": "Name",
       "notice": {
-        "body": "— official personas can’t be edited. Duplicate it to make your own version you can tune.",
+        "body": "- official personas can’t be edited. Duplicate it to make your own version you can tune.",
         "lead": "Official persona"
       },
       "readOnlySubtitle": "Read-only · shipped by Cognos",
@@ -1507,14 +1508,14 @@
       "listView": "List view",
       "myPersonas": "My personas",
       "newPersona": "New persona",
-      "newPersonaHint": "Write your own instructions — encrypted in your browser.",
+      "newPersonaHint": "Write your own instructions - encrypted in your browser.",
       "searchPlaceholder": "Search personas",
       "sections": {
         "official": "Official",
         "pinned": "Pinned",
         "recent": "Recently used"
       },
-      "subtitle": "How Cognos responds — switch any time",
+      "subtitle": "How Cognos responds - switch any time",
       "title": "Personas",
       "viewMode": "View mode"
     }
@@ -1547,7 +1548,7 @@
     "title": "Projects",
     "yourProjects": "Your projects",
     "createBilledToOrg": "This project will be billed to {{ org }}",
-    "createBilledToYou": "This project is personal — billed to you",
+    "createBilledToYou": "This project is personal - billed to you",
     "instructions": {
       "heading": "Project instructions",
       "edit": "Edit instructions",
@@ -1602,7 +1603,7 @@
       "rotateApplying": "Applying the new key…",
       "rotateFinalising": "Re-encrypting Project details…",
       "rotateDone": "Project key rotated. Future content uses the new key.",
-      "rotateFailedOldValid": "Key rotation didn't complete — the Project keeps using its current key and nothing was lost. Please retry.",
+      "rotateFailedOldValid": "Key rotation didn't complete - the Project keeps using its current key and nothing was lost. Please retry.",
       "rotatePending": "This Project is locked for new work until an Admin finishes the key rotation.",
       "rotateFinaliseFailed": "The new key is active, but re-encrypting the Project details didn't finish. Retry to complete it.",
       "rotateRetry": "Retry rotation"
@@ -1660,7 +1661,7 @@
       "codeLabel": "Authentication code",
       "verifyEnable": "Verify and enable",
       "recoveryTitle": "Save your recovery codes",
-      "recoveryIntro": "Store these somewhere safe. Each code works once. If you lose your authenticator, they are the only way back into your account — we cannot recover them for you.",
+      "recoveryIntro": "Store these somewhere safe. Each code works once. If you lose your authenticator, they are the only way back into your account - we cannot recover them for you.",
       "copyCodes": "Copy codes",
       "copied": "Copied",
       "downloadCodes": "Download",
@@ -1719,7 +1720,7 @@
     },
     "bookmarks": {
       "title": "Your bookmarks",
-      "description": "Highlights you've saved from your chats. They're stored encrypted — jump back to a message or remove one.",
+      "description": "Highlights you've saved from your chats. They're stored encrypted - jump back to a message or remove one.",
       "empty": "You haven’t saved any bookmarks yet. Highlight text in a chat and choose “Save to bookmarks”.",
       "jump": "Jump",
       "remove": "Remove",
@@ -1731,7 +1732,7 @@
     "description": {
       "claude-haiku-4-5": "Anthropic's fast, lightweight model for everyday tasks.",
       "claude-opus-4-8": "Anthropic's most capable model for complex reasoning and coding.",
-      "claude-sonnet-4-6": "Anthropic's balanced model — strong reasoning at practical speed.",
+      "claude-sonnet-4-6": "Anthropic's balanced model - strong reasoning at practical speed.",
       "gemini-2-5-pro": "Google's high-capability model for reasoning over long contexts.",
       "gemini-3-1-flash-lite": "Google's fastest, most economical Gemini for high-volume tasks.",
       "gemini-3-5-flash": "Google's fast multimodal model balancing speed and quality.",
@@ -1744,7 +1745,7 @@
       "gpt-5-nano": "OpenAI's smallest, cheapest GPT-5 for high-volume tasks.",
       "gpt-oss-120b": "OpenAI's open-weight model for reasoning and tool use.",
       "hermes-4-405b": "Nous Research's large, steerable open model for reasoning.",
-      "hermes-4-70b": "Nous Research's open model — capable reasoning at a smaller size.",
+      "hermes-4-70b": "Nous Research's open model - capable reasoning at a smaller size.",
       "kimi-k2-6": "Moonshot's open agentic model with strong long-context tool use.",
       "llama-3-3-70b-instruct": "Meta's open instruction model for multilingual chat.",
       "llama-3-3-infomaniak": "Meta's open instruction model for multilingual chat.",
@@ -1768,7 +1769,7 @@
     "welcome": {
       "eyebrow": "New chat",
       "title": "What would you like to write?",
-      "body": "Choose a suggestion or write your own message.",
+      "body": "Saved chats stay encrypted even with redaction off.",
       "import": "Bring existing Conversations",
       "privacy": "Review privacy controls",
       "skip": "Skip for now",
@@ -1870,7 +1871,7 @@
     "menuLabel": "Workspaces",
     "billedToYou": "Billed to you",
     "billedToOrg": "Billed to {{ name }}",
-    "personalCue": "Personal — billed to you",
+    "personalCue": "Personal - billed to you",
     "emptyOrg": "No projects in this organisation yet",
     "emptyOrgCreateProject": "Create a project"
   },
@@ -1883,14 +1884,14 @@
     "create": {
       "heading": "Create an Organisation",
       "intro": "Set up a new Organisation to collaborate with your team.",
-      "pricing": "From {{ minimumFloor }} per month — a minimum of {{ minSeats }} seats at {{ price }} each, billed monthly. Usage is pooled across your Organisation.",
+      "pricing": "From {{ minimumFloor }} per month - a minimum of {{ minSeats }} seats at {{ price }} each, billed monthly. Usage is pooled across your Organisation.",
       "nameLabel": "Organisation name",
       "namePlaceholder": "Acme Corp",
       "submit": "Create Organisation",
       "error": "Could not create the Organisation. Please try again.",
       "checkoutHeading": "{{ name }} is ready",
       "checkoutIntro": "Add a payment method to activate your Organisation. You'll be billed for at least {{ minSeats }} seats ({{ minimumFloor }} per month at {{ price }} per seat). Usage above the pooled floor is shared across the team.",
-      "checkoutNote": "Your Organisation will be active once checkout completes. You can then invite team members and create Projects — you're billed for at least three seats even when the team is smaller.",
+      "checkoutNote": "Your Organisation will be active once checkout completes. You can then invite team members and create Projects - you're billed for at least three seats even when the team is smaller.",
       "checkoutCta": "Add payment method",
       "checkoutError": "Could not start checkout. Please try again."
     },
@@ -2001,7 +2002,7 @@
       "projectedAt": "On track to reach the floor by {{ date }}",
       "projectedUnder": "{{ amount }} remaining under the floor",
       "perMemberHeading": "Per-member usage",
-      "metadataOnly": "Usage and costs only — no one can see anyone else's conversations.",
+      "metadataOnly": "Usage and costs only - no one can see anyone else's conversations.",
       "usageLoadError": "Could not load usage. Please try again.",
       "usageEmpty": "No usage yet this cycle.",
       "colMember": "Member",
@@ -2042,7 +2043,7 @@
     "audit": {
       "heading": "Activity log",
       "subtitle": "Review security and administration changes for this Organisation.",
-      "metadataOnly": "Administrative metadata only — never conversation or Project content.",
+      "metadataOnly": "Administrative metadata only - never conversation or Project content.",
       "loadError": "Could not load administrative activity. Please try again.",
       "empty": "No administrative activity yet.",
       "tableCaption": "Administrative activity for {{ org }}",
@@ -2099,7 +2100,7 @@
       "title": "Remove {{ name }}?",
       "immediate": "They will immediately lose access to everything in {{ org }}.",
       "personalUntouched": "Their personal account and personal chats are untouched.",
-      "seat": "Access ends immediately. The seat stays billed until the end of the current cycle — Organisations are always billed for at least {{ minSeats }} seats.",
+      "seat": "Access ends immediately. The seat stays billed until the end of the current cycle - Organisations are always billed for at least {{ minSeats }} seats.",
       "cancel": "Cancel",
       "confirm": "Remove"
     },
@@ -2110,11 +2111,11 @@
       "tokenPlaceholder": "Paste your invite token",
       "submit": "Join",
       "accepting": "Joining…",
-      "error": "That invite didn't work. It may have expired or already been used — check the link, or paste the token again below.",
+      "error": "That invite didn't work. It may have expired or already been used - check the link, or paste the token again below.",
       "retry": "Try again",
       "welcomeTitle": "Welcome to {{ org }}",
       "welcomeRole": "You joined as",
-      "sameAccount": "You joined with the Cognos account you already have — same sign-in, same Account Key, no new Emergency Kit.",
+      "sameAccount": "You joined with the Cognos account you already have - same sign-in, same Account Key, no new Emergency Kit.",
       "billingNote": "Work in {{ org }} Projects is billed to the organisation. Your personal chats stay yours and stay billed to you.",
       "switchHint": "Use the workspace switcher in the sidebar to open {{ org }}.",
       "startWorking": "Start working",

@@ -154,10 +154,10 @@ describe('MessageListItemComponent - download action', () => {
     (message) => {
       component.message = message;
       fixture.detectChanges();
-      expect(fixture.nativeElement.textContent).not.toContain('Encrypted');
+      expect(fixture.nativeElement.textContent).not.toContain('Saved encrypted');
       temporary.set(false);
       fixture.detectChanges();
-      expect(fixture.nativeElement.textContent).toContain('Encrypted');
+      expect(fixture.nativeElement.textContent).toContain('Saved encrypted');
     },
   );
 

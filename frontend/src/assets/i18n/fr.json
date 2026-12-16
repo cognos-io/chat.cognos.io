@@ -7,13 +7,13 @@
       "modeLabel": "Détection",
       "modes": {
         "off": "Désactivée",
-        "simple": "Simple (rapide)",
+        "simple": "Simple (e-mail, téléphone et autres)",
         "better": "Meilleure (plus lente)",
         "comprehensive": "Complète (envoie des données aux serveurs Cognos)"
       },
       "on": "Activé",
       "off": "Désactivé",
-      "disabledNote": "Le masquage est désactivé. Les nouveaux messages incluront les valeurs sensibles en entier. Les conversations déjà masquées restent protégées."
+      "disabledNote": "Le masquage est désactivé. Les nouveaux messages incluront les valeurs sensibles en entier. Les conversations déjà masquées restent protégées. Les conversations enregistrées restent chiffrées même sans masquage."
     },
     "breadcrumbs": {
       "account": "Compte",
@@ -58,8 +58,8 @@
         "global": "Mondial"
       },
       "context": "{{ size }} de contexte",
-      "footnoteMany": "{{ count }} modèles supplémentaires se débloquent si vous élargissez votre région de traitement — toujours des fournisseurs sans conservation, toujours chiffré.",
-      "footnoteOne": "{{ count }} modèle supplémentaire se débloque si vous élargissez votre région de traitement — toujours des fournisseurs sans conservation, toujours chiffré.",
+      "footnoteMany": "Modèles supplémentaires en élargissant la région · {{ count }}",
+      "footnoteOne": "Modèles supplémentaires en élargissant la région · {{ count }}",
       "modelCount": "{{ count }} modèles",
       "modelsAvailable": "Modèles disponibles",
       "modelsOf": "{{ eligible }} sur {{ total }}",
@@ -70,7 +70,7 @@
         "eu": "UE",
         "global": "Mondial"
       },
-      "retentionBody": "Votre choix limite les modèles disponibles. Il ne déplace pas vos discussions enregistrées.",
+      "retentionBody": "Choisissez où le modèle fonctionne. Cela ne change ni le lieu de stockage des conversations ni celui où Cognos traite les requêtes.",
       "retentionTitle": "Région du modèle d’IA",
       "subtitle": "Choisissez où les modèles d’IA peuvent fonctionner. Cognos traite les demandes sur des serveurs en Allemagne et conserve les discussions chiffrées en Europe.",
       "tiers": {
@@ -250,7 +250,7 @@
     "register": {
       "creating": "Création du compte…",
       "haveAccount": "Vous avez déjà un compte ?",
-      "lead": "Votre mot de passe sert à vous connecter. Ensuite, vous enregistrerez une clé de compte. Elle vous permettra d’ouvrir vos discussions sur un nouvel appareil.",
+      "lead": "Votre mot de passe sert à vous connecter. Votre Clé de compte ouvre vos conversations chiffrées sur un nouvel appareil. Nous ne pouvons pas la récupérer.",
       "legalPrefix": "En créant un compte, vous acceptez notre",
       "login": "Se connecter",
       "passwordPlaceholder": "Au moins 12 caractères",
@@ -581,14 +581,14 @@
           "title": "Prise en charge multi-modèle"
         },
         "noRetention": {
-          "medium": "Nous acheminons uniquement vers des fournisseurs approuvés, sans conservation ni entraînement",
+          "medium": "Nous choisissons des fournisseurs qui s’engagent à ne pas entraîner leurs modèles avec vos contenus. La conservation dépend du service et des outils utilisés.",
           "small": "Fournisseurs approuvés uniquement",
-          "title": "Fournisseurs sans conservation"
+          "title": "Fournisseurs approuvés uniquement"
         },
         "onlyYou": {
-          "medium": "Votre historique de discussion est stocké chiffré — vous seul détenez les clés pour le déchiffrer",
+          "medium": "Votre navigateur ouvre la conversation enregistrée. Même sans masquage, Cognos n’en conserve aucune copie lisible.",
           "small": "Vous détenez les clés",
-          "title": "Vous seul pouvez déchiffrer"
+          "title": "Gardez la conversation et sa clé."
         }
       }
     },
@@ -642,7 +642,7 @@
         }
       },
       "clearMessages": "Effacer tous les messages",
-      "encrypted": "Privé · nous n'en gardons aucune copie lisible",
+      "encrypted": "Votre travail est conservé sous forme chiffrée.",
       "label": "Écrire à Cognos — stocké chiffré ; envoyé à votre fournisseur pour répondre",
       "locked": {
         "body": "Vous pouvez tout lire ici. Choisissez un forfait pour envoyer de nouveaux messages.",
@@ -660,7 +660,7 @@
         "label": "Outils",
         "webSearch": {
           "title": "Recherche web",
-          "description": "Le modèle peut rechercher des informations sur le web. Votre question est susceptible d'être envoyée à un moteur de recherche.",
+          "description": "Recherche pour ce message uniquement. Le moteur peut conserver une requête tirée de votre conversation.",
           "unsupported": "Ce modèle ne peut pas effectuer de recherche sur le web. Choisissez un autre modèle pour l'utiliser."
         },
         "documents": {
@@ -761,7 +761,8 @@
       "shortcut": "{{ keys }} pour envoyer",
       "options": "Options du message",
       "detectionScope": "Pour tous les nouveaux messages",
-      "persona": "Persona"
+      "persona": "Persona",
+      "simpleDetection": "Simple"
     },
     "conversation": {
       "drawerTitle": "Navigation",
@@ -778,7 +779,7 @@
       "temporaryChat": "Conversation temporaire",
       "saved": "Discussion enregistrée",
       "noHistory": "Temporaire · Hors historique",
-      "live": "Pour répondre, Cognos et le fournisseur d’IA lisent votre message.",
+      "live": "Cognos et le fournisseur traitent le texte visible pour répondre. Des messages et réponses antérieurs peuvent aussi être transmis.",
       "outcomeTemp": "Cette discussion ne figurera pas dans votre historique.",
       "outcomeSaved": "Votre discussion enregistrée est chiffrée.",
       "lockWarning": "Le verrouillage met fin à cette discussion temporaire. La prochaine sera enregistrée.",
@@ -956,8 +957,8 @@
         "removed": "Fichier supprimé",
         "private": "Fichier privé joint"
       },
-      "encrypted": "Chiffré",
-      "encryptedWithTime": "Chiffré · {{ time }}",
+      "encrypted": "Conversation enregistrée et chiffrée",
+      "encryptedWithTime": "Conversation enregistrée et chiffrée · {{ time }}",
       "keep": "Conserver ce message temporaire",
       "reasoningShow": "Afficher le raisonnement",
       "reasoningHide": "Masquer le raisonnement",
@@ -1169,8 +1170,8 @@
       },
       "items": {
         "stored": {
-          "title": "Chiffré sur cet appareil",
-          "copy": "Les messages sont scellés dans votre navigateur avant d’être stockés. Nous n’en gardons aucune copie lisible."
+          "title": "Conversation enregistrée et chiffrée",
+          "copy": "Votre navigateur ouvre la conversation enregistrée. Même sans masquage, Cognos n’en conserve aucune copie lisible."
         },
         "readable": {
           "title": "Qui peut lire ce message ?",
@@ -1178,7 +1179,7 @@
         },
         "training": {
           "title": "Non utilisé pour l’entraînement",
-          "copy": "Les fournisseurs approuvés répondent sous des conditions sans conservation ni entraînement. Vos conversations ne deviennent jamais des données d’entraînement."
+          "copy": "Nous choisissons des fournisseurs qui s’engagent à ne pas entraîner leurs modèles avec vos contenus. La conservation dépend du service et des outils utilisés."
         },
         "search": {
           "title": "La recherche est locale",
@@ -1207,7 +1208,7 @@
       "verified": "Vérifiée",
       "links": {
         "security": "Comment nous préservons votre confidentialité",
-        "subprocessors": "Qui traite vos données"
+        "subprocessors": "Traitement des données"
       },
       "temporaryReceipt": "{{model}} · Région du modèle d’IA {{region}} · Temporaire · Hors historique"
     },
@@ -1228,10 +1229,10 @@
       "title": "Aperçu du message et des fichiers",
       "on": "Masquage activé",
       "off": "Masquage désactivé",
-      "message": "Ce que l’IA voit",
-      "draftScope": "Seul ce brouillon est affiché. Vérifiez les noms, adresses et références. Cognos et le fournisseur d’IA peuvent lire le texte autour des codes. Les codes peuvent changer. Après l’envoi, votre navigateur réaffiche les éléments masqués pour vous.",
-      "offScope": "Le masquage est désactivé. Cognos et le fournisseur d’IA peuvent lire tout ce message. Vérifiez-le avant l’envoi.",
-      "scope": "Aperçu local du message et du texte extrait. Rien de cet aperçu n’a encore été envoyé au modèle. Les codes de remplacement peuvent changer. Vérifiez les oublis. Les messages précédents et les instructions système sont exclus.",
+      "message": "Aperçu du brouillon",
+      "draftScope": "Cet aperçu montre le nouveau brouillon. Le fournisseur peut aussi recevoir des échanges précédents, des éléments mémorisés et le contenu pertinent de fichiers. Cognos et le fournisseur peuvent lire le texte visible. Vérifiez les noms et les montants avant l’envoi. Ouvrez une nouvelle discussion pour exclure les messages précédents.",
+      "offScope": "Le masquage est désactivé. Cognos et le fournisseur d’IA peuvent lire tout ce message. Vérifiez-le avant l’envoi. Les échanges précédents et le contenu pertinent des fichiers peuvent aussi être transmis. Les conversations enregistrées restent chiffrées même sans masquage.",
+      "scope": "Aperçu local du message et du texte extrait. Rien de cet aperçu n’a encore été envoyé au modèle. Les codes de remplacement peuvent changer. Vérifiez les oublis. Les messages précédents et les instructions système sont exclus. Les échanges précédents et le contenu pertinent des fichiers peuvent aussi être transmis.",
       "filename": "Nom envoyé à la place du nom de fichier d’origine",
       "binary": "L’image ou le fichier original est inclus. Cet aperçu ne peut ni afficher ni masquer son contenu.",
       "failed": "Aperçu indisponible. Fermez cette fenêtre et vérifiez votre message avant l’envoi."
@@ -1768,7 +1769,7 @@
     "welcome": {
       "eyebrow": "Nouvelle discussion",
       "title": "Que souhaitez-vous écrire ?",
-      "body": "Choisissez une suggestion ou rédigez votre propre message.",
+      "body": "Les conversations enregistrées restent chiffrées même sans masquage.",
       "import": "Importer des Conversations existantes",
       "privacy": "Vérifier les réglages de confidentialité",
       "skip": "Passer pour le moment",

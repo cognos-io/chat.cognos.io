@@ -10,7 +10,7 @@ for (const width of [390, 1280]) {
       await provisionUnlockedAccount(page);
       const box = composer(page);
       const preview = page.getByRole('button', {
-        name: 'What the AI sees',
+        name: 'Preview draft',
         exact: true,
       });
       await expect(page.getByText('Redaction on', { exact: true })).toBeVisible({
@@ -24,9 +24,10 @@ for (const width of [390, 1280]) {
         await expect(page.locator('form mark')).toHaveText(email);
         await expect(preview).toBeInViewport();
         await preview.press('Enter');
-        const dialog = page.getByRole('dialog', { name: 'What the AI sees' });
+        const dialog = page.getByRole('dialog', { name: 'Preview draft' });
         await expect(dialog).toContainText(/Ask \[\[PII_EMAIL_/);
         await expect(dialog).toContainText('invoice A-17');
+        await expect(dialog).toContainText(/earlier messages/i);
         await expect(dialog).not.toContainText(email);
         await page.keyboard.press('Escape');
         await expect(preview).toBeFocused();
@@ -51,8 +52,8 @@ test('the preview shows unhidden text when detection is off', async ({ page }) =
   await expect(page.getByText('Redaction off', { exact: true })).toBeVisible();
   await box.fill('Ask lea@example.com for a reply.');
   await expect(page.locator('form mark')).toHaveCount(0);
-  await page.getByRole('button', { name: 'What the AI sees' }).click();
-  const dialog = page.getByRole('dialog', { name: 'What the AI sees' });
+  await page.getByRole('button', { name: 'Preview draft' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Preview draft' });
   await expect(dialog).toContainText('lea@example.com');
   await expect(dialog).toContainText('Redaction is off');
 });
@@ -71,7 +72,7 @@ test('phone options preserve the draft and leave attachments and preview in reac
     [
       options,
       page.getByTestId('attach-button').locator('button'),
-      page.getByRole('button', { name: 'What the AI sees' }),
+      page.getByRole('button', { name: 'Preview draft' }),
       page.getByRole('button', { name: 'Send', exact: true }),
     ].map(async (button) => {
       const rect = (await button.boundingBox())!;
@@ -81,6 +82,9 @@ test('phone options preserve the draft and leave attachments and preview in reac
   expect(Math.max(...row) - Math.min(...row)).toBeLessThan(3);
   await options.click();
   const sheet = page.getByRole('dialog', { name: 'Message options' });
+  await expect(
+    sheet.getByRole('option', { name: 'Simple', exact: true }),
+  ).toBeAttached();
   await expect(sheet.getByText('Simple Assistant')).toBeVisible();
   await expect(sheet.getByText('Tools', { exact: true })).toBeVisible();
   const model = sheet.getByRole('button', { name: /Gemini/ });

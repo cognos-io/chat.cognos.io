@@ -7,13 +7,13 @@
       "modeLabel": "Detección",
       "modes": {
         "off": "Desactivada",
-        "simple": "Simple (rápida)",
+        "simple": "Simple (correo, teléfono y más)",
         "better": "Mejor (más lenta)",
         "comprehensive": "Completa (envía datos a servidores de Cognos)"
       },
       "on": "Activado",
       "off": "Desactivado",
-      "disabledNote": "La redacción está desactivada. Los nuevos mensajes incluirán los valores sensibles completos. Las conversaciones que ya redactaste siguen protegidas."
+      "disabledNote": "La redacción está desactivada. Los nuevos mensajes incluirán los valores sensibles completos. Las conversaciones que ya redactaste siguen protegidas. Los chats guardados siguen cifrados aunque no ocultes datos."
     },
     "breadcrumbs": {
       "account": "Cuenta",
@@ -58,8 +58,8 @@
         "global": "Global"
       },
       "context": "{{ size }} de contexto",
-      "footnoteMany": "{{ count }} modelos más se desbloquean si amplías tu región de procesamiento — siempre proveedores sin retención, siempre cifrado.",
-      "footnoteOne": "{{ count }} modelo más se desbloquea si amplías tu región de procesamiento — siempre proveedores sin retención, siempre cifrado.",
+      "footnoteMany": "Más modelos al ampliar la región · {{ count }}",
+      "footnoteOne": "Más modelos al ampliar la región · {{ count }}",
       "modelCount": "{{ count }} modelos",
       "modelsAvailable": "Modelos disponibles",
       "modelsOf": "{{ eligible }} de {{ total }}",
@@ -70,7 +70,7 @@
         "eu": "UE",
         "global": "Global"
       },
-      "retentionBody": "Tu elección limita los modelos disponibles. Tus chats guardados no cambian de ubicación.",
+      "retentionBody": "Elige dónde se ejecuta el modelo. Esto no cambia dónde se guardan tus chats ni dónde procesa Cognos las solicitudes.",
       "retentionTitle": "Región del modelo de IA",
       "subtitle": "Elige dónde pueden ejecutarse los modelos de IA. Cognos procesa las solicitudes en servidores de Alemania y guarda los chats cifrados en Europa.",
       "tiers": {
@@ -250,7 +250,7 @@
     "register": {
       "creating": "Creando cuenta…",
       "haveAccount": "¿Ya tienes una cuenta?",
-      "lead": "Tu contraseña sirve para iniciar sesión. A continuación, guardarás una Clave de cuenta. La necesitarás para abrir tus chats en un dispositivo nuevo.",
+      "lead": "Tu contraseña sirve para iniciar sesión. Tu Clave de cuenta abre tus chats cifrados en un dispositivo nuevo. No podemos recuperarla.",
       "legalPrefix": "Al crear una cuenta aceptas nuestra",
       "login": "Iniciar sesión",
       "passwordPlaceholder": "Al menos 12 caracteres",
@@ -581,14 +581,14 @@
           "title": "Compatibilidad con varios modelos"
         },
         "noRetention": {
-          "medium": "Solo enrutamos a proveedores aprobados con términos de no retención y no entrenamiento",
+          "medium": "Elegimos proveedores que se comprometen a no entrenar sus modelos con tu contenido. La conservación depende del servicio y las herramientas que uses.",
           "small": "Solo proveedores aprobados",
-          "title": "Proveedores sin retención"
+          "title": "Solo proveedores aprobados"
         },
         "onlyYou": {
-          "medium": "Tu historial de chat se almacena cifrado — solo tú tienes las claves para descifrarlo",
+          "medium": "Tu navegador abre el chat guardado. Aunque desactives la ocultación, Cognos no conserva ninguna copia legible.",
           "small": "Tú tienes las claves",
-          "title": "Solo tú puedes descifrar"
+          "title": "Conserva la conversación y la clave."
         }
       }
     },
@@ -642,7 +642,7 @@
         }
       },
       "clearMessages": "Borrar todos los mensajes",
-      "encrypted": "Privado · no guardamos ninguna copia que podamos leer",
+      "encrypted": "Tu trabajo se guarda cifrado.",
       "label": "Escribe a Cognos — se guarda cifrado; se envía a tu proveedor para responder",
       "locked": {
         "body": "Puedes leer todo aquí. Elige un plan para enviar mensajes nuevos.",
@@ -660,7 +660,7 @@
         "label": "Herramientas",
         "webSearch": {
           "title": "Búsqueda web",
-          "description": "El modelo puede buscar información en la web. Tu pregunta podría enviarse a un motor de búsqueda.",
+          "description": "Buscar solo para este mensaje. El buscador puede conservar una consulta basada en el chat.",
           "unsupported": "Este modelo no puede buscar en la web. Elige otro modelo para usarla."
         },
         "documents": {
@@ -761,7 +761,8 @@
       "shortcut": "{{ keys }} para enviar",
       "options": "Opciones del mensaje",
       "detectionScope": "Para todos los mensajes nuevos",
-      "persona": "Perfil"
+      "persona": "Perfil",
+      "simpleDetection": "Simple"
     },
     "conversation": {
       "drawerTitle": "Navegación",
@@ -778,7 +779,7 @@
       "temporaryChat": "Chat temporal",
       "saved": "Chat guardado",
       "noHistory": "Temporal · No se guarda en el historial",
-      "live": "Para responder, Cognos y el proveedor de IA leen tu mensaje.",
+      "live": "Cognos y el proveedor procesan el texto visible para responder. También se pueden enviar mensajes y respuestas anteriores.",
       "outcomeTemp": "Este chat no aparecerá en tu historial.",
       "outcomeSaved": "Tu chat guardado está cifrado.",
       "lockWarning": "Al bloquear, este chat temporal termina. El siguiente se guardará.",
@@ -956,8 +957,8 @@
         "removed": "Archivo eliminado",
         "private": "Archivo privado adjunto"
       },
-      "encrypted": "Cifrado",
-      "encryptedWithTime": "Cifrado · {{ time }}",
+      "encrypted": "Guardado con cifrado",
+      "encryptedWithTime": "Guardado con cifrado · {{ time }}",
       "keep": "Conservar este mensaje temporal",
       "reasoningShow": "Mostrar razonamiento",
       "reasoningHide": "Ocultar razonamiento",
@@ -1169,8 +1170,8 @@
       },
       "items": {
         "stored": {
-          "title": "Cifrado en este dispositivo",
-          "copy": "Los mensajes se sellan en tu navegador antes de almacenarse. No conservamos ninguna copia que podamos leer."
+          "title": "Guardado con cifrado",
+          "copy": "Tu navegador abre el chat guardado. Aunque desactives la ocultación, Cognos no conserva ninguna copia legible."
         },
         "readable": {
           "title": "¿Quién puede leer este mensaje?",
@@ -1178,7 +1179,7 @@
         },
         "training": {
           "title": "No se usa para entrenamiento",
-          "copy": "Los proveedores aprobados responden bajo condiciones sin retención ni entrenamiento. Tus chats nunca se convierten en datos de entrenamiento."
+          "copy": "Elegimos proveedores que se comprometen a no entrenar sus modelos con tu contenido. La conservación depende del servicio y las herramientas que uses."
         },
         "search": {
           "title": "La búsqueda es local",
@@ -1207,7 +1208,7 @@
       "verified": "Verificada",
       "links": {
         "security": "Cómo protegemos tu privacidad",
-        "subprocessors": "Quién procesa tus datos"
+        "subprocessors": "Tratamiento de datos"
       },
       "temporaryReceipt": "{{model}} · Región del modelo de IA {{region}} · Temporal · No se guarda en el historial"
     },
@@ -1228,10 +1229,10 @@
       "title": "Vista previa del mensaje y los archivos",
       "on": "Ocultación activa",
       "off": "Ocultación inactiva",
-      "message": "Lo que ve la IA",
-      "draftScope": "Solo se muestra este borrador. Revisa nombres, direcciones y referencias. Cognos y el proveedor de IA pueden leer el texto que rodea a los códigos. Los códigos pueden cambiar. Tras el envío, tu navegador vuelve a mostrarte los datos ocultos.",
-      "offScope": "La ocultación está desactivada. Cognos y el proveedor de IA pueden leer todo el mensaje. Revísalo antes de enviarlo.",
-      "scope": "Vista local del mensaje y del texto extraído. Aún no se han enviado al modelo. Los códigos pueden cambiar. Comprueba si falta ocultar algún dato. Se excluyen los mensajes anteriores y las instrucciones del sistema.",
+      "message": "Ver borrador",
+      "draftScope": "Esta vista previa muestra el nuevo borrador. El proveedor también puede recibir mensajes y respuestas anteriores, recuerdos y contenido relevante de los archivos. Cognos y el proveedor pueden leer el texto visible. Revisa los nombres e importes antes de enviar. Abre un chat nuevo para excluir los mensajes anteriores.",
+      "offScope": "La ocultación está desactivada. Cognos y el proveedor de IA pueden leer todo el mensaje. Revísalo antes de enviarlo. También se pueden enviar mensajes y respuestas anteriores y contenido relevante de archivos. Los chats guardados siguen cifrados aunque no ocultes datos.",
+      "scope": "Vista local del mensaje y del texto extraído. Aún no se han enviado al modelo. Los códigos pueden cambiar. Comprueba si falta ocultar algún dato. Se excluyen los mensajes anteriores y las instrucciones del sistema. También se pueden enviar mensajes y respuestas anteriores y contenido relevante de archivos.",
       "filename": "Nombre enviado en lugar del nombre de archivo original",
       "binary": "Se incluye la imagen o el archivo original. Esta vista no puede mostrar ni ocultar su contenido.",
       "failed": "Vista previa no disponible. Cierra esta ventana y revisa el mensaje antes de enviarlo."
@@ -1768,7 +1769,7 @@
     "welcome": {
       "eyebrow": "Nuevo chat",
       "title": "¿Qué quieres escribir?",
-      "body": "Elige una sugerencia o escribe tu propio mensaje.",
+      "body": "Los chats guardados siguen cifrados aunque no ocultes datos.",
       "import": "Traer conversaciones existentes",
       "privacy": "Revisar los controles de privacidad",
       "skip": "Omitir por ahora",

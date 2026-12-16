@@ -7,13 +7,13 @@
       "modeLabel": "Erkennung",
       "modes": {
         "off": "Aus",
-        "simple": "Einfach (schnell)",
+        "simple": "Einfach (E-Mail, Telefon und mehr)",
         "better": "Besser (langsamer)",
         "comprehensive": "Umfassend (sendet Daten an Cognos-Server)"
       },
       "on": "Ein",
       "off": "Aus",
-      "disabledNote": "Schwärzung ist aus. Neue Nachrichten enthalten sensible Werte vollständig. Bereits geschwärzte Unterhaltungen bleiben geschützt."
+      "disabledNote": "Schwärzung ist aus. Neue Nachrichten enthalten sensible Werte vollständig. Bereits geschwärzte Unterhaltungen bleiben geschützt. Gespeicherte Chats bleiben auch ohne Schwärzung verschlüsselt."
     },
     "breadcrumbs": {
       "account": "Konto",
@@ -58,8 +58,8 @@
         "global": "Global"
       },
       "context": "{{ size }} Kontext",
-      "footnoteMany": "{{ count }} weitere Modelle werden freigeschaltet, wenn du deine Verarbeitungsregion erweiterst — weiterhin Anbieter ohne Datenspeicherung, weiterhin verschlüsselt.",
-      "footnoteOne": "{{ count }} weiteres Modell wird freigeschaltet, wenn du deine Verarbeitungsregion erweiterst — weiterhin Anbieter ohne Datenspeicherung, weiterhin verschlüsselt.",
+      "footnoteMany": "Weitere Modelle mit grösserer Region · {{ count }}",
+      "footnoteOne": "Weitere Modelle mit grösserer Region · {{ count }}",
       "modelCount": "{{ count }} Modelle",
       "modelsAvailable": "Verfügbare Modelle",
       "modelsOf": "{{ eligible }} von {{ total }}",
@@ -70,7 +70,7 @@
         "eu": "EU",
         "global": "Global"
       },
-      "retentionBody": "Deine Wahl schränkt die verfügbaren Modelle ein. Deine gespeicherten Chats bleiben am selben Ort.",
+      "retentionBody": "Wähle, wo das Modell läuft. Das ändert weder den Speicherort deiner Chats noch den Ort, an dem Cognos Anfragen verarbeitet.",
       "retentionTitle": "Region des KI-Modells",
       "subtitle": "Wähle, wo die KI-Modelle laufen dürfen. Cognos bearbeitet Anfragen auf Servern in Deutschland und speichert verschlüsselte Chats in Europa.",
       "tiers": {
@@ -250,7 +250,7 @@
     "register": {
       "creating": "Konto wird erstellt…",
       "haveAccount": "Du hast bereits ein Konto?",
-      "lead": "Mit deinem Passwort meldest du dich an. Als Nächstes speicherst du einen Account-Schlüssel. Damit öffnest du deine Chats auf einem neuen Gerät.",
+      "lead": "Dein Passwort meldet dich an. Dein Account-Schlüssel öffnet verschlüsselte Chats auf einem neuen Gerät. Wir können ihn nicht wiederherstellen.",
       "legalPrefix": "Mit der Erstellung eines Kontos akzeptierst du unsere",
       "login": "Anmelden",
       "passwordPlaceholder": "Mindestens 12 Zeichen",
@@ -581,14 +581,14 @@
           "title": "Unterstützung mehrerer Modelle"
         },
         "noRetention": {
-          "medium": "Wir leiten nur an geprüfte Anbieter weiter, die keine Daten speichern und nicht damit trainieren",
+          "medium": "Wir wählen Anbieter, die sich verpflichten, deine Inhalte nicht zum Training zu nutzen. Die Speicherdauer hängt vom Dienst und den Werkzeugen ab.",
           "small": "Nur geprüfte Anbieter",
-          "title": "Anbieter ohne Datenspeicherung"
+          "title": "Nur geprüfte Anbieter"
         },
         "onlyYou": {
-          "medium": "Dein Chatverlauf wird verschlüsselt gespeichert — nur du hältst die Schlüssel, um ihn zu entschlüsseln",
+          "medium": "Dein Browser öffnet den gespeicherten Chat. Auch ohne Schwärzung behält Cognos keine lesbare Kopie.",
           "small": "Du hältst die Schlüssel",
-          "title": "Nur du kannst entschlüsseln"
+          "title": "Behalte den Chat und den Schlüssel."
         }
       }
     },
@@ -642,7 +642,7 @@
         }
       },
       "clearMessages": "Alle Nachrichten löschen",
-      "encrypted": "Privat · wir behalten keine lesbare Kopie",
+      "encrypted": "Deine Arbeit bleibt verschlüsselt gespeichert.",
       "label": "Cognos schreiben — verschlüsselt gespeichert; zum Antworten an deinen Anbieter gesendet",
       "locked": {
         "body": "Du kannst hier alles lesen. Wähle einen Tarif, um neue Nachrichten zu senden.",
@@ -660,7 +660,7 @@
         "label": "Werkzeuge",
         "webSearch": {
           "title": "Websuche",
-          "description": "Das Modell kann Dinge im Web nachschlagen. Deine Frage wird dabei möglicherweise an eine Suchmaschine gesendet.",
+          "description": "Nur für diese Nachricht suchen. Der Suchdienst kann eine Suchanfrage aus deinem Chat speichern.",
           "unsupported": "Dieses Modell kann nicht im Web suchen. Wähle ein anderes Modell, um die Funktion zu nutzen."
         },
         "documents": {
@@ -761,7 +761,8 @@
       "shortcut": "Mit {{ keys }} senden",
       "options": "Nachrichtenoptionen",
       "detectionScope": "Für alle neuen Nachrichten",
-      "persona": "Persona"
+      "persona": "Persona",
+      "simpleDetection": "Einfach"
     },
     "conversation": {
       "drawerTitle": "Navigation",
@@ -778,7 +779,7 @@
       "temporaryChat": "Temporärer Chat",
       "saved": "Gespeicherter Chat",
       "noHistory": "Temporär · Nicht im Verlauf gespeichert",
-      "live": "Beim Antworten lesen Cognos und der KI-Anbieter deine Nachricht.",
+      "live": "Cognos und der Anbieter verarbeiten den sichtbaren Text für die Antwort. Frühere Nachrichten und Antworten können mitgesendet werden.",
       "outcomeTemp": "Dieser Chat erscheint nicht in deinem Verlauf.",
       "outcomeSaved": "Dein gespeicherter Chat ist verschlüsselt.",
       "lockWarning": "Sperren beendet diesen temporären Chat. Dein nächster Chat wird gespeichert.",
@@ -956,8 +957,8 @@
         "removed": "Datei entfernt",
         "private": "Private Datei angehängt"
       },
-      "encrypted": "Verschlüsselt",
-      "encryptedWithTime": "Verschlüsselt · {{ time }}",
+      "encrypted": "Verschlüsselt gespeichert",
+      "encryptedWithTime": "Verschlüsselt gespeichert · {{ time }}",
       "keep": "Diese temporäre Nachricht behalten",
       "reasoningShow": "Begründung anzeigen",
       "reasoningHide": "Begründung ausblenden",
@@ -1169,8 +1170,8 @@
       },
       "items": {
         "stored": {
-          "title": "Auf diesem Gerät verschlüsselt",
-          "copy": "Nachrichten werden in deinem Browser versiegelt, bevor sie gespeichert werden. Wir behalten keine Kopie, die wir lesen können."
+          "title": "Verschlüsselt gespeichert",
+          "copy": "Dein Browser öffnet den gespeicherten Chat. Auch ohne Schwärzung behält Cognos keine lesbare Kopie."
         },
         "readable": {
           "title": "Wer kann diese Nachricht lesen?",
@@ -1178,7 +1179,7 @@
         },
         "training": {
           "title": "Nicht fürs Training genutzt",
-          "copy": "Zugelassene Anbieter antworten unter Bedingungen ohne Speicherung und ohne Training. Deine Chats werden nie zu Trainingsdaten."
+          "copy": "Wir wählen Anbieter, die sich verpflichten, deine Inhalte nicht zum Training zu nutzen. Die Speicherdauer hängt vom Dienst und den Werkzeugen ab."
         },
         "search": {
           "title": "Suche läuft lokal",
@@ -1207,7 +1208,7 @@
       "verified": "Verifiziert",
       "links": {
         "security": "Wie wir es privat halten",
-        "subprocessors": "Wer deine Daten verarbeitet"
+        "subprocessors": "Datenverarbeitung"
       },
       "temporaryReceipt": "{{model}} · Region des KI-Modells {{region}} · Temporär · Nicht im Verlauf gespeichert"
     },
@@ -1228,10 +1229,10 @@
       "title": "Nachricht und Dateien ansehen",
       "on": "Schwärzung aktiv",
       "off": "Schwärzung aus",
-      "message": "Was die KI sieht",
-      "draftScope": "Du siehst hier nur diesen Entwurf. Prüfe Namen, Adressen und Referenznummern. Cognos und der KI-Anbieter können den Text um die Codes lesen. Die Codes können sich ändern. Nach dem Senden zeigt dein Browser dir die verborgenen Angaben wieder an.",
-      "offScope": "Die Schwärzung ist aus. Cognos und der KI-Anbieter können die ganze Nachricht lesen. Prüfe sie vor dem Senden.",
-      "scope": "Lokale Vorschau dieser Nachricht und des extrahierten Texts. Noch wurde nichts davon ans Modell gesendet. Platzhalter können sich ändern. Prüfe, ob etwas übersehen wurde. Frühere Nachrichten und Systemanweisungen fehlen in der Vorschau.",
+      "message": "Entwurf prüfen",
+      "draftScope": "Die Vorschau zeigt den neuen Entwurf. Auch frühere Nachrichten und Antworten, gespeicherte Erinnerungen und relevante Dateiinhalte können an den Anbieter gehen. Cognos und der Anbieter können sichtbaren Text lesen. Prüfe Namen und Beträge vor dem Senden. Starte einen neuen Chat, um frühere Nachrichten wegzulassen.",
+      "offScope": "Die Schwärzung ist aus. Cognos und der KI-Anbieter können die ganze Nachricht lesen. Prüfe sie vor dem Senden. Auch frühere Nachrichten, Antworten und relevante Dateiinhalte können mitgesendet werden. Gespeicherte Chats bleiben auch ohne Schwärzung verschlüsselt.",
+      "scope": "Lokale Vorschau dieser Nachricht und des extrahierten Texts. Noch wurde nichts davon ans Modell gesendet. Platzhalter können sich ändern. Prüfe, ob etwas übersehen wurde. Frühere Nachrichten und Systemanweisungen fehlen in der Vorschau. Auch frühere Nachrichten, Antworten und relevante Dateiinhalte können mitgesendet werden.",
       "filename": "Name anstelle des ursprünglichen Dateinamens",
       "binary": "Das Bild oder die Originaldatei wird mitgesendet. Diese Vorschau kann den Inhalt weder anzeigen noch schwärzen.",
       "failed": "Vorschau nicht verfügbar. Schliesse das Fenster und prüfe deine Nachricht vor dem Senden."
@@ -1768,7 +1769,7 @@
     "welcome": {
       "eyebrow": "Neuer Chat",
       "title": "Was möchtest du schreiben?",
-      "body": "Wähle einen Vorschlag oder schreibe deine eigene Nachricht.",
+      "body": "Gespeicherte Chats bleiben auch ohne Schwärzung verschlüsselt.",
       "import": "Bestehende Chats importieren",
       "privacy": "Datenschutz-Einstellungen prüfen",
       "skip": "Vorerst überspringen",

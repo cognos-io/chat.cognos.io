@@ -71,7 +71,10 @@ export const buildPrivacyPanelContent = ({
             {
               icon: 'lock' as const,
               title: t('chat.privacy.items.stored.title'),
-              copy: t('chat.privacy.items.readable.copy'),
+              copy:
+                t('chat.privacy.items.stored.copy') +
+                ' ' +
+                t('chat.privacy.items.readable.copy'),
             },
           ]
         : []),

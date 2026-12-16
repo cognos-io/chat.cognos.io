@@ -257,7 +257,8 @@ export class ChatHeaderComponent {
   // Recomputes on language change (reads the active lang) and when the served
   // model / retention change.
   readonly privacyContent = computed(() => {
-    this._language.current(); // recompute translated copy on language switch
+    const lang = this._language.current();
+    const site = environment.marketingBaseUrl + (lang === 'en' ? '' : '/' + lang);
     const served = this._servedModel();
     if (!served) {
       return undefined;
@@ -267,8 +268,8 @@ export class ChatHeaderComponent {
       allowedTier: this._models.privacyTier(),
       temporary: this.conversationService.isTemporaryConversation(),
       effectiveRetentionDays: this._effectiveRetentionDays(),
-      securityUrl: environment.marketingBaseUrl + '/security',
-      subprocessorsUrl: environment.marketingBaseUrl + '/subprocessors',
+      securityUrl: site + '/security',
+      subprocessorsUrl: site + '/data-processing',
       t: (key, params) => this._transloco.translate(key, params),
     });
   });

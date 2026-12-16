@@ -28,7 +28,13 @@ import { UserPreferencesService } from '@app/services/user-preferences.service';
         >
           @for (value of ['simple', 'better', 'off']; track value) {
             <option [value]="value" [selected]="preferences.redactionMode() === value">
-              {{ t('account.redaction.modes.' + value) }}
+              {{
+                t(
+                  value === 'simple'
+                    ? 'chat.composer.simpleDetection'
+                    : 'account.redaction.modes.' + value
+                )
+              }}
             </option>
           }
         </select>
@@ -65,7 +71,7 @@ import { UserPreferencesService } from '@app/services/user-preferences.service';
       font: inherit;
       padding-inline: var(--cog-space-075);
     }
-    @media (max-width: 374px) {
+    @media (max-width: 600px) {
       label {
         flex-wrap: wrap;
       }

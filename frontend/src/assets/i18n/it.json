@@ -7,13 +7,13 @@
       "modeLabel": "Rilevamento",
       "modes": {
         "off": "Disattivato",
-        "simple": "Semplice (veloce)",
+        "simple": "Semplice (e-mail, telefono e altro)",
         "better": "Migliore (più lento)",
         "comprehensive": "Completo (invia dati ai server Cognos)"
       },
       "on": "Attivo",
       "off": "Disattivato",
-      "disabledNote": "L'oscuramento è disattivato. I nuovi messaggi includeranno i valori sensibili per intero. Le conversazioni già oscurate restano protette."
+      "disabledNote": "L'oscuramento è disattivato. I nuovi messaggi includeranno i valori sensibili per intero. Le conversazioni già oscurate restano protette. Le chat salvate restano cifrate anche senza oscuramento."
     },
     "breadcrumbs": {
       "account": "Account",
@@ -58,8 +58,8 @@
         "global": "Globale"
       },
       "context": "{{ size }} di contesto",
-      "footnoteMany": "{{ count }} modelli in più si sbloccano se amplii la tua regione di trattamento — sempre fornitori senza conservazione, sempre crittografato.",
-      "footnoteOne": "{{ count }} modello in più si sblocca se amplii la tua regione di trattamento — sempre fornitori senza conservazione, sempre crittografato.",
+      "footnoteMany": "Più modelli ampliando la regione · {{ count }}",
+      "footnoteOne": "Più modelli ampliando la regione · {{ count }}",
       "modelCount": "{{ count }} modelli",
       "modelsAvailable": "Modelli disponibili",
       "modelsOf": "{{ eligible }} di {{ total }}",
@@ -70,7 +70,7 @@
         "eu": "UE",
         "global": "Globale"
       },
-      "retentionBody": "La scelta limita i modelli disponibili. Le chat salvate rimangono dove sono.",
+      "retentionBody": "Scegli dove viene eseguito il modello. Questa scelta non cambia il luogo in cui le chat sono salvate o quello in cui Cognos elabora le richieste.",
       "retentionTitle": "Regione del modello di IA",
       "subtitle": "Scegli dove possono essere eseguiti i modelli di IA. Cognos elabora le richieste su server in Germania e conserva le chat cifrate in Europa.",
       "tiers": {
@@ -250,7 +250,7 @@
     "register": {
       "creating": "Creazione dell'account…",
       "haveAccount": "Hai già un account?",
-      "lead": "La password serve per accedere. Poi salverai una Chiave dell’account. Ti servirà per aprire le tue chat su un nuovo dispositivo.",
+      "lead": "La password serve per accedere. La Chiave dell’account apre le chat cifrate su un nuovo dispositivo. Non possiamo recuperarla.",
       "legalPrefix": "Creando un account accetti la nostra",
       "login": "Accedi",
       "passwordPlaceholder": "Almeno 12 caratteri",
@@ -581,14 +581,14 @@
           "title": "Supporto multi-modello"
         },
         "noRetention": {
-          "medium": "Instradiamo solo verso fornitori approvati con termini di non conservazione e non addestramento",
+          "medium": "Scegliamo fornitori che si impegnano a non usare i tuoi contenuti per addestrare i modelli. La conservazione dipende dal servizio e dagli strumenti che usi.",
           "small": "Solo fornitori approvati",
-          "title": "Fornitori senza conservazione"
+          "title": "Solo fornitori approvati"
         },
         "onlyYou": {
-          "medium": "La tua cronologia delle chat è archiviata crittografata — solo tu hai le chiavi per decrittografarla",
+          "medium": "Il browser apre la chat salvata. Anche se disattivi l’oscuramento, Cognos non conserva una copia leggibile.",
           "small": "Le chiavi le hai tu",
-          "title": "Solo tu puoi decrittografare"
+          "title": "Conserva la conversazione e la chiave."
         }
       }
     },
@@ -642,7 +642,7 @@
         }
       },
       "clearMessages": "Cancella tutti i messaggi",
-      "encrypted": "Privato · non ne conserviamo alcuna copia leggibile",
+      "encrypted": "Il tuo lavoro viene salvato in forma cifrata.",
       "label": "Scrivi a Cognos — archiviato cifrato; inviato al tuo provider per rispondere",
       "locked": {
         "body": "Puoi leggere tutto qui. Scegli un piano per inviare nuovi messaggi.",
@@ -660,7 +660,7 @@
         "label": "Strumenti",
         "webSearch": {
           "title": "Ricerca web",
-          "description": "Il modello può cercare informazioni sul web. La tua domanda potrebbe essere inviata a un motore di ricerca.",
+          "description": "Cerca solo per questo messaggio. Il motore di ricerca può conservare una richiesta ricavata dalla chat.",
           "unsupported": "Questo modello non può cercare sul web. Scegli un altro modello per usarla."
         },
         "documents": {
@@ -761,7 +761,8 @@
       "shortcut": "{{ keys }} per inviare",
       "options": "Opzioni messaggio",
       "detectionScope": "Per tutti i nuovi messaggi",
-      "persona": "Persona"
+      "persona": "Persona",
+      "simpleDetection": "Semplice"
     },
     "conversation": {
       "drawerTitle": "Navigazione",
@@ -778,7 +779,7 @@
       "temporaryChat": "Chat temporanea",
       "saved": "Chat salvata",
       "noHistory": "Temporanea · Fuori dalla cronologia",
-      "live": "Per rispondere, Cognos e il fornitore di IA leggono il tuo messaggio.",
+      "live": "Cognos e il fornitore elaborano il testo visibile per rispondere. Possono ricevere anche i messaggi e le risposte precedenti.",
       "outcomeTemp": "Questa chat non apparirà nella cronologia.",
       "outcomeSaved": "La chat salvata è cifrata.",
       "lockWarning": "Il blocco termina questa chat temporanea. La prossima verrà salvata.",
@@ -956,8 +957,8 @@
         "removed": "File rimosso",
         "private": "File privato allegato"
       },
-      "encrypted": "Crittografato",
-      "encryptedWithTime": "Crittografato · {{ time }}",
+      "encrypted": "Chat salvata e cifrata",
+      "encryptedWithTime": "Chat salvata e cifrata · {{ time }}",
       "keep": "Conserva questo messaggio temporaneo",
       "reasoningShow": "Mostra ragionamento",
       "reasoningHide": "Nascondi ragionamento",
@@ -1169,8 +1170,8 @@
       },
       "items": {
         "stored": {
-          "title": "Cifrato su questo dispositivo",
-          "copy": "I messaggi vengono sigillati nel tuo browser prima di essere archiviati. Non ne conserviamo alcuna copia leggibile."
+          "title": "Chat salvata e cifrata",
+          "copy": "Il browser apre la chat salvata. Anche se disattivi l’oscuramento, Cognos non conserva una copia leggibile."
         },
         "readable": {
           "title": "Chi può leggere questo messaggio?",
@@ -1178,7 +1179,7 @@
         },
         "training": {
           "title": "Non usato per l’addestramento",
-          "copy": "I fornitori approvati rispondono secondo condizioni senza conservazione né addestramento. Le tue chat non diventano mai dati di addestramento."
+          "copy": "Scegliamo fornitori che si impegnano a non usare i tuoi contenuti per addestrare i modelli. La conservazione dipende dal servizio e dagli strumenti che usi."
         },
         "search": {
           "title": "La ricerca è locale",
@@ -1207,7 +1208,7 @@
       "verified": "Verificata",
       "links": {
         "security": "Come proteggiamo la tua privacy",
-        "subprocessors": "Chi tratta i tuoi dati"
+        "subprocessors": "Trattamento dei dati"
       },
       "temporaryReceipt": "{{model}} · Regione del modello di IA {{region}} · Temporanea · Fuori dalla cronologia"
     },
@@ -1228,10 +1229,10 @@
       "title": "Anteprima del messaggio e dei file",
       "on": "Oscuramento attivo",
       "off": "Oscuramento disattivato",
-      "message": "Quello che vede l’IA",
-      "draftScope": "Vedi solo questa bozza. Controlla nomi, indirizzi e riferimenti. Cognos e il fornitore di IA possono leggere il testo intorno ai codici. I codici possono cambiare. Dopo l’invio il browser ti mostra di nuovo i dati nascosti.",
-      "offScope": "L’oscuramento è disattivato. Cognos e il fornitore di IA possono leggere l’intero messaggio. Controllalo prima di inviarlo.",
-      "scope": "Anteprima locale del messaggio e del testo estratto. Non sono ancora stati inviati al modello. I codici possono cambiare. Controlla se restano dati da nascondere. Sono esclusi i messaggi precedenti e le istruzioni di sistema.",
+      "message": "Anteprima",
+      "draftScope": "L’anteprima mostra la nuova bozza. Il fornitore può ricevere anche messaggi e risposte precedenti, informazioni memorizzate e contenuti pertinenti dei file. Cognos e il fornitore possono leggere il testo visibile. Controlla nomi e importi prima dell’invio. Apri una nuova chat per escludere i messaggi precedenti.",
+      "offScope": "L’oscuramento è disattivato. Cognos e il fornitore di IA possono leggere l’intero messaggio. Controllalo prima di inviarlo. Possono essere inviati anche messaggi e risposte precedenti e contenuti pertinenti dei file. Le chat salvate restano cifrate anche senza oscuramento.",
+      "scope": "Anteprima locale del messaggio e del testo estratto. Non sono ancora stati inviati al modello. I codici possono cambiare. Controlla se restano dati da nascondere. Sono esclusi i messaggi precedenti e le istruzioni di sistema. Possono essere inviati anche messaggi e risposte precedenti e contenuti pertinenti dei file.",
       "filename": "Nome inviato al posto del nome originale del file",
       "binary": "L’immagine o il file originale è incluso. L’anteprima non può mostrarne o oscurarne il contenuto.",
       "failed": "Anteprima non disponibile. Chiudi la finestra e controlla il messaggio prima di inviarlo."
@@ -1768,7 +1769,7 @@
     "welcome": {
       "eyebrow": "Nuova chat",
       "title": "Cosa vuoi scrivere?",
-      "body": "Scegli un suggerimento o scrivi il tuo messaggio.",
+      "body": "Le chat salvate restano cifrate anche senza oscuramento.",
       "import": "Importa conversazioni esistenti",
       "privacy": "Controlla le impostazioni sulla privacy",
       "skip": "Salta per ora",
