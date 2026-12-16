@@ -320,6 +320,19 @@ describe('AuthService', () => {
       TestBed.tick();
     };
 
+    it('checks on return before the next poll and ignores returns once verified', async () => {
+      authRefresh.mockResolvedValue({});
+      signIn(false);
+      window.dispatchEvent(new Event('focus'));
+      document.dispatchEvent(new Event('visibilitychange'));
+      await vi.advanceTimersByTimeAsync(150);
+      expect(authRefresh).toHaveBeenCalledTimes(1);
+      signIn(true);
+      window.dispatchEvent(new Event('focus'));
+      await vi.advanceTimersByTimeAsync(150);
+      expect(authRefresh).toHaveBeenCalledTimes(1);
+    });
+
     it('polls a token refresh while the user is unverified and stops once verified', async () => {
       // The refreshed record reports verified — the SDK saves it into the
       // authStore, which is what flips needsEmailVerification in production.

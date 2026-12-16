@@ -20,7 +20,7 @@ import {
   CognosMenuItem,
 } from '@cognos/ui-angular';
 
-import { ConfirmationDialogComponent } from '@app/components/confirmation-dialog/confirmation-dialog.component';
+import { confirmChatDeletion } from '@app/components/chat/delete-chat-dialog/delete-chat-dialog.component';
 import { EditConversationDialogComponent } from '@app/components/edit-conversation-dialog/edit-conversation-dialog.component';
 import { Conversation } from '@app/interfaces/conversation';
 import { ConversationDuplicateService } from '@app/services/conversation-duplicate.service';
@@ -30,12 +30,7 @@ import { UserPreferencesService } from '@app/services/user-preferences.service';
 import { cognosDialogOptions } from '@app/utils/dialog-options';
 
 type ConversationMenuAction =
-  | 'pin'
-  | 'edit'
-  | 'duplicate'
-  | 'move-to-project'
-  | 'remove-from-project'
-  | 'delete';
+  'pin' | 'edit' | 'duplicate' | 'move-to-project' | 'remove-from-project' | 'delete';
 
 type ConversationMenuEntry = CognosMenuItem & { action: ConversationMenuAction };
 
@@ -311,19 +306,16 @@ export class ConversationListItemComponent {
   }
 
   onDeleteConversation(conversationId: string) {
-    this._dialog
-      .open(ConfirmationDialogComponent, {
-        ...cognosDialogOptions(this._transloco.translate('chat.list.deleteConfirm')),
-        data: {
-          message: this._transloco.translate('chat.list.deleteConfirm'),
-        },
-      })
-      .closed.subscribe((result) => {
+    confirmChatDeletion(this._dialog, this._transloco, this.conversation).subscribe(
+      (result) => {
         if (result) {
-          this._conversationService.deleteConversation$.next(conversationId);
-          this.router.navigate(['/']);
+          this._conversationService.deleteConversation$.next({
+            conversationId,
+            hasFiles: result.hasFiles,
+          });
         }
-      });
+      },
+    );
   }
 
   isConversationPinned(conversationId: string) {

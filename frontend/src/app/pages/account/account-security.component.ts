@@ -61,15 +61,9 @@ import { VaultService } from '@app/services/vault.service';
       >
         <cog-card
           [heading]="t('settings.security.kit.title')"
-          [subtitle]="t('settings.security.kit.description')"
+          [subtitle]="accountKey() ? t('settings.security.kit.description') : ''"
         >
-          @if (!vault.isUnlocked()) {
-            <cog-callout tone="warning" icon="lock">
-              <strong>{{ t('settings.security.kit.lockedTitle') }}</strong
-              ><br />
-              {{ t('settings.security.kit.lockedBody') }}
-            </cog-callout>
-          } @else if (accountKey()) {
+          @if (accountKey()) {
             <div class="account-security__kit-actions">
               <cog-button
                 appearance="primary"
@@ -84,8 +78,7 @@ import { VaultService } from '@app/services/vault.service';
             </div>
           } @else {
             <cog-callout tone="info" icon="info">
-              <strong>{{ t('settings.security.kit.unavailableTitle') }}</strong
-              ><br />
+              <strong>{{ t('settings.security.kit.unavailableTitle') }}</strong><br />
               {{ t('settings.security.kit.unavailableBody') }}
             </cog-callout>
           }
@@ -191,8 +184,7 @@ import { VaultService } from '@app/services/vault.service';
           <cog-callout tone="info" icon="info">
             <strong>{{
               t('settings.security.connectedAccounts.oauthOnlyTitle')
-            }}</strong
-            ><br />
+            }}</strong><br />
             {{ t('settings.security.connectedAccounts.oauthOnlyBody') }}
           </cog-callout>
         }
@@ -260,7 +252,9 @@ export class AccountSecurityComponent {
 
   // Only populated in the brief window before a new account acknowledges saving
   // its key (see the class comment); null for a returning unlocked user.
-  protected readonly accountKey = computed(() => this.vault.generatedAccountKey());
+  protected readonly accountKey = computed(() =>
+    this.vault.isUnlocked() ? this.vault.generatedAccountKey() : null,
+  );
 
   protected readonly currentPassword = signal('');
   protected readonly newPassword = signal('');

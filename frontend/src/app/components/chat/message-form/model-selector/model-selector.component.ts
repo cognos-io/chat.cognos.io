@@ -13,7 +13,10 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+
+import { interval } from 'rxjs';
 
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 
@@ -25,7 +28,7 @@ import {
 } from '@cognos/ui-angular';
 
 import { localizedModelIneligibility } from '@app/i18n/model-ineligibility';
-import { Model } from '@app/interfaces/model';
+import { Model, textEvidence } from '@app/interfaces/model';
 import { ModelService } from '@app/services/model.service';
 import { ProjectService } from '@app/services/project.service';
 import { UserPreferencesService } from '@app/services/user-preferences.service';
@@ -151,6 +154,9 @@ export type ModelSelectorLayout = 'dropdown' | 'sheet';
                   </cog-lozenge>
                 </span>
 
+                @if (model.isEligible && model.supportsTextCompletion) {
+                  <small>{{ t(privacyStatus(model)) }}</small>
+                }
                 @if (strengthPills(model).length) {
                   <span class="model-selector__pills">
                     @for (key of strengthPills(model); track key) {
@@ -885,7 +891,10 @@ export class ModelSelectorComponent implements OnInit {
     const context = t('account.dataProcessing.context', {
       size: formatContextWindow(model.inputContextLength),
     });
-    return `${context} · ${this.regionFlag(model)}`;
+    const region = t('account.dataProcessing.regionBadge.' + model.privacyTier);
+    return [model.providerName, this.regionFlag(model) + ' ' + region, context]
+      .filter(Boolean)
+      .join(' · ');
   }
 
   // A compact flag for the hosting region, replacing the country code to save
@@ -899,10 +908,19 @@ export class ModelSelectorComponent implements OnInit {
     return 'model-selector-ineligible-' + model.id;
   }
 
+  private readonly evidenceTick = toSignal(interval(15000));
+  protected privacyStatus(model: Model) {
+    this.evidenceTick();
+    const evidence = textEvidence(model);
+    return evidence.warning ? 'checks.warning' : 'evidence.' + evidence.level;
+  }
+
   protected ineligibilityReason(
     model: Model,
     t: (key: string, params?: Record<string, string>) => string,
   ): string {
+    if (model.ineligibilityReason === 'contract') return t('processing.blocked');
+    if (model.ineligibilityReason === 'verification') return t('checks.unknown');
     return localizedModelIneligibility(model, this._modelService.privacyTier(), t);
   }
 

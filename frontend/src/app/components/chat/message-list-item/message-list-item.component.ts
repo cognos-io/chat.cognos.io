@@ -1,4 +1,4 @@
-import { ClipboardModule } from '@angular/cdk/clipboard';
+import { Clipboard, ClipboardModule } from '@angular/cdk/clipboard';
 import { Dialog } from '@angular/cdk/dialog';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import {
@@ -26,6 +26,7 @@ import {
   CognosAssistantMessageComponent,
   CognosBranchSwitcherComponent,
   CognosButtonComponent,
+  CognosDialogSurfaceComponent,
   CognosIconButtonComponent,
   CognosIconComponent,
   CognosImageGridComponent,
@@ -66,6 +67,7 @@ import { AuthService } from '@app/services/auth.service';
 import { BookmarkService } from '@app/services/bookmark.service';
 import { CompactionService } from '@app/services/compaction.service';
 import { ConversationService } from '@app/services/conversation.service';
+import { DeviceService } from '@app/services/device.service';
 import { MessageService } from '@app/services/message.service';
 import { ModelService } from '@app/services/model.service';
 import { PersonaService } from '@app/services/persona.service';
@@ -83,10 +85,13 @@ import {
   splitStreamingMarkdown,
 } from '@app/utils/streaming-markdown';
 
+import { ProviderChecks } from '../provider-checks';
+
 @Component({
   selector: 'app-message-list-item',
   standalone: true,
   imports: [
+    ProviderChecks,
     RedactedMarkdownComponent,
     DocumentCardComponent,
     MessageSources,
@@ -98,6 +103,7 @@ import {
     CognosUserMessageComponent,
     CognosIconButtonComponent,
     CognosIconComponent,
+    CognosDialogSurfaceComponent,
     CognosBranchSwitcherComponent,
     CognosButtonComponent,
     CognosImageGridComponent,
@@ -115,7 +121,260 @@ import {
         [attr.data-model-id]="message.decryptedData.model_id"
         [attr.data-owner-id]="message.decryptedData.owner_id"
         [attr.data-parent-id]="message.parentMessageId"
+        (touchstart)="beginPress($event, mobileSheet)"
+        (touchmove)="movePress($event)"
+        (touchcancel)="cancelPress()"
+        (touchend)="endPress($event)"
+        (contextmenu)="onTouchMenu($event, mobileSheet)"
       >
+        @let data = message.decryptedData;
+        @let fromOwner = isMessageFromUser(data);
+        @let infoLabel = t(fromOwner ? 'review.sent' : 'review.received');
+        @let actionsLabel =
+          t(fromOwner ? 'chat.message.sentActions' : 'chat.message.replyActions');
+        @let ready = !data.deleted && !message.isStreaming && !isEditing();
+        <dialog
+          #detailsDialog
+          class="message-info"
+          [attr.aria-label]="infoLabel"
+          (close)="infoOpen.set(false)"
+        >
+          @if (infoOpen()) {
+            <cog-dialog-surface
+              [title]="infoLabel"
+              [closeLabel]="t('common.close')"
+              (close)="detailsDialog.close()"
+            >
+              <div class="message-info__body">
+                <strong>{{
+                  t(fromOwner ? 'review.sentBody' : 'review.receivedBody')
+                }}</strong>
+                <pre>{{ data.content || t('review.empty') }}</pre>
+                @if (data.reasoning) {
+                  <details>
+                    <summary>{{ t('review.reasoning') }}</summary>
+                    <pre>{{ data.reasoning }}</pre>
+                  </details>
+                }
+                @if (data.attachments?.length) {
+                  <p>
+                    {{ t('review.attached', { count: data.attachments?.length }) }}
+                  </p>
+                }
+                @if (data.served_model_name) {
+                  <b>{{ data.served_model_name }}</b>
+                  <div>
+                    {{ t('review.cognos') }} →
+                    {{ data.served_provider_name || data.served_provider_id }}
+                    @if (data.served_host) {
+                      → {{ data.served_host }}
+                    }
+                  </div>
+                  @if (
+                    data.served_hosting_region ||
+                    data.served_hosting_country ||
+                    data.served_privacy_tier
+                  ) {
+                    <div>
+                      {{ t('review.region') }} ·
+                      {{
+                        data.served_hosting_country ||
+                          data.served_hosting_region ||
+                          t('review.' + data.served_privacy_tier)
+                      }}
+                    </div>
+                  }
+                }
+                @if (data.processors?.length || data.verification) {
+                  <app-provider-checks
+                    [processors]="data.processors"
+                    [evidence]="data.verification"
+                    [recordedAt]="message.createdAt.getTime()"
+                    [name]="data.served_model_name || ''"
+                    [provider]="
+                      data.served_provider_name || data.served_provider_id || ''
+                    "
+                    [host]="data.served_host"
+                    [region]="data.served_hosting_region"
+                    [extras]="
+                      !!(
+                        data.request_scope?.search ||
+                        data.request_scope?.files ||
+                        data.attachments?.length ||
+                        data.citations?.length
+                      )
+                    "
+                  />
+                }
+                @if (data.request_scope; as scope) {
+                  <p>
+                    {{
+                      scope.earlier
+                        ? t('review.count', { count: scope.earlier })
+                        : t('review.none')
+                    }}
+                  </p>
+                  @if (!scope.files && !scope.memory) {
+                    <p>{{ t('review.noExtra') }}</p>
+                  }
+                  @if (scope.files) {
+                    <p>{{ t('review.files', { count: scope.files }) }}</p>
+                  }
+                  @if (scope.memory) {
+                    <p>{{ t('review.used') }}</p>
+                  }
+                  <p>
+                    {{ t(scope.search ? 'review.searchUsed' : 'review.noSearch') }}
+                  </p>
+                } @else {
+                  <p>{{ t('review.missing') }}</p>
+                }
+                <small>{{ t('review.historical') }}</small>
+              </div>
+            </cog-dialog-surface>
+          }
+        </dialog>
+        <ng-template #mobileTrigger>
+          @if (compactActions() && ready) {
+            <button
+              type="button"
+              class="message-list-item__action sheet-trigger"
+              [attr.aria-label]="actionsLabel"
+              aria-haspopup="dialog"
+              [attr.aria-expanded]="sheetOpen()"
+              (click)="openSheet(mobileSheet)"
+            >
+              <cog-icon name="more-horizontal" [size]="18" tone="current" />
+            </button>
+            @if (copied()) {
+              <span role="status">{{ t('chat.message.copied') }}</span>
+            }
+            @if (downloadFailed()) {
+              <span role="alert">{{ t('chat.message.documentRenderFailed') }}</span>
+            }
+          }
+        </ng-template>
+        <dialog
+          #mobileSheet
+          class="message-sheet"
+          [attr.aria-label]="actionsLabel"
+          (close)="sheetOpen.set(false)"
+          (pointerdown)="dismissBackdrop($event, mobileSheet)"
+        >
+          @if (sheetOpen()) {
+            <cog-dialog-surface
+              [title]="actionsLabel"
+              [closeLabel]="t('common.close')"
+              (close)="mobileSheet.close()"
+            >
+              <div class="sheet-items">
+                @if (data.content) {
+                  @if (containsRedaction(data.content)) {
+                    @for (item of copyMenuItems(); track $index) {
+                      <button
+                        type="button"
+                        (click)="mobileSheet.close(); onCopySelect($index)"
+                      >
+                        <cog-icon
+                          [name]="$first ? 'shield-check' : 'copy'"
+                          [size]="18"
+                        />{{ item.title }}
+                      </button>
+                    }
+                  } @else {
+                    <button
+                      type="button"
+                      (click)="mobileSheet.close(); copyPlain(data.content)"
+                    >
+                      <cog-icon name="copy" [size]="18" />{{
+                        t(fromOwner ? 'chat.message.copy' : 'chat.message.copyReply')
+                      }}
+                    </button>
+                  }
+                }
+                <button
+                  type="button"
+                  (click)="mobileSheet.close(); showInfo(detailsDialog)"
+                >
+                  <cog-icon name="info" [size]="18" />{{ infoLabel }}
+                </button>
+                @if (canEdit()) {
+                  <button type="button" (click)="mobileSheet.close(); startEdit()">
+                    <cog-icon name="pencil" [size]="18" />{{ t('chat.message.edit') }}
+                  </button>
+                }
+                @if (canRegenerate()) {
+                  <button type="button" (click)="mobileSheet.close(); onRegenerate()">
+                    <cog-icon name="rotate-cw" [size]="18" />{{
+                      t('chat.message.regenerate')
+                    }}
+                  </button>
+                }
+                @if (message.expires) {
+                  <button
+                    type="button"
+                    (click)="mobileSheet.close(); onKeepMessage(message)"
+                  >
+                    <cog-icon name="pin" [size]="18" />{{ t('chat.message.keep') }}
+                  </button>
+                }
+                @if (!fromOwner && privacyReceipt()) {
+                  <button
+                    type="button"
+                    (click)="mobileSheet.close(); openPrivacyPanelFromPopover()"
+                  >
+                    <cog-icon name="shield-check" [size]="18" />{{
+                      t('chat.privacy.seeDetails')
+                    }}
+                  </button>
+                }
+                @if (canDownload()) {
+                  <details>
+                    <summary>
+                      <cog-icon name="download" [size]="18" />{{
+                        t('chat.message.downloadReply')
+                      }}<cog-icon name="chevron-down" [size]="16" />
+                    </summary>
+                    @for (item of downloadMenuItems(); track $index) {
+                      <button
+                        type="button"
+                        [disabled]="exporting()"
+                        (click)="mobileSheet.close(); onDownloadSelect($index)"
+                      >
+                        {{ item.title }}
+                      </button>
+                    }
+                  </details>
+                }
+                @if (message.record_id) {
+                  <button
+                    type="button"
+                    class="remove"
+                    (click)="mobileSheet.close(); onDeleteMessage(message)"
+                  >
+                    <cog-icon name="x" [size]="18" tone="danger" />{{
+                      t('chat.message.delete')
+                    }}
+                  </button>
+                }
+              </div>
+            </cog-dialog-surface>
+          }
+        </dialog>
+        <ng-template #messageInfo>
+          @if (ready) {
+            <button
+              type="button"
+              class="message-info-trigger"
+              aria-haspopup="dialog"
+              [attr.aria-label]="infoLabel"
+              [title]="infoLabel"
+              (click)="showInfo(detailsDialog)"
+            >
+              <cog-icon name="info" [size]="16" tone="current" />{{ t('review.info') }}
+            </button>
+          }
+        </ng-template>
         <ng-template #messageActions>
           @if (branchInfo(); as info) {
             <cog-branch-switcher
@@ -129,129 +388,207 @@ import {
             />
           }
 
-          @if (message.decryptedData.content) {
-            @if (containsRedaction(message.decryptedData.content)) {
-              <!-- Redacted content: let the reader choose what lands on the
-                   clipboard — the real values or the placeholder version. -->
-              <span class="message-list-item__copy-wrap">
-                <cog-icon-button
-                  [name]="copied() ? 'check' : 'copy'"
-                  [tone]="copied() ? 'success' : undefined"
-                  [title]="copied() ? t('chat.message.copied') : t('chat.message.copy')"
-                  [selected]="copyMenuOpen()"
-                  [attr.aria-haspopup]="'menu'"
-                  [attr.aria-expanded]="copyMenuOpen()"
-                  (click)="toggleCopyMenu($event)"
-                />
-                @if (copyMenuOpen()) {
-                  <div class="message-list-item__copy-menu" cogAnchoredPopover>
-                    <cog-menu
-                      [items]="copyMenuItems()"
-                      (itemSelect)="onCopySelect($event)"
-                    />
-                  </div>
-                }
-              </span>
-            } @else {
-              <cog-icon-button
-                [name]="copied() ? 'check' : 'copy'"
-                [tone]="copied() ? 'success' : undefined"
-                [title]="copied() ? t('chat.message.copied') : t('chat.message.copy')"
-                [cdkCopyToClipboard]="hydrated(message.decryptedData.content)"
-                (cdkCopyToClipboardCopied)="onCopied()"
-              />
-            }
-          }
-
-          @if (canEdit()) {
-            <cog-icon-button
-              name="pencil"
-              [title]="t('chat.message.edit')"
-              (click)="startEdit()"
-            />
-          }
-
-          @if (canRegenerate()) {
-            <cog-icon-button
-              name="rotate-cw"
-              [title]="t('chat.message.regenerate')"
-              (click)="onRegenerate()"
-            />
-          }
-
-          @if (canDownload()) {
-            <span class="message-list-item__download-wrap">
-              <cog-icon-button
-                name="download"
-                [tone]="downloadFailed() ? 'danger' : undefined"
-                [title]="
-                  downloadFailed()
-                    ? t('chat.message.documentRenderFailed')
-                    : t('chat.message.download')
-                "
-                [selected]="downloadMenuOpen()"
-                [disabled]="exporting()"
-                [attr.aria-haspopup]="'menu'"
-                [attr.aria-expanded]="downloadMenuOpen()"
-                (click)="toggleDownloadMenu($event)"
-              />
-              @if (downloadMenuOpen()) {
-                <div class="message-list-item__download-menu" cogAnchoredPopover>
-                  <cog-menu
-                    [items]="downloadMenuItems()"
-                    (itemSelect)="onDownloadSelect($event)"
+          @if (!compactActions()) {
+            <div
+              class="desktop-actions"
+              [class.menu-active]="
+                moreOpen() ||
+                copyMenuOpen() ||
+                privacyPopoverOpen() ||
+                downloadMenuOpen()
+              "
+            >
+              @if (message.decryptedData.content) {
+                @let fromUser = isMessageFromUser(message.decryptedData);
+                @let copyLabel =
+                  copied()
+                    ? t('chat.message.copied')
+                    : fromUser
+                      ? t('chat.message.copy')
+                      : t('chat.message.copyReply');
+                <ng-template #copyContent>
+                  <cog-icon
+                    [name]="copied() ? 'check' : 'copy'"
+                    [size]="16"
+                    [tone]="copied() ? 'success' : 'current'"
                   />
-                </div>
-              }
-            </span>
-          }
-
-          @if (message.expires) {
-            <cog-icon-button
-              name="pin"
-              [title]="t('chat.message.keep')"
-              (click)="onKeepMessage(message)"
-            />
-          }
-
-          @if (
-            !isMessageFromUser(message.decryptedData) && privacyReceipt();
-            as receipt
-          ) {
-            <span class="message-list-item__privacy-wrap">
-              <cog-icon-button
-                name="shield-check"
-                [title]="t('chat.privacy.seeDetails')"
-                [selected]="privacyPopoverOpen()"
-                (click)="togglePrivacyPopover($event)"
-              />
-              @if (privacyPopoverOpen()) {
-                <div class="message-list-item__privacy-pop" cogAnchoredPopover>
-                  <p class="message-list-item__privacy-text">{{ receipt }}</p>
+                  @if (!fromUser) {
+                    {{ copyLabel }}
+                  }
+                </ng-template>
+                @if (containsRedaction(message.decryptedData.content)) {
+                  <span class="message-list-item__copy-wrap">
+                    <button
+                      type="button"
+                      class="message-list-item__action"
+                      [attr.aria-label]="copyLabel"
+                      [title]="copyLabel"
+                      aria-haspopup="menu"
+                      [attr.aria-expanded]="copyMenuOpen()"
+                      (click)="toggleCopyMenu($event)"
+                    >
+                      <ng-container *ngTemplateOutlet="copyContent" />
+                    </button>
+                    @if (copyMenuOpen()) {
+                      <div
+                        class="message-list-item__copy-menu"
+                        cogAnchoredPopover
+                        role="menu"
+                        [attr.aria-label]="copyLabel"
+                      >
+                        <cog-menu
+                          [items]="copyMenuItems()"
+                          (itemSelect)="onCopySelect($event)"
+                        />
+                      </div>
+                    }
+                  </span>
+                } @else {
                   <button
                     type="button"
-                    class="message-list-item__privacy-details"
-                    (click)="openPrivacyPanelFromPopover()"
+                    class="message-list-item__action"
+                    [attr.aria-label]="copyLabel"
+                    [title]="copyLabel"
+                    [cdkCopyToClipboard]="message.decryptedData.content"
+                    (cdkCopyToClipboardCopied)="$event && onCopied()"
                   >
-                    {{ t('chat.privacy.seeDetails') }}
+                    <ng-container *ngTemplateOutlet="copyContent" />
                   </button>
-                </div>
+                }
               }
-            </span>
-          }
 
-          @if (message.record_id && !message.decryptedData.deleted) {
-            <cog-icon-button
-              name="x"
-              [title]="t('chat.message.delete')"
-              (click)="onDeleteMessage(message)"
-            />
+              @if (canEdit()) {
+                <cog-icon-button
+                  size="lg"
+                  name="pencil"
+                  [title]="t('chat.message.edit')"
+                  (click)="startEdit()"
+                />
+              }
+
+              @if (canRegenerate()) {
+                <cog-icon-button
+                  size="lg"
+                  name="rotate-cw"
+                  [title]="t('chat.message.regenerate')"
+                  (click)="onRegenerate()"
+                />
+              }
+
+              @if (canDownload()) {
+                <span class="message-list-item__download-wrap">
+                  <cog-icon-button
+                    size="lg"
+                    name="download"
+                    [tone]="downloadFailed() ? 'danger' : undefined"
+                    [title]="
+                      downloadFailed()
+                        ? t('chat.message.documentRenderFailed')
+                        : t('chat.message.downloadReply')
+                    "
+                    [selected]="downloadMenuOpen()"
+                    [disabled]="exporting()"
+                    [attr.aria-haspopup]="'menu'"
+                    [attr.aria-expanded]="downloadMenuOpen()"
+                    (click)="toggleDownloadMenu($event)"
+                  />
+                  @if (downloadMenuOpen()) {
+                    <div class="message-list-item__download-menu" cogAnchoredPopover>
+                      <cog-menu
+                        [items]="downloadMenuItems()"
+                        (itemSelect)="onDownloadSelect($event)"
+                      />
+                    </div>
+                  }
+                </span>
+              }
+
+              <ng-container *ngTemplateOutlet="messageInfo" />
+              @if (message.expires) {
+                <cog-icon-button
+                  size="lg"
+                  name="pin"
+                  [title]="t('chat.message.keep')"
+                  (click)="onKeepMessage(message)"
+                />
+              }
+
+              @if (
+                !isMessageFromUser(message.decryptedData) && privacyReceipt();
+                as receipt
+              ) {
+                <span class="message-list-item__privacy-wrap">
+                  <cog-icon-button
+                    size="lg"
+                    name="shield-check"
+                    [title]="t('chat.privacy.seeDetails')"
+                    [selected]="privacyPopoverOpen()"
+                    (click)="togglePrivacyPopover($event)"
+                  />
+                  @if (privacyPopoverOpen()) {
+                    <div class="message-list-item__privacy-pop" cogAnchoredPopover>
+                      <p class="message-list-item__privacy-text">{{ receipt }}</p>
+                      <button
+                        type="button"
+                        class="message-list-item__privacy-details"
+                        (click)="openPrivacyPanelFromPopover()"
+                      >
+                        {{ t('chat.privacy.seeDetails') }}
+                      </button>
+                    </div>
+                  }
+                </span>
+              }
+
+              @if (message.record_id && !message.decryptedData.deleted) {
+                <span
+                  class="message-list-item__more-wrap"
+                  tabindex="-1"
+                  (focusout)="onMoreFocusOut($event)"
+                  (keydown.escape)="moreOpen.set(false); moreButton.focus()"
+                >
+                  <button
+                    type="button"
+                    #moreButton
+                    class="message-list-item__action"
+                    [attr.aria-expanded]="moreOpen()"
+                    [title]="t('chat.message.more')"
+                    [attr.aria-label]="t('chat.message.more')"
+                    (click)="toggleMore($event)"
+                  >
+                    <cog-icon name="more-horizontal" [size]="16" tone="current" />
+                  </button>
+                  @if (moreOpen()) {
+                    <div class="message-list-item__more-pop" cogAnchoredPopover>
+                      <cog-button
+                        size="lg"
+                        appearance="danger"
+                        (click)="
+                          moreOpen.set(false);
+                          moreButton.focus();
+                          onDeleteMessage(message)
+                        "
+                      >
+                        {{ t('chat.message.delete') }}
+                      </cog-button>
+                    </div>
+                  }
+                </span>
+              }
+            </div>
           }
         </ng-template>
 
         @if (isMessageFromUser(message.decryptedData)) {
           <div class="message-list-item__user">
-            <cog-user-message [meta]="userMeta()" [branchCount]="branchPointCount()">
+            <cog-user-message
+              [encrypted]="!temporary()"
+              [meta]="userMeta()"
+              [branchCount]="branchPointCount()"
+            >
+              <ng-container cogMessageInfo
+                ><ng-container *ngTemplateOutlet="mobileTrigger"
+              /></ng-container>
               @if (isEditing()) {
                 <div class="message-list-item__edit">
                   <textarea
@@ -304,7 +641,7 @@ import {
 
               <!--
                 The actions div must stay a near-top-level child of
-                cog-user-message so it projects into the hover-only actions slot
+                cog-user-message so it projects into the actions slot
                 outside the bubble. Nesting it deeper (e.g. inside the edit
                 @else above) breaks [cogMessageActions] projection and the
                 buttons fall back into the bubble body, always visible.
@@ -323,12 +660,16 @@ import {
             <cog-assistant-message
               [model]="assistantLabel()"
               [showActions]="false"
+              [encrypted]="!temporary()"
               [encryptedLabel]="t('chat.message.encrypted')"
               [typingLabel]="t('a11y.assistantTyping')"
               [versionsTitle]="t('a11y.branchVersions', { count: branchPointCount() })"
               [time]="messageTime()"
               [branchCount]="branchPointCount()"
             >
+              <ng-container cogMessageInfo
+                ><ng-container *ngTemplateOutlet="mobileTrigger"
+              /></ng-container>
               @if (showSearching()) {
                 <p
                   class="message-list-item__searching"
@@ -617,7 +958,7 @@ import {
     .message-list-item {
       display: grid;
       gap: var(--cog-space-100);
-      padding-block: var(--cog-space-100);
+      padding-block: var(--cog-space-075);
     }
 
     .message-list-item__assistant,
@@ -632,11 +973,210 @@ import {
       margin-bottom: var(--cog-space-150);
     }
 
+    .message-info-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--cog-space-050);
+      color: var(--cog-text-subtle);
+      font: inherit;
+      font-size: var(--cog-fs-body-sm);
+      background: none;
+      border: 0;
+      border-radius: var(--cog-radius-sm);
+      cursor: pointer;
+      min-height: 2rem;
+      padding-inline: var(--cog-space-075);
+    }
+    .message-info-trigger:hover {
+      background: var(--cog-surface-hover);
+      color: var(--cog-text);
+    }
+    .message-info-trigger:focus-visible {
+      outline: var(--cog-border-width-strong) solid var(--cog-brand);
+    }
+    @media (pointer: coarse) {
+      .message-info-trigger {
+        min-height: 44px;
+      }
+    }
+    .message-info {
+      margin: auto;
+      max-height: 92dvh;
+      border: 0;
+      background: var(--cog-surface);
+      color: var(--cog-text);
+      padding: 0;
+      border-radius: var(--cog-radius-lg);
+      width: min(94vw, 36rem);
+      max-width: 94vw;
+      text-align: start;
+    }
+    .message-info::backdrop {
+      background: var(--cog-scrim);
+    }
+    .message-info__body {
+      font-size: var(--cog-fs-body-sm);
+      line-height: var(--cog-lh-body);
+      overflow-wrap: anywhere;
+      display: grid;
+      gap: var(--cog-space-100);
+      grid-template-columns: minmax(0, 1fr);
+      text-align: start;
+    }
+    .message-info p,
+    .message-info pre {
+      margin: 0;
+    }
+    .message-info pre {
+      font-size: var(--cog-fs-body);
+      font-family: inherit;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: var(--cog-surface-sunken);
+      padding: var(--cog-space-150);
+      border-radius: var(--cog-radius-md);
+    }
+    .message-info small {
+      font-size: inherit;
+      color: var(--cog-text-subtle);
+    }
+    @media (max-width: 640px) {
+      .message-info {
+        margin: auto 0 0;
+        width: 100%;
+        max-width: 100%;
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+    }
+    .desktop-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--cog-space-050);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .message-list-item:not(:hover):not(:focus-within)
+        .desktop-actions:not(.menu-active) {
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+    .message-list-item__action.sheet-trigger {
+      min-width: 44px;
+      min-height: 44px;
+      margin-block: calc(-1 * var(--cog-space-075));
+      color: var(--cog-text-subtle);
+    }
+    .message-sheet {
+      margin: auto 0 0;
+      padding: 0 0 env(safe-area-inset-bottom);
+      border: 0;
+      border-radius: var(--cog-radius-lg) var(--cog-radius-lg) 0 0;
+      background: var(--cog-surface);
+      color: var(--cog-text);
+      width: 100%;
+      max-width: 100%;
+      max-height: 90dvh;
+      overscroll-behavior: contain;
+    }
+    .message-sheet::backdrop {
+      background: var(--cog-scrim);
+    }
+    .sheet-items button,
+    .sheet-items summary {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      text-align: start;
+      min-height: 48px;
+      gap: var(--cog-space-150);
+      padding: var(--cog-space-100);
+      color: inherit;
+      background: transparent;
+      border: none;
+      font-size: var(--cog-fs-body);
+      border-radius: var(--cog-radius-sm);
+      cursor: pointer;
+    }
+    .sheet-items button:focus-visible,
+    .sheet-items summary:focus-visible {
+      outline: var(--cog-border-width-strong) solid var(--cog-brand);
+    }
+    .sheet-items button:hover,
+    .sheet-items summary:hover {
+      background: var(--cog-surface-hover);
+    }
+    .sheet-items summary::-webkit-details-marker {
+      display: none;
+    }
+    .sheet-items summary cog-icon:last-child {
+      margin-inline-start: auto;
+    }
+    .sheet-items details[open] summary cog-icon:last-child {
+      transform: rotate(180deg);
+    }
+    .sheet-items details button {
+      padding-inline-start: var(--cog-space-500);
+    }
+    .sheet-items button.remove {
+      border-top: var(--cog-border-width) solid var(--cog-border);
+      color: var(--cog-danger-text);
+      border-radius: 0;
+      margin-top: var(--cog-space-050);
+    }
     .message-list-item__actions {
       display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      align-items: center;
       gap: var(--cog-space-050);
     }
 
+    .message-list-item__action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--cog-space-075);
+      min-height: var(--cog-space-500);
+      min-width: var(--cog-space-500);
+      padding: 0 var(--cog-space-100);
+      border: 0;
+      border-radius: var(--cog-radius-xs);
+      background: transparent;
+      color: var(--cog-text-subtle);
+      font: inherit;
+      font-size: var(--cog-fs-label);
+      cursor: pointer;
+    }
+    @media (max-width: 480px) {
+      .message-list-item__actions {
+        gap: 0;
+      }
+      .message-list-item__action {
+        padding-inline: var(--cog-space-050);
+      }
+    }
+    .message-list-item__action:hover,
+    .message-list-item__action[aria-expanded='true'] {
+      background: var(--cog-surface-hover);
+    }
+    .message-list-item__action:focus-visible {
+      outline: var(--cog-border-width-strong) solid var(--cog-brand);
+    }
+
+    .message-list-item__more-pop {
+      display: grid;
+      gap: var(--cog-space-050);
+      max-height: calc(100dvh - var(--cog-space-400));
+      overflow-y: auto;
+      position: fixed;
+      z-index: 60;
+      padding: var(--cog-space-050);
+      background: var(--cog-surface);
+      border-radius: var(--cog-radius-sm);
+      box-shadow: var(--cog-shadow-overlay);
+    }
+    .message-list-item__more-wrap,
     .message-list-item__copy-wrap {
       position: relative;
       display: inline-flex;
@@ -916,12 +1456,110 @@ export class MessageListItemComponent implements OnChanges {
   private readonly _documentExport = inject(DocumentExportService);
   private readonly _cdr = inject(ChangeDetectorRef);
   private readonly _dialog = inject(Dialog);
+  private readonly clipboard = inject(Clipboard);
   private readonly _transloco = inject(TranslocoService);
   private readonly _elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly _destroyRef = inject(DestroyRef);
 
   // Copy-options menu (only offered for messages containing redactions).
   readonly copyMenuOpen = signal(false);
+  readonly moreOpen = signal(false);
+  protected readonly compactActions = inject(DeviceService).isMobile;
+  protected readonly temporary = computed(() =>
+    this._conversationService.isTemporaryConversation(),
+  );
+  readonly infoOpen = signal(false);
+  protected readonly sheetOpen = signal(false);
+  private press?: { x: number; y: number; timer: ReturnType<typeof setTimeout> };
+
+  // Keep ordinary text selection, link menus and scrolling independent from
+  // the message shortcut. The ellipsis is always available on a handset.
+  protected beginPress(event: TouchEvent, dialog: HTMLDialogElement) {
+    this.cancelPress();
+    if (
+      !this.compactActions() ||
+      event.touches.length !== 1 ||
+      this.sheetOpen() ||
+      this.message?.isStreaming ||
+      this.message?.decryptedData.deleted ||
+      this.isEditing()
+    )
+      return;
+    const target = event.target;
+    if (
+      !(target instanceof Element) ||
+      target.closest(
+        'a,button,summary,input,textarea,select,dialog,[role=button],[contenteditable],video,audio',
+      ) ||
+      window.getSelection()?.toString()
+    )
+      return;
+    const touch = event.touches[0];
+    this.press = {
+      x: touch.clientX,
+      y: touch.clientY,
+      timer: setTimeout(() => this.openSheet(dialog), 460),
+    };
+  }
+
+  protected movePress(event: TouchEvent) {
+    if (!this.press) return;
+    const finger = event.touches[0];
+    if (
+      event.touches.length !== 1 ||
+      Math.hypot(finger.clientX - this.press.x, finger.clientY - this.press.y) > 10
+    )
+      this.cancelPress();
+  }
+
+  protected endPress(event: TouchEvent) {
+    // Releasing a held finger must not activate a button underneath it.
+    if (
+      this.sheetOpen() &&
+      event.cancelable &&
+      event.target instanceof Element &&
+      !event.target.closest('dialog')
+    )
+      event.preventDefault();
+    this.cancelPress();
+  }
+  protected copyPlain(text: string) {
+    // Close the native dialog before CDK mounts its temporary clipboard element.
+    if (this.clipboard.copy(text)) this.onCopied();
+  }
+  protected cancelPress() {
+    clearTimeout(this.press?.timer);
+    this.press = undefined;
+  }
+
+  protected onTouchMenu(event: MouseEvent, dialog: HTMLDialogElement) {
+    if (!this.press && !dialog.open) return;
+    if (event.target instanceof Element && event.target.closest('dialog')) return;
+    event.preventDefault();
+    if (this.press) this.openSheet(dialog);
+  }
+
+  protected openSheet(dialog: HTMLDialogElement) {
+    this.cancelPress();
+    if (dialog.open || !this.compactActions()) return;
+    this._elementRef.nativeElement
+      .querySelector<HTMLButtonElement>('.sheet-trigger')
+      ?.focus({ preventScroll: true });
+    this.sheetOpen.set(true);
+    this._cdr.detectChanges();
+    dialog.showModal();
+  }
+
+  protected dismissBackdrop(event: MouseEvent, dialog: HTMLDialogElement) {
+    if (event.target === dialog && event.clientY < dialog.getBoundingClientRect().top)
+      dialog.close();
+  }
+
+  protected showInfo(dialog: HTMLDialogElement) {
+    this.infoOpen.set(true);
+    this._cdr.detectChanges();
+    dialog.showModal();
+  }
   readonly privacyPopoverOpen = signal(false);
 
   // Reasoning disclosure: null means "follow the default" (open while the
@@ -945,6 +1583,7 @@ export class MessageListItemComponent implements OnChanges {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
+      this.cancelPress();
       clearTimeout(this._copiedTimer);
       clearTimeout(this._downloadFailedTimer);
     });
@@ -1000,6 +1639,7 @@ export class MessageListItemComponent implements OnChanges {
   }
 
   ngOnChanges(): void {
+    this.cancelPress();
     const message = this.message;
     // Keep the record-id signal in sync so bookmarksForMessage() (a computed)
     // re-derives when this item is bound to a different message.
@@ -1189,31 +1829,51 @@ export class MessageListItemComponent implements OnChanges {
 
   copyMenuItems(): CognosMenuItem[] {
     return [
-      { title: this._transloco.translate('chat.message.copyWithValues'), icon: 'copy' },
       {
         title: this._transloco.translate('chat.message.copyRedacted'),
         icon: 'shield-check',
       },
+      { title: this._transloco.translate('chat.message.copyWithValues'), icon: 'copy' },
     ];
   }
 
   toggleCopyMenu(event: Event): void {
     event.preventDefault();
     event.stopPropagation();
+    this.moreOpen.set(false);
     this.copyMenuOpen.update((open) => !open);
   }
 
   onCopySelect(index: number): void {
     const content = this.message?.decryptedData.content ?? '';
-    const text = index === 0 ? this.hydrated(content) : this.redactedCopy(content);
+    const text = index === 1 ? this.hydrated(content) : this.redactedCopy(content);
     void globalThis.navigator?.clipboard?.writeText(text);
     this.onCopied();
     this.copyMenuOpen.set(false);
   }
 
-  // Close the copy/download menus when clicking anywhere outside this message item.
+  toggleMore(event: Event): void {
+    event.stopPropagation();
+    if (event.currentTarget instanceof HTMLButtonElement) event.currentTarget.focus();
+    this.copyMenuOpen.set(false);
+    this.downloadMenuOpen.set(false);
+    this.privacyPopoverOpen.set(false);
+    this.moreOpen.update((open) => !open);
+  }
+
+  onMoreFocusOut(event: FocusEvent): void {
+    if (
+      event.relatedTarget instanceof Node &&
+      event.currentTarget instanceof Node &&
+      !event.currentTarget.contains(event.relatedTarget)
+    ) {
+      this.moreOpen.set(false);
+    }
+  }
+
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
+    this.moreOpen.set(false);
     if (
       !this.copyMenuOpen() &&
       !this.downloadMenuOpen() &&
@@ -1555,6 +2215,7 @@ export class MessageListItemComponent implements OnChanges {
   toggleDownloadMenu(event: Event): void {
     event.preventDefault();
     event.stopPropagation();
+    this.moreOpen.set(false);
     this.downloadMenuOpen.update((open) => !open);
   }
 
@@ -1627,9 +2288,8 @@ export class MessageListItemComponent implements OnChanges {
     if (!message || !content) {
       return;
     }
-    this._messageService.editMessage(message, content);
-    this.isEditing.set(false);
-    this.editDraft.set('');
+    // Leave the inline editor intact if Review is dismissed.
+    this._messageService.editMessage(message, content, () => this.cancelEdit());
   }
 
   onPreviousBranch(): void {
@@ -1686,26 +2346,33 @@ export class MessageListItemComponent implements OnChanges {
       this._conversationService.conversation()?.record.retention_days,
       this._authService.defaultRetentionDays(),
     );
-    return privacyReceiptLine(served, days, (key, params) =>
-      this._transloco.translate(key, params),
+    return privacyReceiptLine(
+      served,
+      days,
+      (key, params) => this._transloco.translate(key, params),
+      this.temporary(),
     );
   }
 
   togglePrivacyPopover(event: Event): void {
     event.preventDefault();
     event.stopPropagation();
+    this.moreOpen.set(false);
     this.privacyPopoverOpen.update((open) => !open);
   }
 
   // Open the full per-chat privacy panel (rendered once, in the chat header).
   openPrivacyPanelFromPopover(): void {
     this.privacyPopoverOpen.set(false);
-    this._privacyPanel.open();
+    this._privacyPanel.open(
+      resolveServedModel(this.message?.decryptedData, this.model),
+    );
   }
 
   userMeta() {
     const time = this.formatTimestamp(this.message?.createdAt);
 
+    if (this.temporary()) return time;
     return time
       ? this._transloco.translate('chat.message.encryptedWithTime', { time })
       : this._transloco.translate('chat.message.encrypted');

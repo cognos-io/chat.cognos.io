@@ -1,0 +1,168 @@
+---
+import { APP_URL } from '../config';
+import type { Lang, Translator } from '../i18n/ui';
+interface Props { t: Translator; lang: Lang }
+const { t, lang } = Astro.props;
+---
+<div class="provider-checks" data-checks={JSON.stringify(t.raw('checks'))} data-lang={lang} data-processing={JSON.stringify(t.raw('processing'))}
+     data-evidence={JSON.stringify(t.raw('evidence'))} data-url={APP_URL+'/api/v1/public/models?view=trust'}>
+  <select hidden aria-label={t('checks.routes')}></select>
+  <div role="status" aria-live="polite" aria-atomic="true">
+    <strong>{t('checks.fail')}</strong>
+    <p class="reason"></p>
+    <div class="chain"></div>
+    <dl></dl>
+    <small></small>
+  </div>
+  <button hidden type="button" class="btn btn-outline">{t('evidence.download')}</button>
+</div>
+
+<script>
+  import {assess, downloadStatement, fields, type Route as Row} from '@cognos/ui/processing';
+  async function render(root: HTMLElement) {
+    const t:Record<string,string> = JSON.parse(root.dataset.checks!);
+    const labels:Record<string,string>=JSON.parse(root.dataset.processing!);
+    const words:Record<string,string>=JSON.parse(root.dataset.evidence!);
+    const reason=root.querySelector<HTMLElement>('.reason')!;
+    const download=root.querySelector('button')!;
+    const dictionary:Record<string,Record<string,string>>={checks:t,evidence:words,processing:labels};
+    const translate=(key:string)=>{const [section,id]=key.split('.');return dictionary[section][id]};
+    const chain=root.querySelector<HTMLElement>('.chain')!;
+    const select=root.querySelector('select')!;
+    const status=root.querySelector('strong')!;
+    const note=root.querySelector('small')!;
+    const list=root.querySelector('dl')!;
+    const date=(value?:string)=> value && Number.isFinite(Date.parse(value)) ?
+      new Date(value).toLocaleString(root.dataset.lang==='en'?'en-GB':root.dataset.lang,{dateStyle:'medium',timeStyle:'short'}) : t.missing;
+    const put=(label:string,value:string)=>{
+      const row=document.createElement('div');
+      const term=document.createElement('dt');
+      term.textContent=label;
+      const answer=document.createElement('dd');
+      answer.textContent=value;
+      row.append(term,answer);
+      list.append(row);
+    };
+    status.textContent=t.loading;
+    try {
+      const res=await fetch(root.dataset.url!,{credentials:'omit',referrerPolicy:'no-referrer',
+        cache:'no-store',signal:AbortSignal.timeout(10000)});
+      if(!res.ok)throw Error();
+      const rows:Row[]=(await res.json()).models;
+      if(!Array.isArray(rows)||!rows.length)throw Error();
+      const host=(r:Row)=>r.host||r.provider||t.missing;
+      rows.sort((a,b)=>a.provider.localeCompare(b.provider)||host(a).localeCompare(host(b))||a.name.localeCompare(b.name));
+      let group:HTMLOptGroupElement|undefined;
+      for(const [i,row] of rows.entries()){
+        if(!group || group.label!==host(row)){
+          group=document.createElement('optgroup');
+          group.label=host(row);
+          select.append(group);
+        }
+        const place=row.region?.toLowerCase()==='switzerland'?'CH':row.region?.toUpperCase();
+        const region=place?' · '+place:'';
+        group.append(new Option(row.name+region,String(i)));
+      }
+      let expiry:number|undefined;
+      function show(){
+        window.clearTimeout(expiry);
+        list.replaceChildren();
+        const row=rows[Number(select.value)];
+        const result=assess(row);
+        const v=result.v;
+        status.textContent=words[result.level];
+        reason.textContent=result.warning?t.warning:words[result.reason];
+        download.onclick=()=>downloadStatement(row,root.dataset.lang!,translate);
+        download.hidden=false;
+        chain.replaceChildren();
+        const parties=row.processors??[];
+        const remaining=result.expires-Date.now();
+        if(Number.isFinite(remaining))expiry=window.setTimeout(show,Math.min(2147483647,remaining+1));
+        if(parties.length){
+          const heading=document.createElement('b');
+          heading.textContent=labels.chain;
+          const path=document.createElement('p');
+          path.append('Cognos');
+          const contracts=document.createElement('dl');
+          const title=document.createElement('b');
+          title.textContent=labels.contract;
+          for(const {party,contract,policy,reviewed} of result.reviews){
+            path.append(' → ');
+            const linked=/^[a-z]+$/.test(party.policy) && document.getElementById(party.policy);
+            const name=party.name||labels.unknownHost;
+            if(linked){
+              const a=document.createElement('a');
+              a.href='#'+party.policy;
+              a.textContent=name;
+              path.append(a);
+            }else path.append(name);
+            const line=document.createElement('div');
+            const dt=document.createElement('dt');
+            const dd=document.createElement('dd');
+            dt.textContent=name;
+            dd.textContent=contract?labels.reviewed+' · '+date(reviewed):t.missing;
+            if(policy)dt.textContent+=' · '+words.policyReview+' · '+date(reviewed);
+            line.append(dt,dd);
+            contracts.append(line);
+          }
+          const scope=document.createElement('small');
+          scope.textContent=labels.scope;
+          chain.append(heading,path,title,contracts,scope);
+        }
+        note.textContent=t.limit;
+        if(!row.verification)return;
+        for(const key of fields){
+          const value=v?.[key];
+          put(t[key],value==='no'?t[key+'Off']:value==='yes'?t[key+'On']:t.missing);
+        }
+        put(t.api,date(v?.checked_at));
+        put(t.review,date(v?.reviewed_at));
+      }
+      select.value=String(Math.max(0,rows.findIndex(r=>r.verification)));
+      show();
+      select.hidden=false;
+      select.onchange=show;
+    }catch{
+      chain.replaceChildren();
+      download.hidden=true;
+      reason.textContent='';
+      status.textContent=t.fail;
+      list.replaceChildren();
+      select.hidden=true;
+      note.textContent=t.caution;
+    }
+  }
+  document.querySelectorAll<HTMLElement>('[data-checks]').forEach(render);
+</script>
+
+<style>
+.provider-checks{
+  border:var(--cog-border-width) solid var(--cog-border);
+  border-radius:var(--cog-radius-lg);
+  background:var(--cog-surface);
+  padding:var(--cog-space-200);
+  margin-block:var(--cog-space-200);
+  overflow-wrap:anywhere;
+}
+select{
+  width:100%;min-width:0;min-height:44px;
+  padding:var(--cog-space-100);font:inherit;
+  background:var(--cog-surface);color:inherit;
+  border:var(--cog-border-width) solid var(--cog-border);border-radius:var(--cog-radius-sm);
+}
+button[hidden]{display:none}
+button{margin-top:var(--cog-space-200);white-space:normal;max-width:100%;height:auto;}
+.reason{margin-block:var(--cog-space-100)}
+strong{font-size:var(--cog-fs-h-sm)}
+select:focus-visible,button:focus-visible{outline:var(--cog-border-width-strong) solid var(--cog-brand);outline-offset:var(--cog-space-025)}
+strong{display:block;margin-block:var(--cog-space-150)}
+strong:empty,.chain:empty{display:none}
+.chain{margin-block:var(--cog-space-200)}
+.chain :global(p){margin:var(--cog-space-050) 0 var(--cog-space-200)}
+.chain :global(a){text-decoration:underline; text-underline-offset:var(--cog-space-025)}
+.provider-checks :global(dl),.provider-checks :global(small){font-size:var(--cog-fs-body-sm);line-height:var(--cog-lh-body)}
+dl:global(:empty){display:none}
+ .provider-checks :global(dl div){display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--cog-space-050) var(--cog-space-100);
+  border-top:var(--cog-border-width) solid var(--cog-border);padding-block:var(--cog-space-075)}
+ .provider-checks :global(dl dd){margin:0;font-weight:var(--cog-fw-semibold)}
+</style>

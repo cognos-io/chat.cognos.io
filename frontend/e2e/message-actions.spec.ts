@@ -104,13 +104,7 @@ const seedConversation = async (page: import('@playwright/test').Page) => {
   );
 };
 
-const rightEdge = async (locator: import('@playwright/test').Locator) => {
-  const box = await locator.boundingBox();
-  expect(box).not.toBeNull();
-  return box!.x + box!.width;
-};
-
-test('assistant action buttons align to the right edge of the message', async ({
+test('Copy reply stays visible and aligned with the start of the answer', async ({
   page,
 }) => {
   await seedConversation(page);
@@ -126,11 +120,15 @@ test('assistant action buttons align to the right edge of the message', async ({
     .locator('.message-list-item', { has: assistant })
     .locator('.message-list-item__actions');
 
-  const contentRight = await rightEdge(content);
-  const actionsRight = await rightEdge(actions);
-  const viewport = page.viewportSize()!;
-
-  // Actions hug the message's right edge, not the far side of the screen.
-  expect(Math.abs(actionsRight - contentRight)).toBeLessThanOrEqual(2);
-  expect(actionsRight).toBeLessThan(viewport.width - 120);
+  // Keep Copy directly beneath even a short reply without requiring hover.
+  const copy = assistant.getByRole('button', { name: 'Copy reply' });
+  await expect(copy).toBeVisible();
+  expect(
+    await copy.evaluate((button) => button.checkVisibility({ checkOpacity: true })),
+  ).toBe(true);
+  const contentBox = await content.boundingBox();
+  const actionsBox = await actions.boundingBox();
+  expect(contentBox).not.toBeNull();
+  expect(actionsBox).not.toBeNull();
+  expect(Math.abs(actionsBox!.x - contentBox!.x)).toBeLessThanOrEqual(2);
 });

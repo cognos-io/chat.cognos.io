@@ -7,6 +7,8 @@ interface ModelEntry {
   name: string;
   slug: string;
   provider_id: string;
+  provider_name: string;
+  no_retention: boolean;
   description: string;
   privacy_tier: string;
   content_types: string[];
@@ -59,7 +61,21 @@ test.describe('models catalogue API', () => {
       // entry must exist for any tier we support.
       expect(body.models.length).toBeGreaterThan(0);
 
+      expect(body.models.some((model) => model.provider_id === 'mistral-eu')).toBe(
+        false,
+      );
+      expect(
+        body.models.find((model) => model.id === 'gemini-3-5-flash'),
+      ).toMatchObject({
+        provider_name: 'Requesty',
+        model_host: 'Google Vertex AI',
+        privacy_tier: 'eu',
+        no_retention: false,
+        verification: { status: 'unknown' },
+      });
       for (const model of body.models) {
+        // The mock has approved hosts but no account-specific logging attestation.
+        expect(model.no_retention).toBe(model.provider_id !== 'requesty');
         // Required, structurally significant fields the frontend depends
         // on for selection + display.
         expect(model.id).toBeTruthy();
@@ -113,4 +129,45 @@ test.describe('models catalogue API', () => {
       await user.api.dispose();
     }
   });
+});
+
+test('public trust view exposes route checks without routing or Account settings', async () => {
+  const api = await newAnonymousApi();
+  try {
+    const response = await api.get('/api/v1/public/models?view=trust');
+    expect(response.ok()).toBeTruthy();
+    const { models } = await response.json();
+    expect(models.length).toBeGreaterThan(0);
+    for (const row of models) {
+      expect(Object.keys(row).sort()).toEqual([
+        'host',
+        'name',
+        'processors',
+        'provider',
+        'region',
+        'verification',
+      ]);
+    }
+    expect(
+      models.some(
+        (m: { verification?: { logging: string; reviewed_at?: string } }) =>
+          m.verification?.logging === 'unknown' && !m.verification?.reviewed_at,
+      ),
+    ).toBe(true);
+    const direct = models.find(
+      (m: { provider: string }) => m.provider === 'Infomaniak',
+    );
+    expect(JSON.stringify(models)).not.toMatch(
+      /policy_reviewed_at|policy_expires_at|\"reference\"/,
+    );
+    expect(direct.processors).toEqual([{ policy: 'infomaniak', name: 'Infomaniak' }]);
+    const via = models.find((m: { host: string }) => m.host === 'Google Vertex AI');
+    expect(via.processors).toEqual([
+      { policy: 'requesty', name: 'Requesty' },
+      { policy: 'vertex', name: 'Google Vertex AI' },
+    ]);
+    expect(response.headers()['cache-control']).toContain('no-store');
+  } finally {
+    await api.dispose();
+  }
 });

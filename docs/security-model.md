@@ -71,7 +71,11 @@ Approved providers must have:
 
 - explicit approval
 - documented data-region information
-- confirmed **no data retention**
+- documented evidence for the retention policy of the selected route
+
+Model admission and contractual evidence are separate. A declaration or a settings
+check cannot establish contract coverage. The [evidence guide](legal/provider-contracts.md)
+explains the three levels and how to require reviewed agreements before processing text.
 
 ## 3. What the server can and cannot see
 
@@ -624,10 +628,9 @@ from the union above.)
 
 ## 17. Web search (provider-native)
 
-The model can search the web during a completion when the selected model supports it (on by
-default for capable models; per-conversation opt-out in the composer). Cognos never calls a
-search engine itself: the backend attaches one `web_search` tool declaration and the AI
-provider performs the search.
+The model can search the web during a completion when the selected model supports it (off by
+default, with an explicit opt-in per message). Cognos never calls a search engine itself: the
+backend attaches one `web_search` tool declaration and the AI provider performs the search.
 
 What this changes about exposure:
 
@@ -637,7 +640,7 @@ What this changes about exposure:
 - The query reaches the **provider's search backend** (e.g. Google's index behind Gemini
   grounding). That backend's retention sits **outside** both Cognos's no-persistence boundary
   and Requesty's documented zero-retention proxying. This is the feature's residual exposure
-  and the reason for the opt-out and the plain-language disclosure in the composer.
+  and the reason for the opt-in and the plain-language disclosure in the composer.
 - Some providers return **redirect URLs** for sources (e.g. Vertex grounding links via
   `vertexaisearch.cloud.google.com`). The backend resolves these **server-side, once per
   completion** (fixed-prefix allowlist; destination captured from the redirect header, never
@@ -653,9 +656,11 @@ What does not change:
   into the encrypted message blob. The server-visible surface gains only an aggregate
   `search_count` on the billing ledger. Logs carry counts only - never URLs, titles, or query
   text.
-- Web search is only offered on **EU-hosted** models served through the EU router; the model
-  catalogue sync forces the capability off for anything else. (The search index behind the
-  provider's tool remains global - marketing copy must not claim otherwise.)
+- Web search requires an EU-hosted Model on the EU router and separate
+  operator approval of the exact search route. Verify processing location,
+  zero retention and no training for search queries before enabling a route.
+  Search results may come from a global index. A chat agreement alone gives
+  no assurance about search.
 
 ## 18. Explicit limitations
 
@@ -735,7 +740,7 @@ flowchart LR
     store[("Ciphertext at rest")]
   end
 
-  subgraph provider["AI provider - no retention"]
+  subgraph provider["AI provider - route policy applies"]
     llm["Sees placeholders only:<br/>aliases [M3], never real IDs;<br/>[[PII_…]] tokens, never originals"]
   end
 

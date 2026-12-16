@@ -14,6 +14,7 @@ import {
   mdSection,
 } from './markdown';
 import { resolveMedia } from './media';
+import { trustPage, trustPaths } from './trust-pages';
 
 // The map of every markdown twin: one entry per page, rendered per locale by
 // `src/pages/[...mdpath].md.ts` and indexed by `/llms.txt`.
@@ -123,6 +124,16 @@ function legalRoute(page: (typeof legalPages)[number]): MdRoute {
       const facts = t.raw<{ label: string; value: string }[]>(`${base}.facts`) ?? [];
       return joinParts([
         inline(t(`${base}.lead`), lang),
+        page === 'privacy' && lang !== 'en'
+          ? `> ${t('pages.privacy.translation')} [${t('pages.privacy.original')}](https://cognos.io/privacy)`
+          : undefined,
+        page === 'privacy'
+          ? [
+              t('features.items.2.title'),
+              t('features.items.2.body'),
+              t('security.items.2.body'),
+            ].join(' ')
+          : undefined,
         facts
           .map((f) => `- **${inline(f.label, lang)}**: ${inline(f.value, lang)}`)
           .join('\n'),
@@ -256,10 +267,7 @@ const blogIndexRoute: MdRoute = {
 const homeRoute: MdRoute = {
   path: '/',
   group: 'main',
-  title: (t) =>
-    [t('hero.titleBefore'), t('hero.titleEm'), t('hero.titleAfter')]
-      .filter((part) => part.trim() !== '')
-      .join(' '),
+  title: (t) => t('hero.title'),
   description: (t) => t('meta.description'),
   body: (t, lang) => {
     const plan = ({ plan, monthly_cents, annual_cents }: (typeof offers)[number]) => {
@@ -286,31 +294,12 @@ const homeRoute: MdRoute = {
 
     return joinParts([
       inline(t('hero.lead'), lang),
-      bullets(Object.values(t.raw<Record<string, string>>('hero.assure') ?? {}), lang),
-
-      mdSection(
-        2,
-        inline(t('contrast.title'), lang),
-        joinParts([
-          inline(t('contrast.lead'), lang),
-          mdSection(
-            3,
-            inline(t('contrast.them.title'), lang),
-            bullets(t.raw<string[]>('contrast.them.items') ?? [], lang),
-          ),
-          mdSection(
-            3,
-            inline(t('contrast.us.title'), lang),
-            bullets(t.raw<string[]>('contrast.us.items') ?? [], lang),
-          ),
-        ]),
-      ),
-
+      mdSection(2, t('trust.pq'), t('trust.pqBody')),
+      mdSection(2, t('trust.compare'), t('trust.difference')),
       mdSection(
         2,
         inline(t('how.title'), lang),
         joinParts([
-          inline(t('how.lead'), lang),
           titledBullets(
             t.raw<{ title: string; body: string }[]>('how.steps') ?? [],
             lang,
@@ -527,6 +516,33 @@ const contactRoute: MdRoute = {
  */
 export const mdRoutes: MdRoute[] = [
   homeRoute,
+  ...trustPaths.map((path): MdRoute => ({
+    path,
+    group: path === '/impressum' || path === '/data-processing' ? 'legal' : 'main',
+    title: (t) => trustPage(path, t).heading,
+    description: (t) => trustPage(path, t).lead,
+    body: (t) => {
+      const { lead, sections } = trustPage(path, t);
+      return joinParts([
+        lead,
+        ...sections.map(({ title, body, links, levels }) =>
+          mdSection(
+            2,
+            title,
+            joinParts([
+              body,
+              ...(levels ?? []).map(
+                ({ label, description }) => '**' + label + '**\n\n' + description,
+              ),
+              ...Object.entries(links ?? {}).map(
+                ([label, href]) => '[' + label + '](' + href + ')',
+              ),
+            ]),
+          ),
+        ),
+      ]);
+    },
+  })),
   aboutRoute,
   businessRoute,
   contactRoute,

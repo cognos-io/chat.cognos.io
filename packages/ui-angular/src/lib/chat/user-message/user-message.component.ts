@@ -33,8 +33,11 @@ import { CognosIconComponent } from '../../icon/icon.component';
               </span>
             }
             @if (meta()) {
-              <cog-icon name="lock" [size]="12" tone="text-subtlest" />
+              @if (encrypted()) {
+                <cog-icon name="lock" [size]="12" tone="text-subtlest" />
+              }
               <span>{{ meta() }}</span>
+              <ng-content select="[cogMessageInfo]" />
             }
           }
         </footer>
@@ -61,15 +64,15 @@ import { CognosIconComponent } from '../../icon/icon.component';
         display: grid;
         max-width: min(88%, 740px);
         gap: var(--cog-space-100);
-        border-radius: var(--cog-radius-md) var(--cog-radius-md) var(--cog-radius-xs)
-          var(--cog-radius-md);
-        background: var(--cog-selected-bg);
+        border-radius: var(--cog-radius-lg) var(--cog-radius-lg) var(--cog-radius-xs)
+          var(--cog-radius-lg);
+        background: var(--cog-surface-sunken);
         padding: var(--cog-space-200);
         color: var(--cog-text);
       }
 
       .cog-user-message__body {
-        font-size: var(--cog-fs-body-lg);
+        font-size: var(--cog-fs-h-sm);
         line-height: var(--cog-lh-body-lg);
       }
 
@@ -77,17 +80,20 @@ import { CognosIconComponent } from '../../icon/icon.component';
         display: flex;
         justify-content: flex-end;
         margin-top: var(--cog-space-050);
-        opacity: 0;
-        transition: opacity var(--cog-dur-fast) var(--cog-ease-standard);
       }
 
       .cog-user-message__actions:empty {
         display: none;
       }
 
-      .cog-user-message:hover .cog-user-message__actions,
-      .cog-user-message:focus-within .cog-user-message__actions {
-        opacity: 1;
+      @media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+        .cog-user-message:not(:hover):not(:focus-within):not(
+            :has([aria-expanded='true'], cog-branch-switcher)
+          )
+          .cog-user-message__actions {
+          opacity: 0;
+          pointer-events: none;
+        }
       }
 
       .cog-user-message__meta {
@@ -146,6 +152,7 @@ import { CognosIconComponent } from '../../icon/icon.component';
   ],
 })
 export class CognosUserMessageComponent {
+  readonly encrypted = input(true);
   readonly meta = input('');
   readonly securing = input(false);
   readonly securingLabel = input('Securing…');

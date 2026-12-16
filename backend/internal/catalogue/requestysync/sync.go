@@ -33,6 +33,7 @@ type Summary struct {
 
 // SyncOptions tunes a sync run.
 type SyncOptions struct {
+	OnFetched func([]RequestyModel)
 	// ForceDisableAbsent marks every available Requesty model missing from the
 	// fetch unavailable, bypassing the health-threshold guard. Used for a manual
 	// cleanup after intentionally removing models. An empty fetch is still never
@@ -84,6 +85,9 @@ func (s *Service) Run(ctx context.Context, opts SyncOptions) (Summary, error) {
 	if err != nil {
 		return summary, fmt.Errorf("fetch requesty models: %w", err)
 	}
+	if opts.OnFetched != nil {
+		opts.OnFetched(models)
+	}
 	summary.Fetched = len(models)
 	byID := index(models)
 
@@ -98,6 +102,9 @@ func (s *Service) Run(ctx context.Context, opts SyncOptions) (Summary, error) {
 	}
 	for normalizedID, model := range byID {
 		if _, exists := recordsByID[normalizedID]; exists {
+			continue
+		}
+		if !model.ZeroRetention() || !supportsTextCompletionFor(model) {
 			continue
 		}
 		record, createErr := s.createDiscoveredModel(provider, model)
@@ -292,7 +299,7 @@ func (s *Service) createDiscoveredModel(provider *core.Record, model RequestyMod
 		"privacy_tier":                  privacyTier,
 		"hosting_country":               hostingCountry,
 		"hosting_region":                hostingRegion,
-		"no_retention":                  true,
+		"no_retention":                  model.ZeroRetention(),
 		"is_open_source":                false,
 		"input_context_tokens":          model.ContextWindow,
 		"max_output_tokens":             model.MaxOutputTokens,

@@ -32,6 +32,7 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"ganigeorgiev.com/pocketbase/pocketbase/tests"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/billing"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/catalogue"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/config"
 	"golang.org/x/crypto/argon2"
 )
@@ -196,6 +197,11 @@ func setupTestAppWithHookParams(t testing.TB, params appHookParams) *tests.TestA
 		MFATOTPEncryptionKey: testMFAKeyB64,
 	}
 	params.App = app
+	// Mock gateways use local fixture Models, including fictional providers.
+	// The browser/API suite exercises the authenticated catalogue over HTTP.
+	if params.GatewayClient != nil && params.CatalogueService == nil {
+		params.CatalogueService = catalogue.NewCachedService(catalogue.NewPocketBaseRepo(app), catalogue.DefaultCacheTTL, nil)
+	}
 	if params.Config == nil {
 		params.Config = &testConfig
 	}

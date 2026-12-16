@@ -1,5 +1,14 @@
 <ng-container *transloco="let t">
-  <a class="app-skip-link" href="#main-content">{{ t('a11y.skipToContent') }}</a>
+  <a id="skip-to-main" class="app-skip-link" href="#main-content">{{
+    t('a11y.skipToContent')
+  }}</a>
+  <a
+    class="app-skip-link app-skip-message"
+    href="#message-form"
+    (click)="focusMessage($event)"
+  >
+    {{ t('a11y.skipToMessage') }}
+  </a>
   <router-outlet></router-outlet>
   <cog-toast-host [dismissLabel]="t('a11y.dismiss')"></cog-toast-host>
 </ng-container>

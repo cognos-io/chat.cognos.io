@@ -62,6 +62,10 @@ sequenceDiagram
 
 ## Hard rules
 
+- The browser uses numbered names such as `file-1` for the current selection and
+  `previous-file-1` for earlier files in a follow-up request. The Library keeps the
+  original name in the encrypted manifest. A name inside file content can still be visible.
+
 1. **Fail closed.** Unsupported type means no upload.
 2. **Encrypt for the owner.** Give the original file and each derived artefact a fresh
    256-bit `secretbox` key. Keep those keys inside the owner-only manifest.
@@ -87,8 +91,33 @@ manifest, so a reused library file keeps **stable** placeholders. When the file 
 used in a conversation, those mappings are merged into that conversation's
 redaction scope (`source_kind: 'attachment'`) and behave like any other redaction
 entry - they hydrate the assistant's reply for anyone who can open the
-conversation's Redaction key. The Provider only ever receives placeholders, even
-on reuse. See [Redaction](./pii-redaction.md).
+Conversation's Redaction key. The Provider receives placeholders for the values
+that were redacted. Detection can miss sensitive text. See [Redaction](./pii-redaction.md).
+
+The composer reports each file separately from the Message. Expand a checked file to
+review detected values before sending. An empty mapping list records a check with no
+matches. If a reused file has no mapping list, the browser cannot confirm a check and
+warns that the text will be sent without Redaction. Files without extracted text have
+no text check.
+
+**What the AI sees** prepares the current Message locally, including follow-ups.
+Opening the preview sends nothing and does not save new Redaction mappings. With
+Redaction off, the preview shows the full text and warns the Account holder.
+
+When files are attached, **Preview message and files** also shows the extracted
+text and the names sent in the request.
+Filenames are not redacted. New placeholder codes can differ at send time. The
+preview excludes earlier messages, system instructions and the server's wrapping
+and size limits. Images and original binary files have no text preview.
+
+The Library and picker show the original byte count from the encrypted manifest.
+The storage record also counts encrypted derived files.
+
+Deleting a Conversation leaves uploads in the Account's Library. The confirmation
+can show up to four examples from recent Messages and links to **Manage files**.
+Only the Account holder's own uploads can appear in this list. After deletion, **Review
+unused files** shows only uploads with zero known references. Removing a named file
+requires separate confirmation.
 
 ## Per-viewer visibility
 
@@ -149,6 +178,15 @@ extracted content.
 
 Limits still apply across all processors: max original file size, max attachments
 per Message, capped extracted context, and a per-Account storage quota.
+
+## PDF transport
+
+Redaction defaults to on. Even when a Model accepts native PDFs, Cognos
+extracts the text locally, replaces detected values and sends only the text
+with a generic filename. A failed extraction stops the upload. The original
+stays encrypted in the Library. Library reuse also checks for sensitive values
+when the original upload has no mappings. If Redaction is explicitly off,
+a compatible Model may receive the original PDF, including its filename.
 
 ## PDF OCR fallback
 

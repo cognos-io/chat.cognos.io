@@ -1,6 +1,4 @@
 ---
-import Icon from './Icon.astro';
-import { signUpUrl } from '../config';
 import type { Translator } from '../i18n/ui';
 
 interface Props {
@@ -8,43 +6,67 @@ interface Props {
 }
 const { t } = Astro.props;
 const steps = t.raw<{ title: string; body: string }[]>('how.steps');
-const stepIcons = ['Eraser', 'Server', 'FileLock2', 'KeyRound'] as const;
 ---
 
-<section class="sec-pad" id="how">
+<section class="sec-pad how" id="how">
   <div class="wrap">
-    <div class="split split--5-7">
-      <div class="reveal">
-        <span class="eyebrow text-brand">{t('how.eyebrow')}</span>
-        <h2 class="sec-h mt-100">{t('how.title')}</h2>
-        <p class="lead-copy">
-          {t('how.lead')}
-        </p>
-        <a
-          class="btn btn-primary mt-200"
-          href={signUpUrl('how_it_works')}
-          data-track="cta_click"
-          data-track-location="how_it_works"
-          data-track-target="signup"
-        >
-          <Icon name="Lock" size={17} /> {t('how.cta')}
-        </a>
-      </div>
-      <div>
-        <div class="grid grid--sm-2 grid--compact">
-          {
-            steps.map((step, i) => (
-              <div class="reveal">
-                <div class="fcard">
-                  <div class="ficon"><Icon name={stepIcons[i]} size={22} /></div>
-                  <h3>{step.title}</h3>
-                  <p>{step.body}</p>
-                </div>
-              </div>
-            ))
-          }
-        </div>
-      </div>
+    <h2 class="sec-h">{t('how.title')}</h2>
+    <div class="grid grid--3 section-grid">
+      {steps.map((step, index) => (
+        <article>
+          {index === 0 && (
+            <svg viewBox="0 0 170 96" aria-hidden="true">
+              <path fill="var(--surface)" d="M14 19h123v56H14z"/>
+              <path d="M26 34h35m-35 12h85M26 60h46"/>
+              <path fill="var(--cog-shell-yellow)" d="M68 28h58v11H68ZM79 55h24v11H79z"/>
+              <path fill="var(--surface)" d="M107 68l4-13 34-35a6 6 0 0 1 9 9l-34 35Z"/>
+              <path d="M111 55l9 9m18-37 8 9m-36 25 4 4"/>
+            </svg>
+          )}
+          {index === 1 && (
+            <svg viewBox="0 0 170 96" aria-hidden="true">
+              <path d="M11 16h116v52H48L27 84V68H11Z" fill="var(--surface)"/>
+              <path d="M23 32h16m-16 20h32"/>
+              <path d="M48 26h66v12H48zm16 20h50v12H64z" fill="currentColor"/>
+              <path fill="var(--cog-shell-yellow)" d="M135 39h31v27h-31Z"/>
+              <path d="M141 39v-8a9 9 0 0 1 18 0v8M150 50v6"/>
+            </svg>
+          )}
+          {index === 2 && (
+            <svg viewBox="0 0 170 96" aria-hidden="true">
+              <path fill="var(--surface)" d="M25 11h112v74H25z"/>
+              <path d="M38 25h64m-64 12h41M38 49h85M38 62h28"/>
+              <path fill="var(--cog-shell-yellow)" d="M72 57h47v11H72z"/>
+              <circle cx="134" cy="66" r="20" fill="var(--cog-shell-yellow)"/>
+              <path d="m125 65 7 7 11-13"/>
+            </svg>
+          )}
+          <h3>{step.title}</h3>
+          <p>{step.body}</p>
+        </article>
+      ))}
     </div>
   </div>
 </section>
+
+<style>
+  article svg {
+    width: 9rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    stroke-width: 2.5;
+  }
+  h3 {
+    margin: var(--cog-space-200) 0 var(--cog-space-100);
+    font-size: var(--cog-fs-h-lg);
+    letter-spacing: var(--cog-ls-h-lg);
+  }
+  p {
+    margin: 0;
+    color: var(--ink-sub);
+    line-height: var(--cog-lh-body-lg);
+    max-width: 39ch;
+  }
+</style>

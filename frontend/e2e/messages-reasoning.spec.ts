@@ -206,7 +206,7 @@ test('assistant reasoning streams into its own disclosure, separate from the ans
     ).toBeVisible();
 
     const composer = page.getByLabel(
-      'Message Cognos — stored encrypted; sent to your provider to reply',
+      'Message Cognos - stored encrypted; sent to your provider to reply',
     );
     await composer.fill('What is the answer?');
     await page.getByRole('button', { name: 'Send' }).click();

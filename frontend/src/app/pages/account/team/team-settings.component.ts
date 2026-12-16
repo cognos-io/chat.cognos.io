@@ -318,7 +318,8 @@ export class TeamSettingsComponent {
 
   protected readonly selectedOrg = computed<OrganisationRecord | null>(() => {
     const admin = this.adminOrgs();
-    return admin.find((org) => org.id === this._selectedOrgId()) ?? admin[0] ?? null;
+    const selected = this._selectedOrgId() ?? this._workspaces.activeWorkspace();
+    return admin.find((org) => org.id === selected) ?? admin[0] ?? null;
   });
 
   protected readonly orgOptions = computed(() =>

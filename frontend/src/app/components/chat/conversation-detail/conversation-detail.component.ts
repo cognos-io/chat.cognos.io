@@ -1,7 +1,10 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import {
   Component,
+  Injector,
   Input,
+  afterNextRender,
   computed,
   effect,
   inject,
@@ -11,7 +14,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import { TranslocoModule } from '@jsverse/transloco';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 
 import {
   CognosButtonComponent,
@@ -21,20 +24,23 @@ import {
 
 import { WorkspaceContextBadgeComponent } from '@app/components/chat/workspace-context-badge/workspace-context-badge.component';
 import { LoadingIndicatorComponent } from '@app/components/loading-indicator/loading-indicator.component';
-import { EarlyHabit } from '@app/components/onboarding/early-habit/early-habit';
 import { BillingService } from '@app/services/billing.service';
 import { BookmarkService } from '@app/services/bookmark.service';
 import { ConversationService } from '@app/services/conversation.service';
-import { FirstValueJourney } from '@app/services/first-value-journey';
 import { MessageService, MessageStatus } from '@app/services/message.service';
 import { OrganisationService } from '@app/services/organisation.service';
 import { ProjectService } from '@app/services/project.service';
 import { VaultService } from '@app/services/vault.service';
+import { cognosDialogOptions } from '@app/utils/dialog-options';
 import { orgBlockAppliesToConversation } from '@app/utils/org-billing-block';
 
 import { ConversationMinimapComponent } from '../conversation-minimap/conversation-minimap.component';
 import { MessageFormComponent } from '../message-form/message-form.component';
 import { MessageListComponent } from '../message-list/message-list.component';
+import {
+  TemporaryMessageDialogComponent,
+  expiringDurations,
+} from '../temporary-message-dialog/temporary-message-dialog.component';
 
 @Component({
   selector: 'app-conversation-detail',
@@ -45,7 +51,6 @@ import { MessageListComponent } from '../message-list/message-list.component';
     MessageListComponent,
     ConversationMinimapComponent,
     LoadingIndicatorComponent,
-    EarlyHabit,
     CognosButtonComponent,
     CognosIconButtonComponent,
     CognosIconComponent,
@@ -83,13 +88,6 @@ import { MessageListComponent } from '../message-list/message-list.component';
           }
         </div>
 
-        <!-- The first-week habit card yields while a send-block banner is
-             active: banner + habit card + composer would push the user's own
-             words out of view, and the banner is the one thing to read. -->
-        @if (firstValueJourney.habitVisible() && !sendBlocked()) {
-          <app-early-habit class="conversation-detail__habit" />
-        }
-
         @if (messageService.usageNotice(); as notice) {
           <p class="conversation-detail__retry" role="alert">{{ t(notice) }}</p>
         }
@@ -116,6 +114,37 @@ import { MessageListComponent } from '../message-list/message-list.component';
           @if (showWorkspaceCue()) {
             <div class="conversation-detail__workspace-cue">
               <app-workspace-context-badge [orgName]="billedOrgName()" />
+            </div>
+          }
+          @if (canChooseHistory() || temporary()) {
+            <div class="conversation-detail__privacy">
+              @if (canChooseHistory()) {
+                @if (!temporary()) {
+                  <button type="button" aria-haspopup="dialog" (click)="chooseExpiry()">
+                    <cog-icon name="lock" [size]="14" />
+                    {{ t('chat.empty.saved') }}
+                    @if (expiryKey(); as key) {
+                      · {{ t('chat.temporary.durations.' + key) }}
+                    }
+                    <cog-icon name="chevron-down" [size]="14" />
+                  </button>
+                }
+                <button
+                  type="button"
+                  role="switch"
+                  [attr.aria-checked]="temporary()"
+                  (click)="toggleHistory()"
+                >
+                  <cog-icon [name]="temporary() ? 'check' : 'rotate-cw'" [size]="14" />
+                  {{ t('chat.empty.temporaryChat') }}
+                </button>
+              }
+              @if (temporary()) {
+                <span class="conversation-detail__disclosure">
+                  {{ t('chat.empty.outcomeTemp') }}
+                  <strong>{{ t('chat.empty.lockWarning') }}</strong>
+                </span>
+              }
             </div>
           }
           <app-message-form></app-message-form>
@@ -174,10 +203,50 @@ import { MessageListComponent } from '../message-list/message-list.component';
       background: var(--cog-danger-bg);
     }
 
-    .conversation-detail__habit {
-      width: calc(100% - 2 * var(--cog-space-400));
-      max-width: var(--chat-container-width);
-      margin: var(--cog-space-100) auto 0;
+    .conversation-detail__privacy {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: var(--cog-space-050) var(--cog-space-150);
+      color: var(--cog-text-subtle);
+      font-size: var(--cog-fs-body-sm);
+      margin-bottom: var(--cog-space-075);
+      text-align: center;
+    }
+    .conversation-detail__privacy button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--cog-space-075);
+      min-height: var(--cog-space-500);
+      padding-inline: var(--cog-space-100);
+      border-radius: var(--cog-radius-md);
+      border: var(--cog-border-width) solid var(--cog-border);
+      background: var(--cog-surface);
+      font: inherit;
+      cursor: pointer;
+      color: var(--cog-text);
+    }
+    .conversation-detail__privacy button:hover {
+      background: var(--cog-surface-hover);
+    }
+    .conversation-detail__privacy button:focus-visible {
+      outline: var(--cog-border-width-strong) solid var(--cog-brand);
+      outline-offset: var(--cog-space-025);
+    }
+    .conversation-detail__privacy button[aria-haspopup],
+    .conversation-detail__privacy button[aria-checked='true'] {
+      background: var(--cog-shell-yellow);
+      color: var(--cog-shell-ink);
+      border-color: var(--cog-shell-yellow);
+      font-weight: var(--cog-fw-semibold);
+    }
+    .conversation-detail__disclosure {
+      flex-basis: 100%;
+      font-size: var(--cog-fs-caption);
+      line-height: var(--cog-lh-caption);
+      text-wrap: balance;
     }
 
     .conversation-detail__retry-copy {
@@ -236,6 +305,12 @@ import { MessageListComponent } from '../message-list/message-list.component';
   `,
 })
 export class ConversationDetailComponent {
+  private readonly _form = viewChild(MessageFormComponent);
+
+  confirmLeave(): boolean {
+    return this._form()?.confirmLeave() ?? true;
+  }
+
   private readonly _conversationService = inject(ConversationService);
   private readonly _bookmarkService = inject(BookmarkService);
   private readonly _vault = inject(VaultService);
@@ -251,7 +326,33 @@ export class ConversationDetailComponent {
   readonly messageListEl = viewChild(MessageListComponent);
 
   readonly messageService = inject(MessageService);
-  readonly firstValueJourney = inject(FirstValueJourney);
+  private readonly dialog = inject(Dialog);
+  private readonly i18n = inject(TranslocoService);
+  readonly temporary = this._conversationService.isTemporaryConversation;
+  readonly canChooseHistory = computed(
+    () =>
+      !this._conversationService.conversation() &&
+      !this.messageService.messages().length &&
+      !this.isSending(),
+  );
+  readonly expiryKey = computed(
+    () =>
+      expiringDurations.find(
+        ({ value }) =>
+          value && value === this._conversationService.expirationDuration(),
+      )?.key,
+  );
+
+  toggleHistory(): void {
+    this._conversationService.setIsTemporaryConversation(!this.temporary());
+  }
+
+  chooseExpiry(): void {
+    this.dialog.open(
+      TemporaryMessageDialogComponent,
+      cognosDialogOptions(this.i18n.translate('chat.temporary.title')),
+    );
+  }
   readonly isFetching = computed(
     () => this.messageService.status() === MessageStatus.Fetching,
   );
@@ -262,7 +363,7 @@ export class ConversationDetailComponent {
     () => this.messageService.status() === MessageStatus.LoadingMoreMessages,
   );
 
-  readonly messagesAtBottom = signal(false);
+  readonly messagesAtBottom = signal(true);
 
   // The Organisation this conversation bills to, or null when personal.
   // Attribution follows Project scope (an org-owned Project bills the org),
@@ -291,7 +392,7 @@ export class ConversationDetailComponent {
   // A send-block banner is active for THIS conversation: either the personal
   // sending lock, or an org billing pause scoped to the Organisation this
   // conversation bills to (never another org's, never personal chats). Used to
-  // collapse the onboarding habit card and keep the last turn in view while
+  // keep the last turn in view while
   // the banner explains the block.
   readonly sendBlocked = computed(
     () =>
@@ -313,16 +414,24 @@ export class ConversationDetailComponent {
   }
 
   constructor() {
+    const injector = inject(Injector);
     this.messageService.messages$.pipe(takeUntilDestroyed()).subscribe(() => {
       if (this.messagesAtBottom()) {
-        setTimeout(() => this.messageListEl()?.scrollToBottom(), 0);
+        // Measure the new message and composer together after Angular commits
+        // the view. A timer can run while the reply is still a loading indicator.
+        afterNextRender(
+          () => {
+            if (this.messagesAtBottom()) this.messageListEl()?.followReply();
+          },
+          { injector },
+        );
       }
     });
 
     // When a send-block banner appears it squeezes the thread from the top;
     // keep the user's last turn (their kept, unsent words) scrolled into view
     // instead of letting the banner push it off-screen. setTimeout lets the
-    // layout settle (banner in, habit card out) before measuring.
+    // layout settle before measuring.
     effect(() => {
       if (this.sendBlocked()) {
         setTimeout(() => this.messageListEl()?.scrollToBottom(), 0);

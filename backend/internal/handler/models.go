@@ -34,9 +34,8 @@ type publicModelsResponse struct {
 	Models []publicModelName `json:"models"`
 }
 
-// PublicModelsGet returns id→name for active models with no authentication.
-// Only the id and display name are exposed — never pricing, tiers, or
-// eligibility, which are user-specific.
+// PublicModelsGet keeps the default name lookup separate from the public
+// trust projection. Never serialise the full catalogue for either view.
 func PublicModelsGet(catalogueService catalogue.Service) func(e *core.RequestEvent) error {
 	return func(e *core.RequestEvent) error {
 		models, err := catalogueService.ActiveModels(context.Background())
@@ -44,6 +43,17 @@ func PublicModelsGet(catalogueService catalogue.Service) func(e *core.RequestEve
 			return apis.NewApiError(http.StatusInternalServerError, "Failed to load models", err)
 		}
 
+		if e.Request.URL.Query().Get("view") == "trust" {
+			e.Response.Header().Set("Cache-Control", "no-store")
+			rows := make([]map[string]any, 0, len(models))
+			for _, m := range models {
+				rows = append(rows, map[string]any{
+					"name": m.DisplayName, "host": m.ModelHost, "provider": m.ProviderName,
+					"processors": m.Processors, "region": m.HostingRegion, "verification": m.Verification,
+				})
+			}
+			return e.JSON(http.StatusOK, map[string]any{"models": rows})
+		}
 		names := make([]publicModelName, 0, len(models))
 		for _, model := range models {
 			names = append(names, publicModelName{ID: model.ID, Name: model.Name})
@@ -67,6 +77,7 @@ func ModelsGet(catalogueService catalogue.Service) func(e *core.RequestEvent) er
 			return apis.NewApiError(http.StatusInternalServerError, "Failed to load models", err)
 		}
 
+		e.Response.Header().Set("Cache-Control", "no-store")
 		responseModels := make([]modelResponse, 0, len(models))
 		for _, model := range models {
 			isEligible := catalogue.IsEligibleForTier(userTier, model.PrivacyTier)
@@ -74,7 +85,13 @@ func ModelsGet(catalogueService catalogue.Service) func(e *core.RequestEvent) er
 				Model:      model,
 				IsEligible: isEligible,
 			}
-			if !isEligible {
+			if model.ContractRequired && !model.IsActive {
+				responseModel.IsEligible = false
+				responseModel.IneligibilityReason = "contract"
+			} else if model.Verification != nil && model.Verification.Strict && model.Verification.Status != "checked" {
+				responseModel.IsEligible = false
+				responseModel.IneligibilityReason = "verification"
+			} else if !isEligible {
 				responseModel.IneligibilityReason = "model privacy tier exceeds user privacy tier"
 			}
 			responseModels = append(responseModels, responseModel)

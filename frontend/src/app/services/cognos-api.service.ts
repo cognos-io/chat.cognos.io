@@ -13,7 +13,13 @@ import {
 } from '@app/interfaces/billing';
 import { CompactionDurableMemory } from '@app/interfaces/compaction';
 import { ConversationRecord } from '@app/interfaces/conversation';
-import { Model, ModelsCatalogueResponse, PrivacyTier } from '@app/interfaces/model';
+import {
+  Model,
+  ModelsCatalogueResponse,
+  PrivacyTier,
+  Processor,
+  Verification,
+} from '@app/interfaces/model';
 import {
   OrgAuditResponse,
   OrgBillingRecord,
@@ -111,13 +117,13 @@ export interface CompleteRequest {
   // provider context (spec). Empty/omitted for messages without uploads.
   attachmentIds?: string[];
   attachmentContexts?: CompleteAttachmentContext[];
-  // Web-search opt-out (docs/business_processes/web-search.md). Sent explicitly
-  // `false` when the user turns search off (or the model can't search); omitted
-  // otherwise so the backend applies its auto-on default for capable models.
+  // Only an explicit true allows a search on this turn.
   webSearch?: boolean;
 }
 
 export interface CompleteResponse {
+  processors?: Processor[];
+  verification?: Verification;
   requestId?: string;
   userMessageId?: string;
   expiresAt?: string;
@@ -273,6 +279,10 @@ interface ApiModel {
   input_context_tokens: number;
   max_output_tokens?: number;
   pricing: ApiPricing;
+  processors?: Processor[];
+  verification?: Verification;
+  contract_required?: boolean;
+  model_host?: string;
   no_retention?: boolean;
   is_open_source?: boolean;
   hosting_country?: string;
@@ -404,6 +414,8 @@ export interface ApiCreateCompactionResponse extends ApiCompactionRecord {
 }
 
 interface ApiCompleteResponse {
+  processors?: Processor[];
+  verification?: Verification;
   request_id?: string;
   user_message_id?: string;
   expires_at?: string;
@@ -796,7 +808,8 @@ export const mapCompleteRequest = (request: CompleteRequest): ApiCompleteRequest
   attachment_ids: request.attachmentIds,
   attachment_contexts: request.attachmentContexts?.map((context) => ({
     attachment_id: context.attachmentId,
-    display_name: context.displayName,
+    // The encrypted Library keeps the real filename. A PDF name can itself identify a client.
+    display_name: context.processorId === 'pdf' ? 'document.pdf' : context.displayName,
     detected_mime_type: context.detectedMimeType,
     processor_id: context.processorId,
     text_context: context.textContext,
@@ -849,6 +862,8 @@ export const mapGenerateImageRequest = (
 export const mapCompleteResponse = (
   response: ApiCompleteResponse,
 ): CompleteResponse => ({
+  ...(response.processors ? { processors: response.processors } : {}),
+  ...(response.verification ? { verification: response.verification } : {}),
   requestId: response.request_id,
   userMessageId: response.user_message_id,
   expiresAt: response.expires_at,
@@ -1273,7 +1288,13 @@ export class CognosApiService {
   // OrgInvitesComponent builds the shareable `{origin}/invite?token=…` link.
   createOrgInvite(
     orgId: string,
-    request: { email?: string; role: OrgInviteRole; project_ids?: string[] },
+    request: {
+      email?: string;
+      send_email?: boolean;
+      locale?: string;
+      role: OrgInviteRole;
+      project_ids?: string[];
+    },
   ): Observable<OrgInviteCreatedRecord> {
     return this._http.post<OrgInviteCreatedRecord>(
       `${this._baseUrl}/api/v1/orgs/${orgId}/invites`,
@@ -2468,6 +2489,10 @@ export class CognosApiService {
         inputUsdPerMillionTokens: model.pricing.input_usd_per_million_tokens,
         outputUsdPerMillionTokens: model.pricing.output_usd_per_million_tokens,
       },
+      processors: model.processors,
+      contractRequired: model.contract_required,
+      verification: model.verification,
+      modelHost: model.model_host,
       noRetention: model.no_retention,
       isOpenSource: model.is_open_source,
       hostingCountry: model.hosting_country,

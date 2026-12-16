@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/
 /**
  * CognosAuthPageComponent (`cog-auth-page`) is the shared layout for every
  * unauthenticated page (login, register, forgot/reset password, verify/confirm
- * email): the gradient background, the centred raised card, and — via the
+ * email): the neutral background, the centred raised card, and — via the
  * documented `auth-page__*` classes below — consistent logo/title/lead/form/
  * field/legal typography and the mobile full-height treatment.
  *
@@ -46,7 +46,7 @@ import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/
   encapsulation: ViewEncapsulation.None,
   template: `
     <div class="auth-page">
-      <section class="auth-page__card">
+      <section class="auth-page__card" (pointermove)="followPointer($event)">
         <ng-content />
       </section>
     </div>
@@ -59,13 +59,7 @@ import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/
         min-height: 100svh;
         place-items: center;
         padding: var(--cog-space-300);
-        background:
-          radial-gradient(
-            circle at top left,
-            color-mix(in srgb, var(--cog-success-bg) 78%, transparent),
-            transparent 35%
-          ),
-          var(--cog-app-bg);
+        background: var(--cog-surface-sunken);
       }
 
       .auth-page__card {
@@ -73,10 +67,36 @@ import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/
         width: min(100%, 460px);
         gap: var(--cog-space-150);
         border: var(--cog-border-width) solid var(--cog-border);
-        border-radius: var(--cog-radius-md);
+        border-radius: var(--cog-radius-lg);
+        position: relative;
         background: var(--cog-surface);
         box-shadow: var(--cog-shadow-raised);
         padding: var(--cog-space-400);
+      }
+
+      @media (min-width: 641px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+        .auth-page__card::after {
+          content: '';
+          position: absolute;
+          inset: calc(-1 * var(--cog-border-width));
+          pointer-events: none;
+          border-radius: inherit;
+          padding: var(--cog-border-width);
+          background: radial-gradient(
+            circle var(--cog-space-800) at var(--edge-x, -100%) var(--edge-y, -100%),
+            var(--cog-shell-yellow),
+            transparent
+          );
+          mask:
+            linear-gradient(black 0 0) content-box,
+            linear-gradient(black 0 0);
+          mask-composite: exclude;
+          opacity: 0;
+          transition: opacity var(--cog-dur-fast) var(--cog-ease-standard);
+        }
+        .auth-page__card:hover::after {
+          opacity: 1;
+        }
       }
 
       .auth-page__form,
@@ -126,7 +146,7 @@ import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/
       .auth-page__input {
         min-height: 44px;
         border: var(--cog-border-width-strong) solid var(--cog-border);
-        border-radius: var(--cog-radius-sm);
+        border-radius: var(--cog-radius-md);
         background: var(--cog-input-bg);
         color: var(--cog-text);
         padding: 0 var(--cog-space-150);
@@ -155,7 +175,7 @@ import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/
           var(--cog-success-border, var(--cog-border));
         background: var(--cog-success-bg);
         padding: var(--cog-space-200);
-        border-radius: var(--cog-radius-sm);
+        border-radius: var(--cog-radius-md);
       }
 
       .auth-page__legal a,
@@ -223,4 +243,16 @@ import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/
     `,
   ],
 })
-export class CognosAuthPageComponent {}
+export class CognosAuthPageComponent {
+  protected followPointer(event: PointerEvent) {
+    if (
+      event.pointerType !== 'mouse' ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return;
+    const card = event.currentTarget as HTMLElement;
+    const bounds = card.getBoundingClientRect();
+    card.style.setProperty('--edge-x', event.clientX - bounds.left + 'px');
+    card.style.setProperty('--edge-y', event.clientY - bounds.top + 'px');
+  }
+}

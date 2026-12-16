@@ -75,6 +75,52 @@ func run(ctx context.Context, getenv func(string) string, logSink io.Writer) err
 
 func routes(logger *slog.Logger) http.Handler {
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /v1/models/all", func(w http.ResponseWriter, _ *http.Request) {
+		// The mock key approves only these routes. Preserve the seeded capabilities
+		// used by the browser suite, with two simulated search agreements.
+		routes := []string{
+			"bedrock/claude-haiku-4-5@eu-central-1",
+			"bedrock/claude-opus-4-8@eu-central-1",
+			"bedrock/claude-sonnet-4-6@eu-central-1",
+			"nebius/glm-5.2",
+			"azure/gpt-4o-mini@swedencentral",
+			"azure/gpt-5-mini@swedencentral",
+			"azure/gpt-5-nano@swedencentral",
+			"azure/gpt-5.5@swedencentral",
+			"azure/openai-responses/gpt-5.5@swedencentral",
+			"nebius/openai/gpt-oss-120b",
+			"vertex/gemini-2.5-flash-image@europe-central2",
+			"vertex/gemini-3.1-flash-lite@eu",
+			"vertex/gemini-3.5-flash@eu",
+			"nebius/google/gemma-3-27b-it",
+			"nebius/nousresearch/hermes-4-405b",
+			"nebius/nousresearch/hermes-4-70b",
+			"inceptron/kimi-k2.6",
+			"nebius/meta-llama/Llama-3.3-70B-Instruct",
+			"bedrock/minimax-m2.5@eu-central-1",
+			"nebius/nvidia/nemotron-3-nano-omni",
+			"nebius/qwen/qwen3-235b-a22b-instruct-2507",
+			"nebius/qwen/qwen3-30b-a3b-instruct-2507",
+			"nebius/qwen/qwen3-32b",
+			"nebius/qwen/qwen3-next-80b-a3b-thinking",
+			"azure/o4-mini@swedencentral",
+			"vertex/gemini-2.5-pro@europe-west1",
+		}
+		data := make([]map[string]any, 0, len(routes))
+		for _, id := range routes {
+			region := "eu"
+			if id == "vertex/gemini-2.5-pro@europe-west1" {
+				region = "global"
+			}
+			data = append(data, map[string]any{
+				"id": id, "geolocation": region,
+				"data_retention": false, "data_retention_days": 0, "data_used_for_training": false,
+				"supports_vision":     strings.HasPrefix(id, "vertex/") || strings.HasPrefix(id, "azure/") || strings.HasPrefix(id, "bedrock/claude"),
+				"supports_web_search": id == "bedrock/claude-sonnet-4-6@eu-central-1" || id == "azure/openai-responses/gpt-5.5@swedencentral",
+			})
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"data": data})
+	})
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 	})

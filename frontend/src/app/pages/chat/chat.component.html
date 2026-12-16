@@ -236,6 +236,12 @@
         } @else {
           <ng-container *ngTemplateOutlet="navProjects"></ng-container>
           <ng-container *ngTemplateOutlet="navConversations"></ng-container>
+          @if (showPersonalConversations()) {
+            <a class="chat-shell__import" routerLink="/import" (click)="closeDrawer()">
+              <cog-icon name="upload" [size]="16" />
+              {{ t('adoption.welcome.import') }}
+            </a>
+          }
         }
       </div>
     </div>
@@ -301,6 +307,23 @@
       (drawerClose)="closeDrawer()"
     >
       <app-cognos-logo cogMobileBrand class="chat-shell__logo" />
+
+      <div cogMobileActions>
+        @if (
+          conversationService.conversation() &&
+          !conversationService.isTemporaryConversation() &&
+          !drawerOpen() &&
+          !isPersonasRoute() &&
+          !billing.isSendingLocked()
+        ) {
+          <cog-icon-button
+            name="plus"
+            size="lg"
+            [title]="t('chat.list.newChat')"
+            (click)="onNewConversation()"
+          />
+        }
+      </div>
 
       <div class="chat-shell__content-host">
         <ng-container *ngTemplateOutlet="chatPage"></ng-container>

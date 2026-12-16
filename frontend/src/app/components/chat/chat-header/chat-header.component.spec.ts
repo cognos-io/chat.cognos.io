@@ -83,6 +83,7 @@ describe('ChatHeaderComponent', () => {
   const modelService = {
     getModel: () => undefined,
     selectedModel: () => selectedModel,
+    privacyTier: () => 'eu',
   };
 
   const languageService = { current: () => 'en' };
@@ -207,13 +208,14 @@ describe('ChatHeaderComponent', () => {
 
     expect(titles).toEqual([
       'Rename',
-      'Export',
+      'Export entire chat',
       'Duplicate chat',
       'Auto-delete',
       'Delete',
     ]);
     expect(
-      component.menuItems().find((item) => item.title === 'Export')?.disabled,
+      component.menuItems().find((item) => item.title === 'Export entire chat')
+        ?.disabled,
     ).toBeFalsy();
   });
 
@@ -222,7 +224,7 @@ describe('ChatHeaderComponent', () => {
     fixture.detectChanges();
 
     const titles = component.menuItems().map((item) => item.title);
-    component.onMenuSelect(titles.indexOf('Export'));
+    component.onMenuSelect(titles.indexOf('Export entire chat'));
     await Promise.resolve();
 
     expect(exportService.downloadConversationExport).toHaveBeenCalledTimes(1);
@@ -262,9 +264,9 @@ describe('ChatHeaderComponent', () => {
     fixture.detectChanges();
 
     expect(component.menuItems().map((item) => item.title)).toEqual([
-      'Share',
+      'Share entire chat',
       'Rename',
-      'Export',
+      'Export entire chat',
       'Duplicate chat',
       'Auto-delete',
       'Delete',
@@ -290,18 +292,11 @@ describe('ChatHeaderComponent', () => {
     expect(component.breadcrumbs()).toEqual([]);
   });
 
-  it('shows a Cognos / title breadcrumb for a standalone chat', () => {
+  it('does not repeat the standalone chat title', () => {
     selectedConversation.set(makeConversation('c-1', 'Saved chat'));
     fixture.detectChanges();
 
-    expect(component.breadcrumbs().map((b) => b.label)).toEqual([
-      'Cognos',
-      'Saved chat',
-    ]);
-    expect(component.breadcrumbs().at(-1)?.current).toBe(true);
-
-    component.onBreadcrumb(0);
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/');
+    expect(component.breadcrumbs()).toEqual([]);
   });
 
   it('includes the project in the breadcrumb for a project chat and links to it', () => {
@@ -312,7 +307,6 @@ describe('ChatHeaderComponent', () => {
     expect(component.breadcrumbs().map((b) => b.label)).toEqual([
       'Cognos',
       'Acme launch',
-      'Design notes',
     ]);
 
     component.onBreadcrumb(1);
@@ -339,7 +333,9 @@ describe('ChatHeaderComponent', () => {
     isMobile.set(true);
     fixture.detectChanges();
 
-    const shareItem = component.menuItems().find((item) => item.title === 'Share');
+    const shareItem = component
+      .menuItems()
+      .find((item) => item.title === 'Share entire chat');
     expect(shareItem?.disabled).toBe(true);
   });
 
@@ -386,6 +382,19 @@ describe('ChatHeaderComponent', () => {
     expect(component.currentUserName()).toBe('Ewan Jones');
   });
 
+  it('keeps the selected reply region separate from the allowed regions', () => {
+    component.privacyPanel.open({
+      modelName: 'Apertus',
+      providerName: '',
+      region: { hostingCountry: 'CH' },
+    });
+    const content = component.privacyContent()!;
+    expect(content.processingTitle).toBe('Germany');
+    expect(content.computeTitle).toBe('Switzerland');
+    expect(content.rows.map((row) => row.value)).toContain('Europe + Switzerland + UK');
+    component.privacyPanel.close();
+  });
+
   it('toggles the privacy panel open and closed', () => {
     expect(component.privacyPanel.isOpen()).toBe(false);
 
@@ -397,7 +406,7 @@ describe('ChatHeaderComponent', () => {
     expect(component.privacyPanel.isOpen()).toBe(false);
   });
 
-  it('deletes the conversation after confirmation and navigates home', () => {
+  it('delegates deletion and subsequent navigation to the service', () => {
     selectedConversation.set(makeConversation('c-1', 'Saved chat'));
     fixture.detectChanges();
 
@@ -405,8 +414,10 @@ describe('ChatHeaderComponent', () => {
     component.onMenuSelect(component.menuItems().length - 1);
 
     expect(dialogOpen).toHaveBeenCalledTimes(1);
-    expect(deleteConversation$.next).toHaveBeenCalledWith('c-1');
-    expect(router.navigate).toHaveBeenCalledWith(['/']);
+    expect(deleteConversation$.next).toHaveBeenCalledWith(
+      expect.objectContaining({ conversationId: 'c-1' }),
+    );
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 
   it('clears messages when the clear action is selected', () => {

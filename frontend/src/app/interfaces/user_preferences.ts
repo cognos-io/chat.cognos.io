@@ -49,6 +49,8 @@ const UserPreferencesDataShape = z.object({
   // and for compatibility with existing call sites while this rolls out.
   redactionMode: RedactionModeSchema.default('simple'),
   redactionFirstRunSeen: z.boolean().default(false),
+  // Review is optional, including for Accounts created before it was available.
+  reviewEveryMessage: z.boolean().default(false),
   // Personal memory is OFF by default (opt-in). While disabled, user memory is
   // never read into a chat's context nor written by "Add to memory". Existing
   // payloads that predate this key decrypt to false, so memory stays off until
@@ -104,6 +106,7 @@ export const emptyPreferences: UserPreferencesData = {
   redactionEnabled: true,
   redactionMode: 'simple',
   redactionFirstRunSeen: false,
+  reviewEveryMessage: false,
   memoryEnabled: false,
   modelReasoningEfforts: {},
   recentModels: [],

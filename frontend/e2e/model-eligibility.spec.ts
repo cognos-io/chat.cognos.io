@@ -115,7 +115,7 @@ test('authenticated user cannot send with an unavailable model', async ({ page }
   ).toBeDisabled();
 
   const composer = page.getByLabel(
-    'Message Cognos — stored encrypted; sent to your provider to reply',
+    'Message Cognos - stored encrypted; sent to your provider to reply',
   );
   await composer.fill('This should never send');
 

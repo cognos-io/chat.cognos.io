@@ -162,6 +162,7 @@ describe('serializeUserPreferencesData', () => {
 
   it('round-trips through parseUserPreferencesData', () => {
     const original: UserPreferencesData = {
+      reviewEveryMessage: true,
       pinnedConversations: ['c-1', 'c-2'],
       pinnedModels: ['m-1'],
       pinnedPersonas: ['cognos:direct'],

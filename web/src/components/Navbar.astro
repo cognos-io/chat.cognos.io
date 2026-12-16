@@ -34,7 +34,6 @@ const anchor = (hash: string) => homeAnchor(lang, path, hash);
           <a class="nav-link" href={localizedPath(lang, '/docs')}>{t('docs.meta.navLabel')}</a>
         </li>
         <li><a class="nav-link" href={localizedPath(lang, '/blog')}>{t('nav.blog')}</a></li>
-        <li><a class="nav-link" href={anchor('#features')}>{t('nav.features')}</a></li>
         <li><a class="nav-link" href={anchor('#audience')}>{t('nav.pricing')}</a></li>
         <li><a class="nav-link" href={anchor('#security')}>{t('nav.security')}</a></li>
         <li><a class="nav-link" href={localizedPath(lang, '/business')}>{t('nav.business')}</a></li>
@@ -56,7 +55,7 @@ const anchor = (hash: string) => homeAnchor(lang, path, hash);
         data-track-location="navbar"
         data-track-target="signup"
       >
-        <Icon name="Lock" size={17} /> {t('nav.cta')}
+        {t('nav.cta')} <Icon name="ArrowUpRight" size={17} />
       </a>
     </div>
   </div>

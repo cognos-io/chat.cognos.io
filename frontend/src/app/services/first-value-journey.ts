@@ -22,6 +22,15 @@ export class FirstValueJourney {
   private readonly _analytics = inject(Analytics);
   private readonly _eligible = signal(false);
   private readonly _dismissed = signal(false);
+  readonly writing = signal(false);
+  readonly activeStarter = signal<FirstValueStarter | null>(null);
+  readonly changingStarter = signal(false);
+
+  resetStarter(): void {
+    this.activeStarter.set(null);
+    this.changingStarter.set(false);
+    this.writing.set(false);
+  }
   private readonly _starter = signal<FirstValueStarter | null>(null);
   private readonly _adoptionState = signal<AdoptionState | null>(null);
   private _accountId: string | null = null;
@@ -83,7 +92,6 @@ export class FirstValueJourney {
 
   selectStarter(starter: FirstValueStarter): void {
     this._starter.set(starter);
-    this.dismiss();
   }
 
   takeStarter(): FirstValueStarter | null {

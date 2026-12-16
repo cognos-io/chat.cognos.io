@@ -2,6 +2,7 @@ import { Base64 } from 'js-base64';
 import { z } from 'zod';
 
 import { KeyPair } from './key-pair';
+import { Processor, Verification } from './model';
 
 export const MessageDataVersion = z.enum(['1']);
 export type MessageDataVersion = z.infer<typeof MessageDataVersion>;
@@ -88,6 +89,17 @@ export const MessageData = z.object({
   // All optional: absent on user messages and on messages created before this
   // existed — fall back to resolving model_id against the live catalogue then.
   // Mirrors chat.ServedModel in the backend.
+  processors: z.array(Processor).optional(),
+  verification: Verification.optional(),
+  served_host: z.string().optional(),
+  request_scope: z
+    .object({
+      earlier: z.number(),
+      files: z.number(),
+      memory: z.boolean(),
+      search: z.boolean(),
+    })
+    .optional(),
   served_model_name: z.string().optional(),
   served_provider_name: z.string().optional(),
   served_provider_id: z.string().optional(),

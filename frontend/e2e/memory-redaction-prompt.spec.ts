@@ -177,7 +177,7 @@ test('memory-only redaction placeholders extend the system prompt', async ({
   await compactionsLoaded;
 
   const composer = page.getByLabel(
-    'Message Cognos — stored encrypted; sent to your provider to reply',
+    'Message Cognos - stored encrypted; sent to your provider to reply',
   );
   await composer.fill('What is my email?');
   await page.getByRole('button', { name: 'Send' }).click();

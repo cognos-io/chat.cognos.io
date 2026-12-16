@@ -14,6 +14,7 @@ import {
   exhaustMap,
   filter,
   finalize,
+  firstValueFrom,
   forkJoin,
   from,
   map,
@@ -77,6 +78,7 @@ import {
   ApiCreateCompactionRequest,
   CognosApiService,
   CompleteAttachmentContext,
+  CompleteRequest,
   CompleteResponse,
   CompleteStreamEvent,
   CompletionMessageRequest,
@@ -191,7 +193,19 @@ export const regenerateContextPath = (
   return activePath.slice(0, parentIndex + 1);
 };
 
+export interface ReviewAction {
+  kind: 'edit' | 'regenerate' | 'retry';
+  original: Message;
+  onApproved?: () => void;
+  request: MessageRequest;
+}
+export interface PreparedReview {
+  payload: CompleteRequest;
+  version: object;
+  draftOnly: boolean;
+}
 export type MessageRequest = {
+  reviewed?: PreparedReview;
   requestId: string;
   content: string;
   parentMessageId?: string;
@@ -214,6 +228,7 @@ export type MessageRequest = {
   // When true, the request generates an image instead of a text completion.
   // Routed to the conversation image endpoint rather than /complete.
   imageGeneration?: boolean;
+  webSearch?: boolean;
   // User-uploaded attachments (docs/business_processes/attachment-processing.md). `attachmentIds`
   // are the conversation_attachments records to link to the new user message;
   // `attachmentContexts` is the transient provider context (never persisted).
@@ -653,6 +668,7 @@ export const applyCompletionStreamResponse = (
   requestId: string,
   resp: CompleteResponse,
   documentsEnabled = true,
+  receipt?: Partial<MessageData>,
 ): Message[] => {
   // Citations accumulated during streaming are NOT echoed on the terminal
   // `complete` event (they live in the persisted encrypted blob for reload), so
@@ -672,7 +688,23 @@ export const applyCompletionStreamResponse = (
         : message,
     );
 
-  const built = buildCompletionMessages(messages, resp);
+  const result = buildCompletionMessages(messages, resp);
+  const built = receipt
+    ? result.map((message, index) =>
+        index === result.length - 1 ||
+        message.record_id === (resp.userMessageId || requestId)
+          ? {
+              ...message,
+              decryptedData: {
+                ...message.decryptedData,
+                ...receipt,
+                ...(resp.processors ? { processors: resp.processors } : {}),
+                ...(resp.verification ? { verification: resp.verification } : {}),
+              },
+            }
+          : message,
+      )
+    : result;
 
   const suppressDocumentCards = !documentsEnabled || streaming?.suppressDocumentCards;
   if (!suppressDocumentCards && !citations?.length && !citationAnchors?.length) {
@@ -1010,8 +1042,16 @@ export class MessageService {
   readonly usageNotice = signal<string | null>(null);
   private readonly _sendFailed = signal(false);
   readonly sendFailed = this._sendFailed.asReadonly();
-  // Feeds already-redacted requests straight into the send pipeline (bypassing
-  // the redaction step), so a retry reuses the exact original request.
+  readonly reviewEveryMessage = this._userPreferences.reviewEveryMessage;
+  setReviewEveryMessage(value: boolean) {
+    this._userPreferences.setReviewEveryMessage(value);
+  }
+  readonly reviewAction$ = new Subject<ReviewAction>();
+  private readonly reviewedAction$ = new Subject<{
+    action: ReviewAction;
+    request: MessageRequest;
+  }>();
+  // Retries start with a request that already contains redaction codes.
   private readonly _resend$ = new Subject<MessageRequest>();
 
   private _activeCompletionAbort: AbortController | null = null;
@@ -1033,7 +1073,9 @@ export class MessageService {
     // Redact BEFORE the optimistic message is added and the context is built,
     // so neither the displayed turn nor the completion request ever holds the
     // raw value. Hydration restores it on render for the owner.
-    concatMap((req) => from(this.redactRequest(req as MessageRequest))),
+    concatMap((req) =>
+      req.reviewed ? of(req) : from(this.redactRequest(req as MessageRequest)),
+    ),
   );
   private readonly _isNewConversation$ = new Subject<boolean>();
 
@@ -1218,23 +1260,25 @@ export class MessageService {
           // Re-attach the context for files referenced earlier in this thread so
           // the model keeps seeing them on follow-up turns (only the current
           // selection's ids are linked to the new message).
-          const send$ = this.gatherHistoricalAttachmentContexts(
-            messageRequest.attachmentIds ?? [],
-          ).pipe(
-            switchMap((historicalContexts) =>
-              this.sendMessage(
-                historicalContexts.length
-                  ? {
-                      ...messageRequest,
-                      attachmentContexts: [
-                        ...(messageRequest.attachmentContexts ?? []),
-                        ...historicalContexts,
-                      ],
-                    }
-                  : messageRequest,
-              ),
-            ),
-          );
+          const send$ = messageRequest.reviewed
+            ? this.sendMessage(messageRequest)
+            : this.gatherHistoricalAttachmentContexts(
+                messageRequest.attachmentIds ?? [],
+              ).pipe(
+                switchMap((historicalContexts) =>
+                  this.sendMessage(
+                    historicalContexts.length
+                      ? {
+                          ...messageRequest,
+                          attachmentContexts: [
+                            ...(messageRequest.attachmentContexts ?? []),
+                            ...historicalContexts,
+                          ],
+                        }
+                      : messageRequest,
+                  ),
+                ),
+              );
 
           // Auto-title an already-existing conversation on its first message
           // when it still carries a placeholder title. Project chats are
@@ -1269,6 +1313,13 @@ export class MessageService {
         }),
       ),
 
+      this.reviewedAction$.pipe(
+        exhaustMap(({ action, request }) =>
+          action.kind === 'regenerate'
+            ? this.regenerateResponse(action.original, request)
+            : this.editAndForkMessage(action.original, request.content, request),
+        ),
+      ),
       // regenerate a fresh assistant response as a sibling branch
       this.regenerateMessage$.pipe(
         exhaustMap((message) => this.regenerateResponse(message)),
@@ -1291,21 +1342,20 @@ export class MessageService {
         return messageList;
       },
       // The single linear path shown to the user plus per-fork navigation
-      // metadata, resolved from the branching message set. Branch resolution
-      // needs stable ids to link parents and children; temporary (non-persisted)
-      // conversations have id-less assistant messages, so fall back to a plain
-      // chronological list there to avoid dropping messages.
+      // metadata, resolved from the branching message set.
       activeBranch: (): {
         path: Message[];
         branches: Map<string, MessageBranchInfo>;
         branchPoints: Map<string, number>;
       } => {
         const messages = state().messages;
-        if (!messages.every((message) => !!message.record_id)) {
-          const path = [...messages].sort(
-            (a, b) => a.createdAt.getTime() - b.createdAt.getTime(),
-          );
-          return { path, branches: new Map(), branchPoints: new Map() };
+        // Temporary turns are appended in request order. The server's reply
+        // clock can precede the local prompt clock, even across several turns.
+        if (
+          this._conversationService.isTemporaryConversation() ||
+          messages.some((message) => !message.record_id)
+        ) {
+          return { path: messages, branches: new Map(), branchPoints: new Map() };
         }
         return selectActiveBranch(messages, messageTreeAccessors, {
           selections: state().branchSelections,
@@ -1470,13 +1520,39 @@ export class MessageService {
   }
 
   public regenerate(message: Message): void {
+    if (this._userPreferences.reviewEveryMessage?.()) {
+      const parent = this.state
+        .activeBranch()
+        .path.find((m) => m.record_id === message.parentMessageId);
+      if (parent?.decryptedData.content)
+        this.reviewAction$.next({
+          kind: 'regenerate',
+          original: message,
+          request: {
+            content: parent.decryptedData.content,
+            requestId: crypto.randomUUID(),
+            imageGeneration: !!message.decryptedData.attachments?.length,
+          },
+        });
+      return;
+    }
     this.regenerateMessage$.next(message);
   }
 
   // editMessage forks the conversation at a user message: the edited text is
   // sent as a new sibling of the original (same parent) and answered afresh,
   // leaving the original turn and its replies reachable via the branch switcher.
-  public editMessage(message: Message, content: string): void {
+  public editMessage(message: Message, content: string, onApproved?: () => void): void {
+    if (this._userPreferences.reviewEveryMessage?.()) {
+      this.reviewAction$.next({
+        kind: 'edit',
+        onApproved,
+        original: message,
+        request: { content, requestId: crypto.randomUUID() },
+      });
+      return;
+    }
+    onApproved?.();
     this.editMessage$.next({ message, content });
   }
 
@@ -1689,6 +1765,7 @@ export class MessageService {
       throw new Error('No conversation selected');
     }
 
+    this.persistRedaction(messageRequest);
     // Image generation runs against a dedicated endpoint. A saved conversation
     // encrypts + persists the image as an attachment; a temporary chat uses the
     // stateless endpoint that returns the image inline and stores nothing. Both
@@ -1712,8 +1789,6 @@ export class MessageService {
       return this.sendImageGeneration(messageRequest, conversation);
     }
 
-    this.persistRedaction(messageRequest);
-
     const originConversationId = conversation?.record.id ?? null;
 
     this.abortActiveCompletion();
@@ -1724,27 +1799,35 @@ export class MessageService {
     this.state.setStatus(MessageStatus.Sending);
 
     const selectedPersona = this._personaService.selectedPersona();
-    const { messages, contextSummary } = this.createMessageContext();
-    const systemPrompt = this.composeSystemPrompt(
-      selectedPersona.systemPrompt,
-      conversation,
-      messages,
-      contextSummary,
-      messageRequest.attachmentContexts,
-    );
-    const request = {
-      messages,
-      modelId: this._modelService.selectedModel().id,
-      personaId: selectedPersona.id,
-      systemPrompt,
-      parentMessageId: messageRequest.parentMessageId,
-      requestId: messageRequest.requestId,
-      reasoningEffort: this._modelService.selectedReasoningEffort() || undefined,
-      contextSummary,
-      webSearch: this.webSearchRequestFlag(),
-      attachmentIds: messageRequest.attachmentIds,
-      attachmentContexts: messageRequest.attachmentContexts,
-    };
+    const { messages, contextSummary } =
+      messageRequest.reviewed?.payload ?? this.createMessageContext();
+    const systemPrompt =
+      messageRequest.reviewed?.payload.systemPrompt ??
+      this.composeSystemPrompt(
+        selectedPersona.systemPrompt,
+        conversation,
+        messages,
+        contextSummary,
+        messageRequest.attachmentContexts,
+      );
+    const request = messageRequest.reviewed
+      ? {
+          ...messageRequest.reviewed.payload,
+          parentMessageId: messageRequest.parentMessageId,
+        }
+      : {
+          messages,
+          modelId: this._modelService.selectedModel().id,
+          personaId: selectedPersona.id,
+          systemPrompt,
+          parentMessageId: messageRequest.parentMessageId,
+          requestId: messageRequest.requestId,
+          reasoningEffort: this._modelService.selectedReasoningEffort() || undefined,
+          contextSummary,
+          webSearch: messageRequest.webSearch === true,
+          attachmentIds: messageRequest.attachmentIds,
+          attachmentContexts: messageRequest.attachmentContexts,
+        };
 
     let completed = false;
 
@@ -1769,6 +1852,7 @@ export class MessageService {
     // added (record_id === requestId), not of the user message's parent — so the
     // active-path resolver threads it correctly while it streams.
     const documentsEnabled = this._composerTools.documentsEnabled();
+    const receipt = this.requestReceipt(request);
     const streamingRequest: MessageRequest = {
       ...messageRequest,
       parentMessageId: messageRequest.requestId,
@@ -1831,6 +1915,7 @@ export class MessageService {
                 messageRequest.requestId,
                 event.response,
                 documentsEnabled,
+                receipt,
               ),
             };
           case 'error':
@@ -1951,14 +2036,15 @@ export class MessageService {
   ): Observable<Partial<MessageState>> {
     this.state.setStatus(MessageStatus.Sending);
 
-    const modelId = this._modelService.selectedModel().id;
+    const modelId =
+      messageRequest.reviewed?.payload.modelId ?? this._modelService.selectedModel().id;
 
     // Send the prior turns (redacted, same as completions) so a chat-transport
     // image model keeps context. The optimistic prompt is already in state, so
     // the active branch path includes it as the last user message.
-    const { messages } = this.buildRequestContext(
-      [...this.state.activeBranch().path].reverse(),
-    );
+    const { messages } =
+      messageRequest.reviewed?.payload ??
+      this.buildRequestContext([...this.state.activeBranch().path].reverse());
 
     return this._api
       .generateConversationImage(conversation.record.id, {
@@ -1998,13 +2084,14 @@ export class MessageService {
   ): Observable<Partial<MessageState>> {
     this.state.setStatus(MessageStatus.Sending);
 
-    const modelId = this._modelService.selectedModel().id;
+    const modelId =
+      messageRequest.reviewed?.payload.modelId ?? this._modelService.selectedModel().id;
 
     // Send the prior turns (redacted) so a chat-transport image model keeps
     // context. The optimistic prompt is already the last user message in state.
-    const { messages } = this.buildRequestContext(
-      [...this.state.activeBranch().path].reverse(),
-    );
+    const { messages } =
+      messageRequest.reviewed?.payload ??
+      this.buildRequestContext([...this.state.activeBranch().path].reverse());
 
     return this._api
       .generateImage({
@@ -2037,10 +2124,13 @@ export class MessageService {
     message: Message,
     parentId: string,
     conversation: Conversation,
+    reviewed?: MessageRequest,
   ): Observable<Partial<MessageState>> {
     const prompt =
+      reviewed?.content ??
       this.state().messages.find((candidate) => candidate.record_id === parentId)
-        ?.decryptedData.content ?? '';
+        ?.decryptedData.content ??
+      '';
     const modelId =
       message.decryptedData.model_id ?? this._modelService.selectedModel().id;
 
@@ -2049,7 +2139,9 @@ export class MessageService {
     // History up to and including the prompt being regenerated, so a
     // chat-transport image model keeps the same context the original had.
     const contextPath = regenerateContextPath(this.state.activeBranch().path, parentId);
-    const { messages } = this.buildRequestContext([...contextPath].reverse());
+    const { messages } =
+      reviewed?.reviewed?.payload ??
+      this.buildRequestContext([...contextPath].reverse());
 
     return this._api
       .generateConversationImage(conversation.record.id, {
@@ -2210,21 +2302,23 @@ export class MessageService {
       return of([]);
     }
     return forkJoin(
-      refs.map((ref) =>
-        this._attachmentLibrary.materializeById(ref.attachmentId).pipe(
-          map((sel): CompleteAttachmentContext | null =>
-            sel
-              ? {
-                  attachmentId: sel.record.id,
-                  displayName: sel.fileName,
-                  detectedMimeType: sel.mimeType,
-                  processorId: sel.processorId ?? 'library',
-                  textContext: sel.textContext,
-                  contextTruncated: sel.contextTruncated,
-                }
-              : null,
+      refs.map((ref, index) =>
+        this._attachmentLibrary
+          .materializeById(ref.attachmentId, this._redactionService.enabled())
+          .pipe(
+            map((sel): CompleteAttachmentContext | null =>
+              sel
+                ? {
+                    attachmentId: sel.record.id,
+                    displayName: `previous-file-${index + 1}`,
+                    detectedMimeType: sel.mimeType,
+                    processorId: sel.processorId ?? 'library',
+                    textContext: sel.textContext,
+                    contextTruncated: sel.contextTruncated,
+                  }
+                : null,
+            ),
           ),
-        ),
       ),
     ).pipe(
       map((contexts) =>
@@ -2234,6 +2328,35 @@ export class MessageService {
         ),
       ),
     );
+  }
+
+  // Give the delete dialog a few examples without loading the entire history
+  // or changing the active chat when deleting from the sidebar.
+  recentUploadNames(conversation: Conversation): Observable<string[]> {
+    const ownerId = this._authService.user()?.['id'];
+    if (!ownerId) return of([]);
+    return this._api
+      .listConversationMessages(conversation.record.id, 1, this.pageSize)
+      .pipe(
+        switchMap(({ items }) =>
+          mapCryptoBatch(items, (record) => this.decryptMessage(record, conversation)),
+        ),
+        switchMap((messages) => {
+          const refs = collectPathAttachmentRefs(
+            messages.filter((message) => message.decryptedData.owner_id === ownerId),
+          ).slice(0, 4);
+          if (!refs.length) return of([]);
+          return forkJoin(
+            refs.map(({ attachmentId }) =>
+              this._uploadService.get(attachmentId).pipe(
+                map((record) => this.chipFromRecord(attachmentId, record).fileName),
+                catchError(() => of(undefined)),
+              ),
+            ),
+          ).pipe(map((names) => names.filter((name): name is string => !!name)));
+        }),
+        catchError(() => of([])),
+      );
   }
 
   resolveAttachmentChips(message: Message): Observable<MessageAttachmentChip[]> {
@@ -2324,11 +2447,35 @@ export class MessageService {
       });
   }
 
+  private requestReceipt(request: CompleteRequest): Partial<MessageData> {
+    const chosen =
+      this._modelService.getModel(request.modelId) ??
+      this._modelService.selectedModel();
+    return {
+      served_model_name: chosen.name,
+      served_provider_name: chosen.providerName,
+      served_provider_id: chosen.providerId,
+      served_host: chosen.modelHost,
+      served_privacy_tier: chosen.privacyTier,
+      served_hosting_country: chosen.hostingCountry,
+      served_hosting_region: chosen.hostingRegion,
+      request_scope: {
+        earlier: request.messages.length - 1,
+        files: request.attachmentContexts?.length ?? 0,
+        memory: !!request.contextSummary,
+        search: !!request.webSearch,
+      },
+    };
+  }
+
   // regenerateResponse asks the model for a fresh reply to an existing message
   // and threads it in as a sibling of the previous response. It reuses the same
   // streaming machinery as sendMessage but never persists a new user turn: the
   // assistant message is parented directly to the message being regenerated.
-  private regenerateResponse(message: Message): Observable<Partial<MessageState>> {
+  private regenerateResponse(
+    message: Message,
+    reviewed?: MessageRequest,
+  ): Observable<Partial<MessageState>> {
     const parentId = message.parentMessageId;
     if (!parentId) {
       return EMPTY;
@@ -2353,13 +2500,14 @@ export class MessageService {
 
     // Regenerating an image message re-runs image generation (the text
     // completion path would drop the image), parented to the same prompt.
+    if (reviewed) this.persistRedaction(reviewed);
     // Temporary chats persist nothing, so there is no sibling to regenerate
     // into — regenerate is a no-op there (v1).
     if ((message.decryptedData.attachments?.length ?? 0) > 0) {
       if (!conversation || isTemporaryConversation) {
         return EMPTY;
       }
-      return this.regenerateImage(message, parentId, conversation);
+      return this.regenerateImage(message, parentId, conversation, reviewed);
     }
 
     const originConversationId = conversation?.record.id ?? null;
@@ -2369,29 +2517,32 @@ export class MessageService {
     this._activeCompletionAbort = abortController;
     this.state.setStatus(MessageStatus.Sending);
 
-    const requestId = self.crypto.randomUUID();
+    const requestId = reviewed?.requestId ?? self.crypto.randomUUID();
     this._activeCompletionRequestId = requestId;
     const selectedPersona = this._personaService.selectedPersona();
     const { messages: regenerationMessages, contextSummary } = this.buildRequestContext(
       [...contextPath].reverse(),
     );
-    const request = {
-      messages: regenerationMessages,
-      modelId: this._modelService.selectedModel().id,
-      personaId: selectedPersona.id,
-      systemPrompt: this.composeSystemPrompt(
-        selectedPersona.systemPrompt,
-        conversation,
-        regenerationMessages,
-        contextSummary,
-      ),
-      parentMessageId: parentId,
-      requestId,
-      reasoningEffort: this._modelService.selectedReasoningEffort() || undefined,
-      contextSummary,
-      webSearch: this.webSearchRequestFlag(),
-    };
+    const request = reviewed?.reviewed
+      ? { ...reviewed.reviewed.payload, parentMessageId: parentId }
+      : {
+          messages: regenerationMessages,
+          modelId: this._modelService.selectedModel().id,
+          personaId: selectedPersona.id,
+          systemPrompt: this.composeSystemPrompt(
+            selectedPersona.systemPrompt,
+            conversation,
+            regenerationMessages,
+            contextSummary,
+          ),
+          parentMessageId: parentId,
+          requestId,
+          reasoningEffort: this._modelService.selectedReasoningEffort() || undefined,
+          contextSummary,
+          webSearch: false,
+        };
 
+    const receipt = this.requestReceipt(request);
     // Only requestId + parentMessageId are read by the streaming helpers.
     const documentsEnabled = this._composerTools.documentsEnabled();
     const streamingRequest: MessageRequest = {
@@ -2484,6 +2635,7 @@ export class MessageService {
                 requestId,
                 event.response,
                 documentsEnabled,
+                receipt,
               ),
               // Keep the freshly generated branch selected.
               branchSelections: {
@@ -2542,6 +2694,7 @@ export class MessageService {
   private editAndForkMessage(
     original: Message,
     rawContent: string,
+    reviewed?: MessageRequest,
   ): Observable<Partial<MessageState>> {
     const content = rawContent.trim();
     if (
@@ -2567,16 +2720,18 @@ export class MessageService {
     // A root user message has no parent; its siblings live under the root key.
     const parentMessageId = original.parentMessageId;
     const forkKey = parentMessageId ?? ROOT_PARENT_KEY;
-    const requestId = self.crypto.randomUUID();
+    const requestId = reviewed?.requestId ?? self.crypto.randomUUID();
 
     // Edit-fork bypasses _cleanedMessage$, so redact here too: the edited turn
     // must be stored and sent redacted just like a normal send.
-    const { redactedText, newEntries } = this._redactionService.prepareRedaction(
-      conversation?.record.id ?? null,
-      content,
-      undefined,
-      { kind: 'message', id: requestId },
-    );
+    const { redactedText, newEntries } = reviewed
+      ? { redactedText: reviewed.content, newEntries: reviewed.redactionEntries }
+      : this._redactionService.prepareRedaction(
+          conversation?.record.id ?? null,
+          content,
+          undefined,
+          { kind: 'message', id: requestId },
+        );
 
     const editedMessage: Message = {
       record_id: requestId,
@@ -2592,6 +2747,7 @@ export class MessageService {
     this.state.selectBranch({ parentKey: forkKey, childId: requestId });
 
     return this.sendMessage({
+      ...reviewed,
       requestId,
       content: redactedText,
       parentMessageId,
@@ -2673,6 +2829,16 @@ export class MessageService {
     if (!request) {
       return;
     }
+    if (request.reviewed || this._userPreferences.reviewEveryMessage?.()) {
+      const original = this.state
+        .activeBranch()
+        .path.find((m) => m.record_id === request.requestId);
+      if (original) this.reviewAction$.next({ kind: 'retry', original, request });
+      return;
+    }
+    this.resend(request);
+  }
+  private resend(request: MessageRequest) {
     this._failedRequest = null;
     this._sendFailed.set(false);
     this.usageNotice.set(null);
@@ -2740,12 +2906,168 @@ export class MessageService {
     );
   }
 
-  // webSearchRequestFlag maps the composer's web-search state onto the request
-  // field (spec): `false` when search is off (opted out, or the model can't
-  // search), otherwise `undefined` so the field is omitted and the backend
-  // applies its auto-on default for capable models.
-  private webSearchRequestFlag(): boolean | undefined {
-    return this._composerTools.webSearchEnabled() ? undefined : false;
+  // Capture the inputs that can change what the model sees. Confirmation is
+  // only valid on the same branch with the same model and memory selection.
+  readonly reviewVersion = computed(
+    () => {
+      const chat = this._conversationService.conversation();
+      const id = chat?.record.id,
+        project = chat?.record.project;
+      const path = this.state.activeBranch().path;
+      return {
+        id,
+        project,
+        path,
+        temporary: this._conversationService.isTemporaryConversation(),
+        model: this._modelService.selectedModel(),
+        persona: this._personaService.selectedPersona(),
+        effort: this._modelService.selectedReasoningEffort(),
+        mode: this._redactionService.mode(),
+        docs: this._composerTools.documentsEnabled(),
+        search: this._composerTools.webSearchEnabled(),
+        image: this._composerTools.imageGenerationEnabled(),
+        instructions: project
+          ? this._projectService.projects().find((p) => p.record.id === project)
+              ?.decryptedData.instructions
+          : undefined,
+        memory: this.userMemoryUsedForConversation(id ?? null)
+          ? this._scopedMemory.userMemory()
+          : null,
+        manual: id ? this._compactionService.manualMemoryFor(id) : null,
+        projectMemory: project ? this._scopedMemory.projectMemoryFor(project) : null,
+        summary: this.selectCompactionForContext([...path].reverse()),
+        owner: this._authService.user()?.['id'],
+      };
+    },
+    {
+      equal: (a, b) =>
+        Object.keys(a).every((k) => a[k as keyof typeof a] === b[k as keyof typeof b]),
+    },
+  );
+
+  confirmAction(action: ReviewAction, request: MessageRequest) {
+    if (request.reviewed?.version !== this.reviewVersion()) return;
+    action.onApproved?.();
+    if (action.kind === 'retry') this.resend(request);
+    else this.reviewedAction$.next({ action, request });
+  }
+
+  // Preparation never writes redaction mappings. Only the approved request
+  // carries them to persistRedaction, including project instruction mappings.
+  async prepareReview(
+    raw: MessageRequest,
+    draftOnly: boolean,
+    hidden: string[],
+    action?: ReviewAction,
+  ): Promise<MessageRequest> {
+    const version = this.reviewVersion();
+    const conversation = this._conversationService.conversation();
+    const { persona, owner, id } = version;
+    const model =
+      action?.kind === 'regenerate' && raw.imageGeneration
+        ? this._modelService.getModel(action.original.decryptedData.model_id ?? '')
+        : version.model;
+    if (!model || !owner || (!raw.content.trim() && !raw.attachmentContexts?.length))
+      throw new Error('Unavailable review');
+    const source = { kind: 'message' as const, id: raw.requestId };
+    const input = { ...raw, content: raw.content.trim(), reviewed: undefined };
+    const request =
+      action && action.kind !== 'edit' ? input : await this.redactRequest(input);
+    if (draftOnly) {
+      request.attachmentIds = undefined;
+      request.attachmentContexts = undefined;
+      request.attachmentRedactionEntries = undefined;
+    }
+    const entries = [...(request.redactionEntries ?? [])].filter(
+      (e) => !draftOnly || !raw.attachmentRedactionEntries?.includes(e),
+    );
+    const protect = (text: string) => {
+      if (!hidden.length || !text) return text;
+      const candidates = resolveOverlaps(buildCustomCandidates(text, hidden));
+      if (!candidates.length) return text;
+      const result = this._redactionService.prepareRedaction(
+        id ?? null,
+        text,
+        candidates,
+        source,
+        entries,
+      );
+      entries.push(...result.newEntries);
+      return result.redactedText;
+    };
+    request.content = protect(request.content);
+    let path = version.path;
+    if (action) {
+      const end = path.findIndex((m) => m.record_id === action.original.record_id);
+      if (
+        end < 0 ||
+        (action.kind === 'regenerate' &&
+          (end === 0 || path[end - 1].record_id !== action.original.parentMessageId))
+      )
+        throw new Error('Conversation changed');
+      path = path.slice(0, action.kind === 'regenerate' ? end - 1 : end);
+    }
+    const latest: Message = {
+      record_id: raw.requestId,
+      createdAt: new Date(),
+      decryptedData: { owner_id: owner, content: request.content },
+    };
+    const context = this.buildRequestContext([
+      latest,
+      ...(draftOnly ? [] : [...path].reverse()),
+    ]);
+    if (!context.messages.length && request.content)
+      throw new Error('Draft exceeds model context');
+    const messages = context.messages.map((m, index) =>
+      request.content && index === context.messages.length - 1
+        ? m
+        : { ...m, content: protect(m.content) },
+    );
+    const contextSummary =
+      !draftOnly && !raw.imageGeneration && context.contextSummary
+        ? protect(context.contextSummary)
+        : undefined;
+    const historical =
+      !action && !raw.imageGeneration && !draftOnly && conversation
+        ? await firstValueFrom(
+            this.gatherHistoricalAttachmentContexts(request.attachmentIds ?? []),
+          )
+        : [];
+    const files = [...(request.attachmentContexts ?? []), ...historical].map((file) =>
+      file.textContext ? { ...file, textContext: protect(file.textContext) } : file,
+    );
+    request.attachmentContexts = files.length ? files : undefined;
+    const instructions =
+      draftOnly || raw.imageGeneration
+        ? ''
+        : protect(this.redactProjectInstructions(conversation, entries));
+    const systemPrompt = raw.imageGeneration
+      ? ''
+      : this.composeSystemPrompt(
+          protect(persona.systemPrompt),
+          conversation,
+          messages,
+          contextSummary,
+          files,
+          instructions,
+        );
+    const payload: CompleteRequest = {
+      messages,
+      modelId: model.id,
+      personaId: persona.id,
+      systemPrompt,
+      requestId: request.requestId,
+      contextSummary,
+      reasoningEffort: version.effort || undefined,
+      webSearch: !!request.webSearch && !request.imageGeneration,
+      attachmentIds: request.attachmentIds,
+      attachmentContexts: request.attachmentContexts,
+    };
+    return {
+      ...request,
+      redactionEntries: entries,
+      reviewed: { payload, draftOnly, version },
+    };
   }
 
   private createMessageContext(): {
@@ -2771,8 +3093,8 @@ export class MessageService {
     messages: ReadonlyArray<CompletionMessageRequest>,
     contextSummary?: string,
     attachmentContexts?: ReadonlyArray<CompleteAttachmentContext>,
+    instructions = this.redactProjectInstructions(conversation),
   ): string {
-    const instructions = this.redactProjectInstructions(conversation);
     // The injected memory (contextSummary) can carry redaction placeholders even
     // when no raw message does — so the model still needs the preserve-tokens
     // instruction in that case. Attachment text is redacted client-side too and
@@ -2804,6 +3126,7 @@ export class MessageService {
   // conversation is temporary (no row to attach mappings to).
   private redactProjectInstructions(
     conversation: Conversation | null | undefined,
+    pending?: RedactionEntry[],
   ): string {
     const projectId = conversation?.record.project;
     const project = projectId
@@ -2833,7 +3156,8 @@ export class MessageService {
       candidates,
       source,
     );
-    if (newEntries.length > 0) {
+    if (pending) pending.push(...newEntries);
+    else if (newEntries.length > 0) {
       this._redactionService.persist(conversation, newEntries, source).subscribe({
         error: () => {
           // Best-effort: the instructions were already redacted before sending,
@@ -3051,6 +3375,7 @@ export class MessageService {
     return this._api
       .complete({
         maxOutputTokens: TITLE_MAX_OUTPUT_TOKENS,
+        webSearch: false,
         persist: false,
         messages: [
           {

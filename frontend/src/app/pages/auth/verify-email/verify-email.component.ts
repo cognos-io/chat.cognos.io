@@ -46,9 +46,15 @@ type VerificationState = 'verifying' | 'success' | 'error' | 'missing-token';
           }
           @case ('success') {
             <p class="auth-page__success">{{ t('auth.verify.success') }}</p>
-            <a routerLink="/auth/login" class="auth-page__switch">{{
-              t('auth.verify.continueToLogin')
-            }}</a>
+            @if (user()) {
+              <a routerLink="/" class="auth-page__switch">{{
+                t('auth.verify.openHere')
+              }}</a>
+            } @else {
+              <a routerLink="/auth/login" class="auth-page__switch">{{
+                t('auth.verify.continueToLogin')
+              }}</a>
+            }
           }
           @case ('error') {
             <p class="auth-page__hint" role="alert">{{ t('auth.verify.error') }}</p>
@@ -73,6 +79,7 @@ export class VerifyEmailComponent implements OnInit {
   private readonly _authService = inject(AuthService);
   private readonly _route = inject(ActivatedRoute);
 
+  protected readonly user = this._authService.user;
   readonly state = signal<VerificationState>('verifying');
 
   ngOnInit(): void {

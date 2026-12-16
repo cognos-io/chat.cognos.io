@@ -1,7 +1,7 @@
 import { A11yModule } from '@angular/cdk/a11y';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
-import { isPlatformBrowser } from '@angular/common';
+import { NgTemplateOutlet, isPlatformBrowser } from '@angular/common';
 import {
   Component,
   ElementRef,
@@ -36,6 +36,7 @@ import {
   CognosRedactedTextComponent,
   type CognosRedactedTextKind,
   type CognosRedactedTextLabels,
+  CognosSheetComponent,
   CognosToastService,
 } from '@cognos/ui-angular';
 
@@ -64,6 +65,7 @@ import {
 import { AuthService } from '@app/services/auth.service';
 import { BillingService } from '@app/services/billing.service';
 import { ComposerToolsService } from '@app/services/composer-tools.service';
+import { ConversationDrafts } from '@app/services/conversation-drafts';
 import { ConversationService } from '@app/services/conversation.service';
 import { DeviceService } from '@app/services/device.service';
 import { FirstValueJourney } from '@app/services/first-value-journey';
@@ -80,9 +82,11 @@ import { QuickFilter } from '@app/utils/model-discovery';
 
 import { redactionKindFor, redactionModalLabels } from '../redaction-ui';
 import { ComposerToolsComponent } from './composer-tools/composer-tools.component';
+import { MessageOptions } from './message-options/message-options';
 import { ModelSelectorComponent } from './model-selector/model-selector.component';
 import { PersonaChipsComponent } from './persona-chips/persona-chips.component';
 import { PersonaSwitcherComponent } from './persona-switcher/persona-switcher.component';
+import { RequestPreview } from './request-preview/request-preview';
 
 // Escape text before placing it in the highlight overlay's innerHTML; only the
 // <mark> tags we add are meant to be markup.
@@ -114,6 +118,9 @@ interface RedactionPreviewGroup {
   standalone: true,
   imports: [
     ReactiveFormsModule,
+    NgTemplateOutlet,
+    CognosSheetComponent,
+    MessageOptions,
     CdkTextareaAutosize,
     A11yModule,
     OverlayModule,
@@ -128,6 +135,7 @@ interface RedactionPreviewGroup {
     PersonaSwitcherComponent,
     PersonaChipsComponent,
     PersonaAvatarComponent,
+    RequestPreview,
     LibraryPickerComponent,
     TranslocoModule,
   ],
@@ -144,37 +152,30 @@ interface RedactionPreviewGroup {
       *transloco="let t"
     >
       @if (auth.needsEmailVerification()) {
-        <div class="message-form__locked-wrap">
-          <div class="message-form__locked" role="status">
-            <span class="message-form__locked-icon">
-              <cog-icon name="mail" [size]="18" tone="text-subtle" />
-            </span>
-            <span class="message-form__locked-copy">
-              <span class="message-form__locked-title">{{
-                t('chat.composer.verify.title')
-              }}</span>
-              <span class="message-form__locked-body">
-                {{ t('chat.composer.verify.body', { email: auth.email() }) }}
-              </span>
-            </span>
-            <span class="message-form__locked-actions">
-              <cog-button
-                appearance="primary"
-                icon="mail"
-                type="button"
-                [disabled]="emailResending()"
-                (click)="resendVerification()"
-              >
-                {{
+        <div class="message-form__locked-copy" id="email-confirmation" role="status">
+          <span class="message-form__locked-title">{{
+            t('chat.composer.verify.title')
+          }}</span>
+          <span class="message-form__locked-body">
+            {{ t('chat.composer.verify.body', { email: auth.email() }) }}
+            <cog-button
+              appearance="subtle"
+              type="button"
+              [disabled]="emailResending()"
+              (click)="resendVerification()"
+            >
+              {{
+                t(
                   emailResending()
-                    ? t('chat.composer.verify.resending')
-                    : t('chat.composer.verify.resend')
-                }}
-              </cog-button>
-            </span>
-          </div>
+                    ? 'chat.composer.verify.resending'
+                    : 'chat.composer.verify.resend'
+                )
+              }}
+            </cog-button>
+          </span>
         </div>
-      } @else if (billing.isSendingLocked() && billing.isPastDue()) {
+      }
+      @if (billing.isSendingLocked() && billing.isPastDue()) {
         <div class="message-form__locked-wrap">
           <div class="message-form__locked" role="status">
             <span class="message-form__locked-copy">{{
@@ -219,13 +220,15 @@ interface RedactionPreviewGroup {
           </p>
         </div>
       } @else {
-        @if (showPersonaChips()) {
+        @if (!isMobile() && showPersonaChips()) {
           <app-persona-chips />
         }
 
         <div class="message-form__panel">
           <label class="message-form__label" for="message-form">
-            {{ t('chat.composer.label') }}
+            {{
+              t(temporary() ? 'chat.composer.temporaryLabel' : 'chat.composer.label')
+            }}
           </label>
 
           <input
@@ -287,6 +290,38 @@ interface RedactionPreviewGroup {
                   >
                     <cog-icon name="x" [size]="14" />
                   </button>
+                  <div class="message-form__file-check" aria-live="polite">
+                    @if (att.state === 'failed') {
+                      {{ t('chat.composer.attachments.redaction.failed') }}
+                    } @else if (att.state !== 'ready') {
+                      {{ t('chat.composer.attachments.redaction.checking') }}
+                    } @else if (!att.textContext) {
+                      {{ t('chat.composer.attachments.redaction.unsupported') }}
+                    } @else if (att.redactionEntries; as entries) {
+                      <details>
+                        <summary>
+                          {{
+                            t('chat.composer.attachments.redaction.checked', {
+                              count: entries.length,
+                            })
+                          }}
+                        </summary>
+                        <p>{{ t('chat.composer.attachments.redaction.warning') }}</p>
+                        @if (entries.length) {
+                          <ul>
+                            @for (entry of entries; track entry.token) {
+                              <li>
+                                {{ t('chat.composer.redaction.types.' + entry.type) }} ·
+                                <bdi>{{ entry.original }}</bdi>
+                              </li>
+                            }
+                          </ul>
+                        }
+                      </details>
+                    } @else {
+                      {{ t('chat.composer.attachments.redaction.skipped') }}
+                    }
+                  </div>
                 </li>
               }
             </ul>
@@ -333,6 +368,7 @@ interface RedactionPreviewGroup {
 
           <div
             class="message-form__editor"
+            [class.values-visible]="hasRedactionPreview() && redactionActiveCount() > 0"
             [class.message-form__editor--highlight]="highlightRedactions()"
           >
             @if (highlightRedactions()) {
@@ -353,20 +389,41 @@ interface RedactionPreviewGroup {
               formControlName="content"
               id="message-form"
               name="message-form"
-              [placeholder]="t('chat.composer.placeholder')"
+              [placeholder]="starterHint() || t('chat.composer.placeholder')"
+              [attr.aria-describedby]="
+                auth.needsEmailVerification() ? 'email-confirmation' : null
+              "
               [readOnly]="isStreaming()"
               (keydown.enter)="onEnterKey($event)"
-              (keydown.control.enter)="isMac ? undefined : sendMessage()"
-              (keydown.meta.enter)="isMac ? sendMessage() : undefined"
+              (keydown.control.enter)="sendShortcut($event)"
+              (keydown.meta.enter)="sendShortcut($event)"
               (mouseup)="onComposerMouseUp($event)"
               (contextmenu)="onComposerContextMenu($event)"
               (paste)="onComposerPaste($event)"
-              (input)="redactPopover.set(null)"
+              (input)="onDraftInput()"
+              (focus)="inputFocused.set(true)"
+              (blur)="inputFocused.set(false)"
               (scroll)="onComposerScroll($event)"
             ></textarea>
           </div>
+          @if (showChange() || showShortcut()) {
+            <div class="message-form__hints">
+              @if (showChange()) {
+                <button type="button" (click)="changeSuggestion()">
+                  {{ t('adoption.welcome.change') }}
+                </button>
+              }
+              @if (showShortcut()) {
+                <span>{{
+                  t('chat.composer.shortcut', {
+                    keys: isMac ? '⌘ + Enter' : 'Ctrl + Enter',
+                  })
+                }}</span>
+              }
+            </div>
+          }
           <p class="message-form__starter-status" aria-live="polite">
-            {{ starterAnnouncement() }}
+            {{ starterHint() }}
           </p>
 
           <!-- Selection action: redact the highlighted text manually. Anchored
@@ -397,9 +454,14 @@ interface RedactionPreviewGroup {
                   <span>
                     @if (redactionActiveCount() > 0) {
                       {{
-                        t('chat.composer.redaction.summary', {
-                          count: redactionActiveCount(),
-                        })
+                        t(
+                          redactionActiveCount() === 1
+                            ? 'chat.composer.redaction.one'
+                            : 'chat.composer.redaction.summary',
+                          {
+                            count: redactionActiveCount(),
+                          }
+                        )
                       }}
                     } @else {
                       {{ t('chat.composer.redaction.none') }}
@@ -502,17 +564,74 @@ interface RedactionPreviewGroup {
             </div>
           }
 
-          <div class="message-form__controls">
+          <ng-template #choices>
+            <button
+              #personaTrigger="cdkOverlayOrigin"
+              cdkOverlayOrigin
+              type="button"
+              class="message-form__persona"
+              [title]="
+                t('chat.composer.switchPersona', {
+                  name: personaService.selectedPersona().name,
+                })
+              "
+              (click)="togglePersonaSwitcher()"
+            >
+              @if (isMobile()) {
+                {{ t('chat.composer.persona') }} ·
+              }
+              <app-persona-avatar
+                [icon]="personaService.selectedPersona().icon"
+                [color]="personaService.selectedPersona().color"
+                [size]="20"
+              />
+              <span class="message-form__persona-name">
+                {{ personaService.selectedPersona().name }}
+              </span>
+              <cog-icon name="chevron-down" [size]="14" tone="text-subtle" />
+            </button>
+
+            <ng-template
+              cdkConnectedOverlay
+              [cdkConnectedOverlayOrigin]="personaTrigger"
+              [cdkConnectedOverlayOpen]="personaSwitcherOpen()"
+              [cdkConnectedOverlayHasBackdrop]="true"
+              cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+              [cdkConnectedOverlayPositions]="modelSelectorPositions"
+              [cdkConnectedOverlayPush]="true"
+              (backdropClick)="closePersonaSwitcher()"
+              (detach)="closePersonaSwitcher()"
+              (overlayKeydown)="onPersonaOverlayKeydown($event)"
+            >
+              <app-persona-switcher
+                (personaSelected)="closePersonaSwitcher()"
+                (managed)="closePersonaSwitcher()"
+              ></app-persona-switcher>
+            </ng-template>
+
             <cog-button
               #modelTrigger="cdkOverlayOrigin"
               cdkOverlayOrigin
               class="message-form__model"
               appearance="subtle"
+              [size]="isMobile() ? 'lg' : 'md'"
               iconAfter="chevron-down"
               type="button"
               (click)="toggleModelSelector()"
             >
+              @if (isMobile()) {
+                {{ t('chat.privacy.rows.model') }} ·
+              }
               {{ modelService.selectedModel().displayName }}
+              @if (modelService.selectedModel().isEligible) {
+                ·
+                {{
+                  t(
+                    'account.dataProcessing.regionBadge.' +
+                      modelService.selectedModel().privacyTier
+                  )
+                }}
+              }
             </cog-button>
 
             @if (!isMobile()) {
@@ -537,36 +656,14 @@ interface RedactionPreviewGroup {
                   (closed)="closeModelSelector()"
                 ></app-model-selector>
               </ng-template>
-            } @else if (modelSelectorOpen()) {
-              <!-- Mobile: full-width bottom sheet (spec §4.5). -->
-              <div
-                class="model-sheet-backdrop"
-                (click)="closeModelSelector()"
-                aria-hidden="true"
-              ></div>
-              <div
-                class="model-sheet"
-                role="dialog"
-                aria-modal="true"
-                cdkTrapFocus
-                [cdkTrapFocusAutoCapture]="true"
-              >
-                <app-model-selector
-                  layout="sheet"
-                  [requiredCapability]="composerTools.requiredCapability()"
-                  [filterOverride]="modelFilterOverride()"
-                  (modelSelected)="closeModelSelector()"
-                  (closed)="closeModelSelector()"
-                ></app-model-selector>
-              </div>
             }
-
             @if (modelService.selectedModel().reasoningEfforts.length) {
               <cog-button
                 #reasoningTrigger="cdkOverlayOrigin"
                 cdkOverlayOrigin
                 class="message-form__reasoning"
                 appearance="subtle"
+                [size]="isMobile() ? 'lg' : 'md'"
                 icon="brain"
                 iconAfter="chevron-down"
                 type="button"
@@ -651,63 +748,21 @@ interface RedactionPreviewGroup {
               </ng-template>
             }
 
-            <button
-              #personaTrigger="cdkOverlayOrigin"
-              cdkOverlayOrigin
-              type="button"
-              class="message-form__persona"
-              [title]="
-                t('chat.composer.switchPersona', {
-                  name: personaService.selectedPersona().name,
-                })
-              "
-              (click)="togglePersonaSwitcher()"
-            >
-              <app-persona-avatar
-                [icon]="personaService.selectedPersona().icon"
-                [color]="personaService.selectedPersona().color"
-                [size]="20"
-              />
-              <span class="message-form__persona-name">
-                {{ personaService.selectedPersona().name }}
-              </span>
-              <cog-icon name="chevron-down" [size]="14" tone="text-subtle" />
-            </button>
-
-            <ng-template
-              cdkConnectedOverlay
-              [cdkConnectedOverlayOrigin]="personaTrigger"
-              [cdkConnectedOverlayOpen]="personaSwitcherOpen()"
-              [cdkConnectedOverlayHasBackdrop]="true"
-              cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
-              [cdkConnectedOverlayPositions]="modelSelectorPositions"
-              [cdkConnectedOverlayPush]="true"
-              (backdropClick)="closePersonaSwitcher()"
-              (detach)="closePersonaSwitcher()"
-              (overlayKeydown)="onPersonaOverlayKeydown($event)"
-            >
-              <app-persona-switcher
-                (personaSelected)="closePersonaSwitcher()"
-                (managed)="closePersonaSwitcher()"
-              ></app-persona-switcher>
-            </ng-template>
-
             <cog-button
               #toolsTrigger="cdkOverlayOrigin"
               cdkOverlayOrigin
               class="message-form__tools"
               [class.message-form__tools--open]="toolsMenuOpen()"
               appearance="subtle"
-              icon="plus"
+              [size]="isMobile() ? 'lg' : 'md'"
+              [icon]="composerTools.webSearchEnabled() ? 'search' : 'plus'"
               type="button"
               [title]="t('chat.composer.tools.label')"
               [attr.aria-expanded]="toolsMenuOpen()"
               [attr.aria-pressed]="anyToolActive()"
               (click)="toggleToolsMenu()"
             >
-              @if (!isMobile()) {
-                {{ t('chat.composer.tools.label') }}
-              }
+              {{ t('chat.composer.tools.label') }}
             </cog-button>
 
             <ng-template
@@ -724,12 +779,79 @@ interface RedactionPreviewGroup {
             >
               <app-composer-tools></app-composer-tools>
             </ng-template>
+          </ng-template>
+          <ng-template #preview>
+            <app-request-preview
+              [compact]="isMobile()"
+              [disabled]="
+                !canSendMessage() ||
+                isStreaming() ||
+                (!hasDraft() && !attachments.attachments().length)
+              "
+              [redactionEnabled]="redactionEnabled()"
+              [compose]="previewRequest"
+              (approved)="sendMessage($event)"
+            />
+          </ng-template>
 
+          @if (!isMobile()) {
+            <ng-container *ngTemplateOutlet="preview" />
+          }
+          <div class="message-form__controls">
+            @if (isMobile()) {
+              <cog-icon-button
+                [name]="composerTools.webSearchEnabled() ? 'search' : 'settings'"
+                size="lg"
+                [title]="t('chat.composer.options')"
+                [selected]="optionsOpen() || anyToolActive()"
+                (click)="optionsOpen.set(true)"
+              />
+              @if (optionsOpen()) {
+                <cog-sheet
+                  [open]="true"
+                  [title]="t('chat.composer.options')"
+                  [closeLabel]="t('common.close')"
+                  (close)="closeOptions()"
+                >
+                  <app-message-options>
+                    <ng-container *ngTemplateOutlet="choices" />
+                  </app-message-options>
+                </cog-sheet>
+              }
+              @if (modelSelectorOpen()) {
+                <!-- Mobile: full-width bottom sheet (spec §4.5). -->
+                <div
+                  class="model-sheet-backdrop"
+                  (click)="closeModelSelector()"
+                  aria-hidden="true"
+                ></div>
+                <div
+                  class="model-sheet"
+                  role="dialog"
+                  [attr.aria-label]="t('chat.models.pickAria')"
+                  (keydown.escape)="$event.stopPropagation(); closeModelSelector()"
+                  aria-modal="true"
+                  cdkTrapFocus
+                  [cdkTrapFocusAutoCapture]="true"
+                >
+                  <app-model-selector
+                    layout="sheet"
+                    [requiredCapability]="composerTools.requiredCapability()"
+                    [filterOverride]="modelFilterOverride()"
+                    (modelSelected)="closeModelSelector()"
+                    (closed)="closeModelSelector()"
+                  ></app-model-selector>
+                </div>
+              }
+            } @else {
+              <ng-container *ngTemplateOutlet="choices" />
+            }
             @if (canAttach()) {
               <cog-icon-button
                 #attachTrigger="cdkOverlayOrigin"
                 cdkOverlayOrigin
                 name="paperclip"
+                [size]="isMobile() ? 'lg' : 'md'"
                 class="message-form__attach"
                 [title]="t('chat.composer.attachments.add')"
                 [disabled]="!attachments.canAddMore()"
@@ -775,6 +897,9 @@ interface RedactionPreviewGroup {
               </ng-template>
             }
 
+            @if (isMobile()) {
+              <ng-container *ngTemplateOutlet="preview" />
+            }
             @if (canClearTemporaryMessages() && !isMobile()) {
               <cog-icon-button
                 name="eraser"
@@ -787,6 +912,7 @@ interface RedactionPreviewGroup {
             @if (isStreaming()) {
               <cog-button
                 class="message-form__send"
+                [size]="isMobile() ? 'lg' : 'md'"
                 appearance="primary"
                 icon="x"
                 [title]="t('chat.composer.stop')"
@@ -800,6 +926,7 @@ interface RedactionPreviewGroup {
             } @else {
               <cog-button
                 class="message-form__send"
+                [size]="isMobile() ? 'lg' : 'md'"
                 appearance="primary"
                 icon="send"
                 [title]="t('chat.composer.send')"
@@ -817,18 +944,15 @@ interface RedactionPreviewGroup {
         </div>
 
         <div class="message-form__meta">
-          <span class="message-form__security">
-            <cog-icon name="lock" [size]="12" tone="text-subtlest" />
-            <span>{{ t('chat.composer.encrypted') }}</span>
-          </span>
-
-          <span class="message-form__shortcut">
-            @if (isMac) {
-              {{ t('chat.composer.shortcutMac') }}
-            } @else {
-              {{ t('chat.composer.shortcutOther') }}
-            }
-          </span>
+          @if (!auth.needsEmailVerification()) {
+            <span class="message-form__shortcut">
+              @if (isMac) {
+                {{ t('chat.composer.shortcutMac') }}
+              } @else {
+                {{ t('chat.composer.shortcutOther') }}
+              }
+            </span>
+          }
         </div>
       }
     </form>
@@ -925,15 +1049,19 @@ interface RedactionPreviewGroup {
       gap: var(--cog-space-100);
     }
 
+    .message-form__attach-menu,
+    .message-form__reasoning-menu {
+      border: var(--cog-border-width) solid var(--cog-border);
+      border-radius: var(--cog-radius-md);
+      background: var(--cog-surface);
+      box-shadow: var(--cog-shadow-overlay);
+    }
+
     .message-form__attach-menu {
       display: grid;
       gap: var(--cog-space-050);
       width: min(220px, calc(100vw - var(--cog-space-200)));
       padding: var(--cog-space-050);
-      border: var(--cog-border-width) solid var(--cog-border);
-      border-radius: var(--cog-radius-md);
-      background: var(--cog-surface);
-      box-shadow: var(--cog-shadow-overlay);
     }
 
     .message-form__attach-menu-item {
@@ -959,7 +1087,8 @@ interface RedactionPreviewGroup {
       display: inline-flex;
       align-items: center;
       gap: var(--cog-space-075);
-      max-width: 16rem;
+      flex-wrap: wrap;
+      max-width: min(100%, 22rem);
       padding: var(--cog-space-050) var(--cog-space-100);
       border: var(--cog-border-width) solid var(--cog-border);
       border-radius: var(--cog-radius-md);
@@ -967,14 +1096,31 @@ interface RedactionPreviewGroup {
       font-size: var(--cog-fs-body-sm);
     }
 
-    .message-form__chip--failed {
-      border-color: var(--cog-danger);
+    .message-form__file-check {
+      flex-basis: 100%;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      color: var(--cog-text);
     }
 
-    .message-form__chip-name {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+    .message-form__file-check summary {
+      cursor: pointer;
+      color: var(--cog-text);
+    }
+
+    .message-form__file-check p {
+      margin: var(--cog-space-050) 0;
+      color: var(--cog-text-subtle);
+    }
+
+    .message-form__file-check ul {
+      max-height: 8rem;
+      overflow-y: auto;
+      padding-inline-start: var(--cog-space-200);
+    }
+
+    .message-form__chip--failed {
+      border-color: var(--cog-danger);
     }
 
     .message-form__chip-size,
@@ -993,17 +1139,26 @@ interface RedactionPreviewGroup {
       cursor: help;
     }
 
+    .message-form__chip-remove,
+    .message-form__model-switch-dismiss,
+    .message-form__redaction-remove,
+    .message-form__redaction-summary {
+      border: 0;
+      background: transparent;
+      color: var(--cog-text-subtle);
+      cursor: pointer;
+    }
+
     .message-form__chip-remove {
       display: inline-flex;
       align-items: center;
-      border: 0;
-      background: transparent;
-      cursor: pointer;
       padding: 0;
-      color: var(--cog-text-subtle);
     }
 
-    .message-form__chip-remove:hover {
+    .message-form__chip-remove:hover,
+    .message-form__model-switch-dismiss:hover,
+    .message-form__redaction-remove:hover,
+    .message-form__redaction-summary:hover {
       color: var(--cog-text);
     }
 
@@ -1040,14 +1195,6 @@ interface RedactionPreviewGroup {
       align-items: center;
       justify-content: center;
       padding: var(--cog-space-025);
-      border: 0;
-      background: transparent;
-      color: var(--cog-text-subtle);
-      cursor: pointer;
-    }
-
-    .message-form__model-switch-dismiss:hover {
-      color: var(--cog-text);
     }
 
     .model-sheet-backdrop {
@@ -1069,29 +1216,20 @@ interface RedactionPreviewGroup {
       position: relative;
       display: grid;
       gap: var(--cog-space-150);
-      border: var(--cog-border-width-strong) solid var(--cog-border);
-      border-radius: var(--cog-radius-sm);
+      border: var(--cog-border-width) solid var(--cog-border-bold);
+      border-radius: var(--cog-radius-lg);
+      box-shadow: var(--cog-shadow-raised);
       background: var(--cog-surface);
       padding: var(--cog-space-150);
       transition: border-color var(--cog-dur-fast) var(--cog-ease-standard);
     }
 
     .message-form__panel:focus-within {
+      box-shadow: 0 0 0 var(--cog-border-width) var(--cog-brand);
       border-color: var(--cog-brand);
     }
 
-    .message-form__label {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-
+    .message-form__label,
     .message-form__starter-status {
       position: absolute;
       width: 1px;
@@ -1104,21 +1242,27 @@ interface RedactionPreviewGroup {
       border: 0;
     }
 
-    .message-form__textarea {
-      width: 100%;
+    /* Keep the overlay and input aligned when text wraps or scrolls. */
+    .message-form__textarea,
+    .message-form__highlights {
       box-sizing: border-box;
-      resize: none;
-      border: 0;
-      background: transparent;
-      color: var(--cog-text);
-      font: inherit;
-      line-height: var(--cog-lh-body-lg);
-      outline: 0;
       padding: 0;
       white-space: pre-wrap;
       overflow-wrap: break-word;
       word-break: normal;
       scrollbar-gutter: stable;
+      font: inherit;
+      line-height: var(--cog-lh-body-lg);
+    }
+
+    .message-form__textarea {
+      display: block;
+      width: 100%;
+      resize: none;
+      border: 0;
+      background: transparent;
+      color: var(--cog-text);
+      outline: 0;
     }
 
     .message-form__textarea::placeholder {
@@ -1127,29 +1271,20 @@ interface RedactionPreviewGroup {
 
     .message-form__editor {
       position: relative;
+      font-size: var(--cog-fs-h-sm);
     }
 
     .message-form__highlights {
       position: absolute;
       inset: 0;
-      box-sizing: border-box;
       margin: 0;
-      padding: 0;
       overflow: hidden;
       pointer-events: none;
-      white-space: pre-wrap;
-      overflow-wrap: break-word;
-      word-break: normal;
-      /* Reserve the same gutter the textarea's scrollbar occupies so both
-         layers wrap at the identical column. */
-      scrollbar-gutter: stable;
-      font: inherit;
-      line-height: var(--cog-lh-body-lg);
       color: transparent;
     }
 
     .message-form__highlights ::ng-deep mark {
-      background-color: var(--cog-loz-purple-bg);
+      background-color: var(--cog-shell-highlight);
       color: transparent;
       border-radius: var(--cog-radius-xs);
     }
@@ -1160,6 +1295,40 @@ interface RedactionPreviewGroup {
       background: transparent;
     }
 
+    @media (max-height: 540px) {
+      .message-form__panel {
+        gap: var(--cog-space-050);
+        padding: var(--cog-space-075);
+      }
+      /* Override the CDK autosize inline limits in landscape so the reply stays in view. */
+      .message-form__editor .message-form__textarea {
+        min-height: 1lh !important;
+        max-height: 2lh !important;
+      }
+    }
+
+    .message-form__hints {
+      display: flex;
+      min-height: var(--cog-space-300);
+      align-items: center;
+      justify-content: space-between;
+      font-size: var(--cog-fs-caption);
+      color: var(--cog-text-subtle);
+    }
+    @media (hover: none) and (pointer: coarse) {
+      .message-form__hints span,
+      .message-form__hints:not(:has(button)) {
+        display: none;
+      }
+    }
+
+    .message-form__hints button {
+      border: 0;
+      background: transparent;
+      color: var(--cog-link);
+      padding: var(--cog-space-050);
+      cursor: pointer;
+    }
     .message-form__controls {
       display: flex;
       align-items: center;
@@ -1167,7 +1336,7 @@ interface RedactionPreviewGroup {
       flex-wrap: wrap;
     }
 
-    /* The Tools button turns a slightly-transparent green while its dropdown is
+    /* The Tools button gets a subtle tint while its dropdown is
        open, matching the model/persona triggers' open affordance. */
     .message-form__tools {
       transition:
@@ -1190,10 +1359,6 @@ interface RedactionPreviewGroup {
       min-width: 17rem;
       max-width: 22rem;
       padding: var(--cog-space-075);
-      border: var(--cog-border-width) solid var(--cog-border);
-      border-radius: var(--cog-radius-md);
-      background: var(--cog-surface);
-      box-shadow: var(--cog-shadow-overlay);
     }
 
     .message-form__reasoning-menu-heading {
@@ -1244,7 +1409,8 @@ interface RedactionPreviewGroup {
       color: var(--cog-brand);
     }
 
-    .message-form__reasoning-option-text {
+    .message-form__reasoning-option-text,
+    .message-form__locked-copy {
       display: grid;
       gap: var(--cog-space-025);
       flex: 1;
@@ -1272,7 +1438,8 @@ interface RedactionPreviewGroup {
       gap: var(--cog-space-100);
     }
 
-    .message-form__redaction-head {
+    .message-form__redaction-head,
+    .message-form__redaction-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1284,17 +1451,9 @@ interface RedactionPreviewGroup {
       align-items: center;
       gap: var(--cog-space-075);
       align-self: start;
-      border: 0;
-      background: transparent;
       padding: 0;
-      color: var(--cog-text-subtle);
       font: inherit;
       font-size: var(--cog-fs-caption);
-      cursor: pointer;
-    }
-
-    .message-form__redaction-summary:hover {
-      color: var(--cog-text);
     }
 
     .message-form__redaction-list {
@@ -1306,10 +1465,6 @@ interface RedactionPreviewGroup {
     }
 
     .message-form__redaction-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--cog-space-100);
       flex-wrap: wrap;
     }
 
@@ -1347,20 +1502,12 @@ interface RedactionPreviewGroup {
     }
 
     .message-form__redaction-remove {
-      border: 0;
-      background: transparent;
       padding: 0;
-      color: var(--cog-text-subtle);
       font: inherit;
       font-size: var(--cog-fs-caption);
       text-decoration: underline;
-      cursor: pointer;
       justify-self: end;
       white-space: nowrap;
-    }
-
-    .message-form__redaction-remove:hover {
-      color: var(--cog-text);
     }
 
     .message-form__redaction-remembered {
@@ -1424,26 +1571,25 @@ interface RedactionPreviewGroup {
       outline-offset: var(--cog-border-width-strong);
     }
 
-    .message-form__persona-name {
+    .message-form__persona-name,
+    .message-form__chip-name {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+
+    .message-form__persona-name {
       font-weight: var(--cog-fw-semibold);
     }
 
-    @media (max-width: 767px) {
-      .message-form__persona {
-        order: -1;
-        flex-basis: 100%;
-        inline-size: 100%;
-        max-width: none;
-        justify-content: space-between;
-      }
-
-      .message-form__model {
-        flex: 1;
-        min-width: 0;
-      }
+    app-message-options .message-form__persona {
+      min-height: 44px;
+      max-width: none;
+      justify-content: start;
+    }
+    .message-form__controls:has(app-request-preview) {
+      flex-wrap: nowrap;
+      gap: var(--cog-space-025);
     }
 
     .message-form__locked-wrap {
@@ -1474,13 +1620,6 @@ interface RedactionPreviewGroup {
       border: var(--cog-border-width) solid var(--cog-border);
     }
 
-    .message-form__locked-copy {
-      display: grid;
-      gap: var(--cog-space-025);
-      flex: 1;
-      min-width: 0;
-    }
-
     .message-form__locked-title {
       color: var(--cog-text);
       font-weight: var(--cog-fw-semibold);
@@ -1489,6 +1628,7 @@ interface RedactionPreviewGroup {
     }
 
     .message-form__locked-body {
+      overflow-wrap: anywhere;
       color: var(--cog-text-subtle);
       font-size: var(--cog-fs-body-sm);
       line-height: var(--cog-lh-body-sm);
@@ -1512,19 +1652,10 @@ interface RedactionPreviewGroup {
       line-height: var(--cog-lh-caption);
     }
 
-    .message-form__meta,
-    .message-form__security {
+    .message-form__meta {
       display: flex;
-      align-items: center;
-      gap: var(--cog-space-100);
-    }
-
-    .message-form__meta {
-      justify-content: space-between;
+      justify-content: flex-end;
       flex-wrap: wrap;
-    }
-
-    .message-form__meta {
       color: var(--cog-text-subtlest);
       font-size: var(--cog-fs-caption);
       line-height: var(--cog-lh-caption);
@@ -1593,14 +1724,20 @@ interface RedactionPreviewGroup {
 export class MessageFormComponent {
   private readonly _fb = inject(FormBuilder);
   private readonly _platformId = inject(PLATFORM_ID);
-  private readonly _conversationService = inject(ConversationService);
+  protected readonly _conversationService = inject(ConversationService);
   private readonly _deviceService = inject(DeviceService);
   private readonly _router = inject(Router);
   private readonly _transloco = inject(TranslocoService);
-  private readonly _firstValueJourney = inject(FirstValueJourney);
+  protected readonly _firstValueJourney = inject(FirstValueJourney);
   private readonly _composerInput =
     viewChild<ElementRef<HTMLTextAreaElement>>('composerInput');
-  readonly starterAnnouncement = signal('');
+  readonly temporary = this._conversationService.isTemporaryConversation;
+  readonly starterHint = computed(() => {
+    const starter = this._firstValueJourney.activeStarter();
+    return starter
+      ? this._transloco.translate(`adoption.starters.${starter}.prompt`)
+      : '';
+  });
 
   private _previousMessage = '';
 
@@ -1634,11 +1771,11 @@ export class MessageFormComponent {
   // Attachments need a persisted conversation (the upload endpoint is
   // conversation-scoped and the manifest is sealed to the conversation key). A
   // brand-new chat has no conversation yet, so attaching creates one first (like
-  // sending the first message does). Only the ephemeral "temporary chat" mode —
-  // which deliberately never persists — has no paperclip, mirroring image
-  // generation.
+  // sending the first message does). Keep pending drafts text-only.
   readonly canAttach = computed(
-    () => !this._conversationService.isTemporaryConversation(),
+    () =>
+      !this.auth.needsEmailVerification() &&
+      !this._conversationService.isTemporaryConversation(),
   );
 
   readonly canSendMessage = computed(
@@ -1672,7 +1809,11 @@ export class MessageFormComponent {
     if (chosen.length === 0) {
       return;
     }
-    forkJoin(chosen.map((file) => this._library.materialize(file))).subscribe({
+    forkJoin(
+      chosen.map((file) =>
+        this._library.materialize(file, this._redactionService.enabled()),
+      ),
+    ).subscribe({
       next: (selections) => {
         const accepted = this.attachments.addFromLibrary(selections);
         if (accepted < selections.length) {
@@ -1802,7 +1943,7 @@ export class MessageFormComponent {
         accepted += this.attachments.add(
           toUpload,
           ownerPublicKey,
-          // Send PDFs raw when the model accepts native files (better quality).
+          // Native PDFs are only used when detection is explicitly off.
           this.modelService.selectedModel().supportsFileInput,
           // Redact detected sensitive values at processing time (opt-out via the
           // redaction toggle), so the provider never sees them.
@@ -1810,7 +1951,11 @@ export class MessageFormComponent {
         );
       }
       if (existing.length > 0) {
-        forkJoin(existing.map((file) => this._library.materialize(file))).subscribe({
+        forkJoin(
+          existing.map((file) =>
+            this._library.materialize(file, this._redactionService.enabled()),
+          ),
+        ).subscribe({
           next: (selections) => {
             accepted += this.attachments.addFromLibrary(selections);
             this.surfaceAcceptNotice(rejectedImages, accepted, candidates.length);
@@ -1852,7 +1997,11 @@ export class MessageFormComponent {
   readonly toolsMenuOpen = signal(false);
 
   // Any tool active — used to highlight the "Tools" button.
-  readonly anyToolActive = computed(() => this.composerTools.imageGenerationEnabled());
+  readonly anyToolActive = computed(
+    () =>
+      this.composerTools.imageGenerationEnabled() ||
+      this.composerTools.webSearchEnabled(),
+  );
 
   toggleToolsMenu(): void {
     this.toolsMenuOpen.update((open) => !open);
@@ -1873,22 +2022,85 @@ export class MessageFormComponent {
     }),
   });
 
-  private readonly _starterPrefillEffect = effect(() => {
-    const starter = this._firstValueJourney.starterRevision();
-    if (!starter) {
-      return;
-    }
-    this._firstValueJourney.takeStarter();
-    this.messageForm.controls.content.setValue(
-      this._transloco.translate(`adoption.starters.${starter}.prompt`),
+  private readonly _drafts = inject(ConversationDrafts);
+  private readonly _draftId = computed(() =>
+    this._conversationService.isTemporaryConversation()
+      ? undefined
+      : this._conversationService.conversation()?.record.id,
+  );
+
+  // Switching modes on an unsent draft keeps the text, but clears search consent.
+  private readonly _resetSearch = effect(() => {
+    this.temporary();
+    this._draftId();
+    this._drafts.session();
+    this.composerTools.setWebSearch(false);
+  });
+
+  private readonly _draftEffect = effect((onCleanup) => {
+    const drafts = this._drafts.session();
+    const id = this._draftId();
+    const content = this.messageForm.controls.content;
+    untracked(() => this.previewComponent()?.clearPreview());
+    this._firstValueJourney.resetStarter();
+    this._previousMessage = '';
+    const saved = id ? drafts?.get(id) : undefined;
+    this._customRedactions.set(saved?.customRedactions ?? []);
+    // Keep manual protections, but never carry an opt-out into another chat.
+    this._redactionDeselected.set(new Set());
+    this.redactPopover.set(null);
+    this.redactionCandidates.set([]);
+    this._redactionCandidatesContent.set('');
+    this._redactionRequestSeq++;
+    untracked(() => content.reset(saved?.text ?? ''));
+    if (!drafts || !id) return;
+
+    const subscription = content.valueChanges.subscribe((text) => {
+      if (text) drafts.set(id, { text, customRedactions: [] });
+      else drafts.delete(id);
+    });
+    onCleanup(() => {
+      subscription.unsubscribe();
+      const draft = drafts.get(id);
+      if (draft) {
+        draft.customRedactions = this._customRedactions().filter((part) =>
+          draft.text.includes(part),
+        );
+      }
+    });
+  });
+
+  private hasUnsavedText(): boolean {
+    return !!(
+      this._drafts.session() &&
+      !this._draftId() &&
+      this.messageForm.controls.content.value
     );
-    this.starterAnnouncement.set(
-      this._transloco.translate('adoption.a11y.starterAdded'),
+  }
+
+  confirmLeave(): boolean {
+    return (
+      !this.hasUnsavedText() ||
+      window.confirm(this._transloco.translate('chat.discardDraft'))
     );
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  warnBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasUnsavedText()) event.preventDefault();
+  }
+
+  private readonly _starterHintEffect = effect(() => {
+    const starter = this._firstValueJourney.takeStarter();
+    if (!starter) return;
+    this._firstValueJourney.activeStarter.set(starter);
+    this._firstValueJourney.writing.set(true);
+    this._firstValueJourney.changingStarter.set(false);
     queueMicrotask(() => this._composerInput()?.nativeElement.focus());
   });
 
   private readonly _redactionService = inject(RedactionService);
+  protected readonly redactionEnabled = this._redactionService.enabled;
   private readonly _vault = inject(VaultService);
   private readonly _library = inject(AttachmentLibraryService);
 
@@ -1944,8 +2156,10 @@ export class MessageFormComponent {
     { initialValue: '' },
   );
 
+  protected readonly hasDraft = computed(() => this._liveDraft().trim().length > 0);
+
   // Eye toggle: paint the values that will be redacted directly in the composer.
-  readonly highlightRedactions = signal(false);
+  readonly highlightRedactions = signal(true);
   private readonly _highlights =
     viewChild<ElementRef<HTMLElement>>('redactionHighlights');
 
@@ -1958,11 +2172,10 @@ export class MessageFormComponent {
     }
     const text = this._liveDraft() ?? '';
     const deselected = this._redactionDeselected();
-    const detected =
-      this._redactionCandidatesContent() === text
-        ? this.redactionCandidates()
-        : this._redactionService.detect(text);
-    const auto = detected.filter(
+    // Reuse the debounced result. Old offsets can highlight the wrong text
+    // while typing and running detection per keystroke stalls large pastes.
+    if (this._redactionCandidatesContent() !== text) return '';
+    const auto = this.redactionCandidates().filter(
       (candidate) => !deselected.has(candidateKey(candidate)),
     );
     const custom = buildCustomCandidates(text, [
@@ -2022,9 +2235,10 @@ export class MessageFormComponent {
 
   readonly hasRedactionPreview = computed(
     () =>
-      this.redactionCandidates().length > 0 ||
-      this.activeCustomRedactions().length > 0 ||
-      this.rememberedCustomRedactions().length > 0,
+      this.redactionEnabled() &&
+      (this.redactionCandidates().length > 0 ||
+        this.activeCustomRedactions().length > 0 ||
+        this.rememberedCustomRedactions().length > 0),
   );
 
   // How many values (detected-and-selected + manual + remembered) get redacted.
@@ -2098,7 +2312,9 @@ export class MessageFormComponent {
       if (!isPlatformBrowser(this._platformId)) {
         return;
       }
-      const locked = this.isMobile() && this.modelSelectorOpen();
+      if (!this.isMobile()) this.optionsOpen.set(false);
+      const locked =
+        this.isMobile() && (this.optionsOpen() || this.modelSelectorOpen());
       document.body.style.overflow = locked ? 'hidden' : '';
       // Always release the lock on teardown (component destroyed mid-open, e.g.
       // the footer link routes to Settings while the sheet is up) so the next
@@ -2120,6 +2336,7 @@ export class MessageFormComponent {
       const draft = this._redactionDraft() ?? '';
       this._redactionService.revision();
       if (!this._redactionService.enabled() || !draft) {
+        this._redactionRequestSeq++;
         this.redactionCandidates.set([]);
         this._redactionCandidatesContent.set(draft);
         return;
@@ -2135,7 +2352,11 @@ export class MessageFormComponent {
         return;
       }
       void detectForPreview(draft).then((candidates) => {
-        if (seq === this._redactionRequestSeq && draft === this._redactionDraft()) {
+        if (
+          this.redactionEnabled() &&
+          seq === this._redactionRequestSeq &&
+          draft === this._redactionDraft()
+        ) {
           this.redactionCandidates.set(candidates);
           this._redactionCandidatesContent.set(draft);
         }
@@ -2143,6 +2364,14 @@ export class MessageFormComponent {
     });
   }
 
+  readonly optionsOpen = signal(false);
+  protected closeOptions() {
+    if (this.modelSelectorOpen()) return;
+    this.closeToolsMenu();
+    this.closePersonaSwitcher();
+    this.reasoningMenuOpen.set(false);
+    this.optionsOpen.set(false);
+  }
   readonly modelSelectorOpen = signal(false);
   readonly reasoningMenuOpen = signal(false);
 
@@ -2178,7 +2407,12 @@ export class MessageFormComponent {
   // The pinned-persona chips are a fresh-chat affordance: only shown before the
   // first message so they don't clutter an ongoing conversation.
   readonly showPersonaChips = computed(
-    () => this.messageService.messages().length === 0,
+    () =>
+      this.messageService.messages().length === 0 &&
+      [
+        ...this.personaService.pinnedPersonas(),
+        ...this.personaService.recentPersonas(),
+      ].some((persona) => persona.id !== this.personaService.selectedPersona().id),
   );
 
   togglePersonaSwitcher() {
@@ -2336,6 +2570,40 @@ export class MessageFormComponent {
   // sending there is the tap-target's job — so we leave the default alone.
   // Skip while an IME composition is active (e.g. selecting a CJK candidate
   // with Enter) so we never send a half-composed word.
+  protected readonly inputFocused = signal(false);
+  protected readonly showShortcut = computed(
+    () => this.isMobile() && this.inputFocused() && !this.auth.needsEmailVerification(),
+  );
+  protected readonly showChange = computed(
+    () => this.canSuggest() && this._firstValueJourney.writing(),
+  );
+  protected readonly canSuggest = computed(
+    () =>
+      this._firstValueJourney.visible() &&
+      !this._conversationService.conversation() &&
+      !this.temporary(),
+  );
+
+  protected onDraftInput() {
+    this.redactPopover.set(null);
+    this._firstValueJourney.writing.set(
+      !!this.starterHint() || !!this.messageForm.controls.content.value,
+    );
+  }
+
+  protected changeSuggestion() {
+    this._firstValueJourney.resetStarter();
+    this._firstValueJourney.changingStarter.set(true);
+    this._composerInput()?.nativeElement.focus();
+  }
+
+  protected sendShortcut(event: Event) {
+    const key = event as KeyboardEvent;
+    if (key.isComposing || !(this.isMac ? key.metaKey : key.ctrlKey)) return;
+    event.preventDefault();
+    this.sendMessage();
+  }
+
   onEnterKey(event: Event) {
     if (this.isMobile() || (event as KeyboardEvent).isComposing) {
       return;
@@ -2344,7 +2612,7 @@ export class MessageFormComponent {
     this.sendMessage();
   }
 
-  sendMessage() {
+  sendMessage(approved?: MessageRequest) {
     const content = this.messageForm.controls.content;
     const contentValue = content.value ?? '';
 
@@ -2377,8 +2645,12 @@ export class MessageFormComponent {
     // Blocking guard: the draft still contains detected sensitive values the
     // user opted out of redacting. Confirm before they reach the provider in
     // the clear. Nothing detected (or everything being redacted) → no prompt.
+    if (!approved && this.messageService.reviewEveryMessage?.()) {
+      void this.previewComponent()?.openPreview();
+      return;
+    }
     const unredacted = this.unredactedDetected(contentValue);
-    if (unredacted.length > 0) {
+    if (unredacted.length > 0 && !approved) {
       this._pendingUnredacted.set(unredacted.length);
       this._pendingUnredactedSeverity.set(
         unredacted
@@ -2389,7 +2661,7 @@ export class MessageFormComponent {
       return;
     }
 
-    this._dispatchSend(contentValue);
+    this._dispatchSend(contentValue, approved);
   }
 
   // Detected sensitive values still present in `content` that the user has
@@ -2432,16 +2704,20 @@ export class MessageFormComponent {
     this._pendingUnredactedSeverity.set(null);
   }
 
-  private _dispatchSend(contentValue: string) {
-    this._previousMessage = contentValue;
+  private readonly previewComponent = viewChild(RequestPreview);
+  protected readonly previewRequest = () =>
+    this.composeRequest(this.messageForm.controls.content.value);
+
+  private composeRequest(contentValue: string): MessageRequest {
     const attachmentInputs = this.attachments.completionInputs();
-    const messageRequest: MessageRequest = {
+    return {
       content: contentValue,
       requestId: self.crypto.randomUUID(),
       redactionDeselected: Array.from(this._redactionDeselected()),
       redactionCustom: this._customRedactions(),
       redactionCandidatesContent: this._redactionCandidatesContent(),
       redactionCandidates: this.redactionCandidates(),
+      webSearch: this.composerTools.webSearchEnabled(),
       imageGeneration: this.composerTools.imageGenerationEnabled(),
       attachmentIds: attachmentInputs.attachmentIds.length
         ? attachmentInputs.attachmentIds
@@ -2453,9 +2729,16 @@ export class MessageFormComponent {
         ? attachmentInputs.redactionEntries
         : undefined,
     };
-    this.messageService.sendMessage$.next(messageRequest);
+  }
+
+  private _dispatchSend(contentValue: string, approved?: MessageRequest) {
+    this._previousMessage = contentValue;
+    const request = approved ?? this.composeRequest(contentValue);
+    this.composerTools.setWebSearch(false);
+    this.messageService.sendMessage$.next(request);
     this.attachments.clear();
     this.attachmentNotice.set(null);
+    this._firstValueJourney.resetStarter();
     this.messageForm.reset();
     this._redactionDeselected.set(new Set());
     this._customRedactions.set([]);
@@ -2592,7 +2875,7 @@ export class MessageFormComponent {
   }
 
   onComposerEscape(event: Event) {
-    if (!this.isStreaming()) {
+    if (!this.isStreaming() || this.optionsOpen() || this.modelSelectorOpen()) {
       return;
     }
 

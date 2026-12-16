@@ -115,9 +115,11 @@ export const buildCompletionAttachmentInputs = (
           !!attachment.imageContext ||
           !!attachment.fileContext,
       )
-      .map((attachment) => ({
+      // Filenames can identify a client even when every line of text was redacted.
+      // Only the encrypted manifest needs the original name. Raw PDFs need a suffix.
+      .map((attachment, index) => ({
         attachmentId: attachment.record!.id,
-        displayName: attachment.fileName,
+        displayName: `file-${index + 1}`,
         detectedMimeType: attachment.mimeType,
         processorId: attachment.processorId,
         textContext: attachment.textContext,
@@ -125,7 +127,9 @@ export const buildCompletionAttachmentInputs = (
         imageBase64: attachment.imageContext?.base64,
         imageMimeType: attachment.imageContext?.mimeType,
         fileBase64: attachment.fileContext?.base64,
-        fileName: attachment.fileContext?.fileName,
+        fileName: attachment.fileContext
+          ? `file-${index + 1}${attachment.fileContext.mimeType === 'application/pdf' ? '.pdf' : ''}`
+          : undefined,
         fileMimeType: attachment.fileContext?.mimeType,
       })),
   };

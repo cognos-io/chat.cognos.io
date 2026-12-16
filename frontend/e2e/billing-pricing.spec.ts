@@ -14,6 +14,13 @@ const seedPricingAuth = async (
   userFixture: VaultFixture,
 ): Promise<void> => {
   await seedAuthenticatedUnlockState(page, userFixture);
+  await page.route(
+    (url) => url.pathname === '/api/collections/users/auth-methods',
+    (route) =>
+      route.fulfill({
+        json: { password: { enabled: true, identityFields: ['email'] } },
+      }),
+  );
   await page.route(`${API}/api/v1/user-key-pair`, async (route) => {
     await route.fulfill({ json: userFixture.userKeyPairRecord });
   });
@@ -50,6 +57,8 @@ test('three EUR plans, annual totals and no payment before launch', async ({
   await page.getByRole('button', { name: /Yearly/ }).click();
   for (const price of ['€290', '€390', '€550'])
     await expect(page.getByText(price, { exact: true })).toBeVisible();
+  await expect(page.getByText(/When checkout opens, Mollie/)).toBeVisible();
+  await expect(page.getByText(/Set a €0 cap/)).toBeVisible();
   await expect(page.getByText(/unlimited|CHF|pay as you go/i)).toHaveCount(0);
   await expect(page.getByRole('button', { name: /subscribe|checkout/i })).toHaveCount(
     0,
@@ -68,7 +77,13 @@ test('review annual price and VAT before authorising a card', async ({ page }) =
   );
   await page.goto('/pricing');
   await page.getByRole('button', { name: /Yearly/ }).click();
+  await page.setViewportSize({ width: 375, height: 812 });
   await page.getByRole('button', { name: 'Choose Pro' }).click();
+  await expect(page.getByText(/Mollie handles card payments/)).toBeVisible();
+  await expect(page.getByText(/Review the total before you pay/)).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Pro', exact: true }).last(),
+  ).toBeFocused();
   for (const [label, v] of Object.entries({
     'Billing name': 'Test buyer',
     'Country code': 'DEU',
@@ -80,6 +95,9 @@ test('review annual price and VAT before authorising a card', async ({ page }) =
   await page.getByRole('button', { name: 'Calculate tax' }).click();
   await expect(page.getByText(/€464.10/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Continue to Mollie' })).toBeDisabled();
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+    .toBeLessThanOrEqual(375);
   await page.getByRole('checkbox').check();
   await expect(page.getByRole('button', { name: 'Continue to Mollie' })).toBeEnabled();
 });

@@ -13,7 +13,7 @@ import {
 } from './helpers';
 
 const COMPOSER_LABEL =
-  'Message Cognos — stored encrypted; sent to your provider to reply';
+  'Message Cognos - stored encrypted; sent to your provider to reply';
 
 async function provisionUnlockedAccount(page: Page): Promise<void> {
   const account = makeTestAccount();
@@ -90,6 +90,7 @@ test.describe('conversation minimap', () => {
     const secondTurn = page
       .locator('app-message-list article')
       .filter({ hasText: 'Minimap bravo question two' });
+    await secondTurn.hover();
     await secondTurn.getByRole('button', { name: 'Edit message' }).click();
     await page
       .getByRole('textbox', { name: 'Edit message' })

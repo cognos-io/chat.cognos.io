@@ -163,6 +163,7 @@ export interface OrgInviteRecord {
  * exactly once, here — it can never be fetched again.
  */
 export interface OrgInviteCreatedRecord extends OrgInviteRecord {
+  email_sent?: boolean;
   token: string;
 }
 

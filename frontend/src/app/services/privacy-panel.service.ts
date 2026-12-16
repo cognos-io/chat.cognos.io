@@ -1,5 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 
+import type { ServedModelInfo } from '@app/utils/served-model';
+
 /**
  * Single open/close state for the unified per-chat privacy panel (the evolved
  * `cog-security-modal`). The panel is rendered once, in the chat header, but is
@@ -14,11 +16,14 @@ export class PrivacyPanelService {
   /** Whether the privacy panel is currently open. */
   readonly isOpen = this._open.asReadonly();
 
-  open(): void {
+  readonly answer = signal<ServedModelInfo | undefined>(undefined);
+  open(answer?: ServedModelInfo): void {
+    this.answer.set(answer);
     this._open.set(true);
   }
 
   close(): void {
     this._open.set(false);
+    this.answer.set(undefined);
   }
 }

@@ -31,8 +31,8 @@ import {
 } from '@cognos/ui-angular';
 
 import { ConversationMemoryComponent } from '@app/components/chat/conversation-memory/conversation-memory.component';
+import { confirmChatDeletion } from '@app/components/chat/delete-chat-dialog/delete-chat-dialog.component';
 import { RetentionDialogComponent } from '@app/components/chat/retention-dialog/retention-dialog.component';
-import { ConfirmationDialogComponent } from '@app/components/confirmation-dialog/confirmation-dialog.component';
 import { EditConversationDialogComponent } from '@app/components/edit-conversation-dialog/edit-conversation-dialog.component';
 import { ShareConversationDialogComponent } from '@app/components/share-conversation-dialog/share-conversation-dialog.component';
 import { Conversation } from '@app/interfaces/conversation';
@@ -82,6 +82,7 @@ type HeaderMenuEntry = CognosMenuItem & { action: HeaderMenuAction };
 
 @Component({
   selector: 'app-chat-header',
+  host: { '[class.values-visible]': '_hasRedactions() && !_redaction.valuesHidden()' },
   standalone: true,
   imports: [
     CognosAvatarComponent,
@@ -108,7 +109,7 @@ export class ChatHeaderComponent {
   private readonly _publicShare = inject(PublicShareService);
   private readonly _transloco = inject(TranslocoService);
   private readonly _projectService = inject(ProjectService);
-  private readonly _redaction = inject(RedactionService);
+  protected readonly _redaction = inject(RedactionService);
   private readonly _compaction = inject(CompactionService);
   private readonly _overlay = inject(Overlay);
   private readonly _export = inject(ExportService);
@@ -170,10 +171,7 @@ export class ChatHeaderComponent {
       : this._transloco.translate('chat.header.newChat');
   });
 
-  // The breadcrumb trail above the title: Cognos → (project, if any) → chat.
-  // Empty until a conversation is loaded (a fresh/temporary chat shows none).
-  // `route` drives navigation via the breadcrumbs' itemSelect output, since the
-  // breadcrumb items themselves only carry a label.
+  // The heading already identifies the chat. Only show parent links.
   private readonly _breadcrumbTrail = computed<{ label: string; route?: string }[]>(
     () => {
       const conversation = this.conversationService.conversation();
@@ -197,16 +195,15 @@ export class ChatHeaderComponent {
         });
       }
 
-      trail.push({ label: this.title() });
-      return trail;
+      return projectId ? trail : [];
     },
   );
 
   readonly breadcrumbs = computed<CognosBreadcrumbItem[]>(() => {
     const trail = this._breadcrumbTrail();
-    return trail.map((crumb, index) => ({
+    return trail.map((crumb) => ({
       label: crumb.label,
-      current: index === trail.length - 1,
+      current: false,
     }));
   });
 
@@ -233,11 +230,10 @@ export class ChatHeaderComponent {
     () => this.conversationService.conversation()?.record.id ?? null,
   );
 
-  // The region/model the panel reports: the latest assistant answer's served_*
-  // snapshot (ground truth of what served this chat) if there is one, else the
-  // currently-selected model. This is what fixes the old hardcoded "Swiss
-  // compute" — the compute-location now reflects the ACTUAL served region.
+  // An answer's receipt targets that turn, even after switching models.
   private readonly _servedModel = computed(() => {
+    const answer = this.privacyPanel.answer();
+    if (answer) return answer;
     const latestAnswer = [...this._messageService.messages()]
       .reverse()
       .find((message) => !isMessageFromUser(message.decryptedData));
@@ -261,23 +257,26 @@ export class ChatHeaderComponent {
   // Recomputes on language change (reads the active lang) and when the served
   // model / retention change.
   readonly privacyContent = computed(() => {
-    this._language.current(); // recompute translated copy on language switch
+    const lang = this._language.current();
+    const site = environment.marketingBaseUrl + (lang === 'en' ? '' : '/' + lang);
     const served = this._servedModel();
     if (!served) {
       return undefined;
     }
     return buildPrivacyPanelContent({
       served,
+      allowedTier: this._models.privacyTier(),
+      temporary: this.conversationService.isTemporaryConversation(),
       effectiveRetentionDays: this._effectiveRetentionDays(),
-      securityUrl: environment.marketingBaseUrl + '/security',
-      subprocessorsUrl: environment.marketingBaseUrl + '/subprocessors',
+      securityUrl: site + '/security',
+      subprocessorsUrl: site + '/data-processing',
       t: (key, params) => this._transloco.translate(key, params),
     });
   });
 
   // Whether the active conversation has any decrypted redaction mappings. Reads
   // revision() so it recomputes when mappings finish loading.
-  private readonly _hasRedactions = computed(() => {
+  protected readonly _hasRedactions = computed(() => {
     this._redaction.revision();
     return this._redaction.entriesFor(this._conversationId() ?? undefined).size > 0;
   });
@@ -330,7 +329,7 @@ export class ChatHeaderComponent {
           title: this.isShared()
             ? this._transloco.translate('chat.header.shared')
             : this._transloco.translate('chat.header.share'),
-          icon: this.isShared() ? 'link' : 'user-plus',
+          icon: 'link',
           disabled: this.isProjectConversation(),
         });
       }
@@ -460,6 +459,42 @@ export class ChatHeaderComponent {
     if (!this._elementRef.nativeElement.contains(target)) {
       this.menuOpen.set(false);
     }
+  }
+
+  private menuTrigger(): HTMLButtonElement | null {
+    return this._elementRef.nativeElement.querySelector(
+      '.chat-header__menu-wrap cog-icon-button button',
+    );
+  }
+
+  menuKey(event: KeyboardEvent) {
+    if (event.key === 'Escape' && this.menuOpen()) {
+      event.preventDefault();
+      this.menuOpen.set(false);
+      this.menuTrigger()?.focus();
+      return;
+    }
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const wrap = event.currentTarget as HTMLElement;
+    this.menuOpen.set(true);
+    requestAnimationFrame(() => {
+      const items = Array.from(
+        wrap.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)'),
+      );
+      const current = items.indexOf(wrap.ownerDocument.activeElement as HTMLElement);
+      const next =
+        event.key === 'Home'
+          ? 0
+          : event.key === 'End'
+            ? items.length - 1
+            : event.key === 'ArrowUp'
+              ? current <= 0
+                ? items.length - 1
+                : current - 1
+              : (current + 1) % items.length;
+      items[next]?.focus();
+    });
   }
 
   toggleMenu(event: Event) {
@@ -688,30 +723,26 @@ export class ChatHeaderComponent {
 
     this._dialog.open(EditConversationDialogComponent, {
       ...cognosDialogOptions(this._transloco.translate('chat.header.rename')),
+      autoFocus: '#conversation-title',
+      restoreFocus: this.menuTrigger() ?? true,
       data: { conversationId },
     });
   }
 
   private onDelete() {
-    const conversationId = this._conversationId();
-
-    if (!conversationId) {
-      return;
-    }
-
-    this._dialog
-      .open(ConfirmationDialogComponent, {
-        ...cognosDialogOptions(this._transloco.translate('chat.header.deleteConfirm')),
-        data: {
-          message: this._transloco.translate('chat.header.deleteConfirm'),
-        },
-      })
-      .closed.subscribe((result) => {
+    const conversation = this.conversationService.conversation();
+    if (!conversation) return;
+    const conversationId = conversation.record.id;
+    confirmChatDeletion(this._dialog, this._transloco, conversation).subscribe(
+      (result) => {
         if (result) {
-          this.conversationService.deleteConversation$.next(conversationId);
-          this._router.navigate(['/']);
+          this.conversationService.deleteConversation$.next({
+            conversationId,
+            hasFiles: result.hasFiles,
+          });
         }
-      });
+      },
+    );
   }
 
   private onClearMessages() {

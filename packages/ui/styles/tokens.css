@@ -4,8 +4,24 @@
    ========================================================================= */
 
 :root {
+  /* Shell artwork and controls retain their colours in both themes. */
+  --cog-shell-bird: url('../bird.svg');
+  --cog-shell-bird-covered: url('../bird.svg#covered');
+  --cog-shell-highlight: color-mix(in srgb, var(--cog-shell-yellow) 32%, transparent);
+  --cog-shell-yellow: #ffcf15;
+  --cog-shell-ink: #1c1d21;
+  --cog-shell-bezel: #27292a;
+  --cog-shell-paper: #eff0ed;
+  --cog-shell-white: #fff;
+  --cog-shell-shadow:
+    0 3px 0 #161615, 0 14px 20px rgb(21 22 21 / 12%), inset 0 2px rgb(255 255 255 / 20%);
+  --cog-shell-key-shadow:
+    0 3px 0 var(--cog-shell-ink), inset 0 1px rgb(255 255 255 / 24%);
+  --cog-shell-type: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --cog-shell-tracking: -0.05em;
+
   /* ----- Type families ----- */
-  --cog-font-system: system-ui, sans-serif;
+  --cog-font-system: var(--cog-shell-type);
   --cog-font-atkinson: 'Atkinson Hyperlegible', system-ui, sans-serif;
   --cog-font-inter: 'Inter Variable', 'Inter', system-ui, sans-serif;
   --cog-font-noto: 'Noto Sans Variable', 'Noto Sans', system-ui, sans-serif;
@@ -18,12 +34,12 @@
   --cog-fs-display: 1.5rem;
   --cog-lh-display: 1.2;
   --cog-fw-display: 600;
-  --cog-ls-display: -0.01em;
+  --cog-ls-display: -0.035em;
 
   --cog-fs-h-lg: 1.5rem;
   --cog-lh-h-lg: 1.25;
   --cog-fw-h-lg: 600;
-  --cog-ls-h-lg: -0.01em;
+  --cog-ls-h-lg: -0.025em;
 
   --cog-fs-h-md: 1.25rem;
   --cog-lh-h-md: 1.3;

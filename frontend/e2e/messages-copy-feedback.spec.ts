@@ -115,7 +115,7 @@ test('copying a message shows a transient copied confirmation', async ({ page })
   await expect(page.getByRole('button', { name: 'EU Model' })).toBeVisible();
 
   const composer = page.getByLabel(
-    'Message Cognos — stored encrypted; sent to your provider to reply',
+    'Message Cognos - stored encrypted; sent to your provider to reply',
   );
   await composer.fill('Remember the milk');
   await page.getByRole('button', { name: 'Send', exact: true }).click();
@@ -123,6 +123,7 @@ test('copying a message shows a transient copied confirmation', async ({ page })
   const message = page.locator('app-message-list-item').first();
   await expect(message.getByText('Remember the milk')).toBeVisible();
 
+  await message.hover();
   // Copy the message; the control confirms with a "Copied" state, then reverts.
   await message.getByRole('button', { name: 'Copy to clipboard' }).click();
   await expect(message.getByRole('button', { name: 'Copied' })).toBeVisible();

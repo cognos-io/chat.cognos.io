@@ -124,21 +124,19 @@ describe('DocumentExportService', () => {
     expect(saveBlob).toHaveBeenCalledTimes(1);
     const [bytes, filename, mime] = saveBlob.mock.calls[0];
     expect(new TextDecoder().decode(bytes)).toBe('# Title\n\nBody');
-    expect(filename).toBe('Quarterly Review.md');
+    expect(filename).toBe('Untitled document.md');
     expect(mime).toBe('text/markdown');
   });
 
-  it('derives the filename/title from the conversation title first', async () => {
+  it('excludes the Conversation title from the download and its metadata', async () => {
     render.mockResolvedValue(new Uint8Array([1]));
     await service.downloadMessageAs(buildMessage('# Ignored Heading\n\nBody'), 'docx');
 
-    expect(saveBlob.mock.calls[0][1]).toBe('Quarterly Review.docx');
-    expect(render).toHaveBeenCalledWith('docx', '# Ignored Heading\n\nBody', [], {
-      title: 'Quarterly Review',
-    });
+    expect(saveBlob.mock.calls[0][1]).toBe('Untitled document.docx');
+    expect(render).toHaveBeenCalledWith('docx', '# Ignored Heading\n\nBody', [], {});
   });
 
-  it('falls back to the first H1 when the conversation has no title', async () => {
+  it('keeps the first heading out of filenames and metadata', async () => {
     currentConversation = {
       ...conversation,
       decryptedData: { title: '' },
@@ -150,10 +148,8 @@ describe('DocumentExportService', () => {
       'pdf',
     );
 
-    expect(saveBlob.mock.calls[0][1]).toBe('My Heading.pdf');
-    expect(render).toHaveBeenCalledWith('pdf', 'Intro\n\n# My Heading\n\nBody', [], {
-      title: 'My Heading',
-    });
+    expect(saveBlob.mock.calls[0][1]).toBe('Untitled document.pdf');
+    expect(render).toHaveBeenCalledWith('pdf', 'Intro\n\n# My Heading\n\nBody', [], {});
   });
 
   it('falls back to the translated default name when there is no title or heading', async () => {
@@ -170,9 +166,7 @@ describe('DocumentExportService', () => {
 
     expect(translate).toHaveBeenCalledWith('chat.message.documentDefaultName');
     expect(saveBlob.mock.calls[0][1]).toBe('Untitled document.pdf');
-    expect(render).toHaveBeenCalledWith('pdf', 'Just a paragraph, no heading.', [], {
-      title: undefined,
-    });
+    expect(render).toHaveBeenCalledWith('pdf', 'Just a paragraph, no heading.', [], {});
   });
 
   it('decrypts generated-image attachments and passes them to the renderer', async () => {
@@ -210,7 +204,7 @@ describe('DocumentExportService', () => {
           height: 256,
         },
       ],
-      { title: 'Quarterly Review' },
+      {},
     );
   });
 
@@ -233,9 +227,7 @@ describe('DocumentExportService', () => {
 
     await service.downloadMessageAs(message, 'docx');
 
-    expect(render).toHaveBeenCalledWith('docx', 'Body', [], {
-      title: 'Quarterly Review',
-    });
+    expect(render).toHaveBeenCalledWith('docx', 'Body', [], {});
   });
 
   it('propagates a render worker failure as a DocumentRenderError', async () => {

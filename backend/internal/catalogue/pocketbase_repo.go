@@ -94,8 +94,9 @@ func (r *PocketBaseRepo) ActiveModels(_ context.Context) ([]Model, error) {
 			Description:         strings.TrimSpace(record.GetString("description")),
 			ProviderID:          provider.ProviderID,
 			ProviderName:        provider.Name,
+			ModelHost:           modelHost(provider.ProviderID, providerModelID),
 			ProviderModelID:     providerModelID,
-			PrivacyTier:         NormalizePrivacyTier(record.GetString("privacy_tier")),
+			PrivacyTier:         PrivacyTier(record.GetString("privacy_tier")),
 			Tags:                mapTags(record.GetStringSlice("tags"), tagsByID),
 			ContentTypes:        []ContentType{ContentTypeText},
 			InputContextTokens:  record.GetInt("input_context_tokens"),
@@ -228,4 +229,30 @@ func normaliseEfforts(raw []string) []string {
 		return nil
 	}
 	return efforts
+}
+
+// Expose only a known host name, never a gateway routing identifier.
+func modelHost(provider, route string) string {
+	if provider != "requesty" {
+		return ""
+	}
+	host, model, ok := strings.Cut(route, "/")
+	if !ok || model == "" {
+		return ""
+	}
+	switch host {
+	case "vertex":
+		return "Google Vertex AI"
+	case "azure":
+		return "Microsoft Azure"
+	case "bedrock":
+		return "Amazon Bedrock"
+	case "nebius":
+		return "Nebius"
+	case "inceptron":
+		return "Inceptron"
+	case "mistral":
+		return "Mistral AI"
+	}
+	return ""
 }

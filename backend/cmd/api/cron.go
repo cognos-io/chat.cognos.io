@@ -170,9 +170,10 @@ func syncRequestyModelsJob(
 	baseURL string,
 	apiKey string,
 	forceDisableAbsent bool,
+	onFetched func([]requestysync.RequestyModel),
 ) (gocron.Job, error) {
 	service := requestysync.NewService(app, requestysync.NewClient(baseURL, apiKey), logger)
-	opts := requestysync.SyncOptions{ForceDisableAbsent: forceDisableAbsent}
+	opts := requestysync.SyncOptions{OnFetched: onFetched, ForceDisableAbsent: forceDisableAbsent}
 
 	return scheduler.NewJob(
 		gocron.DurationRandomJob(

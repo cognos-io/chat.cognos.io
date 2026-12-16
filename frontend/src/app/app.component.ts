@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, DOCUMENT, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
 import { TranslocoModule } from '@jsverse/transloco';
@@ -17,6 +17,13 @@ import { AuthService } from './services/auth.service';
 })
 export class AppComponent {
   title = 'frontend';
+
+  private readonly _document = inject(DOCUMENT);
+
+  focusMessage(event: Event): void {
+    event.preventDefault();
+    this._document.getElementById('message-form')?.focus();
+  }
 
   public auth = inject(AuthService);
 }

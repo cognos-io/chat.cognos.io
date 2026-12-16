@@ -45,11 +45,32 @@ describe('buildCompletionAttachmentInputs', () => {
     expect(out.attachmentContexts).toHaveLength(1);
     expect(out.attachmentContexts[0]).toMatchObject({
       attachmentId: 'rec-a',
-      displayName: 'notes.txt',
+      displayName: 'file-1',
       detectedMimeType: 'text/plain',
       processorId: 'text',
       textContext: 'A',
     });
+  });
+
+  it('keeps private filenames out of text and binary contexts without renaming local files', () => {
+    const selected = [
+      { ...base, record: record('a'), textContext: 'Summary' },
+      {
+        ...base,
+        record: record('b'),
+        fileName: 'client.pdf',
+        fileContext: {
+          fileName: 'client.pdf',
+          mimeType: 'application/pdf',
+          base64: 'AAAA',
+        },
+      },
+    ];
+    const contexts = buildCompletionAttachmentInputs(selected).attachmentContexts;
+    expect(contexts.map((c) => c.displayName)).toEqual(['file-1', 'file-2']);
+    expect(contexts[1].fileName).toBe('file-2.pdf');
+    expect(JSON.stringify(contexts)).not.toMatch(/client|notes/);
+    expect(selected[1].fileName).toBe('client.pdf');
   });
 
   it('omits a context entry when there is no text or image context', () => {

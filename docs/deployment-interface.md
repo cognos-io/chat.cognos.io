@@ -159,32 +159,35 @@ them in an image, general environment file, command line, deployment diff or log
 take precedence over direct values. Optional secret-file variables must be omitted when their file
 is not mounted; pointing at a missing file intentionally fails startup.
 
-| Setting                                          | Requirement                                          | Secret | Purpose                                                    |
-| ------------------------------------------------ | ---------------------------------------------------- | ------ | ---------------------------------------------------------- |
-| `COGNOS_BIFROST_LOG_LEVEL`                       | Optional; production must be `error`                 | No     | Content-safe gateway logging                               |
-| `COGNOS_INFOMANIAK_API_KEY_FILE`                 | Required if any Infomaniak model is enabled          | Yes    | Mounted provider credential                                |
-| `COGNOS_INFOMANIAK_PRODUCT_ID`                   | Required for Infomaniak unless URL is explicitly set | No     | Provider tenant                                            |
-| `COGNOS_INFOMANIAK_URL`                          | Optional                                             | No     | Approved provider endpoint override                        |
-| `COGNOS_REQUESTY_API_KEY_FILE`                   | Required if any Requesty model is enabled            | Yes    | Mounted provider credential                                |
-| `COGNOS_REQUESTY_URL`                            | Optional; defaults to the EU router                  | No     | Approved Requesty endpoint override                        |
-| `COGNOS_REQUESTY_FORCE_DISABLE_ABSENT`           | Optional; normally `false`                           | No     | Catalogue-sync emergency override                          |
-| `COGNOS_GATEWAY_GROUNDING_REDIRECT_PREFIX`       | Optional                                             | No     | Approved grounding redirect service                        |
-| `COGNOS_BILLING_TRIAL_SEED_RAPPEN`               | Required commercial decision                         | No     | Trial credit                                               |
-| `COGNOS_BILLING_MARGIN_BPS`                      | Required when paid AI is enabled                     | No     | List-price markup of 2,500 basis points                    |
-| `COGNOS_BILLING_REQUESTY_REPORTS_LIST`           | Defaults to false                                    | No     | Set true for reports excluding the 5% fee                  |
-| `COGNOS_BILLING_WEB_SEARCH_FLOOR_MICRO_RAPPEN`   | Required when web search is enabled                  | No     | Per-search floor                                           |
-| `BILLING_FX_RATE_FALLBACK_USD_EUR`               | Required commercial decision                         | No     | EUR per USD when the daily feed fails, default 0.92        |
-| `COGNOS_CUSTOM_STORAGE_QUOTA_BYTES`              | Optional; defaults to 100 MB                         | No     | Free-tier cap on sealed custom-provider Message ciphertext |
-| `COGNOS_BILLING_MODE`                            | Defaults to off                                      | No     | mock for local fixtures or test for provider tests         |
-| `COGNOS_BILLING_PAUSED`                          | Defaults to false                                    | No     | Stop new charges while keeping reconciliation active       |
-| `COGNOS_BILLING_PUBLIC_URL`                      | Required when enabled                                | No     | App and webhook origin                                     |
-| `COGNOS_BILLING_MOCK_URL`                        | Local mock only                                      | No     | Test server origin                                         |
-| `COGNOS_MOLLIE_API_KEY_FILE`                     | Provider testing                                     | Yes    | Mounted test key                                           |
-| `COGNOS_GOODVAT_API_KEY_FILE`                    | Provider testing                                     | Yes    | Mounted test key                                           |
-| `COGNOS_MFA_TOTP_ENCRYPTION_KEY_FILE`            | Required when TOTP is enabled                        | Yes    | Base64-encoded 32-byte seed-encryption key                 |
-| `COGNOS_BACKEND_HTTP_ADDR`                       | Optional; defaults to `0.0.0.0:8090`                 | No     | Container TCP listen address when no Unix socket is set    |
-| `COGNOS_BACKEND_UNIX_SOCKET`                     | Optional                                             | No     | Direct API listener and shared reverse-proxy socket path   |
-| `COGNOS_BACKEND_UNIX_SOCKET_MODE`                | Optional; defaults to `660`                          | No     | Socket permission mode                                     |
+| Setting                                          | Requirement                                          | Secret | Purpose                                                     |
+| ------------------------------------------------ | ---------------------------------------------------- | ------ | ----------------------------------------------------------- |
+| `COGNOS_BIFROST_LOG_LEVEL`                       | Optional; production must be `error`                 | No     | Content-safe gateway logging                                |
+| `COGNOS_INFOMANIAK_API_KEY_FILE`                 | Required if any Infomaniak model is enabled          | Yes    | Mounted provider credential                                 |
+| `COGNOS_INFOMANIAK_PRODUCT_ID`                   | Required for Infomaniak unless URL is explicitly set | No     | Provider tenant                                             |
+| `COGNOS_INFOMANIAK_URL`                          | Optional                                             | No     | Approved provider endpoint override                         |
+| `COGNOS_REQUESTY_API_KEY_FILE`                   | Required if any Requesty model is enabled            | Yes    | Key with Approved Models configured in Requesty             |
+| `COGNOS_REQUESTY_URL`                            | Optional; defaults to the EU router                  | No     | Approved Requesty endpoint override                         |
+| `COGNOS_REQUESTY_WEB_SEARCH_ROUTES`              | Optional, empty by default                           | No     | Exact approved search route IDs, comma-separated            |
+| `COGNOS_MISTRAL_API_KEY_FILE`                    | Optional                                             | Yes    | Mounted key for Mistral EU regional inference               |
+| `COGNOS_MISTRAL_ZDR_CONFIRMED`                   | Optional, defaults to false                          | No     | Confirm zero retention and no training for the organisation |
+| `COGNOS_REQUESTY_FORCE_DISABLE_ABSENT`           | Optional; normally `false`                           | No     | Catalogue-sync emergency override                           |
+| `COGNOS_GATEWAY_GROUNDING_REDIRECT_PREFIX`       | Optional                                             | No     | Approved grounding redirect service                         |
+| `COGNOS_BILLING_TRIAL_SEED_RAPPEN`               | Required commercial decision                         | No     | Trial credit                                                |
+| `COGNOS_BILLING_MARGIN_BPS`                      | Required when paid AI is enabled                     | No     | List-price markup of 2,500 basis points                     |
+| `COGNOS_BILLING_REQUESTY_REPORTS_LIST`           | Defaults to false                                    | No     | Set true for reports excluding the 5% fee                   |
+| `COGNOS_BILLING_WEB_SEARCH_FLOOR_MICRO_RAPPEN`   | Required when web search is enabled                  | No     | Per-search floor                                            |
+| `BILLING_FX_RATE_FALLBACK_USD_EUR`               | Required commercial decision                         | No     | EUR per USD when the daily feed fails, default 0.92         |
+| `COGNOS_CUSTOM_STORAGE_QUOTA_BYTES`              | Optional; defaults to 100 MB                         | No     | Free-tier cap on sealed custom-provider Message ciphertext  |
+| `COGNOS_BILLING_MODE`                            | Defaults to off                                      | No     | mock for local fixtures or test for provider tests          |
+| `COGNOS_BILLING_PAUSED`                          | Defaults to false                                    | No     | Stop new charges while keeping reconciliation active        |
+| `COGNOS_BILLING_PUBLIC_URL`                      | Required when enabled                                | No     | App and webhook origin                                      |
+| `COGNOS_BILLING_MOCK_URL`                        | Local mock only                                      | No     | Test server origin                                          |
+| `COGNOS_MOLLIE_API_KEY_FILE`                     | Provider testing                                     | Yes    | Mounted test key                                            |
+| `COGNOS_GOODVAT_API_KEY_FILE`                    | Provider testing                                     | Yes    | Mounted test key                                            |
+| `COGNOS_MFA_TOTP_ENCRYPTION_KEY_FILE`            | Required when TOTP is enabled                        | Yes    | Base64-encoded 32-byte seed-encryption key                  |
+| `COGNOS_BACKEND_HTTP_ADDR`                       | Optional; defaults to `0.0.0.0:8090`                 | No     | Container TCP listen address when no Unix socket is set     |
+| `COGNOS_BACKEND_UNIX_SOCKET`                     | Optional                                             | No     | Direct API listener and shared reverse-proxy socket path    |
+| `COGNOS_BACKEND_UNIX_SOCKET_MODE`                | Optional; defaults to `660`                          | No     | Socket permission mode                                      |
 
 Direct `*_API_KEY` and
 `COGNOS_MFA_TOTP_ENCRYPTION_KEY` variables exist for local development only. Production uses their

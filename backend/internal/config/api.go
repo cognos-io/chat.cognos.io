@@ -40,6 +40,11 @@ func readSecretFile(path string) (string, error) {
 // future code paths in lockstep.
 const configEnvPrefix = "COGNOS_"
 
+// MistralEnabled requires a key for an organisation with confirmed ZDR and no training.
+func (c *APIConfig) MistralEnabled() bool {
+	return c != nil && c.MistralZDRConfirmed && strings.TrimSpace(c.MistralAPIKey) != ""
+}
+
 // envKeyToConfigPath maps an environment variable like
 // "COGNOS_INFOMANIAK_PRODUCT_ID" to the koanf flat-path key
 // "infomaniak.product_id". The first underscore after the Cognos prefix
@@ -72,12 +77,22 @@ type APIConfig struct {
 	// Bifrost
 	BifrostLogLevel string `koanf:"bifrost.log_level"`
 	// Infomaniak (Swiss, OpenAI-compatible AI proxy)
-	InfomaniakAPIKey    string `koanf:"infomaniak.api_key"`
-	InfomaniakAPIURL    string `koanf:"infomaniak.url"`
-	InfomaniakProductID string `koanf:"infomaniak.product_id"`
+	InfomaniakAPIKey        string `koanf:"infomaniak.api_key"`
+	InfomaniakAPIURL        string `koanf:"infomaniak.url"`
+	InfomaniakProductID     string `koanf:"infomaniak.product_id"`
+	ProcessingContractsFile string `koanf:"processing.contracts_file"`
+	ProcessingRequireZDR    bool   `koanf:"processing.require_zdr"`
+
+	MistralAPIKey           string `koanf:"mistral.api_key"`
+	MistralZDRConfirmed     bool   `koanf:"mistral.zdr_confirmed"`
+	RequestyWebSearchRoutes string `koanf:"requesty.web_search_routes"`
 	// Requesty (OpenAI-compatible EU gateway)
-	RequestyAPIKey string `koanf:"requesty.api_key"`
-	RequestyAPIURL string `koanf:"requesty.url"`
+	RequestyManagementKey string `koanf:"requesty.management_key"`
+	RequestyKeyID         string `koanf:"requesty.key_id"`
+	RequestyEvidenceFile  string `koanf:"requesty.evidence_file"`
+	RequestyStrict        bool   `koanf:"requesty.strict"`
+	RequestyAPIKey        string `koanf:"requesty.api_key"`
+	RequestyAPIURL        string `koanf:"requesty.url"`
 	// RequestyForceDisableAbsent makes the scheduled sync mark Models missing
 	// from Requesty unavailable even when the absent share trips the health
 	// guard (COGNOS_REQUESTY_FORCE_DISABLE_ABSENT=true). Off by default; the CLI
@@ -190,6 +205,8 @@ func MustLoadAPIConfig(logger *slog.Logger) *APIConfig {
 		{envVar: "COGNOS_MOLLIE_API_KEY_FILE", apply: func(value string) { c.MollieAPIKey = value }},
 		{envVar: "COGNOS_GOODVAT_API_KEY_FILE", apply: func(value string) { c.GoodVatAPIKey = value }},
 		{envVar: "COGNOS_INFOMANIAK_API_KEY_FILE", apply: func(value string) { c.InfomaniakAPIKey = value }},
+		{envVar: "COGNOS_REQUESTY_MANAGEMENT_KEY_FILE", apply: func(value string) { c.RequestyManagementKey = value }},
+		{envVar: "COGNOS_MISTRAL_API_KEY_FILE", apply: func(value string) { c.MistralAPIKey = value }},
 		{envVar: "COGNOS_REQUESTY_API_KEY_FILE", apply: func(value string) { c.RequestyAPIKey = value }},
 		{envVar: "COGNOS_MFA_TOTP_ENCRYPTION_KEY_FILE", apply: func(value string) { c.MFATOTPEncryptionKey = value }},
 		{envVar: "COGNOS_MFA_TOTP_ENCRYPTION_KEY_PREVIOUS_FILE", apply: func(value string) { c.MFATOTPEncryptionKeyPrevious = value }},

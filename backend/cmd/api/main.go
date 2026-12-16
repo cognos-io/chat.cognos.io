@@ -183,16 +183,20 @@ func bindAppHooks(
 	var (
 		app            = params.App
 		managedGateway gateway.Client
+		stopChecks     context.CancelFunc
 	)
 
 	app.OnServe().BindFunc(func(e *core.ServeEvent) error {
 		catalogueService := params.CatalogueService
+		var onFetched func([]requestysync.RequestyModel)
 		if catalogueService == nil {
-			catalogueService = catalogue.NewCachedService(
-				catalogue.NewPocketBaseRepo(app),
-				catalogue.DefaultCacheTTL,
-				nil,
-			)
+			if params.Config == nil {
+				return fmt.Errorf("catalogue configuration is required")
+			}
+			cached := catalogue.NewCachedService(catalogue.NewPocketBaseRepo(app), catalogue.DefaultCacheTTL, nil)
+			policy := requestysync.NewApprovedService(cached, params.Config.MistralEnabled(), params.Config.RequestyWebSearchRoutes)
+			catalogueService = policy
+			onFetched = policy.Refresh
 		}
 
 		if params.GatewayClient == nil && managedGateway == nil {
@@ -347,6 +351,24 @@ func bindAppHooks(
 			mfaKeyring = kr
 		}
 
+		if cfg := params.Config; cfg != nil {
+			checks := requestysync.NewVerifier(catalogueService, requestysync.Options{
+				BaseURL:       cfg.RequestyAPIURL,
+				ServingKey:    cfg.RequestyAPIKey,
+				ManagementKey: cfg.RequestyManagementKey,
+				KeyID:         cfg.RequestyKeyID,
+				EvidenceFile:  cfg.RequestyEvidenceFile,
+				Strict:        cfg.RequestyStrict,
+			})
+			processing, err := catalogue.NewProcessingService(checks, cfg.ProcessingContractsFile, cfg.ProcessingRequireZDR)
+			if err != nil {
+				return err
+			}
+			catalogueService = processing
+			ctx, cancel := context.WithCancel(context.Background())
+			stopChecks = cancel
+			go checks.Run(ctx)
+		}
 		addPocketBaseRoutes(
 			e,
 			app,
@@ -451,6 +473,7 @@ func bindAppHooks(
 					params.Config.RequestyAPIURL,
 					params.Config.RequestyAPIKey,
 					params.Config.RequestyForceDisableAbsent,
+					onFetched,
 				); err != nil {
 					return err
 				}
@@ -488,6 +511,9 @@ func bindAppHooks(
 	})
 
 	app.OnTerminate().BindFunc(func(e *core.TerminateEvent) error {
+		if stopChecks != nil {
+			stopChecks()
+		}
 		if managedGateway != nil {
 			if shutdowner, ok := managedGateway.(interface{ Shutdown() }); ok {
 				shutdowner.Shutdown()
@@ -534,7 +560,7 @@ func ensureActiveProvidersConfigured(
 		if len(keys) == 0 && (providerConfig.CustomProviderConfig == nil || !providerConfig.CustomProviderConfig.IsKeyLess) {
 			return fmt.Errorf("provider %q has no configured keys for model %q", model.ProviderID, model.ID)
 		}
-		if model.NoRetention && providerUsesOpenAIStore(providerConfig) {
+		if (model.NoRetention || model.ProviderID == "requesty") && providerUsesOpenAIStore(providerConfig) {
 			return fmt.Errorf("provider %q is not configured to disable provider-side storage for model %q", model.ProviderID, model.ID)
 		}
 

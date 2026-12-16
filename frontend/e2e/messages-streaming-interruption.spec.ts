@@ -382,7 +382,7 @@ test('switching conversations during streaming does not leak content or errors',
     await expect(page.getByRole('button', { name: 'EU Model' })).toBeVisible();
 
     const composer = page.getByLabel(
-      'Message Cognos — stored encrypted; sent to your provider to reply',
+      'Message Cognos - stored encrypted; sent to your provider to reply',
     );
     await composer.fill('Hello from switch e2e');
     await page.getByRole('button', { name: 'Send' }).click();
@@ -470,7 +470,7 @@ test('stop button cancels streaming and keeps the partial response', async ({
     await expect(page.getByRole('button', { name: 'EU Model' })).toBeVisible();
 
     const composer = page.getByLabel(
-      'Message Cognos — stored encrypted; sent to your provider to reply',
+      'Message Cognos - stored encrypted; sent to your provider to reply',
     );
     await composer.fill('Hello then stop');
     await page.getByRole('button', { name: 'Send' }).click();
@@ -549,7 +549,7 @@ test('Escape in the composer stops an active stream', async ({ page }) => {
     await expect(page.getByRole('button', { name: 'EU Model' })).toBeVisible();
 
     const composer = page.getByLabel(
-      'Message Cognos — stored encrypted; sent to your provider to reply',
+      'Message Cognos - stored encrypted; sent to your provider to reply',
     );
     await composer.fill('Hello then escape');
     await page.getByRole('button', { name: 'Send' }).click();
@@ -615,7 +615,7 @@ test('reload shows completed messages after the stream connection drops', async 
     await expect(page.getByRole('button', { name: 'EU Model' })).toBeVisible();
 
     const composer = page.getByLabel(
-      'Message Cognos — stored encrypted; sent to your provider to reply',
+      'Message Cognos - stored encrypted; sent to your provider to reply',
     );
     await composer.fill('Hello after disconnect');
     await page.getByRole('button', { name: 'Send' }).click();

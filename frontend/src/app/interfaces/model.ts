@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { assess } from '@cognos/ui/processing';
+
 import { Tag } from './tag';
 
 export const PrivacyTier = z.enum(['ch_only', 'eu', 'global']);
@@ -14,6 +16,29 @@ export const Pricing = z.object({
 });
 export type Pricing = z.infer<typeof Pricing>;
 
+export const Processor = z.object({
+  policy: z.string(),
+  policy_reviewed_at: z.string().optional(),
+  policy_expires_at: z.string().optional(),
+  name: z.string(),
+  reviewed_at: z.string().optional(),
+  expires_at: z.string().optional(),
+});
+export type Processor = z.infer<typeof Processor>;
+
+const declaration = z.enum(['yes', 'no', 'unknown']);
+export const Verification = z.object({
+  status: z.enum(['checked', 'unknown', 'warning']),
+  logging: declaration,
+  retention: declaration,
+  training: declaration,
+  checked_at: z.string().optional(),
+  reviewed_at: z.string().optional(),
+  expires_at: z.string().optional(),
+  strict: z.boolean().optional(),
+});
+export type Verification = z.infer<typeof Verification>;
+
 export const Model = z.object({
   id: z.string(),
   name: z.string(),
@@ -22,6 +47,10 @@ export const Model = z.object({
   displayName: z.string().default(''),
   slug: z.string(),
   providerId: z.string(),
+  processors: z.array(Processor).optional(),
+  contractRequired: z.boolean().optional(),
+  verification: Verification.optional(),
+  modelHost: z.string().optional(),
   providerName: z.string().optional(),
   description: z.string(),
   privacyTier: PrivacyTier,
@@ -111,3 +140,15 @@ export const loadingModel: Model = {
   reasoningEfforts: [],
   isEligible: false,
 };
+
+export function textEvidence(m: Model) {
+  return assess({
+    name: m.displayName || m.name,
+    provider: m.providerName || m.providerId,
+    host: m.modelHost,
+    region: m.hostingRegion,
+    processors: m.processors,
+    verification: m.verification,
+    extras: !m.supportsTextCompletion,
+  });
+}

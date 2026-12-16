@@ -5,6 +5,7 @@ import { newKeyPair, openSealedBox } from '../crypto/sealed-box';
 import { openSecretBox } from '../crypto/secret-box';
 import { processAttachment } from './attachment-pipeline';
 import { AttachmentManifestV1, AttachmentProcessingError } from './attachment.types';
+import { PdfProcessor } from './processors/pdf.processor';
 
 const bytes = (value: string): Uint8Array =>
   Uint8Array.from(new TextEncoder().encode(value));
@@ -70,13 +71,13 @@ describe('processAttachment', () => {
     expect(draft.ai.textContext).toBe('TOP SECRET CONTENT');
   });
 
-  it('redacts extracted text and stores the mappings in the manifest when asked', async () => {
+  it('redacts extracted text and stores the mappings in the manifest by default', async () => {
     const draft = await processAttachment({
       fileName: 'pii.txt',
       declaredMimeType: 'text/plain',
       bytes: bytes('email me at jane@example.com about it'),
       ownerPublicKey: keyPair.publicKey,
-      redact: true,
+      // Omitted redaction preference must still protect detected values.
     });
 
     // The transient provider context is redacted — never the raw value.
@@ -96,13 +97,28 @@ describe('processAttachment', () => {
     expect(manifest.redactions?.[0].original).toBe('jane@example.com');
   });
 
+  it('distinguishes checked text with no detections from skipped checks on reuse', async () => {
+    const draft = await processAttachment({
+      fileName: 'plain.txt',
+      declaredMimeType: 'text/plain',
+      bytes: bytes('hello world'),
+      ownerPublicKey: keyPair.publicKey,
+      redact: true,
+    });
+    expect(draft.ai.redactionEntries).toEqual([]);
+    const manifest = JSON.parse(
+      text(openSealedBox(Base64.toUint8Array(draft.manifestB64), keyPair, 'manifest')),
+    ) as AttachmentManifestV1;
+    expect(manifest.redactions).toEqual([]);
+  });
+
   it('leaves extracted text untouched when redaction is off', async () => {
     const draft = await processAttachment({
       fileName: 'pii.txt',
       declaredMimeType: 'text/plain',
       bytes: bytes('email me at jane@example.com'),
       ownerPublicKey: keyPair.publicKey,
-      // redact omitted (defaults off)
+      redact: false,
     });
     expect(draft.ai.textContext).toContain('jane@example.com');
     expect(draft.ai.redactionEntries).toBeUndefined();
@@ -123,7 +139,25 @@ describe('processAttachment', () => {
     }
   });
 
-  it('sends a PDF raw (no extraction) when the model accepts native files', async () => {
+  it('does not fall back to native input when PDF extraction and OCR find nothing', async () => {
+    await expect(
+      processAttachment({
+        fileName: 'unreadable.pdf',
+        declaredMimeType: 'application/pdf',
+        bytes: bytes('%PDF-1.4 fake pdf body'),
+        ownerPublicKey: keyPair.publicKey,
+        preferRawForPdf: true,
+        processors: [
+          new PdfProcessor(
+            async () => '',
+            async () => '',
+          ),
+        ],
+      }),
+    ).rejects.toMatchObject({ code: 'no_text_extracted' });
+  });
+
+  it('only sends a native PDF when detection is explicitly off', async () => {
     const pdfBytes = bytes('%PDF-1.4 fake pdf body');
     const draft = await processAttachment({
       fileName: 'report.pdf',
@@ -131,6 +165,7 @@ describe('processAttachment', () => {
       bytes: pdfBytes,
       ownerPublicKey: keyPair.publicKey,
       preferRawForPdf: true,
+      redact: false,
     });
 
     // Only the original artifact is stored (no extracted_text), and a raw file

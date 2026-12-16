@@ -7,7 +7,7 @@ const API = 'http://localhost:8090';
 // Regression guard: the VaultService is an app-lifetime singleton and the SPA
 // never reloads on logout → login. A bug let it keep the *previous* user's
 // keyPairRecord in memory, so a different account on the same browser session
-// was shown the previous user's "Unlock encrypted backup" prompt (which it
+// was shown the previous user's "Unlock chats" prompt (which it
 // could never satisfy) instead of its own flow. This drives the real
 // logout → sign-in-as-a-different-user path and asserts the new account gets
 // its own state.
@@ -106,9 +106,7 @@ test('a different account on the same session is not shown the previous user’s
   await page.getByRole('button', { name: 'Log in' }).click();
 
   // The fresh account has no backup → it must get the generate-key flow, and
-  // must NOT see the previous user's "Unlock encrypted backup" prompt.
+  // must NOT see the previous user's "Unlock chats" prompt.
   await expect(page.getByRole('button', { name: 'Copy Account Key' })).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: 'Unlock encrypted backup' }),
-  ).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Unlock chats' })).toHaveCount(0);
 });

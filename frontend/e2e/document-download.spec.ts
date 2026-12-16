@@ -18,12 +18,8 @@ import {
 const API = 'http://localhost:8090';
 const CONVERSATION_ID = 'conv_doc_dl';
 
-// Deliberately contains characters (':' and '/') that documentFilename()
-// (document-source.ts) must strip/replace before it can be used as a filename.
+// The chat title is private, even when the downloaded answer is intended for others.
 const CONVERSATION_TITLE = 'Q3 Report: Draft/Ideas';
-// FORBIDDEN_FILENAME_CHARS replaces ':' and '/' with '-'; nothing else in this
-// title needs sanitising, so this is the exact expected base name.
-const SANITISED_TITLE = 'Q3 Report- Draft-Ideas';
 
 // Exercises headings, bold, a link, a table, a nested list, inline code and a
 // fenced code block — one document that all three renderers must round-trip.
@@ -186,9 +182,7 @@ test('shows the download menu on the assistant message only, with the three form
   await expect(menuItems).toHaveCount(0);
 });
 
-test('downloads Markdown named after the sanitised conversation title', async ({
-  page,
-}) => {
+test('downloads Markdown without the conversation title', async ({ page }) => {
   await seedConversation(page);
   await page.goto(`/c/${CONVERSATION_ID}`);
 
@@ -201,7 +195,7 @@ test('downloads Markdown named after the sanitised conversation title', async ({
   await page.getByRole('menuitem', { name: 'Markdown (.md)' }).click();
   const download = await downloadPromise;
 
-  expect(download.suggestedFilename()).toBe(`${SANITISED_TITLE}.md`);
+  expect(download.suggestedFilename()).toBe(`Document.md`);
 
   const path = await download.path();
   expect(path).not.toBeNull();
@@ -224,7 +218,7 @@ test('downloads a Word document with real docx structure', async ({ page }) => {
   await page.getByRole('menuitem', { name: 'Word document (.docx)' }).click();
   const download = await downloadPromise;
 
-  expect(download.suggestedFilename()).toBe(`${SANITISED_TITLE}.docx`);
+  expect(download.suggestedFilename()).toBe(`Document.docx`);
 
   const path = await download.path();
   expect(path).not.toBeNull();
@@ -268,7 +262,7 @@ test('downloads a PDF with the rendered message text', async ({ page }) => {
   await page.getByRole('menuitem', { name: 'PDF (.pdf)' }).click();
   const download = await downloadPromise;
 
-  expect(download.suggestedFilename()).toBe(`${SANITISED_TITLE}.pdf`);
+  expect(download.suggestedFilename()).toBe(`Document.pdf`);
 
   const path = await download.path();
   expect(path).not.toBeNull();

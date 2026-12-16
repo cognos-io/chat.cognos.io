@@ -1,5 +1,10 @@
 @import '@cognos/ui/app.css';
 
+/* Only offer the keyboard shortcut when the composer can accept focus. */
+app-root:not(:has(textarea#message-form:enabled)) .app-skip-message {
+  display: none;
+}
+
 /* =========================================================================
    Base reset — replaces Tailwind Preflight (we no longer depend on Tailwind).
    Faithful to Tailwind v3 Preflight so global rendering is unchanged, with
@@ -226,6 +231,17 @@ a {
 
 .cog-dialog-panel .cdk-dialog-container {
   outline: 0;
+}
+
+// The Account Key must be saved before the dialog can close. Keep its
+// actions reachable on short screens and when translated text wraps.
+.cog-dialog-panel app-vault-password-dialog .cog-dialog-surface {
+  max-height: calc(100dvh - var(--cog-space-400));
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.cog-dialog-panel app-vault-password-dialog .cog-dialog-surface__body {
+  overflow-y: auto;
 }
 
 // Right-anchored full-height drawer variant (e.g. the conversation memory

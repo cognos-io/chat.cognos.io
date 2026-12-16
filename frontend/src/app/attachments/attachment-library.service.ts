@@ -118,7 +118,7 @@ export class AttachmentLibraryService {
    * the conversation. Image/raw-file reuse is deferred — those return text-less
    * selections (the model still receives the file reference).
    */
-  materialize(file: LibraryFile): Observable<LibrarySelection> {
+  materialize(file: LibraryFile, redact = true): Observable<LibrarySelection> {
     const base: LibrarySelection = {
       record: file.record,
       fileName: file.displayName,
@@ -147,16 +147,19 @@ export class AttachmentLibraryService {
         // Re-derive the redacted text by reusing the stored mappings, so the
         // provider sees the same stable placeholders as the original upload.
         const candidates = detectSensitiveText(rawText);
-        const redactedText =
-          entries.length > 0 && candidates.length > 0
+        const result =
+          (redact || entries.length > 0) && candidates.length > 0
             ? applyRedactions(rawText, candidates, entries, defaultTokenGenerator)
-                .redactedText
-            : rawText;
+            : undefined;
+        const tokens = new Set(result?.tokens);
+        const mappings = [...entries, ...(result?.newEntries ?? [])].filter((entry) =>
+          tokens.has(entry.token),
+        );
         return {
           ...base,
-          textContext: redactedText,
+          textContext: result?.redactedText ?? rawText,
           contextTruncated: file.manifest.ai.context_truncated,
-          redactionEntries: entries.length > 0 ? entries : undefined,
+          redactionEntries: mappings.length > 0 ? mappings : undefined,
         };
       }),
     );
@@ -230,11 +233,14 @@ export class AttachmentLibraryService {
    * stateless model keeps seeing it on follow-up turns. Resolves to null if the
    * file is gone or can't be opened.
    */
-  materializeById(attachmentId: string): Observable<LibrarySelection | null> {
+  materializeById(
+    attachmentId: string,
+    redact = true,
+  ): Observable<LibrarySelection | null> {
     return this._upload.get(attachmentId).pipe(
       switchMap((record) => {
         const file = this.toLibraryFile(record);
-        return file ? this.materialize(file) : of(null);
+        return file ? this.materialize(file, redact) : of(null);
       }),
       catchError(() => of(null)),
     );
@@ -258,7 +264,8 @@ export class AttachmentLibraryService {
         id: record.id,
         displayName: manifest.original_name,
         mimeType: manifest.detected_mime_type,
-        sizeBytes: record.sizeBytes,
+        // The record counts encrypted storage including derived artefacts.
+        sizeBytes: manifest.artifacts[0]?.size_bytes ?? record.sizeBytes,
         plaintextHash: manifest.artifacts[0]?.plaintext_hash ?? '',
         createdAt: record.created,
         hasTextContext: manifest.ai.has_text_context,

@@ -45,12 +45,6 @@ export const DOCUMENT_SAVE_BLOB = new InjectionToken<typeof saveBlob>(
   },
 );
 
-// The first `# Heading` line in the (hydrated) markdown source, used as a
-// filename/title fallback when the conversation has no title yet.
-const FIRST_H1_PATTERN = /^#\s+(.+)$/m;
-const firstH1 = (markdown: string): string | undefined =>
-  FIRST_H1_PATTERN.exec(markdown)?.[1]?.trim() || undefined;
-
 /**
  * DocumentExportService turns one assistant (or user) message into a
  * downloadable file (docs/business_processes/document-generation.md). Content is
@@ -80,9 +74,13 @@ export class DocumentExportService {
     const conversation = this._conversations.conversation();
     const hydrated = this.hydrate(content, conversation);
 
-    const conversationTitle = conversation?.decryptedData.title?.trim() || undefined;
-    const baseName = conversationTitle ?? firstH1(hydrated);
-    const filename = documentFilename(baseName, format, this.defaultFilenameFallback());
+    // A shared reply should not disclose the chat title or a private heading
+    // in the filename or in document metadata.
+    const filename = documentFilename(
+      undefined,
+      format,
+      this.defaultFilenameFallback(),
+    );
 
     if (format === 'markdown') {
       this._saveBlob(renderMarkdownFile(hydrated), filename, documentMimeType(format));
@@ -90,7 +88,7 @@ export class DocumentExportService {
     }
 
     const images = await this.decryptGeneratedImages(message, conversation);
-    await this.renderAndSave(format, hydrated, images, { title: baseName }, filename);
+    await this.renderAndSave(format, hydrated, images, {}, filename);
   }
 
   /**

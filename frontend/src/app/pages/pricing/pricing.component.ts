@@ -1,13 +1,22 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Injector,
+  afterNextRender,
+  inject,
+  signal,
+} from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
-import { TranslocoModule } from '@jsverse/transloco';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 
 import { CognosIconComponent, CognosLozengeComponent } from '@cognos/ui-angular';
 
 import { OFFERS, euros } from '@app/billing/pricing';
 import { PaymentPanelComponent } from '@app/components/billing/payment-panel/payment-panel.component';
 import { BillingService } from '@app/services/billing.service';
+
+import { environment } from '@environments/environment';
 
 type BillingInterval = 'monthly' | 'yearly';
 
@@ -61,6 +70,13 @@ type BillingInterval = 'monthly' | 'yearly';
             {{ t('billing.pricing.subtitle') }}
           </p>
 
+          <a
+            class="pricing__link"
+            [href]="trustUrl()"
+            target="_blank"
+            rel="noopener noreferrer"
+            >{{ t('checks.title') }} ↗</a
+          >
           <div
             class="pricing__interval"
             role="group"
@@ -130,9 +146,9 @@ type BillingInterval = 'monthly' | 'yearly';
               } @else if (canChoose(offer.plan)) {
                 <button
                   type="button"
-                  class="pricing__interval-option"
+                  class="pricing__choose"
                   [attr.aria-pressed]="selected() === offer.plan"
-                  (click)="selected.set(offer.plan)"
+                  (click)="choose(offer.plan)"
                 >
                   {{ t('billing.payments.choose', { plan: t(key + '.title') }) }}
                 </button>
@@ -152,7 +168,7 @@ type BillingInterval = 'monthly' | 'yearly';
         }
         <section class="pricing__guarantee">
           <span class="pricing__guarantee-icon">
-            <cog-icon name="shield-check" [size]="20" tone="success" />
+            <cog-icon name="calendar" [size]="20" tone="current" />
           </span>
           <div>
             <div class="pricing__guarantee-title">
@@ -175,21 +191,29 @@ type BillingInterval = 'monthly' | 'yearly';
             </div>
           </div>
           <div class="pricing__assurance">
-            <cog-icon name="key-round" [size]="18" tone="text-subtle" />
+            <cog-icon name="credit-card" [size]="18" tone="text-subtle" />
             <div>
               <div class="pricing__assurance-title">
-                {{ t('billing.pricing.assurances.encrypted.title') }}
+                {{ t('billing.pricing.assurances.payment.title') }}
               </div>
-              <p>{{ t('billing.pricing.assurances.encrypted.body') }}</p>
+              <p>
+                {{
+                  t(
+                    billing.checkoutEnabled()
+                      ? 'billing.pricing.assurances.payment.body'
+                      : 'billing.pricing.assurances.payment.beforeLaunch'
+                  )
+                }}
+              </p>
             </div>
           </div>
           <div class="pricing__assurance">
-            <cog-icon name="x" [size]="18" tone="text-subtle" />
+            <cog-icon name="gauge" [size]="18" tone="text-subtle" />
             <div>
               <div class="pricing__assurance-title">
-                {{ t('billing.pricing.assurances.noLockIn.title') }}
+                {{ t('billing.pricing.assurances.cap.title') }}
               </div>
-              <p>{{ t('billing.pricing.assurances.noLockIn.body') }}</p>
+              <p>{{ t('billing.pricing.assurances.cap.body') }}</p>
             </div>
           </div>
         </div>
@@ -209,6 +233,18 @@ export class PricingComponent {
   private readonly _route = inject(ActivatedRoute);
   public readonly billing = inject(BillingService);
 
+  private readonly injector = inject(Injector);
+  private readonly lang = inject(TranslocoService);
+  protected trustUrl() {
+    const lang = this.lang.getActiveLang();
+    return environment.marketingBaseUrl + (lang === 'en' ? '' : '/' + lang) + '/trust';
+  }
+  protected choose(plan: string) {
+    this.selected.set(plan);
+    afterNextRender(() => document.getElementById('checkout-plan')?.focus(), {
+      injector: this.injector,
+    });
+  }
   readonly selected = signal('');
   readonly interval = signal<BillingInterval>('monthly');
   protected readonly offers = OFFERS;

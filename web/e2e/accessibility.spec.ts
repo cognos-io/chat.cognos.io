@@ -1,5 +1,16 @@
 import { expect, test } from '@playwright/test';
 
+test('German help cards keep the reader in German', async ({ page }) => {
+  await page.goto('/de/docs');
+  const cards = page.locator('main a[href*="/docs/"]');
+  await expect(cards.first()).toBeVisible();
+  for (const href of await cards.evaluateAll((links) =>
+    links.map((a) => a.getAttribute('href')),
+  )) {
+    expect(href).toMatch(/^\/de\/docs\//);
+  }
+});
+
 test('skip link targets the main landmark on the homepage', async ({ page }) => {
   await page.goto('/');
 

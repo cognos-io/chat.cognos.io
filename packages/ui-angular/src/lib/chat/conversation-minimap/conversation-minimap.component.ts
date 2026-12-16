@@ -93,6 +93,9 @@ export interface MinimapTick {
     }
 
     .minimap__tick {
+      /* Anchor the preview to a stable hit area while the line grows on hover. */
+      --tick-expanded: 26px;
+      min-inline-size: calc(var(--tick-expanded) + 2 * var(--cog-space-050));
       display: flex;
       align-items: center;
       justify-content: flex-end;
@@ -116,12 +119,12 @@ export interface MinimapTick {
 
     .minimap__tick:hover .minimap__line,
     .minimap__tick:focus-visible .minimap__line {
-      width: 26px;
+      width: var(--tick-expanded);
       background: var(--cog-text-subtle);
     }
 
     .minimap__tick--active .minimap__line {
-      width: 26px;
+      width: var(--tick-expanded);
       background: var(--cog-text);
     }
 

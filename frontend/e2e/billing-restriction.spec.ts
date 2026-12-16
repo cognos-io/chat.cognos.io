@@ -128,12 +128,10 @@ test('authenticated user sees trial exhaustion feedback when billing blocks send
   await messagesLoaded;
 
   await expect(page.getByRole('heading', { name: 'Trial exhausted' })).toBeVisible();
-  await expect(
-    page.getByText('Get started by sending a message using the composer below.'),
-  ).toBeVisible();
+  await expect(page.getByPlaceholder('Write a message')).toBeVisible();
 
   const composer = page.getByLabel(
-    'Message Cognos — stored encrypted; sent to your provider to reply',
+    'Message Cognos - stored encrypted; sent to your provider to reply',
   );
   await composer.fill('This should be blocked by billing');
   await page.getByRole('button', { name: 'Send' }).click();

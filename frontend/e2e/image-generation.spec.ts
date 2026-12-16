@@ -199,7 +199,7 @@ test.describe('image generation', () => {
     await expect(page.getByRole('button', { name: 'Flash Image' })).toBeVisible();
 
     const composer = page.getByLabel(
-      'Message Cognos — stored encrypted; sent to your provider to reply',
+      'Message Cognos - stored encrypted; sent to your provider to reply',
     );
     await composer.fill('a watercolour fox in a top hat');
     await page.getByRole('button', { name: 'Send' }).click();

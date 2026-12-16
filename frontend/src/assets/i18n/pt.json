@@ -1,19 +1,19 @@
 {
   "account": {
     "redaction": {
-      "title": "Ocultação de dados pessoais",
+      "title": "Ocultar dados pessoais",
       "subtitle": "Deteta valores sensíveis (e-mails, IBANs, números de identificação, etc.) e substitui-os por marcadores antes de enviar as tuas mensagens aos fornecedores de IA. Ativado por predefinição.",
       "toggleLabel": "Ocultar valores sensíveis",
       "modeLabel": "Deteção",
       "modes": {
         "off": "Desativada",
-        "simple": "Simples (rápida)",
+        "simple": "Simples (email, telefone e mais)",
         "better": "Melhor (mais lenta)",
         "comprehensive": "Abrangente (envia dados aos servidores da Cognos)"
       },
       "on": "Ativado",
       "off": "Desativado",
-      "disabledNote": "A ocultação está desativada. As novas mensagens incluirão os valores sensíveis na íntegra. As conversas que já ocultaste permanecem protegidas."
+      "disabledNote": "A ocultação está desativada. As novas mensagens incluirão os valores sensíveis na íntegra. As conversas que já ocultaste permanecem protegidas. As conversas guardadas continuam cifradas mesmo sem ocultação."
     },
     "breadcrumbs": {
       "account": "Conta",
@@ -58,8 +58,8 @@
         "global": "Global"
       },
       "context": "{{ size }} de contexto",
-      "footnoteMany": "{{ count }} modelos adicionais são desbloqueados se alargares a tua região de processamento — continuam fornecedores sem retenção, continua encriptado.",
-      "footnoteOne": "{{ count }} modelo adicional é desbloqueado se alargares a tua região de processamento — continuam fornecedores sem retenção, continua encriptado.",
+      "footnoteMany": "Mais modelos ao alargar a região · {{ count }}",
+      "footnoteOne": "Mais modelos ao alargar a região · {{ count }}",
       "modelCount": "{{ count }} modelos",
       "modelsAvailable": "Modelos disponíveis",
       "modelsOf": "{{ eligible }} de {{ total }}",
@@ -70,29 +70,26 @@
         "eu": "UE",
         "global": "Global"
       },
-      "retentionBody": "Os fornecedores aprovados processam as tuas mensagens sob termos de não retenção e não treino, e a Cognos nunca armazena pedidos ou respostas em texto simples — o teu histórico de conversas é guardado encriptado. Esta definição apenas controla a jurisdição por onde passam as tuas mensagens enquanto um modelo responde, e quais modelos isso disponibiliza.",
-      "retentionTitle": "Sem retenção de texto simples — em todas as regiões",
-      "subtitle": "Escolhe onde as tuas mensagens podem ser processadas. Isto é a única coisa que altera quais modelos podes usar — não tem efeito sobre como as tuas conversas são armazenadas: o teu histórico é sempre guardado encriptado, nunca como texto simples.",
+      "retentionBody": "Escolhe onde o modelo funciona. Isto não altera o local onde as conversas são guardadas nem onde a Cognos processa os pedidos.",
+      "retentionTitle": "Região do modelo de IA",
+      "subtitle": "Escolhe onde podem ser executados os modelos de IA. A Cognos processa os pedidos em servidores na Alemanha e guarda as conversas cifradas na Europa.",
       "tiers": {
         "ch_only": {
-          "blurb": "Processado apenas em solo suíço — no local e na nuvem suíça.",
-          "name": "Apenas Suíça",
-          "note": "Residência mais rigorosa"
+          "blurb": "Usar apenas modelos de IA executados na Suíça.",
+          "name": "Apenas Suíça"
         },
         "eu": {
-          "blurb": "Processado na UE/EEE, no Reino Unido e na Suíça.",
-          "name": "Europa + Suíça + Reino Unido",
-          "note": "Alinhado com adequação"
+          "blurb": "Usa modelos alojados na UE, no EEE, no Reino Unido ou na Suíça.",
+          "name": "Europa + Suíça + Reino Unido"
         },
         "global": {
-          "blurb": "Processado em centros de dados verificados em todo o mundo, encaminhado para a região mais próxima.",
-          "name": "Global",
-          "note": "Todos os modelos"
+          "blurb": "Usa modelos aprovados em todo o mundo.",
+          "name": "Global"
         }
       },
       "title": "Processamento de dados",
       "showLess": "Mostrar menos",
-      "showMore": "Mostrar mais {{ count }}",
+      "showMore": "Mostrar mais ({{ available }} disponíveis, {{ locked }} bloqueados)",
       "hideModel": "Ocultar",
       "unhideModel": "Mostrar",
       "resetHidden": "Repor modelos ocultos",
@@ -253,7 +250,7 @@
     "register": {
       "creating": "A criar conta…",
       "haveAccount": "Já tens uma conta?",
-      "lead": "Começa com o teu e-mail e palavra-passe. Logo após o registo, a Cognos irá gerar uma Chave de Conta para o desbloqueio encriptado em novos dispositivos.",
+      "lead": "A palavra-passe permite iniciar sessão. A Chave de Conta abre as tuas conversas cifradas num novo dispositivo. Não a podemos recuperar.",
       "legalPrefix": "Ao criares uma conta, aceitas a nossa",
       "login": "Iniciar sessão",
       "passwordPlaceholder": "Pelo menos 12 caracteres",
@@ -270,7 +267,8 @@
         "rateLimit": "Demasiadas tentativas de registo. Aguarda alguns minutos e tenta novamente.",
         "network": "Não foi possível contactar o Cognos. Verifica a ligação e tenta novamente.",
         "server": "Não é possível criar a tua conta agora. Tenta novamente dentro de instantes."
-      }
+      },
+      "processing": "Para te responder, o Cognos e o fornecedor de IA leem a mensagem após a ocultação dos dados. As conversas guardadas são cifradas."
     },
     "reset": {
       "backToLogin": "Voltar ao início de sessão",
@@ -293,9 +291,10 @@
       "error": "Esse link de verificação não funcionou — pode ter expirado ou já ter sido utilizado.",
       "goToLogin": "Ir para o início de sessão",
       "missingToken": "Falta o token a este link de verificação. Volta a clicar no link do teu e-mail.",
-      "success": "O teu e-mail está verificado. Obrigado por confirmares.",
+      "success": "E-mail confirmado. Volta ao separador onde começaste para continuares a escrever.",
       "title": "Verifica o teu e-mail",
-      "verifying": "A verificar o teu e-mail…"
+      "verifying": "A verificar o teu e-mail…",
+      "openHere": "Abrir o Cognos aqui"
     },
     "mfa": {
       "totpPrompt": "Introduz o código de 6 dígitos da tua aplicação de autenticação.",
@@ -316,7 +315,7 @@
       "personalCap": "Limite de despesas pessoal",
       "poolCap": "Limite de despesas partilhado",
       "deferred": "Cobraremos {{amount}} sem impostos pela utilização adicional de meses anteriores quando o teu plano se renovar ou terminar.",
-      "capHelp": "O limite mensal aplica-se à utilização adicional antes de impostos. Introduz 0 para evitar extras. O limite bloqueia imagens, pesquisas na web e pedidos sem custo máximo conhecido.",
+      "capHelp": "Limita o gasto mensal extra antes de impostos. Define 0 € para evitar custos de utilização extra. O limite desativa imagens, pesquisa na Web e pedidos sem custo máximo conhecido.",
       "noCap": "A utilização adicional é faturada sem limite.",
       "currentCap": "Despesa adicional máxima de {{amount}} por mês.",
       "capLabel": "Limite mensal de utilização adicional (EUR)",
@@ -366,7 +365,8 @@
       "cancel": "Cancelar renovação",
       "resume": "Reativar renovação",
       "inactive": "Inativo",
-      "error": "Verifica os teus dados e o estado do pagamento antes de tentares novamente."
+      "error": "Verifica os teus dados e o estado do pagamento antes de tentares novamente.",
+      "preview": "Confirma o total antes de pagar. Vais introduzir os dados do cartão no site da Mollie."
     },
     "lock": {
       "body": "Os teus chats permanecem cifrados e legíveis. Escolhe um plano para voltares a enviar mensagens.",
@@ -486,13 +486,14 @@
         "title": "A ativar o teu plano…"
       },
       "assurances": {
-        "encrypted": {
-          "body": "Guardamos tokens de pagamento, nunca números de cartão.",
-          "title": "Faturação cifrada"
+        "payment": {
+          "body": "A Mollie trata dos pagamentos com cartão. A GoodVat ajuda-nos a calcular os impostos e a emitir faturas.",
+          "title": "Pagamento com a Mollie",
+          "beforeLaunch": "Quando os pagamentos estiverem disponíveis, a Mollie irá processar os pagamentos com cartão. A GoodVat irá calcular os impostos e emitir as faturas."
         },
-        "noLockIn": {
-          "body": "Muda de plano ou cancela nas definições quando quiseres.",
-          "title": "Sem fidelização"
+        "cap": {
+          "body": "Define um limite de 0 € para usares apenas o saldo incluído. Qualquer limite desativa também a pesquisa na Internet e a criação de imagens.",
+          "title": "Limita os custos adicionais"
         },
         "readable": {
           "body": "Mesmo que a tua subscrição termine, podes sempre ler e transferir as tuas conversas anteriores — só não podes enviar novas mensagens.",
@@ -505,7 +506,7 @@
         "text": "Preços em EUR acrescidos de IVA aplicável."
       },
       "guarantee": {
-        "body": "Não é o ideal para ti? Cancela quando quiseres — o teu plano continua ativo até ao fim do período pago. Pede um reembolso no prazo de 14 dias após um pagamento e devolvemos o valor por inteiro.",
+        "body": "Podes parar a renovação em Faturação. Para pedir um reembolso, contacta-nos nos 14 dias seguintes ao pagamento.",
         "title": "Prazo de reembolso de 14 dias"
       },
       "intervalAria": "Intervalo de faturação",
@@ -515,8 +516,8 @@
         "sendingPaused": "Envio em pausa",
         "trialUsedUp": "Créditos de teste esgotados"
       },
-      "subtitle": "A mesma privacidade em todos os planos. A faturação anual inclui dois meses grátis.",
-      "title": "Continua, em privado",
+      "subtitle": "As conversas guardadas são cifradas em todos os planos. Paga um ano pelo preço de dez meses.",
+      "title": "Escolhe o teu plano",
       "yearly": "Anual",
       "offers": {
         "personal": {
@@ -532,7 +533,7 @@
         },
         "pro": {
           "title": "Pro",
-          "tagline": "Tarefas recorrentes",
+          "tagline": "Para projetos em curso",
           "items": {
             "0": "15 € de utilização incluídos por mês",
             "1": "Sem limite de projetos ou personas personalizadas",
@@ -553,7 +554,7 @@
           "annual": "por ano · por lugar"
         }
       },
-      "rules": "O crédito é renovado mensalmente. Cobramos a utilização adicional todos os meses. Nos planos anuais, cobramos os valores mensais inferiores a 2 € quando o plano se renova ou termina. Preços sem IVA aplicável.",
+      "rules": "O saldo renova-se todos os meses. Cobramos a utilização adicional todos os meses. Nos planos anuais, cobramos os valores mensais inferiores a 2 € quando o plano se renova ou termina. Podes definir um limite em Faturação. Preços sem IVA.",
       "paused": "As compras ainda não estão disponíveis.",
       "limit": "Atingiste o limite do plano. Compara as funcionalidades incluídas.",
       "premium": "Esta funcionalidade está incluída no Pro e no Business.",
@@ -633,20 +634,21 @@
           "title": "Suporte a vários modelos"
         },
         "noRetention": {
-          "medium": "Encaminhamos apenas para fornecedores aprovados com termos de não retenção e não treino",
-          "small": "Apenas fornecedores aprovados",
-          "title": "Fornecedores sem retenção"
+          "medium": "A Cognos não usa as tuas conversas para treinar a IA. Consulta as condições de treino e conservação do fornecedor escolhido.",
+          "small": "Treino e conservação",
+          "title": "Treino e conservação"
         },
         "onlyYou": {
-          "medium": "O teu histórico de conversas é armazenado encriptado — só tu deténs as chaves para o desencriptar",
+          "medium": "O teu navegador abre a conversa guardada. Mesmo com a ocultação desativada, a Cognos não conserva uma cópia legível.",
           "small": "Tu deténs as chaves",
-          "title": "Só tu podes desencriptar"
+          "title": "Guarda a conversa e a chave."
         }
       }
     },
     "composer": {
       "redaction": {
-        "summary": "A ocultar {{ count }} valor(es) sensível(eis) antes de enviar",
+        "one": "{{ count }} dado oculto",
+        "summary": "{{ count }} dados ocultos",
         "none": "Enviar sem ocultação",
         "redact": "Ocultar",
         "showHighlight": "Mostrar o que será ocultado",
@@ -693,7 +695,7 @@
         }
       },
       "clearMessages": "Limpar todas as mensagens",
-      "encrypted": "Privado · não guardamos nenhuma cópia que possamos ler",
+      "encrypted": "O teu trabalho fica guardado com cifragem.",
       "label": "Escreve para o Cognos — guardado encriptado; enviado ao teu fornecedor para responder",
       "locked": {
         "body": "Podes ler tudo aqui. Escolhe um plano para enviares novas mensagens.",
@@ -702,7 +704,7 @@
         "title": "O envio está em pausa",
         "upgrade": "Atualizar plano"
       },
-      "placeholder": "Escreve com o Cognos",
+      "placeholder": "Escreve uma mensagem",
       "send": "Enviar",
       "stop": "Parar",
       "shortcutMac": "Enter para enviar · Shift + Enter para uma nova linha",
@@ -711,7 +713,7 @@
         "label": "Ferramentas",
         "webSearch": {
           "title": "Pesquisa na web",
-          "description": "O modelo pode procurar informação na web. A tua pergunta pode ser enviada a um motor de busca.",
+          "description": "Pesquisar só para esta mensagem. O motor de pesquisa pode guardar uma consulta baseada nesta conversa.",
           "unsupported": "Este modelo não consegue pesquisar na web. Escolhe outro modelo para a usar."
         },
         "documents": {
@@ -762,7 +764,7 @@
         "remove": "Remover {{ name }}",
         "unavailable": "Desbloqueia o teu cofre antes de anexares ficheiros",
         "tooMany": "Podes anexar até {{ max }} ficheiros",
-        "providerNotice": "Os ficheiros anexados são enviados ao fornecedor de IA quando usados",
+        "providerNotice": "Com a ocultação ativa, a IA recebe o texto extraído dos PDF. As imagens e os ficheiros originais podem mostrar dados pessoais.",
         "truncated": "Truncado",
         "truncatedHint": "Só a primeira parte deste ficheiro foi enviada à IA.",
         "dropHint": "Larga os ficheiros para anexar",
@@ -783,11 +785,19 @@
           "image_decode_failed": "Não foi possível ler esta imagem"
         },
         "imageNeedsVision": "{{ model }} não consegue ler imagens. Muda para um modelo com visão para anexares imagens.",
-        "fileNeedsFileModel": "{{ model }} não consegue ler ficheiros. Muda para um modelo compatível com ficheiros ou remove o ficheiro."
+        "fileNeedsFileModel": "{{ model }} não consegue ler ficheiros. Muda para um modelo compatível com ficheiros ou remove o ficheiro.",
+        "redaction": {
+          "checking": "A verificar texto…",
+          "checked": "Texto verificado · {{ count }} dados ocultados",
+          "unsupported": "Não é possível ocultar dados neste ficheiro",
+          "failed": "Falha ao verificar o ficheiro",
+          "skipped": "O texto será enviado sem ocultar dados",
+          "warning": "Só se verifica o texto extraído. Alguns dados sensíveis podem passar despercebidos."
+        }
       },
       "verify": {
-        "title": "Confirma o teu e-mail para começar a conversar",
-        "body": "Enviámos uma ligação para {{email}}. Abre-a para confirmar o teu endereço e depois podes começar a enviar mensagens.",
+        "title": "Confirma o teu e-mail para enviar mensagens",
+        "body": "Já podes escrever. Abre a ligação que enviámos para {{email}}.",
         "resend": "Reenviar e-mail",
         "resending": "A enviar…",
         "sent": "E-mail de confirmação enviado",
@@ -799,7 +809,13 @@
         "redactAndSend": "Ocultar e enviar",
         "sendAnyway": "Enviar mesmo assim",
         "cancel": "Continuar a editar"
-      }
+      },
+      "temporaryLabel": "Escreve para o Cognos · Temporária · Não fica no histórico · A Cognos e o fornecedor de IA leem a tua mensagem para responder.",
+      "shortcut": "{{ keys }} para enviar",
+      "options": "Opções da mensagem",
+      "detectionScope": "Para todas as mensagens novas",
+      "persona": "Perfil",
+      "simpleDetection": "Simples"
     },
     "conversation": {
       "drawerTitle": "Navegação",
@@ -809,24 +825,30 @@
     "empty": {
       "disappearingMessages": "Mensagens temporárias:",
       "disappearingOff": "Desativado",
-      "incognitoBody": "As mensagens ficam neste navegador e não são guardadas como conversa. A Cognos e o fornecedor selecionado continuam a processá-las de forma legível ao gerar cada resposta.",
+      "incognitoBody": "O Cognos processa as tuas mensagens na Alemanha e envia-as ao fornecedor de IA para cada resposta. Esta conversa não aparece no teu histórico.",
       "incognitoTitle": "Conversa temporária",
       "secureBody": "Começa por enviar uma mensagem através do campo abaixo.",
       "secureTitle": "Mensagens de IA seguras",
-      "temporaryChat": "Conversa temporária"
+      "temporaryChat": "Conversa temporária",
+      "saved": "Conversa guardada",
+      "noHistory": "Temporária · Não fica no histórico",
+      "live": "A Cognos e o fornecedor processam o texto visível para responder. As mensagens e respostas anteriores também podem ser enviadas.",
+      "outcomeTemp": "Esta conversa não aparece no teu histórico.",
+      "outcomeSaved": "A conversa guardada é cifrada.",
+      "lockWarning": "Ao bloquear, terminas esta conversa temporária. A próxima será guardada.",
+      "afterLock": "O bloqueio terminou a conversa temporária. A próxima será guardada."
     },
     "header": {
       "clearMessages": "Limpar mensagens",
       "delete": "Eliminar",
-      "deleteConfirm": "Tens a certeza de que queres eliminar esta conversa?",
-      "export": "Exportar",
+      "export": "Exportar toda a conversa",
       "menu": "Menu da conversa",
       "newChat": "Nova conversa",
       "rename": "Mudar o nome",
       "security": "Segurança e chaves",
-      "share": "Partilhar",
+      "share": "Partilhar toda a conversa",
       "shareProjectDisabled": "As conversas de um projeto não podem ser partilhadas através de uma ligação pública.",
-      "shareTitle": "Partilhar esta conversa",
+      "shareTitle": "Partilhar toda a conversa",
       "shared": "Partilhada",
       "sharedTitle": "Esta conversa está partilhada através de um link público — gerir a partilha",
       "temporaryChat": "Conversa temporária",
@@ -931,7 +953,6 @@
     },
     "list": {
       "delete": "Eliminar",
-      "deleteConfirm": "Tens a certeza de que pretendes eliminar esta conversa?",
       "edit": "Editar",
       "newChat": "Nova conversa",
       "newChatLockedTitle": "Escolhe um plano para iniciares uma nova conversa",
@@ -989,8 +1010,8 @@
         "removed": "Ficheiro removido",
         "private": "Ficheiro privado anexado"
       },
-      "encrypted": "Encriptado",
-      "encryptedWithTime": "Encriptado · {{ time }}",
+      "encrypted": "Conversa guardada e cifrada",
+      "encryptedWithTime": "Conversa guardada e cifrada · {{ time }}",
       "keep": "Manter esta mensagem temporária",
       "reasoningShow": "Mostrar raciocínio",
       "reasoningHide": "Ocultar raciocínio",
@@ -1006,7 +1027,12 @@
         "open": "Abrir fonte",
         "marker": "Fonte {{ number }}: {{ domain }}",
         "webResult": "Fonte web"
-      }
+      },
+      "copyReply": "Copiar resposta",
+      "more": "Mais",
+      "downloadReply": "Descarregar resposta",
+      "sentActions": "Ações da mensagem",
+      "replyActions": "Ações da resposta"
     },
     "models": {
       "costTier": {
@@ -1188,7 +1214,7 @@
     "privacy": {
       "title": "Privacidade e segurança",
       "seeDetails": "Ver detalhes de privacidade",
-      "receipt": "Processado por {{model}} · gateway {{region}} · guardado cifrado · não usado para treino · eliminação automática: {{retention}}",
+      "receipt": "{{model}} · Região do modelo de IA {{region}} · guardado cifrado · eliminação automática: {{retention}}",
       "gateway": {
         "ch_only": "Suíça",
         "eu": "UE",
@@ -1200,16 +1226,16 @@
       },
       "items": {
         "stored": {
-          "title": "Cifrado neste dispositivo",
-          "copy": "As mensagens são seladas no teu navegador antes de serem guardadas. Não guardamos nenhuma cópia que possamos ler."
+          "title": "Conversa guardada e cifrada",
+          "copy": "O teu navegador abre a conversa guardada. Mesmo com a ocultação desativada, a Cognos não conserva uma cópia legível."
         },
         "readable": {
-          "title": "Só tu as podes ler",
-          "copy": "A decifração acontece no teu dispositivo — ou nos dispositivos das pessoas com quem partilhas explicitamente."
+          "title": "Quem pode ler esta mensagem?",
+          "copy": "Tu e as pessoas com quem partilhas a conversa podem abrir as mensagens guardadas nos respetivos dispositivos."
         },
         "training": {
-          "title": "Não usado para treino",
-          "copy": "Os fornecedores aprovados respondem sob condições sem retenção e sem treino. As tuas conversas nunca se tornam dados de treino."
+          "title": "Treino e conservação",
+          "copy": "A Cognos não usa as tuas conversas para treinar a IA. Consulta as condições de treino e conservação do fornecedor escolhido."
         },
         "search": {
           "title": "A pesquisa é local",
@@ -1217,32 +1243,55 @@
         }
       },
       "caveat": {
-        "title": "A única ressalva honesta",
-        "copy": "Para gerar uma resposta, o modelo tem de ler a tua mensagem em texto simples — durante o momento em que é executado, na região que escolheres. Voltamos a cifrar a resposta assim que é gerada e não guardamos o texto simples."
+        "title": "Como é gerada a resposta",
+        "copy": "O Cognos trata os pedidos na Alemanha. A região indicada na ficha do modelo não confirma o servidor usado."
       },
       "flow": {
         "device": "O teu dispositivo",
-        "encrypted": "Cifrado",
-        "reencrypted": "Novamente cifrado",
-        "compute": "Texto simples · transitório"
+        "encrypted": "Mensagem",
+        "reencrypted": "Resposta",
+        "compute": "Modelo de IA",
+        "germany": "Alemanha"
       },
       "rows": {
         "model": "Modelo",
-        "region": "Região",
-        "autoDelete": "Eliminação automática"
+        "region": "Região indicada do modelo",
+        "autoDelete": "Eliminação automática",
+        "allowed": "Regiões permitidas para modelos"
       },
       "keysLabel": "As tuas chaves",
       "deviceKey": "Chave do dispositivo",
       "verified": "Verificada",
       "links": {
         "security": "Como mantemos a tua privacidade",
-        "subprocessors": "Quem processa os teus dados"
-      }
+        "subprocessors": "Tratamento de dados"
+      },
+      "temporaryReceipt": "{{model}} · Região do modelo de IA {{region}} · Temporária · Não fica no histórico"
     },
     "bookmark": {
       "save": "Guardar nos marcadores",
       "saved": "Guardado nos marcadores",
       "saveError": "Não foi possível guardar o marcador. Tenta novamente."
+    },
+    "deleteChat": {
+      "title": "Eliminar «{{ title }}»?",
+      "body": "Esta conversa será eliminada permanentemente. Os ficheiros carregados ficam na tua biblioteca, incluindo os que usas noutras conversas.",
+      "manage": "Gerir ficheiros",
+      "confirm": "Eliminar conversa",
+      "deleted": "Conversa eliminada"
+    },
+    "discardDraft": "Sair desta conversa? Vais perder o texto que ainda não enviaste.",
+    "preview": {
+      "title": "Pré-visualizar mensagem e ficheiros",
+      "on": "Ocultação ativa",
+      "off": "Ocultação inativa",
+      "message": "Ver rascunho",
+      "draftScope": "Esta pré-visualização mostra o novo rascunho. O fornecedor também pode receber mensagens e respostas anteriores, memórias e conteúdo relevante de ficheiros. A Cognos e o fornecedor podem ler o texto visível. Verifica nomes e valores antes de enviar. Abre uma nova conversa para excluir as mensagens anteriores.",
+      "offScope": "A ocultação está desativada. O Cognos e o fornecedor de IA podem ler toda a mensagem. Revê a mensagem antes de a enviares. Também podem ser enviadas mensagens e respostas anteriores e conteúdo relevante de ficheiros. As conversas guardadas continuam cifradas mesmo sem ocultação.",
+      "scope": "Pré-visualização local da mensagem e do texto extraído. Ainda não foram enviados ao modelo. Os códigos podem mudar. Verifica se ficaram dados por ocultar. As mensagens anteriores e as instruções do sistema ficam de fora. Também podem ser enviadas mensagens e respostas anteriores e conteúdo relevante de ficheiros.",
+      "filename": "Nome enviado em vez do nome original do ficheiro",
+      "binary": "A imagem ou o ficheiro original são incluídos. Esta pré-visualização não permite ver nem ocultar o conteúdo.",
+      "failed": "Pré-visualização indisponível. Fecha a janela e verifica a mensagem antes de enviares."
     }
   },
   "a11y": {
@@ -1257,7 +1306,8 @@
     "branchVersions": "{{ count }} versões",
     "removeAttachment": "Remover anexo",
     "encryptingOnDevice": "A encriptar neste dispositivo",
-    "encryptRetry": "Não foi possível encriptar — toca para tentar novamente"
+    "encryptRetry": "Não foi possível encriptar — toca para tentar novamente",
+    "skipToMessage": "Saltar para a caixa de mensagem"
   },
   "common": {
     "cancel": "Cancelar",
@@ -1287,7 +1337,7 @@
     "rename": "Renomear",
     "renameSave": "Guardar",
     "remove": "Remover",
-    "removeConfirm": "Remover este ficheiro da tua biblioteca? As conversas que o usaram mostrarão «Ficheiro removido».",
+    "removeConfirm": "Nas conversas que usavam este ficheiro aparecerá «Ficheiro removido».",
     "download": "Transferir",
     "usedIn": "Usado em {{ count }} conversas",
     "usedInEmpty": "Ainda não usado em nenhuma conversa",
@@ -1318,7 +1368,11 @@
       "empty": "Ainda não há ficheiros na tua biblioteca",
       "cancel": "Cancelar",
       "attachSelected": "Anexar ({{ count }})"
-    }
+    },
+    "removeTitle": "Remover {{ name }}?",
+    "removeFile": "Remover ficheiro",
+    "reviewUnused": "Ver ficheiros sem uso",
+    "removed": "Ficheiro removido da biblioteca"
   },
   "dialogs": {
     "confirm": {
@@ -1351,7 +1405,7 @@
     "share": {
       "redaction": {
         "heading": "Valores sensíveis",
-        "redactedLabel": "Partilhar apenas a conversa ocultada",
+        "redactedLabel": "Ocultar os dados sensíveis em toda a conversa",
         "redactedHint": "Os leitores podem decifrar a conversa, mas os valores sensíveis permanecem como marcadores de posição.",
         "recommended": "Recomendado",
         "sensitiveLabel": "Incluir valores sensíveis",
@@ -1381,32 +1435,27 @@
     "vaultPassword": {
       "accountKey": "Chave de Conta",
       "accountKeyRequired": "A Chave de Conta é obrigatória",
-      "acknowledge": "Copiei a minha Chave de Conta para um local seguro e compreendo que, se a perder, a Cognos não conseguirá recuperar as minhas conversas encriptadas.",
-      "acknowledgeRequired": "Confirma que copiaste a tua Chave de Conta e que aceitas o risco de recuperação.",
-      "saveFirstHint": "Copia primeiro a tua Chave de Conta ou transfere o kit de emergência — não a poderás ver novamente.",
-      "copiedMsg": "Guarda-a num local seguro antes de continuares.",
+      "acknowledge": "Guardei a minha Chave de Conta",
+      "saveFirstHint": "Copia a tua chave ou descarrega o kit de emergência.",
+      "copiedMsg": "Cola-a num gestor de palavras-passe antes de continuares.",
       "copiedTitle": "Chave de Conta copiada",
       "copyAccountKey": "Copiar Chave de Conta",
-      "copyFailedMsg": "Seleciona e guarda a Chave de Conta manualmente antes de continuares.",
+      "copyFailedMsg": "Tenta novamente ou descarrega o kit de emergência.",
       "copyFailedTitle": "Não foi possível copiar a Chave de Conta",
-      "createBackup": "Criar cópia de segurança encriptada",
+      "createBackup": "Concluir configuração",
       "downloadKit": "Transferir kit de emergência",
       "hide": "Ocultar",
-      "kitDownloadedMsg": "Guarda o ficheiro num local seguro antes de continuares.",
-      "kitDownloadedTitle": "Kit de emergência transferido",
-      "lockedBadge": "Bloqueada",
-      "lockedBody": "Desbloqueia para continuar. Este bloqueio apenas limpa o acesso de confiança local e não termina a tua sessão.",
-      "lockedOnDevice": "Conta bloqueada neste dispositivo",
+      "kitDownloadedMsg": "Procura cognos-emergency-kit.txt nas Descargas e guarda o ficheiro num local seguro.",
+      "kitDownloadedTitle": "Transferência do Kit de Emergência iniciada",
+      "lockedBody": "A tua sessão continua aberta neste dispositivo.",
       "logOut": "Terminar sessão",
-      "newIntro": "O Cognos gerou uma Chave de Conta única para esta cópia de segurança encriptada. Guarda-a agora. É a única coisa que pode desencriptar os teus dados — a tua palavra-passe apenas te autentica, e um novo dispositivo só precisa desta Chave de Conta.",
-      "newWarning": "Mantém esta Chave de Conta privada — qualquer pessoa que a tenha pode desencriptar os teus dados. O Cognos nunca armazena a Chave de Conta em texto simples, por isso, se a perderes, os teus dados não poderão ser recuperados.",
+      "newIntro": "Mantém a chave em segredo. Se a perderes, o Cognos não conseguirá recuperar as tuas conversas.",
       "show": "Mostrar",
-      "titleLocked": "Conta bloqueada",
-      "titleNew": "Protege a tua cópia de segurança encriptada",
-      "titleUnlock": "Desbloquear cópia de segurança",
-      "unlockBackup": "Desbloquear cópia de segurança encriptada",
+      "titleNew": "Guarda a tua Chave de Conta",
+      "titleUnlock": "Desbloqueia as tuas conversas",
+      "unlockBackup": "Desbloquear conversas",
       "unlockBody": "Depois de desbloqueares, este navegador permanece desbloqueado entre atualizações e novos separadores. Precisarás novamente da tua Chave de Conta depois de bloqueares a conta, terminares sessão ou limpares o armazenamento do navegador.",
-      "unlockIntro": "Introduz a tua Chave de Conta para desbloqueares este dispositivo.",
+      "unlockIntro": "Introduz a tua Chave de Conta.",
       "kit": {
         "title": "KIT DE EMERGÊNCIA COGNOS",
         "intro": "A tua Chave de Conta é a única coisa que pode desbloquear os teus dados.\nGuarda-a num local seguro e privado — num gestor de palavras-passe, ou impressa e\nfechada à chave. Quem a tiver consegue ler as tuas conversas.",
@@ -1416,7 +1465,8 @@
         "lose": "Se a perderes:\n- Não guardamos nenhuma cópia da tua Chave de Conta, por isso os teus dados não podem ser recuperados.",
         "footer": "Cognos · https://cognos.io"
       },
-      "cantFindKey": "Não encontras a tua Chave de Conta? Procura o ficheiro cognos-emergency-kit.txt que guardaste quando te registaste."
+      "cantFindKey": "Não encontras a tua Chave de Conta? Procura o ficheiro cognos-emergency-kit.txt que guardaste quando te registaste.",
+      "backupHint": "O Cognos guarda uma cópia de segurança cifrada da chave das tuas conversas. Só a tua chave de conta permite abri-la num novo dispositivo."
     },
     "retention": {
       "title": "Eliminar esta conversa automaticamente",
@@ -1695,10 +1745,8 @@
         "description": "A tua Chave de Conta desbloqueia os teus dados encriptados. Transfere uma nova cópia do teu Kit de Emergência ou copia a chave enquanto os teus dados estão desbloqueados.",
         "download": "Transferir Kit de Emergência",
         "copy": "Copiar Chave de Conta",
-        "lockedTitle": "Desbloqueia para gerir as tuas chaves",
-        "lockedBody": "Os teus dados estão bloqueados neste dispositivo. Desbloqueia-os primeiro e depois podes transferir aqui o teu Kit de Emergência.",
-        "unavailableTitle": "A tua Chave de Conta não é guardada neste dispositivo",
-        "unavailableBody": "Para tua segurança, nunca guardamos uma cópia da tua Chave de Conta depois de desbloqueares. Mantém o Kit de Emergência que guardaste quando te registaste — é a única forma de desbloquear os teus dados num novo dispositivo.",
+        "unavailableTitle": "Este dispositivo não guarda a tua Chave de Conta.",
+        "unavailableBody": "Procura o Kit de Emergência que guardaste ao registares-te ou consulta o teu gestor de palavras-passe.",
         "copiedToast": "Chave de Conta copiada",
         "downloadedToast": "Kit de Emergência transferido"
       },
@@ -1773,38 +1821,36 @@
   },
   "adoption": {
     "welcome": {
-      "eyebrow": "Começa em privado",
-      "title": "O que gostarias de fazer primeiro?",
-      "body": "Escolhe um ponto de partida ou ignora este passo e escreve a tua própria mensagem.",
+      "eyebrow": "Nova conversa",
+      "title": "O que queres escrever?",
+      "body": "As conversas guardadas continuam cifradas mesmo sem ocultação.",
       "import": "Trazer conversas existentes",
       "privacy": "Rever os controlos de privacidade",
-      "skip": "Ignorar por agora"
+      "skip": "Ignorar por agora",
+      "change": "Mudar sugestão"
     },
     "starters": {
       "think": {
-        "title": "Pensar em algo em privado",
+        "title": "Pensar em conjunto",
         "description": "Analisa uma decisão, uma pergunta de cada vez.",
-        "prompt": "Ajuda-me a pensar numa decisão. Faz uma pergunta de cada vez e não pressuponhas detalhes que eu não tenha partilhado."
+        "prompt": "Que decisão estás a ponderar?"
       },
       "draft": {
-        "title": "Redigir ou melhorar algo",
-        "description": "Cria um texto claro para o respetivo público.",
-        "prompt": "Ajuda-me a redigir ou melhorar um texto. Pergunta para quem é, o que precisa de alcançar e que tom pretendo."
+        "title": "Escrever um email",
+        "description": "Pede informações sobre uma fatura ou responde a um cliente.",
+        "prompt": "A quem escreves e o que queres dizer?"
       },
       "plan": {
-        "title": "Planear os meus próximos passos",
+        "title": "Planear os próximos passos",
         "description": "Transforma um objetivo num plano prático e realista.",
-        "prompt": "Ajuda-me a transformar um objetivo em próximos passos práticos. Pergunta primeiro pelo meu prazo e pelas minhas limitações."
+        "prompt": "O que queres alcançar e até quando?"
       }
     },
     "trust": {
       "title": "Antes de enviares:",
-      "persisted": "A tua Conversation é guardada cifrada. Para gerar uma resposta, a Cognos e o Provider selecionado processam as Messages de forma legível durante o pedido.",
+      "persisted": "As conversas guardadas estão cifradas. Não mantemos nenhuma cópia que possamos ler.",
       "learnMore": "Como funciona",
-      "detail": "Depois de a resposta ser gerada, o conteúdo das Messages é cifrado para ser guardado. Usa Redaction antes de enviar se quiseres substituir neste dispositivo os valores sensíveis detetados."
-    },
-    "a11y": {
-      "starterAdded": "O texto inicial foi adicionado ao campo de mensagem. Revê-o antes de enviares."
+      "detail": "Escolhe apenas modelos suíços ou permite a Europa, incluindo o Reino Unido. Os modelos globais são opcionais. O teu dispositivo pode ocultar os dados detetados antes do envio. Confirma a pré-visualização, pois alguns podem passar despercebidos."
     },
     "habit": {
       "title": "A tua primeira semana com a Cognos",
@@ -1943,7 +1989,7 @@
     },
     "invites": {
       "heading": "Convidar um membro",
-      "subtitle": "Envia um convite para aderir a esta organização.",
+      "subtitle": "Quem tiver a ligação pode usá-la uma vez, mesmo que tenha sido reencaminhada.",
       "tokenHeading": "Ligação de convite criada",
       "tokenBody": "Copia e partilha esta ligação agora. Nunca mais será mostrada.",
       "linkInstructions": "Envia esta ligação ao teu colega. Quando iniciar sessão (ou criar uma conta) e a abrir, junta-se à tua organização.",
@@ -1951,10 +1997,10 @@
       "copy": "Copiar",
       "done": "Concluído",
       "emailLabel": "Endereço de e-mail",
-      "emailHint": "Opcional. Deixa em branco para criar uma ligação partilhável.",
+      "emailHint": "Separa os endereços com vírgulas ou espaços. O Cognos envia uma ligação diferente por e-mail a cada pessoa. Quem tiver a ligação pode usá-la uma vez.",
       "roleLabel": "Função",
-      "roleHint": "Os membros usam os modelos e projetos da organização. Os administradores também podem gerir membros, convites e faturação.",
-      "projectsHint": "O acesso aos projetos é concedido após a aceitação, não aqui.",
+      "roleHint": "Os membros podem usar os modelos da organização. Os administradores também gerem os membros, os convites, a faturação e o acesso aos projetos.",
+      "projectsHint": "A adesão não dá acesso às conversas privadas nem aos projetos pessoais de outras pessoas, nem às conversas existentes dos projetos. Após a aceitação, o proprietário ou um administrador da organização que consiga abrir o projeto pode partilhar as conversas em Membros → Adicionar membro.",
       "submit": "Criar convite",
       "createError": "Não foi possível criar o convite. Tenta novamente.",
       "copiedToast": "Ligação copiada para a área de transferência",
@@ -1971,7 +2017,19 @@
       "revokeSuffix": "Revogar convite para {{ email }}",
       "revokeConfirm": "Tens a certeza de que queres revogar este convite? O token deixará de funcionar.",
       "revokedToast": "Convite revogado",
-      "revokeError": "Não foi possível revogar o convite. Tenta novamente."
+      "revokeError": "Não foi possível revogar o convite. Tenta novamente.",
+      "openProjects": "Abrir os projetos de {{ org }}",
+      "method": "Método de convite",
+      "byEmail": "Convidar por e-mail",
+      "byLink": "Criar link de convite",
+      "linkHint": "Qualquer pessoa com o link pode usá-lo uma vez. O novo link substitui o anterior sem endereço.",
+      "invalid": "Introduz um endereço de e-mail válido.",
+      "remove": "Remover {{ email }}",
+      "partial": "Faltam criar alguns convites. Seleciona «Concluído» para tentares novamente com os restantes endereços.",
+      "send": "Enviar convite",
+      "sendMany": "Enviar {{ count }} convites",
+      "sent": "Convite enviado para {{ email }}.",
+      "unsent": "Não foi possível enviar o email para {{ email }}. Copia esta ligação antes de terminares. Não voltará a aparecer."
     },
     "billing": {
       "heading": "Faturação e utilização",
@@ -2117,5 +2175,111 @@
       "genericOrg": "a tua organização",
       "backToChat": "Voltar aos teus chats"
     }
+  },
+  "review": {
+    "open": "Rever",
+    "title": "Rever antes de enviar",
+    "off": "Ocultação desativada",
+    "count": "Mensagens anteriores incluídas · {{ count }}",
+    "none": "Sem mensagens anteriores",
+    "changed": "O pedido mudou. Revê a nova pré-visualização antes de enviar.",
+    "visible": "Deixaste alguns dados detetados visíveis. Revê-os antes de enviar.",
+    "contacts": "Ocultar dados de contacto",
+    "hide": "Ocultar {{ value }}",
+    "all": "Com contexto",
+    "only": "Só o rascunho",
+    "excluded": "Só neste pedido ficam de fora as mensagens anteriores, a memória, os ficheiros e as instruções do projeto. As instruções do assistente abaixo continuam em vigor.",
+    "draft": "A tua mensagem",
+    "you": "Tu",
+    "reply": "Assistente",
+    "memory": "Memória e resumo",
+    "noExtra": "Sem memória nem ficheiros",
+    "instructions": "Instruções exatas",
+    "image": "Este pedido gera uma imagem. O modelo pode usar apenas a descrição.",
+    "cognos": "Cognos (Alemanha)",
+    "region": "Região do modelo",
+    "eu": "Europa",
+    "global": "Todo o mundo",
+    "ch_only": "Suíça",
+    "process": "Estes serviços processam o texto visível para te responder.",
+    "search": "A pesquisa na Web está ativa. O serviço pode guardar pesquisas baseadas nesta conversa.",
+    "noSearch": "Pesquisa na Web desativada",
+    "retention": "O que o fornecedor guarda",
+    "terms": "O fornecedor que aloja o modelo e as ferramentas têm regras próprias de conservação.",
+    "scope": "Para o título, o modelo pode voltar a receber a primeira mensagem. Para um resumo, pode receber mensagens anteriores. É usado o modelo escolhido nesse momento.",
+    "always": "Rever cada mensagem",
+    "edit": "Editar",
+    "sent": "Informações da mensagem enviada",
+    "received": "Informações da resposta",
+    "sentBody": "A tua mensagem antes de o navegador repor os dados ocultos",
+    "receivedBody": "Resposta antes de o navegador repor os dados ocultos",
+    "historical": "Só vês a mensagem original e os dados registados. O contexto anterior e o conteúdo dos ficheiros não são copiados para aqui.",
+    "missing": "Não foram registados detalhes do pedido para esta mensagem.",
+    "files": "Ficheiros · {{ count }}",
+    "used": "Inclui memória ou resumo",
+    "searchUsed": "Pesquisa na Web permitida",
+    "attached": "Anexos · {{ count }}",
+    "reasoning": "Raciocínio",
+    "empty": "Esta mensagem não contém texto",
+    "previewDetails": "Texto exato das mensagens",
+    "reviewNote": "Revê o texto visível. Os códigos substituem os dados ocultos.",
+    "info": "Info",
+    "limited": "Só nesta resposta ficam de fora as mensagens anteriores, a memória, os ficheiros e as instruções do projeto."
+  },
+  "checks": {
+    "title": "Confiança e privacidade",
+    "checked": "Privacidade do texto verificada",
+    "unknown": "Verificações de privacidade incompletas",
+    "warning": "O conteúdo pode ser registado, guardado ou usado para treino",
+    "logging": "Registo de conteúdo na Requesty",
+    "retention": "Conservação pelo fornecedor",
+    "training": "Treino com o teu conteúdo",
+    "missing": "Por confirmar",
+    "api": "Consulta à API da Requesty",
+    "review": "Revisão das definições da organização e das condições do fornecedor pela Cognos",
+    "limit": "Estas verificações só abrangem as definições de texto e não comprovam a eliminação. As ferramentas, os ficheiros e as imagens têm regras próprias.",
+    "loggingOff": "Desativado",
+    "retentionOff": "Zero dias",
+    "trainingOff": "Excluído",
+    "loggingOn": "Ativado",
+    "retentionOn": "Conteúdo guardado",
+    "trainingOn": "Permitido",
+    "stop": "Verificações incompletas. Remove os dados confidenciais.",
+    "switch": "Escolher um modelo verificado"
+  },
+  "processing": {
+    "chain": "Quem processa o teu texto",
+    "contract": "Retenção zero por contrato",
+    "reviewed": "Revisto",
+    "unknownHost": "Fornecedor por confirmar",
+    "blocked": "É necessário rever o contrato e concluir as verificações de privacidade.",
+    "requesty": "Envia o texto visível ao fornecedor do modelo. Regista o número de tokens e o custo. Não envies dados de menores, identificadores oficiais ou dados de cartões de pagamento através da Requesty (§ 8.3).",
+    "infomaniak": "Processa pedidos na Suíça. As condições excluem o treino e permitem registos para faturação e funcionamento.",
+    "vertex": "A Google aplica regras distintas à cache, ao controlo de abusos e à pesquisa.",
+    "azure": "Consoante a configuração, a Microsoft pode guardar conteúdo sinalizado para investigar abusos.",
+    "bedrock": "A conservação na AWS depende do modelo e das definições regionais da conta.",
+    "nebius": "A Nebius oferece processamento sem retenção. A cobertura depende do contrato.",
+    "inceptron": "A Inceptron elimina o conteúdo após o processamento, salvo se o cliente ativar a retenção temporária para diagnóstico.",
+    "mistral": "A Mistral oferece retenção zero mediante aprovação para certas API. Os ficheiros guardados e os agentes ficam de fora. O treino é configurado à parte.",
+    "scope": "Só para o texto das mensagens e respostas. Cada empresa exige uma revisão contratual própria."
+  },
+  "evidence": {
+    "contractual": "Proteção contratual",
+    "policy": "Política do fornecedor confirmada",
+    "pending": "A aguardar confirmação",
+    "contractualDetail": "Verificámos as definições e os contratos de cada fornecedor. Excluem a conservação dos textos após o tratamento e a sua utilização para treino.",
+    "policyDetail": "As políticas e as definições verificadas indicam que os textos não são conservados nem usados para treino. Estamos a confirmar a cobertura contratual.",
+    "pendingDetail": "Estamos a reunir a documentação destes fornecedores. Podes consultar as condições disponíveis abaixo.",
+    "outside": "Este pedido inclui outros elementos. As verificações abrangem apenas o texto.",
+    "scope": "Este relatório abrange o texto e as respostas dos fornecedores escolhidos. Os registos de utilização e faturação são tratados à parte.",
+    "note": "O relatório reúne a informação disponível para a Cognos. As ligações remetem para as condições atuais. Não comprova o percurso real dos dados nem a sua eliminação.",
+    "download": "Descarregar relatório de tratamento",
+    "statement": "Relatório de tratamento",
+    "generated": "Gerado em",
+    "history": "No momento desta mensagem",
+    "model": "Modelo",
+    "region": "Região do modelo",
+    "until": "Verificação válida até",
+    "policyReview": "Política verificada"
   }
 }

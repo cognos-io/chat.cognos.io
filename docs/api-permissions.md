@@ -70,7 +70,7 @@ security decision - keep it short.
 | GET    | `/api/v1/public/conversations/{token}/messages`                        | share token                                           | `public_shares_api_test.go`      |
 | GET    | `/api/v1/public/conversations/{token}/messages/{messageID}/attachment` | share token + message∈conversation                    | `public_shares_api_test.go`      |
 | GET    | `/api/v1/public/conversations/{token}/redaction-entries`               | share token (include-sensitive only)                  | `public_redaction_share_test.go` |
-| GET    | `/api/v1/public/models`                                                | none (id→name catalogue)                              | `models_api_test.go`             |
+| GET    | `/api/v1/public/models`                                                | none (names or public trust projection)               | `models_api_test.go`             |
 | POST   | `/webhooks/mollie`                                                     | form ID, re-fetch known payment and match saved order | `billing-api.spec.ts`            |
 | POST   | `/api/v1/auth/mfa/totp`, `/recovery`                                   | one-time `mfaSessionId` proof + cooldown              | `mfa_complete_test.go`           |
 

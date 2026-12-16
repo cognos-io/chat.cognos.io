@@ -210,7 +210,7 @@ test('selecting message text adds it to conversation memory and injects it on th
 
   // The pinned snippet is now injected as context_summary on the next send.
   const composer = page.getByLabel(
-    'Message Cognos — stored encrypted; sent to your provider to reply',
+    'Message Cognos - stored encrypted; sent to your provider to reply',
   );
   await composer.fill('Remind me what I like');
   await page.getByRole('button', { name: 'Send' }).click();

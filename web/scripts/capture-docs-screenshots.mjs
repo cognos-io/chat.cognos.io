@@ -114,7 +114,7 @@ async function run(lang) {
   await p.locator('input[type=email]').first().fill(EMAIL);
   await p.locator('input[type=password]').first().fill(PASSWORD);
   await p.getByRole('button', { name: /log in|sign in/i }).click();
-  await p.getByText(/Unlock backup/i).waitFor({ timeout: 20000 });
+  await p.getByText(/Unlock your chats/i).waitFor({ timeout: 20000 });
   if (lang === 'en') { try { await p.locator('[role=dialog]').first().screenshot({ path: out('unlock-dialog.png') }); ok.push('unlock-dialog'); } catch { fail.push('unlock-dialog'); } }
   const ki = p.locator('#account-key');
   await ki.evaluate((el) => el.removeAttribute('readonly'));
@@ -215,7 +215,7 @@ async function run(lang) {
     await kp.locator('input[type=email]').first().fill(`docs-shot-${Date.now()}@example.com`);
     await kp.locator('input[type=password]').first().fill('DocsKit-2026-Cognos!');
     await kp.getByRole('button', { name: /create account/i }).click();
-    await kp.getByText(/Secure your encrypted backup/i).waitFor({ timeout: 20000 }); await kp.waitForTimeout(500);
+    await kp.getByText(/Save your Account Key/i).waitFor({ timeout: 20000 }); await kp.waitForTimeout(500);
     await kp.evaluate(() => document.querySelectorAll('code, pre, [class*="key"], [class*="mono"]').forEach((n) => { if ((n.textContent || '').trim().length >= 16) n.style.filter = 'blur(7px)'; }));
     await kp.waitForTimeout(150);
     await kp.locator('[role=dialog]').first().screenshot({ path: out('emergency-kit-dialog.png') });

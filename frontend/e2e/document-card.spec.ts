@@ -119,7 +119,7 @@ const seedEmptyMessages = (page: Page, conversationId: string) =>
   );
 
 const composerLabel =
-  'Message Cognos — stored encrypted; sent to your provider to reply';
+  'Message Cognos - stored encrypted; sent to your provider to reply';
 
 // The reply fixture from spec's own example: prose, a `<cog-doc>` block
 // (docx, titled, with a page-number footer) containing a heading, a paragraph

@@ -174,7 +174,7 @@ test('composer reasoning-effort selector defaults, switches, and is sent with th
 
   // Send and confirm the chosen effort travelled with the completion request.
   const composer = page.getByLabel(
-    'Message Cognos — stored encrypted; sent to your provider to reply',
+    'Message Cognos - stored encrypted; sent to your provider to reply',
   );
   await composer.fill('Think hard about this');
   await page.getByRole('button', { name: 'Send' }).click();

@@ -228,17 +228,14 @@ test.describe('persona walkthrough: Sophie — team lead / org Owner', () => {
           // Role group is an accessible group of pressable chips.
           const roleGroup = page.getByRole('group', { name: 'Role' });
           await expect.soft(roleGroup).toBeVisible();
-          await page.getByRole('button', { name: 'Create invite' }).click();
+          await page
+            .getByRole('button', { name: 'Send invitation', exact: true })
+            .click();
 
-          await expect(page.getByText('Invite link created')).toBeVisible();
+          // The isolated stack has no SMTP transport. Manual sharing is available.
           await expect(
             page.getByText(
-              'Copy and share this link now. It will never be shown again.',
-            ),
-          ).toBeVisible();
-          await expect(
-            page.getByText(
-              'Send this link to your colleague. When they sign in (or create an Account) and open it, they join your Organisation.',
+              /Email could not be sent.*Copy this link before selecting Done/,
             ),
           ).toBeVisible();
           const linkField = page.getByRole('textbox', { name: 'Invite link' });

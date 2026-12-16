@@ -169,7 +169,7 @@ test('a manually redacted value is auto-redacted in later messages', async ({
   await expect(page.getByRole('button', { name: 'EU Model' })).toBeVisible();
 
   const composer = page.getByLabel(
-    'Message Cognos — stored encrypted; sent to your provider to reply',
+    'Message Cognos - stored encrypted; sent to your provider to reply',
   );
 
   // Message 1: manually redact "Acme Corp".

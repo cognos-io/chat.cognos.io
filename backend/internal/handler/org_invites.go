@@ -8,12 +8,15 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"net/mail"
+	"net/url"
 	"strings"
 	"time"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/apis"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/mailer"
 
 	"github.com/cognos-io/chat.cognos.io/backend/internal/auth"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/billing"
@@ -25,12 +28,15 @@ import (
 // ---------------------------------------------------------------------------
 
 type createOrgInviteRequest struct {
+	SendEmail  bool     `json:"send_email"`
+	Locale     string   `json:"locale"`
 	Email      string   `json:"email"`
 	Role       string   `json:"role"`
 	ProjectIDs []string `json:"project_ids,omitempty"`
 }
 
 type orgInviteResponse struct {
+	EmailSent    *bool    `json:"email_sent,omitempty"`
 	ID           string   `json:"id"`
 	Organisation string   `json:"organisation"`
 	InvitedEmail string   `json:"invited_email,omitempty"`
@@ -75,6 +81,12 @@ func OrgInvitesCreate(app core.App) func(e *core.RequestEvent) error {
 		var req createOrgInviteRequest
 		if err := e.BindBody(&req); err != nil {
 			return apis.NewBadRequestError("Invalid request body.", err)
+		}
+		if req.SendEmail {
+			address, err := mail.ParseAddress(req.Email)
+			if err != nil || address.Address != req.Email || len(req.Email) > 254 || strings.ContainsAny(req.Email, "\r\n") {
+				return apis.NewBadRequestError("Enter one valid email address.", nil)
+			}
 		}
 		req.Role = normaliseRole(req.Role)
 
@@ -123,7 +135,14 @@ func OrgInvitesCreate(app core.App) func(e *core.RequestEvent) error {
 		// Audit target is the invite ROW id — never the invited email.
 		organisations.RecordAudit(app, org.ID, user.ID, organisations.AuditInviteCreated, record.Id)
 
+		var sent *bool
+		if req.SendEmail {
+			// Keep the new link usable for manual sharing if SMTP is unavailable.
+			ok := emailOrgInvite(app, req.Email, req.Locale, token)
+			sent = &ok
+		}
 		return e.JSON(http.StatusCreated, orgInviteResponse{
+			EmailSent:    sent,
 			ID:           record.Id,
 			Organisation: org.ID,
 			InvitedEmail: req.Email,
@@ -446,4 +465,40 @@ func UserPublicKey(app core.App, keyRepo auth.KeyPairRepo, orgRepo organisations
 
 func normaliseRole(r string) string {
 	return strings.ToLower(strings.TrimSpace(r))
+}
+
+// Use only configured values for the origin and sender. Never log a mail
+// error here: a transport may include a recipient or the invitation URL.
+func emailOrgInvite(app core.App, recipient, locale, token string) bool {
+	settings := app.Settings()
+	meta := settings.Meta
+	origin, err := url.Parse(meta.AppURL)
+	if err != nil || !settings.SMTP.Enabled || origin.Scheme != "https" || origin.Hostname() == "" || origin.User != nil {
+		return false
+	}
+	link := origin.ResolveReference(&url.URL{Path: "/invite", RawQuery: "token=" + url.QueryEscape(token)})
+	subject, body := orgInviteCopy(locale)
+	return app.NewMailClient().Send(&mailer.Message{
+		From:    mail.Address{Name: meta.SenderName, Address: meta.SenderAddress},
+		To:      []mail.Address{{Address: recipient}},
+		Subject: subject,
+		Text:    body + "\n\n" + link.String(),
+	}) == nil
+}
+
+func orgInviteCopy(locale string) (string, string) {
+	switch locale {
+	case "de":
+		return "Einladung zu Cognos", "Du wurdest eingeladen, einer Organisation auf Cognos beizutreten. Melde dich über diesen Link an oder erstelle ein Konto. Wer den Link hat, kann ihn innerhalb von 14 Tagen einmal verwenden. Falls du keine Einladung erwartet hast, ignoriere diese E-Mail."
+	case "fr":
+		return "Invitation à Cognos", "Vous avez reçu une invitation à rejoindre une organisation sur Cognos. Suivez le lien pour vous connecter ou créer un compte. Toute personne disposant du lien peut l’utiliser une seule fois dans les 14 jours. Si vous n’attendiez pas cette invitation, ignorez cet e-mail."
+	case "es":
+		return "Invitación a Cognos", "Te han invitado a unirte a una organización en Cognos. Abre el enlace para iniciar sesión o crear una cuenta. Cualquiera que tenga el enlace puede usarlo una sola vez en un plazo de 14 días. Si no esperabas esta invitación, ignora este correo."
+	case "pt":
+		return "Convite para o Cognos", "Recebeste um convite para aderir a uma organização no Cognos. Abre a ligação para iniciar sessão ou criar uma conta. Qualquer pessoa com a ligação pode usá-la uma vez no prazo de 14 dias. Se não esperavas este convite, ignora este e-mail."
+	case "it":
+		return "Invito a Cognos", "Hai ricevuto un invito a entrare in un’organizzazione su Cognos. Apri il link per accedere o creare un account. Chiunque abbia il link può usarlo una sola volta entro 14 giorni. Se non aspettavi questo invito, ignora questa e-mail."
+	default:
+		return "Invitation to Cognos", "You’ve been invited to join an Organisation on Cognos. Open this link to sign in or create an Account. Anyone with the link can use it once within 14 days. If you weren’t expecting this invitation, ignore this email."
+	}
 }

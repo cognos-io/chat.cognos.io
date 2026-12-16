@@ -195,7 +195,7 @@ test('reuses a persisted compaction: injects its summary and drops covered messa
   await compactionsLoaded;
 
   const composer = page.getByLabel(
-    'Message Cognos — stored encrypted; sent to your provider to reply',
+    'Message Cognos - stored encrypted; sent to your provider to reply',
   );
   await composer.fill('Follow-up question');
   await page.getByRole('button', { name: 'Send' }).click();
@@ -319,7 +319,7 @@ test('triggers a background compaction once context passes the threshold', async
   await expect(page.getByRole('heading', { name: 'Trigger chat' })).toBeVisible();
 
   const composer = page.getByLabel(
-    'Message Cognos — stored encrypted; sent to your provider to reply',
+    'Message Cognos - stored encrypted; sent to your provider to reply',
   );
   // Register the POST wait BEFORE sending: the background compaction fires right
   // after the response completes.

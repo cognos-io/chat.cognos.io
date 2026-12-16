@@ -4,11 +4,11 @@ import { regionBadgeKey, regionFlag, resolveRegionTier } from './region';
 
 describe('resolveRegionTier', () => {
   it.each([
-    // Country wins for CH/EU regardless of the coarse tier.
+    // Country can refine Europe, but never narrow Global.
     [{ hostingCountry: 'CH', privacyTier: 'eu' }, 'ch_only'],
     [{ hostingCountry: 'ch' }, 'ch_only'],
     [{ hostingRegion: 'CH' }, 'ch_only'],
-    [{ hostingCountry: 'EU', privacyTier: 'global' }, 'eu'],
+    [{ hostingCountry: 'EU', privacyTier: 'global' }, 'global'],
     [{ hostingRegion: 'eu' }, 'eu'],
     // Tier decides when country is absent.
     [{ privacyTier: 'ch_only' }, 'ch_only'],

@@ -140,7 +140,8 @@ describe('redaction apply/hydrate properties', () => {
         fc.stringMatching(/^[A-Za-z0-9]{4,12}$/),
         (prefix, secret) => {
           const text = `${prefix} ${secret} end`;
-          const start = text.indexOf(secret);
+          // The prefix can contain the same word. Only the selected span changes.
+          const start = prefix.length + 1;
           const candidates: RedactionCandidate[] = [
             {
               type: 'custom',
@@ -156,7 +157,9 @@ describe('redaction apply/hydrate properties', () => {
           const result = applyRedactions(text, candidates, [], () =>
             buildToken('custom', `T${(suffixCounter++).toString().padStart(5, '0')}`),
           );
-          expect(result.redactedText).not.toContain(secret);
+          expect(result.redactedText).toBe(
+            `${prefix} ${buildToken('custom', 'T00000')} end`,
+          );
           expect(containsRedactionToken(result.redactedText)).toBe(true);
           expect(hydrateRedactedText(result.redactedText, result.newEntries)).toBe(
             text,
@@ -168,6 +171,7 @@ describe('redaction apply/hydrate properties', () => {
           expect(extractTokens(result.redactedText).length).toBe(1);
         },
       ),
+      { examples: [['name', 'name']] },
     );
   });
 });

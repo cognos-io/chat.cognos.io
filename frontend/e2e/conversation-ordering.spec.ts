@@ -222,7 +222,7 @@ test('sending a message bumps its conversation to the top of recent', async ({
     await expect(page.locator('.conversation-list-item__title')).toHaveCount(3);
     expect(await recentTitles(page)).toEqual(['Gamma', 'Beta', 'Alpha']);
 
-    const composer = page.getByPlaceholder('Message with Cognos');
+    const composer = page.getByPlaceholder('Write a message');
     await composer.fill('A new message');
     await page.getByRole('button', { name: 'Send' }).click();
 

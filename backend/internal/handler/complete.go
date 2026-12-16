@@ -53,10 +53,7 @@ type completeRequest struct {
 	// provider. It is wrapped as untrusted material, counted by the billing gate,
 	// and never persisted or logged.
 	AttachmentContexts []completionAttachmentInput `json:"attachment_contexts,omitempty"`
-	// WebSearch opts this turn into provider-native web search. Nil (omitted)
-	// means the default: on for search-capable models. The client sends an
-	// explicit false to opt out. The tool is only ever sent for search-capable,
-	// Requesty-routed models; it is silently dropped otherwise (never a 400).
+	// Web search requires explicit consent on this request.
 	WebSearch *bool `json:"web_search,omitempty"`
 }
 
@@ -91,13 +88,9 @@ const maxSystemPromptChars = 20000
 // any other provider.
 const requestyProviderID = "requesty"
 
-// webSearchEnabledForModel is the server-side web-search gate. Web search is
-// opt-out — nil (omitted) or an explicit true requests it — but it only ever
-// reaches the provider for a search-capable, Requesty-routed model. Any other
-// model silently drops the tool (never a 400), so switching to a non-capable
-// model mid-conversation degrades gracefully (spec,).
+// Omission and unsupported models never enable search.
 func webSearchEnabledForModel(reqWebSearch *bool, model catalogue.Model) bool {
-	requested := reqWebSearch == nil || *reqWebSearch
+	requested := reqWebSearch != nil && *reqWebSearch
 	return requested && model.SupportsWebSearch && model.ProviderID == requestyProviderID
 }
 
@@ -107,6 +100,9 @@ func webSearchEnabledForModel(reqWebSearch *bool, model catalogue.Model) bool {
 // render time. Catalogue metadata only — safe to store, never user content.
 func servedModelSnapshot(model catalogue.Model) chat.ServedModel {
 	return chat.ServedModel{
+		Processors:           model.Processors,
+		Verification:         model.Verification,
+		ServedHost:           model.ModelHost,
 		ServedModelName:      model.Name,
 		ServedProviderName:   model.ProviderName,
 		ServedProviderID:     model.ProviderID,
@@ -168,6 +164,8 @@ type assistantMessageResponse struct {
 }
 
 type completeResponse struct {
+	Processors       []catalogue.Processor    `json:"processors,omitempty"`
+	Verification     *catalogue.Verification  `json:"verification,omitempty"`
 	RequestID        string                   `json:"request_id,omitempty"`
 	UserMessageID    string                   `json:"user_message_id,omitempty"`
 	AssistantMessage assistantMessageResponse `json:"assistant_message"`
@@ -386,6 +384,9 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 			return apis.NewBadRequestError("Invalid model ID", nil)
 		}
 
+		if (model.ContractRequired || (model.Verification != nil && model.Verification.Strict)) && ((req.WebSearch != nil && *req.WebSearch) || len(req.AttachmentContexts) > 0) {
+			return apis.NewForbiddenError("Only text is allowed on this route", nil)
+		}
 		// Image-generation-only models (e.g. gemini-2.5-flash-image) can't answer
 		// a text completion. The composer gates this, but enforce server-side too
 		// so a direct /complete call can't reach the provider with an image-only
@@ -405,12 +406,7 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 			return apis.NewBadRequestError("Reasoning effort is not supported for this model", nil)
 		}
 
-		// Web search is opt-out (default on when omitted) but only ever reaches the
-		// provider for search-capable, Requesty-routed models. Otherwise the tool
-		// is silently dropped — no 400 — so switching to a non-capable model
-		// mid-conversation degrades gracefully (spec,). Computed here,
-		// before the billing gate below, so the pre-call estimate can add a
-		// worst-case search fee.
+		// Apply consent and capability checks before estimating the search fee.
 		enableWebSearch := webSearchEnabledForModel(req.WebSearch, model)
 
 		// Image attachments require a vision-capable model. The UI gates this, but
@@ -681,6 +677,7 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 		// regenerated.
 		assistantParentID := req.ParentMessageID
 
+		scope := &chat.RequestScope{Earlier: len(req.Messages) - 1, Files: len(req.AttachmentContexts), Memory: req.ContextSummary != "", Search: enableWebSearch}
 		var userMessageRecord *core.Record
 		if shouldPersist {
 			if regenerate {
@@ -693,9 +690,11 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 				}
 			} else {
 				userMessageData := chat.MessageRecordData{
-					OwnerID:   owner.ID,
-					Content:   lastMessage.Content,
-					CreatedAt: time.Now().UTC().Format(time.RFC3339),
+					ServedModel:  servedModelSnapshot(model),
+					RequestScope: scope,
+					OwnerID:      owner.ID,
+					Content:      lastMessage.Content,
+					CreatedAt:    time.Now().UTC().Format(time.RFC3339),
 				}
 				if len(req.AttachmentIDs) > 0 {
 					// Embed encrypted references to the uploaded attachments. Only
@@ -792,6 +791,7 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 					PersonaID:       req.PersonaID,
 					ModelID:         model.ID,
 					ServedModel:     servedModelSnapshot(model),
+					RequestScope:    scope,
 					CreatedAt:       assistantCreatedAt,
 					InputTokens:     gatewayResp.Usage.InputTokens,
 					OutputTokens:    gatewayResp.Usage.OutputTokens,
@@ -861,7 +861,9 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 		}
 
 		response := completeResponse{
-			RequestID: req.RequestID,
+			Processors:   model.Processors,
+			Verification: model.Verification,
+			RequestID:    req.RequestID,
 			AssistantMessage: assistantMessageResponse{
 				Content:   gatewayResp.Message.Content,
 				Reasoning: gatewayResp.Reasoning,

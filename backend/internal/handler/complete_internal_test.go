@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"reflect"
 	"testing"
 
 	"github.com/cognos-io/chat.cognos.io/backend/internal/billing"
@@ -239,6 +240,7 @@ func TestServedModelSnapshot(t *testing.T) {
 			name: "fully populated ch_only model",
 			model: catalogue.Model{
 				ID:             "apertus-70b-swiss",
+				Processors:     []catalogue.Processor{{Policy: "infomaniak", Name: "Infomaniak"}},
 				Name:           "Apertus 70B (Infomaniak)",
 				ProviderID:     "infomaniak",
 				ProviderName:   "Infomaniak",
@@ -248,6 +250,7 @@ func TestServedModelSnapshot(t *testing.T) {
 			},
 			want: chat.ServedModel{
 				ServedModelName:      "Apertus 70B (Infomaniak)",
+				Processors:           []catalogue.Processor{{Policy: "infomaniak", Name: "Infomaniak"}},
 				ServedProviderName:   "Infomaniak",
 				ServedProviderID:     "infomaniak",
 				ServedPrivacyTier:    "ch_only",
@@ -281,7 +284,7 @@ func TestServedModelSnapshot(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			if got := servedModelSnapshot(tc.model); got != tc.want {
+			if got := servedModelSnapshot(tc.model); !reflect.DeepEqual(got, tc.want) {
 				t.Errorf("servedModelSnapshot(%+v) = %+v, want %+v", tc.model, got, tc.want)
 			}
 		})

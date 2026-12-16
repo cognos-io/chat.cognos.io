@@ -165,14 +165,15 @@ test('keeps the chat sidebar and closes on Escape', async ({ page }) => {
     await route.fulfill({ json: modelsResponse });
   });
 
-  // Start on the chat home and open personas via the "All" chip.
+  // Start on the chat home and open personas from the current assistant.
   await page.goto('/');
   const composer = page.getByLabel(
-    'Message Cognos — stored encrypted; sent to your provider to reply',
+    'Message Cognos - stored encrypted; sent to your provider to reply',
   );
   await expect(composer).toBeVisible();
 
-  await page.locator('.persona-chips').getByText('All').click();
+  await page.getByTitle(/Switch persona/).click();
+  await page.getByRole('button', { name: /Manage personas/ }).click();
 
   // Personas page is shown, and the chat sidebar is still present.
   await expect(

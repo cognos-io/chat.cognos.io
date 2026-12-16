@@ -9,7 +9,12 @@ import (
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"ganigeorgiev.com/pocketbase/pocketbase/tests"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/gateway"
 )
+
+func setupFixtureCatalogue(t testing.TB) *tests.TestApp {
+	return setupTestAppWithHookParams(t, appHookParams{GatewayClient: &gateway.MockClient{}})
+}
 
 func TestModelsGetRequiresAuth(t *testing.T) {
 	t.Parallel()
@@ -22,7 +27,7 @@ func TestModelsGetRequiresAuth(t *testing.T) {
 		ExpectedContent: []string{
 			`"message":"The request requires valid record authorization token."`,
 		},
-		TestAppFactory: setupTestApp,
+		TestAppFactory: setupFixtureCatalogue,
 	}
 
 	scenario.Test(t)
@@ -46,7 +51,7 @@ func TestPublicModelsGetReturnsNamesWithoutAuth(t *testing.T) {
 			`"privacy_tier"`,
 			`"is_eligible"`,
 		},
-		TestAppFactory: setupTestApp,
+		TestAppFactory: setupFixtureCatalogue,
 	}
 
 	scenario.Test(t)
@@ -66,7 +71,7 @@ func TestModelsGetReturnsActiveModels(t *testing.T) {
 			`"provider_id":"infomaniak"`,
 			`"is_eligible":true`,
 		},
-		TestAppFactory: setupTestApp,
+		TestAppFactory: setupFixtureCatalogue,
 		BeforeTestFunc: withRecordAuth("users", "test1@example.com"),
 	}
 
@@ -86,7 +91,7 @@ func TestModelsGetUsesUserPrivacyTierWhenPresent(t *testing.T) {
 			`"id":"llama-3-3-infomaniak"`,
 			`"is_eligible":true`,
 		},
-		TestAppFactory: setupTestApp,
+		TestAppFactory: setupFixtureCatalogue,
 		BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
 			record, err := app.FindAuthRecordByEmail("users", "test1@example.com")
 			if err != nil {
@@ -114,7 +119,7 @@ func TestModelsGetReturnsPreferredModelIDWhenPresent(t *testing.T) {
 		ExpectedContent: []string{
 			`"preferred_model_id":"llama-3-3-infomaniak"`,
 		},
-		TestAppFactory: setupTestApp,
+		TestAppFactory: setupFixtureCatalogue,
 		BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
 			record, err := app.FindAuthRecordByEmail("users", "test1@example.com")
 			if err != nil {
@@ -140,7 +145,7 @@ func TestModelsGetHidesProviderRoutingFields(t *testing.T) {
 		URL:             "/api/v1/models",
 		ExpectedStatus:  http.StatusOK,
 		ExpectedContent: []string{`"models"`},
-		TestAppFactory:  setupTestApp,
+		TestAppFactory:  setupFixtureCatalogue,
 		BeforeTestFunc:  withRecordAuth("users", "test1@example.com"),
 		AfterTestFunc: func(t testing.TB, app *tests.TestApp, res *http.Response) {
 			bodyBytes, err := io.ReadAll(res.Body)
@@ -196,7 +201,7 @@ func TestModelsGetExposesImageGenerationCapability(t *testing.T) {
 		URL:             "/api/v1/models",
 		ExpectedStatus:  http.StatusOK,
 		ExpectedContent: []string{`"supports_image_generation":true`},
-		TestAppFactory:  setupTestApp,
+		TestAppFactory:  setupFixtureCatalogue,
 		BeforeTestFunc:  withRecordAuth("users", "test1@example.com"),
 		AfterTestFunc: func(t testing.TB, app *tests.TestApp, res *http.Response) {
 			bodyBytes, err := io.ReadAll(res.Body)
@@ -245,7 +250,7 @@ func TestModelsGetExposesReasoningEffortOptions(t *testing.T) {
 			`"reasoning_efforts":["off","low","medium","high"]`,
 			`"default_reasoning_effort":"medium"`,
 		},
-		TestAppFactory: setupTestApp,
+		TestAppFactory: setupFixtureCatalogue,
 		BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
 			withRecordAuth("users", "test1@example.com")(t, app, e)
 
@@ -337,7 +342,7 @@ func TestModelsGetReturnsCuratedMetadataAndSkipsDisabledOrUnwhitelistedModels(t 
 			`"no_retention":true`,
 			`"category":"residency"`,
 		},
-		TestAppFactory: setupTestApp,
+		TestAppFactory: setupFixtureCatalogue,
 		BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
 			withRecordAuth("users", "test1@example.com")(t, app, e)
 
@@ -455,7 +460,7 @@ func TestModelsGetDefaultsUnknownPrivacyTierToEU(t *testing.T) {
 			`"privacy_tier":"eu"`,
 			`"is_eligible":true`,
 		},
-		TestAppFactory: setupTestApp,
+		TestAppFactory: setupFixtureCatalogue,
 		BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
 			record, err := app.FindAuthRecordByEmail("users", "test1@example.com")
 			if err != nil {

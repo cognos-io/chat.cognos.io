@@ -19,6 +19,8 @@ export interface RegionInput {
 // canonical tiers. Country is authoritative when it names CH/EU; otherwise the
 // declared privacy tier decides; anything unknown is treated as global.
 export const resolveRegionTier = (input: RegionInput): RegionTier => {
+  // A gateway location cannot narrow an explicitly global processing tier.
+  if (input.privacyTier === 'global') return 'global';
   const country = (input.hostingCountry ?? '').trim().toUpperCase();
   const region = (input.hostingRegion ?? '').trim().toUpperCase();
   if (country === 'CH' || region === 'CH' || input.privacyTier === 'ch_only') {

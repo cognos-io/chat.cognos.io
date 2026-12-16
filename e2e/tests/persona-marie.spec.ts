@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+import { lockFromDrawer, unlockAccount } from './helpers';
 import {
   apiLogin,
   composer,
@@ -9,7 +10,7 @@ import {
 } from './persona-helpers';
 
 // PERSONA WALKTHROUGH — Marie Keller (PER-001), privacy-conscious individual.
-// Marie signs up, uses the first-value starter (prefill only), sends her first
+// Marie signs up, uses the first-value starter (hint only), sends her first
 // private Message, dismisses the habit nudge forever, sets Switzerland-only data
 // processing, and explores disappearing messages plus temporary conversation
 // mode — the controls she relies on instead of re-reading trust copy every
@@ -17,6 +18,26 @@ import {
 // leaves the rest of the journey inspected (the test still fails).
 
 test.describe('persona walkthrough: Marie — privacy-conscious individual', () => {
+  test('the sample email shows its destination and hides the address', async ({
+    page,
+  }) => {
+    await provisionUnlockedAccount(page);
+    const welcome = page.locator('app-first-value');
+    await welcome.getByRole('button', { name: /draft an email/i }).click();
+    await composer(page).fill('Write an email to lea@example.com');
+    await page.getByRole('button', { name: 'Review', exact: true }).click();
+    const review = page.getByRole('dialog', { name: 'Review before sending' });
+    await expect(review).toContainText(/Cognos .*→ (Infomaniak|Requesty → )/);
+    await expect(review).not.toContainText('lea@example.com');
+
+    const pending = page.waitForRequest('**/complete');
+    await review.getByRole('button', { name: /^send$/i }).click();
+    const request = await pending;
+    expect(request.postDataJSON().model_id).toBeTruthy();
+    expect(request.postData()).not.toContain('lea@example.com');
+    expect(request.postData()).toContain('PII_EMAIL_');
+  });
+
   test('signup → first-value starter → habit → ch_only → disappearing + temporary chat', async ({
     page,
   }) => {
@@ -30,9 +51,6 @@ test.describe('persona walkthrough: Marie — privacy-conscious individual', () 
       }
     });
 
-    const STARTER_PROMPT =
-      'Help me think through a decision. Ask me one question at a time, and do not assume details I have not shared.';
-
     // ------------------------------------------------------------------
     const { account } = await test.step('signup + vault setup', async () => {
       const created = await provisionUnlockedAccount(page);
@@ -40,29 +58,23 @@ test.describe('persona walkthrough: Marie — privacy-conscious individual', () 
       return created;
     });
 
-    await test.step('first-value starter prefills the composer without sending', async () => {
+    await test.step('first-value starter hints in the composer without sending', async () => {
       await expect(
-        page.getByRole('heading', { name: 'What would you like to do first?' }),
+        page.getByRole('heading', { name: 'What would you like to write?' }),
       ).toBeVisible();
 
-      // Friction #2: trust copy explains storage vs in-flight processing (not
-      // "private AI means Cognos never sees my words").
-      await expect
-        .soft(
-          page.getByText(
-            /stored encrypted.*process the Messages in readable form during the request/i,
-          ),
-        )
-        .toBeVisible();
+      await expect(
+        page.getByText(/Cognos and the AI provider read your message/i),
+      ).toHaveCount(0);
+      await expect(composer(page)).toBeVisible();
+      await page.getByRole('button', { name: /think it through/i }).click();
 
-      await page
-        .getByRole('button', { name: /think through something privately/i })
-        .click();
-
-      await expect(composer(page)).toHaveValue(STARTER_PROMPT);
+      await expect(composer(page)).toHaveValue('');
+      await expect(composer(page)).toHaveAttribute('placeholder', /decision/i);
+      await composer(page).fill('Help me choose a bike');
       expect(apiPaths).not.toContain('/api/v1/completions');
       await expectNoRawI18nKeys(page, 'first-value starter selected');
-      await shot('starter-prefilled-not-sent');
+      await shot('starter-hint-not-sent');
     });
 
     // ------------------------------------------------------------------
@@ -79,16 +91,11 @@ test.describe('persona walkthrough: Marie — privacy-conscious individual', () 
       await shot('first-message-recent-list');
     });
 
-    await test.step('early habit card is visible after the first message', async () => {
-      await expect(
-        page.getByRole('heading', { name: 'Your first week with Cognos' }),
-      ).toBeVisible();
-      await expect(
-        page.getByText(
-          'A few gentle suggestions. Your Message content is never used to measure progress.',
-        ),
-      ).toBeVisible();
-      await shot('habit-card-visible');
+    await test.step('find the first-week tips in Help only', async () => {
+      const tips = page.getByRole('heading', { name: 'Your first week with Cognos' });
+      await expect(tips).toHaveCount(0);
+      await page.getByRole('button', { name: 'Help', exact: true }).click();
+      await expect(tips).toBeVisible();
     });
 
     await test.step('dismiss habit card forever', async () => {
@@ -129,34 +136,11 @@ test.describe('persona walkthrough: Marie — privacy-conscious individual', () 
       await page.getByRole('button', { name: /new chat/i }).click();
       await expect(page).toHaveURL(/\/$/);
 
-      const disappearingButton = page.getByRole('button', {
-        name: /Disappearing messages/i,
-      });
-      const disappearingAvailable = await disappearingButton.isVisible();
-      expect
-        .soft(
-          disappearingAvailable,
-          'BLOCKER: empty-state disappearing-messages control not reachable on new chat',
-        )
-        .toBe(true);
-
-      if (disappearingAvailable) {
-        await disappearingButton.click();
-        await expect(
-          page.getByRole('heading', { name: 'Disappearing messages' }),
-        ).toBeVisible();
-        await page.getByRole('button', { name: '24 hours' }).click();
-        await page.getByRole('button', { name: 'Save' }).click();
-        await expect(disappearingButton).toContainText('24 hours');
-        await shot('disappearing-messages-24h');
-      } else {
-        test.info().annotations.push({
-          type: 'blocker',
-          description:
-            'Disappearing messages UI was not reachable — empty-state control missing or hidden.',
-        });
-        await shot('BLOCKER-disappearing-unreachable');
-      }
+      const saved = page.getByRole('button', { name: /Saved chat/ });
+      await saved.click();
+      await page.getByRole('button', { name: '24 hours' }).click();
+      await page.getByRole('button', { name: 'Save', exact: true }).click();
+      await expect(saved).toContainText('24 hours');
     });
 
     await test.step('temporary conversation mode from empty-state toggle', async () => {
@@ -185,10 +169,9 @@ test.describe('persona walkthrough: Marie — privacy-conscious individual', () 
           page.getByText('Temporary conversation', { exact: true }),
         ).toBeVisible();
         await expect(
-          page.getByText(
-            /Messages stay in this browser and are not saved as a Conversation/i,
-          ),
+          page.getByText(/Cognos processes your messages in Germany/i),
         ).toBeVisible();
+        await expect(page.getByText(/Listed model region/)).toBeVisible();
         await expectNoRawI18nKeys(page, 'temporary conversation mode');
         await shot('temporary-conversation-mode');
       } else {
@@ -234,7 +217,7 @@ test.describe('persona walkthrough: Marie — privacy-conscious individual', () 
     const shot = makeShooter(page, 'marie');
     const ephemeral = 'Marie therapy note — must not land in Recent';
 
-    await provisionUnlockedAccount(page);
+    const { accountKey } = await provisionUnlockedAccount(page);
     await page.goto('/');
     await page.getByRole('button', { name: /new chat/i }).click();
 
@@ -248,7 +231,34 @@ test.describe('persona walkthrough: Marie — privacy-conscious individual', () 
     await composer(page).fill(ephemeral);
     await page.getByRole('button', { name: /^send$/i }).click();
     await expect(page.getByText('Mocked assistant reply')).toBeVisible();
+    await composer(page).fill('Now try again');
+    await page.getByRole('button', { name: /^send$/i }).click();
+    await expect(page.getByText('Mocked assistant reply')).toHaveCount(2);
+    await expect(page.getByRole('article')).toHaveText(
+      [
+        new RegExp(ephemeral),
+        /Mocked assistant reply/,
+        /Now try again/,
+        /Mocked assistant reply/,
+      ],
+      { useInnerText: true },
+    );
+    await expect(composer(page)).toHaveAccessibleName(/not saved to history/i);
     await shot('temporary-reply-visible');
+    await expect(page.getByText(/Locking ends this temporary chat/)).toBeVisible();
+    await page.getByRole('button', { name: 'Security & keys' }).click();
+    const panel = page.getByRole('dialog');
+    await expect(panel.getByText('Germany', { exact: true })).toBeVisible();
+    await expect(panel.getByText('Allowed model regions')).toBeVisible();
+    await expect(panel.getByText(/This chat won’t appear/)).toBeVisible();
+    await expect(panel.getByText(/Auto-delete|Encrypted on this device/)).toHaveCount(
+      0,
+    );
+    await panel.getByRole('button', { name: 'Close' }).first().click();
+    await lockFromDrawer(page);
+    await unlockAccount(page, accountKey);
+    await expect(page.getByText(/Your temporary chat ended/)).toBeVisible();
+    await expect(temporarySwitch).toHaveAttribute('aria-checked', 'false');
 
     await page.goto('/');
     await expect(page.getByRole('link', { name: ephemeral })).toHaveCount(0);
@@ -273,6 +283,7 @@ test.describe('persona walkthrough: Marie — privacy-conscious individual', () 
     await page.getByRole('button', { name: /^send$/i }).click();
     await expect(page.getByText('Mocked assistant reply')).toBeVisible();
 
+    await page.getByRole('button', { name: 'Help', exact: true }).click();
     await expect(
       page.getByRole('heading', { name: 'Your first week with Cognos' }),
     ).toBeVisible();
@@ -300,18 +311,17 @@ test.describe('persona walkthrough: Marie — privacy-conscious individual', () 
     // Friction #1: once the ceremony is done, Marie cannot re-download here — the
     // copy must steer her back to the kit she saved at sign-up.
     await expect(
-      page.getByText(
-        'For your security we never keep a copy of your Account Key after you unlock.',
-      ),
+      page.getByText('This device doesn’t keep your Account Key.'),
     ).toBeVisible();
     await expect(
       page.getByText(
-        "Keep the Emergency Kit you saved when you signed up — it's the only way to unlock your data on a new device.",
+        'Look for the Emergency Kit you saved when you signed up, or check your password manager.',
       ),
     ).toBeVisible();
     await expect(
       page.getByRole('button', { name: 'Download Emergency Kit' }),
     ).toHaveCount(0);
+    await expect(page.getByText(/Download a fresh copy/i)).toHaveCount(0);
     await expectNoRawI18nKeys(page, 'security emergency kit guidance');
     await shot('emergency-kit-recovery-copy');
   });

@@ -1,19 +1,19 @@
 {
   "account": {
     "redaction": {
-      "title": "Masquage des données personnelles",
+      "title": "Masquer les données personnelles",
       "subtitle": "Détecte les valeurs sensibles (e-mails, IBAN, numéros d'identité, etc.) et les remplace par des espaces réservés avant l'envoi de vos messages aux fournisseurs d'IA. Activé par défaut.",
       "toggleLabel": "Masquer les valeurs sensibles",
       "modeLabel": "Détection",
       "modes": {
         "off": "Désactivée",
-        "simple": "Simple (rapide)",
+        "simple": "Simple (e-mail, téléphone et autres)",
         "better": "Meilleure (plus lente)",
         "comprehensive": "Complète (envoie des données aux serveurs Cognos)"
       },
       "on": "Activé",
       "off": "Désactivé",
-      "disabledNote": "Le masquage est désactivé. Les nouveaux messages incluront les valeurs sensibles en entier. Les conversations déjà masquées restent protégées."
+      "disabledNote": "Le masquage est désactivé. Les nouveaux messages incluront les valeurs sensibles en entier. Les conversations déjà masquées restent protégées. Les conversations enregistrées restent chiffrées même sans masquage."
     },
     "breadcrumbs": {
       "account": "Compte",
@@ -58,8 +58,8 @@
         "global": "Mondial"
       },
       "context": "{{ size }} de contexte",
-      "footnoteMany": "{{ count }} modèles supplémentaires se débloquent si vous élargissez votre région de traitement — toujours des fournisseurs sans conservation, toujours chiffré.",
-      "footnoteOne": "{{ count }} modèle supplémentaire se débloque si vous élargissez votre région de traitement — toujours des fournisseurs sans conservation, toujours chiffré.",
+      "footnoteMany": "Modèles supplémentaires en élargissant la région · {{ count }}",
+      "footnoteOne": "Modèles supplémentaires en élargissant la région · {{ count }}",
       "modelCount": "{{ count }} modèles",
       "modelsAvailable": "Modèles disponibles",
       "modelsOf": "{{ eligible }} sur {{ total }}",
@@ -70,29 +70,26 @@
         "eu": "UE",
         "global": "Mondial"
       },
-      "retentionBody": "Les fournisseurs approuvés traitent vos messages selon des conditions de non-conservation et de non-entraînement, et Cognos ne stocke jamais de requêtes ou de réponses en clair — votre historique de discussion est enregistré chiffré. Ce paramètre contrôle uniquement la juridiction par laquelle passent vos messages pendant qu'un modèle répond, et les modèles que cela rend disponibles.",
-      "retentionTitle": "Aucune conservation en clair — toutes les régions",
-      "subtitle": "Choisissez où vos messages peuvent être traités. C'est la seule chose qui change les modèles que vous pouvez utiliser — cela n'a aucun effet sur la façon dont vos discussions sont stockées : votre historique est toujours enregistré chiffré, jamais en clair.",
+      "retentionBody": "Choisissez où le modèle fonctionne. Cela ne change ni le lieu de stockage des conversations ni celui où Cognos traite les requêtes.",
+      "retentionTitle": "Région du modèle d’IA",
+      "subtitle": "Choisissez où les modèles d’IA peuvent fonctionner. Cognos traite les demandes sur des serveurs en Allemagne et conserve les discussions chiffrées en Europe.",
       "tiers": {
         "ch_only": {
-          "blurb": "Traité uniquement sur le sol suisse — sur site et cloud suisse.",
-          "name": "Suisse uniquement",
-          "note": "Résidence la plus stricte"
+          "blurb": "Utiliser uniquement des modèles d’IA qui fonctionnent en Suisse.",
+          "name": "Suisse uniquement"
         },
         "eu": {
-          "blurb": "Traité au sein de l'UE/EEE, du Royaume-Uni et de la Suisse.",
-          "name": "Europe + Suisse + Royaume-Uni",
-          "note": "Conforme à l'adéquation"
+          "blurb": "Utilisez des modèles hébergés dans l’UE, l’EEE, au Royaume-Uni ou en Suisse.",
+          "name": "Europe + Suisse + Royaume-Uni"
         },
         "global": {
-          "blurb": "Traité dans des centres de données vérifiés dans le monde entier, acheminé vers la région la plus proche.",
-          "name": "Mondial",
-          "note": "Tous les modèles"
+          "blurb": "Utilisez des modèles approuvés dans le monde entier.",
+          "name": "Mondial"
         }
       },
       "title": "Traitement des données",
       "showLess": "Afficher moins",
-      "showMore": "Afficher {{ count }} de plus",
+      "showMore": "Voir plus ({{ available }} disponibles, {{ locked }} bloqués)",
       "hideModel": "Masquer",
       "unhideModel": "Afficher",
       "resetHidden": "Réinitialiser les modèles masqués",
@@ -253,7 +250,7 @@
     "register": {
       "creating": "Création du compte…",
       "haveAccount": "Vous avez déjà un compte ?",
-      "lead": "Commencez avec votre e-mail et votre mot de passe. Juste après l'inscription, Cognos génère une clé de compte pour le déverrouillage chiffré sur les nouveaux appareils.",
+      "lead": "Votre mot de passe sert à vous connecter. Votre Clé de compte ouvre vos conversations chiffrées sur un nouvel appareil. Nous ne pouvons pas la récupérer.",
       "legalPrefix": "En créant un compte, vous acceptez notre",
       "login": "Se connecter",
       "passwordPlaceholder": "Au moins 12 caractères",
@@ -270,7 +267,8 @@
         "rateLimit": "Trop de tentatives d’inscription. Attendez quelques minutes, puis réessayez.",
         "network": "Cognos est inaccessible. Vérifiez votre connexion et réessayez.",
         "server": "Votre compte ne peut pas être créé pour le moment. Veuillez réessayer sous peu."
-      }
+      },
+      "processing": "Pour vous répondre, Cognos et le fournisseur d’IA lisent votre message après masquage. Les discussions enregistrées sont chiffrées."
     },
     "reset": {
       "backToLogin": "Retour à la connexion",
@@ -293,9 +291,10 @@
       "error": "Ce lien de vérification n'a pas fonctionné — il a peut-être expiré ou déjà été utilisé.",
       "goToLogin": "Aller à la connexion",
       "missingToken": "Le jeton est absent de ce lien de vérification. Cliquez à nouveau sur le lien dans votre e-mail.",
-      "success": "Votre e-mail est vérifié. Merci de votre confirmation.",
+      "success": "Adresse confirmée. Retournez dans l’onglet de départ pour continuer à écrire.",
       "title": "Vérifier votre e-mail",
-      "verifying": "Vérification de votre e-mail…"
+      "verifying": "Vérification de votre e-mail…",
+      "openHere": "Ouvrir Cognos ici"
     },
     "mfa": {
       "totpPrompt": "Saisissez le code à 6 chiffres de votre application d'authentification.",
@@ -316,7 +315,7 @@
       "personalCap": "Plafond de dépenses personnel",
       "poolCap": "Plafond de dépenses commun",
       "deferred": "Nous prélèverons {{amount}} hors taxes pour les dépassements précédents au renouvellement ou à la fin de votre abonnement.",
-      "capHelp": "Le plafond mensuel couvre les dépassements hors taxes. Saisissez 0 pour les empêcher. Un plafond bloque les images, les recherches web et les demandes sans coût maximal connu.",
+      "capHelp": "Limitez les dépassements mensuels hors taxes. Choisissez 0 € pour éviter les frais d’utilisation supplémentaires. Un plafond désactive les images, la recherche web et les demandes sans coût maximal connu.",
       "noCap": "Les dépassements sont facturés sans plafond.",
       "currentCap": "Dépassements limités à {{amount}} par mois.",
       "capLabel": "Plafond mensuel des dépassements (EUR)",
@@ -366,7 +365,8 @@
       "cancel": "Arrêter le renouvellement",
       "resume": "Réactiver le renouvellement",
       "inactive": "Inactif",
-      "error": "Vérifiez vos données et le statut du paiement avant de réessayer."
+      "error": "Vérifiez vos données et le statut du paiement avant de réessayer.",
+      "preview": "Vérifiez le total avant de payer. Vous saisirez les données de votre carte sur le site de Mollie."
     },
     "lock": {
       "body": "Vos discussions restent chiffrées et lisibles. Choisissez une offre pour recommencer à envoyer des messages.",
@@ -486,13 +486,14 @@
         "title": "Activation de votre offre…"
       },
       "assurances": {
-        "encrypted": {
-          "body": "Nous stockons des jetons de paiement, jamais les numéros de carte.",
-          "title": "Facturation chiffrée"
+        "payment": {
+          "body": "Mollie traite les paiements par carte. GoodVat nous aide à calculer les taxes et à établir les factures.",
+          "title": "Paiement avec Mollie",
+          "beforeLaunch": "Dès l’ouverture des paiements, Mollie traitera les paiements par carte. GoodVat calculera les taxes et établira les factures."
         },
-        "noLockIn": {
-          "body": "Changez d'offre ou annulez depuis les paramètres à tout moment.",
-          "title": "Sans engagement"
+        "cap": {
+          "body": "Fixez un plafond de 0 € pour rester dans votre forfait. Tout plafond désactive aussi la recherche web et la création d’images.",
+          "title": "Limiter les frais supplémentaires"
         },
         "readable": {
           "body": "Même si votre abonnement s'arrête, vous pouvez toujours consulter et télécharger vos anciennes discussions — vous ne pouvez simplement plus envoyer de nouveaux messages.",
@@ -505,7 +506,7 @@
         "text": "Prix en EUR hors TVA applicable."
       },
       "guarantee": {
-        "body": "Ce n'est pas pour vous ? Résiliez à tout moment — votre offre reste active jusqu'à la fin de la période payée. Demandez un remboursement dans les 14 jours suivant un paiement et nous vous remboursons intégralement.",
+        "body": "Vous pouvez arrêter le renouvellement dans Facturation. Pour demander un remboursement, contactez-nous dans les 14 jours suivant le paiement.",
         "title": "Fenêtre de remboursement de 14 jours"
       },
       "intervalAria": "Intervalle de facturation",
@@ -515,8 +516,8 @@
         "sendingPaused": "Envoi en pause",
         "trialUsedUp": "Crédits d'essai épuisés"
       },
-      "subtitle": "La même confidentialité pour toutes les offres. Deux mois offerts avec la facturation annuelle.",
-      "title": "Continuez, en toute confidentialité",
+      "subtitle": "Vos conversations enregistrées sont chiffrées avec chaque offre. Payez douze mois au prix de dix avec la formule annuelle.",
+      "title": "Choisissez votre offre",
       "yearly": "Annuel",
       "offers": {
         "personal": {
@@ -532,7 +533,7 @@
         },
         "pro": {
           "title": "Pro",
-          "tagline": "Tâches récurrentes",
+          "tagline": "Pour vos projets réguliers",
           "items": {
             "0": "15 € d’utilisation inclus par mois",
             "1": "Nombre de projets et de personas personnalisés sans limite",
@@ -553,7 +554,7 @@
           "annual": "par an · par place"
         }
       },
-      "rules": "Le crédit est renouvelé chaque mois. Nous facturons les dépassements chaque mois. Pour les abonnements annuels, nous prélevons les dépassements mensuels inférieurs à 2 € au renouvellement ou à la fin de l’abonnement. Prix hors TVA applicable.",
+      "rules": "Votre crédit est renouvelé chaque mois. Nous facturons les dépassements chaque mois. Pour les abonnements annuels, nous prélevons les dépassements mensuels inférieurs à 2 € au renouvellement ou à la fin de l’abonnement. Fixez un plafond dans Facturation. Prix hors TVA.",
       "paused": "Les achats ne sont pas encore ouverts.",
       "limit": "Limite atteinte. Comparez les offres pour voir les fonctions incluses.",
       "premium": "Cette fonction est incluse dans Pro et Business.",
@@ -633,20 +634,21 @@
           "title": "Prise en charge multi-modèle"
         },
         "noRetention": {
-          "medium": "Nous acheminons uniquement vers des fournisseurs approuvés, sans conservation ni entraînement",
-          "small": "Fournisseurs approuvés uniquement",
-          "title": "Fournisseurs sans conservation"
+          "medium": "Cognos n’utilise pas vos conversations pour entraîner l’IA. Consultez les conditions du fournisseur choisi pour l’entraînement et la conservation.",
+          "small": "Entraînement et conservation",
+          "title": "Entraînement et conservation"
         },
         "onlyYou": {
-          "medium": "Votre historique de discussion est stocké chiffré — vous seul détenez les clés pour le déchiffrer",
+          "medium": "Votre navigateur ouvre la conversation enregistrée. Même sans masquage, Cognos n’en conserve aucune copie lisible.",
           "small": "Vous détenez les clés",
-          "title": "Vous seul pouvez déchiffrer"
+          "title": "Gardez la conversation et sa clé."
         }
       }
     },
     "composer": {
       "redaction": {
-        "summary": "{{ count }} valeur(s) sensible(s) seront masquée(s) avant l’envoi",
+        "one": "{{ count }} donnée masquée",
+        "summary": "{{ count }} données masquées",
         "none": "Envoi sans masquage",
         "redact": "Masquer",
         "showHighlight": "Afficher ce qui sera masqué",
@@ -693,7 +695,7 @@
         }
       },
       "clearMessages": "Effacer tous les messages",
-      "encrypted": "Privé · nous n'en gardons aucune copie lisible",
+      "encrypted": "Votre travail est conservé sous forme chiffrée.",
       "label": "Écrire à Cognos — stocké chiffré ; envoyé à votre fournisseur pour répondre",
       "locked": {
         "body": "Vous pouvez tout lire ici. Choisissez un forfait pour envoyer de nouveaux messages.",
@@ -702,7 +704,7 @@
         "title": "L'envoi est en pause",
         "upgrade": "Passer à un forfait supérieur"
       },
-      "placeholder": "Écrire avec Cognos",
+      "placeholder": "Écrivez un message",
       "send": "Envoyer",
       "stop": "Arrêter",
       "shortcutMac": "Entrée pour envoyer · Maj + Entrée pour un saut de ligne",
@@ -711,7 +713,7 @@
         "label": "Outils",
         "webSearch": {
           "title": "Recherche web",
-          "description": "Le modèle peut rechercher des informations sur le web. Votre question est susceptible d'être envoyée à un moteur de recherche.",
+          "description": "Recherche pour ce message uniquement. Le moteur peut conserver une requête tirée de votre conversation.",
           "unsupported": "Ce modèle ne peut pas effectuer de recherche sur le web. Choisissez un autre modèle pour l'utiliser."
         },
         "documents": {
@@ -762,7 +764,7 @@
         "remove": "Supprimer {{ name }}",
         "unavailable": "Déverrouillez votre coffre avant de joindre des fichiers",
         "tooMany": "Vous pouvez joindre jusqu’à {{ max }} fichiers",
-        "providerNotice": "Les fichiers joints sont envoyés au fournisseur d’IA lorsqu’ils sont utilisés",
+        "providerNotice": "Si le masquage est activé, l’IA reçoit le texte extrait des PDF. Les images et les fichiers originaux peuvent contenir des données visibles.",
         "truncated": "Tronqué",
         "truncatedHint": "Seule la première partie de ce fichier a été envoyée à l’IA.",
         "dropHint": "Déposez des fichiers à joindre",
@@ -783,11 +785,19 @@
           "image_decode_failed": "Cette image n’a pas pu être lue"
         },
         "imageNeedsVision": "{{ model }} ne peut pas lire les images. Choisissez un modèle compatible avec la vision pour joindre des images.",
-        "fileNeedsFileModel": "{{ model }} ne peut pas lire les fichiers. Choisissez un modèle compatible avec les fichiers ou retirez le fichier."
+        "fileNeedsFileModel": "{{ model }} ne peut pas lire les fichiers. Choisissez un modèle compatible avec les fichiers ou retirez le fichier.",
+        "redaction": {
+          "checking": "Vérification du texte…",
+          "checked": "Texte vérifié · {{ count }} masquages",
+          "unsupported": "Masquage indisponible pour ce fichier",
+          "failed": "Échec de la vérification du fichier",
+          "skipped": "Le texte sera envoyé sans masquage",
+          "warning": "Seul le texte extrait est vérifié. Certaines données sensibles peuvent passer inaperçues."
+        }
       },
       "verify": {
-        "title": "Confirmez votre e-mail pour commencer à discuter",
-        "body": "Nous avons envoyé un lien à {{email}}. Ouvrez-le pour confirmer votre adresse, puis vous pourrez envoyer des messages.",
+        "title": "Confirmez votre adresse pour envoyer un message",
+        "body": "Vous pouvez déjà écrire. Ouvrez le lien envoyé à {{email}}.",
         "resend": "Renvoyer l'e-mail",
         "resending": "Envoi…",
         "sent": "E-mail de vérification envoyé",
@@ -799,7 +809,13 @@
         "redactAndSend": "Masquer et envoyer",
         "sendAnyway": "Envoyer quand même",
         "cancel": "Continuer la modification"
-      }
+      },
+      "temporaryLabel": "Écrire à Cognos · Temporaire · Hors historique · Cognos et le fournisseur d’IA lisent votre message pour répondre.",
+      "shortcut": "{{ keys }} pour envoyer",
+      "options": "Options du message",
+      "detectionScope": "Pour tous les nouveaux messages",
+      "persona": "Persona",
+      "simpleDetection": "Simple"
     },
     "conversation": {
       "drawerTitle": "Navigation",
@@ -809,24 +825,30 @@
     "empty": {
       "disappearingMessages": "Messages éphémères :",
       "disappearingOff": "Désactivé",
-      "incognitoBody": "Les Messages restent dans ce navigateur et ne sont pas conservés comme Conversation. Cognos et le Provider sélectionné les traitent néanmoins sous forme lisible pour générer chaque réponse.",
+      "incognitoBody": "Cognos traite vos messages en Allemagne et les envoie au fournisseur d’IA pour chaque réponse. Cette discussion ne figure pas dans votre historique.",
       "incognitoTitle": "Conversation temporaire",
       "secureBody": "Commencez en envoyant un message à l'aide du champ de saisie ci-dessous.",
       "secureTitle": "Messagerie IA sécurisée",
-      "temporaryChat": "Conversation temporaire"
+      "temporaryChat": "Conversation temporaire",
+      "saved": "Discussion enregistrée",
+      "noHistory": "Temporaire · Hors historique",
+      "live": "Cognos et le fournisseur traitent le texte visible pour répondre. Des messages et réponses antérieurs peuvent aussi être transmis.",
+      "outcomeTemp": "Cette discussion ne figurera pas dans votre historique.",
+      "outcomeSaved": "Votre discussion enregistrée est chiffrée.",
+      "lockWarning": "Le verrouillage met fin à cette discussion temporaire. La prochaine sera enregistrée.",
+      "afterLock": "Le verrouillage a mis fin à votre discussion temporaire. La prochaine sera enregistrée."
     },
     "header": {
       "clearMessages": "Effacer les messages",
       "delete": "Supprimer",
-      "deleteConfirm": "Voulez-vous vraiment supprimer cette conversation ?",
-      "export": "Exporter",
+      "export": "Exporter toute la discussion",
       "menu": "Menu de la conversation",
       "newChat": "Nouvelle discussion",
       "rename": "Renommer",
       "security": "Sécurité et clés",
-      "share": "Partager",
+      "share": "Partager toute la discussion",
       "shareProjectDisabled": "Les conversations d'un projet ne peuvent pas être partagées via un lien public.",
-      "shareTitle": "Partager cette conversation",
+      "shareTitle": "Partager toute la discussion",
       "shared": "Partagée",
       "sharedTitle": "Cette conversation est partagée via un lien public — gérer le partage",
       "temporaryChat": "Discussion temporaire",
@@ -931,7 +953,6 @@
     },
     "list": {
       "delete": "Supprimer",
-      "deleteConfirm": "Voulez-vous vraiment supprimer cette conversation ?",
       "edit": "Modifier",
       "newChat": "Nouvelle conversation",
       "newChatLockedTitle": "Choisissez une offre pour démarrer une nouvelle conversation",
@@ -989,8 +1010,8 @@
         "removed": "Fichier supprimé",
         "private": "Fichier privé joint"
       },
-      "encrypted": "Chiffré",
-      "encryptedWithTime": "Chiffré · {{ time }}",
+      "encrypted": "Conversation enregistrée et chiffrée",
+      "encryptedWithTime": "Conversation enregistrée et chiffrée · {{ time }}",
       "keep": "Conserver ce message temporaire",
       "reasoningShow": "Afficher le raisonnement",
       "reasoningHide": "Masquer le raisonnement",
@@ -1006,7 +1027,12 @@
         "open": "Ouvrir la source",
         "marker": "Source {{ number }} : {{ domain }}",
         "webResult": "Source web"
-      }
+      },
+      "copyReply": "Copier la réponse",
+      "more": "Plus",
+      "downloadReply": "Télécharger la réponse",
+      "sentActions": "Actions du message",
+      "replyActions": "Actions de la réponse"
     },
     "models": {
       "costTier": {
@@ -1188,7 +1214,7 @@
     "privacy": {
       "title": "Confidentialité et sécurité",
       "seeDetails": "Voir les détails de confidentialité",
-      "receipt": "Traité par {{model}} · passerelle {{region}} · stocké chiffré · non utilisé pour l’entraînement · suppression automatique : {{retention}}",
+      "receipt": "{{model}} · Région du modèle d’IA {{region}} · stocké chiffré · suppression automatique : {{retention}}",
       "gateway": {
         "ch_only": "Suisse",
         "eu": "UE",
@@ -1200,16 +1226,16 @@
       },
       "items": {
         "stored": {
-          "title": "Chiffré sur cet appareil",
-          "copy": "Les messages sont scellés dans votre navigateur avant d’être stockés. Nous n’en gardons aucune copie lisible."
+          "title": "Conversation enregistrée et chiffrée",
+          "copy": "Votre navigateur ouvre la conversation enregistrée. Même sans masquage, Cognos n’en conserve aucune copie lisible."
         },
         "readable": {
-          "title": "Vous seul pouvez les lire",
-          "copy": "Le déchiffrement a lieu sur votre appareil — ou sur ceux des personnes avec qui vous partagez explicitement."
+          "title": "Qui peut lire ce message ?",
+          "copy": "Vous et les personnes avec qui vous partagez cette discussion pouvez ouvrir les messages enregistrés sur vos appareils."
         },
         "training": {
-          "title": "Non utilisé pour l’entraînement",
-          "copy": "Les fournisseurs approuvés répondent sous des conditions sans conservation ni entraînement. Vos conversations ne deviennent jamais des données d’entraînement."
+          "title": "Entraînement et conservation",
+          "copy": "Cognos n’utilise pas vos conversations pour entraîner l’IA. Consultez les conditions du fournisseur choisi pour l’entraînement et la conservation."
         },
         "search": {
           "title": "La recherche est locale",
@@ -1217,32 +1243,55 @@
         }
       },
       "caveat": {
-        "title": "La seule réserve honnête",
-        "copy": "Pour générer une réponse, le modèle doit lire votre message en clair — le temps de son exécution, dans la région que vous choisissez. Nous rechiffrons la réponse dès qu’elle est générée et ne stockons pas le texte en clair."
+        "title": "Comment fonctionne une réponse",
+        "copy": "Cognos traite les demandes en Allemagne. La région indiquée par le modèle ne confirme pas le serveur utilisé."
       },
       "flow": {
         "device": "Votre appareil",
-        "encrypted": "Chiffré",
-        "reencrypted": "Rechiffré",
-        "compute": "En clair · transitoire"
+        "encrypted": "Message",
+        "reencrypted": "Réponse",
+        "compute": "Modèle d’IA",
+        "germany": "Allemagne"
       },
       "rows": {
         "model": "Modèle",
-        "region": "Région",
-        "autoDelete": "Suppression automatique"
+        "region": "Région du modèle indiquée",
+        "autoDelete": "Suppression automatique",
+        "allowed": "Régions autorisées pour les modèles"
       },
       "keysLabel": "Vos clés",
       "deviceKey": "Clé de l’appareil",
       "verified": "Vérifiée",
       "links": {
         "security": "Comment nous préservons votre confidentialité",
-        "subprocessors": "Qui traite vos données"
-      }
+        "subprocessors": "Traitement des données"
+      },
+      "temporaryReceipt": "{{model}} · Région du modèle d’IA {{region}} · Temporaire · Hors historique"
     },
     "bookmark": {
       "save": "Enregistrer dans les signets",
       "saved": "Enregistré dans les signets",
       "saveError": "Impossible d'enregistrer le signet. Veuillez réessayer."
+    },
+    "deleteChat": {
+      "title": "Supprimer « {{ title }} » ?",
+      "body": "Ce chat sera définitivement supprimé. Les fichiers importés restent dans votre bibliothèque, y compris ceux utilisés dans d’autres chats.",
+      "manage": "Gérer les fichiers",
+      "confirm": "Supprimer le chat",
+      "deleted": "Discussion supprimée"
+    },
+    "discardDraft": "Quitter cette discussion ? Le texte que vous n’avez pas envoyé sera perdu.",
+    "preview": {
+      "title": "Aperçu du message et des fichiers",
+      "on": "Masquage activé",
+      "off": "Masquage désactivé",
+      "message": "Aperçu du brouillon",
+      "draftScope": "Cet aperçu montre le nouveau brouillon. Le fournisseur peut aussi recevoir des échanges précédents, des éléments mémorisés et le contenu pertinent de fichiers. Cognos et le fournisseur peuvent lire le texte visible. Vérifiez les noms et les montants avant l’envoi. Ouvrez une nouvelle discussion pour exclure les messages précédents.",
+      "offScope": "Le masquage est désactivé. Cognos et le fournisseur d’IA peuvent lire tout ce message. Vérifiez-le avant l’envoi. Les échanges précédents et le contenu pertinent des fichiers peuvent aussi être transmis. Les conversations enregistrées restent chiffrées même sans masquage.",
+      "scope": "Aperçu local du message et du texte extrait. Rien de cet aperçu n’a encore été envoyé au modèle. Les codes de remplacement peuvent changer. Vérifiez les oublis. Les messages précédents et les instructions système sont exclus. Les échanges précédents et le contenu pertinent des fichiers peuvent aussi être transmis.",
+      "filename": "Nom envoyé à la place du nom de fichier d’origine",
+      "binary": "L’image ou le fichier original est inclus. Cet aperçu ne peut ni afficher ni masquer son contenu.",
+      "failed": "Aperçu indisponible. Fermez cette fenêtre et vérifiez votre message avant l’envoi."
     }
   },
   "a11y": {
@@ -1257,7 +1306,8 @@
     "branchVersions": "{{ count }} versions",
     "removeAttachment": "Supprimer la pièce jointe",
     "encryptingOnDevice": "Chiffrement sur cet appareil",
-    "encryptRetry": "Échec du chiffrement — appuyez pour réessayer"
+    "encryptRetry": "Échec du chiffrement — appuyez pour réessayer",
+    "skipToMessage": "Aller au champ de message"
   },
   "common": {
     "cancel": "Annuler",
@@ -1287,7 +1337,7 @@
     "rename": "Renommer",
     "renameSave": "Enregistrer",
     "remove": "Supprimer",
-    "removeConfirm": "Supprimer ce fichier de votre bibliothèque ? Les conversations qui l'ont utilisé afficheront « Fichier supprimé ».",
+    "removeConfirm": "Les discussions qui utilisaient ce fichier afficheront « Fichier supprimé ».",
     "download": "Télécharger",
     "usedIn": "Utilisé dans {{ count }} conversations",
     "usedInEmpty": "Pas encore utilisé dans une conversation",
@@ -1318,7 +1368,11 @@
       "empty": "Aucun fichier dans votre bibliothèque",
       "cancel": "Annuler",
       "attachSelected": "Joindre ({{ count }})"
-    }
+    },
+    "removeTitle": "Supprimer {{ name }} ?",
+    "removeFile": "Supprimer le fichier",
+    "reviewUnused": "Voir les fichiers inutilisés",
+    "removed": "Fichier supprimé de la bibliothèque"
   },
   "dialogs": {
     "confirm": {
@@ -1351,7 +1405,7 @@
     "share": {
       "redaction": {
         "heading": "Valeurs sensibles",
-        "redactedLabel": "Partager uniquement la conversation masquée",
+        "redactedLabel": "Masquer les données sensibles dans toute la discussion",
         "redactedHint": "Les lecteurs peuvent déchiffrer la conversation, mais les valeurs sensibles restent des espaces réservés.",
         "recommended": "Recommandé",
         "sensitiveLabel": "Inclure les valeurs sensibles",
@@ -1381,32 +1435,27 @@
     "vaultPassword": {
       "accountKey": "Clé de compte",
       "accountKeyRequired": "La clé de compte est requise",
-      "acknowledge": "J'ai copié ma clé de compte dans un endroit sûr et je comprends que si je la perds, Cognos ne pourra pas récupérer mes conversations chiffrées.",
-      "acknowledgeRequired": "Veuillez confirmer que vous avez copié votre clé de compte et que vous acceptez le risque lié à la récupération.",
-      "saveFirstHint": "Copiez d'abord votre clé de compte ou téléchargez le kit d'urgence — vous ne pourrez plus la revoir.",
-      "copiedMsg": "Rangez-la dans un endroit sûr avant de continuer.",
+      "acknowledge": "J’ai enregistré ma clé de compte",
+      "saveFirstHint": "Copiez votre clé ou téléchargez le kit de secours.",
+      "copiedMsg": "Collez-la dans un gestionnaire de mots de passe avant de continuer.",
       "copiedTitle": "Clé de compte copiée",
       "copyAccountKey": "Copier la clé de compte",
-      "copyFailedMsg": "Sélectionnez et enregistrez la clé de compte manuellement avant de continuer.",
+      "copyFailedMsg": "Réessayez ou téléchargez le kit d’urgence.",
       "copyFailedTitle": "Impossible de copier la clé de compte",
-      "createBackup": "Créer la sauvegarde chiffrée",
+      "createBackup": "Terminer la configuration",
       "downloadKit": "Télécharger le kit d'urgence",
       "hide": "Masquer",
-      "kitDownloadedMsg": "Rangez le fichier dans un endroit sûr avant de continuer.",
-      "kitDownloadedTitle": "Kit d'urgence téléchargé",
-      "lockedBadge": "Verrouillé",
-      "lockedBody": "Déverrouillez pour continuer. Ce verrou efface uniquement l'accès de confiance local et ne vous déconnecte pas.",
-      "lockedOnDevice": "Compte verrouillé sur cet appareil",
+      "kitDownloadedMsg": "Cherchez cognos-emergency-kit.txt dans Téléchargements et conservez ce fichier en lieu sûr.",
+      "kitDownloadedTitle": "Téléchargement du kit d’urgence lancé",
+      "lockedBody": "Votre session est toujours ouverte sur cet appareil.",
       "logOut": "Se déconnecter",
-      "newIntro": "Cognos a généré une clé de compte unique pour cette sauvegarde chiffrée. Enregistrez-la maintenant. C'est la seule chose qui puisse déchiffrer vos données — votre mot de passe sert seulement à vous connecter, et un nouvel appareil n'a besoin que de cette clé de compte.",
-      "newWarning": "Gardez cette clé de compte privée — quiconque la possède peut déchiffrer vos données. Cognos ne stocke jamais la clé de compte en clair, donc si vous la perdez, vos données ne pourront pas être récupérées.",
+      "newIntro": "Gardez-la secrète. Si vous la perdez, Cognos ne pourra pas récupérer vos discussions.",
       "show": "Afficher",
-      "titleLocked": "Compte verrouillé",
-      "titleNew": "Sécurisez votre sauvegarde chiffrée",
-      "titleUnlock": "Déverrouiller la sauvegarde",
-      "unlockBackup": "Déverrouiller la sauvegarde chiffrée",
+      "titleNew": "Enregistrez votre clé de compte",
+      "titleUnlock": "Déverrouillez vos discussions",
+      "unlockBackup": "Déverrouiller les discussions",
       "unlockBody": "Une fois déverrouillé, ce navigateur reste déverrouillé après les actualisations et dans les nouveaux onglets. Vous aurez de nouveau besoin de votre clé de compte après avoir verrouillé le compte, vous être déconnecté ou avoir vidé le stockage du navigateur.",
-      "unlockIntro": "Saisissez votre clé de compte pour déverrouiller cet appareil.",
+      "unlockIntro": "Saisissez votre clé de compte.",
       "kit": {
         "title": "KIT D'URGENCE COGNOS",
         "intro": "Votre clé de compte est la seule chose capable de déverrouiller vos données.\nConservez-la en lieu sûr et privé — un gestionnaire de mots de passe, ou imprimée et\nrangée sous clé. Quiconque la possède peut lire vos conversations.",
@@ -1416,7 +1465,8 @@
         "lose": "Si vous la perdez :\n- Nous ne conservons aucune copie de votre clé de compte, vos données ne peuvent donc pas être récupérées.",
         "footer": "Cognos · https://cognos.io"
       },
-      "cantFindKey": "Vous ne trouvez pas votre clé de compte ? Recherchez le fichier cognos-emergency-kit.txt que vous avez enregistré lors de votre inscription."
+      "cantFindKey": "Vous ne trouvez pas votre clé de compte ? Recherchez le fichier cognos-emergency-kit.txt que vous avez enregistré lors de votre inscription.",
+      "backupHint": "Cognos conserve une sauvegarde chiffrée de la clé de vos discussions. Seule votre clé de compte permet de l’ouvrir sur un nouvel appareil."
     },
     "retention": {
       "title": "Supprimer automatiquement cette discussion",
@@ -1695,10 +1745,8 @@
         "description": "Votre clé de compte déverrouille vos données chiffrées. Téléchargez une nouvelle copie de votre kit d'urgence ou copiez la clé pendant que vos données sont déverrouillées.",
         "download": "Télécharger le kit d'urgence",
         "copy": "Copier la clé de compte",
-        "lockedTitle": "Déverrouillez pour gérer vos clés",
-        "lockedBody": "Vos données sont verrouillées sur cet appareil. Déverrouillez-les d'abord, puis vous pourrez télécharger votre kit d'urgence ici.",
-        "unavailableTitle": "Votre clé de compte n'est pas conservée sur cet appareil",
-        "unavailableBody": "Pour votre sécurité, nous ne conservons jamais de copie de votre clé de compte après le déverrouillage. Conservez le kit d'urgence enregistré lors de votre inscription — c'est le seul moyen de déverrouiller vos données sur un nouvel appareil.",
+        "unavailableTitle": "Cet appareil ne conserve pas votre clé de compte.",
+        "unavailableBody": "Recherchez le kit d’urgence enregistré lors de votre inscription ou consultez votre gestionnaire de mots de passe.",
         "copiedToast": "Clé de compte copiée",
         "downloadedToast": "Kit d'urgence téléchargé"
       },
@@ -1773,38 +1821,36 @@
   },
   "adoption": {
     "welcome": {
-      "eyebrow": "Commencer en privé",
-      "title": "Par quoi souhaitez-vous commencer ?",
-      "body": "Choisissez un point de départ, ou passez cette étape et écrivez votre propre message.",
+      "eyebrow": "Nouvelle discussion",
+      "title": "Que souhaitez-vous écrire ?",
+      "body": "Les conversations enregistrées restent chiffrées même sans masquage.",
       "import": "Importer des Conversations existantes",
       "privacy": "Vérifier les réglages de confidentialité",
-      "skip": "Passer pour le moment"
+      "skip": "Passer pour le moment",
+      "change": "Changer de suggestion"
     },
     "starters": {
       "think": {
-        "title": "Réfléchir en privé",
+        "title": "Réfléchir ensemble",
         "description": "Examinez une décision, une question à la fois.",
-        "prompt": "Aidez-moi à réfléchir à une décision. Posez-moi une seule question à la fois et ne supposez aucun détail que je n'ai pas communiqué."
+        "prompt": "Quelle décision devez-vous prendre ?"
       },
       "draft": {
-        "title": "Rédiger ou améliorer un texte",
-        "description": "Créez un texte clair et adapté à son public.",
-        "prompt": "Aidez-moi à rédiger ou améliorer un texte. Demandez à qui il s'adresse, ce qu'il doit accomplir et le ton que je souhaite."
+        "title": "Rédiger un e-mail",
+        "description": "Relancez une facture ou répondez à un client.",
+        "prompt": "À qui écrivez-vous et que souhaitez-vous dire ?"
       },
       "plan": {
-        "title": "Planifier mes prochaines étapes",
+        "title": "Planifier la suite",
         "description": "Transformez un objectif en plan pratique et réaliste.",
-        "prompt": "Aidez-moi à transformer un objectif en prochaines étapes pratiques. Demandez d'abord mon délai et mes contraintes."
+        "prompt": "Quel est votre objectif et pour quand ?"
       }
     },
     "trust": {
       "title": "Avant l'envoi :",
-      "persisted": "Votre Conversation est conservée sous forme chiffrée. Pour générer une réponse, Cognos et le Provider sélectionné traitent les Messages sous une forme lisible pendant la requête.",
+      "persisted": "Les discussions enregistrées sont chiffrées. Nous n’en conservons aucune copie lisible.",
       "learnMore": "Comment cela fonctionne",
-      "detail": "Une fois la réponse générée, le contenu des Messages est chiffré pour être conservé. Utilisez Redaction avant l'envoi pour remplacer sur cet appareil les valeurs sensibles détectées."
-    },
-    "a11y": {
-      "starterAdded": "Le point de départ a été ajouté au champ de message. Vérifiez-le avant l'envoi."
+      "detail": "Limitez l’IA à la Suisse ou autorisez l’Europe, Royaume-Uni compris. Les modèles mondiaux sont facultatifs. Votre appareil peut masquer les données détectées avant l’envoi. Vérifiez l’aperçu, car certaines peuvent lui échapper."
     },
     "habit": {
       "title": "Votre première semaine avec Cognos",
@@ -1943,7 +1989,7 @@
     },
     "invites": {
       "heading": "Inviter un membre",
-      "subtitle": "Envoyez une invitation pour rejoindre cette organisation.",
+      "subtitle": "Toute personne disposant d’un lien peut l’utiliser une fois, même s’il a été transféré.",
       "tokenHeading": "Lien d'invitation créé",
       "tokenBody": "Copiez et partagez ce lien maintenant. Il ne sera plus jamais affiché.",
       "linkInstructions": "Envoyez ce lien à votre collègue. Lorsqu'il ou elle se connecte (ou crée un compte) et l'ouvre, il ou elle rejoint votre organisation.",
@@ -1951,10 +1997,10 @@
       "copy": "Copier",
       "done": "Terminé",
       "emailLabel": "Adresse e-mail",
-      "emailHint": "Facultatif. Laissez vide pour créer un lien partageable.",
+      "emailHint": "Séparez les adresses par des virgules ou des espaces. Cognos envoie un lien distinct par e-mail à chaque personne. Quiconque a le lien peut l’utiliser une fois.",
       "roleLabel": "Rôle",
-      "roleHint": "Les membres utilisent les modèles et projets de l'organisation. Les administrateurs peuvent aussi gérer les membres, les invitations et la facturation.",
-      "projectsHint": "L'accès aux projets est accordé après acceptation, pas ici.",
+      "roleHint": "Les membres peuvent utiliser les modèles de l’organisation. Les administrateurs gèrent aussi les membres, les invitations, la facturation et l’accès aux projets.",
+      "projectsHint": "Rejoindre l’organisation ne donne accès ni aux discussions privées et projets personnels des autres ni aux discussions existantes des projets. Après acceptation, le propriétaire ou un administrateur de l’organisation ayant accès au projet peut partager ses discussions via Membres → Ajouter un membre.",
       "submit": "Créer l'invitation",
       "createError": "Impossible de créer l'invitation. Veuillez réessayer.",
       "copiedToast": "Lien copié dans le presse-papiers",
@@ -1971,7 +2017,19 @@
       "revokeSuffix": "Révoquer l'invitation pour {{ email }}",
       "revokeConfirm": "Voulez-vous vraiment révoquer cette invitation ? Le jeton ne fonctionnera plus.",
       "revokedToast": "Invitation révoquée",
-      "revokeError": "Impossible de révoquer l'invitation. Veuillez réessayer."
+      "revokeError": "Impossible de révoquer l'invitation. Veuillez réessayer.",
+      "openProjects": "Ouvrir les projets de {{ org }}",
+      "method": "Mode d’invitation",
+      "byEmail": "Inviter par e-mail",
+      "byLink": "Créer un lien d’invitation",
+      "linkHint": "Toute personne disposant du lien peut l’utiliser une seule fois. Un nouveau lien remplace le précédent lien sans adresse.",
+      "invalid": "Saisissez une adresse e-mail valide.",
+      "remove": "Retirer {{ email }}",
+      "partial": "Certaines invitations restent à créer. Sélectionnez « Terminé » pour réessayer avec les adresses restantes.",
+      "send": "Envoyer l’invitation",
+      "sendMany": "Envoyer {{ count }} invitations",
+      "sent": "Invitation envoyée à {{ email }}.",
+      "unsent": "Impossible d’envoyer l’e-mail à {{ email }}. Copiez ce lien avant de terminer. Il ne sera plus affiché."
     },
     "billing": {
       "heading": "Facturation et utilisation",
@@ -2117,5 +2175,111 @@
       "genericOrg": "votre organisation",
       "backToChat": "Retour à vos discussions"
     }
+  },
+  "review": {
+    "open": "Vérifier",
+    "title": "Vérifier avant l’envoi",
+    "off": "Masquage désactivé",
+    "count": "Messages précédents inclus · {{ count }}",
+    "none": "Aucun message précédent",
+    "changed": "La demande a changé. Vérifiez le nouvel aperçu avant l’envoi.",
+    "visible": "Vous avez laissé certaines données détectées visibles. Vérifiez-les avant l’envoi.",
+    "contacts": "Masquer les coordonnées",
+    "hide": "Masquer {{ value }}",
+    "all": "Avec contexte",
+    "only": "Brouillon seul",
+    "excluded": "Pour cette demande uniquement, les messages précédents, la mémoire, les fichiers et les consignes du projet sont exclus. Les consignes de l’assistant ci-dessous restent actives.",
+    "draft": "Votre message",
+    "you": "Vous",
+    "reply": "Assistant",
+    "memory": "Mémoire et résumé",
+    "noExtra": "Ni mémoire ni fichiers",
+    "instructions": "Consignes exactes",
+    "image": "Cette demande génère une image. Le modèle peut se limiter à la description.",
+    "cognos": "Cognos (Allemagne)",
+    "region": "Région du modèle",
+    "eu": "Europe",
+    "global": "Monde entier",
+    "ch_only": "Suisse",
+    "process": "Ces services traitent le texte visible pour vous répondre.",
+    "search": "La recherche web est activée. Le service peut conserver des requêtes issues de cette conversation.",
+    "noSearch": "Recherche web désactivée",
+    "retention": "Ce que conserve le fournisseur",
+    "terms": "L’hébergeur du modèle et les outils ont leurs propres règles de conservation.",
+    "scope": "Pour le titre, le modèle peut recevoir à nouveau le premier message. Pour un résumé, il peut recevoir des messages précédents. Le modèle choisi à ce moment-là traite ces demandes.",
+    "always": "Vérifier chaque message",
+    "edit": "Modifier",
+    "sent": "Détails du message envoyé",
+    "received": "Détails de la réponse",
+    "sentBody": "Votre message avant que votre navigateur ne rétablisse les données masquées",
+    "receivedBody": "Réponse avant que votre navigateur ne rétablisse les données masquées",
+    "historical": "Seuls le message original et les détails enregistrés sont affichés. Le contexte précédent et le contenu des fichiers ne sont pas recopiés ici.",
+    "missing": "Aucun détail de la demande n’a été enregistré pour ce message.",
+    "files": "Fichiers · {{ count }}",
+    "used": "Mémoire ou résumé inclus",
+    "searchUsed": "Recherche web autorisée",
+    "attached": "Pièces jointes · {{ count }}",
+    "reasoning": "Raisonnement",
+    "empty": "Ce message ne contient pas de texte",
+    "previewDetails": "Texte exact des messages",
+    "reviewNote": "Vérifiez le texte visible. Des codes remplacent les données masquées.",
+    "info": "Infos",
+    "limited": "Les messages précédents, la mémoire, les fichiers et les consignes du projet sont exclus pour cette réponse uniquement."
+  },
+  "checks": {
+    "title": "Confiance et confidentialité",
+    "checked": "Réglages de confidentialité du texte vérifiés",
+    "unknown": "Vérifications de confidentialité incomplètes",
+    "warning": "Le contenu peut être journalisé, conservé ou utilisé pour l’entraînement",
+    "logging": "Journalisation du contenu par Requesty",
+    "retention": "Conservation par l’hébergeur",
+    "training": "Entraînement sur vos contenus",
+    "missing": "Non confirmé",
+    "api": "Vérification via l’API Requesty",
+    "review": "Examen par Cognos des réglages de l’organisation et des conditions de l’hébergeur",
+    "limit": "Ces contrôles portent sur les réglages du texte et ne prouvent pas la suppression. Les outils, fichiers et images ont leurs propres règles.",
+    "loggingOff": "Désactivée",
+    "retentionOff": "Zéro jour",
+    "trainingOff": "Exclu",
+    "loggingOn": "Activée",
+    "retentionOn": "Contenu conservé",
+    "trainingOn": "Autorisé",
+    "stop": "Vérifications incomplètes. Retirez les données confidentielles.",
+    "switch": "Choisir un modèle vérifié"
+  },
+  "processing": {
+    "chain": "Qui traite votre texte",
+    "contract": "Engagement contractuel de non-conservation",
+    "reviewed": "Vérifié",
+    "unknownHost": "Hébergeur à confirmer",
+    "blocked": "Un examen du contrat et des contrôles de confidentialité complets sont requis.",
+    "requesty": "Transmet le texte visible à l’hébergeur. Les données d’utilisation incluent le nombre de jetons et le coût. N’envoyez pas de données d’enfants, d’identifiants officiels ni de données de carte de paiement via Requesty (§ 8.3).",
+    "infomaniak": "Traite les demandes en Suisse. Ses conditions excluent l’entraînement et permettent de conserver des données de facturation et d’exploitation.",
+    "vertex": "Google applique des règles distinctes au cache, aux contrôles des abus et à la recherche.",
+    "azure": "Selon les réglages, Microsoft peut conserver le contenu signalé pour examiner un abus.",
+    "bedrock": "La conservation chez AWS dépend du modèle et des réglages régionaux du compte.",
+    "nebius": "Nebius propose le traitement sans conservation. La couverture dépend du contrat.",
+    "inceptron": "Inceptron supprime le contenu après traitement, sauf si le client active la conservation temporaire pour le débogage.",
+    "mistral": "Mistral propose la non-conservation sur demande approuvée pour certaines API. Les fichiers stockés et les agents sont exclus. L’entraînement se règle séparément.",
+    "scope": "Uniquement pour le texte des messages et des réponses. Chaque société nécessite un examen contractuel distinct."
+  },
+  "evidence": {
+    "contractual": "Protection contractuelle",
+    "policy": "Politique du fournisseur confirmée",
+    "pending": "En attente de confirmation",
+    "contractualDetail": "Nous avons vérifié les réglages et les contrats de chaque prestataire. Ils excluent la conservation des textes après traitement et leur utilisation pour l’entraînement.",
+    "policyDetail": "Les politiques et réglages vérifiés excluent la conservation des textes et leur utilisation pour l’entraînement. Nous vérifions encore la couverture contractuelle.",
+    "pendingDetail": "Nous réunissons les justificatifs pour ces prestataires. Vous pouvez consulter les conditions disponibles ci-dessous.",
+    "outside": "Cette demande inclut d’autres éléments. Les vérifications portent uniquement sur le texte.",
+    "scope": "Ce relevé concerne le texte et les réponses pour les prestataires sélectionnés. Les données d’utilisation et de facturation sont distinctes.",
+    "note": "Ce relevé présente les justificatifs dont dispose Cognos. Les liens renvoient aux conditions actuelles. Il ne certifie ni le trajet réel des données ni leur suppression.",
+    "download": "Télécharger le relevé de traitement",
+    "statement": "Relevé de traitement",
+    "generated": "Généré le",
+    "history": "Au moment de ce message",
+    "model": "Modèle",
+    "region": "Région du modèle",
+    "until": "Vérification valable jusqu’au",
+    "policyReview": "Politique vérifiée"
   }
 }

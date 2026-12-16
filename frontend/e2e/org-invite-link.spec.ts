@@ -91,7 +91,8 @@ test('link invite shows a shareable URL with instructions (sunny)', async ({
       timeout: 15_000,
     },
   );
-  await page.getByRole('button', { name: 'Create invite' }).click();
+  await page.getByRole('button', { name: 'Create invite link' }).click();
+  await page.getByRole('button', { name: 'Create invite', exact: true }).click();
 
   await expect(page.getByText('Invite link created')).toBeVisible();
   await expect(
@@ -149,11 +150,13 @@ test('copy copies the full invite link (edge)', async ({ page, context }) => {
   });
 
   await page.goto('/account/team?tab=invites');
-  await expect(page.getByRole('button', { name: 'Create invite' })).toBeVisible({
+  await expect(
+    page.getByRole('button', { name: 'Send invitation', exact: true }),
+  ).toBeVisible({
     timeout: 15_000,
   });
   await page.getByLabel('Email address').fill('peer@example.com');
-  await page.getByRole('button', { name: 'Create invite' }).click();
+  await page.getByRole('button', { name: 'Send invitation', exact: true }).click();
 
   const inviteLink = await page
     .getByRole('textbox', { name: 'Invite link' })
@@ -209,15 +212,19 @@ test('dismiss hides the invite link and returns the create form (behaviour)', as
   });
 
   await page.goto('/account/team?tab=invites');
-  await page.getByRole('button', { name: 'Create invite' }).click();
+  await page.getByRole('button', { name: 'Create invite link' }).click();
+  await page.getByRole('button', { name: 'Create invite', exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'Invite link' })).toBeVisible({
     timeout: 15_000,
   });
 
   await page.getByRole('button', { name: 'Done', exact: true }).click();
   await expect(page.getByText('Invite link created')).toBeHidden();
+  await page.getByRole('button', { name: 'Invite by email' }).click();
   await expect(page.getByLabel('Email address')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Create invite' })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Send invitation', exact: true }),
+  ).toBeVisible();
 });
 
 test('create invite failure keeps the form without a link panel (rainy)', async ({
@@ -257,7 +264,8 @@ test('create invite failure keeps the form without a link panel (rainy)', async 
   });
 
   await page.goto('/account/team?tab=invites');
-  await page.getByRole('button', { name: 'Create invite' }).click();
+  await page.getByRole('button', { name: 'Create invite link' }).click();
+  await page.getByRole('button', { name: 'Create invite', exact: true }).click();
 
   await expect(
     page.getByText('Could not create the invite. Please try again.'),

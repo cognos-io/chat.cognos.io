@@ -13,7 +13,7 @@ import {
 } from './helpers';
 
 const COMPOSER_LABEL =
-  'Message Cognos — stored encrypted; sent to your provider to reply';
+  'Message Cognos - stored encrypted; sent to your provider to reply';
 
 async function provisionUnlockedAccount(page: Page): Promise<void> {
   const account = makeTestAccount();
@@ -78,6 +78,7 @@ test.describe('bookmarks', () => {
     const thirdTurn = page
       .locator('app-message-list article')
       .filter({ hasText: 'Bookmark charlie sentence three' });
+    await thirdTurn.hover();
     await thirdTurn.getByRole('button', { name: 'Edit message' }).click();
     await page
       .getByRole('textbox', { name: 'Edit message' })

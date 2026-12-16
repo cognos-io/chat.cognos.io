@@ -8,7 +8,7 @@ import (
 
 // The full web-search gate matrix: request opt-in state (nil/true/false) ×
 // model capability (supported/not) × provider (requesty/other). The tool is
-// enabled only when the request does not opt out AND the model is a
+// enabled only when the request opts in AND the model is a
 // search-capable, Requesty-routed one; every other cell drops it silently.
 func TestWebSearchEnabledForModelMatrix(t *testing.T) {
 	t.Parallel()
@@ -22,8 +22,8 @@ func TestWebSearchEnabledForModelMatrix(t *testing.T) {
 		for _, provider := range providers {
 			for _, supports := range capable {
 				model := catalogue.Model{ProviderID: provider, SupportsWebSearch: supports}
-				// Enabled only when not opted out, capable, and Requesty.
-				want := (opt == nil || *opt) && supports && provider == requestyProviderID
+				// Enabled only when opted in, capable, and Requesty.
+				want := (opt != nil && *opt) && supports && provider == requestyProviderID
 				got := webSearchEnabledForModel(opt, model)
 				if got != want {
 					t.Errorf("webSearch=%s provider=%s supports=%v: gate = %v, want %v",

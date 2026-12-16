@@ -59,6 +59,9 @@ const notBlankValidator = (): ValidatorFn => {
           </label>
           <input
             id="conversation-title"
+            #titleInput
+            (focus)="titleInput.select()"
+            (keydown.enter)="submitTitle($event)"
             class="edit-conversation-dialog__input"
             formControlName="title"
             type="text"
@@ -202,6 +205,11 @@ export class EditConversationDialogComponent implements OnInit {
     this._dialogRef.close();
   }
 
+  protected submitTitle(event: Event) {
+    if ((event as KeyboardEvent).isComposing) return;
+    event.preventDefault();
+    this.onEditConversation();
+  }
   onEditConversation() {
     if (this.editForm.invalid || this.editForm.disabled) {
       return;

@@ -79,7 +79,7 @@ test('highlight toggle marks redaction targets in the composer', async ({ page }
   await expect(page.getByRole('button', { name: 'EU Model' })).toBeVisible();
 
   const composer = page.getByLabel(
-    'Message Cognos — stored encrypted; sent to your provider to reply',
+    'Message Cognos - stored encrypted; sent to your provider to reply',
   );
   await composer.fill(
     'Email jane@example.com and IBAN GB82 WEST 1234 5698 7654 32 today',

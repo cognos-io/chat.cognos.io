@@ -17,9 +17,13 @@ import (
 // DefaultBaseURL is Requesty's EU gateway, matching the gateway default.
 const DefaultBaseURL = "https://router.eu.requesty.ai"
 
-// RequestyModel is the subset of Requesty's /v1/models entry we consume. Prices
+// RequestyModel is the subset of Requesty's /v1/models/all entry we consume. Prices
 // are per-token USD (e.g. 0.0000011 == $1.10 / 1M tokens).
 type RequestyModel struct {
+	DataRetention           *bool   `json:"data_retention"`
+	RetentionDays           *int    `json:"data_retention_days"`
+	Training                *bool   `json:"data_used_for_training"`
+	Comments                string  `json:"privacy_comments"`
 	ID                      string  `json:"id"`
 	API                     string  `json:"api"`
 	Description             string  `json:"description"`
@@ -42,6 +46,11 @@ type RequestyModel struct {
 	// supports_web_search (spec Decision 2): only exactly "eu" keeps the
 	// capability, regardless of what SupportsWebSearch reports.
 	Geolocation string `json:"geolocation"`
+}
+
+// ZeroRetention requires explicit answers. Missing fields are not consent.
+func (m RequestyModel) ZeroRetention() bool {
+	return m.DataRetention != nil && !*m.DataRetention && m.RetentionDays != nil && *m.RetentionDays == 0 && m.Training != nil && !*m.Training
 }
 
 // Client fetches the Requesty model catalogue. It carries no secrets beyond the
@@ -70,7 +79,7 @@ func (c *Client) FetchModels(ctx context.Context) ([]RequestyModel, error) {
 		return nil, fmt.Errorf("requesty client is not configured")
 	}
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.baseURL+"/v1/models", nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.baseURL+"/v1/models/all", nil)
 	if err != nil {
 		return nil, fmt.Errorf("build requesty models request: %w", err)
 	}
@@ -97,7 +106,7 @@ func (c *Client) FetchModels(ctx context.Context) ([]RequestyModel, error) {
 	if err != nil {
 		return nil, fmt.Errorf("read requesty models response: %w", err)
 	}
-	if err := json.Unmarshal(body, &envelope); err == nil && len(envelope.Data) > 0 {
+	if err := json.Unmarshal(body, &envelope); err == nil && envelope.Data != nil {
 		return envelope.Data, nil
 	}
 

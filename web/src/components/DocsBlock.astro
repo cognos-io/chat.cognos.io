@@ -4,7 +4,7 @@ import Icon from './Icon.astro';
 import Slideshow from './Slideshow.astro';
 import { localizeHtml, type DocsBlock } from '../lib/docs';
 import { resolveMedia } from '../lib/media';
-import { useTranslations, type Lang } from '../i18n/ui';
+import { localizedPath, useTranslations, type Lang } from '../i18n/ui';
 
 interface Props {
   block: DocsBlock;
@@ -137,7 +137,7 @@ const noteIcons: Record<string, string> = {
   'cards' in block && (
     <div class="docs-cards">
       {block.cards.map((card) => (
-        <a class="docs-card" href={card.to}>
+        <a class="docs-card" href={card.to.startsWith('/docs/') ? localizedPath(lang, card.to) : card.to}>
           {card.icon && (
             <span class="docs-card__icon" aria-hidden="true">
               <Icon name={card.icon as any} size={20} />

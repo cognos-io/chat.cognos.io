@@ -1030,3 +1030,69 @@ func TestUserPublicKeyUnrelatedCaller(t *testing.T) {
 
 	scenario.Test(t)
 }
+
+func TestOrgInvitesSendMail(t *testing.T) {
+	scenario := tests.ApiScenario{
+		Name:            "email the single-use link in the selected language",
+		Method:          http.MethodPost,
+		URL:             "/api/v1/orgs/orginvite000006/invites",
+		Body:            strings.NewReader(`{"email":"test2@example.com","role":"member","send_email":true,"locale":"de"}`),
+		ExpectedStatus:  http.StatusCreated,
+		ExpectedContent: []string{`"email_sent":true`},
+		TestAppFactory:  setupTestApp,
+		BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
+			app.Settings().Meta.AppURL = "https://chat.example.test/"
+			app.Settings().SMTP.Enabled = true
+			seedOrganisation(t, app, "orginvite000006", "Acme GmbH", "test1@example.com")
+			withRecordAuth("users", "test1@example.com")(t, app, e)
+		},
+		AfterTestFunc: func(t testing.TB, app *tests.TestApp, res *http.Response) {
+			var response struct {
+				Token string `json:"token"`
+			}
+			if json.NewDecoder(res.Body).Decode(&response) != nil || response.Token == "" {
+				t.Fatal("missing token")
+			}
+			msg := app.TestMailer.LastMessage()
+			if app.TestMailer.TotalSend() != 1 || len(msg.To) != 1 || msg.To[0].Address != "test2@example.com" ||
+				!strings.Contains(msg.Subject, "Einladung") ||
+				!strings.Contains(msg.Text, "https://chat.example.test/invite?token="+response.Token) {
+				t.Fatal("wrong invitation message")
+			}
+		},
+	}
+	scenario.Test(t)
+}
+
+func TestOrgInviteMailNotSent(t *testing.T) {
+	for _, tt := range []struct {
+		name, body, expected string
+		status               int
+	}{
+		{"manual link", `{"role":"member"}`, `"token":`, http.StatusCreated},
+		{"invalid address", `{"email":"a@example.test,b@example.test","role":"member","send_email":true}`, `"status":400`, http.StatusBadRequest},
+		{"no transport", `{"email":"a@example.test","role":"member","send_email":true}`, `"email_sent":false`, http.StatusCreated},
+	} {
+		scenario := tests.ApiScenario{
+			Name:            tt.name,
+			Method:          http.MethodPost,
+			URL:             "/api/v1/orgs/orginvite000006/invites",
+			Body:            strings.NewReader(tt.body),
+			ExpectedStatus:  tt.status,
+			ExpectedContent: []string{tt.expected},
+			TestAppFactory:  setupTestApp,
+			BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
+				app.Settings().Meta.AppURL = "https://chat.example.test/"
+				app.Settings().SMTP.Enabled = false
+				seedOrganisation(t, app, "orginvite000006", "Acme GmbH", "test1@example.com")
+				withRecordAuth("users", "test1@example.com")(t, app, e)
+			},
+			AfterTestFunc: func(t testing.TB, app *tests.TestApp, _ *http.Response) {
+				if app.TestMailer.TotalSend() != 0 {
+					t.Fatal("unexpected mail")
+				}
+			},
+		}
+		scenario.Test(t)
+	}
+}

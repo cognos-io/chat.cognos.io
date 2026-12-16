@@ -75,7 +75,11 @@ describe('TeamSettingsComponent', () => {
         { provide: AuthService, useValue: { user: authUser } },
         {
           provide: OrganisationService,
-          useValue: { refreshMemberships, forgetMembership },
+          useValue: {
+            refreshMemberships,
+            forgetMembership,
+            activeWorkspace: () => 'personal',
+          },
         },
         { provide: Dialog, useValue: { open: () => ({ closed: of(true) }) } },
         { provide: CognosToastService, useValue: { notify: vi.fn() } },
@@ -208,7 +212,11 @@ describe('TeamSettingsComponent', () => {
         { provide: AuthService, useValue: { user: authUser } },
         {
           provide: OrganisationService,
-          useValue: { refreshMemberships, forgetMembership },
+          useValue: {
+            refreshMemberships,
+            forgetMembership,
+            activeWorkspace: () => 'personal',
+          },
         },
         { provide: Dialog, useValue: { open: () => ({ closed: of(true) }) } },
         { provide: CognosToastService, useValue: { notify: vi.fn() } },
@@ -302,7 +310,7 @@ describe('TeamSettingsComponent', () => {
     expect(component['tab']()).toBe('audit');
     expect(fixture.nativeElement.querySelector('app-org-audit')).not.toBeNull();
     expect(fixture.nativeElement.textContent).toContain(
-      'Administrative metadata only — never conversation or Project content.',
+      'Administrative metadata only - never conversation or Project content.',
     );
   });
 

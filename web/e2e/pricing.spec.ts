@@ -11,6 +11,11 @@ for (const lang of ['', 'de/', 'fr/', 'it/', 'pt/', 'es/']) {
       await expect(card.locator('.price-amt')).toContainText(['29', '39', '55'][i]);
       await expect(card).toContainText(['290', '390', '550'][i]);
     }
+    await expect(grid.locator('a[href="/' + lang + 'trust"]')).toBeVisible();
+    await page.setViewportSize({ width: 320, height: 760 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    ).toBe(true);
     await expect(grid).not.toContainText(/CHF|Unlimited/);
   });
 }

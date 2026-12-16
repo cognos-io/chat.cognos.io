@@ -39,6 +39,25 @@ func TestFileEnvValueReadsTrimmedFileContents(t *testing.T) {
 	}
 }
 
+func TestRequestyVerificationConfig(t *testing.T) {
+	dir := t.TempDir()
+	t.Chdir(dir)
+	file := filepath.Join(dir, "management")
+	if err := os.WriteFile(file, []byte("management-fixture\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("COGNOS_REQUESTY_MANAGEMENT_KEY_FILE", file)
+	t.Setenv("COGNOS_REQUESTY_KEY_ID", "fixture")
+	t.Setenv("COGNOS_REQUESTY_EVIDENCE_FILE", "review.json")
+	t.Setenv("COGNOS_REQUESTY_STRICT", "true")
+	t.Setenv("COGNOS_PROCESSING_REQUIRE_ZDR", "true")
+	t.Setenv("COGNOS_PROCESSING_CONTRACTS_FILE", "contracts.json")
+	cfg := MustLoadAPIConfig(slog.Default())
+	if cfg.RequestyManagementKey != "management-fixture" || cfg.RequestyKeyID != "fixture" || cfg.RequestyEvidenceFile != "review.json" || !cfg.RequestyStrict || !cfg.ProcessingRequireZDR || cfg.ProcessingContractsFile != "contracts.json" {
+		t.Fatal("MustLoadAPIConfig() failed to load the verification configuration")
+	}
+}
+
 func TestBillingPriceOverrides(t *testing.T) {
 	t.Setenv("COGNOS_BILLING_REQUESTY_REPORTS_LIST", "true")
 	t.Setenv("COGNOS_BILLING_MARGIN_BPS", "2750")

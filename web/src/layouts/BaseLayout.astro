@@ -35,11 +35,12 @@ const ogLocales = Object.fromEntries(
 ---
 
 <!doctype html>
-<html lang={lang} data-theme="light" data-accent="emerald">
+<html lang={lang} data-theme="light" data-accent="shell">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="generator" content={Astro.generator} />
 
     <title>{title}</title>
@@ -159,6 +160,20 @@ const ogLocales = Object.fromEntries(
         const open = nav?.getAttribute('data-open') === 'true';
         nav?.setAttribute('data-open', String(!open));
         toggle.setAttribute('aria-expanded', String(!open));
+      });
+
+      function closeMenu() {
+        nav?.setAttribute('data-open', 'false');
+        toggle?.setAttribute('aria-expanded', 'false');
+      }
+      nav?.addEventListener('click', (event) => {
+        if (event.target instanceof Element && event.target.closest('a')) closeMenu();
+      });
+      nav?.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && nav.dataset.open === 'true') {
+          closeMenu();
+          toggle?.focus();
+        }
       });
 
       const els = Array.from(document.querySelectorAll<HTMLElement>('.reveal'));

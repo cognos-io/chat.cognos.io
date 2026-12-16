@@ -30,13 +30,13 @@ describe('WorkspaceContextBadgeComponent', () => {
     fixture.componentRef.setInput('orgName', null);
     fixture.detectChanges();
 
-    expect(badge()?.textContent).toContain('Personal — billed to you');
+    expect(badge()?.textContent).toContain('Personal - billed to you');
     expect(badge()?.classList.contains('workspace-badge--org')).toBe(false);
   });
 
   it('treats the default input as personal', () => {
     fixture.detectChanges();
 
-    expect(badge()?.textContent).toContain('Personal — billed to you');
+    expect(badge()?.textContent).toContain('Personal - billed to you');
   });
 });

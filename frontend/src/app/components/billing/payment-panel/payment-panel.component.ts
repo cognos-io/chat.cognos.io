@@ -43,6 +43,15 @@ export class PaymentPanelComponent implements OnChanges {
   readonly interval = input('monthly');
   readonly orgId = input('');
   readonly manage = input(false);
+  protected readonly autocomplete: Record<string, string> = {
+    name: 'billing name',
+    country: 'off',
+    street: 'billing street-address',
+    city: 'billing address-level2',
+    postal_code: 'billing postal-code',
+    region: 'billing address-level1',
+    tax_id: 'off',
+  };
   protected readonly fields = [
     'name',
     'country',

@@ -125,7 +125,7 @@ test('manual selection redaction replaces the chosen text before send', async ({
   await expect(page.getByRole('heading', { name: 'Notes' })).toBeVisible();
 
   const composer = page.getByLabel(
-    'Message Cognos — stored encrypted; sent to your provider to reply',
+    'Message Cognos - stored encrypted; sent to your provider to reply',
   );
   await composer.fill('Please email Acme Corp about the order');
 

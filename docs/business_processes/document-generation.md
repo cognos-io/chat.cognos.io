@@ -18,7 +18,8 @@ disk. Nothing new is stored; nothing document-shaped transits the network.
 Two entry points, one render path:
 
 1. **Download as…** in the message toolbar - works on any assistant
-   message, retroactively.
+   message, retroactively. The browser uses a neutral localised filename. It leaves
+   the Conversation title out of document metadata.
 2. **Model-created documents** - the composer's "Create documents" tool
    (on by default, per-conversation opt-out) appends a byte-stable
    `<cog-doc>` output contract to the system prompt. The model emits the

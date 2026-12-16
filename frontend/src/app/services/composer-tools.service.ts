@@ -39,30 +39,23 @@ export class ComposerToolsService {
 
   readonly imageGenerationEnabled = signal(false);
 
-  // Per-conversation web-search opt-out (docs/business_processes/web-search.md).
-  // Search is on by default for capable models; this flips it off for the
-  // current composer state. Reset when leaving a conversation, mirroring the
-  // image-generation mechanics. Unlike image generation it drives NO capability
-  // change and NO auto model switch — search is best-effort.
-  private readonly _webSearchOptOut = signal(false);
+  // One explicit opt-in per draft. It never changes the model.
+  private readonly _webSearchOptIn = signal(false);
 
   // True when the selected model can search the web.
   readonly webSearchSupported = computed(
     () => this._modelService.selectedModel().supportsWebSearch,
   );
 
-  // The effective web-search state: on when the model supports it and the user
-  // hasn't opted out. Read by the composer toggle and by MessageService to set
-  // the request's opt-out flag.
   readonly webSearchEnabled = computed(
-    () => this.webSearchSupported() && !this._webSearchOptOut(),
+    () => this.webSearchSupported() && this._webSearchOptIn(),
   );
 
   // Per-conversation "Create documents" opt-out (see
   // docs/business_processes/document-generation.md). On by default for every text
   // model — no RequiredCapability change and no auto model switch: any model
   // can emit the `<cog-doc>` block, quality varies but correctness does not
-  // (Principle 2). Reset alongside the web-search opt-out.
+  // (Principle 2). Reset alongside the web-search opt-in.
   private readonly _documentsOptOut = signal(false);
 
   // The effective documents-tool state: on unless the user opted out for this
@@ -132,10 +125,10 @@ export class ComposerToolsService {
     this.applyImageGeneration(!this.imageGenerationEnabled(), true);
   }
 
-  // setWebSearch records the user's opt-in/out for the current conversation.
+  // setWebSearch records the user's opt-in/out for the current draft.
   // No-op-safe when the model can't search (the toggle is disabled then).
   setWebSearch(enabled: boolean): void {
-    this._webSearchOptOut.set(!enabled);
+    this._webSearchOptIn.set(enabled && this.webSearchSupported());
   }
 
   toggleWebSearch(): void {
@@ -171,7 +164,7 @@ export class ComposerToolsService {
     // A state reset (e.g. leaving a conversation), not a user toggle — never
     // announce a switch for it.
     this.applyImageGeneration(false, false);
-    this._webSearchOptOut.set(false);
+    this._webSearchOptIn.set(false);
     this._documentsOptOut.set(false);
   }
 

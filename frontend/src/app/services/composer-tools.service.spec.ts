@@ -300,10 +300,10 @@ describe('ComposerToolsService', () => {
     expect(service.webSearchEnabled()).toBe(false);
   });
 
-  it('is on by default for a capable model', () => {
+  it('is off by default for a capable model', () => {
     const { service } = setup({ selected: searchModel, list: [searchModel] });
     expect(service.webSearchSupported()).toBe(true);
-    expect(service.webSearchEnabled()).toBe(true);
+    expect(service.webSearchEnabled()).toBe(false);
   });
 
   it('opts out per conversation without touching the model or capability', () => {
@@ -323,12 +323,12 @@ describe('ComposerToolsService', () => {
     expect(service.webSearchEnabled()).toBe(true);
   });
 
-  it('clears the web-search opt-out on reset', () => {
+  it('clears the web-search opt-in on reset', () => {
     const { service } = setup({ selected: searchModel, list: [searchModel] });
-    service.setWebSearch(false);
-    expect(service.webSearchEnabled()).toBe(false);
-    service.reset();
+    service.setWebSearch(true);
     expect(service.webSearchEnabled()).toBe(true);
+    service.reset();
+    expect(service.webSearchEnabled()).toBe(false);
   });
 
   it('stays off when the model cannot search even if opted in', () => {
@@ -345,6 +345,7 @@ describe('ComposerToolsService', () => {
       selected: searchModel,
       list: [searchModel, textModel],
     });
+    service.setWebSearch(true);
     expect(service.webSearchEnabled()).toBe(true);
 
     selectedModel.set(textModel);

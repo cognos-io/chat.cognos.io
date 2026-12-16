@@ -48,21 +48,13 @@ func NewStaticAccountFromAPIConfig(cfg *config.APIConfig) (*StaticAccount, error
 		}
 		account.addProvider(
 			schemas.ModelProvider("infomaniak"),
-			// Infomaniak speaks only Chat Completions, so gate the custom provider
-			// to the chat operations. Bifrost then transparently translates our
-			// Responses API calls into Chat Completions for Infomaniak (its
-			// shouldFallbackResponsesToChat path), letting the gateway drive every
-			// provider through a single Responses code path. Requesty (below) is
-			// left ungated so it uses the native Responses API.
-			openAIProviderConfig(baseURL, &schemas.CustomProviderConfig{
-				BaseProviderType: schemas.OpenAI,
-				AllowedRequests: &schemas.AllowedRequests{
-					ChatCompletion:       true,
-					ChatCompletionStream: true,
-				},
-			}),
+			chatOnlyProviderConfig(baseURL),
 			providerKey("infomaniak", cfg.InfomaniakAPIKey),
 		)
+	}
+
+	if cfg.MistralEnabled() {
+		account.addProvider("mistral-eu", chatOnlyProviderConfig("https://api.eu.mistral.ai"), providerKey("mistral-eu", cfg.MistralAPIKey))
 	}
 
 	if strings.TrimSpace(cfg.RequestyAPIKey) != "" {
@@ -111,8 +103,15 @@ func (a *StaticAccount) addProvider(provider schemas.ModelProvider, cfg *schemas
 	a.keys[provider] = []schemas.Key{key}
 }
 
-// openAIProviderConfig builds the Bifrost config for an OpenAI-compatible
-// provider. DisableStore is always set so upstreams never persist our prompts.
+// Bifrost translates Responses into stateless Chat Completions for these hosts.
+func chatOnlyProviderConfig(baseURL string) *schemas.ProviderConfig {
+	return openAIProviderConfig(baseURL, &schemas.CustomProviderConfig{
+		BaseProviderType: schemas.OpenAI,
+		AllowedRequests:  &schemas.AllowedRequests{ChatCompletion: true, ChatCompletionStream: true},
+	})
+}
+
+// DisableStore asks compatible providers to turn off response storage.
 func openAIProviderConfig(baseURL string, custom *schemas.CustomProviderConfig) *schemas.ProviderConfig {
 	return &schemas.ProviderConfig{
 		NetworkConfig: schemas.NetworkConfig{

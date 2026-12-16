@@ -25,6 +25,8 @@
       "types": "./icons.d.ts",
       "default": "./icons.js"
     },
+    "./processing": "./processing.ts",
+    "./bird.svg": "./bird.svg",
     "./tokens.css": "./tokens.css",
     "./app.css": "./app.css",
     "./prose.css": "./prose.css",

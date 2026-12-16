@@ -12,7 +12,7 @@ endpoint that spends money with an AI Provider requires a **verified email**.
 
 The gate is the `handler.RequireVerifiedEmail()` middleware, bound **after**
 `apis.RequireAuth()` on the AI-consuming routes only. It reads the authenticated
-user record's `verified` field, which PocketBase re-resolves per request — so an
+user record's `verified` field, which PocketBase re-resolves per request, so an
 Account holder who confirms their email mid-session is unblocked on their **next**
 send with no re-login. Superusers bypass the gate.
 
@@ -27,7 +27,7 @@ send with no re-login. Superusers bypass the gate.
 | `POST /conversations/{id}/compactions`              | `/compactions/manual` and compaction edits (store client ciphertext) |
 |                                                     | `POST /completions/{id}/stop` (cancels an in-flight call)            |
 
-Chat history and account management are **never** held hostage by verification —
+Chat history and account management are **never** held hostage by verification -
 only actions that call a provider are.
 
 ## Response shape
@@ -48,16 +48,21 @@ flowchart LR
   V -- yes / superuser --> N[next handler]
 ```
 
-The frontend maps the 403 to a calm "confirm your email" locked-composer state
-with a resend action, rather than a raw error toast.
+After Account Key setup, the Account holder can write a draft while
+waiting for the email. Send and attachments stay disabled. The app shows
+the destination address and an option to resend the link.
+
+Returning to the tab checks the Account again. A five-second poll covers
+confirmation on another device. Confirmation enables sending and preserves
+the draft. Only the Account holder can choose to send it.
 
 ## Google OAuth
 
 Accounts created via [Google OAuth](./oauth-google-sign-in.md) are marked
 `verified = true` by PocketBase when Google returns a verified email. Those
 Accounts pass this gate immediately and never see the “confirm your email”
-composer lock.
+reminder.
 
 > **Production note:** this gate is only meaningful if SMTP is configured so
 > verification emails actually send. In local dev / e2e (no SMTP), mark the Account
-> `verified` via the PocketBase admin UI or a superuser — see the README.
+> `verified` via the PocketBase admin UI or a superuser. See the README.

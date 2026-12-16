@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Cognos - AI you can tell anything",
-    "description": "Private AI chat with encrypted saved history. Cognos hides detected personal details before sending and uses approved AI providers for live answers in your chosen region."
+    "title": "Private AI chat for work | Cognos",
+    "description": "Review a contract or rethink your pricing. Choose from multiple AI models. Your saved chats are encrypted, and Cognos can’t open the stored copy."
   },
   "nav": {
     "toggle": "Toggle navigation",
@@ -16,88 +16,41 @@
     "blog": "Blog"
   },
   "hero": {
-    "badge": "Private AI",
-    "titleBefore": "The AI you can finally",
-    "titleEm": "tell everything.",
-    "titleAfter": "",
-    "lead": "AI can be useful for your health, money and worries - exactly the things you may not want sitting in a readable history. Cognos saves your chats in a form we can't read. Before a live request goes to an approved AI provider, Cognos hides the personal details it detects.",
-    "ctaPrimary": "Get started",
-    "ctaSecondary": "See how it works",
-    "finehint": "Try it with free credit, no card required. Plans from €29 a month.",
-    "assure": {
-      "zeroKnowledge": "No copy we can read",
-      "swiss": "Kept in Switzerland or Europe",
-      "openProtocol": "Never used to train AI"
-    },
-    "them": {
-      "label": "other-ai.com · saved forever",
-      "snippet": "\"Here are my bank statements - can I afford to take three months off work?\"",
-      "tagStored": "Saved",
-      "tagTrained": "Trained on",
-      "tagReadable": "Readable",
-      "leak": "kept forever · could be handed over"
-    },
-    "us": {
-      "name": "Cognos",
-      "badge": "Private",
-      "bubble": "\"Here are my bank statements - can I afford to take three months off work?\"",
-      "reply": "Yes - with room to spare. Here's a month-by-month plan based on what you actually spend…",
-      "fpTitle": "Only you can open this",
-      "fpMeta": "Locked with your key"
-    }
-  },
-  "contrast": {
-    "eyebrow": "The difference",
-    "title": "Same question. Very different outcome.",
-    "lead": "With most AI, privacy is a setting you hope you found. With Cognos, it's just how it works.",
-    "them": {
-      "title": "A typical AI",
-      "items": [
-        "Keeps your messages - often forever",
-        "Uses them to train its next model",
-        "Staff and contractors can read them",
-        "Can be handed over if a court asks",
-        "Stored who knows where"
-      ]
-    },
-    "us": {
-      "title": "Cognos",
-      "items": [
-        "<b>Keeps no copy we can read</b>",
-        "<b>Never used to train AI</b>",
-        "<b>Only you can open your chats</b> - with your key",
-        "<b>Hides your personal details</b> before anything is sent",
-        "<b>Kept in Switzerland or Europe</b> - you choose"
-      ]
-    }
+    "title": "AI for work you’d rather keep private.",
+    "lead": "Review a contract or rethink your pricing. Choose from multiple AI models. Your saved chats are encrypted, and Cognos can’t open the stored copy.",
+    "case": "A pricing decision",
+    "question": "Should we offer lea@example.com a 15% discount to renew for two years?",
+    "answer": "At 15% off, two years bring in the equivalent of 20.4 months at full price. Would they stay that long anyway?",
+    "draft": "Your draft",
+    "provider": "The AI’s view",
+    "saved": "Your saved chat",
+    "masked": "Your browser replaces the email with a code. The discount and contract length stay visible. Check for anything it missed.",
+    "visible": "The full question goes to Cognos and the model provider. Encryption for saved chats stays on.",
+    "protect": "Hide the email from the AI",
+    "amount": "The AI can use the 15% figure. You can remove it if you prefer.",
+    "example": "Fictional example. Nothing is sent.",
+    "ctaPrimary": "Create your account"
   },
   "how": {
-    "eyebrow": "How it works",
-    "title": "Privacy isn't a setting here. It's how it's built.",
-    "lead": "Four things happen every time you hit send - automatically, without you lifting a finger.",
-    "cta": "Get started",
+    "title": "How it works",
     "steps": [
       {
-        "title": "1 · Your details get hidden",
-        "body": "Things like your email, bank details and ID are swapped for placeholders - before your message ever leaves your screen."
+        "title": "Choose a model",
+        "body": "Try a second opinion without starting over. Choose which regions your AI models can run in and keep your chats in one encrypted history."
       },
       {
-        "title": "2 · An approved AI answers",
-        "body": "Your message is readable while an approved AI provider processes the live request in your chosen region. Provider retention is disabled and checked before approval."
+        "title": "When you ask",
+        "body": "Cognos and the provider process the visible text to answer. Earlier messages and replies can go with it."
       },
       {
-        "title": "3 · Your chat gets locked away",
-        "body": "We save your conversation in a form we can't read. No readable copy is ever kept."
-      },
-      {
-        "title": "4 · Only you hold the key",
-        "body": "Your chats open with your key - a private key only you have. Your password just signs you in."
+        "title": "When you save",
+        "body": "Your browser opens the saved chat. Cognos keeps no copy it can read, even with redaction off."
       }
     ]
   },
   "redaction": {
     "eyebrow": "Hiding your details",
-    "title": "Your details are hidden before the AI ever sees them.",
+    "title": "How Cognos hides personal details",
     "lead": "Type or paste anything. Cognos looks for things like emails, phone numbers, bank details and ID numbers and swaps detected values for placeholders before sending. Check the preview: detection is best-effort and may not find every sensitive value. The AI answers using the placeholders, and Cognos restores the real values for authorised viewers.",
     "you": "What you see",
     "ai": "What the AI sees",
@@ -144,72 +97,83 @@
       }
     ],
     "flow": {
-      "eyebrow": "The round trip",
-      "title": "The AI does the work with fewer personal details.",
-      "lead": "Watch one message make the round trip: your details are hidden on the way out, and restored just for you on the way back.",
-      "toggle": "Hiding details",
-      "model": "Claude",
-      "file": "claim-report.pdf",
+      "example": "Example conversation",
+      "title": "How your details come back",
+      "lead": "Your browser replaces the email address and phone number with codes. Cognos and the AI provider can read the remaining text, including £420, only while preparing your reply. Saved chats are encrypted.",
+      "show": "Show identifiers",
+      "restore": "Restore details",
+      "restored": "Your browser puts the details back in the reply.",
+      "sent": "The AI sees and returns these identifiers.",
       "msg": [
         {
-          "text": "Summarise this and draft a friendly reply to "
+          "text": "Ask "
         },
         {
-          "v": "michael.weber@example.com",
+          "v": "lea@example.com",
           "tok": "[[PII_EMAIL_A8F2KD]]"
         },
         {
-          "text": "."
+          "text": " to call "
+        },
+        {
+          "v": "+44 7700 900123",
+          "tok": "[[PII_PHONE_K3M9QX]]"
+        },
+        {
+          "text": " about the £420 invoice."
         }
       ],
-      "sent": "Sent - details hidden",
-      "thinking": "Cognos is thinking…",
       "reply": [
         {
-          "text": "Done. Here's a friendly reply to "
+          "text": "To: "
         },
         {
-          "v": "michael.weber@example.com",
+          "v": "lea@example.com",
           "tok": "[[PII_EMAIL_A8F2KD]]"
         },
         {
-          "text": " ready to send."
+          "text": "\n\nHello, could you call me on "
+        },
+        {
+          "v": "+44 7700 900123",
+          "tok": "[[PII_PHONE_K3M9QX]]"
+        },
+        {
+          "text": " about the £420 invoice? Thanks!"
         }
-      ],
-      "restored": "Restored - visible only to you",
-      "steps": ["Hide details", "Ask the AI", "Restore for you"]
+      ]
     },
     "cta": "Get started"
   },
   "features": {
     "eyebrow": "What you get",
-    "title": "Privacy you can actually see",
-    "lead": "Simple controls that keep your life your own.",
+    "title": "Keep control of your chats.",
+    "lead": "Try a second opinion without starting over. Choose which regions your AI models can run in and keep your chats in one encrypted history.",
     "items": [
       {
         "title": "Nothing readable is kept",
         "body": "We save chat content in a form we can't read. Account, billing and operational details are kept separately where needed to run the service."
       },
       {
-        "title": "Your details, hidden automatically",
+        "title": "Hide detected details",
         "body": "Cognos hides detected emails, bank details, ID numbers and passwords before sending. Check the preview because detection may not find everything."
       },
       {
-        "title": "You pick where it's handled",
-        "body": "Keep everything in Switzerland, or open up to Europe for more AI models to choose from.",
-        "pills": ["Switzerland", "Europe", "No training"]
+        "title": "Choose where the AI runs",
+        "body": "Select Switzerland to use only AI models that run in Switzerland.",
+        "pills": ["Switzerland", "Europe", "Model choice"]
       },
       {
         "title": "Messages that delete themselves",
-        "body": "Set a timer and your chat disappears - from your device and from us. Gone means gone."
+        "body": "Your content is yours. Export your chats, set them to expire or delete them. Rights in third-party material still apply."
       },
       {
         "title": "Incognito mode",
-        "body": "Start a chat that's never saved. Close it, and there's nothing left behind."
+        "body": "Your chat stays out of history. The AI still processes what you send."
       },
       {
         "title": "Your key, your data",
-        "body": "Only your key opens your chats. Forgot your password? Reset it - your chats stay safe."
+        "body": "Keep your Account Key safe. You’ll need it to open your chats on a new device. We can’t replace it."
       }
     ]
   },
@@ -217,8 +181,8 @@
     "eyebrow": "Simple pricing",
     "titleLine1": "Pay for the AI.",
     "titleLine2": "The privacy comes free.",
-    "lead": "All plans include the same privacy protections. Annual billing gives you two months free.",
-    "vatNote": "Usage resets monthly. We bill extra usage each month. On annual plans, we collect monthly extras under €2 when the plan renews or ends. Prices exclude applicable VAT.",
+    "lead": "Your saved chats are encrypted on every plan. Pay yearly for the price of ten months.",
+    "vatNote": "Your allowance resets monthly. We bill extra usage each month. On annual plans, we collect monthly extras under €2 when the plan renews or ends. Set a spending cap in Billing to limit extras. Prices exclude VAT.",
     "roadmap": "Two seats share €40. At €47 of usage the monthly bill is €117 before VAT. ",
     "roadmapLink": "One Organisation, one invoice",
     "roadmapAfter": "",
@@ -236,7 +200,7 @@
       },
       "pro": {
         "title": "Pro",
-        "tagline": "Recurring work",
+        "tagline": "For ongoing projects",
         "items": [
           "€15 of usage included each month",
           "No limit on Projects or custom Personas",
@@ -262,23 +226,23 @@
   "security": {
     "eyebrow": "The short version",
     "title": "You stay in control.",
-    "lead": "No fine print. Here's exactly what we do - and don't do - with your chats.",
+    "lead": "Your work stays encrypted in storage.",
     "items": [
       {
-        "title": "We keep no copy we can read",
-        "body": "Your chats are saved locked. We never keep a version we - or anyone else - can read."
+        "title": "Saved encrypted",
+        "body": "Your browser opens the saved chat. Cognos keeps no copy it can read, even with redaction off."
       },
       {
-        "title": "Never used to train AI",
-        "body": "Your words don't train anyone's model. Not ours, not the AI's. Ever."
+        "title": "Model providers and retention",
+        "body": "Cognos doesn’t train AI on your chats. Check the selected provider’s terms for training and retention."
       },
       {
-        "title": "Switzerland or Europe only",
-        "body": "Your messages are handled under strong European privacy laws. You pick where."
+        "title": "Where your chats are kept",
+        "body": "Cognos hosts its core service in Germany and stores encrypted chats in Europe. Changing the AI region does not move them."
       },
       {
-        "title": "Only you hold the key",
-        "body": "Your chats open with your key alone - and you can delete everything whenever you like."
+        "title": "Post-quantum protection for saved chats",
+        "body": "We combine two ways of protecting the keys to your saved chats. One is designed to withstand attacks by future quantum computers. This protects storage. The AI still processes the text you send."
       }
     ]
   },
@@ -286,12 +250,12 @@
     "titleBefore": "Stop handing your private life to AI.",
     "titleMake": "Start",
     "titleEm": "protecting it.",
-    "lead": "Ask the questions you'd never type into a normal chatbot. With Cognos, they stay yours.",
+    "lead": "Pick up where you left off without giving Cognos a readable archive of your work. Your browser unlocks your saved chats.",
     "individuals": "Get started",
     "business": "For business"
   },
   "footer": {
-    "desc": "Private AI. We keep no copy of your chats that we can read - only you hold the key.",
+    "desc": "Pick up where you left off without giving Cognos a readable archive of your work. Your browser unlocks your saved chats.",
     "product": {
       "heading": "Product",
       "features": "Features",
@@ -934,7 +898,9 @@
             }
           ]
         }
-      ]
+      ],
+      "translation": "AI translation. The English version is authoritative.",
+      "original": "Read the English original"
     },
     "terms": {
       "metaTitle": "Terms of Use - Cognos",
@@ -1622,7 +1588,7 @@
                 "hosting and backup providers mainly handle stored data that stays locked, plus technical details like timestamps",
                 "the payments provider handles payment and invoice details",
                 "the email provider handles your email address and the emails we send you",
-                "AI providers work with your message and its answer while the AI is responding - the one moment your message is readable, and it’s never kept afterwards"
+                "Cognos and the provider process the visible text to answer. Earlier messages and replies can go with it. Cognos doesn’t train AI on your chats. Check the selected provider’s terms for training and retention."
               ]
             },
             {
@@ -1670,21 +1636,21 @@
                     "Swiss AI models",
                     "Your message and its answer, while the AI works",
                     "Switzerland",
-                    "Briefly, while the AI answers"
+                    "<a href=\"/data-processing#infomaniak\">Data processing policy</a>"
                   ],
                   [
                     "Requesty",
                     "AI gateway",
                     "Your message, its answer and model details",
                     "EU / UK",
-                    "Briefly, while the AI answers"
+                    "<a href=\"/data-processing#requesty\">Data processing policy</a>"
                   ],
                   [
-                    "AI providers via Requesty",
+                    "AI providers via Requesty or Mistral AI directly when enabled",
                     "AI answers",
                     "Your message and its answer, while the AI works",
-                    "EU",
-                    "Briefly, while the AI answers"
+                    "Varies by model",
+                    "<a href=\"/data-processing\">Data processing policy</a>"
                   ],
                   [
                     "Plausible",
@@ -1726,7 +1692,7 @@
     },
     "security": {
       "metaTitle": "Security - Cognos",
-      "metaDescription": "How Cognos keeps your chats private: locked in a form we can’t read, opened only by a key you hold, and handled in Switzerland or Europe.",
+      "metaDescription": "Your Account and encrypted chats stay in Europe even if you choose a model hosted elsewhere.",
       "eyebrow": "Security",
       "title": "Security",
       "lead": "A plain-language look at how Cognos is built, what we can and can’t see, and the limits we’re honest about.",
@@ -1761,7 +1727,7 @@
               "ul": [
                 "<b>Your device</b> holds the keys. Your chats are unlocked and read here, and nowhere else.",
                 "<b>Our servers</b> store your chats locked, pass your message to the AI, and lock the answer away again. They never keep a copy we can read.",
-                "<b>The approved AI provider</b> receives your message while it answers. We disable Provider retention and verify that setting before approval."
+                "Cognos and the provider process the visible text to answer. Earlier messages and replies can go with it. Cognos doesn’t train AI on your chats. Check the selected provider’s terms for training and retention."
               ]
             }
           ]
@@ -1774,6 +1740,9 @@
             },
             {
               "p": "Only your key can open it again, and that happens on your device when you sign in."
+            },
+            {
+              "p": "<b>Post-quantum protection for saved chats</b>. We combine two ways of protecting the keys to your saved chats. One is designed to withstand attacks by future quantum computers. This protects storage. The AI still processes the text you send."
             }
           ]
         },
@@ -1801,7 +1770,7 @@
               "p": "We can’t read your saved chats, titles, summaries, memory or files from storage. They stay locked with a key we don’t hold."
             },
             {
-              "p": "Before your message leaves your device, Cognos also hides common personal details - like emails, phone numbers, bank details and ID numbers - behind placeholders, so the AI works with placeholders instead of the real values."
+              "p": "With redaction on, Cognos checks your draft in your browser. Review it before sending. It can miss details. Saved chats stay encrypted even with redaction off."
             }
           ]
         },
@@ -1809,7 +1778,7 @@
           "heading": "Where your data is handled",
           "blocks": [
             {
-              "p": "Cognos is run by a Swiss company. The app and its stored data are hosted in Europe, and you choose whether AI models run in Switzerland only or across Europe."
+              "p": "Cognos is Swiss. We store your Account and encrypted chats in Europe. Cognos and the selected providers can read each request while answering. Choose Swiss models only or allow Europe including the UK. Global models are optional."
             },
             {
               "p": "We keep data only as long as we need it. Your chats stay until you delete them, they expire, or you close your account. Deleted items are held briefly in a recovery snapshot before they’re gone for good, and backups rotate on a regular schedule."
@@ -1831,7 +1800,7 @@
           "heading": "Independent review",
           "blocks": [
             {
-              "p": "The parts of Cognos that handle your data are open for inspection, so you can verify what we do rather than take our word for it."
+              "p": "<a href=\"/data-processing\">Data processing policy</a>"
             },
             {
               "p": "Cognos hasn’t yet completed a formal independent security audit. We’ll say so here plainly when that changes."
@@ -1846,7 +1815,7 @@
             },
             {
               "ul": [
-                "While the AI answers, your message has to be readable to our systems and the AI provider. This is the one moment it isn’t locked, and it’s never kept afterwards.",
+                "Cognos never needs your Account Key to answer. The service does process your message, relevant history and replies while generating or summarising a conversation. Saved content is encrypted. Operational records include model identifiers and usage counts.",
                 "Hiding personal details is automatic but best-effort - it catches common things like emails and card numbers, not everything.",
                 "If someone reaches your device while it’s unlocked, they can see what you can see. Locking or signing out protects a device you’ve stepped away from.",
                 "If you lose your Account Key, your chats can’t be recovered."
@@ -1954,10 +1923,10 @@
     },
     "business": {
       "metaTitle": "Cognos for business - private AI at work",
-      "metaDescription": "Bring AI to client work without handing over client data. Chats are kept in a form we can't read, handled in Switzerland or Europe, and never used to train AI.",
+      "metaDescription": "Review a contract or rethink your pricing. Choose from multiple AI models. Your saved chats are encrypted, and Cognos can’t open the stored copy.",
       "eyebrow": "Cognos for business",
-      "title": "AI your clients would sign off on.",
-      "lead": "Your team already wants to use AI. The question is where your clients' details end up. With Cognos, chats are kept in a form we can't read, handled in Switzerland or Europe, and never used to train AI.",
+      "title": "Private AI chat for work",
+      "lead": "Review a contract or rethink your pricing. Choose from multiple AI models. Your saved chats are encrypted, and Cognos can’t open the stored copy.",
       "who": {
         "eyebrow": "Who it's for",
         "title": "Built for work that runs on confidentiality",
@@ -1969,30 +1938,30 @@
           },
           {
             "title": "Accountants & fiduciaries",
-            "body": "Work through figures and filings - names, account numbers and other details are hidden before anything is sent."
+            "body": "The provider needs figures to check your pricing. Leave them in for the calculation, or remove them before sending. Redaction can miss details. Neither choice changes how your saved history is encrypted."
           },
           {
             "title": "Healthcare",
-            "body": "Write notes, letters and reports while patient details stay hidden and no readable copy of the chat is kept."
+            "body": "Only share the details the model needs. With redaction on, Cognos checks your draft in your browser. Review it before sending. It can miss details."
           },
           {
             "title": "Agencies & consultancies",
-            "body": "Use AI on client projects without their plans ending up in anyone's training data."
+            "body": "Try a second opinion without starting over. Choose which regions your AI models can run in and keep your chats in one encrypted history."
           }
         ]
       },
       "why": {
         "eyebrow": "Why Cognos at work",
-        "title": "The same AI. None of the exposure.",
+        "title": "Keep the conversation. Keep the key.",
         "body": [
-          "Most AI tools keep what your team types - and can read it. That turns every pasted contract, patient note or client email into a risk. Cognos works the other way round: we keep no copy of your team's chats that we can read, and personal details are hidden before a message is even sent.",
-          "Everything is handled in Switzerland or Europe, under some of the strongest privacy laws anywhere. When a client asks where their data goes, you have a straight answer."
+          "Cognos and the provider process the visible text to answer. Earlier messages and replies can go with it.",
+          "Cognos handles requests in Germany and stores encrypted chats in Europe."
         ],
         "points": [
-          "<b>No copy we can read</b> - each person's chats open with their key alone",
-          "<b>Client details hidden automatically</b> before anything is sent",
-          "<b>Handled in Switzerland or Europe</b> - you choose",
-          "<b>Never used to train AI</b> - not ours, not anyone’s"
+          "Your browser opens the saved chat. Cognos keeps no copy it can read, even with redaction off.",
+          "With redaction on, Cognos checks your draft in your browser. Review it before sending. It can miss details.",
+          "Choose where the model runs. This setting doesn’t move saved chats or change where Cognos handles requests.",
+          "Cognos doesn’t train AI on your chats. Check the selected provider’s terms for training and retention."
         ]
       },
       "pricing": {
@@ -2013,7 +1982,7 @@
         "footnote": "Usage resets monthly. We bill extra usage each month. On annual plans, we collect monthly extras under €2 when the plan renews or ends. Prices exclude applicable VAT."
       },
       "form": {
-        "heading": "Ask us anything",
+        "heading": "Discuss a team trial",
         "note": "Tell us a little about your team and we'll reply within one working week. This form opens your own email app - nothing is sent through or stored on this website.",
         "name": "Name",
         "email": "Work email",
@@ -2051,7 +2020,7 @@
       ],
       "pgp": "PGP available",
       "location": {
-        "title": "Zurich, Switzerland",
+        "title": "Swiss company",
         "body": "Climacrux GmbH · A Swiss company building software for a better world."
       },
       "hours": {
@@ -2230,7 +2199,7 @@
                 "ul": [
                   "<b>Your device</b> holds the keys. Your chats are unlocked and read here, and nowhere else.",
                   "<b>Our servers</b> store your chats locked and pass your message to the AI. They never keep a copy we can read.",
-                  "<b>The approved AI provider</b> sees your message only while it writes an answer. We ask providers not to train on it."
+                  "Cognos and the provider process the visible text to answer. Earlier messages and replies can go with it. Cognos doesn’t train AI on your chats. Check the selected provider’s terms for training and retention."
                 ]
               },
               {
@@ -2833,9 +2802,9 @@
       "privacy-tiers": {
         "navTitle": "Privacy tiers",
         "metaTitle": "Privacy tiers - Cognos Docs",
-        "metaDescription": "Your privacy tier sets how far your messages may travel to be answered. It changes which models you can use - and nothing else.",
+        "metaDescription": "Your choice limits where AI models can run. Cognos handles requests in Germany and stores encrypted chats in Europe.",
         "title": "Privacy tiers",
-        "lead": "Your privacy tier sets the furthest your messages may travel to be answered. It changes which models you can use - and nothing else.",
+        "lead": "Your choice limits where AI models can run. Cognos handles requests in Germany and stores encrypted chats in Europe.",
         "time": "3 min read",
         "updated": "22 July 2026",
         "sections": [
@@ -2844,11 +2813,11 @@
             "blocks": [
               {
                 "table": {
-                  "head": ["Tier", "Your messages are handled…"],
+                  "head": ["Tier", "AI model location"],
                   "rows": [
                     [
                       "<b>Switzerland only</b>",
-                      "On Swiss soil only - the strictest option."
+                      "Only the AI model runs in Switzerland."
                     ],
                     [
                       "<b>Europe + Switzerland + UK</b>",
@@ -3023,23 +2992,23 @@
       "web-search": {
         "navTitle": "Web search",
         "metaTitle": "Web search - Cognos Docs",
-        "metaDescription": "On some models, the AI can look things up on the web while answering and cite its sources. How to turn it on and what it costs.",
+        "metaDescription": "On some models, the AI can look things up on the web while it answers, and cite its sources.",
         "title": "Web search",
-        "lead": "On some models, the AI can look things up on the web while it answers, and cite its sources.",
+        "lead": "On some models, the AI can look things up on the web while it answers, and cite its sources. Search is off by default. Turn it on for each message you want to search with. The search service may keep the query.",
         "time": "2 min",
-        "updated": "22 July 2026",
+        "updated": "16 December 2026",
         "sections": [
           {
-            "heading": "Turn it on",
+            "heading": "Check web search",
             "blocks": [
               {
-                "p": "Open the <b>Tools</b> menu in the message box and enable <b>Web search</b>. If the model you picked can't search, the option says so and is simply skipped."
+                "p": "Web search starts on only where the search service is approved for European processing without retention or training. Turn it off in <b>Tools</b> whenever you like. Other models answer without searching."
               },
               {
                 "figure": {
                   "src": "/docs-media/chat-tools-menu.png",
                   "alt": "The Tools menu with the Web search toggle.",
-                  "caption": "Switch on Web search from the Tools menu."
+                  "caption": "Manage web search in Tools."
                 }
               }
             ]
@@ -3057,7 +3026,7 @@
               {
                 "note": {
                   "variant": "info",
-                  "body": "Cognos doesn't run the search itself - the AI provider does. Web search works only on models that support it (currently certain Europe-hosted ones); your <a href=\"/docs/privacy-tiers\">privacy tier</a> doesn't change that."
+                  "body": "Cognos and the selected providers can read the request to answer it. AI providers keep no copy. If web search is available, a search service may also receive a query."
                 }
               }
             ]
@@ -3068,9 +3037,9 @@
       "temporary-conversations": {
         "navTitle": "Temporary conversations",
         "metaTitle": "Temporary conversations - Cognos Docs",
-        "metaDescription": "A temporary conversation is never saved - messages stay in your browser until you close it. When to use one and how it differs from disappearing messages.",
+        "metaDescription": "Your chat stays out of history. The AI still processes what you send. Cognos and the provider process the visible text to answer. Earlier messages and replies can go with it.",
         "title": "Temporary conversations",
-        "lead": "A temporary conversation is never saved. Messages stay in your browser until you close it.",
+        "lead": "Your chat stays out of history. The AI still processes what you send. Cognos and the provider process the visible text to answer. Earlier messages and replies can go with it.",
         "time": "2 min",
         "updated": "22 July 2026",
         "sections": [
@@ -3208,7 +3177,7 @@
             "heading": "Choose a mode",
             "blocks": [
               {
-                "p": "On <a href=\"https://app.cognos.io/account\">your Account page</a>, the <b>PII redaction</b> card offers <b>Off</b>, <b>Simple</b> (fast, the default) and <b>Better</b> (slower, catches more). Both run entirely on your device."
+                "p": "On <a href=\"https://app.cognos.io/account\">your Account page</a>, the <b>Hide personal details</b> card offers <b>Off</b>, <b>Simple</b> (fast, the default) and <b>Better</b> (slower, catches more). Both run entirely on your device."
               }
             ]
           },
@@ -3316,9 +3285,9 @@
             "blocks": [
               {
                 "ul": [
-                  "Files are processed, <a href=\"/docs/redaction\">redacted</a> and encrypted in your browser before upload.",
+                  "Your browser encrypts files for storage. Images may show personal details. Check them before sending.",
                   "Remove a file and past messages show \"File removed\" rather than losing history.",
-                  "Scanned PDFs get text extraction on your device (English, first version).",
+                  "With <a href=\"/docs/redaction\">hiding personal details</a> on, the AI receives extracted PDF text instead of the file. Detection can miss details. With it off, compatible models can receive the original PDF.",
                   "Size and per-account storage limits apply."
                 ]
               },
@@ -4775,8 +4744,8 @@
       }
     },
     "cta": {
-      "title": "Chats we cannot read",
-      "body": "Cognos encrypts your conversations before they reach us, so we keep no copy we can read. Nothing to index, nothing to leak, nothing to hand over.",
+      "title": "Keep the conversation. Keep the key.",
+      "body": "Your browser opens the saved chat. Cognos keeps no copy it can read, even with redaction off. Cognos and the provider process the visible text to answer. Earlier messages and replies can go with it.",
       "action": "Try Cognos"
     },
     "posts": {
@@ -4939,5 +4908,185 @@
         ]
       }
     }
+  },
+  "trust": {
+    "swiss": "Swiss company",
+    "pq": "Post-quantum protection for saved chats",
+    "pqBody": "We combine two ways of protecting the keys to your saved chats. One is designed to withstand attacks by future quantum computers. This protects storage. The AI still processes the text you send.",
+    "encrypted": "Saved encrypted",
+    "storage": "Your browser opens the saved chat. Cognos keeps no copy it can read, even with redaction off.",
+    "processing": "Cognos and the provider process the visible text to answer. Earlier messages and replies can go with it.",
+    "keys": "Encrypted AI chat with your own key",
+    "models": "Use multiple AI models in one private chat",
+    "policy": "Data processing policy",
+    "legal": "Legal notice",
+    "compare": "Compare privacy settings",
+    "with": "Compare with",
+    "difference": "With Cognos, your browser unlocks your saved history even on a personal account. You can try models from different providers in the same chat. Check the context before switching.",
+    "control": "Keep control of your chats.",
+    "privacy": "Privacy comparison",
+    "company": "Who runs Cognos?",
+    "sources": "View the providers’ policies",
+    "agents": {
+      "title": "Need an assistant that acts on your computer?",
+      "body": "Cognos currently does less on your device. You can review a proposal without granting access to a whole folder. We’re researching how to let you approve individual actions and limit what each one can access."
+    },
+    "ownership": "Your content is yours. Export your chats, set them to expire or delete them. Rights in third-party material still apply.",
+    "providers": "Cognos handles requests in Germany and stores encrypted chats in Europe.",
+    "region": "Choose where the model runs. This setting doesn’t move saved chats or change where Cognos handles requests.",
+    "preview": "Check what the new provider will receive before switching models.",
+    "switch": "Change the model. Keep your workspace.",
+    "intro": "Try a second opinion without starting over. Choose which regions your AI models can run in and keep your chats in one encrypted history.",
+    "chatgpt": {
+      "title": "ChatGPT personal plans let you turn off training. A chat lock hides a chat behind a PIN. Business and Enterprise exclude training by default. Eligible organisations can manage encryption keys.",
+      "body": "A browser can act on sites for you in ChatGPT. Choose it if having tasks carried out online matters most.",
+      "task": "Negotiating a renewal",
+      "example": "A PIN can keep a chat out of sight on a shared screen. For a renewal, consider who can open the saved offer, too. In Cognos you can hide a buyer’s email and leave a discount visible for the calculation. The model provider can read that discount."
+    },
+    "claude": {
+      "title": "Claude lets you choose whether to help improve its models. Incognito chats are excluded from model improvement. Commercial plans exclude training by default. Some Enterprise customers can manage their own keys.",
+      "body": "Claude Cowork can work across folders you connect. It may suit a task that needs many local files.",
+      "task": "Reviewing a contract",
+      "example": "To check a notice period, paste just the relevant clause into a new Cognos chat. Remove names and references yourself if needed. The model can read the clause, even if your saved contract discussion is encrypted."
+    },
+    "gemini": {
+      "title": "Gemini lets you control chat history and model improvement. Connected apps have their own rules. On eligible Workspace plans, Google doesn’t train models outside your domain on your content without permission.",
+      "body": "Gemini can use context from connected Google apps. It may suit work that depends on Gmail or Drive.",
+      "task": "Replying to a customer",
+      "example": "If you want to keep the rest of your inbox separate, paste the customer’s question into Cognos. Check the draft for names or order numbers. The provider can read any you leave visible. You can write a reply without connecting your mailbox."
+    },
+    "vault": {
+      "heading": "Keep the conversation. Keep the key.",
+      "lead": "Pick up where you left off without giving Cognos a readable archive of your work. Your browser unlocks your saved chats.",
+      "sections": [
+        {
+          "title": "Who can open a saved AI chat?",
+          "body": "Imagine someone gets a copy of the database. They could see records such as when a message was created. They could not read the saved negotiation or the contract terms from that copy alone."
+        },
+        {
+          "title": "Is resetting my password enough?",
+          "body": "Your password signs you in. Your Account Key lets a new device open your saved work. Keep it somewhere separate from that device. Anyone using an unlocked browser could read the chats, so lock Cognos when you step away."
+        },
+        {
+          "title": "What happens to information I leave visible?",
+          "body": "The provider needs figures to check your pricing. Leave them in for the calculation, or remove them before sending. Redaction can miss details. Neither choice changes how your saved history is encrypted."
+        },
+        {
+          "title": "Post-quantum protection for saved chats",
+          "body": "We combine two ways of protecting the keys to your saved chats. One is designed to withstand attacks by future quantum computers. This protects storage. The AI still processes the text you send."
+        },
+        {
+          "title": "Your data",
+          "body": "Your content is yours. Export your chats, set them to expire or delete them. Rights in third-party material still apply."
+        }
+      ]
+    },
+    "multimodel": {
+      "heading": "Change the model. Keep your workspace.",
+      "lead": "Try a second opinion without starting over. Choose which regions your AI models can run in and keep your chats in one encrypted history.",
+      "sections": [
+        {
+          "title": "How do I switch AI models without starting again?",
+          "body": "Ask one model to draft a renewal offer. Open the model picker in the same chat, then ask a second model to find weak points. The conversation gives the second model context, so you don’t have to paste the contract again."
+        },
+        {
+          "title": "Can I keep the first draft from the second provider?",
+          "body": "Start a new chat and paste only the parts you want reviewed. Check any saved memory and files first. Changing models in a conversation can send earlier messages to another provider."
+        },
+        {
+          "title": "What changes if I limit processing to Switzerland?",
+          "body": "The list narrows to models listed as running in Switzerland. A wider region gives you more choice. A Swiss model selection applies to the model, not the entire service. Cognos handles requests in Germany and stores encrypted chats in Europe."
+        },
+        {
+          "title": "What goes with this message?",
+          "body": "Cognos and the provider process the visible text to answer. Earlier messages and replies can go with it. Web search can share a query based on this conversation with a search service. Its own retention rules apply."
+        }
+      ]
+    },
+    "data": {
+      "lead": "Model availability varies. The services below are examples. The model brand may differ from the company running it. Check the provider and region before sending.",
+      "processing": "Cognos never needs your Account Key to answer. The service does process your message, relevant history and replies while generating or summarising a conversation. Saved content is encrypted. Operational records include model identifiers and usage counts.",
+      "handling": "Model providers and retention",
+      "retention": "Zero retention refers to message content after processing. It does not cover account records, usage counts or billing. Choosing a provider that excludes training is a separate decision.",
+      "providers": "These checks cover text settings only. They cannot prove deletion. Tools, files and images have separate rules.",
+      "gateway": "Cognos chooses which models to allow in Requesty. Requesty forwards the conversation to the selected host. Its own logging and caching settings are separate from that host’s terms.",
+      "azure": "Microsoft excludes prompts and replies from model training. Depending on the deployment, suspected misuse can lead to storage and human review.",
+      "aws": "AWS excludes model training. Retention depends on the model and account settings. Additional rules apply to flagged content.",
+      "google": "Google requires permission to train on customer data. Caching, abuse checks and image tools have separate conditions. With standard Google Search grounding, derived queries and related context may be kept for up to three days.",
+      "eu": "Nebius offers a mode that excludes content retention and training. Inceptron excludes training and normally stores no message content. Optional debugging can involve temporary storage.",
+      "ch": "For Swiss models served directly by Infomaniak, its API terms limit message processing to the request and exclude training. Usage metadata is kept separately.",
+      "tools": "Search is off unless you enable it for a message. Attached files may contribute extracted text or images. Check the preview before sending. A search service can receive a query based on the conversation.",
+      "search": "Web search",
+      "training": "Cognos doesn’t train AI on your chats. Check the selected provider’s terms for training and retention.",
+      "updated": "Reviewed"
+    },
+    "country": "Switzerland"
+  },
+  "checks": {
+    "title": "Trust and privacy",
+    "checked": "Text privacy settings checked",
+    "unknown": "Privacy checks incomplete",
+    "warning": "Content may be logged, kept or used for training",
+    "logging": "Requesty content logging",
+    "retention": "Host’s content retention",
+    "training": "Training on your content",
+    "missing": "Unconfirmed",
+    "api": "Requesty API check",
+    "review": "Cognos review of organisation settings and host terms",
+    "limit": "These checks cover text settings only. They cannot prove deletion. Tools, files and images have separate rules.",
+    "caution": "For confidential work, remove sensitive details or choose a model with complete checks.",
+    "direct": "Direct provider · see its terms below",
+    "lead": "Saved chats are encrypted. When you ask a question, Cognos and the selected services process the visible text to answer. Check who receives it and what they say they keep.",
+    "routes": "Check a model",
+    "guide": "Choose a model to see who processes your text. We’re collecting confirmation from providers and show what we can verify for each route.",
+    "fail": "Current checks are unavailable. Treat these settings as unconfirmed.",
+    "loading": "Checking model settings…",
+    "method": "How we check",
+    "how": "The Requesty check covers settings and the host’s published policy. API results expire after an hour and manual reviews after 30 days. Usage records are separate.",
+    "our": "How Cognos handles your work",
+    "policy": "We never train models on your chats. Encryption applies even with redaction off. Turn redaction on to replace detected details with codes in your browser before sending. Check the preview for anything it missed.",
+    "loggingOff": "Off",
+    "retentionOff": "Zero days",
+    "trainingOff": "Excluded",
+    "loggingOn": "On",
+    "retentionOn": "Content retained",
+    "trainingOn": "Permitted",
+    "scope": "For a title, the selected model can receive the first message again. For a summary, it can receive earlier messages. Both use the model selected at that time."
+  },
+  "processing": {
+    "chain": "Who processes your text",
+    "contract": "Contractual zero retention",
+    "reviewed": "Reviewed",
+    "unknownHost": "Host unconfirmed",
+    "requesty": "Forwards visible text to the model host. Usage records include token counts and cost. Keep children’s data, government identifiers and payment card details out of requests sent through Requesty (§8.3).",
+    "infomaniak": "Processes requests in Switzerland. Its API terms exclude training and allow records for billing and operations.",
+    "vertex": "Google’s rules vary for caching, abuse checks and search.",
+    "azure": "Microsoft may keep flagged content for an abuse review, depending on the setup.",
+    "bedrock": "AWS retention depends on the model and the account’s regional settings.",
+    "nebius": "Nebius offers zero retention for inference. Coverage depends on the service agreement.",
+    "inceptron": "Inceptron discards content after processing unless the customer enables temporary storage for debugging.",
+    "mistral": "Mistral offers zero retention for approved requests to supported APIs. Stored files and agents are outside that scope. Training preferences are separate.",
+    "scope": "For message text and replies only. Each company needs its own contract review.",
+    "directMistral": "Mistral AI",
+    "criteria": "We prefer providers that commit in writing to discard your text and replies after processing and exclude training. “Reviewed” means Cognos checked that commitment for this model and region. A published policy or an API setting alone is insufficient."
+  },
+  "evidence": {
+    "contractual": "Contractually protected",
+    "policy": "Provider policy confirmed",
+    "pending": "Awaiting confirmation",
+    "contractualDetail": "We checked the settings and agreements for every company on this route. They cover no retention of text after processing and no training on it.",
+    "policyDetail": "The published rules and settings we checked indicate no text retention or training. We’re still confirming contract coverage.",
+    "pendingDetail": "We’re gathering evidence for this route. You can review the available terms below.",
+    "outside": "This request includes more than text. The checks below cover text only.",
+    "scope": "This statement describes the selected route for text and replies. Usage and billing records are separate.",
+    "note": "A snapshot of the evidence available to Cognos. The links open current terms. This is not a record of the final network path or a certificate of deletion.",
+    "download": "Download processing statement",
+    "statement": "Processing statement",
+    "generated": "Generated",
+    "history": "At the time of this message",
+    "model": "Model",
+    "region": "Model region",
+    "until": "Review valid until",
+    "policyReview": "Policy reviewed"
   }
 }

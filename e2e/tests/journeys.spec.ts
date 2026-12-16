@@ -35,6 +35,9 @@ async function provisionUnlockedAccount(page: Page) {
   const account = makeTestAccount();
 
   await gotoRegister(page);
+  await expect(
+    page.getByText(/Cognos and the AI provider read your message after redaction/),
+  ).toBeVisible();
   await fillRegisterForm(page, account);
   await submitRegister(page, account);
 
@@ -63,26 +66,27 @@ test.describe('high-level user journeys', () => {
     expect(apiPaths).not.toContain('/api/collections/user_key_pairs/records');
   });
 
-  test('a first-value starter fills the composer without sending', async ({ page }) => {
+  test('a starter gives a hint without replacing the draft or sending', async ({
+    page,
+  }) => {
     const apiPaths = recordApiPaths(page);
 
     await provisionUnlockedAccount(page);
 
     await expect(
-      page.getByRole('heading', { name: 'What would you like to do first?' }),
+      page.getByRole('heading', { name: 'What would you like to write?' }),
     ).toBeVisible();
 
-    await page
-      .getByRole('button', { name: /think through something privately/i })
-      .click();
-
-    await expect(
-      page.getByLabel(
-        'Message Cognos — stored encrypted; sent to your provider to reply',
-      ),
-    ).toHaveValue(
-      'Help me think through a decision. Ask me one question at a time, and do not assume details I have not shared.',
-    );
+    const box = page.getByRole('textbox', { name: /^Message Cognos/ });
+    await expect(box).toBeVisible();
+    await page.getByRole('button', { name: /draft an email/i }).click();
+    await expect(box).toBeFocused();
+    await expect(box).toHaveValue('');
+    await expect(box).toHaveAttribute('placeholder', /Who are you writing to/);
+    await box.fill('A note to my neighbour');
+    await page.getByRole('button', { name: 'Change suggestion' }).click();
+    await page.getByRole('button', { name: /plan my next steps/i }).click();
+    await expect(box).toHaveValue('A note to my neighbour');
     expect(apiPaths).not.toContain('/api/v1/completions');
   });
 
@@ -213,9 +217,10 @@ test.describe('high-level user journeys', () => {
     const accountKeyField = page.getByLabel('Account Key');
     await accountKeyField.click();
     await accountKeyField.fill(accountKey);
-    await page.getByRole('button', { name: /unlock encrypted backup/i }).click();
-    await expect(page.getByRole('heading', { name: /unlock backup/i })).toBeHidden();
-    await expect(page.getByRole('heading', { name: /account locked/i })).toBeHidden();
+    await page.getByRole('button', { name: /unlock chats/i }).click();
+    await expect(
+      page.getByRole('heading', { name: /unlock your chats/i }),
+    ).toBeHidden();
 
     await page.getByRole('button', { name: /new chat/i }).click();
     await page.getByRole('link', { name: 'Mocked conversation title' }).click();

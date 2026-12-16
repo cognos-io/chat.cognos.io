@@ -272,7 +272,7 @@ describe('UserPreferencesService', () => {
     await flushPromises();
 
     for (const id of ['a', 'b', 'a', 'c', 'd', 'e', 'f', 'g', 'h', 'i']) {
-      service.markRecentModel(id);
+      service.setDefaultModel(id);
       await flushPromises();
     }
 
@@ -280,6 +280,19 @@ describe('UserPreferencesService', () => {
     expect(recent[0]).toBe('i');
     expect(recent.length).toBe(8);
     expect(new Set(recent).size).toBe(recent.length);
+    expect(api.createUserPreferences).toHaveBeenCalledTimes(1);
+    expect(decodePreferences(api.createUserPreferences.mock.calls[0][0])).toMatchObject(
+      { defaultModelId: 'a', recentModels: ['a'] },
+    );
+    service.setToolModelDefault('image_generation', 'picture');
+    await flushPromises();
+    expect(
+      decodePreferences(api.updateUserPreferences.mock.calls.at(-1)![1]),
+    ).toMatchObject({
+      defaultModelId: 'i',
+      toolModelDefaults: { image_generation: 'picture' },
+      recentModels: ['picture', ...recent.slice(0, 7)],
+    });
   });
 
   it('persists the model quick filter, including no active filter', async () => {

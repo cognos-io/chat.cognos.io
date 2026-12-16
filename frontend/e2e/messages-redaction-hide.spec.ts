@@ -159,7 +159,7 @@ test('the conversation menu hides and re-shows redacted values', async ({ page }
   await expect(page.getByRole('button', { name: 'EU Model' })).toBeVisible();
 
   const composer = page.getByLabel(
-    'Message Cognos — stored encrypted; sent to your provider to reply',
+    'Message Cognos - stored encrypted; sent to your provider to reply',
   );
   await composer.fill('Email jane@example.com please');
   await page.getByRole('button', { name: 'Send', exact: true }).click();

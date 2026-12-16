@@ -1,10 +1,10 @@
-import { Component, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, inject, input } from '@angular/core';
 
 import { TranslocoModule } from '@jsverse/transloco';
 
-import { CognosCalloutComponent, CognosIconComponent } from '@cognos/ui-angular';
+import { CognosIconComponent } from '@cognos/ui-angular';
 
+import { Model } from '@app/interfaces/model';
 import {
   FirstValueJourney,
   FirstValueStarter,
@@ -12,12 +12,14 @@ import {
 
 @Component({
   selector: 'app-first-value',
-  imports: [CognosCalloutComponent, CognosIconComponent, RouterLink, TranslocoModule],
+  imports: [CognosIconComponent, TranslocoModule],
   templateUrl: './first-value.html',
   styleUrl: './first-value.css',
 })
 export class FirstValue {
+  readonly model = input<Model>();
   readonly journey = inject(FirstValueJourney);
+  readonly icons = { think: 'message-square', draft: 'pencil', plan: 'list' } as const;
   readonly starters: readonly FirstValueStarter[] = ['think', 'draft', 'plan'];
 
   choose(starter: FirstValueStarter): void {

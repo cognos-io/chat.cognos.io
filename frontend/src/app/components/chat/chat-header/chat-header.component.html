@@ -32,7 +32,7 @@
               <cog-button
                 class="chat-header__share"
                 appearance="default"
-                icon="user-plus"
+                icon="link"
                 [disabled]="true"
               >
                 {{ t('chat.header.share') }}
@@ -52,7 +52,7 @@
             <cog-button
               class="chat-header__share"
               appearance="default"
-              icon="user-plus"
+              icon="link"
               [title]="t('chat.header.shareTitle')"
               (click)="onShare()"
             >
@@ -68,7 +68,7 @@
         />
 
         @if (menuItems().length) {
-          <div class="chat-header__menu-wrap">
+          <div class="chat-header__menu-wrap" tabindex="-1" (keydown)="menuKey($event)">
             <cog-icon-button
               name="more-horizontal"
               [title]="t('chat.header.menu')"

@@ -1,6 +1,15 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 
-import { Observable, catchError, map, of, switchMap } from 'rxjs';
+import {
+  EMPTY,
+  Observable,
+  catchError,
+  interval,
+  map,
+  of,
+  startWith,
+  switchMap,
+} from 'rxjs';
 
 import { signalSlice } from 'ngxtension/signal-slice';
 
@@ -85,19 +94,25 @@ export class ModelService {
             return of(initialState);
           }
 
-          return this._api.getModels().pipe(
-            // selectedModelId stays empty here; the active model is derived
-            // (selectedModel selector) from the manual pick, then the user's
-            // persisted default, then the first eligible model. That avoids a
-            // race with the encrypted preferences, which decrypt after unlock.
-            map((response) => ({
-              modelList: response.models,
-              privacyTier: response.privacyTier,
-            })),
-            catchError((error) => {
-              console.error('Failed to load models', error);
-              return of(initialState);
-            }),
+          return interval(15 * 60 * 1000).pipe(
+            startWith(0),
+            switchMap((attempt) =>
+              this._api.getModels().pipe(
+                // selectedModelId stays empty here; the active model is derived
+                // (selectedModel selector) from the manual pick, then the user's
+                // persisted default, then the first eligible model. That avoids a
+                // race with the encrypted preferences, which decrypt after unlock.
+                map((response) => ({
+                  modelList: response.models,
+                  privacyTier: response.privacyTier,
+                })),
+                catchError((error) => {
+                  console.error('Failed to load models', error);
+                  if (attempt) return EMPTY;
+                  return of(initialState);
+                }),
+              ),
+            ),
           );
         }),
       ),
@@ -108,10 +123,10 @@ export class ModelService {
         // Resolution is per the active capability context (tool-aware-model-
         // selection.md). Every candidate must be eligible AND capable of the
         // context: session pick → project default → per-context default →
-        // recommended → first eligible. Because resolution is capability-gated,
+        // low-cost starter → recommended → first eligible. Because resolution is capability-gated,
         // toggling a tool re-resolves to the right model automatically — that is
         // the auto-switch (§4.2). Hidden/ineligible/incapable/stale ids fall
-        // through; the final fallbacks keep a model selected regardless.
+        // through. An empty selection means no eligible model is available.
         const capability = this._activeCapability();
         const contextKey = capabilityContextKey(capability);
         // The "text" context default stays in defaultModelId (backward compat);
@@ -130,9 +145,7 @@ export class ModelService {
             hiddenIds: this._preferences.hiddenModels(),
             requiredCapability: capability,
             privacyTier: state.privacyTier(),
-          }) ??
-          modelList[0] ??
-          loadingModel
+          }) ?? loadingModel
         );
       },
       groupedModels: () => {
@@ -165,7 +178,6 @@ export class ModelService {
             } else {
               this._preferences.setToolModelDefault(contextKey, id);
             }
-            this._preferences.markRecentModel(id);
             // Catalogue curation signal — the id is our catalogue data, not
             // user content.
             this._analytics.track('model_selected', { model: modelProp(id) });
@@ -184,6 +196,13 @@ export class ModelService {
   // so "eligible" is defined in one place across the pickers and settings.
   readonly eligibleModels = computed(() =>
     this.state.modelList().filter((model) => model.isEligible),
+  );
+  readonly visibleTextModels = computed(() =>
+    this.eligibleModels().filter(
+      (model) =>
+        model.supportsTextCompletion &&
+        !this._preferences.hiddenModels().includes(model.id),
+    ),
   );
   readonly selectModel = this.state.selectModel;
   readonly groupedModels = this.state.groupedModels;

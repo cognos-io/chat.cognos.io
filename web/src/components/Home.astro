@@ -22,13 +22,13 @@ const t = useTranslations(lang);
 <BaseLayout lang={lang} title={t('meta.title')} description={t('meta.description')} path="/">
   <Navbar t={t} lang={lang} path="/" />
   <main id="main-content">
-    <Hero t={t} />
-    <Contrast t={t} />
+    <Hero t={t} lang={lang} />
     <HowItWorks t={t} />
     <Redaction t={t} />
     <Features t={t} />
     <Audience t={t} lang={lang} />
     <Security t={t} />
+    <Contrast t={t} lang={lang} />
     <Cta t={t} lang={lang} />
   </main>
   <Footer t={t} lang={lang} path="/" />

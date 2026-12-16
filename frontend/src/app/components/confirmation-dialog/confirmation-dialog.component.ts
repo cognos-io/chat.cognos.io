@@ -21,7 +21,7 @@ import {
   template: `
     <cog-dialog-surface
       *transloco="let t"
-      [title]="t('dialogs.confirm.title')"
+      [title]="data.title ?? t('dialogs.confirm.title')"
       [closeLabel]="t('common.close')"
       [footer]="true"
       (close)="close()"
@@ -30,10 +30,10 @@ import {
 
       <cog-dialog-actions cogDialogFooter>
         <cog-button appearance="subtle" (click)="close()">{{
-          t('dialogs.confirm.no')
+          data.cancel ?? t('dialogs.confirm.no')
         }}</cog-button>
         <cog-button appearance="danger" (click)="confirm()">{{
-          t('dialogs.confirm.yes')
+          data.confirm ?? t('dialogs.confirm.yes')
         }}</cog-button>
       </cog-dialog-actions>
     </cog-dialog-surface>
@@ -51,7 +51,12 @@ import {
 export class ConfirmationDialogComponent {
   private readonly _dialogRef = inject(DialogRef<boolean>);
 
-  readonly data: { message: string } = inject(DIALOG_DATA);
+  readonly data: {
+    message: string;
+    title?: string;
+    cancel?: string;
+    confirm?: string;
+  } = inject(DIALOG_DATA);
 
   close() {
     this._dialogRef.close(false);
