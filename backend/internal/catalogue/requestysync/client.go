@@ -20,6 +20,10 @@ const DefaultBaseURL = "https://router.eu.requesty.ai"
 // RequestyModel is the subset of Requesty's /v1/models entry we consume. Prices
 // are per-token USD (e.g. 0.0000011 == $1.10 / 1M tokens).
 type RequestyModel struct {
+	Retention               *bool   `json:"data_retention"`
+	Days                    *int    `json:"data_retention_days"`
+	Training                *bool   `json:"data_used_for_training"`
+	Comments                string  `json:"privacy_comments"`
 	ID                      string  `json:"id"`
 	API                     string  `json:"api"`
 	Description             string  `json:"description"`

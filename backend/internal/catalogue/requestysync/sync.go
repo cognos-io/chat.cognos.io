@@ -292,7 +292,7 @@ func (s *Service) createDiscoveredModel(provider *core.Record, model RequestyMod
 		"privacy_tier":                  privacyTier,
 		"hosting_country":               hostingCountry,
 		"hosting_region":                hostingRegion,
-		"no_retention":                  true,
+		"no_retention":                  false,
 		"is_open_source":                false,
 		"input_context_tokens":          model.ContextWindow,
 		"max_output_tokens":             model.MaxOutputTokens,

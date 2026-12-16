@@ -114,3 +114,31 @@ test.describe('models catalogue API', () => {
     }
   });
 });
+
+test('public trust view exposes route checks without routing or Account settings', async () => {
+  const api = await newAnonymousApi();
+  try {
+    const response = await api.get('/api/v1/public/models?view=trust');
+    expect(response.ok()).toBeTruthy();
+    const { models } = await response.json();
+    expect(models.length).toBeGreaterThan(0);
+    for (const row of models) {
+      expect(Object.keys(row).sort()).toEqual([
+        'host',
+        'name',
+        'provider',
+        'region',
+        'verification',
+      ]);
+    }
+    expect(
+      models.some(
+        (m: { verification?: { logging: string; reviewed_at?: string } }) =>
+          m.verification?.logging === 'unknown' && !m.verification?.reviewed_at,
+      ),
+    ).toBe(true);
+    expect(response.headers()['cache-control']).toContain('no-store');
+  } finally {
+    await api.dispose();
+  }
+});

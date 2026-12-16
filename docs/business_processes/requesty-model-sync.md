@@ -36,10 +36,11 @@ exactly `eu`. See [web-search](./web-search.md).
 
 ## Retention evidence
 
-New Requesty Models start with a local `no_retention` value of `true`. The sync
-does not yet collect the retention or training fields. This default cannot
-confirm the Provider policy or the Requesty organisation setting. See the
-[verification plan](../legal/requesty-evidence.md) before making a claim.
+New Requesty Models start with `no_retention: false`. Automatic discovery and
+approval in Requesty continue. A separate read-only check uses the complete
+Provider Model ID, including the region, for retention evidence. It ignores the local
+flag, including values on older rows. The catalogue capability matching rules stay the same.
+The [operator guide](../legal/requesty-evidence.md) covers evidence, expiry and strict mode.
 
 ## How it runs
 

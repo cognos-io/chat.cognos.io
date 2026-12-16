@@ -1,5 +1,7 @@
 package chat
 
+import "github.com/cognos-io/chat.cognos.io/backend/internal/catalogue"
+
 // RequestScope is stored inside the sealed message. Do not retain copies of
 // previous turns, system prompts, memory or transient file contents here.
 type RequestScope struct {
@@ -68,7 +70,8 @@ type MessageRecordData struct {
 // privacy receipt from what actually served the turn rather than the live
 // catalogue. Keep in sync with the frontend MessageData interface.
 type ServedModel struct {
-	ServedHost string `json:"served_host,omitempty"`
+	Verification *catalogue.Verification `json:"verification,omitempty"`
+	ServedHost   string                  `json:"served_host,omitempty"`
 	// ServedModelName is the catalogue Name (full technical name) at serve time.
 	ServedModelName      string `json:"served_model_name,omitempty"`
 	ServedProviderName   string `json:"served_provider_name,omitempty"`

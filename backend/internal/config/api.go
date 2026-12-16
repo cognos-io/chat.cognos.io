@@ -76,8 +76,12 @@ type APIConfig struct {
 	InfomaniakAPIURL    string `koanf:"infomaniak.url"`
 	InfomaniakProductID string `koanf:"infomaniak.product_id"`
 	// Requesty (OpenAI-compatible EU gateway)
-	RequestyAPIKey string `koanf:"requesty.api_key"`
-	RequestyAPIURL string `koanf:"requesty.url"`
+	RequestyManagementKey string `koanf:"requesty.management_key"`
+	RequestyKeyID         string `koanf:"requesty.key_id"`
+	RequestyEvidenceFile  string `koanf:"requesty.evidence_file"`
+	RequestyStrict        bool   `koanf:"requesty.strict"`
+	RequestyAPIKey        string `koanf:"requesty.api_key"`
+	RequestyAPIURL        string `koanf:"requesty.url"`
 	// RequestyForceDisableAbsent makes the scheduled sync mark Models missing
 	// from Requesty unavailable even when the absent share trips the health
 	// guard (COGNOS_REQUESTY_FORCE_DISABLE_ABSENT=true). Off by default; the CLI
@@ -196,6 +200,7 @@ func MustLoadAPIConfig(logger *slog.Logger) *APIConfig {
 		apply  func(string)
 	}{
 		{envVar: "COGNOS_INFOMANIAK_API_KEY_FILE", apply: func(value string) { c.InfomaniakAPIKey = value }},
+		{envVar: "COGNOS_REQUESTY_MANAGEMENT_KEY_FILE", apply: func(value string) { c.RequestyManagementKey = value }},
 		{envVar: "COGNOS_REQUESTY_API_KEY_FILE", apply: func(value string) { c.RequestyAPIKey = value }},
 		{envVar: "COGNOS_PADDLE_API_KEY_FILE", apply: func(value string) { c.PaddleAPIKey = value }},
 		{envVar: "COGNOS_PADDLE_WEBHOOK_SECRET_FILE", apply: func(value string) { c.PaddleWebhookSecret = value }},

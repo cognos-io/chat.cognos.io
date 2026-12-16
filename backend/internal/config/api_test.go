@@ -1,6 +1,7 @@
 package config
 
 import (
+	"log/slog"
 	"os"
 	"path/filepath"
 	"testing"
@@ -35,5 +36,22 @@ func TestFileEnvValueReadsTrimmedFileContents(t *testing.T) {
 	}
 	if got != "test-secret" {
 		t.Fatalf("fileEnvValue(%q) = %q, want %q", envVar, got, "test-secret")
+	}
+}
+
+func TestRequestyVerificationConfig(t *testing.T) {
+	dir := t.TempDir()
+	t.Chdir(dir)
+	file := filepath.Join(dir, "management")
+	if err := os.WriteFile(file, []byte("management-fixture\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("COGNOS_REQUESTY_MANAGEMENT_KEY_FILE", file)
+	t.Setenv("COGNOS_REQUESTY_KEY_ID", "fixture")
+	t.Setenv("COGNOS_REQUESTY_EVIDENCE_FILE", "review.json")
+	t.Setenv("COGNOS_REQUESTY_STRICT", "true")
+	cfg := MustLoadAPIConfig(slog.Default())
+	if cfg.RequestyManagementKey != "management-fixture" || cfg.RequestyKeyID != "fixture" || cfg.RequestyEvidenceFile != "review.json" || !cfg.RequestyStrict {
+		t.Fatal("MustLoadAPIConfig() failed to load the verification configuration")
 	}
 }

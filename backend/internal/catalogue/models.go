@@ -27,8 +27,22 @@ type Pricing struct {
 	OutputUSDPerMillionTokens float64 `json:"output_usd_per_million_tokens"`
 }
 
+// Verification is a public, point-in-time declaration for a configured text route.
+// It contains no credentials, route identifiers, Account data or upstream free text.
+type Verification struct {
+	Status     string `json:"status"`
+	Logging    string `json:"logging"`
+	Retention  string `json:"retention"`
+	Training   string `json:"training"`
+	CheckedAt  string `json:"checked_at,omitempty"`
+	ReviewedAt string `json:"reviewed_at,omitempty"`
+	ExpiresAt  string `json:"expires_at,omitempty"`
+	Strict     bool   `json:"strict,omitempty"`
+}
+
 type Model struct {
-	ID string `json:"id"`
+	Verification *Verification `json:"verification,omitempty"`
+	ID           string        `json:"id"`
 	// Name is the full technical name (e.g. "Claude Sonnet 4.6 (Bedrock)") for
 	// internal/operator use. DisplayName is the user-facing, de-jargoned name.
 	Name                string        `json:"name"`

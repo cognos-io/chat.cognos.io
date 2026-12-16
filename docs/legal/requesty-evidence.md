@@ -1,7 +1,7 @@
 # What Cognos can verify about Requesty
 
 Research for the [launch checklist](./launch-approval-checklist.md), 16 December 2026.
-This is a proposed verification plan. Production settings and contracts have not been inspected.
+Production settings and contracts need operator review.
 
 ## Decision
 
@@ -17,21 +17,62 @@ A privacy filter in the Model picker should use the same rules as the server.
 | Which routes can the serving key use?                              | [List Models](https://docs.requesty.ai/api-reference/endpoint/models-list), `GET /v1/models` with the serving key                                     | The response describes the available routes. Read `data_retention`, `data_retention_days`, `data_used_for_training`, `privacy_comments` and `geolocation`. These are catalogue declarations.                                |
 | Which host handled this reply?                                     | [Response headers](https://docs.requesty.ai/), including `x-requesty-provider`, and the returned model when available                                 | Validate what reaches Cognos through Bifrost for streaming, search and images. A Provider name establishes neither the exact region nor data deletion.                                                                      |
 
-## Where Cognos stands
+## Configure the production organisation
 
-- [The sync client](../../backend/internal/catalogue/requestysync/client.go) already calls the Model
-  endpoint with the configured key. Its Go struct omits the privacy fields.
-  [New records](../../backend/internal/catalogue/requestysync/sync.go) start with
-  `no_retention: true`. Treat existing records as unverified until checked.
-- [ID matching](../../backend/internal/catalogue/requestysync/enrich.go) drops the region suffix and
-  takes the first match. Preserve the full route for evidence. Avoid applying one region's terms to
-  a different region. Keep the existing
-  [operator approval workflow](../business_processes/requesty-model-sync.md).
-- [Review](../../frontend/src/app/components/chat/message-form/request-preview/request-preview.html)
-  reads the local Model record. [Info](../../backend/internal/handler/complete.go) stores catalogue
-  details with the encrypted Message. Neither proves the actual downstream route or settings.
-- The [EU router](https://docs.requesty.ai/features/eu-routing) establishes the gateway region.
-  Model hosting, retention and training are separate questions.
+1. In Requesty Admin, keep the **Approved Models** list limited to approved hosts, exact
+   regions and approved versions. Check that aliases, caching and fallback rules cannot send
+   content elsewhere. Use the same production serving key as the Cognos gateway and sync.
+   Disable payload logging and debug. Check the key ID against the deployed secret in your
+   secret manager. Recheck the binding on every rotation.
+2. Review the consequences below before enabling both **Requesty zero data retention** and
+   **Require zero-data-retention models** in
+   [Compliance](https://docs.requesty.ai/features/compliance-report). Regenerate the report. Keep
+   the report and contract evidence in private storage.
+3. Create a separate [management key](https://docs.requesty.ai/features/key-management-api)
+   with read access to management only. Disable completion access for this key. Keep both
+   keys server-side. Never put either one in a browser, ticket or screenshot.
+4. Configure each API instance. These are sample paths. The serving key ID is the UUID
+   from Requesty, not the secret or the management key ID.
+
+```dotenv
+COGNOS_REQUESTY_URL=https://router.eu.requesty.ai
+COGNOS_REQUESTY_API_KEY_FILE=/run/secrets/requesty-serving
+COGNOS_REQUESTY_MANAGEMENT_KEY_FILE=/run/secrets/requesty-management
+COGNOS_REQUESTY_KEY_ID=<serving-key-uuid>
+COGNOS_REQUESTY_EVIDENCE_FILE=/run/secrets/requesty-review.json
+COGNOS_REQUESTY_STRICT=false
+```
+
+5. Mount the following private JSON file read-only. This is a Cognos operator declaration,
+   separate from the Requesty export. The API does not verify a report signature. Use the
+   lowercase SHA-256 digest of the trimmed serving key bytes, without a trailing newline.
+   The digest detects local key changes. It cannot establish the original key-to-ID mapping.
+   Set each switch to true only after confirming it in the current report. Include only exact
+   IDs from the serving key's Model list whose host terms and processing locations you reviewed.
+   Use the actual review time in RFC 3339 UTC.
+
+```json
+{
+  "key_id": "<serving-key-uuid>",
+  "serving_sha256": "<64 lowercase hexadecimal characters>",
+  "reviewed_at": "<YYYY-MM-DDTHH:MM:SSZ>",
+  "gateway_zdr": false,
+  "require_zdr_models": false,
+  "routes": []
+}
+```
+
+6. Restart the API on key or environment changes. Check `/api/v1/public/models?view=trust`
+   and the cross-origin request from `/trust`. Allow the marketing origin to read this public
+   resource without credentials. Run a fictional text request. Compare Review, Info and
+   the saved Message after reload. Require a matching entry for each route before promising
+   protection. Test an omitted route and an expired review in staging.
+7. If all intended text routes pass, consider `COGNOS_REQUESTY_STRICT=true`. This is
+   deployment-wide for Requesty. It blocks unchecked routes, including during startup and
+   outages, and disables Requesty web search, native file and image inputs and image generation.
+   Text pasted into a Message is still text. Direct Providers such as Infomaniak retain their
+   existing controls. The picker can resolve to a different eligible Model. Review the
+   recipient before sending. Keep strict mode off if those trade-offs are unacceptable.
 
 ## What to collect first
 
@@ -56,46 +97,26 @@ A privacy filter in the Model picker should use the same rules as the server.
    [web search](https://docs.requesty.ai/features/web-search). Show any additional recipient and
    exception before enabling a tool. Disable unsupported paths for users requiring strict handling.
 
-## Suggested implementation order
+## Reading the evidence
 
-- **Check the key on the server.** Use a separate
-  [read-only management credential](https://docs.requesty.ai/features/key-management-api). Bind the
-  non-secret key ID to the actual serving configuration at deployment and rotation. Never send
-  credentials, key IDs, raw reports, prompts or Account identifiers to the public UI. Recheck after
-  key changes. An initial polling interval of 15 minutes and a one-hour expiry are proposed
-  engineering defaults. They do not provide continuous proof.
-- **Check each exact route.** Reuse the serving key's Model feed. The
-  [organisation list](https://docs.requesty.ai/features/approved-models) alone can miss group
-  and key restrictions. An empty organisation list can mean unrestricted access. Require explicit
-  false values for both retention and training. Parse missing values as unknown. Investigate
-  positive days, conflicting comments and mismatches. Backfill existing routes. Keep operator
-  approval separate from evidence status.
-- **Enforce what we promise.** Combine current key evidence, the two organisation policies,
-  exact route, reviewed terms and selected tools. Recheck eligibility server-side before dispatch.
-  If evidence expires, disappears or conflicts, remove confirmation immediately. Block a send
-  requiring that guarantee and offer a qualifying route. Never silently switch to a weaker one.
-- **Save a minimal receipt.** Keep the check time, policy version and evidence status with the
-  encrypted Message. Distinguish a selected host from an observed one. Preserve past evidence when
-  policy changes. A missing response header means the actual host is unconfirmed. Never infer
-  deletion from a cache miss or from an empty log.
-- **Test with fictional data.** Exercise both settings, missing fields, changed terms, two regions
-  of the same Model, key rotation, stale reports, fallback and search. Verify the server blocks an
-  ineligible strict request before forwarding it. Keep raw reports private. Publish dated excerpts
-  cleared for sharing, with a link to applicable terms and a contact for further evidence.
-
-## Where users see it
-
-Illustrative wording below depends on evidence. No confirmation is active today.
-
-- **Model picker** shows a compact summary with a details link. For example, “No content retention
-  listed by Requesty” when the exact route qualifies in the feed.
-- **Review** shows “Requesty content logging off · checked 8 minutes ago” only after a successful
-  check for that key. Separately show the host, region, source and date of its terms. If a tool
-  has different terms, place the exception beside Send.
-- **Info** shows the saved status and check date for that reply. Label older records “No check
-  recorded”. Link to the dated evidence, including what metadata remains.
-- **Data processing page** explains who can process the visible text, which protection applies to
-  saved Messages, and what changes with redaction off. Keep exceptions and dates one tap away.
+- The [verifier](../../backend/internal/catalogue/requestysync/verification.go) starts with a
+  serving key and ID on the EU or global Requesty router. It polls on startup and every 15
+  minutes. A failed read clears the affected result on refresh. API evidence expires in
+  one hour. Renew the operator declaration within 30 days and immediately on changes.
+  A missing, stale or mismatched review cannot produce a passing status.
+- The key must report logging off. The exact route must appear once, declare zero days,
+  no retention and no training, have no unresolved privacy comment and match the catalogue
+  region restriction. The host must be recognised and the Model must support text.
+  A positive risk declaration produces a warning. Missing evidence stays unconfirmed.
+- The public trust view exposes names, hosts, regions and check results without key IDs,
+  pricing, raw upstream comments or Account details. The default public name lookup is unchanged.
+  Review shows the configured route. A selected host is not evidence of the final destination
+  after a retry. A check cannot prove deletion. Avoid claims about tools, images or files.
+- Info uses the check recorded at dispatch in each encrypted Message. Existing history keeps
+  its original evidence. Title generation can resend the first Message, and compaction can
+  send earlier Messages to the Model selected at that time. Each uses a separate server check.
+  In advisory mode unchecked sends remain possible. Explicitly confirm operational metadata,
+  prior logs, abuse review, caching and fallback handling before promoting confidential use.
 
 ## Questions for Requesty
 

@@ -100,6 +100,7 @@ func webSearchEnabledForModel(reqWebSearch *bool, model catalogue.Model) bool {
 // render time. Catalogue metadata only — safe to store, never user content.
 func servedModelSnapshot(model catalogue.Model) chat.ServedModel {
 	return chat.ServedModel{
+		Verification:         model.Verification,
 		ServedHost:           model.ModelHost,
 		ServedModelName:      model.Name,
 		ServedProviderName:   model.ProviderName,
@@ -162,6 +163,7 @@ type assistantMessageResponse struct {
 }
 
 type completeResponse struct {
+	Verification     *catalogue.Verification  `json:"verification,omitempty"`
 	RequestID        string                   `json:"request_id,omitempty"`
 	UserMessageID    string                   `json:"user_message_id,omitempty"`
 	AssistantMessage assistantMessageResponse `json:"assistant_message"`
@@ -375,6 +377,9 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 			return apis.NewBadRequestError("Invalid model ID", nil)
 		}
 
+		if model.Verification != nil && model.Verification.Strict && ((req.WebSearch != nil && *req.WebSearch) || len(req.AttachmentContexts) > 0) {
+			return apis.NewForbiddenError("Only text is allowed on this route", nil)
+		}
 		// Image-generation-only models (e.g. gemini-2.5-flash-image) can't answer
 		// a text completion. The composer gates this, but enforce server-side too
 		// so a direct /complete call can't reach the provider with an image-only
@@ -833,7 +838,8 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 		}
 
 		response := completeResponse{
-			RequestID: req.RequestID,
+			Verification: model.Verification,
+			RequestID:    req.RequestID,
 			AssistantMessage: assistantMessageResponse{
 				Content:   gatewayResp.Message.Content,
 				Reasoning: gatewayResp.Reasoning,
