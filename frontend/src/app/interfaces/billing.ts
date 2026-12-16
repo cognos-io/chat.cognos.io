@@ -77,7 +77,7 @@ export interface UsageResponse {
 // CompletionBillingRestriction is the structured 402 body the `/complete`
 // endpoint returns when billing blocks a send (spec).
 export interface CompletionBillingRestriction {
-  code: 'TRIAL_EXHAUSTED' | 'INACTIVE';
+  code: 'TRIAL_EXHAUSTED' | 'INACTIVE' | 'PAYMENT_REQUIRED';
   message: string;
   balanceEur?: number;
   estimatedCostEur?: number;
@@ -105,6 +105,8 @@ export interface OrgCompletionBillingRestriction {
 }
 
 export interface PaymentHistory {
+  minimum_seats?: number;
+  review_required?: boolean;
   invoices: { id: string; number: string; kind: string; gross: number }[];
   pending: boolean;
   checkout_url?: string;

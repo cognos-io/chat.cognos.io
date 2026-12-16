@@ -49,6 +49,7 @@ export class BillingService {
   // A used-up trial keeps plan_type='trial' with a near-zero (but not always
   // exactly zero) balance, so the server 402 is the most reliable "you can no
   // longer send" signal mid-session.
+  private stateRevision = 0;
   private readonly _sendBlocked = signal(false);
 
   // Set when a /complete call in an org-owned Project is rejected because the
@@ -113,9 +114,12 @@ export class BillingService {
 
   // fetchState fetches the authoritative plan state and syncs the signal. The
   // activation poll subscribes to this; `refresh` is the fire-and-forget form.
-  fetchState(): Observable<BillingApiResponse> {
+  fetchState(refreshUsage = true): Observable<BillingApiResponse> {
+    const revision = ++this.stateRevision;
     return this._api.getBilling().pipe(
       tap((res) => {
+        if (revision !== this.stateRevision) return;
+        if (res.plan_type !== 'trial') this._sendBlocked.set(false);
         this.checkoutEnabled.set(!!res.checkout_enabled);
         this._state.set({
           planType: res.plan_type,
@@ -132,7 +136,7 @@ export class BillingService {
         // sidebar's monthly total in step with every state refresh (including
         // the post-completion reconcile).
         if (this.isMetered()) {
-          this._refreshPaygUsage();
+          if (refreshUsage) this._refreshPaygUsage();
         } else {
           this._paygUsageEur.set(null);
           this._paygSoftAlert.set(null);
@@ -229,7 +233,10 @@ export class BillingService {
   }
 
   private _isPaidPlan(state: BillingApiResponse): boolean {
-    return state.plan_type === 'personal' || state.plan_type === 'pro';
+    return (
+      state.status !== 'past_due' &&
+      (state.plan_type === 'personal' || state.plan_type === 'pro')
+    );
   }
 
   // applyTrialUsage optimistically reduces the displayed trial credit so the
@@ -248,7 +255,21 @@ export class BillingService {
   // markSendingBlocked records a billing 402 from /complete so the locked-chat
   // surfaces appear immediately, and reflects an inactive plan locally.
   markSendingBlocked(restriction: CompletionBillingRestriction): void {
+    // Discard any in-flight snapshot that predates this authoritative 402.
+    this.stateRevision++;
     this._sendBlocked.set(true);
+    if (restriction.code === 'PAYMENT_REQUIRED') {
+      const current = this._state();
+      this._state.set({
+        planType: current?.planType ?? 'inactive',
+        balanceEur: 0,
+        trialSeedEur: 0,
+        ...current,
+        status: 'past_due',
+        entitlements: undefined,
+      });
+      return;
+    }
     // The server 402 with TRIAL_EXHAUSTED is the authoritative "trial used up"
     // signal (a used-up trial keeps a near-zero, not exactly zero, balance).
     if (restriction.code === 'TRIAL_EXHAUSTED' && !this._trialExhaustedTracked) {

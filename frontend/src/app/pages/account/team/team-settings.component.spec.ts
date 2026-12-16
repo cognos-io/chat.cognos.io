@@ -11,6 +11,7 @@ import { CognosToastService } from '@cognos/ui-angular';
 
 import { OrganisationRecord } from '@app/interfaces/organisation';
 import { AuthService } from '@app/services/auth.service';
+import { BillingService } from '@app/services/billing.service';
 import { CognosApiService } from '@app/services/cognos-api.service';
 import { ErrorService } from '@app/services/error.service';
 import { ModelService } from '@app/services/model.service';
@@ -46,6 +47,10 @@ describe('TeamSettingsComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TeamSettingsComponent],
       providers: [
+        {
+          provide: BillingService,
+          useValue: { refresh: vi.fn(), clearOrgSendingBlocked: vi.fn() },
+        },
         provideRouter([{ path: '**', component: TeamSettingsComponent }]),
         {
           provide: CognosApiService,
@@ -179,6 +184,10 @@ describe('TeamSettingsComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TeamSettingsComponent],
       providers: [
+        {
+          provide: BillingService,
+          useValue: { refresh: vi.fn(), clearOrgSendingBlocked: vi.fn() },
+        },
         provideRouter([{ path: '**', component: TeamSettingsComponent }]),
         {
           provide: CognosApiService,

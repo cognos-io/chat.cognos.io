@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { TranslocoModule } from '@jsverse/transloco';
@@ -8,11 +8,7 @@ import {
   CognosSectionMessageComponent,
 } from '@cognos/ui-angular';
 
-import { BillingService } from '@app/services/billing.service';
-
-// BillingPastDueBannerComponent warns a subscriber whose last renewal payment
-// failed. Access continues through the payment recovery window, so this is a
-// warning (not a lock) and points straight at the card-update form.
+// A failed renewal pauses sending until payment is settled.
 @Component({
   selector: 'app-billing-past-due-banner',
   standalone: true,
@@ -26,9 +22,15 @@ import { BillingService } from '@app/services/billing.service';
         [title]="t('billing.pastDue.title')"
       >
         {{ t('billing.pastDue.body') }}
-        <cog-button cogSectionMessageAction appearance="primary" (click)="updateCard()">
-          {{ t('billing.pastDue.updateCard') }}
-        </cog-button>
+        @if (showAction()) {
+          <cog-button
+            cogSectionMessageAction
+            appearance="primary"
+            (click)="updateCard()"
+          >
+            {{ t('billing.pastDue.updateCard') }}
+          </cog-button>
+        }
       </cog-section-message>
     </ng-container>
   `,
@@ -39,7 +41,7 @@ import { BillingService } from '@app/services/billing.service';
   `,
 })
 export class BillingPastDueBannerComponent {
-  public readonly billing = inject(BillingService);
+  readonly showAction = input(true);
 
   private readonly router = inject(Router);
   protected updateCard(): void {

@@ -10,6 +10,7 @@ import {
   OrgUsageRecord,
   OrganisationRecord,
 } from '@app/interfaces/organisation';
+import { BillingService } from '@app/services/billing.service';
 import { CognosApiService } from '@app/services/cognos-api.service';
 import { ErrorService } from '@app/services/error.service';
 import { ModelService } from '@app/services/model.service';
@@ -77,6 +78,10 @@ describe('OrgBillingComponent', () => {
     await TestBed.configureTestingModule({
       imports: [OrgBillingComponent],
       providers: [
+        {
+          provide: BillingService,
+          useValue: { refresh: vi.fn(), clearOrgSendingBlocked: vi.fn() },
+        },
         {
           provide: CognosApiService,
           useValue: {

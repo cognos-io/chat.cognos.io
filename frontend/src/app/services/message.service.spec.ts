@@ -160,6 +160,9 @@ describe('classifyCompletionFailure', () => {
     expect(classifyCompletionFailure(billing402({ error: 'TRIAL_EXHAUSTED' }))).toBe(
       'locked',
     );
+    expect(classifyCompletionFailure(billing402({ error: 'PAYMENT_REQUIRED' }))).toBe(
+      'locked',
+    );
     expect(classifyCompletionFailure(billing402({ error: 'INACTIVE' }))).toBe('locked');
     expect(
       classifyCompletionFailure(

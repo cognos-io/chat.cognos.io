@@ -17,7 +17,9 @@
     @if (h?.repair && !h?.outstanding) {
       <p role="status">{{ t(key + 'missing') }}</p>
     }
-    @if (h?.pending) {
+    @if (h?.review_required) {
+      <p role="status">{{ t(key + 'review') }}</p>
+    } @else if (h?.pending) {
       <p role="status">{{ t(key + 'pending') }}</p>
       @if (h?.checkout_url) {
         <a [href]="h?.checkout_url">{{ t(key + 'go') }}</a>
@@ -71,8 +73,8 @@
             }}<input
               type="number"
               name="seats"
-              [min]="(h?.reset ? h?.seats : 0)! + 1"
-              [value]="(h?.reset ? h?.seats : 0)! + 1"
+              [min]="h?.reset ? (h?.seats ?? 0) + 1 : (h?.minimum_seats ?? 1)"
+              [value]="h?.reset ? (h?.seats ?? 0) + 1 : (h?.minimum_seats ?? 1)"
               required
               max="10000"
           /></label>

@@ -1,8 +1,17 @@
 import { DatePipe } from '@angular/common';
-import { Component, DestroyRef, OnChanges, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  OnChanges,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 
-import { Observable } from 'rxjs';
+import { Observable, Subscription, timer } from 'rxjs';
 
 import { TranslocoModule } from '@jsverse/transloco';
 
@@ -41,15 +50,23 @@ export class PaymentPanelComponent implements OnChanges {
   protected readonly history = signal<PaymentHistory | null>(null);
   protected readonly sent = signal(false);
   protected readonly euros = euros;
+  readonly historyRefreshed = output<void>();
+  private readonly route = inject(ActivatedRoute);
   private revision = 0;
+  private poll?: Subscription;
   ngOnChanges() {
     this.revision++;
+    this.poll?.unsubscribe();
     this.busy.set(false);
     this.error.set(false);
     this.sent.set(false);
     this.resetQuote();
     this.history.set(null);
-    if (this.manage()) this.refresh();
+    if (this.manage())
+      this.loadHistory(
+        this.route.snapshot.queryParamMap.get('payment') === 'pending',
+        30,
+      );
   }
   protected resetQuote() {
     this.quote.set(null);
@@ -76,7 +93,23 @@ export class PaymentPanelComponent implements OnChanges {
   }
   protected refresh() {
     this.resetQuote();
-    this.run(this.api.paymentHistory(this.orgId()), (h) => this.history.set(h));
+    this.loadHistory(true, 30);
+  }
+
+  // Wait for settlement without navigating away. The first response after
+  // return may already be settled, even if the plan request was slightly earlier.
+  private loadHistory(notify: boolean, remaining: number) {
+    this.poll?.unsubscribe();
+    this.run(this.api.paymentHistory(this.orgId()), (h) => {
+      const settled = this.history()?.pending && (!h.pending || h.review_required);
+      this.history.set(h);
+      if (notify || settled) this.historyRefreshed.emit();
+      if (h.pending && !h.review_required && remaining > 0) {
+        this.poll = timer(2500)
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe(() => this.loadHistory(false, remaining - 1));
+      }
+    });
   }
   protected preview(event: SubmitEvent) {
     event.preventDefault();

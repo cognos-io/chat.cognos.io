@@ -30,6 +30,7 @@ import {
   OrgUsageRecord,
   OrganisationRecord,
 } from '@app/interfaces/organisation';
+import { BillingService } from '@app/services/billing.service';
 import { CognosApiService } from '@app/services/cognos-api.service';
 import { ModelService } from '@app/services/model.service';
 import { eurFromRappen } from '@app/utils/currency';
@@ -205,7 +206,12 @@ import { OverageDisplay, overageDisplay } from './org-overage';
         }
       </cog-card>
       @if (isOwner() && billing()?.checkout_enabled) {
-        <app-payment-panel plan="business" [orgId]="org().id" [manage]="true" />
+        <app-payment-panel
+          plan="business"
+          [orgId]="org().id"
+          [manage]="true"
+          (historyRefreshed)="afterPayment()"
+        />
       }
 
       <cog-card
@@ -438,7 +444,14 @@ export class OrgBillingComponent {
     this.load(this.org().id);
   }
 
+  private readonly personal = inject(BillingService);
+  protected afterPayment() {
+    this.personal.refresh();
+    this.reload();
+  }
+  private latestLoad = 0;
   private load(orgId: string): void {
+    const current = ++this.latestLoad;
     this.billingLoading.set(true);
     this.billingError.set(false);
     this._api
@@ -446,10 +459,14 @@ export class OrgBillingComponent {
       .pipe(takeUntilDestroyed(this._destroyRef))
       .subscribe({
         next: (billing) => {
+          if (current !== this.latestLoad) return;
           this.billing.set(billing);
+          if (billing.plan_type === 'business' && !billing.past_due)
+            this.personal.clearOrgSendingBlocked(orgId);
           this.billingLoading.set(false);
         },
         error: () => {
+          if (current !== this.latestLoad) return;
           this.billingLoading.set(false);
           this.billingError.set(true);
         },
@@ -462,10 +479,12 @@ export class OrgBillingComponent {
       .pipe(takeUntilDestroyed(this._destroyRef))
       .subscribe({
         next: (usage) => {
+          if (current !== this.latestLoad) return;
           this.usage.set(usage);
           this.usageLoading.set(false);
         },
         error: () => {
+          if (current !== this.latestLoad) return;
           this.usageLoading.set(false);
           this.usageError.set(true);
         },

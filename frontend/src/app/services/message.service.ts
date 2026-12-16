@@ -834,11 +834,6 @@ export const isEmailNotVerifiedError = (error: unknown): boolean => {
 // /complete endpoint returns when billing blocks a send (spec). It
 // returns null for any other error so the caller falls back to a toast.
 //
-// The backend billing service (backend/internal/billing/service.go
-// EvaluateAccess) only emits two codes: INACTIVE and TRIAL_EXHAUSTED. PAYG has
-// no separate "exhausted" code — it accrues overage and is billed, and a lapsed
-// PAYG subscription surfaces here as INACTIVE — so both are handled already and
-// PAYG users get the same calm locked-composer state rather than a raw toast.
 export const parseCompletionBillingRestriction = (
   error: unknown,
 ): CompletionBillingRestriction | null => {
@@ -853,7 +848,11 @@ export const parseCompletionBillingRestriction = (
     next_step?: string;
   } | null;
   const code = body?.error;
-  if (code !== 'TRIAL_EXHAUSTED' && code !== 'INACTIVE') {
+  if (
+    code !== 'TRIAL_EXHAUSTED' &&
+    code !== 'INACTIVE' &&
+    code !== 'PAYMENT_REQUIRED'
+  ) {
     return null;
   }
   return {
@@ -861,7 +860,9 @@ export const parseCompletionBillingRestriction = (
     message:
       typeof body?.message === 'string' && body.message.trim() !== ''
         ? body.message
-        : 'Your account needs an active plan before you can keep chatting.',
+        : code === 'PAYMENT_REQUIRED'
+          ? 'A payment is overdue.'
+          : 'Your account needs an active plan before you can keep chatting.',
     balanceEur: body?.balance_eur,
     estimatedCostEur: body?.estimated_cost_eur,
     nextStep: body?.next_step,

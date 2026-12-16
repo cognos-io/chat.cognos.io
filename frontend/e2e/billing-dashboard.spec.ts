@@ -417,3 +417,73 @@ test('switch-plan modal marks the current plan and previews annual amounts', asy
     await expect(page.getByText(price, { exact: true })).toBeVisible();
   expect(changeBody).toBeNull();
 });
+
+test('refreshing payment history refreshes plan access after a late settlement', async ({
+  page,
+}) => {
+  await seedAuth(page, buildVaultFixture('user_late', 'late@example.com'));
+  let settled = false;
+  await page.route(API + '/api/v1/billing', (r) =>
+    r.fulfill({
+      json: {
+        checkout_enabled: true,
+        plan_type: settled ? 'pro' : 'trial',
+        status: settled ? 'active' : 'trial',
+        balance_eur: 0,
+        interval: 'monthly',
+      },
+    }),
+  );
+  await page.route(API + '/api/v1/billing/usage', (r) =>
+    r.fulfill({ json: usageJson }),
+  );
+  await page.route(API + '/api/v1/billing/invoices', (r) =>
+    r.fulfill({ json: { pending: false, invoices: [] } }),
+  );
+  await page.goto('/account/billing');
+  const refresh = page.getByRole('button', { name: 'Refresh payments' });
+  await expect(refresh).toBeEnabled();
+  settled = true;
+  await refresh.click();
+  await expect(page.getByRole('heading', { name: /Pro/ })).toBeVisible();
+  await expect(page.getByText('€39 / month').first()).toBeVisible();
+});
+
+test('a chargeback shows operator review without payment or retry controls', async ({
+  page,
+}) => {
+  await seedAuth(page, buildVaultFixture('user_hold', 'hold@example.com'));
+  await page.route(API + '/api/v1/billing', (r) =>
+    r.fulfill({
+      json: {
+        checkout_enabled: true,
+        plan_type: 'pro',
+        status: 'past_due',
+        interval: 'monthly',
+      },
+    }),
+  );
+  await page.route(API + '/api/v1/billing/usage', (r) =>
+    r.fulfill({ json: usageJson }),
+  );
+  await page.route(API + '/api/v1/billing/invoices', (r) =>
+    r.fulfill({
+      json: {
+        pending: true,
+        review_required: true,
+        reset: 1900000000,
+        renewal: 1900000000,
+        invoices: [],
+      },
+    }),
+  );
+  await page.goto('/account/billing?payment=pending');
+  await expect(page.getByText(/Your payment needs review/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Stop renewal' })).toBeDisabled();
+  await expect(
+    page.getByRole('button', {
+      name: /Update card|Pay outstanding balance|Review payment/,
+    }),
+  ).toHaveCount(0);
+  await expect(page.getByText('Waiting for payment confirmation.')).toHaveCount(0);
+});

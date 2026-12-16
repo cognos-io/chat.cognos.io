@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -67,6 +67,25 @@ describe('BillingService.pollActivation', () => {
     expect(navigate).toHaveBeenCalledWith(['/']);
     expect(getBilling).toHaveBeenCalledTimes(1);
     expect(service.activating()).toBe(false);
+  });
+
+  it('keeps overdue access blocked through late responses and unlocks on fresh confirmation', () => {
+    const service = build('pro');
+    const stale = new Subject<{ plan_type: string; status: string }>();
+    getBilling.mockReturnValueOnce(stale);
+    service.refresh();
+    service.markSendingBlocked({
+      code: 'PAYMENT_REQUIRED',
+      message: 'Payment is overdue.',
+    });
+    stale.next({ plan_type: 'pro', status: 'active' });
+    expect(service.isSendingLocked()).toBe(true);
+    expect(service.isPastDue()).toBe(true);
+    expect(service.planType()).toBe('pro');
+    expect(service.entitlements()?.project_memory).not.toBe(true);
+    service.refresh();
+    expect(service.isSendingLocked()).toBe(false);
+    expect(service.isPastDue()).toBe(false);
   });
 
   // While still on the trial it keeps polling and never navigates.

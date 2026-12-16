@@ -12,7 +12,7 @@
 
   @if (billing(); as billing) {
     @if (billing.checkout_enabled) {
-      <app-payment-panel [manage]="true" />
+      <app-payment-panel [manage]="true" (historyRefreshed)="load()" />
     }
     <section class="pb__card pb__plan">
       <div class="pb__plan-main">
@@ -29,7 +29,7 @@
         <p class="pb__plan-blurb">{{ blurb() }}</p>
 
         @if (isPastDue()) {
-          <app-billing-past-due-banner />
+          <app-billing-past-due-banner [showAction]="false" />
         }
 
         @if (isMetered()) {

@@ -222,3 +222,44 @@ test('a locked banner CTA opens the pricing page', async ({ page }) => {
     page.getByRole('heading', { name: 'Keep going, privately' }),
   ).toBeVisible();
 });
+
+test('an overdue payment rolls back the outgoing turn and opens payment recovery', async ({
+  page,
+}) => {
+  const user = buildVaultFixture('user_overdue', 'overdue@example.com');
+  const conversation = buildConversationFixture(
+    user,
+    'conv_overdue',
+    'Overdue payment',
+  );
+  await wireChatShell(page, user, conversation, 'conv_overdue');
+  await page.route(API + '/api/v1/billing', (r) =>
+    r.fulfill({ json: { plan_type: 'pro', status: 'active', interval: 'monthly' } }),
+  );
+  await page.route(API + '/api/v1/billing/usage', (r) =>
+    r.fulfill({ json: { by_model: [] } }),
+  );
+  await page.route(API + '/api/v1/conversations/conv_overdue/complete', (r) =>
+    r.fulfill({
+      status: 402,
+      json: { error: 'PAYMENT_REQUIRED', message: 'A payment is overdue.' },
+    }),
+  );
+  const loaded = page.waitForResponse((r) =>
+    r.url().includes('/conversations/conv_overdue/messages'),
+  );
+  await page.goto('/c/conv_overdue');
+  await loaded;
+  await expect(
+    page.getByText('Get started by sending a message using the composer below.'),
+  ).toBeVisible();
+  await page
+    .getByLabel('Message Cognos — stored encrypted; sent to your provider to reply')
+    .fill('overdue test turn');
+  await page.getByRole('button', { name: 'Send' }).click();
+  await expect(page.getByText("We couldn't take your last payment")).toBeVisible();
+  await expect(page.getByText('overdue test turn')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'New chat' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Review payment' }).first().click();
+  await expect(page).toHaveURL(/account\/billing/);
+});

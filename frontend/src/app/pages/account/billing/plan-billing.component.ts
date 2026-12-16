@@ -89,16 +89,24 @@ export class PlanBillingComponent {
     this.load();
   }
 
-  private load(): void {
-    this._api
-      .getBilling()
+  private latestLoad = 0;
+  protected load(): void {
+    const current = ++this.latestLoad;
+    this._billing
+      .fetchState(false)
       .pipe(takeUntilDestroyed(this._destroyRef))
-      .subscribe({ next: (res) => this.billing.set(res), error: () => undefined });
+      .subscribe({
+        next: (res) => {
+          if (current === this.latestLoad) this.billing.set(res);
+        },
+        error: () => undefined,
+      });
     this._api
       .getBillingUsage()
       .pipe(takeUntilDestroyed(this._destroyRef))
       .subscribe({
         next: (res) => {
+          if (current !== this.latestLoad) return;
           this.usage.set(res);
           this._billing.applyPaygUsage(res);
         },

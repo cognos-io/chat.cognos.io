@@ -24,10 +24,14 @@ test('return from hosted checkout waits for verified payment and shows the invoi
   const id = new URL(page.url()).pathname.split('/').pop()!;
   await page.getByRole('button', { name: 'Pay with test card' }).click();
   await page.waitForURL('**/account/billing?payment=pending');
+  await expect(page.getByText('Waiting for payment confirmation.')).toBeVisible();
   expect((await page.request.post('/webhooks/mollie', { form: { id } })).status()).toBe(
     200,
   );
-  await page.reload();
+  await expect(page.getByRole('heading', { name: /Personal/ })).toBeVisible({
+    timeout: 15000,
+  });
+  await expect(page.getByText('€29 / month').first()).toBeVisible();
   await expect(page.getByRole('button', { name: /Download TEST-/ })).toBeVisible();
   await page.getByRole('button', { name: 'Stop renewal' }).click();
   await expect(page.getByRole('button', { name: 'Resume renewal' })).toBeVisible();
