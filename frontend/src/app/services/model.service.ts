@@ -50,6 +50,7 @@ export const resolveReasoningEffort = (
 };
 
 interface ModelState {
+  cataloguePending: boolean;
   modelList: Model[];
   selectedModelId: string;
   // The user's current data-processing tier, echoed by /api/v1/models. Drives
@@ -58,6 +59,7 @@ interface ModelState {
 }
 
 const initialState: ModelState = {
+  cataloguePending: true,
   modelList: [],
   selectedModelId: '',
   privacyTier: 'eu',
@@ -103,13 +105,14 @@ export class ModelService {
                 // persisted default, then the first eligible model. That avoids a
                 // race with the encrypted preferences, which decrypt after unlock.
                 map((response) => ({
+                  cataloguePending: false,
                   modelList: response.models,
                   privacyTier: response.privacyTier,
                 })),
                 catchError((error) => {
                   console.error('Failed to load models', error);
                   if (attempt) return EMPTY;
-                  return of(initialState);
+                  return of({ ...initialState, cataloguePending: false });
                 }),
               ),
             ),
@@ -190,6 +193,7 @@ export class ModelService {
     },
   });
 
+  readonly cataloguePending = this.state.cataloguePending;
   readonly selectedModel = this.state.selectedModel;
   readonly modelList = this.state.modelList;
   // Models the user may actually use (eligible for their privacy tier). Shared

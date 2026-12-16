@@ -1042,6 +1042,7 @@
       "estimatedCost": "Geschätzte Modellkosten: {{ cost }}",
       "explainer": "Die Kosten zeigen ungefähr, wie viel jedes Modell pro Nachricht ausgibt. Teurere Modelle kosten mehr als günstigere.",
       "imageFilter": "Es werden Modelle angezeigt, die Bilder erzeugen können.",
+      "noneAvailable": "Keine Modelle verfügbar",
       "noImageModels": "Kein verfügbares Modell kann Bilder erzeugen.",
       "pickAria": "Wähle dein KI-Modell",
       "pin": "Modell anheften",
