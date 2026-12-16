@@ -13,7 +13,7 @@ Use a clean terminal without provider credentials.
 
 ```sh
 pnpm install --frozen-lockfile
-just e2e-install
+pnpm --dir e2e exec playwright install chromium
 just mkcert
 E2E_POCKETBASE_DIR=$(mktemp -d) \
   E2E_POCKETBASE_URL=https://127.0.0.1:8097 \
@@ -28,8 +28,9 @@ The stack builds Angular and starts PocketBase and the mock provider. Mock billi
 Only use invented details. Do not upload logs or traces.
 
 - The browser buys Personal. Expect €29 plus €5.51 synthetic tax. A checkout return
-  does not grant access. The test posts the payment ID, reloads, checks the invoice and
-  stops renewal. For manual checkout, wait for reconciliation and refresh the page.
+  does not grant access. The test waits for the pending screen, posts the payment ID
+  and checks the new plan and invoice without a page reload. It then stops renewal.
+  If confirmation takes longer than the polling window, refresh payment history.
 - Annual Pro costs €390 before tax. The API test expects €464.10 at the fixture rate,
   one invoice after replay and one €1 credit after a partial refund. Another Account cannot
   open the invoice. Fixture links return text. Real PDF rendering requires provider testing.
@@ -39,6 +40,23 @@ Only use invented details. Do not upload logs or traces.
 - Run
   `(cd backend && go test ./internal/billing/... ./internal/mollie/... ./internal/goodvat/... ./db/...)`
   for billing arithmetic, provider contracts and migrations.
+
+### Review regressions
+
+Run from the repository root. The tests use isolated records and local HTTP fixtures.
+
+```sh
+(cd backend && go test ./cmd/api -count=1 -run 'Test(AnnualCollectionRecovery|BusinessSeatRenewal|PaymentReviewHolds|SharedProjectMemoryCapability|PaymentOwnerOnly)$')
+```
+
+- A two-Seat Organisation using €47 keeps €40 of included Usage for the closing month.
+  When it renews with one Seat, the base fee is €55 monthly or €550 annually plus €7 excess
+  before tax. A failed renewal preserves the previous Seat count until settlement.
+- An undersized purchase cannot activate Business. A confirmed chargeback blocks sending
+  and paid features even if it arrives before activation. Replaying the callback or
+  reporting a reversal leaves the payment under review.
+- A shared Project uses its owner's memory entitlement. Only the Organisation Owner can
+  manage payments.
 
 ## Provider tests
 

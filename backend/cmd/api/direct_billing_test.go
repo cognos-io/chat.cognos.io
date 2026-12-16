@@ -210,8 +210,19 @@ func TestBusinessSeatRenewal(t *testing.T) {
 }
 
 func TestPaymentReviewHolds(t *testing.T) {
-	for _, kind := range []string{"account dispute", "organisation dispute", "membership changed before activation"} {
-		t.Run(kind, func(t *testing.T) {
+	for _, tc := range []struct {
+		name             string
+		organisation     bool
+		beforeActivation bool
+		undersized       bool
+	}{
+		{name: "account dispute"},
+		{name: "organisation dispute", organisation: true},
+		{name: "account dispute before activation", beforeActivation: true},
+		{name: "organisation dispute before activation", organisation: true, beforeActivation: true},
+		{name: "membership changed before activation", organisation: true, beforeActivation: true, undersized: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
 			app := setupTestApp(t)
 			defer app.Cleanup()
 			const org = "orgdirect000002"
@@ -220,19 +231,22 @@ func TestPaymentReviewHolds(t *testing.T) {
 			now := time.Now().UTC()
 			next := now.AddDate(0, 1, 0)
 			state := "paid"
-			if kind == "account dispute" {
-				updateUserBilling(t, app, testUserID, map[string]any{"plan_type": "pro"})
-			} else {
+			if tc.beforeActivation {
+				state = "open"
+				next = time.Unix(0, 0)
+			}
+			if tc.organisation {
 				seedOrganisation(t, app, org, "Acme", "test1@example.com")
 				subject = "org:" + org
 				terms.Plan = "business"
-				if kind == "organisation dispute" {
+				if !tc.beforeActivation {
 					seedOrgBillingFields(t, app, org, map[string]any{"seat_quantity": 1})
-				} else {
-					state = "open"
-					next = time.Unix(0, 0)
+				}
+				if tc.undersized {
 					seedOrgMembership(t, app, org, "test2@example.com", "member", false)
 				}
+			} else if !tc.beforeActivation {
+				updateUserBilling(t, app, testUserID, map[string]any{"plan_type": "pro"})
 			}
 			insertContract(t, app, subject, terms, now, next, next)
 			q, _ := json.Marshal(billing.StatementData{Terms: terms, Gross: 100})
@@ -251,7 +265,9 @@ func TestPaymentReviewHolds(t *testing.T) {
 				pay := mollie.Payment{ID: "tr_known", Mode: "test", Method: "creditcard", CustomerID: "cst_fixture", Amount: mollie.EUR(100), SequenceType: "first", Status: "paid", PaidAt: now.Format(time.RFC3339)}
 				pay.Metadata.Reference = "order1"
 				calls++
-				if state == "paid" && calls <= 2 {
+				// Deliver the dispute twice, then report no chargeback. Only an
+				// operator can release the hold, even on a first payment.
+				if !tc.undersized && calls <= 2 {
 					pay.AmountChargedBack = mollie.EUR(50)
 				}
 				_ = json.NewEncoder(w).Encode(pay)
@@ -259,7 +275,7 @@ func TestPaymentReviewHolds(t *testing.T) {
 			repo := billing.NewPocketBaseRepo(app)
 			for i := 0; i < 3; i++ {
 				err = p.Reconcile(t.Context(), "tr_known")
-				if state == "open" {
+				if tc.undersized {
 					if !errors.Is(err, billing.ErrConflict) {
 						t.Fatalf("expected a Seat conflict, got %v", err)
 					}
@@ -273,7 +289,7 @@ func TestPaymentReviewHolds(t *testing.T) {
 					t.Fatalf("chargeback reconciliation failed: %v", err)
 				}
 				var current billing.State
-				if kind == "account dispute" {
+				if !tc.organisation {
 					current, err = repo.StateForUser(testUserID)
 				} else {
 					current, err = repo.StateForOrg(org)
@@ -284,7 +300,21 @@ func TestPaymentReviewHolds(t *testing.T) {
 				if err != nil || !current.PastDue {
 					t.Fatalf("attempt %d: dispute must keep access suspended, err=%v", i, err)
 				}
+				if features := current.Entitlements(); features.ProjectMemory || features.Documents {
+					t.Fatal("disputed payment still grants paid features")
+				}
+				gate := billing.NewService()
+				if tc.organisation {
+					if gate.EvaluateOrgAccess(billing.ResolvedState{Subject: billing.OrgSubject(org), State: current}) == nil {
+						t.Fatal("disputed Organisation can still send")
+					}
+				} else if gate.EvaluateAccess(current, 1) == nil {
+					t.Fatal("disputed Account can still send")
+				}
 				h, err := p.History(subject)
+				if tc.beforeActivation && h.Reset != 0 {
+					t.Fatal("disputed payment activated a new billing period")
+				}
 				if err != nil || !h.ReviewRequired || h.Checkout != "" || h.Refundable != "" {
 					t.Fatalf("dispute was not surfaced for review: %+v, %v", h, err)
 				}

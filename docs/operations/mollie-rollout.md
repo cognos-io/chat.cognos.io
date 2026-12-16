@@ -11,9 +11,10 @@ Charge customers worldwide in EUR only. Keep the [six offers](../launch-pricing.
 
 The [test implementation](../billing-ops-runbook.md) supports mock and provider test modes.
 Production stays off. Local fixtures cover hosted checkout, declines, invoice ownership,
-partial credits and replay. The scheduler handles monthly close, final excess and annual
-renewal. Do not close OP-005 on fixture results. Evidence for provider tests, paid access
-after refunds, operational alerts, caps and plan reductions remains outstanding.
+partial credits, chargeback holds and replay. The scheduler handles monthly close,
+final excess and Seat reductions at monthly and annual renewal. Keep OP-005 open until
+we verify provider behaviour, paid access after refunds, operational alerts, caps
+and plan downgrades.
 
 | System  | Responsibility                                                                       |
 | ------- | ------------------------------------------------------------------------------------ |
@@ -228,7 +229,9 @@ never moves an allowance boundary. Examples below exclude tax and assume no prio
   `organisations-api.spec.ts` and `frontend/e2e/billing-*.spec.ts`. Extend
   `backend/cmd/mock-ai-provider` with a fake Mollie checkout, method, mandate, payment,
   and partial refund.
-- [ ] Add dispute fixtures and verify document samples against provider test accounts.
+- [x] Exercise chargeback holds before and after activation, including duplicate callbacks
+  and reversals, with local Account and Organisation fixtures.
+- [ ] Verify dispute handling and document samples against provider test accounts.
 - [ ] Simulate quote failure, sync before and after Mollie confirmation, delayed documents,
   replayed imports and partial credits. Use a fake clock for a full year plus renewal.
 - [ ] Add a server-side GoodVat client in `backend/internal/goodvat/`. Persist the statement and its
