@@ -25,6 +25,7 @@ import {
 } from '@cognos/ui-angular';
 
 import { BUSINESS, euros } from '@app/billing/pricing';
+import { PaymentPanelComponent } from '@app/components/billing/payment-panel/payment-panel.component';
 import { SettingsPageComponent } from '@app/components/settings/settings-page.component';
 import { OrganisationRecord } from '@app/interfaces/organisation';
 import { CognosApiService } from '@app/services/cognos-api.service';
@@ -58,7 +59,7 @@ function parseAdminTab(value: string | null): AdminTab {
 
 // TeamSettingsComponent is the /account/team page (behind the `team` feature
 // flag). Three shapes, by what the signed-in Account holds:
-// - no Organisations → the create flow: name → POST /orgs → Paddle checkout
+// - no Organisations → the create flow: name → POST /orgs → hosted checkout
 //   at the three-Seat minimum (Owner occupies one Seat; no trial — spec §5.1/§7.1);
 // - only Member-role Organisations → a read-only list (Members have no
 //   administrative surface, spec §5.3) plus the create flow;
@@ -70,6 +71,7 @@ function parseAdminTab(value: string | null): AdminTab {
   selector: 'app-team-settings',
   standalone: true,
   imports: [
+    PaymentPanelComponent,
     CognosButtonComponent,
     CognosCalloutComponent,
     CognosCardComponent,
@@ -118,17 +120,16 @@ function parseAdminTab(value: string | null): AdminTab {
             })
           "
         >
-          <cog-callout tone="info" icon="info">
-            {{ t('team.create.checkoutNote') }}
-          </cog-callout>
-          <cog-button
-            card-actions
-            appearance="primary"
-            icon="credit-card"
-            [disabled]="true"
-            (click)="startCheckout(created.id)"
-            >{{ t('team.create.checkoutCta') }}</cog-button
-          >
+          @if (checkoutEnabled()) {
+            <app-payment-panel plan="business" [orgId]="created.id" />
+          } @else {
+            <cog-callout tone="info" icon="info">
+              {{ t('team.create.checkoutNote') }}
+            </cog-callout>
+            <cog-button appearance="primary" icon="credit-card" [disabled]="true">{{
+              t('team.create.checkoutCta')
+            }}</cog-button>
+          }
         </cog-card>
       } @else if (adminOrgs().length > 0) {
         @if (adminOrgs().length > 1) {
@@ -299,7 +300,7 @@ export class TeamSettingsComponent {
   protected readonly createPending = signal(false);
   // Set right after POST /orgs succeeds: the org awaiting its first checkout.
   protected readonly createdOrg = signal<OrganisationRecord | null>(null);
-  protected readonly checkoutPending = signal(false);
+  protected readonly checkoutEnabled = signal(false);
 
   // Admin view.
   protected readonly tab = signal<AdminTab>('members');
@@ -439,6 +440,14 @@ export class TeamSettingsComponent {
           this.createPending.set(false);
           this.name.set('');
           this.createdOrg.set(org);
+          this._api
+            .getOrgBilling(org.id)
+            .pipe(takeUntilDestroyed(this._destroyRef))
+            .subscribe({
+              next: (b) => this.checkoutEnabled.set(!!b.checkout_enabled),
+              error: () =>
+                this._errors.alert(this._transloco.translate('team.billing.loadError')),
+            });
           // Make the new Organisation switchable immediately — the sidebar
           // Workspace switcher reads OrganisationService memberships, which
           // otherwise only refresh on the next full reload. Best-effort: a
@@ -457,30 +466,5 @@ export class TeamSettingsComponent {
           this._errors.alert(this._transloco.translate('team.create.error'));
         },
       });
-  }
-
-  protected startCheckout(orgId: string): void {
-    if (this.checkoutPending()) {
-      return;
-    }
-    this.checkoutPending.set(true);
-    this._api
-      .createOrgCheckout(orgId)
-      .pipe(takeUntilDestroyed(this._destroyRef))
-      .subscribe({
-        next: (res) => {
-          this.checkoutPending.set(false);
-          this.redirect(res.checkout_url);
-        },
-        error: () => {
-          this.checkoutPending.set(false);
-          this._errors.alert(this._transloco.translate('team.create.checkoutError'));
-        },
-      });
-  }
-
-  // Thin navigation seam so tests can observe the checkout redirect.
-  protected redirect(url: string): void {
-    window.location.assign(url);
   }
 }

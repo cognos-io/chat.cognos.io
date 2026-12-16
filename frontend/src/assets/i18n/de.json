@@ -312,6 +312,35 @@
     }
   },
   "billing": {
+    "payments": {
+      "missing": "Aktualisiere deine Karte vor der nächsten Zahlung.",
+      "choose": "{{ plan }} wählen",
+      "name": "Rechnungsname",
+      "country": "Ländercode (3 Buchstaben)",
+      "street": "Strasse",
+      "city": "Ort",
+      "postal_code": "Postleitzahl",
+      "region": "Region (optional)",
+      "tax_id": "MWST-Nummer (optional)",
+      "calculate": "Steuer berechnen",
+      "go": "Weiter zu Mollie",
+      "net": "Netto",
+      "tax": "Steuer",
+      "consent": "Ich erlaube wiederkehrende Kartenzahlungen für mein Abo und monatliche Zahlungen für Mehrverbrauch einschliesslich Steuern.",
+      "pending": "Zahlungsbestätigung ausstehend.",
+      "docs": "Deine Rechnung wird erstellt.",
+      "retry": "Offenen Betrag bezahlen",
+      "repair": "Karte ändern",
+      "pdf": "Herunterladen",
+      "refresh": "Zahlungen aktualisieren",
+      "renew": "Verlängerung am",
+      "ends": "Endet am",
+      "reset": "Neues Guthaben am",
+      "cancel": "Verlängerung stoppen",
+      "resume": "Verlängerung aktivieren",
+      "inactive": "Inaktiv",
+      "error": "Prüfe deine Angaben und den Zahlungsstatus vor einem weiteren Versuch."
+    },
     "lock": {
       "body": "Deine Chats bleiben verschlüsselt und lesbar. Wähle einen Tarif, um wieder Nachrichten zu senden.",
       "choosePlan": "Tarif wählen",
@@ -376,7 +405,6 @@
         "foot": "Bei Fragen zur Rechnung hilft dir der Support.",
         "invoiceLabel": "Rechnung {{ number }}",
         "note": "Bei Fragen zur Rechnung hilft dir der Support.",
-        "openPortal": "Abos vergleichen",
         "title": "Rechnungen"
       },
       "names": {
@@ -1389,7 +1417,6 @@
     "listAuthMethods": "Anmeldemethoden konnten nicht geladen werden",
     "loadPersonas": "Personas konnten nicht geladen werden",
     "openInvoice": "Die Rechnung konnte nicht geöffnet werden. Bitte versuche es erneut.",
-    "openPortal": "Das Abrechnungsportal konnte nicht geöffnet werden. Bitte versuche es erneut.",
     "refreshToken": "Fehler beim Aktualisieren des Anmelde-Tokens",
     "resetPassword": "Passwort konnte nicht zurückgesetzt werden. Der Link ist möglicherweise abgelaufen.",
     "savePersona": "Persona konnte nicht gespeichert werden",
@@ -1397,7 +1424,6 @@
     "sendPasswordReset": "E-Mail zum Zurücksetzen des Passworts konnte nicht gesendet werden",
     "sendVerification": "Bestätigungs-E-Mail konnte nicht gesendet werden",
     "somethingWentWrong": "Etwas ist schiefgelaufen",
-    "startCheckout": "Der Bezahlvorgang konnte nicht gestartet werden. Bitte versuche es erneut.",
     "startEmailChange": "Die E-Mail-Änderung konnte nicht gestartet werden",
     "updatePersona": "Persona konnte nicht aktualisiert werden",
     "updatePreferences": "Benutzereinstellungen konnten nicht aktualisiert werden",
@@ -1951,8 +1977,7 @@
       "colMember": "Mitglied",
       "colCost": "Kosten",
       "colCompletions": "Completions",
-      "colModels": "Modelle",
-      "portalError": "Das Abrechnungsportal konnte nicht geöffnet werden. Bitte versuche es erneut."
+      "colModels": "Modelle"
     },
     "policies": {
       "heading": "Richtlinien",

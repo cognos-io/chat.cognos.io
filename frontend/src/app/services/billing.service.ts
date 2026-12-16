@@ -1,42 +1,24 @@
-import { DOCUMENT } from '@angular/common';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 
 import { Observable, switchMap, take, takeWhile, tap, timer } from 'rxjs';
 
-import { TranslocoService } from '@jsverse/transloco';
-
 import { offerFor } from '@app/billing/pricing';
-import { paddleLocaleFor } from '@app/i18n/languages';
 import {
   BillingApiResponse,
   BillingState,
-  ChangePlanResponse,
-  CheckoutPlan,
-  CheckoutResponse,
   CompletionBillingRestriction,
   OrgCompletionBillingRestriction,
   PaygSoftAlert,
 } from '@app/interfaces/billing';
 import { Analytics } from '@app/services/analytics/analytics';
-import { AuthService } from '@app/services/auth.service';
 import { CognosApiService } from '@app/services/cognos-api.service';
-import { ErrorService } from '@app/services/error.service';
-import { LanguageService } from '@app/services/language.service';
-import { PaddleService } from '@app/services/paddle.service';
 import { parseOrgBillingRestriction } from '@app/utils/org-billing-restriction';
 
 // How long to wait for the subscription.created webhook before telling the user
 // it's taking longer than usual. ~100s at a cache-warm 2.5s cadence.
 const ACTIVATION_POLL_INTERVAL_MS = 2500;
 const ACTIVATION_POLL_MAX_ATTEMPTS = 40;
-
-// Which surface a checkout was started from — the `entry` prop on the
-// `checkout_started` analytics event (docs/business_processes/product-analytics.md).
-export type CheckoutEntry = 'pricing' | 'trial_lock' | 'billing';
-
-const checkoutPlanProp = (plan: CheckoutPlan) => plan.split('_')[0];
 
 // BillingService is the frontend's single source of truth for the user's plan
 // state. It backs the trial pill/credit card, the locked-chat surfaces, and the
@@ -48,18 +30,9 @@ const checkoutPlanProp = (plan: CheckoutPlan) => plan.split('_')[0];
 })
 export class BillingService {
   private readonly _api = inject(CognosApiService);
-  private readonly _document = inject(DOCUMENT);
-  private readonly _errors = inject(ErrorService);
-  private readonly _paddle = inject(PaddleService);
   private readonly _router = inject(Router);
-  private readonly _auth = inject(AuthService);
-  private readonly _language = inject(LanguageService);
-  private readonly _transloco = inject(TranslocoService);
   private readonly _analytics = inject(Analytics);
 
-  // Last plan a checkout was started for, so `checkout_completed` (which the
-  // Paddle overlay reports without context) can carry the plan prop.
-  private _lastCheckoutPlan: string | null = null;
   // trial_exhausted fires at most once per session — the first blocking 402,
   // not every blocked send attempt.
   private _trialExhaustedTracked = false;
@@ -69,7 +42,6 @@ export class BillingService {
   private readonly _paygUsageEur = signal<number | null>(null);
   // One-per-cycle soft alert when usage reaches the minimum (OP-014).
   private readonly _paygSoftAlert = signal<PaygSoftAlert | null>(null);
-  private readonly _checkoutPending = signal(false);
   private readonly _activating = signal(false);
   private readonly _activationSlow = signal(false);
 
@@ -126,27 +98,14 @@ export class BillingService {
   // A trial that can no longer send — drives the "used up" badge/messaging.
   readonly isTrialUsedUp = computed(() => this.isTrial() && this.isSendingLocked());
 
-  // A paid plan whose last renewal payment failed — Paddle is dunning. Access
-  // continues through the grace window; we surface a banner to fix the card.
+  // A failed renewal pauses paid requests until the balance is settled.
   readonly isPastDue = computed(() => this._state()?.status === 'past_due');
 
+  readonly checkoutEnabled = signal(false);
   constructor() {
     this.refresh();
-
-    // The Paddle.js overlay completes in-page (no redirect back), so reuse the
-    // activation poll the moment checkout completes.
-    this._paddle.checkoutCompleted$.pipe(takeUntilDestroyed()).subscribe(() => {
-      // Trial→paid conversion, attributed to the last-started plan. Paddle's
-      // webhooks stay the revenue source of truth (spec).
-      this._analytics.track(
-        'checkout_completed',
-        this._lastCheckoutPlan ? { plan: this._lastCheckoutPlan } : undefined,
-      );
-      this.pollActivation();
-    });
   }
 
-  readonly checkoutPending = this._checkoutPending.asReadonly();
   // True while we wait for the subscription webhook to flip us to a paid plan.
   readonly activating = this._activating.asReadonly();
   // True once the poll gives up — the plan may still be settling server-side.
@@ -157,8 +116,10 @@ export class BillingService {
   fetchState(): Observable<BillingApiResponse> {
     return this._api.getBilling().pipe(
       tap((res) => {
+        this.checkoutEnabled.set(!!res.checkout_enabled);
         this._state.set({
           planType: res.plan_type,
+          interval: res.interval,
           status: res.status,
           balanceEur: res.balance_eur ?? 0,
           trialSeedEur: res.trial_seed_eur ?? 0,
@@ -228,154 +189,6 @@ export class BillingService {
     this.fetchState().subscribe({
       error: () => {
         /* leave state as-is; the gate still relies on the 402 from /complete */
-      },
-    });
-  }
-
-  // beginCheckout creates a Paddle transaction for the plan, then opens the
-  // Paddle.js overlay for it. When the overlay isn't configured we fall back to
-  // a full redirect to the hosted checkout; Paddle returns the user to the
-  // pricing page with ?status=activating so the poll can take over.
-  beginCheckout(plan: CheckoutPlan, entry: CheckoutEntry): void {
-    if (this._checkoutPending()) {
-      return;
-    }
-    this._checkoutPending.set(true);
-
-    // Which prompt converts + plan preference. Fired on intent, before the
-    // transaction is created, so abandoned starts are visible too.
-    this._lastCheckoutPlan = checkoutPlanProp(plan);
-    this._analytics.track('checkout_started', {
-      plan: this._lastCheckoutPlan,
-      entry,
-    });
-
-    const origin = this._document.location.origin;
-    this._api
-      .createCheckout({
-        plan,
-        returnUrl: `${origin}/pricing?status=activating`,
-      })
-      .subscribe({
-        next: (res) => {
-          void this._launchCheckout(res);
-        },
-        error: () => {
-          this._checkoutPending.set(false);
-          this._errors.alert(this._transloco.translate('errors.startCheckout'));
-        },
-      });
-  }
-
-  // _launchCheckout prefers the in-page Paddle overlay (no navigation); on
-  // completion the constructor's subscription starts the activation poll. If the
-  // overlay can't open it falls back to the hosted checkout page.
-  private async _launchCheckout(res: CheckoutResponse): Promise<void> {
-    if (res.transaction_id && this._paddle.enabled) {
-      const opened = await this._paddle.openCheckout(
-        res.transaction_id,
-        this._auth.email(),
-        paddleLocaleFor(this._language.current()),
-      );
-      if (opened) {
-        this._checkoutPending.set(false);
-        return;
-      }
-    }
-    this._document.location.href = res.checkout_url;
-  }
-
-  // changePlan switches the user's existing subscription to another plan. When
-  // the backend reports `checkout` (no live subscription — first purchase or
-  // resubscribe) it falls back to the Paddle overlay/hosted checkout, mirroring
-  // beginCheckout. Otherwise it refreshes the authoritative state. The Observable
-  // lets the dashboard react (close the picker, reload) once the call resolves.
-  changePlan(plan: CheckoutPlan): Observable<ChangePlanResponse> {
-    const origin = this._document.location.origin;
-    return this._api
-      .changePlan({ plan, returnUrl: `${origin}/account/billing?status=activating` })
-      .pipe(
-        tap((res) => {
-          if (res.status === 'checkout' && res.checkout_url) {
-            // No live subscription — this is a fresh checkout started from the
-            // billing settings surface.
-            this._lastCheckoutPlan = checkoutPlanProp(plan);
-            this._analytics.track('checkout_started', {
-              plan: this._lastCheckoutPlan,
-              entry: 'billing',
-            });
-            void this._launchCheckout({
-              transaction_id: res.transaction_id,
-              checkout_url: res.checkout_url,
-            });
-          } else {
-            if (res.status === 'changed') {
-              // Up/downgrade pattern; both values are closed plan enums.
-              this._analytics.track('plan_changed', {
-                from: this.planType() ?? 'unknown',
-                to: checkoutPlanProp(plan),
-              });
-            }
-            this.refresh();
-          }
-        }),
-      );
-  }
-
-  // openPortal opens an authenticated Paddle customer-portal link in a new tab.
-  // The tab is opened synchronously (within the click) to dodge pop-up blockers,
-  // then pointed at the link once the backend mints it. 'payment' deep-links to
-  // the card form when available.
-  openPortal(target: 'overview' | 'payment' = 'overview'): void {
-    // Self-serve billing health.
-    this._analytics.track('billing_portal_opened');
-
-    const view = this._document.defaultView;
-    const tab = view?.open('about:blank', '_blank') ?? null;
-    if (tab) {
-      tab.opener = null;
-    }
-
-    this._api.createPortalSession().subscribe({
-      next: (res) => {
-        const url =
-          target === 'payment' && res.update_payment_url
-            ? res.update_payment_url
-            : res.overview_url;
-        if (tab) {
-          tab.location.href = url;
-        } else {
-          view?.open(url, '_blank');
-        }
-      },
-      error: () => {
-        tab?.close();
-        this._errors.alert(this._transloco.translate('errors.openPortal'));
-      },
-    });
-  }
-
-  // openInvoicePdf opens a Paddle PDF invoice in a new tab. Like openPortal, the
-  // tab is opened synchronously (within the click) to dodge pop-up blockers, then
-  // pointed at the short-lived URL the backend mints (ownership-checked server-side).
-  openInvoicePdf(transactionId: string): void {
-    const view = this._document.defaultView;
-    const tab = view?.open('about:blank', '_blank') ?? null;
-    if (tab) {
-      tab.opener = null;
-    }
-
-    this._api.getInvoicePdf(transactionId).subscribe({
-      next: (res) => {
-        if (tab) {
-          tab.location.href = res.url;
-        } else {
-          view?.open(res.url, '_blank');
-        }
-      },
-      error: () => {
-        tab?.close();
-        this._errors.alert(this._transloco.translate('errors.openInvoice'));
       },
     });
   }

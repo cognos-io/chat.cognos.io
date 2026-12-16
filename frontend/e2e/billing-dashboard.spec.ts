@@ -73,7 +73,6 @@ test('active Pro dashboard shows plan, renewal, usage and the settings nav', asy
   await expect(page.getByRole('button', { name: 'Compare plans' })).toBeVisible();
   await expect(page.getByText('No limit')).toHaveCount(0);
   await expect(page.locator('.pb__usage-total')).toBeVisible();
-  await expect(page.getByText(/Paddle/)).toHaveCount(0);
 });
 
 test('annual Pro warns at 80% and resets usage before renewal', async ({ page }) => {

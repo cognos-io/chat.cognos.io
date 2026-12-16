@@ -183,7 +183,7 @@ const englishOnlyLegalBodies = ['pages.privacy', 'pages.terms'];
  * Legal pages that must be translated everywhere.
  *
  * Refund is the page a customer reads to find out whether they get their money
- * back, and Paddle payment verification depends on it matching the published
+ * back, and the explanation must match the published
  * policy in every market we sell to - so an English fallback here is a real
  * problem, not a cosmetic one. Translated in all six as of July 2026.
  */

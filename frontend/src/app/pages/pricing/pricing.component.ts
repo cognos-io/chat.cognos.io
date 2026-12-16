@@ -6,6 +6,7 @@ import { TranslocoModule } from '@jsverse/transloco';
 import { CognosIconComponent, CognosLozengeComponent } from '@cognos/ui-angular';
 
 import { OFFERS, euros } from '@app/billing/pricing';
+import { PaymentPanelComponent } from '@app/components/billing/payment-panel/payment-panel.component';
 import { BillingService } from '@app/services/billing.service';
 
 type BillingInterval = 'monthly' | 'yearly';
@@ -13,7 +14,13 @@ type BillingInterval = 'monthly' | 'yearly';
 @Component({
   selector: 'app-pricing',
   standalone: true,
-  imports: [RouterLink, CognosIconComponent, CognosLozengeComponent, TranslocoModule],
+  imports: [
+    PaymentPanelComponent,
+    RouterLink,
+    CognosIconComponent,
+    CognosLozengeComponent,
+    TranslocoModule,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="pricing" *transloco="let t">
@@ -64,7 +71,7 @@ type BillingInterval = 'monthly' | 'yearly';
               class="pricing__interval-option"
               [class.pricing__interval-option--active]="interval() === 'monthly'"
               [attr.aria-pressed]="interval() === 'monthly'"
-              (click)="interval.set('monthly')"
+              (click)="selected.set(''); interval.set('monthly')"
             >
               {{ t('billing.pricing.monthly') }}
             </button>
@@ -73,7 +80,7 @@ type BillingInterval = 'monthly' | 'yearly';
               class="pricing__interval-option"
               [class.pricing__interval-option--active]="interval() === 'yearly'"
               [attr.aria-pressed]="interval() === 'yearly'"
-              (click)="interval.set('yearly')"
+              (click)="selected.set(''); interval.set('yearly')"
             >
               {{ t('billing.pricing.yearly') }}
               <cog-lozenge tone="green">{{
@@ -120,12 +127,29 @@ type BillingInterval = 'monthly' | 'yearly';
                 <a routerLink="/account/team" class="pricing__link">{{
                   t('team.billing.heading')
                 }}</a>
+              } @else if (canChoose(offer.plan)) {
+                <button
+                  type="button"
+                  class="pricing__interval-option"
+                  [attr.aria-pressed]="selected() === offer.plan"
+                  (click)="selected.set(offer.plan)"
+                >
+                  {{ t('billing.payments.choose', { plan: t(key + '.title') }) }}
+                </button>
               }
             </section>
           }
         </div>
         <p class="pricing__footer">{{ t('billing.pricing.rules') }}</p>
-        <p class="pricing__footer">{{ t('billing.pricing.paused') }}</p>
+        @if (!billing.checkoutEnabled()) {
+          <p class="pricing__footer">{{ t('billing.pricing.paused') }}</p>
+        }
+        @if (selected(); as plan) {
+          <app-payment-panel
+            [plan]="plan"
+            [interval]="interval() === 'yearly' ? 'annual' : 'monthly'"
+          />
+        }
         <section class="pricing__guarantee">
           <span class="pricing__guarantee-icon">
             <cog-icon name="shield-check" [size]="20" tone="success" />
@@ -185,9 +209,22 @@ export class PricingComponent {
   private readonly _route = inject(ActivatedRoute);
   public readonly billing = inject(BillingService);
 
+  readonly selected = signal('');
   readonly interval = signal<BillingInterval>('monthly');
   protected readonly offers = OFFERS;
   protected readonly euros = euros;
+
+  protected canChoose(plan: string) {
+    if (!this.billing.checkoutEnabled()) return false;
+    if (!this.billing.isMetered()) return true;
+    const current = this.billing.state();
+    return (
+      current?.planType === 'personal' &&
+      plan === 'pro' &&
+      current.status === 'active' &&
+      current.interval === (this.interval() === 'yearly' ? 'annual' : 'monthly')
+    );
+  }
 
   constructor() {
     // On the redirect return from a hosted checkout, kick off the shared poll.

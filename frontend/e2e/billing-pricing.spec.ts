@@ -55,3 +55,31 @@ test('three EUR plans, annual totals and no payment before launch', async ({
     0,
   );
 });
+
+test('review annual price and VAT before authorising a card', async ({ page }) => {
+  await seedPricingAuth(page, buildVaultFixture('user_quote', 'quote@example.com'));
+  await page.route(API + '/api/v1/billing', (r) =>
+    r.fulfill({ json: { plan_type: 'trial', balance_eur: 1, checkout_enabled: true } }),
+  );
+  await page.route(API + '/api/v1/billing/quote', (r) =>
+    r.fulfill({
+      json: { id: 'q', net: 39000, tax: 7410, gross: 46410, currency: 'EUR' },
+    }),
+  );
+  await page.goto('/pricing');
+  await page.getByRole('button', { name: /Yearly/ }).click();
+  await page.getByRole('button', { name: 'Choose Pro' }).click();
+  for (const [label, v] of Object.entries({
+    'Billing name': 'Test buyer',
+    'Country code': 'DEU',
+    Street: 'Test 1',
+    'Town or city': 'Berlin',
+    Postcode: '10115',
+  }))
+    await page.getByLabel(label).fill(v);
+  await page.getByRole('button', { name: 'Calculate tax' }).click();
+  await expect(page.getByText(/€464.10/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Continue to Mollie' })).toBeDisabled();
+  await page.getByRole('checkbox').check();
+  await expect(page.getByRole('button', { name: 'Continue to Mollie' })).toBeEnabled();
+});

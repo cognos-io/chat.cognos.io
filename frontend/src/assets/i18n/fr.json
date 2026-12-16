@@ -312,6 +312,35 @@
     }
   },
   "billing": {
+    "payments": {
+      "missing": "Mettez à jour votre carte avant le prochain paiement.",
+      "choose": "Choisir {{ plan }}",
+      "name": "Nom de facturation",
+      "country": "Code pays (3 lettres)",
+      "street": "Rue",
+      "city": "Localité",
+      "postal_code": "Code postal",
+      "region": "Région (facultatif)",
+      "tax_id": "Numéro de TVA (facultatif)",
+      "calculate": "Calculer la taxe",
+      "go": "Continuer vers Mollie",
+      "net": "Montant HT",
+      "tax": "Taxe",
+      "consent": "J’autorise les paiements récurrents par carte pour mon abonnement et les frais mensuels de dépassement, taxes comprises.",
+      "pending": "En attente de confirmation du paiement.",
+      "docs": "Préparation de votre facture.",
+      "retry": "Payer le solde dû",
+      "repair": "Modifier la carte",
+      "pdf": "Télécharger",
+      "refresh": "Actualiser les paiements",
+      "renew": "Renouvellement le",
+      "ends": "Fin le",
+      "reset": "Nouveau quota le",
+      "cancel": "Arrêter le renouvellement",
+      "resume": "Réactiver le renouvellement",
+      "inactive": "Inactif",
+      "error": "Vérifiez vos données et le statut du paiement avant de réessayer."
+    },
     "lock": {
       "body": "Vos discussions restent chiffrées et lisibles. Choisissez une offre pour recommencer à envoyer des messages.",
       "choosePlan": "Choisir une offre",
@@ -376,7 +405,6 @@
         "foot": "Contactez l’assistance pour toute question de facturation.",
         "invoiceLabel": "Facture {{ number }}",
         "note": "Contactez l’assistance pour toute question de facturation.",
-        "openPortal": "Comparer les offres",
         "title": "Factures"
       },
       "names": {
@@ -1389,7 +1417,6 @@
     "listAuthMethods": "Impossible de charger les méthodes de connexion",
     "loadPersonas": "Échec du chargement des personas",
     "openInvoice": "Impossible d'ouvrir la facture. Veuillez réessayer.",
-    "openPortal": "Impossible d'ouvrir le portail de facturation. Veuillez réessayer.",
     "refreshToken": "Erreur lors de l'actualisation du jeton d'authentification",
     "resetPassword": "Impossible de réinitialiser le mot de passe. Le lien a peut-être expiré.",
     "savePersona": "Échec de l'enregistrement de la persona",
@@ -1397,7 +1424,6 @@
     "sendPasswordReset": "Impossible d'envoyer l'e-mail de réinitialisation du mot de passe",
     "sendVerification": "Impossible d'envoyer l'e-mail de vérification",
     "somethingWentWrong": "Une erreur s'est produite",
-    "startCheckout": "Impossible de démarrer le paiement. Veuillez réessayer.",
     "startEmailChange": "Impossible de démarrer le changement d'e-mail",
     "updatePersona": "Échec de la mise à jour de la persona",
     "updatePreferences": "Échec de la mise à jour des préférences utilisateur",
@@ -1951,8 +1977,7 @@
       "colMember": "Membre",
       "colCost": "Coût",
       "colCompletions": "Completions",
-      "colModels": "Modèles",
-      "portalError": "Impossible d'ouvrir le portail de facturation. Veuillez réessayer."
+      "colModels": "Modèles"
     },
     "policies": {
       "heading": "Politiques",

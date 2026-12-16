@@ -22,7 +22,7 @@ import {
 } from './helpers';
 
 // Shared plumbing for the persona-walkthrough browser specs (Sophie PER-005 /
-// Nils PER-006). The e2e stack has no Paddle, so org billing states are seeded
+// Nils PER-006). The e2e stack has no external checkout, so org billing states are seeded
 // directly into the locked `org_billing` collection via the e2e superuser —
 // the same test-only superuser the rest of the suite already uses to mark
 // emails verified (playwright.config.ts provisions it).
@@ -103,8 +103,8 @@ export interface OrgBillingSeed {
 
 /**
  * Upsert the org_billing record for an Organisation. Simulates what the
- * Paddle `subscription.activated` webhook would have written — the e2e stack
- * has no Paddle, and the collection rules are locked (superuser only).
+ * payment reconciler would have written — the e2e stack
+ * has no external checkout, and the collection rules are locked (superuser only).
  */
 export async function upsertOrgBilling(
   orgId: string,
@@ -119,8 +119,8 @@ export async function upsertOrgBilling(
     organisation: orgId,
     plan_type: planType,
     billing_interval: 'monthly',
-    paddle_cycle_start_at: new Date(now - 5 * day).toISOString(),
-    paddle_cycle_end_at: new Date(now + 25 * day).toISOString(),
+    cycle_start_at: new Date(now - 5 * day).toISOString(),
+    cycle_end_at: new Date(now + 25 * day).toISOString(),
     seat_quantity: seats,
     pending_seat_quantity: seats,
     past_due: pastDue,
@@ -188,7 +188,7 @@ export async function setUserBillingBalance(
   await su.dispose();
 }
 
-/** Flip only the past_due flag (simulates a Paddle past_due webhook). */
+/** Flip only the past_due flag (simulates a failed payment). */
 export async function setOrgPastDue(orgId: string, pastDue: boolean): Promise<void> {
   const su = await superuserApi();
   const listed = await su.get('/api/collections/org_billing/records', {

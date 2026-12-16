@@ -449,14 +449,14 @@ test.describe('organisations API lifecycle', () => {
       // 5. Billing gate: without org_billing, org completion 402s
       //    Also verify billing GET permissions.
       // ---------------------------------------------------------------------
-      await test.step('checkout stays disabled until payment handoff', async () => {
+      await test.step('checkout requires a quote and consent', async () => {
         const res = await userA.api.post(`/api/v1/orgs/${orgId}/billing/checkout`);
-        expect(res.status()).toBe(503);
+        expect(res.status()).toBe(400);
       });
 
-      await test.step('legacy billing portal is disabled', async () => {
-        const res = await userA.api.get(`/api/v1/orgs/${orgId}/billing/portal`);
-        expect(res.status()).toBe(503);
+      await test.step('invoice history is empty before checkout', async () => {
+        const res = await userA.api.get(`/api/v1/orgs/${orgId}/billing/invoices`);
+        expect(await res.json()).toMatchObject({ invoices: [] });
       });
 
       await test.step('owner can read the empty usage summary before activation', async () => {
@@ -793,9 +793,9 @@ test.describe('organisations API lifecycle', () => {
         ).toBe(401);
       });
 
-      await test.step('GET /orgs/anyid/billing/portal → 401', async () => {
+      await test.step('GET /orgs/anyid/billing/invoices → 401', async () => {
         expect(
-          (await anon.get('/api/v1/orgs/org000000000001/billing/portal')).status(),
+          (await anon.get('/api/v1/orgs/org000000000001/billing/invoices')).status(),
         ).toBe(401);
       });
 
@@ -808,4 +808,79 @@ test.describe('organisations API lifecycle', () => {
       await anon.dispose();
     }
   });
+});
+
+test('only the Owner may quote Business Seats on the Organisation', async () => {
+  const a = await provisionApiUser(),
+    b = await provisionApiUser();
+  try {
+    const org = await (
+      await a.api.post('/api/v1/orgs', { data: { name: 'Test firm' } })
+    ).json();
+    const path = '/api/v1/orgs/' + org.id + '/billing/quote';
+    const data = {
+      plan: 'business',
+      interval: 'monthly',
+      country: 'DEU',
+      postal_code: '10115',
+      city: 'Berlin',
+      street: 'Test 2',
+      name: 'Test firm',
+      seats: 2,
+    };
+    expect((await b.api.post(path, { data })).status()).toBe(404);
+    const quote = await a.api.post(path, { data });
+    expect(quote.status()).toBe(200);
+    const q = await quote.json();
+    expect(q).toMatchObject({
+      currency: 'EUR',
+      net: 11000,
+      tax: 2090,
+      gross: 13090,
+    });
+    const billing = path.slice(0, -6);
+    const start = async (quote_id: string) => {
+      const checkout = await a.api.post(billing + '/checkout', {
+        data: { consent: true, quote_id },
+      });
+      expect(checkout.status()).toBe(200);
+      return (await checkout.json()).checkout_url as string;
+    };
+    const pay = async (url: string, result: string) => {
+      expect(
+        (await a.api.post(url, { form: { result }, maxRedirects: 0 })).status(),
+      ).toBe(303);
+      expect(
+        (
+          await a.api.post('/webhooks/mollie', {
+            form: { id: new URL(url).pathname.split('/').pop()! },
+          })
+        ).status(),
+      ).toBe(200);
+    };
+    const first = await start(q.id);
+    expect(await start(q.id)).toBe(first);
+    await pay(first, 'failed');
+    expect((await (await a.api.get(billing)).json()).plan_type).toBe('inactive');
+    const approved = await start((await (await a.api.post(path, { data })).json()).id);
+    await pay(approved, 'paid');
+    expect(await (await a.api.get(billing)).json()).toMatchObject({
+      plan_type: 'business',
+      seat_quantity: 2,
+      allowance_cents: 4000,
+    });
+    expect((await (await a.api.get('/api/v1/billing')).json()).plan_type).toBe('trial');
+    const extra = await (
+      await a.api.post(path, { data: { ...data, seats: 3 } })
+    ).json();
+    expect(extra.net).toBe(5500);
+    await pay(await start(extra.id), 'paid');
+    expect(await (await a.api.get(billing)).json()).toMatchObject({
+      seat_quantity: 3,
+      allowance_cents: 6000,
+    });
+  } finally {
+    await a.api.dispose();
+    await b.api.dispose();
+  }
 });

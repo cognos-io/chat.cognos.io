@@ -312,6 +312,35 @@
     }
   },
   "billing": {
+    "payments": {
+      "missing": "Actualiza tu tarjeta antes del próximo pago.",
+      "choose": "Elegir {{ plan }}",
+      "name": "Nombre de facturación",
+      "country": "Código de país (3 letras)",
+      "street": "Calle",
+      "city": "Localidad",
+      "postal_code": "Código postal",
+      "region": "Región (opcional)",
+      "tax_id": "NIF de empresa (opcional)",
+      "calculate": "Calcular impuestos",
+      "go": "Continuar a Mollie",
+      "net": "Neto",
+      "tax": "Impuesto",
+      "consent": "Autorizo los pagos periódicos con tarjeta por mi plan y los cargos mensuales por uso adicional, impuestos incluidos.",
+      "pending": "Pendiente de confirmación del pago.",
+      "docs": "Preparando tu factura.",
+      "retry": "Pagar saldo pendiente",
+      "repair": "Cambiar tarjeta",
+      "pdf": "Descargar",
+      "refresh": "Actualizar pagos",
+      "renew": "Se renueva el",
+      "ends": "Finaliza el",
+      "reset": "El saldo se restablece el",
+      "cancel": "Cancelar renovación",
+      "resume": "Reactivar renovación",
+      "inactive": "Inactivo",
+      "error": "Comprueba tus datos y el estado del pago antes de volver a intentarlo."
+    },
     "lock": {
       "body": "Tus chats siguen cifrados y legibles. Elige un plan para volver a enviar mensajes.",
       "choosePlan": "Elige un plan",
@@ -376,7 +405,6 @@
         "foot": "Contacta con soporte para consultas de facturación.",
         "invoiceLabel": "Factura {{ number }}",
         "note": "Contacta con soporte para consultas de facturación.",
-        "openPortal": "Comparar planes",
         "title": "Facturas"
       },
       "names": {
@@ -1389,7 +1417,6 @@
     "listAuthMethods": "No se pudieron cargar los métodos de inicio de sesión",
     "loadPersonas": "No se pudieron cargar las personas",
     "openInvoice": "No se pudo abrir la factura. Inténtalo de nuevo.",
-    "openPortal": "No se pudo abrir el portal de facturación. Inténtalo de nuevo.",
     "refreshToken": "Error al actualizar el token de autenticación",
     "resetPassword": "No se pudo restablecer la contraseña. Es posible que el enlace haya caducado.",
     "savePersona": "No se pudo guardar la persona",
@@ -1397,7 +1424,6 @@
     "sendPasswordReset": "No se pudo enviar el correo para restablecer la contraseña",
     "sendVerification": "No se pudo enviar el correo de verificación",
     "somethingWentWrong": "Algo salió mal",
-    "startCheckout": "No se pudo iniciar el pago. Inténtalo de nuevo.",
     "startEmailChange": "No se pudo iniciar el cambio de correo",
     "updatePersona": "No se pudo actualizar la persona",
     "updatePreferences": "No se pudieron actualizar las preferencias del usuario",
@@ -1951,8 +1977,7 @@
       "colMember": "Miembro",
       "colCost": "Coste",
       "colCompletions": "Completions",
-      "colModels": "Modelos",
-      "portalError": "No se ha podido abrir el portal de facturación. Inténtalo de nuevo."
+      "colModels": "Modelos"
     },
     "policies": {
       "heading": "Políticas",

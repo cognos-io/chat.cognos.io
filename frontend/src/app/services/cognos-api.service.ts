@@ -7,13 +7,8 @@ import { Observable, Subscriber, filter, from, last, map } from 'rxjs';
 
 import {
   BillingApiResponse,
-  BillingInvoicesResponse,
-  ChangePlanRequest,
-  ChangePlanResponse,
-  CheckoutRequest,
-  CheckoutResponse,
-  InvoicePdfResponse,
-  PortalResponse,
+  PaymentAction,
+  PaymentHistory,
   UsageResponse,
 } from '@app/interfaces/billing';
 import { CompactionDurableMemory } from '@app/interfaces/compaction';
@@ -22,7 +17,6 @@ import { Model, ModelsCatalogueResponse, PrivacyTier } from '@app/interfaces/mod
 import {
   OrgAuditResponse,
   OrgBillingRecord,
-  OrgCheckoutResponse,
   OrgInviteAcceptResponse,
   OrgInviteCreatedRecord,
   OrgInviteRecord,
@@ -30,7 +24,6 @@ import {
   OrgMemberOffboardResponse,
   OrgMemberRecord,
   OrgPolicyUpdateRequest,
-  OrgPortalResponse,
   OrgRole,
   OrgUsageRecord,
   OrganisationRecord,
@@ -1006,75 +999,30 @@ export class CognosApiService {
     );
   }
 
-  cancelSubscription(): Observable<unknown> {
-    return this._http.post(
-      `${this._baseUrl}/api/v1/billing/cancel`,
-      {},
+  private paymentBase(org: string): string {
+    return (
+      this._baseUrl +
+      '/api/v1/' +
+      (org ? 'orgs/' + encodeURIComponent(org) + '/' : '') +
+      'billing'
+    );
+  }
+  paymentAction<T>(org: string, action: PaymentAction, data: unknown): Observable<T> {
+    return this._http.post<T>(this.paymentBase(org) + '/' + action, data, {
+      headers: this.authHeaders(),
+    });
+  }
+  paymentHistory(org: string): Observable<PaymentHistory> {
+    return this._http.get<PaymentHistory>(this.paymentBase(org) + '/invoices', {
+      headers: this.authHeaders(),
+    });
+  }
+  invoiceLink(org: string, id: string): Observable<{ url: string }> {
+    return this._http.get<{ url: string }>(
+      this.paymentBase(org) + '/invoices/' + encodeURIComponent(id) + '/pdf',
       { headers: this.authHeaders() },
     );
   }
-
-  resumeSubscription(): Observable<unknown> {
-    return this._http.post(
-      `${this._baseUrl}/api/v1/billing/resume`,
-      {},
-      { headers: this.authHeaders() },
-    );
-  }
-
-  createCheckout(request: CheckoutRequest): Observable<CheckoutResponse> {
-    return this._http.post<CheckoutResponse>(
-      `${this._baseUrl}/api/v1/billing/checkout`,
-      {
-        plan: request.plan,
-        business: request.business,
-        return_url: request.returnUrl,
-      },
-      { headers: this.authHeaders() },
-    );
-  }
-
-  changePlan(request: ChangePlanRequest): Observable<ChangePlanResponse> {
-    return this._http.post<ChangePlanResponse>(
-      `${this._baseUrl}/api/v1/billing/change-plan`,
-      {
-        plan: request.plan,
-        return_url: request.returnUrl,
-      },
-      { headers: this.authHeaders() },
-    );
-  }
-
-  requestRefund(reasonText: string): Observable<unknown> {
-    return this._http.post(
-      `${this._baseUrl}/api/v1/billing/refund-request`,
-      { reason_text: reasonText },
-      { headers: this.authHeaders() },
-    );
-  }
-
-  createPortalSession(): Observable<PortalResponse> {
-    return this._http.post<PortalResponse>(
-      `${this._baseUrl}/api/v1/billing/portal`,
-      {},
-      { headers: this.authHeaders() },
-    );
-  }
-
-  getBillingInvoices(): Observable<BillingInvoicesResponse> {
-    return this._http.get<BillingInvoicesResponse>(
-      `${this._baseUrl}/api/v1/billing/invoices`,
-      { headers: this.authHeaders() },
-    );
-  }
-
-  getInvoicePdf(transactionId: string): Observable<InvoicePdfResponse> {
-    return this._http.get<InvoicePdfResponse>(
-      `${this._baseUrl}/api/v1/billing/invoices/${transactionId}/pdf`,
-      { headers: this.authHeaders() },
-    );
-  }
-
   getModels(): Observable<ModelsCatalogueResponse> {
     return this._http
       .get<ApiModelsCatalogueResponse>(`${this._baseUrl}/api/v1/models`, {
@@ -1279,30 +1227,9 @@ export class CognosApiService {
     );
   }
 
-  // createOrgCheckout opens Paddle checkout for a fresh Organisation at
-  // quantity 3 minimum — the Owner occupies one Seat (Owner only, spec).
-  createOrgCheckout(orgId: string): Observable<OrgCheckoutResponse> {
-    return this._http.post<OrgCheckoutResponse>(
-      `${this._baseUrl}/api/v1/orgs/${orgId}/billing/checkout`,
-      {},
-      {
-        headers: this.authHeaders(),
-      },
-    );
-  }
-
   getOrgBilling(orgId: string): Observable<OrgBillingRecord> {
     return this._http.get<OrgBillingRecord>(
       `${this._baseUrl}/api/v1/orgs/${orgId}/billing`,
-      {
-        headers: this.authHeaders(),
-      },
-    );
-  }
-
-  getOrgBillingPortal(orgId: string): Observable<OrgPortalResponse> {
-    return this._http.get<OrgPortalResponse>(
-      `${this._baseUrl}/api/v1/orgs/${orgId}/billing/portal`,
       {
         headers: this.authHeaders(),
       },

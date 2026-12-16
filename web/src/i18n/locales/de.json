@@ -369,7 +369,7 @@
           "p": "Cognos ist eine verschlüsselte KI-Chat-App von <b>Climacrux GmbH</b>, St. Niklausenstrasse 96, 6047 Kastanienbaum, Schweiz."
         },
         {
-          "p": "Unser Bestellprozess läuft über unseren Online-Wiederverkäufer Paddle.com. Paddle.com ist der Merchant of Record für alle unsere Bestellungen, und Rückerstattungen werden über Paddle an deine ursprüngliche Zahlungsmethode zurückgezahlt. Diese Richtlinie folgt der <a href=\"https://www.paddle.com/legal/refund-policy\">Rückerstattungsrichtlinie von Paddle</a>."
+          "p": "Der kostenpflichtige Kauf ist noch nicht möglich."
         },
         {
           "p": "Diese Richtlinie erklärt, wie du kündigst und wie du eine Rückerstattung beantragst. Wenn etwas unklar ist, schreib an <a href=\"mailto:support@cognos.io\">support@cognos.io</a>."
@@ -384,7 +384,7 @@
                 "Du kannst jeden Tarif jederzeit selbst in der App kündigen. Dein Tarif läuft dann bis zum Ende der Periode, die du bereits bezahlt hast.",
                 "Beantrage innerhalb von 14 Tagen nach einer Zahlung eine Rückerstattung - wir erstatten diese Zahlung vollständig.",
                 "Du musst keinen Grund angeben, und es gibt nichts zu rechtfertigen.",
-                "Rückerstattungen werden über Paddle an die von dir verwendete Zahlungsmethode ausgezahlt.",
+                "Rückerstattungen gehen an das ursprüngliche Zahlungsmittel.",
                 "Deine gesetzlichen Verbraucherrechte gelten immer zusätzlich zu dieser Richtlinie."
               ]
             }
@@ -408,10 +408,10 @@
               "p": "Beantrage innerhalb von <b>14 Tagen</b> nach der Zahlung, die du zurückerstattet haben möchtest - wir erstatten sie vollständig."
             },
             {
-              "p": "Nutze die Option «Rückerstattung beantragen» in der App oder schreib von deiner Konto-E-Mail-Adresse an <a href=\"mailto:support@cognos.io\">support@cognos.io</a>. Du kannst auch direkt über die Quittung eine Rückerstattung beantragen, die Paddle dir per E-Mail geschickt hat."
+              "p": "Schreib uns von deiner Konto-E-Mail-Adresse an <a href=\"mailto:support@cognos.io\">support@cognos.io</a> und nenne die Rechnungsnummer."
             },
             {
-              "p": "Wir antworten innerhalb weniger Werktage. Paddle zahlt die Rückerstattung dann an deine ursprüngliche Zahlungsmethode zurück, innerhalb von 14 Tagen nach Genehmigung des Antrags; wie lange es dauert, bis sie sichtbar ist, hängt von deiner Bank oder deinem Kartenanbieter ab."
+              "p": "Wir antworten innerhalb weniger Werktage. Nach der Genehmigung veranlassen wir die Rückzahlung innerhalb von 14 Tagen."
             },
             {
               "p": "Wir lesen deine Chats nie, um eine Rückerstattung zu bearbeiten. Wir schauen nur die Zahlung selbst an; deine Gespräche bleiben gesperrt."
@@ -428,9 +428,6 @@
               "p": "Jede Zahlung kann einmal zurückerstattet werden."
             },
             {
-              "p": "Paddle erstattet nicht, wenn Anzeichen für Betrug, Rückerstattungsmissbrauch oder anderes manipulatives Verhalten vorliegen - siehe die <a href=\"https://www.paddle.com/legal/refund-policy\">Rückerstattungsrichtlinie von Paddle</a>."
-            },
-            {
               "p": "Unabhängig von Rückerstattungen erlauben unsere <a href=\"/de/terms\">Nutzungsbedingungen</a>, Konten zu sperren oder zu schliessen, die für Betrug, automatisierten Missbrauch, geteilte Zugangsdaten oder Weiterverkauf von Cognos genutzt werden. Das betrifft, wie ein Konto genutzt werden darf - nicht, ob du dein Geld zurückbekommen kannst."
             }
           ]
@@ -439,13 +436,7 @@
           "heading": "Deine gesetzlichen Rechte",
           "blocks": [
             {
-              "p": "Verbraucher in der Schweiz, der EU, dem EWR und im Vereinigten Königreich haben ausserdem ein 14-tägiges Widerrufsrecht beim Kauf gemäss der <a href=\"https://www.paddle.com/legal/refund-policy\">Rückerstattungsrichtlinie von Paddle</a> und, wo anwendbar, nach lokalem Recht."
-            },
-            {
               "p": "Nichts in dieser Richtlinie schränkt zwingende Rechte auf Rückerstattung, Widerruf, Kündigung oder andere Verbraucherrechte ein, die nach dem Recht gelten, wo du wohnst. Wo diese Rechte über diese Richtlinie hinausgehen, haben sie Vorrang."
-            },
-            {
-              "p": "Da Paddle der Merchant of Record ist, kannst du Zahlungsfragen auch direkt bei Paddle über die Quittung klären, die sie dir per E-Mail geschickt haben."
             }
           ]
         },
@@ -539,13 +530,6 @@
                     "Deine E-Mail-Adresse und Nachrichtendaten",
                     "EU",
                     "Nur die E-Mails, die wir senden"
-                  ],
-                  [
-                    "Paddle",
-                    "Zahlungen & Abos",
-                    "Abrechnungs-, Steuer- und Rechnungsdaten",
-                    "USA / EU / UK",
-                    "Nein - nur Abrechnungsdaten"
                   ],
                   [
                     "Infomaniak",

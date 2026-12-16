@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Router } from '@angular/router';
 
 import { TranslocoModule } from '@jsverse/transloco';
 
@@ -10,7 +11,7 @@ import {
 import { BillingService } from '@app/services/billing.service';
 
 // BillingPastDueBannerComponent warns a subscriber whose last renewal payment
-// failed. Access continues through Paddle's dunning window, so this is a
+// failed. Access continues through the payment recovery window, so this is a
 // warning (not a lock) and points straight at the card-update form.
 @Component({
   selector: 'app-billing-past-due-banner',
@@ -40,7 +41,8 @@ import { BillingService } from '@app/services/billing.service';
 export class BillingPastDueBannerComponent {
   public readonly billing = inject(BillingService);
 
+  private readonly router = inject(Router);
   protected updateCard(): void {
-    this.billing.openPortal('payment');
+    void this.router.navigate(['/account/billing']);
   }
 }

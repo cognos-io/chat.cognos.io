@@ -26,7 +26,6 @@ export const EVENT_PROPS: Record<AppAnalyticsEvent, readonly string[]> = {
   checkout_started: ['plan', 'entry'],
   checkout_completed: ['plan'],
   plan_changed: ['from', 'to'],
-  billing_portal_opened: [],
 };
 
 // Defence in depth against free-form strings: anything longer than an enum

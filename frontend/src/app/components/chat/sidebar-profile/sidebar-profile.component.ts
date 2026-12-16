@@ -27,7 +27,7 @@ const PLAN_LABEL_KEYS: Record<BillingPlanType, string> = {
 // plan affordance (the mockup): an avatar, the plan, and — for trial — the
 // remaining credit shown prominently. The whole row links to the billing page.
 // Identity stays privacy-preserving: only initials are shown until the user
-// sets a display name (the field arrives with the Paddle schema work).
+// sets a display name.
 @Component({
   selector: 'app-sidebar-profile',
   standalone: true,
@@ -142,7 +142,7 @@ export class SidebarProfileComponent {
   private readonly _transloco = inject(TranslocoService);
   public readonly billing = inject(BillingService);
 
-  // The persisted display name (arrives with the Paddle schema migration);
+  // The persisted display name;
   // undefined until then, which keeps the row showing initials + plan only.
   private readonly _displayName = computed(
     () => (this._auth.user() as { display_name?: string } | null)?.display_name ?? '',

@@ -9,10 +9,6 @@ export const environment = {
   // that can't do it. Falls back to the first image-capable eligible model when
   // this id isn't in the catalogue.
   suggestedImageModelId: 'gemini-2-5-flash-image',
-  // Paddle.js: client-side token (publishable) + environment. Empty token
-  // disables the overlay and falls back to the hosted checkout URL.
-  paddleClientToken: 'live_dc8e669e83bffa09427953c13bd',
-  paddleEnvironment: 'production' as 'sandbox' | 'production',
   // Privacy-respecting product analytics (docs/business_processes/product-analytics.md).
   // Production posts to Plausible's Events API (no vendor JS). Dev/e2e stay
   // off. Live smoke + goals/funnels: docs/operations/analytics-dashboard.md.

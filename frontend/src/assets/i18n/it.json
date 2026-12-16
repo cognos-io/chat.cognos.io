@@ -312,6 +312,35 @@
     }
   },
   "billing": {
+    "payments": {
+      "missing": "Aggiorna la carta prima del prossimo pagamento.",
+      "choose": "Scegli {{ plan }}",
+      "name": "Intestatario della fattura",
+      "country": "Codice Paese (3 lettere)",
+      "street": "Via",
+      "city": "Località",
+      "postal_code": "Codice postale",
+      "region": "Regione (facoltativa)",
+      "tax_id": "Partita IVA (facoltativa)",
+      "calculate": "Calcola imposta",
+      "go": "Continua su Mollie",
+      "net": "Netto",
+      "tax": "Imposta",
+      "consent": "Autorizzo i pagamenti ricorrenti con carta per il piano e gli addebiti mensili per i consumi extra, imposte incluse.",
+      "pending": "In attesa di conferma del pagamento.",
+      "docs": "Preparazione della fattura.",
+      "retry": "Paga il saldo dovuto",
+      "repair": "Cambia carta",
+      "pdf": "Scarica",
+      "refresh": "Aggiorna pagamenti",
+      "renew": "Rinnovo il",
+      "ends": "Scade il",
+      "reset": "Il credito si rinnova il",
+      "cancel": "Annulla rinnovo",
+      "resume": "Riattiva rinnovo",
+      "inactive": "Inattivo",
+      "error": "Controlla i dati e lo stato del pagamento prima di riprovare."
+    },
     "lock": {
       "body": "Le tue chat restano cifrate e leggibili. Scegli un piano per ricominciare a inviare messaggi.",
       "choosePlan": "Scegli un piano",
@@ -376,7 +405,6 @@
         "foot": "Contatta l’assistenza per domande sulla fatturazione.",
         "invoiceLabel": "Fattura {{ number }}",
         "note": "Contatta l’assistenza per domande sulla fatturazione.",
-        "openPortal": "Confronta i piani",
         "title": "Fatture"
       },
       "names": {
@@ -1389,7 +1417,6 @@
     "listAuthMethods": "Impossibile caricare i metodi di accesso",
     "loadPersonas": "Impossibile caricare le persona",
     "openInvoice": "Impossibile aprire la fattura. Riprova.",
-    "openPortal": "Impossibile aprire il portale di fatturazione. Riprova.",
     "refreshToken": "Errore durante l'aggiornamento del token di autenticazione",
     "resetPassword": "Impossibile reimpostare la password. Il link potrebbe essere scaduto.",
     "savePersona": "Impossibile salvare la persona",
@@ -1397,7 +1424,6 @@
     "sendPasswordReset": "Impossibile inviare l'e-mail per reimpostare la password",
     "sendVerification": "Impossibile inviare l'e-mail di verifica",
     "somethingWentWrong": "Qualcosa è andato storto",
-    "startCheckout": "Impossibile avviare il pagamento. Riprova.",
     "startEmailChange": "Impossibile avviare la modifica dell'e-mail",
     "updatePersona": "Impossibile aggiornare la persona",
     "updatePreferences": "Impossibile aggiornare le preferenze utente",
@@ -1951,8 +1977,7 @@
       "colMember": "Membro",
       "colCost": "Costo",
       "colCompletions": "Completions",
-      "colModels": "Modelli",
-      "portalError": "Impossibile aprire il portale di fatturazione. Riprova."
+      "colModels": "Modelli"
     },
     "policies": {
       "heading": "Regole",

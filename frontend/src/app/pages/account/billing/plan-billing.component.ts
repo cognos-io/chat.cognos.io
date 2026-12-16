@@ -23,11 +23,11 @@ import {
 import { euros, offerFor } from '@app/billing/pricing';
 import { BillingPastDueBannerComponent } from '@app/components/billing/billing-past-due-banner/billing-past-due-banner.component';
 import { BillingPaygSoftAlertBannerComponent } from '@app/components/billing/billing-payg-soft-alert-banner/billing-payg-soft-alert-banner.component';
+import { PaymentPanelComponent } from '@app/components/billing/payment-panel/payment-panel.component';
 import { SwitchPlanModalComponent } from '@app/components/billing/switch-plan-modal/switch-plan-modal.component';
 import { BillingApiResponse, UsageResponse } from '@app/interfaces/billing';
 import { BillingService } from '@app/services/billing.service';
 import { CognosApiService } from '@app/services/cognos-api.service';
-import { ErrorService } from '@app/services/error.service';
 import { ModelService } from '@app/services/model.service';
 
 interface UsageBar {
@@ -41,6 +41,7 @@ interface UsageBar {
   selector: 'app-plan-billing',
   standalone: true,
   imports: [
+    PaymentPanelComponent,
     DatePipe,
     CognosBreadcrumbsComponent,
     CognosButtonComponent,
@@ -61,13 +62,11 @@ export class PlanBillingComponent {
   private readonly _router = inject(Router);
   private readonly _models = inject(ModelService);
   private readonly _billing = inject(BillingService);
-  private readonly _errors = inject(ErrorService);
   private readonly _destroyRef = inject(DestroyRef);
   private readonly _transloco = inject(TranslocoService);
 
   protected readonly billing = signal<BillingApiResponse | null>(null);
   protected readonly usage = signal<UsageResponse | null>(null);
-  protected readonly actionPending = signal(false);
   // Whether the "Switch plan" picker is open (active/cancels-soon subscribers).
   protected readonly switchOpen = signal(false);
 
@@ -111,13 +110,6 @@ export class PlanBillingComponent {
 
   protected readonly isMetered = computed(() => !!offerFor(this.billing()?.plan_type));
 
-  // The refund-window note only applies while the window is open, so hide it
-  // once it has lapsed (or when the backend set no eligibility date).
-  protected readonly refundEligible = computed(() => {
-    const until = this.billing()?.refund_eligible_until_at;
-    return until ? new Date(until).getTime() > Date.now() : false;
-  });
-
   protected readonly heading = computed(() =>
     this.status() === 'inactive'
       ? this._transloco.translate('billing.plan.heading.previous')
@@ -159,31 +151,6 @@ export class PlanBillingComponent {
 
   // A failed renewal payment — drives the dashboard banner + "Update card" CTA.
   protected readonly isPastDue = computed(() => this.status() === 'past_due');
-
-  // Set once the user has sent a refund request this session (stub flow).
-  protected readonly refundRequested = signal(false);
-
-  // requestRefund sends the v0 refund request (operator-driven; spec §12.5). It
-  // does not issue a refund — it flags the request for follow-up.
-  protected requestRefund(): void {
-    if (this.actionPending()) {
-      return;
-    }
-    this.actionPending.set(true);
-    this._api
-      .requestRefund('')
-      .pipe(takeUntilDestroyed(this._destroyRef))
-      .subscribe({
-        next: () => {
-          this.actionPending.set(false);
-          this.refundRequested.set(true);
-        },
-        error: () => {
-          this.actionPending.set(false);
-          this._errors.alert(this._transloco.translate('billing.toasts.refundError'));
-        },
-      });
-  }
 
   protected readonly planName = computed(() => {
     const billing = this.billing();

@@ -369,7 +369,7 @@
           "p": "Cognos es una aplicación de chat con IA cifrada proporcionada por <b>Climacrux GmbH</b>, St. Niklausenstrasse 96, 6047 Kastanienbaum, Suiza."
         },
         {
-          "p": "Nuestro proceso de pedidos lo gestiona nuestro distribuidor online Paddle.com. Paddle.com es el Merchant of Record de todos nuestros pedidos, y los reembolsos se devuelven a través de Paddle al método de pago original. Esta política sigue la <a href=\"https://www.paddle.com/legal/refund-policy\">política de reembolso de Paddle</a>."
+          "p": "Las compras aún no están disponibles."
         },
         {
           "p": "Esta política explica cómo cancelar y cómo solicitar un reembolso. Si algo no está claro, escríbenos a <a href=\"mailto:support@cognos.io\">support@cognos.io</a>."
@@ -384,7 +384,7 @@
                 "Puedes cancelar cualquier plan tú mismo, en cualquier momento, en la app. Tu plan sigue activo hasta el final del periodo que ya has pagado.",
                 "Solicita un reembolso en un plazo de 14 días desde el pago y te devolvemos el importe íntegro.",
                 "No necesitas dar ningún motivo ni justificar nada.",
-                "Los reembolsos se pagan a través de Paddle al método de pago que utilizaste.",
+                "Los reembolsos se abonan al método de pago original.",
                 "Tus derechos legales como consumidor se aplican siempre además de esta política."
               ]
             }
@@ -408,10 +408,10 @@
               "p": "Solicítalo en un plazo de <b>14 días</b> desde el pago que quieres reembolsar, y te lo devolvemos íntegramente."
             },
             {
-              "p": "Usa la opción «Solicitar un reembolso» en la app, o escribe a <a href=\"mailto:support@cognos.io\">support@cognos.io</a> desde el correo de tu cuenta. También puedes solicitar un reembolso directamente desde el recibo que Paddle te envió por correo."
+              "p": "Escribe a <a href=\"mailto:support@cognos.io\">support@cognos.io</a> desde el correo de tu cuenta e indica el número de factura."
             },
             {
-              "p": "Respondemos en unos pocos días laborables. Paddle devuelve el reembolso a tu método de pago original en un plazo de 14 días desde que se aprueba la solicitud; el tiempo que tarda en aparecer depende de tu banco o proveedor de tarjeta."
+              "p": "Respondemos en unos días laborables. Tras la aprobación, efectuamos el reembolso en un plazo de 14 días."
             },
             {
               "p": "Nunca leemos tus chats para gestionar un reembolso. Solo revisamos el pago en sí; tus conversaciones permanecen bloqueadas."
@@ -428,9 +428,6 @@
               "p": "Cada pago solo puede reembolsarse una vez."
             },
             {
-              "p": "Paddle no emite reembolsos cuando hay indicios de fraude, abuso de reembolsos u otro comportamiento manipulador - consulta la <a href=\"https://www.paddle.com/legal/refund-policy\">política de reembolso de Paddle</a>."
-            },
-            {
               "p": "Independientemente de los reembolsos, nuestros <a href=\"/es/terms\">Términos</a> nos permiten suspender o cerrar cuentas usadas para fraude, abuso automatizado, credenciales compartidas o reventa de Cognos. Eso trata sobre cómo se puede usar una cuenta, no sobre si puedes recuperar tu dinero."
             }
           ]
@@ -439,13 +436,7 @@
           "heading": "Tus derechos legales",
           "blocks": [
             {
-              "p": "Los consumidores en Suiza, la UE, el EEE y el Reino Unido también tienen un derecho de 14 días a desistir de una compra según la <a href=\"https://www.paddle.com/legal/refund-policy\">política de reembolso de Paddle</a> y, cuando corresponda, según la legislación local."
-            },
-            {
               "p": "Nada en esta política limita los reembolsos obligatorios, el desistimiento, la cancelación u otros derechos del consumidor que apliquen según la ley de tu país. Cuando esos derechos vayan más allá de esta política, prevalecen."
-            },
-            {
-              "p": "Como Paddle es el Merchant of Record, también puedes plantear dudas sobre pagos directamente a Paddle a través del recibo que te enviaron por correo."
             }
           ]
         },
@@ -545,13 +536,6 @@
                     "Tu dirección de correo y los detalles de los mensajes",
                     "UE",
                     "Solo los correos que enviamos"
-                  ],
-                  [
-                    "Paddle",
-                    "Pagos y suscripciones",
-                    "Detalles de facturación, impuestos y facturas",
-                    "EE. UU. / UE / RU",
-                    "No - solo datos de facturación"
                   ],
                   [
                     "Infomaniak",

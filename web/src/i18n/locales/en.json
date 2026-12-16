@@ -481,7 +481,7 @@
               "p": "Paid checkout is not open yet."
             },
             {
-              "p": "Cognos does not store full payment card details."
+              "p": "Cognos does not store full payment card details. We plan to use Mollie for card payments and GoodVat for tax calculations and invoices."
             },
             {
               "p": "Cognos may store:"
@@ -1240,7 +1240,7 @@
               "p": "Usage resets monthly. Extra usage is billed automatically each month, even on annual plans. Prices exclude applicable VAT."
             },
             {
-              "p": "You are responsible for taxes, fees, and charges associated with your purchase, except where a payment provider or merchant of record handles them directly."
+              "p": "Climacrux GmbH is the seller. We show the applicable tax and total in EUR before you confirm payment."
             }
           ]
         },

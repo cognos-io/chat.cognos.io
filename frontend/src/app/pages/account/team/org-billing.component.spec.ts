@@ -67,11 +67,8 @@ function makeMemberUsage(
 
 describe('OrgBillingComponent', () => {
   let fixture: ComponentFixture<OrgBillingComponent>;
-  let component: OrgBillingComponent;
   let getOrgBilling: ReturnType<typeof vi.fn>;
   let getOrgUsage: ReturnType<typeof vi.fn>;
-  let getOrgBillingPortal: ReturnType<typeof vi.fn>;
-  let createOrgCheckout: ReturnType<typeof vi.fn>;
   let errorAlert: ReturnType<typeof vi.fn>;
 
   const modelList = vi.fn(() => [{ id: 'gpt-4o', name: 'GPT-4o' }]);
@@ -85,8 +82,6 @@ describe('OrgBillingComponent', () => {
           useValue: {
             getOrgBilling,
             getOrgUsage,
-            getOrgBillingPortal,
-            createOrgCheckout,
           },
         },
         {
@@ -98,7 +93,6 @@ describe('OrgBillingComponent', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(OrgBillingComponent);
-    component = fixture.componentInstance;
     fixture.componentRef.setInput('org', org);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -109,8 +103,6 @@ describe('OrgBillingComponent', () => {
     vi.clearAllMocks();
     getOrgBilling = vi.fn(() => of(makeBilling()));
     getOrgUsage = vi.fn(() => of(makeUsage()));
-    getOrgBillingPortal = vi.fn(() => of({ portal_url: 'https://portal' }));
-    createOrgCheckout = vi.fn(() => of({ checkout_url: 'https://checkout' }));
     errorAlert = vi.fn();
   });
 
@@ -142,16 +134,6 @@ describe('OrgBillingComponent', () => {
   });
 
   // ---- Past due: role-based actions -----------------------------------------
-
-  it('shows portal button for owner when past_due', async () => {
-    getOrgBilling = vi.fn(() => of(makeBilling({ past_due: true })));
-    await render(makeOrg('owner'));
-    fixture.detectChanges();
-
-    const btn = fixture.nativeElement.querySelector('cog-button');
-    expect(btn).not.toBeNull();
-    expect(btn.textContent).toContain('Update payment method');
-  });
 
   it('shows ask-owner copy for admin when past_due', async () => {
     getOrgBilling = vi.fn(() => of(makeBilling({ past_due: true })));
@@ -273,66 +255,5 @@ describe('OrgBillingComponent', () => {
     expect(rows).toHaveLength(2);
     expect(rows[0].textContent).toContain('Pat');
     expect(rows[0].textContent).toContain('10');
-  });
-
-  // ---- Portal / checkout navigation seams -----------------------------------
-
-  it('calls getOrgBillingPortal and opens portal for owner', async () => {
-    const openUrl = vi.fn();
-    getOrgBilling = vi.fn(() => of(makeBilling({ past_due: true })));
-    await render(makeOrg('owner'));
-    fixture.detectChanges();
-
-    component['openUrl'] = openUrl;
-    component['openPortal']();
-
-    expect(getOrgBillingPortal).toHaveBeenCalledWith('org_1');
-    expect(openUrl).toHaveBeenCalledWith('https://portal');
-  });
-
-  it('calls createOrgCheckout and redirects for owner', async () => {
-    const redirect = vi.fn<(url: string) => void>();
-    getOrgBilling = vi.fn(() => of(makeBilling({ plan_type: 'inactive' })));
-    await render(makeOrg('owner'));
-    fixture.detectChanges();
-
-    component['redirect'] = redirect;
-    component['startCheckout']();
-
-    expect(createOrgCheckout).toHaveBeenCalledWith('org_1');
-    expect(redirect).toHaveBeenCalledWith('https://checkout');
-  });
-
-  it('shows error alert when portal call fails', async () => {
-    TestBed.resetTestingModule();
-    getOrgBillingPortal = vi.fn(() => throwError(() => new Error('boom')));
-    getOrgBilling = vi.fn(() => of(makeBilling({ past_due: true })));
-
-    await TestBed.configureTestingModule({
-      imports: [OrgBillingComponent],
-      providers: [
-        {
-          provide: CognosApiService,
-          useValue: {
-            getOrgBilling,
-            getOrgUsage,
-            getOrgBillingPortal,
-            createOrgCheckout,
-          },
-        },
-        { provide: ModelService, useValue: { modelList } },
-        { provide: ErrorService, useValue: { alert: errorAlert } },
-      ],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(OrgBillingComponent);
-    component = fixture.componentInstance;
-    fixture.componentRef.setInput('org', makeOrg('owner'));
-    fixture.detectChanges();
-    await fixture.whenStable();
-
-    component['openPortal']();
-
-    expect(errorAlert).toHaveBeenCalled();
   });
 });

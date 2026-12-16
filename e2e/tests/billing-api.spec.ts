@@ -36,15 +36,21 @@ test.describe('billing status API', () => {
     }
   });
 
-  test('unauthenticated callers cannot change plan', async () => {
-    // change-plan modifies a paid subscription — it must reject anonymous
-    // callers before any Paddle interaction (the 401 is unconditional).
+  test('unauthenticated callers cannot manage payments', async () => {
     const api = await newAnonymousApi();
     try {
-      const res = await api.post('/api/v1/billing/change-plan', {
-        data: { plan: 'payg' },
-      });
-      expect(res.status()).toBe(401);
+      for (const action of [
+        'quote',
+        'checkout',
+        'cancel',
+        'resume',
+        'repair',
+        'retry',
+        'refund-request',
+      ])
+        expect((await api.post('/api/v1/billing/' + action)).status()).toBe(401);
+      for (const action of ['invoices', 'invoices/x/pdf'])
+        expect((await api.get('/api/v1/billing/' + action)).status()).toBe(401);
     } finally {
       await api.dispose();
     }
@@ -331,5 +337,91 @@ test('Personal quotas are atomic and Pro unlocks memory without losing existing 
     }
   } finally {
     await api.dispose();
+  }
+});
+
+test('hosted EUR checkout verifies payment, keeps ownership and records one invoice', async () => {
+  const a = await provisionApiUser(),
+    b = await provisionApiUser();
+  const path = '/api/v1/billing/';
+  try {
+    const data = {
+      plan: 'pro',
+      interval: 'annual',
+      country: 'DEU',
+      postal_code: '10115',
+      city: 'Berlin',
+      street: 'Test 1',
+      name: 'Test buyer',
+    };
+    for (const bad of [
+      { currency: 'CHF' },
+      { amount: 1 },
+      { plan: 'business' },
+      { country: 'BAD' },
+    ]) {
+      expect(
+        (await a.api.post(path + 'quote', { data: { ...data, ...bad } })).ok(),
+      ).toBeFalsy();
+    }
+    const quote = await a.api.post(path + 'quote', { data });
+    expect(quote.status()).toBe(200);
+    const q = await quote.json();
+    expect(q).toMatchObject({ currency: 'EUR', net: 39000, tax: 7410, gross: 46410 });
+    const pay = { quote_id: q.id, consent: true };
+    expect((await b.api.post(path + 'checkout', { data: pay })).ok()).toBeFalsy();
+    expect(
+      (await a.api.post(path + 'checkout', { data: { ...pay, consent: false } })).ok(),
+    ).toBeFalsy();
+    const checkout = await a.api.post(path + 'checkout', { data: pay });
+    expect(checkout.status()).toBe(200);
+    const { checkout_url: url } = await checkout.json();
+    expect(new URL(url).origin).toBe(
+      process.env.E2E_AI_MOCK_URL ?? 'http://127.0.0.1:18085',
+    );
+    expect((await (await a.api.get(path.slice(0, -1))).json()).plan_type).toBe('trial');
+    const id = new URL(url).pathname.split('/').pop()!;
+    expect((await a.api.post(url, { maxRedirects: 0 })).status()).toBe(303);
+    for (let i = 0; i < 2; i++)
+      expect((await a.api.post('/webhooks/mollie', { form: { id } })).status()).toBe(
+        200,
+      );
+    expect(await (await a.api.get(path.slice(0, -1))).json()).toMatchObject({
+      plan_type: 'pro',
+      interval: 'annual',
+    });
+    const { invoices } = await (await a.api.get(path + 'invoices')).json();
+    expect(invoices).toHaveLength(1);
+    expect(invoices[0].gross).toBe(46410);
+    const pdf = path + 'invoices/' + invoices[0].id + '/pdf';
+    expect((await b.api.get(pdf)).status()).toBe(404);
+    expect((await a.api.get(pdf)).ok()).toBeTruthy();
+    expect((await a.api.post(path + 'cancel')).status()).toBe(200);
+    expect((await (await a.api.get(path.slice(0, -1))).json()).status).toBe(
+      'cancels_soon',
+    );
+    expect((await a.api.post(path + 'resume')).status()).toBe(200);
+    const { refundable } = await (await a.api.get(path + 'invoices')).json();
+    expect(
+      (await b.api.post(path + 'refund-request', { data: { id: refundable } })).ok(),
+    ).toBeFalsy();
+    expect(
+      (await a.api.post(path + 'refund-request', { data: { id: refundable } })).ok(),
+    ).toBeTruthy();
+    expect((await a.api.post(url + '/refund')).ok()).toBeTruthy();
+    for (let i = 0; i < 2; i++)
+      expect((await a.api.post('/webhooks/mollie', { form: { id } })).status()).toBe(
+        200,
+      );
+    const documents = await (await a.api.get(path + 'invoices')).json();
+    expect(documents.invoices.map((d: { kind: string }) => d.kind)).toEqual([
+      'INVOICE',
+      'CREDIT_NOTE',
+    ]);
+    expect(documents.invoices[1].gross).toBe(100);
+    expect(documents.refundable).toBeUndefined();
+  } finally {
+    await a.api.dispose();
+    await b.api.dispose();
   }
 });

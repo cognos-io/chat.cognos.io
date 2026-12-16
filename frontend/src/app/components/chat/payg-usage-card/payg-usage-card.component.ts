@@ -11,7 +11,7 @@ import { BillingService } from '@app/services/billing.service';
 // PaygUsageCardComponent shows pay-as-you-go users their running cost for the
 // current cycle. PAYG has no prepaid credit: the monthly bill is
 // max(usage, minimum), so below the minimum we explain that usage is covered
-// by it, and above we show the overage that Paddle adds to the next invoice
+// by it, and above we show the overage that Cognos adds to the next invoice
 // automatically. Never a nudge or a lock. Rendered only for the PAYG plan.
 @Component({
   selector: 'app-payg-usage-card',

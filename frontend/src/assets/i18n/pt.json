@@ -312,6 +312,35 @@
     }
   },
   "billing": {
+    "payments": {
+      "missing": "Atualiza o teu cartão antes do próximo pagamento.",
+      "choose": "Escolher {{ plan }}",
+      "name": "Nome de faturação",
+      "country": "Código do país (3 letras)",
+      "street": "Rua",
+      "city": "Localidade",
+      "postal_code": "Código postal",
+      "region": "Região (opcional)",
+      "tax_id": "NIF da empresa (opcional)",
+      "calculate": "Calcular imposto",
+      "go": "Continuar para a Mollie",
+      "net": "Líquido",
+      "tax": "Imposto",
+      "consent": "Autorizo pagamentos recorrentes por cartão pelo meu plano e cobranças mensais pelo consumo adicional, com impostos incluídos.",
+      "pending": "A aguardar confirmação de pagamento.",
+      "docs": "A preparar a tua fatura.",
+      "retry": "Pagar saldo em dívida",
+      "repair": "Alterar cartão",
+      "pdf": "Descarregar",
+      "refresh": "Atualizar pagamentos",
+      "renew": "Renova a",
+      "ends": "Termina a",
+      "reset": "O saldo é reposto a",
+      "cancel": "Cancelar renovação",
+      "resume": "Reativar renovação",
+      "inactive": "Inativo",
+      "error": "Verifica os teus dados e o estado do pagamento antes de tentares novamente."
+    },
     "lock": {
       "body": "Os teus chats permanecem cifrados e legíveis. Escolhe um plano para voltares a enviar mensagens.",
       "choosePlan": "Escolher um plano",
@@ -376,7 +405,6 @@
         "foot": "Contacta o apoio para questões de faturação.",
         "invoiceLabel": "Fatura {{ number }}",
         "note": "Contacta o apoio para questões de faturação.",
-        "openPortal": "Comparar planos",
         "title": "Faturas"
       },
       "names": {
@@ -1389,7 +1417,6 @@
     "listAuthMethods": "Não foi possível carregar os métodos de início de sessão",
     "loadPersonas": "Falha ao carregar as personas",
     "openInvoice": "Não foi possível abrir a fatura. Tenta novamente.",
-    "openPortal": "Não foi possível abrir o portal de faturação. Tenta novamente.",
     "refreshToken": "Erro ao atualizar o token de autenticação",
     "resetPassword": "Não foi possível repor a palavra-passe. O link pode ter expirado.",
     "savePersona": "Falha ao guardar a persona",
@@ -1397,7 +1424,6 @@
     "sendPasswordReset": "Não foi possível enviar o e-mail de reposição da palavra-passe",
     "sendVerification": "Não foi possível enviar o e-mail de verificação",
     "somethingWentWrong": "Algo correu mal",
-    "startCheckout": "Não foi possível iniciar o pagamento. Tenta novamente.",
     "startEmailChange": "Não foi possível iniciar a alteração do e-mail",
     "updatePersona": "Falha ao atualizar a persona",
     "updatePreferences": "Falha ao atualizar as preferências do utilizador",
@@ -1951,8 +1977,7 @@
       "colMember": "Membro",
       "colCost": "Custo",
       "colCompletions": "Completions",
-      "colModels": "Modelos",
-      "portalError": "Não foi possível abrir o portal de faturação. Tenta novamente."
+      "colModels": "Modelos"
     },
     "policies": {
       "heading": "Políticas",

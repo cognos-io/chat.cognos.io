@@ -9,22 +9,19 @@ export interface AppLanguage {
   readonly nativeName: string;
   /** English name, handy for tooltips/aria. */
   readonly englishName: string;
-  /** Locale string understood by Paddle.js Checkout (`settings.locale`). */
-  readonly paddleLocale: string;
 }
 
 export const APP_LANGUAGES: readonly AppLanguage[] = [
-  { code: 'en', nativeName: 'English', englishName: 'English', paddleLocale: 'en' },
-  { code: 'de', nativeName: 'Deutsch', englishName: 'German', paddleLocale: 'de' },
-  { code: 'fr', nativeName: 'Français', englishName: 'French', paddleLocale: 'fr' },
-  { code: 'es', nativeName: 'Español', englishName: 'Spanish', paddleLocale: 'es' },
+  { code: 'en', nativeName: 'English', englishName: 'English' },
+  { code: 'de', nativeName: 'Deutsch', englishName: 'German' },
+  { code: 'fr', nativeName: 'Français', englishName: 'French' },
+  { code: 'es', nativeName: 'Español', englishName: 'Spanish' },
   {
     code: 'pt',
     nativeName: 'Português',
     englishName: 'Portuguese',
-    paddleLocale: 'pt',
   },
-  { code: 'it', nativeName: 'Italiano', englishName: 'Italian', paddleLocale: 'it' },
+  { code: 'it', nativeName: 'Italiano', englishName: 'Italian' },
 ] as const;
 
 export const DEFAULT_LANGUAGE = 'en';
@@ -40,9 +37,6 @@ export const isSupportedLanguage = (code: string | null | undefined): boolean =>
 
 export const findLanguage = (code: string): AppLanguage | undefined =>
   APP_LANGUAGES.find((l) => l.code === code);
-
-export const paddleLocaleFor = (code: string): string =>
-  findLanguage(code)?.paddleLocale ?? DEFAULT_LANGUAGE;
 
 /**
  * Reduce a BCP-47 tag to a supported base code, e.g. `de-CH` → `de`.
