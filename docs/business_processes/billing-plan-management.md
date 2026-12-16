@@ -16,7 +16,7 @@ Local fixtures and provider test mode are available under the
   Project frees a place. Restoring one requires a place. Built-in Personas do not count.
 - Pro removes those quotas and enables Project memory and guided document creation.
   Older documents remain downloadable. A downgrade preserves existing work and prevents
-  new creation above quota. Selection of excess items for read-only access remains open.
+  new creation above quota. The Account holder chooses which items stay active.
 - An active Business Seat removes the Account's custom Persona quota. Other Business
   benefits apply in the [Organisation](./org-billing.md). A Seat grants no access to
   other members' personal Projects or Personas.
@@ -27,6 +27,33 @@ The authenticated Account reads its Plan, status, interval and features from
 `GET /api/v1/billing`. The app uses `GET /api/v1/billing/usage` for the current Usage
 breakdown. The annual renewal date and the next monthly reset are separate.
 Monthly boundaries use the original UTC day, clamped in shorter months.
+
+## Spending caps
+
+In Plan & billing, set a monthly limit on additional Usage before tax. Zero permits only
+included Usage. Removing the limit permits metered extras. An Organisation Owner sets a
+separate shared cap in Organisation billing. The cap stays in place across resets. It
+excludes subscription fees and never reverses Usage that has already accrued.
+
+The app sends integer euro cents or an explicit null to `POST /billing/cap` or
+`POST /orgs/{id}/billing/cap`. Wait for in-flight work to finish before changing a cap.
+A cap blocks web searches and image requests because their maximum cost is unknown.
+
+## Switch from Pro to Personal
+
+Choose **Switch to Personal** under Plan & billing. If there are more than three active
+personal Projects or custom Personas, select three of each affected kind. Only identifiers
+are sent to `POST /billing/downgrade`. Review the selection or choose **Keep Pro** before
+renewal. Stopping renewal clears the pending change.
+
+Pro continues until the next base renewal. The closing month keeps its €15 allowance.
+The next term costs €29 monthly or €290 annually plus applicable tax, with €10 of Usage
+each month. Payment recovery honours the original selection and invoice. A successful
+payment activates Personal. A failed payment uses the usual overdue payment rules.
+
+You can still read, export or delete the rest. A vacancy goes to the first
+remaining item in identifier order. An upgrade to Pro restores editing. An active Business
+Seat keeps all custom Personas available regardless of the selection.
 
 ## Checkout and settlement
 
