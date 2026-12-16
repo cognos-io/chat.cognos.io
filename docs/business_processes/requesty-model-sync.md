@@ -34,6 +34,13 @@ Existing residency remains curated and is never rewritten by the sync.
 `supports_web_search` remains stricter: it survives only when geolocation is
 exactly `eu`. See [web-search](./web-search.md).
 
+## Retention evidence
+
+New Requesty Models start with a local `no_retention` value of `true`. The sync
+does not yet collect the retention or training fields. This default cannot
+confirm the Provider policy or the Requesty organisation setting. See the
+[verification plan](../legal/requesty-evidence.md) before making a claim.
+
 ## How it runs
 
 ```mermaid

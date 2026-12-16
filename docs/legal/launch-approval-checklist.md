@@ -30,10 +30,11 @@ owner records evidence for every external item below.
 - [ ] Confirm in contract and effective Provider configuration that live AI requests are not used
   for model training and Provider retention is disabled. Preserve dated evidence for each model
   route; disable any route that cannot meet both conditions.
-- [ ] Record Requesty organisation logging and caching settings separately from the Approved
-  Models list. Match each allowed route to the downstream host, region and any fallback.
-  Check abuse review, optional diagnostics, images and search against the host's terms.
-  Record any separate retention for opt-in tools in the data processing policy.
+- [ ] Record [Requesty evidence](./requesty-evidence.md) for organisation logging and caching
+      settings separately from the Approved Models list. Match each allowed route to the downstream
+      host, region and any fallback. Check abuse review, optional diagnostics, images and search
+      against the host's terms. Record any separate retention for opt-in tools in the data
+      processing policy.
 - [ ] Confirm Paddle's controller/processor roles, checkout disclosures, cookies, tax-record
   retention, and international transfers against the production agreement and configuration.
 
