@@ -168,10 +168,10 @@ export const COGNOS_REDACTED_TEXT_DEFAULT_LABELS: CognosRedactedTextLabels = {
         display: inline;
         border: 0;
         border-radius: var(--cog-radius-xs);
-        background: var(--cog-loz-purple-bg);
+        background: var(--cog-selected-bg);
         box-shadow: inset 0 calc(var(--cog-border-width) * -1) 0
-          var(--cog-loz-purple-fg);
-        color: var(--cog-loz-purple-fg);
+          var(--cog-selected-border);
+        color: var(--cog-selected-text);
         cursor: pointer;
         padding: var(--cog-space-025) var(--cog-space-075);
         font: inherit;
@@ -193,7 +193,7 @@ export const COGNOS_REDACTED_TEXT_DEFAULT_LABELS: CognosRedactedTextLabels = {
 
       .cog-redacted-text:hover {
         box-shadow: inset 0 calc(var(--cog-border-width-strong) * -1) 0
-          var(--cog-loz-purple-fg);
+          var(--cog-selected-border);
       }
 
       .cog-redacted-text:focus-visible {

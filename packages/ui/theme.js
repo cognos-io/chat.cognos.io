@@ -3,7 +3,7 @@ export const ACCENT_ATTRIBUTE = 'data-accent';
 export const FONT_CUSTOM_PROPERTY = '--cog-font';
 
 export const THEMES = ['light', 'dark'];
-export const ACCENTS = ['emerald', 'blue'];
+export const ACCENTS = ['shell', 'emerald', 'blue'];
 export const FONTS = ['system', 'atkinson', 'inter', 'noto'];
 
 const fontCustomProperties = {

@@ -5,11 +5,7 @@ import type { CognosIconName } from '@cognos/ui/icons';
 import { CognosIconComponent } from '../icon/icon.component';
 
 export type CognosButtonAppearance =
-  | 'primary'
-  | 'default'
-  | 'subtle'
-  | 'link'
-  | 'danger';
+  'primary' | 'default' | 'subtle' | 'link' | 'danger';
 
 export type CognosButtonSize = 'md' | 'lg';
 export type CognosButtonType = 'button' | 'submit' | 'reset';
@@ -62,7 +58,7 @@ export type CognosButtonType = 'button' | 'submit' | 'reset';
         justify-content: center;
         gap: var(--cog-space-075);
         border: 0;
-        border-radius: var(--cog-radius-xs);
+        border-radius: var(--cog-radius-md);
         padding: 0 var(--cog-space-150);
         font: inherit;
         font-size: var(--cog-fs-label);
@@ -98,6 +94,7 @@ export type CognosButtonType = 'button' | 'submit' | 'reset';
       }
 
       .cog-button--primary {
+        font-weight: var(--cog-fw-semibold);
         background: var(--cog-brand);
         color: var(--cog-on-brand);
       }

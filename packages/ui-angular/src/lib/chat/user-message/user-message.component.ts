@@ -63,15 +63,15 @@ import { CognosIconComponent } from '../../icon/icon.component';
         display: grid;
         max-width: min(88%, 740px);
         gap: var(--cog-space-100);
-        border-radius: var(--cog-radius-md) var(--cog-radius-md) var(--cog-radius-xs)
-          var(--cog-radius-md);
-        background: var(--cog-selected-bg);
+        border-radius: var(--cog-radius-lg) var(--cog-radius-lg) var(--cog-radius-xs)
+          var(--cog-radius-lg);
+        background: var(--cog-surface-sunken);
         padding: var(--cog-space-200);
         color: var(--cog-text);
       }
 
       .cog-user-message__body {
-        font-size: var(--cog-fs-body-lg);
+        font-size: var(--cog-fs-h-sm);
         line-height: var(--cog-lh-body-lg);
       }
 

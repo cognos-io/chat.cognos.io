@@ -3,7 +3,7 @@ export declare const ACCENT_ATTRIBUTE: 'data-accent';
 export declare const FONT_CUSTOM_PROPERTY: '--cog-font';
 
 export declare const THEMES: readonly ['light', 'dark'];
-export declare const ACCENTS: readonly ['emerald', 'blue'];
+export declare const ACCENTS: readonly ['shell', 'emerald', 'blue'];
 export declare const FONTS: readonly ['system', 'atkinson', 'inter', 'noto'];
 
 export type CognosTheme = (typeof THEMES)[number];

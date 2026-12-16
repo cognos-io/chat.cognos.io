@@ -40,10 +40,15 @@ Use semantic colour tokens in components. Foundation colours belong only in them
 
 ## Themes
 
-Themes are selected with attributes on the document element:
+Shell is the default accent. Use `--cog-brand` for high-contrast actions and
+`--cog-selected-*` for highlighted details. The homepage preview and chat history selector
+pair `--cog-shell-yellow` with `--cog-shell-ink` in both themes. Keep the bird on the
+homepage and the empty welcome screen. Hide it when writing starts.
+
+Select the theme on the document element.
 
 ```html
-<html data-theme="dark" data-accent="emerald"></html>
+<html data-theme="dark" data-accent="shell"></html>
 ```
 
 Supported themes are `light` and `dark`. Supported accents are defined in `styles/themes.css`.

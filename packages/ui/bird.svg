@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="bird" viewBox="0 0 156 138" fill="none" stroke="#142134" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.5" aria-hidden="true">
+<path d="M60 103L55 133L45 135M55 133L60 136M87 107L88 133L78 135M88 133L94 136" stroke-width="4"/>
+<g class="body">
+<path d="M106 74Q131 88 151 79Q146 91 132 95L149 97Q141 106 116 105L131 112Q110 116 94 106" fill="#15243a"/>
+<path d="M30 55Q35 18 74 22C116 28 99 72 128 90C112 133 22 129 24 81Q24 70 30 55Z" fill="#ffca30"/>
+<path d="M35 91C50 107 90 113 113 97Q102 115 74 115Q42 114 35 91" fill="#f5ac14" stroke="none"/>
+<g class="head">
+<path d="M40 40L24 25Q41 25 50 32Q43 21 44 12Q54 22 65 25Q60 15 65 6Q68 15 79 24" fill="#18283e"/>
+<path d="M26 60Q30 21 65 21Q97 21 104 56" fill="#ffca30"/>
+<path d="M30 51L6 62L27 69L33 60Z" fill="#ff802b"/>
+<path d="M10 62L27 61" stroke-width="2.5"/>
+<ellipse cx="50" cy="55" rx="14" ry="16" fill="#fff"/>
+<g class="pupil"><ellipse cx="46" cy="59" rx="7.7" ry="9" fill="#13233a" stroke="none"/><circle cx="48" cy="55" r="2.75" fill="white" stroke="none"/></g>
+<path d="M68 43Q78 45 82 51" stroke-width="3"/>
+<path d="M38 78L40 81M46 79L48 82M54 77L56 80" stroke-width="2.5"/>
+</g>
+<g class="wing"><path d="M72 79C83 55 103 69 117 82Q126 92 139 90Q137 97 123 98L128 103Q121 107 110 103L112 109Q100 114 84 103Q69 95 72 79Z" fill="#18283e"/>
+<path d="M90 82Q101 95 114 96M84 90Q92 99 101 101M100 79L110 86" stroke="#ffda58" stroke-width="2.7"/></g></g></svg>

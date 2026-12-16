@@ -1,31 +1,31 @@
 /* =========================================================================
    Cognos Design System — semantic theme tokens
    Usage:
-     <html data-theme="light" data-accent="emerald">
+     <html data-theme="light" data-accent="shell">
    ========================================================================= */
 
 /* ============================ THEME: LIGHT ============================== */
 :root,
 [data-theme='light'] {
-  --cog-app-bg: #f7f8f9;
-  --cog-nav-bg: #ffffff;
+  --cog-app-bg: #ffffff;
+  --cog-nav-bg: #f4f5f2;
   --cog-surface: #ffffff;
   --cog-surface-raised: #ffffff;
-  --cog-surface-sunken: #f7f8f9;
-  --cog-surface-hover: #f1f2f4;
-  --cog-surface-pressed: #dcdfe4;
-  --cog-neutral-bg: #dcdfe4;
+  --cog-surface-sunken: var(--cog-shell-paper);
+  --cog-surface-hover: #e9eae6;
+  --cog-surface-pressed: #dcdeda;
+  --cog-neutral-bg: #e1e2dd;
 
-  --cog-text: #172b4d;
-  --cog-logo: #343434;
-  --cog-text-subtle: #44546f;
-  --cog-text-subtlest: #626f86;
-  --cog-text-disabled: #8590a2;
+  --cog-text: var(--cog-shell-ink);
+  --cog-logo: var(--cog-shell-ink);
+  --cog-text-subtle: #46484d;
+  --cog-text-subtlest: #606269;
+  --cog-text-disabled: #888b91;
 
-  --cog-border: #dfe1e6;
-  --cog-border-bold: #b3b9c4;
+  --cog-border: #dedfda;
+  --cog-border-bold: #aaada8;
 
-  --cog-input-bg: #f7f8f9;
+  --cog-input-bg: #f7f8f5;
   --cog-input-bg-focus: #ffffff;
 
   --cog-success: #22a06b;
@@ -54,32 +54,32 @@
   --cog-loz-red-bg: #ffedeb;
   --cog-loz-red-fg: #ae2a19;
 
-  --cog-shadow-raised: 0 1px 1px rgba(9, 30, 66, 0.25), 0 0 1px rgba(9, 30, 66, 0.31);
+  --cog-shadow-raised: 0 2px 5px rgb(28 29 33 / 6%), 0 1px 1px rgb(28 29 33 / 5%);
   --cog-shadow-overlay: 0 8px 12px rgba(9, 30, 66, 0.15), 0 0 1px rgba(9, 30, 66, 0.31);
 }
 
 /* ============================ THEME: DARK =============================== */
 [data-theme='dark'] {
-  --cog-app-bg: #161a1d;
-  --cog-nav-bg: #1d2125;
-  --cog-surface: #1d2125;
-  --cog-surface-raised: #22272b;
-  --cog-surface-sunken: #161a1d;
-  --cog-surface-hover: #22272b;
-  --cog-surface-pressed: #282e33;
-  --cog-neutral-bg: #2c333a;
+  --cog-app-bg: #191a1d;
+  --cog-nav-bg: #202124;
+  --cog-surface: #232427;
+  --cog-surface-raised: #2b2c30;
+  --cog-surface-sunken: #191a1d;
+  --cog-surface-hover: #303135;
+  --cog-surface-pressed: #383a3d;
+  --cog-neutral-bg: #383a3d;
 
-  --cog-text: #c7d1db;
-  --cog-logo: #eef6e7;
-  --cog-text-subtle: #9fadbc;
-  --cog-text-subtlest: #8c9bab;
-  --cog-text-disabled: #738496;
+  --cog-text: #f6f6f3;
+  --cog-logo: #fafaf8;
+  --cog-text-subtle: #c5c6c1;
+  --cog-text-subtlest: #a9aba6;
+  --cog-text-disabled: #858782;
 
-  --cog-border: #38414a;
-  --cog-border-bold: #454f59;
+  --cog-border: #404245;
+  --cog-border-bold: #626468;
 
-  --cog-input-bg: #22272b;
-  --cog-input-bg-focus: #1d2125;
+  --cog-input-bg: #2b2c30;
+  --cog-input-bg-focus: #232427;
 
   --cog-success: #4bce97;
   --cog-success-bg: #164b35;
@@ -111,8 +111,34 @@
   --cog-shadow-overlay: 0 8px 12px rgba(3, 4, 4, 0.56), 0 0 1px rgba(3, 4, 4, 0.6);
 }
 
-/* ============================ ACCENT: EMERALD =========================== */
+/* ============================ ACCENT: SHELL   =========================== */
+/* Shell keeps text, links and focus rings dark on light surfaces.
+   Yellow is reserved for emphasis and selected controls. */
 :root,
+[data-accent='shell'] {
+  --cog-brand: var(--cog-shell-ink);
+  --cog-brand-hover: #36373c;
+  --cog-brand-pressed: #101114;
+  --cog-on-brand: #ffffff;
+  --cog-link: #28292e;
+  --cog-selected-bg: #fff3bb;
+  --cog-selected-text: #373010;
+  --cog-selected-border: #846900;
+}
+
+[data-theme='dark']:root,
+[data-theme='dark'][data-accent='shell'] {
+  --cog-brand: var(--cog-shell-yellow);
+  --cog-brand-hover: #ffda51;
+  --cog-brand-pressed: #efbe00;
+  --cog-on-brand: var(--cog-shell-ink);
+  --cog-link: #ffda51;
+  --cog-selected-bg: #423b1f;
+  --cog-selected-text: #ffdf66;
+  --cog-selected-border: var(--cog-shell-yellow);
+}
+
+/* Optional accents */
 [data-accent='emerald'] {
   --cog-brand: #1f845a;
   --cog-brand-hover: #216e4e;
@@ -124,8 +150,7 @@
   --cog-selected-border: #1f845a;
 }
 
-[data-theme='dark'][data-accent='emerald'],
-[data-theme='dark']:root {
+[data-theme='dark'][data-accent='emerald'] {
   --cog-brand: #4bce97;
   --cog-brand-hover: #7ee2b8;
   --cog-brand-pressed: #baf3d6;

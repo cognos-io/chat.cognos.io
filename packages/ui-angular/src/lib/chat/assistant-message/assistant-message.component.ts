@@ -162,7 +162,7 @@ import { CognosIconButtonComponent } from '../../primitives/icon-button/icon-but
 
       .cog-assistant-message__body {
         color: var(--cog-text);
-        font-size: var(--cog-fs-body-lg);
+        font-size: var(--cog-fs-h-sm);
         line-height: var(--cog-lh-body-lg);
       }
 
