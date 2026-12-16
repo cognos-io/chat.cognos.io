@@ -52,6 +52,33 @@ describe('BillingService.pollActivation', () => {
     TestBed.resetTestingModule();
   });
 
+  it('invalidates only affected quotas after plan and Seat changes', () => {
+    const service = build('pro');
+    const changed = vi.fn();
+    service.quotaChanges$.subscribe(changed);
+    const read = (persona_limit: number) => {
+      getBilling.mockReturnValue(
+        of({
+          plan_type: 'personal',
+          status: 'active',
+          entitlements: {
+            persona_limit,
+            project_limit: 3,
+            project_memory: false,
+            documents: false,
+          },
+        }),
+      );
+      service.refresh();
+    };
+    read(3);
+    expect(changed.mock.calls).toEqual([['personas'], ['projects']]);
+    changed.mockClear();
+    read(3);
+    expect(changed).not.toHaveBeenCalled();
+    read(0);
+    expect(changed.mock.calls).toEqual([['personas']]);
+  });
   // Regression: once the plan goes live the poll must STOP. Previously the timer
   // kept firing every interval, re-navigating to '/' and yanking the user out of
   // any screen (e.g. their profile) they opened.

@@ -1,7 +1,19 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
-import { Observable, switchMap, take, takeWhile, tap, timer } from 'rxjs';
+import {
+  EMPTY,
+  Observable,
+  Subject,
+  catchError,
+  filter,
+  startWith,
+  switchMap,
+  take,
+  takeWhile,
+  tap,
+  timer,
+} from 'rxjs';
 
 import { offerFor } from '@app/billing/pricing';
 import {
@@ -14,6 +26,32 @@ import {
 import { Analytics } from '@app/services/analytics/analytics';
 import { CognosApiService } from '@app/services/cognos-api.service';
 import { parseOrgBillingRestriction } from '@app/utils/org-billing-restriction';
+
+type Quota = 'personas' | 'projects';
+
+// Subscribe inside the unlocked vault session. A newer invalidation supersedes
+// even the initial fetch, so an old response cannot put stale flags back.
+export function watchQuota<T>(
+  changes: Observable<Quota>,
+  kind: Quota,
+  load: () => Observable<T>,
+  refresh: () => Observable<T>,
+): Observable<T> {
+  let loaded = false;
+  return changes.pipe(
+    filter((resource) => resource === kind),
+    startWith(kind),
+    switchMap(() =>
+      (loaded ? refresh() : load()).pipe(
+        tap(() => {
+          loaded = true;
+        }),
+        // A refresh failure must leave the surviving cache and subscription intact.
+        catchError(() => EMPTY),
+      ),
+    ),
+  );
+}
 
 // How long to wait for the subscription.created webhook before telling the user
 // it's taking longer than usual. ~100s at a cache-warm 2.5s cadence.
@@ -102,6 +140,9 @@ export class BillingService {
   // A failed renewal pauses paid requests until the balance is settled.
   readonly isPastDue = computed(() => this._state()?.status === 'past_due');
 
+  // A freed slot or a change in plan/Seat access can affect siblings.
+  // The server decides which records are editable.
+  readonly quotaChanges$ = new Subject<Quota>();
   readonly checkoutEnabled = signal(false);
   constructor() {
     this.refresh();
@@ -120,6 +161,7 @@ export class BillingService {
       tap((res) => {
         if (revision !== this.stateRevision) return;
         if (res.plan_type !== 'trial') this._sendBlocked.set(false);
+        const previous = this._state();
         this.checkoutEnabled.set(!!res.checkout_enabled);
         this._state.set({
           planType: res.plan_type,
@@ -132,6 +174,20 @@ export class BillingService {
             100,
           entitlements: res.entitlements,
         });
+        if (previous) {
+          const changed = previous.planType !== res.plan_type;
+          if (
+            changed ||
+            previous.entitlements?.persona_limit !== res.entitlements?.persona_limit
+          )
+            this.quotaChanges$.next('personas');
+          if (
+            changed ||
+            previous.entitlements?.project_limit !== res.entitlements?.project_limit ||
+            previous.entitlements?.project_memory !== res.entitlements?.project_memory
+          )
+            this.quotaChanges$.next('projects');
+        }
         // PAYG cost lives in the usage ledger, not the plan state, so keep the
         // sidebar's monthly total in step with every state refresh (including
         // the post-completion reconcile).
