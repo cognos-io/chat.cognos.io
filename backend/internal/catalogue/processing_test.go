@@ -120,3 +120,18 @@ func TestPolicyReviewDoesNotUnlockContractRoutes(t *testing.T) {
 		t.Fatal("unexpected evidence type passed")
 	}
 }
+
+func TestContractFileStaysInConfiguredDirectory(t *testing.T) {
+	dir := t.TempDir()
+	outside := filepath.Join(t.TempDir(), "other.json")
+	if err := os.WriteFile(outside, []byte("[]"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	file := filepath.Join(dir, "review.json")
+	if err := os.Symlink(outside, file); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := NewProcessingService(nil, file, true); err == nil {
+		t.Fatal("accepted a file outside the configured directory")
+	}
+}

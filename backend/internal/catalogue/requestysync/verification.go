@@ -62,7 +62,13 @@ func fingerprint(key string) string {
 	return hex.EncodeToString(hash[:])
 }
 
-func (v *Verifier) Run(ctx context.Context) {
+func (v *Verifier) Start(parent context.Context) context.CancelFunc {
+	ctx, cancel := context.WithCancel(parent)
+	go v.run(ctx)
+	return cancel
+}
+
+func (v *Verifier) run(ctx context.Context) {
 	if v.opts.KeyID == "" || v.client.apiKey == "" || (v.client.baseURL != DefaultBaseURL && v.client.baseURL != "https://router.requesty.ai") {
 		return
 	}

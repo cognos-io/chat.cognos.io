@@ -188,6 +188,7 @@ func bindAppHooks(
 
 	app.OnServe().BindFunc(func(e *core.ServeEvent) error {
 		catalogueService := params.CatalogueService
+		var checks *requestysync.Verifier
 		var onFetched func([]requestysync.RequestyModel)
 		if catalogueService == nil {
 			if params.Config == nil {
@@ -357,7 +358,7 @@ func bindAppHooks(
 		}
 
 		if cfg := params.Config; cfg != nil {
-			checks := requestysync.NewVerifier(catalogueService, requestysync.Options{
+			checks = requestysync.NewVerifier(catalogueService, requestysync.Options{
 				BaseURL:       cfg.RequestyAPIURL,
 				ServingKey:    cfg.RequestyAPIKey,
 				ManagementKey: cfg.RequestyManagementKey,
@@ -370,9 +371,6 @@ func bindAppHooks(
 				return err
 			}
 			catalogueService = processing
-			ctx, cancel := context.WithCancel(context.Background())
-			stopChecks = cancel
-			go checks.Run(ctx)
 		}
 		addPocketBaseRoutes(
 			e,
@@ -486,7 +484,15 @@ func bindAppHooks(
 
 		}
 
-		return e.Next()
+		if checks == nil {
+			return e.Next()
+		}
+		stopChecks = checks.Start(context.Background())
+		if err := e.Next(); err != nil {
+			stopChecks()
+			return err
+		}
+		return nil
 	})
 
 	billingTrialSeedRappen := int64(billing.DefaultTrialSeedRappen)
