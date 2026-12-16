@@ -104,7 +104,7 @@ const seedConversation = async (page: import('@playwright/test').Page) => {
   );
 };
 
-test('Copy reply stays visible and aligned with the start of the answer', async ({
+test('Copy reply appears on hover or keyboard focus and aligns with the answer', async ({
   page,
 }) => {
   await seedConversation(page);
@@ -120,12 +120,16 @@ test('Copy reply stays visible and aligned with the start of the answer', async 
     .locator('.message-list-item', { has: assistant })
     .locator('.message-list-item__actions');
 
-  // Keep Copy directly beneath even a short reply without requiring hover.
   const copy = assistant.getByRole('button', { name: 'Copy reply' });
-  await expect(copy).toBeVisible();
-  expect(
-    await copy.evaluate((button) => button.checkVisibility({ checkOpacity: true })),
-  ).toBe(true);
+  const shown = () =>
+    copy.evaluate((button) => button.checkVisibility({ checkOpacity: true }));
+  await expect.poll(shown).toBe(false);
+  await content.hover();
+  await expect.poll(shown).toBe(true);
+  await page.mouse.move(0, 0);
+  await expect.poll(shown).toBe(false);
+  await copy.focus();
+  await expect.poll(shown).toBe(true);
   const contentBox = await content.boundingBox();
   const actionsBox = await actions.boundingBox();
   expect(contentBox).not.toBeNull();

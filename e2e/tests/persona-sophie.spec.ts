@@ -181,7 +181,7 @@ test.describe('persona walkthrough: Sophie — team lead / org Owner', () => {
           // Friction #3: the dashboard must SAY it is metadata-only.
           await expect(
             page.getByText(
-              /Usage and costs only — no one can see anyone else.s conversations\./,
+              /Usage and costs only - no one can see anyone else.s conversations\./,
             ),
           ).toBeVisible();
           await expect(page.getByText('No usage yet this cycle.')).toBeVisible();
@@ -458,7 +458,7 @@ test.describe('persona walkthrough: Sophie — team lead / org Owner', () => {
         ).toBeVisible();
         await expect(
           page.getByText(
-            'Administrative metadata only — never conversation or Project content.',
+            'Administrative metadata only - never conversation or Project content.',
           ),
         ).toBeVisible();
         await expect(

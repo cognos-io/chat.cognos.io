@@ -183,9 +183,7 @@ test('composer reasoning-effort selector defaults, switches, and is sent with th
   await expect.poll(() => request.body?.reasoning_effort).toBe('high');
 });
 
-// On a narrow (mobile) viewport the effort and tools buttons collapse to
-// icon-only — their text labels are dropped to save horizontal space.
-test('effort and tools buttons are icon-only on mobile', async ({ page }) => {
+test('message options keep effort and tools accessible on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await setupEffortConversation(page);
 
@@ -195,14 +193,12 @@ test('effort and tools buttons are icon-only on mobile', async ({ page }) => {
     page.getByRole('heading', { name: 'Effort conversation' }),
   ).toBeVisible();
 
-  // Icons remain (so the buttons stay usable) but the text labels are gone.
-  const effortButton = page.locator('.message-form__reasoning');
-  await expect(effortButton).toBeVisible();
-  await expect(effortButton).not.toContainText('Medium');
-
-  const toolsButton = page.locator('.message-form__tools');
-  await expect(toolsButton).toBeVisible();
-  await expect(toolsButton).not.toContainText('Tools');
-  // The control is still reachable by its accessible label.
-  await expect(page.getByRole('button', { name: 'Tools' })).toBeVisible();
+  const options = page.getByRole('button', { name: 'Message options' });
+  await expect(page.getByRole('button', { name: /Reasoning effort/ })).toBeHidden();
+  await options.click();
+  const sheet = page.getByRole('dialog', { name: 'Message options' });
+  await expect(sheet.getByRole('button', { name: /Reasoning effort/ })).toBeVisible();
+  await expect(sheet.getByRole('button', { name: 'Tools' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
 });

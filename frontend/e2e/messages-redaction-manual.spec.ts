@@ -140,7 +140,9 @@ test('manual selection redaction replaces the chosen text before send', async ({
 
   await page.getByRole('button', { name: 'Redact' }).click();
   // The manual redaction now shows in the preview.
-  await expect(page.getByText('Redacting 1 sensitive value')).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Hiding 1 detail', exact: true }),
+  ).toBeVisible();
 
   await page.getByRole('button', { name: 'Send', exact: true }).click();
   await expect(page.getByText('ok')).toBeVisible();

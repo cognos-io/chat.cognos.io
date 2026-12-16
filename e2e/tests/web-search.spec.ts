@@ -35,7 +35,7 @@ const MOCK_CITATION_TITLE = 'example.com';
 const MOCK_SOURCE_PROXY_HOST = 'vertexaisearch.cloud.google.com';
 
 const MESSAGE_LABEL =
-  'Message Cognos — stored encrypted; sent to your provider to reply';
+  'Message Cognos - stored encrypted; sent to your provider to reply';
 
 async function provisionUnlockedAccount(page: Page): Promise<void> {
   const account = makeTestAccount();

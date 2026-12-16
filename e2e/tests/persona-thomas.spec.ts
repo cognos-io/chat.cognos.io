@@ -222,7 +222,7 @@ test.describe('persona walkthrough: Thomas — solo employment lawyer', () => {
       await expect(dialog).toBeVisible();
       await expect(
         dialog.getByText(
-          'Anyone with this link can open and read this conversation — every message, past and future — until you stop sharing.',
+          'Anyone with this link can open and read this conversation - every message, past and future - until you stop sharing.',
         ),
       ).toBeVisible();
       await expect(

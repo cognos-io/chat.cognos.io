@@ -74,7 +74,7 @@ test.describe('product analytics privacy guarantees', () => {
     // Send a message and wait for the completion round-trip, exercising the
     // conversation_created / message_sent call sites.
     await page
-      .getByLabel('Message Cognos — stored encrypted; sent to your provider to reply')
+      .getByLabel('Message Cognos - stored encrypted; sent to your provider to reply')
       .fill('Hello from the analytics privacy journey');
     await page.getByRole('button', { name: /^send$/i }).click();
     await expect

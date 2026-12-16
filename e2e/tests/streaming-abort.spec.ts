@@ -185,7 +185,7 @@ test('streaming survives the concurrent title update across multiple turns', asy
   }
 
   const composerLabel =
-    'Message Cognos — stored encrypted; sent to your provider to reply';
+    'Message Cognos - stored encrypted; sent to your provider to reply';
 
   try {
     await provisionUnlockedAccount(page);
