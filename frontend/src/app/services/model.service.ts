@@ -1,6 +1,15 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 
-import { Observable, catchError, map, of, switchMap } from 'rxjs';
+import {
+  EMPTY,
+  Observable,
+  catchError,
+  interval,
+  map,
+  of,
+  startWith,
+  switchMap,
+} from 'rxjs';
 
 import { signalSlice } from 'ngxtension/signal-slice';
 
@@ -85,19 +94,25 @@ export class ModelService {
             return of(initialState);
           }
 
-          return this._api.getModels().pipe(
-            // selectedModelId stays empty here; the active model is derived
-            // (selectedModel selector) from the manual pick, then the user's
-            // persisted default, then the first eligible model. That avoids a
-            // race with the encrypted preferences, which decrypt after unlock.
-            map((response) => ({
-              modelList: response.models,
-              privacyTier: response.privacyTier,
-            })),
-            catchError((error) => {
-              console.error('Failed to load models', error);
-              return of(initialState);
-            }),
+          return interval(15 * 60 * 1000).pipe(
+            startWith(0),
+            switchMap((attempt) =>
+              this._api.getModels().pipe(
+                // selectedModelId stays empty here; the active model is derived
+                // (selectedModel selector) from the manual pick, then the user's
+                // persisted default, then the first eligible model. That avoids a
+                // race with the encrypted preferences, which decrypt after unlock.
+                map((response) => ({
+                  modelList: response.models,
+                  privacyTier: response.privacyTier,
+                })),
+                catchError((error) => {
+                  console.error('Failed to load models', error);
+                  if (attempt) return EMPTY;
+                  return of(initialState);
+                }),
+              ),
+            ),
           );
         }),
       ),
@@ -183,6 +198,13 @@ export class ModelService {
   // so "eligible" is defined in one place across the pickers and settings.
   readonly eligibleModels = computed(() =>
     this.state.modelList().filter((model) => model.isEligible),
+  );
+  readonly visibleTextModels = computed(() =>
+    this.eligibleModels().filter(
+      (model) =>
+        model.supportsTextCompletion &&
+        !this._preferences.hiddenModels().includes(model.id),
+    ),
   );
   readonly selectModel = this.state.selectModel;
   readonly groupedModels = this.state.groupedModels;

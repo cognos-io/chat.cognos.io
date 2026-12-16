@@ -18,7 +18,12 @@ import {
 } from '@app/interfaces/billing';
 import { CompactionDurableMemory } from '@app/interfaces/compaction';
 import { ConversationRecord } from '@app/interfaces/conversation';
-import { Model, ModelsCatalogueResponse, PrivacyTier } from '@app/interfaces/model';
+import {
+  Model,
+  ModelsCatalogueResponse,
+  PrivacyTier,
+  Verification,
+} from '@app/interfaces/model';
 import {
   OrgAuditResponse,
   OrgBillingRecord,
@@ -123,6 +128,7 @@ export interface CompleteRequest {
 }
 
 export interface CompleteResponse {
+  verification?: Verification;
   requestId?: string;
   userMessageId?: string;
   expiresAt?: string;
@@ -278,6 +284,7 @@ interface ApiModel {
   input_context_tokens: number;
   max_output_tokens?: number;
   pricing: ApiPricing;
+  verification?: Verification;
   model_host?: string;
   no_retention?: boolean;
   is_open_source?: boolean;
@@ -410,6 +417,7 @@ export interface ApiCreateCompactionResponse extends ApiCompactionRecord {
 }
 
 interface ApiCompleteResponse {
+  verification?: Verification;
   request_id?: string;
   user_message_id?: string;
   expires_at?: string;
@@ -855,6 +863,7 @@ export const mapGenerateImageRequest = (
 export const mapCompleteResponse = (
   response: ApiCompleteResponse,
 ): CompleteResponse => ({
+  ...(response.verification ? { verification: response.verification } : {}),
   requestId: response.request_id,
   userMessageId: response.user_message_id,
   expiresAt: response.expires_at,
@@ -2546,6 +2555,7 @@ export class CognosApiService {
         inputUsdPerMillionTokens: model.pricing.input_usd_per_million_tokens,
         outputUsdPerMillionTokens: model.pricing.output_usd_per_million_tokens,
       },
+      verification: model.verification,
       modelHost: model.model_host,
       noRetention: model.no_retention,
       isOpenSource: model.is_open_source,

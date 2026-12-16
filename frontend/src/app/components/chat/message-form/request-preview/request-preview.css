@@ -279,3 +279,28 @@ details pre {
   color: var(--cog-text-subtlest);
   cursor: default;
 }
+
+.risk {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cog-space-050);
+  font-size: var(--cog-fs-body-sm);
+}
+.risk select {
+  max-width: 100%;
+  min-height: 44px;
+  background: var(--cog-surface);
+  color: var(--cog-text);
+  font: inherit;
+  border: var(--cog-border-width) solid var(--cog-border);
+  border-radius: var(--cog-radius-md);
+  padding: var(--cog-space-075);
+}
+.risk select:focus-visible {
+  outline: var(--cog-border-width-strong) solid var(--cog-brand);
+}
+dialog:has(.risk) .body {
+  max-height: calc(95dvh - 18rem);
+}

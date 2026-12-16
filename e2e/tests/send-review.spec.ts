@@ -26,6 +26,7 @@ for (const width of [390, 1280]) {
       );
       await review.click({ timeout: 3000 });
       await expect(modal).toBeVisible();
+      await expect(modal.getByText('Privacy checks incomplete')).toBeVisible();
       await expect(modal).not.toContainText('lea@example.com');
       await modal.getByLabel('Review every message').check();
       const first = await modal.getByTestId('draft-text').textContent();
@@ -77,6 +78,7 @@ for (const width of [390, 1280]) {
       };
       await openInfo('user', 0);
       const dialog = page.getByRole('dialog', { name: 'Sent message info' });
+      await expect(dialog).toContainText('Privacy checks incomplete');
       await expect(dialog).toContainText('£420');
       await expect(dialog).toContainText('[[PII_EMAIL_');
       await expect(dialog).not.toContainText('lea@example.com');
@@ -137,4 +139,50 @@ test('reviewing a regeneration or edit waits for approval and preserves a cancel
   await expect(page.getByRole('dialog', { name: 'Sent message info' })).toContainText(
     '[[PII_EMAIL_',
   );
+});
+
+test('switching to a checked text model preserves the draft and requires approval', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route('**/api/v1/models', async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    const target = body.models.find(
+      (m: {
+        is_eligible: boolean;
+        name: string;
+        verification?: object;
+        supports_text_completion: boolean;
+      }) =>
+        m.is_eligible &&
+        m.verification &&
+        m.supports_text_completion &&
+        !m.name.includes('Gemini'),
+    );
+    const now = new Date().toISOString();
+    target.verification = {
+      status: 'checked',
+      training: 'no',
+      retention: 'no',
+      logging: 'no',
+      checked_at: now,
+      reviewed_at: now,
+      expires_at: new Date(Date.now() + 600000).toISOString(),
+    };
+    await route.fulfill({ response, json: body });
+  });
+  await provisionUnlockedAccount(page);
+  await composer(page).fill('Draft a short note for lea@example.com');
+  await page.getByRole('button', { name: 'Review', exact: true }).click();
+  const modal = page.getByRole('dialog', { name: 'Review before sending' });
+  await expect(
+    modal.getByText('Checks incomplete. Remove confidential details.'),
+  ).toBeVisible({ timeout: 3000 });
+  await modal.getByRole('combobox').selectOption({ index: 1 });
+  await expect(modal).toContainText('Draft a short note');
+  await expect(modal).not.toContainText('lea@example.com');
+  await modal.getByText('Text privacy settings checked').click();
+  await expect(modal).toContainText('Zero days');
+  await expect(modal.getByRole('button', { name: 'Send', exact: true })).toBeEnabled();
 });

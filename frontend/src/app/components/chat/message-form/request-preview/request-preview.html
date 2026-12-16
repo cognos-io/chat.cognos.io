@@ -142,25 +142,20 @@
           <p class="alert">{{ t('review.search') }}</p>
           } @else {
           <small>{{ t('review.noSearch') }}</small>
+          } @if (model().providerId === 'requesty') { @if (p.webSearch ||
+          p.attachmentContexts?.length || prepared()?.imageGeneration) {
+          <p class="alert">{{ t('checks.limit') }}</p>
           }
+          <app-provider-checks [evidence]="model().verification" />
+          } @else {
           <details>
             <summary>{{ t('review.retention') }}</summary>
-            @if (model().providerId === 'requesty') {
-            <p>{{ t('review.gateway') }}</p>
-            <a
-              href="https://docs.requesty.ai/features/data-privacy"
-              target="_blank"
-              rel="noopener noreferrer"
-              >{{ t('review.gatewayLink') }} ↗</a
-            >
-            } @if (model().noRetention) {
-            <p>{{ t('review.catalogue') }}</p>
-            }
             <p>{{ t('review.terms') }}</p>
             <a [href]="policy()" target="_blank" rel="noopener noreferrer"
               >{{ t('chat.privacy.links.subprocessors') }} ↗</a
             >
           </details>
+          }
         </div>
       </div>
       } @else if (failed()) {
@@ -169,6 +164,26 @@
       <p role="status">{{ t('chat.composer.attachments.redaction.checking') }}</p>
       }
       <div cogDialogFooter class="foot">
+        @if (risk(); as notice) {
+        <div class="risk">
+          <span class="alert" role="status">{{ t('checks.' + notice) }}</span>
+          @if (alternatives().length) {
+          <select
+            #choice
+            [attr.aria-label]="t('checks.switch')"
+            (change)="changeModel(choice.value)"
+          >
+            <option disabled selected value="">{{ t('checks.switch') }}</option>
+            @for (m of alternatives(); track m.id) {
+            <option [value]="m.id">
+              {{ m.displayName }} · {{ m.modelHost }} · {{ m.hostingCountry ||
+              m.hostingRegion }}
+            </option>
+            }
+          </select>
+          }
+        </div>
+        }
         <label
           ><input
             type="checkbox"
@@ -184,7 +199,7 @@
           <cog-button
             type="button"
             appearance="primary"
-            [disabled]="!prepared()?.content || (!action() && disabled())"
+            [disabled]="!prepared()?.content || (!action() && disabled()) || blocked()"
             (click)="confirm()"
             >{{ t( warnVisible() ? 'chat.composer.redactionWarning.sendAnyway' :
             'chat.composer.send' ) }}</cog-button

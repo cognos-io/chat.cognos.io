@@ -9,7 +9,9 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+
+import { interval } from 'rxjs';
 
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 
@@ -35,6 +37,8 @@ import { ModelService } from '@app/services/model.service';
 
 import { environment } from '@environments/environment';
 
+import { ProviderChecks } from '../../provider-checks';
+
 const tokenLabels = new Map(REDACTION_TYPES.map((type) => [tokenTypeCode(type), type]));
 const splitTokens = new RegExp('(' + TOKEN_RE.source + ')', 'g');
 
@@ -42,6 +46,7 @@ const splitTokens = new RegExp('(' + TOKEN_RE.source + ')', 'g');
   selector: 'app-request-preview',
   host: { '[class.compact]': 'compact()' },
   imports: [
+    ProviderChecks,
     CognosDialogSurfaceComponent,
     CognosDialogActionsComponent,
     CognosButtonComponent,
@@ -77,6 +82,42 @@ export class RequestPreview implements OnDestroy {
       this.models.getModel(this.payload()?.modelId ?? '') ??
       this.models.selectedModel(),
   );
+  private readonly clock = toSignal(interval(30000));
+  protected readonly risk = computed(() => {
+    this.clock();
+    if (!this.payload() || this.model().providerId !== 'requesty') return '';
+    const v = this.model().verification;
+    if (!v || !(Date.parse(v.expires_at ?? '') > Date.now()) || v.status === 'unknown')
+      return 'stop';
+    return v.status === 'warning' ? 'warning' : '';
+  });
+  protected readonly blocked = computed(
+    () => !!this.model().verification?.strict && !!this.risk(),
+  );
+  protected readonly alternatives = computed(() => {
+    this.clock();
+    if (
+      !this.risk() ||
+      this.action() ||
+      this.prepared()?.imageGeneration ||
+      this.payload()?.webSearch ||
+      this.payload()?.attachmentContexts?.length
+    )
+      return [];
+    return this.models
+      .visibleTextModels()
+      .filter(
+        (m) =>
+          m.verification?.status === 'checked' &&
+          Date.parse(m.verification.expires_at ?? '') > Date.now(),
+      );
+  });
+  protected changeModel(id: string) {
+    if (!this.alternatives().some((m) => m.id === id)) return;
+    this.models.selectModel(id);
+    this.changed.set(true);
+    void this.refresh(this.only());
+  }
   protected readonly turns = computed(
     () =>
       this.payload()?.messages.map((turn) => ({
@@ -185,6 +226,7 @@ export class RequestPreview implements OnDestroy {
     if (
       !approved?.reviewed ||
       !approved.content ||
+      this.blocked() ||
       !this.source ||
       (!action && this.disabled())
     )

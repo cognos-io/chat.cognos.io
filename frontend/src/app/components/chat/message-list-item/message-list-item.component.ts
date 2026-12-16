@@ -85,10 +85,13 @@ import {
   splitStreamingMarkdown,
 } from '@app/utils/streaming-markdown';
 
+import { ProviderChecks } from '../provider-checks';
+
 @Component({
   selector: 'app-message-list-item',
   standalone: true,
   imports: [
+    ProviderChecks,
     RedactedMarkdownComponent,
     DocumentCardComponent,
     MessageSources,
@@ -161,6 +164,7 @@ import {
                 @if (data.served_model_name) {
                   <b>{{ data.served_model_name }}</b>
                   <div>
+                    {{ t('review.cognos') }} →
                     {{ data.served_provider_name || data.served_provider_id }}
                     @if (data.served_host) {
                       → {{ data.served_host }}
@@ -180,6 +184,12 @@ import {
                       }}
                     </div>
                   }
+                }
+                @if (data.verification) {
+                  <app-provider-checks
+                    [evidence]="data.verification"
+                    [historical]="true"
+                  />
                 }
                 @if (data.request_scope; as scope) {
                   <p>

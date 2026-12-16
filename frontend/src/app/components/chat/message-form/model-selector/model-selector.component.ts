@@ -153,6 +153,9 @@ export type ModelSelectorLayout = 'dropdown' | 'sheet';
                   }
                 </span>
 
+                @if (model.isEligible && model.verification; as check) {
+                  <small>{{ t('checks.' + privacyStatus(check)) }}</small>
+                }
                 @if (strengthPills(model).length) {
                   <span class="model-selector__pills">
                     @for (key of strengthPills(model); track key) {
@@ -903,10 +906,15 @@ export class ModelSelectorComponent implements OnInit {
     return 'model-selector-ineligible-' + model.id;
   }
 
+  protected privacyStatus(check: NonNullable<Model['verification']>) {
+    return Date.parse(check.expires_at ?? '') > Date.now() ? check.status : 'unknown';
+  }
+
   protected ineligibilityReason(
     model: Model,
     t: (key: string, params?: Record<string, string>) => string,
   ): string {
+    if (model.ineligibilityReason === 'verification') return t('checks.unknown');
     return localizedModelIneligibility(model, this._modelService.privacyTier(), t);
   }
 

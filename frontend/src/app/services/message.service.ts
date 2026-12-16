@@ -689,7 +689,14 @@ export const applyCompletionStreamResponse = (
     ? result.map((message, index) =>
         index === result.length - 1 ||
         message.record_id === (resp.userMessageId || requestId)
-          ? { ...message, decryptedData: { ...message.decryptedData, ...receipt } }
+          ? {
+              ...message,
+              decryptedData: {
+                ...message.decryptedData,
+                ...receipt,
+                ...(resp.verification ? { verification: resp.verification } : {}),
+              },
+            }
           : message,
       )
     : result;

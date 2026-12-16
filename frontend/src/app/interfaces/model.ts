@@ -14,6 +14,19 @@ export const Pricing = z.object({
 });
 export type Pricing = z.infer<typeof Pricing>;
 
+const declaration = z.enum(['yes', 'no', 'unknown']);
+export const Verification = z.object({
+  status: z.enum(['checked', 'unknown', 'warning']),
+  logging: declaration,
+  retention: declaration,
+  training: declaration,
+  checked_at: z.string().optional(),
+  reviewed_at: z.string().optional(),
+  expires_at: z.string().optional(),
+  strict: z.boolean().optional(),
+});
+export type Verification = z.infer<typeof Verification>;
+
 export const Model = z.object({
   id: z.string(),
   name: z.string(),
@@ -22,6 +35,7 @@ export const Model = z.object({
   displayName: z.string().default(''),
   slug: z.string(),
   providerId: z.string(),
+  verification: Verification.optional(),
   modelHost: z.string().optional(),
   providerName: z.string().optional(),
   description: z.string(),
