@@ -88,7 +88,9 @@ func (p *Payments) close(ctx context.Context, c contract) error {
 	state := "creating"
 	if d.Gross == 0 {
 		state = "closed"
-	} else if d.Mandate == "" || !p.card.Valid(ctx, c.Customer, d.Mandate) {
+	} else if valid, err := p.card.MandateValid(ctx, c.Customer, d.Mandate); err != nil {
+		return ErrReview
+	} else if !valid {
 		state = "debt"
 	}
 	err = p.app.RunInTransaction(func(tx core.App) error {

@@ -3,13 +3,14 @@ package main
 import (
 	"encoding/json"
 	"errors"
-	"ganigeorgiev.com/pocketbase/dbx"
-	"github.com/cognos-io/chat.cognos.io/backend/internal/billing"
-	"github.com/cognos-io/chat.cognos.io/backend/internal/mollie"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 	"time"
+
+	"ganigeorgiev.com/pocketbase/dbx"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/billing"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/mollie"
 )
 
 func TestCollectionPause(t *testing.T) {

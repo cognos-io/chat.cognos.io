@@ -102,9 +102,26 @@ func (c Client) Get(ctx context.Context, id string) (Payment, error) {
 	return p, nil
 }
 
-func (c Client) Valid(ctx context.Context, customer, mandate string) bool {
+// MandateValid returns false without error only for a missing local mandate
+// or a verified invalid one. A failed lookup is not a customer decline.
+func (c Client) MandateValid(ctx context.Context, customer, mandate string) (bool, error) {
+	if mandate == "" {
+		return false, nil
+	}
 	var v struct{ ID, Status, Method, Mode string }
-	return identifier.MatchString(customer) && identifier.MatchString(mandate) && c.Call(ctx, "/customers/"+customer+"/mandates/"+mandate, "", nil, &v) == nil && v.ID == mandate && v.Status == "valid" && v.Method == "creditcard" && (v.Mode == "" || v.Mode == c.Mode)
+	if !identifier.MatchString(customer) || !identifier.MatchString(mandate) ||
+		c.Call(ctx, "/customers/"+customer+"/mandates/"+mandate, "", nil, &v) != nil ||
+		v.ID != mandate || v.Method != "creditcard" || v.Mode != "" && v.Mode != c.Mode {
+		return false, w.ErrProvider
+	}
+	switch v.Status {
+	case "valid":
+		return true, nil
+	case "invalid":
+		return false, nil
+	default:
+		return false, w.ErrProvider
+	}
 }
 
 type Refund struct {

@@ -201,7 +201,9 @@ func (p *Payments) Reconcile(ctx context.Context, id string) error {
 		}
 		if d.Mandate == "" {
 			c.Mandate = ""
-			if pay.MandateID != "" && p.card.Valid(ctx, c.Customer, pay.MandateID) {
+			// The paid term belongs to the payer even when the card cannot
+			// yet be verified for subsequent charges. Repair needs positive verification.
+			if valid, _ := p.card.MandateValid(ctx, c.Customer, pay.MandateID); valid {
 				c.Mandate = pay.MandateID
 			}
 			if o.Kind == "repair" && c.Mandate == "" {

@@ -377,8 +377,16 @@ func (p *Payments) create(ctx context.Context, id string) (string, error) {
 		}
 		c.Customer = customer
 	}
-	if o.Kind == "cycle" && (d.Mandate == "" || !p.card.Valid(ctx, c.Customer, d.Mandate)) {
-		return "", p.hold(id)
+	if o.Kind == "cycle" {
+		valid, err := p.card.MandateValid(ctx, c.Customer, d.Mandate)
+		if err != nil {
+			return "", ErrReview
+		}
+		// At this point a previous request using this key may have succeeded.
+		// Never create a replacement checkout without reviewing that attempt.
+		if !valid {
+			return "", p.hold(id)
+		}
 	}
 	payment, err := p.card.Create(ctx, c.Customer, d.Mandate, id, d.Gross, isOrg(o.Subject))
 	if err != nil {
