@@ -47,6 +47,8 @@ test.describe('billing status API', () => {
         'repair',
         'retry',
         'refund-request',
+        'cap',
+        'downgrade',
       ])
         expect((await api.post('/api/v1/billing/' + action)).status()).toBe(401);
       for (const action of ['invoices', 'invoices/x/pdf'])
@@ -392,6 +394,53 @@ test('hosted EUR checkout verifies payment, keeps ownership and records one invo
     });
     const { invoices } = await (await a.api.get(path + 'invoices')).json();
     expect(invoices).toHaveLength(1);
+
+    const controls = async () => (await a.api.get(path + 'invoices')).json();
+    const cap = (data: object) => a.api.post(path + 'cap', { data });
+    for (const invalid of [
+      {},
+      { cap_cents: -1 },
+      { cap_cents: 0.1 },
+      { cap_cents: 0, subject: b.userId },
+    ]) {
+      expect((await cap(invalid)).ok()).toBeFalsy();
+    }
+    expect((await cap({ cap_cents: 0 })).status()).toBe(200);
+    expect((await controls()).cap_cents).toBe(0);
+    const blocked = await a.api.post('/api/v1/images', {
+      data: {
+        model_id: 'gemini-2-5-flash-image',
+        prompt: 'a fox',
+        request_id: 'capped-test',
+      },
+    });
+    expect(blocked.status()).toBe(402);
+    expect((await blocked.json()).error).toBe('SPENDING_CAP_UNBOUNDED');
+    const allowed = await a.api.post('/api/v1/completions', {
+      data: {
+        model_id: 'llama-3-3-infomaniak',
+        persona_id: 'cognos:simple-assistant',
+        system_prompt: 'test',
+        messages: [{ role: 'user', content: 'test' }],
+      },
+    });
+    expect(allowed.status()).toBe(200);
+    expect(
+      (await (await a.api.get(path + 'transactions')).json()).transactions[0].model_id,
+    ).toBe('llama-3-3-infomaniak');
+
+    expect((await (await b.api.get(path + 'invoices')).json()).cap_cents).toBeNull();
+    expect((await cap({ cap_cents: null })).status()).toBe(200);
+    const change = (data: object) => a.api.post(path + 'downgrade', { data });
+    expect((await change({ projects: [b.userId] })).ok()).toBeFalsy();
+    expect((await change({ projects: [], personas: [] })).status()).toBe(200);
+    expect(await controls()).toMatchObject({
+      cap_cents: null,
+      plan: 'pro',
+      downgrade: { projects: [], personas: [] },
+    });
+    expect((await change({ undo: true })).status()).toBe(200);
+    expect((await controls()).downgrade).toBeNull();
     expect(invoices[0].gross).toBe(46410);
     const pdf = path + 'invoices/' + invoices[0].id + '/pdf';
     expect((await b.api.get(pdf)).status()).toBe(404);

@@ -933,6 +933,12 @@ test('Business checkout respects active members at quote, checkout and invitatio
     expect((await owner.api.post('/webhooks/mollie', { form: { id } })).status()).toBe(
       200,
     );
+    const limit = { data: { cap_cents: 1250 } };
+    expect((await member.api.post(path + '/billing/cap', limit)).ok()).toBeFalsy();
+    expect((await owner.api.post(path + '/billing/cap', limit)).status()).toBe(200);
+    expect(
+      (await (await owner.api.get(path + '/billing/invoices')).json()).cap_cents,
+    ).toBe(1250);
     await owner.api.delete(path + '/members/' + member.userId);
     const state = async () => (await owner.api.get(path + '/billing')).json();
     expect(await state()).toMatchObject({ seat_quantity: 2, pending_seat_quantity: 1 });

@@ -121,48 +121,7 @@ func TestBusinessSeatRenewal(t *testing.T) {
 			}
 			insertContract(t, app, subject, terms, anchor, firstClose, due)
 			seedOrgUsageRow(t, app, "usedirectorg001", org, testUserID, "model", 4700, due.Add(-time.Hour).Format("2006-01-02 15:04:05.000Z"))
-			var payment mollie.Payment
-			p := reviewPayments(t, app, func(w http.ResponseWriter, r *http.Request) {
-				switch r.URL.Path {
-				case "/mollie/payments":
-					if err := json.NewDecoder(r.Body).Decode(&payment); err != nil || payment.Amount != mollie.EUR(fee+700) {
-						t.Error("wrong recovery amount")
-						w.WriteHeader(400)
-						return
-					}
-					payment.ID = "tr_recovery"
-					payment.Mode = "test"
-					payment.Status = "open"
-					payment.Links.Checkout.Href = "http://" + r.Host + "/pay/tr_recovery"
-					_ = json.NewEncoder(w).Encode(payment)
-					return
-				case "/mollie/payments/tr_recovery":
-					payment.Status = "paid"
-					payment.PaidAt = today.Format(time.RFC3339)
-					_ = json.NewEncoder(w).Encode(payment)
-					return
-				case "/goodvat/transactions":
-					gross := goodvat.EUR(fee + 700)
-					doc := goodvat.Document{ID: "inv", Number: "1", Kind: "INVOICE", PDF: "http://" + r.Host + "/documents/inv", NetAmount: gross, TaxAmount: goodvat.EUR(0), TotalAmount: gross, TransactionID: "sale", TestMode: true}
-					_ = json.NewEncoder(w).Encode(goodvat.Sale{ID: "sale", ExternalID: payment.Metadata.Reference, TestMode: true, Currency: "EUR", Subtotal: gross, TotalTax: doc.TaxAmount, Total: gross, Documents: []goodvat.Document{doc}})
-					return
-				}
-				var cart goodvat.Cart
-				if err := json.NewDecoder(r.Body).Decode(&cart); err != nil || len(cart.Items) != 2 {
-					t.Error("expected two lines")
-					w.WriteHeader(400)
-					return
-				}
-				q := goodvat.Quote{InvoiceSubtotal: goodvat.EUR(fee + 700), TotalTax: goodvat.EUR(0), GrandTotal: goodvat.EUR(fee + 700)}
-				for i, line := range cart.Items {
-					n, _ := line.Amount.Cents()
-					if n != []int64{fee, 700}[i] {
-						t.Errorf("line %d: got %d cents", i, n)
-					}
-					q.LineItems = append(q.LineItems, goodvat.RatedLine{ID: line.ID, TaxAmount: goodvat.EUR(0), TotalAmountWithTax: line.Amount, ZeroTaxReason: "EXEMPT"})
-				}
-				_ = json.NewEncoder(w).Encode(q)
-			})
+			p := recoveryServer(t, app, fee, today)
 			if interval == "annual" {
 				if err := p.Run(); err != nil {
 					t.Fatal(err)
@@ -327,4 +286,50 @@ func TestPaymentReviewHolds(t *testing.T) {
 			}
 		})
 	}
+}
+
+// Verify both the next base fee and a seven-euro overage through recovery.
+func recoveryServer(t *testing.T, app *tests.TestApp, fee int64, today time.Time) *billing.Payments {
+	var payment mollie.Payment
+	return reviewPayments(t, app, func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/mollie/payments":
+			if err := json.NewDecoder(r.Body).Decode(&payment); err != nil || payment.Amount != mollie.EUR(fee+700) {
+				t.Error("wrong recovery amount")
+				w.WriteHeader(400)
+				return
+			}
+			payment.ID = "tr_recovery"
+			payment.Mode = "test"
+			payment.Status = "open"
+			payment.Links.Checkout.Href = "http://" + r.Host + "/pay/tr_recovery"
+			_ = json.NewEncoder(w).Encode(payment)
+			return
+		case "/mollie/payments/tr_recovery":
+			payment.Status = "paid"
+			payment.PaidAt = today.Format(time.RFC3339)
+			_ = json.NewEncoder(w).Encode(payment)
+			return
+		case "/goodvat/transactions":
+			gross := goodvat.EUR(fee + 700)
+			doc := goodvat.Document{ID: "inv", Number: "1", Kind: "INVOICE", PDF: "http://" + r.Host + "/documents/inv", NetAmount: gross, TaxAmount: goodvat.EUR(0), TotalAmount: gross, TransactionID: "sale", TestMode: true}
+			_ = json.NewEncoder(w).Encode(goodvat.Sale{ID: "sale", ExternalID: payment.Metadata.Reference, TestMode: true, Currency: "EUR", Subtotal: gross, TotalTax: doc.TaxAmount, Total: gross, Documents: []goodvat.Document{doc}})
+			return
+		}
+		var cart goodvat.Cart
+		if err := json.NewDecoder(r.Body).Decode(&cart); err != nil || len(cart.Items) != 2 {
+			t.Error("expected two lines")
+			w.WriteHeader(400)
+			return
+		}
+		q := goodvat.Quote{InvoiceSubtotal: goodvat.EUR(fee + 700), TotalTax: goodvat.EUR(0), GrandTotal: goodvat.EUR(fee + 700)}
+		for i, line := range cart.Items {
+			n, _ := line.Amount.Cents()
+			if n != []int64{fee, 700}[i] {
+				t.Errorf("line %d: got %d cents", i, n)
+			}
+			q.LineItems = append(q.LineItems, goodvat.RatedLine{ID: line.ID, TaxAmount: goodvat.EUR(0), TotalAmountWithTax: line.Amount, ZeroTaxReason: "EXEMPT"})
+		}
+		_ = json.NewEncoder(w).Encode(q)
+	})
 }
