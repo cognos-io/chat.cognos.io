@@ -144,7 +144,7 @@ type BillingInterval = 'monthly' | 'yearly';
         @if (!billing.checkoutEnabled()) {
           <p class="pricing__footer">{{ t('billing.pricing.paused') }}</p>
         }
-        @if (selected(); as plan) {
+        @if (billing.checkoutEnabled() && selected(); as plan) {
           <app-payment-panel
             [plan]="plan"
             [interval]="interval() === 'yearly' ? 'annual' : 'monthly'"

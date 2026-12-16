@@ -313,6 +313,7 @@
   },
   "billing": {
     "payments": {
+      "paused": "I nuovi pagamenti sono temporaneamente sospesi. Puoi continuare a consultare le tue fatture.",
       "review": "Il pagamento richiede una verifica. Contatta l’assistenza prima di pagare di nuovo.",
       "missing": "Aggiorna la carta prima del prossimo pagamento.",
       "choose": "Scegli {{ plan }}",
@@ -329,7 +330,7 @@
       "tax": "Imposta",
       "consent": "Autorizzo i pagamenti ricorrenti con carta per il piano e gli addebiti mensili per i consumi extra, imposte incluse.",
       "pending": "In attesa di conferma del pagamento.",
-      "docs": "Preparazione della fattura.",
+      "docs": "Preparazione della fattura o della nota di credito.",
       "retry": "Paga il saldo dovuto",
       "repair": "Cambia carta",
       "pdf": "Scarica",

@@ -487,3 +487,43 @@ test('a chargeback shows operator review without payment or retry controls', asy
   ).toHaveCount(0);
   await expect(page.getByText('Waiting for payment confirmation.')).toHaveCount(0);
 });
+
+test('a collection pause keeps invoices and cancellation available without a new payment', async ({
+  page,
+}) => {
+  await seedAuth(page, buildVaultFixture('user_pause', 'pause@example.com'));
+  await page.route(API + '/api/v1/billing', (r) =>
+    r.fulfill({
+      json: {
+        checkout_enabled: false,
+        collection_paused: true,
+        plan_type: 'pro',
+        status: 'active',
+        interval: 'monthly',
+      },
+    }),
+  );
+  await page.route(API + '/api/v1/billing/usage', (r) =>
+    r.fulfill({ json: usageJson }),
+  );
+  await page.route(API + '/api/v1/billing/invoices', (r) =>
+    r.fulfill({
+      json: {
+        collection_paused: true,
+        renewal: 1900000000,
+        reset: 1900000000,
+        repair: true,
+        invoices: [{ id: 'inv', kind: 'INVOICE', number: 'TEST-101', gross: 3900 }],
+      },
+    }),
+  );
+  await page.goto('/account/billing');
+  await expect(page.getByText(/New payments are temporarily paused/)).toBeVisible();
+  await expect(page.getByRole('button', { name: /Download TEST-101/ })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Stop renewal' })).toBeEnabled();
+  await expect(
+    page.getByRole('button', {
+      name: /Update card|Pay outstanding balance|Calculate tax/,
+    }),
+  ).toHaveCount(0);
+});

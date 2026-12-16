@@ -313,6 +313,7 @@
   },
   "billing": {
     "payments": {
+      "paused": "Los nuevos pagos están en pausa temporalmente. Puedes seguir consultando tus facturas.",
       "review": "Tenemos que revisar tu pago. Contacta con soporte antes de volver a pagar.",
       "missing": "Actualiza tu tarjeta antes del próximo pago.",
       "choose": "Elegir {{ plan }}",
@@ -329,7 +330,7 @@
       "tax": "Impuesto",
       "consent": "Autorizo los pagos periódicos con tarjeta por mi plan y los cargos mensuales por uso adicional, impuestos incluidos.",
       "pending": "Pendiente de confirmación del pago.",
-      "docs": "Preparando tu factura.",
+      "docs": "Estamos preparando tu factura o abono.",
       "retry": "Pagar saldo pendiente",
       "repair": "Cambiar tarjeta",
       "pdf": "Descargar",

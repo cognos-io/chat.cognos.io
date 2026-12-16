@@ -11,7 +11,7 @@
   </header>
 
   @if (billing(); as billing) {
-    @if (billing.checkout_enabled) {
+    @if (billing.checkout_enabled || billing.collection_paused) {
       <app-payment-panel [manage]="true" (historyRefreshed)="load()" />
     }
     <section class="pb__card pb__plan">

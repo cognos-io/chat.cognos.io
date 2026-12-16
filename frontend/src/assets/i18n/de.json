@@ -313,6 +313,7 @@
   },
   "billing": {
     "payments": {
+      "paused": "Neue Zahlungen sind vorübergehend pausiert. Du kannst deine Rechnungen weiterhin ansehen.",
       "review": "Deine Zahlung muss geprüft werden. Kontaktiere den Support vor einer weiteren Zahlung.",
       "missing": "Aktualisiere deine Karte vor der nächsten Zahlung.",
       "choose": "{{ plan }} wählen",
@@ -329,7 +330,7 @@
       "tax": "Steuer",
       "consent": "Ich erlaube wiederkehrende Kartenzahlungen für mein Abo und monatliche Zahlungen für Mehrverbrauch einschliesslich Steuern.",
       "pending": "Zahlungsbestätigung ausstehend.",
-      "docs": "Deine Rechnung wird erstellt.",
+      "docs": "Deine Rechnung oder Gutschrift wird erstellt.",
       "retry": "Offenen Betrag bezahlen",
       "repair": "Karte ändern",
       "pdf": "Herunterladen",

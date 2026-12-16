@@ -2,6 +2,9 @@
   @let key = 'billing.payments.';
   @let h = history();
   @if (manage()) {
+    @if (h?.collection_paused) {
+      <p role="status">{{ t(key + 'paused') }}</p>
+    }
     @if (h?.renewal) {
       <p>
         {{ t(key + (h?.cancelled ? 'ends' : 'renew')) }}
@@ -9,22 +12,27 @@
         {{ (h?.reset ?? 0) * 1000 | date: 'mediumDate' }}
       </p>
       <cog-button
-        [disabled]="busy() || !!h?.pending || !!h?.outstanding"
+        [disabled]="
+          busy() ||
+          !!h?.pending ||
+          !!h?.outstanding ||
+          (!!h?.cancelled && !!h?.collection_paused)
+        "
         (click)="act(h?.cancelled ? 'resume' : 'cancel')"
         >{{ t(key + (h?.cancelled ? 'resume' : 'cancel')) }}</cog-button
       >
     }
-    @if (h?.repair && !h?.outstanding) {
+    @if (h?.repair && !h?.outstanding && !h?.collection_paused) {
       <p role="status">{{ t(key + 'missing') }}</p>
     }
     @if (h?.review_required) {
       <p role="status">{{ t(key + 'review') }}</p>
     } @else if (h?.pending) {
       <p role="status">{{ t(key + 'pending') }}</p>
-      @if (h?.checkout_url) {
+      @if (h?.checkout_url && !h?.collection_paused) {
         <a [href]="h?.checkout_url">{{ t(key + 'go') }}</a>
       }
-    } @else if (h?.reset && !quote()) {
+    } @else if (h?.reset && !h?.collection_paused && !quote()) {
       <label
         ><input
           type="checkbox"
@@ -63,7 +71,11 @@
       t(key + 'refresh')
     }}</cog-button>
   }
-  @if (plan() && (!manage() || (h && !h.cancelled && !h.pending && !h.outstanding))) {
+  @if (
+    plan() &&
+    (!manage() ||
+      (h && !h.collection_paused && !h.cancelled && !h.pending && !h.outstanding))
+  ) {
     <h2>{{ t('billing.pricing.offers.' + plan() + '.title') }}</h2>
     <form (submit)="preview($event)" (input)="resetQuote()">
       <fieldset [disabled]="busy()">
