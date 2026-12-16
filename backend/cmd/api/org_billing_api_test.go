@@ -1,189 +1,21 @@
 package main
 
 import (
-	"context"
 	"io"
 	"net/http"
 	"strings"
-	"sync"
+
 	"testing"
 	"time"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"ganigeorgiev.com/pocketbase/pocketbase/tests"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/billing"
-	"github.com/cognos-io/chat.cognos.io/backend/internal/config"
-	"github.com/cognos-io/chat.cognos.io/backend/internal/paddle"
 )
 
 // ---------------------------------------------------------------------------
-// Fake Paddle client
+// Organisation fixtures
 // ---------------------------------------------------------------------------
-
-type fakeOrgPaddleClient struct {
-	mu                      sync.Mutex
-	checkoutURL             string
-	portalURL               string
-	checkoutRequest         paddle.CheckoutRequest
-	seatSubscriptionID      string
-	seatPriceID             string
-	seatQuantity            int
-	seatMode                string
-	seatError               error
-	seatQuantities          []int
-	seatCallStarted         chan struct{}
-	seatCallRelease         chan struct{}
-	cancelledSubscriptionID string
-	cancelError             error
-}
-
-func (f *fakeOrgPaddleClient) CreateCheckout(_ context.Context, req paddle.CheckoutRequest) (paddle.CheckoutResult, error) {
-	f.mu.Lock()
-	f.checkoutRequest = req
-	f.mu.Unlock()
-	return paddle.CheckoutResult{
-		TransactionID: "txn_fake",
-		CheckoutURL:   f.checkoutURL,
-		CustomerID:    "ctm_fake",
-	}, nil
-}
-
-func (f *fakeOrgPaddleClient) CancelSubscription(_ context.Context, subscriptionID string) error {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	f.cancelledSubscriptionID = subscriptionID
-	return f.cancelError
-}
-func (f *fakeOrgPaddleClient) ResumeSubscription(_ context.Context, _ string) error { return nil }
-
-func (f *fakeOrgPaddleClient) CreatePortalSession(_ context.Context, _ string, _ []string) (paddle.PortalSession, error) {
-	return paddle.PortalSession{OverviewURL: f.portalURL}, nil
-}
-
-func (f *fakeOrgPaddleClient) GetCard(_ context.Context, _ string) (*paddle.Card, error) {
-	return nil, nil
-}
-
-func (f *fakeOrgPaddleClient) ListInvoices(_ context.Context, _ string) ([]paddle.Invoice, error) {
-	return nil, nil
-}
-
-func (f *fakeOrgPaddleClient) GetTransactionCustomerID(_ context.Context, _ string) (string, error) {
-	return "", nil
-}
-
-func (f *fakeOrgPaddleClient) GetInvoicePDFURL(_ context.Context, _ string) (string, error) {
-	return "", nil
-}
-
-func (f *fakeOrgPaddleClient) ChangeSubscriptionPrice(_ context.Context, _, _, _ string) error {
-	return nil
-}
-
-func (f *fakeOrgPaddleClient) UpdateSubscriptionQuantity(
-	_ context.Context,
-	subscriptionID, priceID string,
-	quantity int,
-	prorationBillingMode string,
-) error {
-	f.mu.Lock()
-	f.seatSubscriptionID = subscriptionID
-	f.seatPriceID = priceID
-	f.seatQuantity = quantity
-	f.seatMode = prorationBillingMode
-	f.seatQuantities = append(f.seatQuantities, quantity)
-	started := f.seatCallStarted
-	release := f.seatCallRelease
-	err := f.seatError
-	f.mu.Unlock()
-
-	if started != nil {
-		started <- struct{}{}
-	}
-	if release != nil {
-		<-release
-	}
-	return err
-}
-
-func TestOrgBillingCheckoutUsesActiveMemberCount(t *testing.T) {
-	client := &fakeOrgPaddleClient{checkoutURL: "https://checkout.paddle.com/fake"}
-
-	scenario := tests.ApiScenario{
-		Name:            "checkout includes every active Organisation Seat",
-		Method:          http.MethodPost,
-		URL:             "/api/v1/orgs/orgbill00000061/billing/checkout",
-		ExpectedStatus:  http.StatusOK,
-		ExpectedContent: []string{`"checkout_url":"https://checkout.paddle.com/fake"`},
-		TestAppFactory: func(t testing.TB) *tests.TestApp {
-			return setupTestAppWithOrgBilling(t, client)
-		},
-		BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
-			seedOrganisation(t, app, "orgbill00000061", "Acme GmbH", "test1@example.com")
-			seedOrgMembership(t, app, "orgbill00000061", "test2@example.com", "member", false)
-			withRecordAuth("users", "test1@example.com")(t, app, e)
-		},
-		AfterTestFunc: func(t testing.TB, _ *tests.TestApp, _ *http.Response) {
-			client.mu.Lock()
-			defer client.mu.Unlock()
-			if client.checkoutRequest.Quantity != 3 {
-				t.Errorf("checkout quantity = %d, want 3 (minimum seats for 2 members)", client.checkoutRequest.Quantity)
-			}
-		},
-	}
-
-	scenario.Test(t)
-}
-
-func TestOrgBillingCheckoutEnforcesMinimumThreeSeats(t *testing.T) {
-	client := &fakeOrgPaddleClient{checkoutURL: "https://checkout.paddle.com/fake"}
-
-	scenario := tests.ApiScenario{
-		Name:            "checkout bills the three-seat minimum for a solo owner",
-		Method:          http.MethodPost,
-		URL:             "/api/v1/orgs/orgbill00000062/billing/checkout",
-		ExpectedStatus:  http.StatusOK,
-		ExpectedContent: []string{`"checkout_url":"https://checkout.paddle.com/fake"`},
-		TestAppFactory: func(t testing.TB) *tests.TestApp {
-			return setupTestAppWithOrgBilling(t, client)
-		},
-		BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
-			seedOrganisation(t, app, "orgbill00000062", "Solo Org", "test1@example.com")
-			withRecordAuth("users", "test1@example.com")(t, app, e)
-		},
-		AfterTestFunc: func(t testing.TB, _ *tests.TestApp, _ *http.Response) {
-			client.mu.Lock()
-			defer client.mu.Unlock()
-			if client.checkoutRequest.Quantity != 3 {
-				t.Errorf("checkout quantity = %d, want 3", client.checkoutRequest.Quantity)
-			}
-		},
-	}
-
-	scenario.Test(t)
-}
-
-func (f *fakeOrgPaddleClient) CreateOneTimeCharge(_ context.Context, _, _ string, _ int64, _ string) (string, error) {
-	return "", nil
-}
-
-// ---------------------------------------------------------------------------
-// Test helpers
-// ---------------------------------------------------------------------------
-
-func setupTestAppWithOrgBilling(t testing.TB, client paddle.Client) *tests.TestApp {
-	cfg := &config.APIConfig{
-		InfomaniakAPIKey:     "test-infomaniak-key",
-		InfomaniakProductID:  "test-product-id",
-		RequestyAPIKey:       "test-requesty-key",
-		MFATOTPEncryptionKey: testMFAKeyB64,
-		PaddlePriceOrgSeat:   "pri_org_seat_test",
-	}
-	return setupTestAppWithHookParams(t, appHookParams{
-		Config:       cfg,
-		PaddleClient: client,
-	})
-}
 
 func seedOrgBillingFields(t testing.TB, app *tests.TestApp, orgID string, fields map[string]any) {
 	t.Helper()
@@ -193,7 +25,7 @@ func seedOrgBillingFields(t testing.TB, app *tests.TestApp, orgID string, fields
 	}
 	record := core.NewRecord(collection)
 	record.Set("organisation", orgID)
-	record.Set("plan_type", "payg")
+	record.Set("plan_type", "business")
 	record.Set("seat_quantity", 1)
 	for k, v := range fields {
 		record.Set(k, v)
@@ -216,6 +48,7 @@ func seedOrgUsageRow(t testing.TB, app *tests.TestApp, id, orgID, userID, modelI
 	record.Set("event_id", id)
 	record.Set("type", "usage")
 	record.Set("model_id", modelID)
+	record.Set("currency", billing.Currency)
 	record.Set("amount_rappen", -costRappen)
 	record.Set("user_cost_rappen", costRappen)
 	record.Set("amount_microrappen", int64(-costRappen)*billing.MicroRappenPerRappen)
@@ -229,83 +62,6 @@ func seedOrgUsageRow(t testing.TB, app *tests.TestApp, id, orgID, userID, modelI
 // ---------------------------------------------------------------------------
 // Role-gate table tests
 // ---------------------------------------------------------------------------
-
-func TestOrgBillingCheckoutRoleGates(t *testing.T) {
-	t.Parallel()
-
-	client := &fakeOrgPaddleClient{checkoutURL: "https://checkout.paddle.com/fake"}
-
-	cases := []struct {
-		name       string
-		orgID      string
-		seed       func(t testing.TB, app *tests.TestApp, e *core.ServeEvent)
-		authEmail  string
-		wantStatus int
-		wantBody   string
-	}{
-		{
-			name:  "owner can checkout",
-			orgID: "orgbill00000001",
-			seed: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
-				seedOrganisation(t, app, "orgbill00000001", "Acme GmbH", "test1@example.com")
-			},
-			authEmail:  "test1@example.com",
-			wantStatus: http.StatusOK,
-			wantBody:   `"checkout_url":"https://checkout.paddle.com/fake"`,
-		},
-		{
-			name:  "admin cannot checkout",
-			orgID: "orgbill00000002",
-			seed: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
-				seedOrganisation(t, app, "orgbill00000002", "Acme GmbH", "test1@example.com")
-				seedOrgMembership(t, app, "orgbill00000002", "test2@example.com", "admin", false)
-			},
-			authEmail:  "test2@example.com",
-			wantStatus: http.StatusForbidden,
-		},
-		{
-			name:  "member cannot checkout",
-			orgID: "orgbill00000003",
-			seed: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
-				seedOrganisation(t, app, "orgbill00000003", "Acme GmbH", "test1@example.com")
-				seedOrgMembership(t, app, "orgbill00000003", "test2@example.com", "member", false)
-			},
-			authEmail:  "test2@example.com",
-			wantStatus: http.StatusForbidden,
-		},
-		{
-			name:  "non-member cannot checkout",
-			orgID: "orgbill00000004",
-			seed: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
-				seedOrganisation(t, app, "orgbill00000004", "Acme GmbH", "test1@example.com")
-			},
-			authEmail:  "test2@example.com",
-			wantStatus: http.StatusNotFound,
-		},
-	}
-
-	for _, c := range cases {
-		c := c
-		t.Run(c.name, func(t *testing.T) {
-			t.Parallel()
-			s := tests.ApiScenario{
-				Name:            c.name,
-				Method:          http.MethodPost,
-				URL:             "/api/v1/orgs/" + c.orgID + "/billing/checkout",
-				ExpectedStatus:  c.wantStatus,
-				ExpectedContent: []string{c.wantBody},
-				TestAppFactory: func(t testing.TB) *tests.TestApp {
-					return setupTestAppWithOrgBilling(t, client)
-				},
-				BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
-					c.seed(t, app, e)
-					withRecordAuth("users", c.authEmail)(t, app, e)
-				},
-			}
-			s.Test(t)
-		})
-	}
-}
 
 func TestOrgBillingGetRoleGates(t *testing.T) {
 	t.Parallel()
@@ -373,91 +129,6 @@ func TestOrgBillingGetRoleGates(t *testing.T) {
 				TestAppFactory:  setupTestApp,
 				BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
 					c.seed(t, app, e)
-					withRecordAuth("users", c.authEmail)(t, app, e)
-				},
-			}
-			s.Test(t)
-		})
-	}
-}
-
-func TestOrgBillingPortalRoleGates(t *testing.T) {
-	t.Parallel()
-
-	client := &fakeOrgPaddleClient{portalURL: "https://portal.paddle.com/fake"}
-
-	cases := []struct {
-		name       string
-		orgID      string
-		seed       func(t testing.TB, app *tests.TestApp, e *core.ServeEvent)
-		authEmail  string
-		wantStatus int
-		wantBody   string
-	}{
-		{
-			name:  "owner can open portal",
-			orgID: "orgbill00000031",
-			seed: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
-				seedOrganisation(t, app, "orgbill00000031", "Acme GmbH", "test1@example.com")
-			},
-			authEmail:  "test1@example.com",
-			wantStatus: http.StatusOK,
-			wantBody:   `"portal_url":"https://portal.paddle.com/fake"`,
-		},
-		{
-			name:  "admin cannot open portal",
-			orgID: "orgbill00000032",
-			seed: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
-				seedOrganisation(t, app, "orgbill00000032", "Acme GmbH", "test1@example.com")
-				seedOrgMembership(t, app, "orgbill00000032", "test2@example.com", "admin", false)
-			},
-			authEmail:  "test2@example.com",
-			wantStatus: http.StatusForbidden,
-		},
-		{
-			name:  "member cannot open portal",
-			orgID: "orgbill00000033",
-			seed: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
-				seedOrganisation(t, app, "orgbill00000033", "Acme GmbH", "test1@example.com")
-				seedOrgMembership(t, app, "orgbill00000033", "test2@example.com", "member", false)
-			},
-			authEmail:  "test2@example.com",
-			wantStatus: http.StatusForbidden,
-		},
-		{
-			name:  "non-member cannot open portal",
-			orgID: "orgbill00000034",
-			seed: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
-				seedOrganisation(t, app, "orgbill00000034", "Acme GmbH", "test1@example.com")
-			},
-			authEmail:  "test2@example.com",
-			wantStatus: http.StatusNotFound,
-		},
-	}
-
-	for _, c := range cases {
-		c := c
-		t.Run(c.name, func(t *testing.T) {
-			t.Parallel()
-			s := tests.ApiScenario{
-				Name:            c.name,
-				Method:          http.MethodGet,
-				URL:             "/api/v1/orgs/" + c.orgID + "/billing/portal",
-				ExpectedStatus:  c.wantStatus,
-				ExpectedContent: []string{c.wantBody},
-				TestAppFactory: func(t testing.TB) *tests.TestApp {
-					return setupTestAppWithOrgBilling(t, client)
-				},
-				BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
-					c.seed(t, app, e)
-
-					// Persist a Paddle customer so the portal handler finds one.
-					org, _ := app.FindRecordById("organisations", c.orgID)
-					if org != nil {
-						org.Set("paddle_customer_id", "ctm_org_test")
-						_ = app.Save(org)
-					}
-
 					withRecordAuth("users", c.authEmail)(t, app, e)
 				},
 			}
@@ -544,30 +215,6 @@ func TestOrgUsageRoleGates(t *testing.T) {
 // Behaviour tests
 // ---------------------------------------------------------------------------
 
-func TestOrgBillingCheckoutReturnsCheckoutURL(t *testing.T) {
-	t.Parallel()
-
-	client := &fakeOrgPaddleClient{checkoutURL: "https://checkout.paddle.com/fake"}
-
-	scenario := tests.ApiScenario{
-		Name:           "checkout returns a Paddle checkout URL",
-		Method:         http.MethodPost,
-		URL:            "/api/v1/orgs/orgbill00000051/billing/checkout",
-		ExpectedStatus: http.StatusOK,
-		ExpectedContent: []string{
-			`"checkout_url":"https://checkout.paddle.com/fake"`,
-		},
-		TestAppFactory: func(t testing.TB) *tests.TestApp {
-			return setupTestAppWithOrgBilling(t, client)
-		},
-		BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
-			seedOrganisation(t, app, "orgbill00000051", "Acme GmbH", "test1@example.com")
-			withRecordAuth("users", "test1@example.com")(t, app, e)
-		},
-	}
-	scenario.Test(t)
-}
-
 func TestOrgBillingGetComputesPooledUsageAndOverage(t *testing.T) {
 	t.Parallel()
 
@@ -577,11 +224,11 @@ func TestOrgBillingGetComputesPooledUsageAndOverage(t *testing.T) {
 		URL:            "/api/v1/orgs/orgbill00000052/billing",
 		ExpectedStatus: http.StatusOK,
 		ExpectedContent: []string{
-			`"plan_type":"payg"`,
+			`"plan_type":"business"`,
 			`"seat_quantity":2`,
-			`"floor_rappen":3000`,
+			`"allowance_cents":4000`,
 			`"pooled_usage_rappen":5200`,
-			`"projected_overage_rappen":2200`,
+			`"projected_overage_rappen":1200`,
 		},
 		TestAppFactory: setupTestApp,
 		BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
@@ -592,12 +239,12 @@ func TestOrgBillingGetComputesPooledUsageAndOverage(t *testing.T) {
 			cycleEnd := time.Date(2026, 7, 1, 0, 0, 0, 0, time.UTC)
 
 			seedOrgBillingFields(t, app, "orgbill00000052", map[string]any{
-				"plan_type":             "payg",
+				"plan_type":             "business",
 				"seat_quantity":         2,
 				"pending_seat_quantity": 0,
 				"past_due":              false,
-				"paddle_cycle_start_at": cycleStart,
-				"paddle_cycle_end_at":   cycleEnd,
+				"cycle_start_at":        cycleStart,
+				"cycle_end_at":          cycleEnd,
 			})
 
 			// 3000 + 2200 = 5200 rappen pooled.
@@ -646,8 +293,8 @@ func TestOrgUsageAggregatesPerMember(t *testing.T) {
 			cycleEnd := time.Date(2026, 7, 1, 0, 0, 0, 0, time.UTC)
 
 			seedOrgBillingFields(t, app, "orgbill00000053", map[string]any{
-				"paddle_cycle_start_at": cycleStart,
-				"paddle_cycle_end_at":   cycleEnd,
+				"cycle_start_at": cycleStart,
+				"cycle_end_at":   cycleEnd,
 			})
 
 			// Member 1 (owner): 2 completions, model-a (2000) + model-c (1000) = 3000 rappen.
@@ -675,4 +322,22 @@ func TestOrgUsageAggregatesPerMember(t *testing.T) {
 		},
 	}
 	scenario.Test(t)
+}
+
+func TestPaymentOwnerOnly(t *testing.T) {
+	for _, role := range []string{"admin", "member"} {
+		for _, action := range []string{"quote", "checkout", "retry", "repair", "cancel", "resume", "refund-request", "cap", "invoices", "invoices/doc/pdf"} {
+			method := http.MethodPost
+			if strings.HasPrefix(action, "invoices") {
+				method = http.MethodGet
+			}
+			const id = "orgbill00000025"
+			scenario := tests.ApiScenario{Name: role + " denied " + action, Method: method, URL: "/api/v1/orgs/" + id + "/billing/" + action, ExpectedStatus: http.StatusForbidden, ExpectedContent: []string{"Only the Owner"}, TestAppFactory: setupTestApp, BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
+				seedOrganisation(t, app, id, "Acme GmbH", "test1@example.com")
+				seedOrgMembership(t, app, id, "test2@example.com", role, false)
+				withRecordAuth("users", "test2@example.com")(t, app, e)
+			}}
+			scenario.Test(t)
+		}
+	}
 }

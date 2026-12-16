@@ -119,8 +119,8 @@ const maxContextSummaryChars = 12000
 type CompleteBillingRestriction struct {
 	Error            string   `json:"error"`
 	Message          string   `json:"message"`
-	BalanceCHF       *float64 `json:"balance_chf,omitempty"`
-	EstimatedCostCHF *float64 `json:"estimated_cost_chf,omitempty"`
+	BalanceEUR       *float64 `json:"balance_eur,omitempty"`
+	EstimatedCostEUR *float64 `json:"estimated_cost_eur,omitempty"`
 	NextStep         string   `json:"next_step,omitempty"`
 
 	// Org-gate fields, present only on ORG_* restrictions. `message` stays
@@ -146,7 +146,7 @@ type usageResponse struct {
 	CacheReadInputTokens     int64   `json:"cache_read_input_tokens"`
 	ReasoningTokens          int64   `json:"reasoning_tokens"`
 	CostUSD                  float64 `json:"cost_usd"`
-	CostCHF                  float64 `json:"cost_chf"`
+	CostEUR                  float64 `json:"cost_eur"`
 	CostRappen               int64   `json:"cost_rappen"`
 	UsedProviderCost         bool    `json:"used_provider_cost"`
 }
@@ -336,6 +336,11 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 		if req.PersonaID == "" {
 			return apis.NewBadRequestError("Persona ID is required", nil)
 		}
+		if params.App != nil {
+			if err := requireEditable(params.App, owner.ID, req.PersonaID, true); err != nil {
+				return err
+			}
+		}
 		if req.SystemPrompt == "" {
 			return apis.NewBadRequestError("System prompt is required", nil)
 		}
@@ -460,7 +465,7 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 		// what we estimated — making the gate honest with no overspend risk. The
 		// ceiling is plan-aware (refined once billing state is known below); the
 		// baseline is conservative when billing is metered, generous otherwise.
-		basePlan := billing.PlanTypeUnlimited
+		basePlan := billing.PlanTypePro
 		if params.BillingStateRepo != nil && params.BillingService != nil {
 			basePlan = billing.PlanTypeTrial
 		}
@@ -535,6 +540,8 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 		// Project — the Organisation. Post-completion usage recording
 		// attributes to this subject.
 		billingSubject := billing.UserSubject(owner.ID)
+		var hold *billing.Hold
+		usdToEURRate := completionUSDToEURRate(params)
 
 		if params.CompleteBillingGate != nil {
 			restriction, err := params.CompleteBillingGate(owner, model, req)
@@ -577,10 +584,23 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 					InputTokens:  estimatedInputTokens,
 					OutputTokens: int64(effectiveMaxOutput),
 					SearchCount:  estimatedSearchCount,
-				}, completionUSDToCHFRate(params))
+				}, usdToEURRate)
 				if restriction := params.BillingService.EvaluateAccess(state, estimatedCost.CostMicroRappen); restriction != nil {
-					return e.JSON(http.StatusPaymentRequired, completeBillingRestrictionResponse(*restriction, estimatedCost.CostCHF))
+					return e.JSON(http.StatusPaymentRequired, completeBillingRestrictionResponse(*restriction, estimatedCost.CostEUR))
 				}
+				bound := params.BillingService.TextBound(model, effectiveMaxOutput, usdToEURRate)
+				if enableWebSearch {
+					bound = 0
+				}
+				var denied *billing.AccessRestriction
+				hold, denied, err = billing.Reserve(params.App, billingSubject, bound)
+				if err != nil {
+					return apis.NewApiError(503, "Unable to reserve usage.", err)
+				}
+				if denied != nil {
+					return e.JSON(http.StatusPaymentRequired, completeBillingRestrictionResponse(*denied, 0))
+				}
+				defer hold.Release()
 				billingState = &state
 			}
 		}
@@ -785,7 +805,6 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 			}
 		}
 
-		usdToCHFRate := completionUSDToCHFRate(params)
 		eventID := uuid.NewString()
 
 		costBreakdown := params.BillingService.CalculateCost(model, billing.Usage{
@@ -795,8 +814,9 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 			CacheReadInputTokens:     gatewayResp.Usage.CacheReadInputTokens,
 			ProviderCostUSD:          gatewayResp.Usage.ProviderCostUSD,
 			SearchCount:              int64(gatewayResp.Usage.SearchCount),
-		}, usdToCHFRate)
+		}, usdToEURRate)
 
+		hold.Limit(&costBreakdown, usdToEURRate)
 		if billingState != nil {
 			if params.BillingLedgerRepo != nil {
 				usageRecord := params.BillingService.BuildUsageRecord(*billingState, billing.BuildUsageRecordInput{
@@ -807,11 +827,12 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 					EventID:        eventID,
 					ModelID:        model.ID,
 					Cost:           costBreakdown,
-					FXRateUSDCHF:   usdToCHFRate,
+					FXRateUSDEUR:   usdToEURRate,
 					InputTokens:    gatewayResp.Usage.InputTokens,
 					OutputTokens:   gatewayResp.Usage.OutputTokens,
 					SearchCount:    int64(gatewayResp.Usage.SearchCount),
 				})
+				usageRecord.Hold = hold
 				if err := params.BillingLedgerRepo.RecordUsage(usageRecord); err != nil {
 					params.Logger.Error("failed to record billing usage", "err", err)
 				}
@@ -830,7 +851,7 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 					Model:         model,
 					PrivacyTier:   userTier,
 					Cost:          costBreakdown,
-					FXRateUSDCHF:  usdToCHFRate,
+					FXRateUSDEUR:  usdToEURRate,
 					LatencyMS:     time.Since(gatewayStartedAt).Milliseconds(),
 				})
 				if err := params.UsageEmitter.Emit(usageEvent); err != nil {
@@ -858,7 +879,7 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 				CacheReadInputTokens:     costBreakdown.CacheReadInputTokens,
 				ReasoningTokens:          gatewayResp.Usage.ReasoningTokens,
 				CostUSD:                  costBreakdown.CostUSD,
-				CostCHF:                  costBreakdown.CostCHF,
+				CostEUR:                  costBreakdown.CostEUR,
 				CostRappen:               costBreakdown.CostRappen,
 				UsedProviderCost:         costBreakdown.UsedProviderCost,
 			},
@@ -1138,9 +1159,9 @@ func setCompleteStreamHeaders(e *core.RequestEvent) {
 	e.Response.Header().Set("X-Accel-Buffering", "no")
 }
 
-func completionUSDToCHFRate(params CompleteHandlerParams) float64 {
+func completionUSDToEURRate(params CompleteHandlerParams) float64 {
 	if params.FXRateProvider != nil {
-		return params.FXRateProvider.USDToCHF()
+		return params.FXRateProvider.USDToEUR()
 	}
 	return 1
 }
@@ -1158,7 +1179,7 @@ const (
 // (pay-as-you-go and unlimited) get the higher cap.
 func outputCapForPlan(plan billing.PlanType) int {
 	switch plan {
-	case billing.PlanTypePayG, billing.PlanTypeUnlimited:
+	case billing.PlanTypePersonal, billing.PlanTypePro, billing.PlanTypeBusiness, billing.PlanTypePayG, billing.PlanTypeUnlimited:
 		return paidMaxOutputTokens
 	default:
 		return defaultMaxOutputTokens
@@ -1282,7 +1303,7 @@ func estimatePromptInputTokens(
 
 func completeBillingRestrictionResponse(
 	restriction billing.AccessRestriction,
-	estimatedCostCHF float64,
+	estimatedCostEUR float64,
 ) CompleteBillingRestriction {
 	response := CompleteBillingRestriction{
 		Error:    restriction.Error,
@@ -1290,14 +1311,14 @@ func completeBillingRestrictionResponse(
 		NextStep: restriction.NextStep,
 	}
 	if restriction.BalanceRappen != nil {
-		balanceCHF := float64(*restriction.BalanceRappen) / 100
-		response.BalanceCHF = &balanceCHF
+		balanceEUR := float64(*restriction.BalanceRappen) / 100
+		response.BalanceEUR = &balanceEUR
 	}
 	if restriction.EstimatedCostRappen != nil {
-		costCHF := float64(*restriction.EstimatedCostRappen) / 100
-		response.EstimatedCostCHF = &costCHF
-	} else if estimatedCostCHF > 0 {
-		response.EstimatedCostCHF = &estimatedCostCHF
+		costEUR := float64(*restriction.EstimatedCostRappen) / 100
+		response.EstimatedCostEUR = &costEUR
+	} else if estimatedCostEUR > 0 {
+		response.EstimatedCostEUR = &estimatedCostEUR
 	}
 	response.OrganisationID = restriction.OrganisationID
 	response.OrganisationName = restriction.OrganisationName

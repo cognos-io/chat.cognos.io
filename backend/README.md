@@ -35,7 +35,7 @@ override. Configuration precedence is:
 2. `COGNOS_*` environment variables
 3. `COGNOS_*_FILE` secret files for supported secrets
 
-Keep local configuration in ignored files. Prefer secret-file settings for Provider, Paddle and MFA
+Keep local configuration in ignored files. Prefer secret-file settings for Provider, Mollie and MFA
 keys. Never log configuration values, prompts, Message content, filenames, URLs returned by web
 search, key material or Provider payloads.
 

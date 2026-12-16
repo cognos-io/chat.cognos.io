@@ -4,6 +4,9 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Model } from '@app/interfaces/model';
+import { BillingService } from '@app/services/billing.service';
+import { OrgBillingContextService } from '@app/services/org-billing-context.service';
+import { OrganisationService } from '@app/services/organisation.service';
 
 import { ComposerToolsService } from './composer-tools.service';
 import { ModelService } from './model.service';
@@ -40,6 +43,9 @@ function makeModel(overrides: Partial<Model>): Model {
 
 function setup(options: {
   selected: Model;
+  documents?: boolean;
+  business?: boolean;
+  blocked?: boolean;
   list: Model[];
   // Optional resolver so a test can model ModelService's capability-aware
   // selection: setActiveCapability swaps the selected model for the context.
@@ -55,6 +61,18 @@ function setup(options: {
   TestBed.configureTestingModule({
     providers: [
       ComposerToolsService,
+      {
+        provide: OrgBillingContextService,
+        useValue: { orgWorkspaceWritesBlocked: signal(options.blocked ?? false) },
+      },
+      {
+        provide: BillingService,
+        useValue: { entitlements: signal({ documents: options.documents ?? true }) },
+      },
+      {
+        provide: OrganisationService,
+        useValue: { isOrgWorkspace: signal(options.business ?? false) },
+      },
       {
         provide: ModelService,
         useValue: {
@@ -88,6 +106,33 @@ describe('ComposerToolsService', () => {
     supportsImageGeneration: true,
   });
 
+  it('keeps the guided document tool off for Personal even after a toggle', () => {
+    const { service } = setup({
+      selected: textModel,
+      list: [textModel],
+      documents: false,
+    });
+    service.setDocuments(true);
+    expect(service.documentsEnabled()).toBe(false);
+  });
+  it('includes the guided document tool in the Business workspace', () => {
+    const { service } = setup({
+      selected: textModel,
+      list: [textModel],
+      documents: false,
+      business: true,
+    });
+    expect(service.documentsEnabled()).toBe(true);
+  });
+  it('does not carry Pro tools into a blocked Organisation', () => {
+    const { service } = setup({
+      selected: textModel,
+      list: [textModel],
+      business: true,
+      blocked: true,
+    });
+    expect(service.documentsEnabled()).toBe(false);
+  });
   it('toggles image generation off by default', () => {
     const { service } = setup({ selected: textModel, list: [textModel] });
     expect(service.imageGenerationEnabled()).toBe(false);

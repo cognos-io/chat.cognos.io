@@ -17,7 +17,7 @@ import {
 // asserted; checks that must not abort the walk use expect.soft so one broken
 // step still leaves the rest of the journey inspected (the test still fails).
 //
-// The e2e stack has no Paddle: org activation is seeded straight into the
+// The e2e stack has no external checkout: org activation is seeded straight into the
 // locked org_billing collection via the e2e superuser (persona-helpers).
 
 test.describe('persona walkthrough: Sophie — team lead / org Owner', () => {
@@ -62,11 +62,11 @@ test.describe('persona walkthrough: Sophie — team lead / org Owner', () => {
       await expect(
         page.getByRole('heading', { name: `${ORG_NAME} is ready` }),
       ).toBeVisible();
-      await expect(
-        page.getByText(/your organisation will be active once checkout completes/i),
-      ).toBeVisible();
-      const actions = page.getByRole('button', { name: 'Add payment method' });
-      await expect(actions).toHaveCount(1);
+      await expect(page.getByText(/€55 per seat per month/i)).toBeVisible();
+      const actions = page.getByRole('button', {
+        name: 'Calculate tax',
+      });
+      await expect(actions).toBeEnabled();
       await expectNoRawI18nKeys(page, 'org created → checkout step');
       await shot('org-created-checkout-step');
     });
@@ -139,45 +139,44 @@ test.describe('persona walkthrough: Sophie — team lead / org Owner', () => {
 
       if (adminAvailable) {
         // ----------------------------------------------------------------
-        await test.step('billing tab shows the inactive state with ONE actionable step', async () => {
+        await test.step('billing tab can quote an inactive Organisation', async () => {
           await adminTabs.getByRole('button', { name: 'Billing & usage' }).click();
 
-          await expect(page.getByText('Inactive', { exact: true })).toBeVisible();
           await expect(
-            page.getByText(
-              'This Organisation has no active billing. Add a payment method to enable full access.',
-            ),
+            page.getByText('Inactive', { exact: true }).first(),
           ).toBeVisible();
-          // Exactly one actionable step for the Owner (persona: "one
-          // actionable step — update payment method; never a sales call").
           await expect(
-            page.getByRole('button', { name: 'Add payment method' }),
-          ).toHaveCount(1);
+            page.getByRole('button', { name: 'Calculate tax' }),
+          ).toBeEnabled();
           await expectNoRawI18nKeys(page, 'billing tab (inactive)');
           await shot('billing-inactive');
         });
 
         // ----------------------------------------------------------------
-        await test.step('activate billing (seeded webhook) → seats/floor/cycle/projection panel', async () => {
-          await upsertOrgBilling(orgId, { planType: 'payg', seats: 1 });
+        await test.step('activate billing (seeded fixture) → seats/allowance/cycle/projection panel', async () => {
+          await upsertOrgBilling(orgId, { planType: 'business', seats: 1 });
           await page.reload();
           await adminTabs.getByRole('button', { name: 'Billing & usage' }).click();
 
           await expect(page.getByText('Active', { exact: true })).toBeVisible();
 
-          // High information density where it matters: seats, cycle, floor,
+          // High information density where it matters: seats, cycle, allowance,
           // usage so far, projection before cycle close (friction #4).
-          await expect(page.getByText('Seats', { exact: true })).toBeVisible();
-          await expect(page.getByText('CHF 15 per seat per month')).toBeVisible();
+          await expect(
+            page.getByRole('term').filter({ hasText: /^Seats$/ }),
+          ).toBeVisible();
+          await expect(page.getByText(/€55 per seat per month/)).toBeVisible();
           await expect(page.getByText('Current cycle', { exact: true })).toBeVisible();
-          await expect(page.getByText('Floor', { exact: true })).toBeVisible();
+          await expect(
+            page.getByText('Monthly allowance', { exact: true }),
+          ).toBeVisible();
           await expect(page.getByText('Usage so far', { exact: true })).toBeVisible();
-          // 1 seat → CHF 15.00 floor, nothing used yet.
-          await expect(page.getByText('CHF 15.00', { exact: true })).toBeVisible();
-          await expect(page.getByText('CHF 0.00', { exact: true })).toBeVisible();
+          // 1 seat → €20.00 allowance, nothing used yet.
+          await expect(page.getByText('€20.00', { exact: true })).toBeVisible();
+          await expect(page.getByText('€0.00', { exact: true })).toBeVisible();
           // The projected-overage element is always present pre-close.
           await expect(page.getByTestId('org-overage')).toBeVisible();
-          await expect(page.getByText(/remaining under the floor/)).toBeVisible();
+          await expect(page.getByText(/of shared usage remaining/)).toBeVisible();
 
           // Friction #3: the dashboard must SAY it is metadata-only.
           await expect(
@@ -278,6 +277,7 @@ test.describe('persona walkthrough: Sophie — team lead / org Owner', () => {
             );
             expect(inviteRes.ok(), `invite: ${inviteRes.status()}`).toBe(true);
             const { token } = (await inviteRes.json()) as { token: string };
+            await upsertOrgBilling(orgId, { planType: 'business', seats: 2 });
             const acceptRes = await associate.api.post('/api/v1/org-invites/accept', {
               data: { token },
             });
@@ -372,7 +372,7 @@ test.describe('persona walkthrough: Sophie — team lead / org Owner', () => {
         });
         // Billing still gets activated so the rest of the journey (workspace
         // switching, org project attribution) stays representative.
-        await upsertOrgBilling(orgId, { planType: 'payg', seats: 1 });
+        await upsertOrgBilling(orgId, { planType: 'business', seats: 1 });
       }
 
       // ------------------------------------------------------------------

@@ -311,6 +311,61 @@
     }
   },
   "billing": {
+    "payments": {
+      "personalCap": "Limite di spesa personale",
+      "poolCap": "Limite di spesa condiviso",
+      "capHelp": "Il limite mensile riguarda l’uso extra prima delle imposte. Imposta 0 per evitare costi extra. Il limite blocca immagini, ricerche web e richieste senza costo massimo noto.",
+      "noCap": "L’uso extra viene fatturato senza limite.",
+      "currentCap": "Spesa extra massima di {{amount}} al mese.",
+      "capLabel": "Limite mensile per l’uso extra (EUR)",
+      "capInvalid": "Inserisci da 0 a 10 milioni con al massimo due decimali.",
+      "capSave": "Salva limite",
+      "capRemove": "Rimuovi limite",
+      "switch": "Passa a Personal",
+      "monthlyChange": "Mantieni Pro fino al {{date}}, poi paghi {{price}} al mese più imposte per Personal.",
+      "annualChange": "Mantieni Pro fino al {{date}}, poi paghi {{price}} all’anno più imposte per Personal.",
+      "keepHelp": "Mantieni attivi fino a tre progetti personali e tre personas personalizzate. Puoi leggere, esportare o eliminare gli altri. Un posto Business attivo mantiene disponibili tutte le personas.",
+      "projects": "Scegli tre progetti",
+      "personas": "Scegli tre personas",
+      "schedule": "Programma il cambio",
+      "planned": "Personal inizia il {{date}}. Se interrompi il rinnovo, annulli il cambio.",
+      "undo": "Mantieni Pro",
+      "modify": "Rivedi la selezione",
+      "saveChoice": "Salva selezione",
+      "readOnly": "Sola lettura con questo piano",
+      "capBlocked": "Questa richiesta potrebbe superare il limite mensile. Prova un modello meno costoso o controlla la fatturazione.",
+      "unbounded": "Il limite blocca le richieste senza costo massimo noto. Prova con il testo senza ricerca web.",
+      "closing": "Fatturazione mensile in corso. Riprova tra poco.",
+      "paused": "I nuovi pagamenti sono temporaneamente sospesi. Puoi continuare a consultare le tue fatture.",
+      "review": "Il pagamento richiede una verifica. Contatta l’assistenza prima di pagare di nuovo.",
+      "missing": "Aggiorna la carta prima del prossimo pagamento.",
+      "choose": "Scegli {{ plan }}",
+      "name": "Intestatario della fattura",
+      "country": "Codice Paese (3 lettere)",
+      "street": "Via",
+      "city": "Località",
+      "postal_code": "Codice postale",
+      "region": "Regione (facoltativa)",
+      "tax_id": "Partita IVA (facoltativa)",
+      "calculate": "Calcola imposta",
+      "go": "Continua su Mollie",
+      "net": "Netto",
+      "tax": "Imposta",
+      "consent": "Autorizzo i pagamenti ricorrenti con carta per il piano e gli addebiti mensili per i consumi extra, imposte incluse.",
+      "pending": "In attesa di conferma del pagamento.",
+      "docs": "Preparazione della fattura o della nota di credito.",
+      "retry": "Paga il saldo dovuto",
+      "repair": "Cambia carta",
+      "pdf": "Scarica",
+      "refresh": "Aggiorna pagamenti",
+      "renew": "Rinnovo il",
+      "ends": "Scade il",
+      "reset": "Il credito si rinnova il",
+      "cancel": "Annulla rinnovo",
+      "resume": "Riattiva rinnovo",
+      "inactive": "Inattivo",
+      "error": "Controlla i dati e lo stato del pagamento prima di riprovare."
+    },
     "lock": {
       "body": "Le tue chat restano cifrate e leggibili. Scegli un piano per ricominciare a inviare messaggi.",
       "choosePlan": "Scegli un piano",
@@ -318,14 +373,14 @@
       "titleTrialUsedUp": "I tuoi crediti di prova sono esauriti"
     },
     "pastDue": {
-      "body": "Aggiorna la tua carta per mantenere il piano — il tuo accesso continua per ora.",
+      "body": "L’invio è sospeso finché il problema di pagamento non viene risolto.",
       "title": "Non siamo riusciti ad addebitare il tuo ultimo pagamento",
-      "updateCard": "Aggiorna carta"
+      "updateCard": "Verifica pagamento"
     },
     "paygSoftAlert": {
-      "body": "Hai raggiunto il tuo minimo mensile di {{ min }}. L'uso oltre viene aggiunto automaticamente alla prossima fattura — puoi continuare a chattare.",
+      "body": "{{ min }} al mese inclusi. Il saldo inutilizzato scade. Il credito si rinnova ogni mese. L’utilizzo extra viene addebitato automaticamente ogni mese, anche con i piani annuali. Prezzi IVA esclusa.",
       "gotIt": "Ho capito",
-      "title": "Hai raggiunto il tuo minimo mensile"
+      "title": "Hai esaurito il credito mensile."
     },
     "plan": {
       "actions": {
@@ -344,9 +399,7 @@
       "blurb": {
         "cancelsSoon": "Il tuo piano è impostato per essere disdetto. Continua a funzionare fino alla fine del periodo.",
         "inactive": "Le tue chat restano cifrate e leggibili. Scegli un piano per ricominciare a inviare messaggi.",
-        "payg": "Paghi per ciò che usi su qualsiasi modello. La tua fattura mensile è di almeno CHF 15; il consumo oltre viene fatturato automaticamente.",
-        "trial": "Sei nella prova gratuita. Scegli un piano per continuare a inviare una volta esaurita.",
-        "unlimited": "Messaggi illimitati su tutti i modelli Cognos, con potenza di calcolo prioritaria."
+        "trial": "Sei nella prova gratuita. Scegli un piano per continuare a inviare una volta esaurita."
       },
       "breadcrumbs": {
         "planBilling": "Piano e fatturazione",
@@ -355,7 +408,7 @@
       "dateHeading": {
         "accessUntil": "Accesso fino al",
         "ended": "Terminato",
-        "nextMinCharge": "Prossimo addebito minimo",
+        "nextMinCharge": "Rinnovo",
         "renews": "Si rinnova",
         "retrying": "Nuovo tentativo di pagamento",
         "trial": "Prova"
@@ -374,29 +427,28 @@
       },
       "invoices": {
         "downloadPdf": "Scarica fattura PDF",
-        "foot": "Le fatture e le ricevute IVA sono emesse da Paddle.com Market Ltd, il nostro rivenditore ufficiale.",
+        "foot": "Contatta l’assistenza per domande sulla fatturazione.",
         "invoiceLabel": "Fattura {{ number }}",
-        "note": "Le tue fatture e ricevute IVA sono disponibili nel tuo portale Paddle.",
-        "openPortal": "Apri il portale Paddle",
+        "note": "Contatta l’assistenza per domande sulla fatturazione.",
         "title": "Fatture"
       },
       "names": {
         "none": "Nessun piano",
-        "payg": "Pay as you go",
         "trial": "Prova",
-        "unlimited": "Unlimited"
+        "personal": "Personal",
+        "pro": "Pro",
+        "business": "Business"
       },
       "payment": {
         "card": "Carta",
         "expires": "Scade {{ expiry }}",
         "noCard": "Nessuna carta disponibile",
-        "note": "La fatturazione è gestita da Paddle, il nostro fornitore di pagamenti. Memorizziamo un token, mai il numero della tua carta.",
+        "note": "Contatta l’assistenza per domande sulla fatturazione.",
         "title": "Metodo di pagamento",
         "update": "Aggiorna"
       },
       "price": {
         "perMonth": "{{ price }} / mese",
-        "perMonthMin": "{{ price }} / mese min.",
         "perYear": "{{ price }} / anno"
       },
       "refundSent": "Richiesta di rimborso inviata — ti contatteremo.",
@@ -415,12 +467,14 @@
         "messagesSince": "messaggi dal {{ date }}",
         "noLimit": "Nessun limite",
         "noneRecorded": "Nessun utilizzo registrato finora in questo periodo.",
-        "notePayg": "La tua fattura mensile è di almeno {{ min }}. Il consumo oltre viene conteggiato in base all'uso dei token e aggiunto automaticamente alla tua prossima fattura.",
-        "noteUnlimited": "Unlimited copre il normale uso individuale — il calcolo viene misurato internamente solo per mantenere il servizio equo.",
-        "spentSince": "speso dal {{ date }} · CHF 15 minimo",
+        "notePayg": "Il credito si rinnova ogni mese. L’utilizzo extra viene addebitato automaticamente ogni mese, anche con i piani annuali. Prezzi IVA esclusa.",
+        "noteUnlimited": "L’utilizzo mensile viene registrato per ogni spazio di lavoro.",
+        "spentSince": "Utilizzo dal {{ date }}",
         "title": "Utilizzo di questo periodo",
-        "overMinimum": "{{ overage }} oltre il tuo minimo di {{ min }} verranno aggiunti automaticamente alla tua prossima fattura.",
-        "underMinimum": "Coperto dal tuo minimo mensile di {{ min }} — niente altro da pagare in questo ciclo."
+        "overMinimum": "L’eccedenza di {{ overage }} oltre i {{ min }} inclusi sarà addebitata automaticamente.",
+        "underMinimum": "Il credito copre questo utilizzo. {{ min }} al mese inclusi. Il saldo inutilizzato scade.",
+        "reset": "Il credito si rinnova il {{ date }}",
+        "nearLimit": "Hai utilizzato il {{ percent }}% del credito mensile."
       }
     },
     "pricing": {
@@ -446,7 +500,7 @@
       "back": "Torna alle tue chat",
       "footer": {
         "link": "Parla con noi",
-        "text": "Prezzi in CHF, IVA aggiunta al pagamento. Domande su un piano?"
+        "text": "Prezzi in EUR più IVA applicabile."
       },
       "guarantee": {
         "body": "Non fa per te? Disdici quando vuoi — il tuo piano resta attivo fino alla fine del periodo pagato. Chiedi un rimborso entro 14 giorni da un pagamento e te lo rimborsiamo per intero.",
@@ -455,45 +509,55 @@
       "intervalAria": "Intervallo di fatturazione",
       "monthly": "Mensile",
       "monthsFree": "2 mesi gratis",
-      "payg": {
-        "blurb": "Paghi per ciò che usi su qualsiasi modello. La tua fattura mensile è di almeno CHF 15; il consumo oltre viene fatturato automaticamente.",
-        "cta": "Inizia con Pay as you go",
-        "features": {
-          "everyModel": "Funziona con ogni modello e skill",
-          "noCommitment": "Nessun impegno annuale",
-          "overageAuto": "Il consumo oltre CHF 15 viene fatturato automaticamente",
-          "payForUse": "Paghi solo per ciò che usi davvero"
-        },
-        "fine": "Il consumo viene misurato per messaggio. Ogni mese paghi CHF 15 o il tuo consumo effettivo, a seconda di quale sia maggiore.",
-        "name": "Pay as you go",
-        "priceNote": "Fatturato mensilmente · disdici quando vuoi",
-        "tag": "Flessibile",
-        "unit": "/ mese min."
-      },
       "status": {
         "sendingPaused": "Invio in pausa",
         "trialUsedUp": "Crediti di prova esauriti"
       },
-      "subtitle": "Le tue chat di prova sono ancora qui e completamente leggibili. Scegli un piano per inviare nuovi messaggi — stessa crittografia, stessa privacy.",
+      "subtitle": "La stessa privacy per tutti i piani. Con la fatturazione annuale hai due mesi gratis.",
       "title": "Continua, in privato",
-      "unlimited": {
-        "blurb": "Messaggi illimitati su tutti i modelli Cognos, con potenza di calcolo prioritaria.",
-        "cta": "Passa a Unlimited",
-        "features": {
-          "cancel": "Disdici quando vuoi — funziona fino alla fine del periodo",
-          "priority": "Calcolo prioritario su ogni modello",
-          "skills": "Tutte le skill, libreria di prompt e condivisione",
-          "unlimited": "Messaggi illimitati su ogni modello"
+      "yearly": "Annuale",
+      "offers": {
+        "personal": {
+          "title": "Personal",
+          "tagline": "Conversazioni quotidiane",
+          "items": {
+            "0": "10 € di utilizzo inclusi al mese",
+            "1": "3 progetti personali e 3 profili personalizzati",
+            "2": "Memoria personale, ricerca web e generazione di immagini"
+          },
+          "period": "al mese",
+          "annual": "all’anno"
         },
-        "fine": "Si applica un uso corretto",
-        "name": "Unlimited",
-        "perMonth": "/ mese",
-        "perYear": "/ anno",
-        "savesMonthly": "{{ yearly }}/anno ti fa risparmiare {{ saving }}",
-        "savesYearly": "Due mesi gratis rispetto al mensile",
-        "tag": "Consigliato"
+        "pro": {
+          "title": "Pro",
+          "tagline": "Attività ricorrenti",
+          "items": {
+            "0": "15 € di utilizzo inclusi al mese",
+            "1": "Nessun limite a progetti e profili personalizzati",
+            "2": "Memoria di progetto e creazione di file Word, PDF ed Excel"
+          },
+          "period": "al mese",
+          "annual": "all’anno"
+        },
+        "business": {
+          "title": "Business",
+          "tagline": "Una sola organizzazione, una sola fattura",
+          "items": {
+            "0": "20 € di credito condiviso per posto al mese",
+            "1": "Tutto Pro, con progetti condivisi e fatturazione centralizzata",
+            "2": "Da un posto. I progetti appartengono all’organizzazione."
+          },
+          "period": "al mese · per posto",
+          "annual": "all’anno · per posto"
+        }
       },
-      "yearly": "Annuale"
+      "rules": "Il credito si rinnova ogni mese. L’utilizzo extra viene addebitato automaticamente ogni mese, anche con i piani annuali. Prezzi IVA esclusa.",
+      "paused": "Gli acquisti non sono ancora disponibili.",
+      "limit": "Hai raggiunto il limite. Confronta le funzioni dei piani.",
+      "premium": "Questa funzione è inclusa in Pro e Business.",
+      "remaining": "Saldo",
+      "extra": "Utilizzo extra",
+      "allowance": "Credito mensile"
     },
     "switch": {
       "billingPeriod": "Periodo di fatturazione",
@@ -502,24 +566,10 @@
       "monthly": "Mensile",
       "monthsFree": "2 mesi gratis",
       "note": "Le modifiche hanno effetto immediato. Puoi chiedere un rimborso entro 14 giorni da un pagamento.",
-      "payg": {
-        "desc": "Paghi per ciò che usi su qualsiasi modello. La tua fattura mensile è di almeno CHF 15.",
-        "name": "Pay as you go",
-        "per": "/ mese min.",
-        "sub": "Consumo misurato su ogni modello · fatturato mensilmente",
-        "tag": "Flessibile"
-      },
       "perMonth": "/ mese",
       "perYear": "/ anno",
       "switch": "Cambia",
-      "title": "Cambia piano",
-      "unlimited": {
-        "desc": "Messaggi illimitati su tutti i modelli Cognos, con potenza di calcolo prioritaria.",
-        "name": "Unlimited",
-        "tag": "Consigliato"
-      },
-      "unlimitedSubMonthly": "{{ yearly }} / anno ti fa risparmiare {{ saving }}",
-      "unlimitedSubYearly": "Due mesi gratis rispetto al pagamento mensile",
+      "title": "Confronta i piani",
       "yearly": "Annuale"
     },
     "toasts": {
@@ -1065,7 +1115,7 @@
     },
     "sidebar": {
       "accountBilling": "Account e fatturazione",
-      "creditLeft": "CHF {{ amount }} rimanenti",
+      "creditLeft": "Saldo · {{ amount }}",
       "help": "Aiuto",
       "lock": "Blocca",
       "lockTitle": "Blocca il tuo account e non ti disconnette.",
@@ -1075,9 +1125,10 @@
       "plan": {
         "inactive": "Nessun piano attivo",
         "loading": "Caricamento…",
-        "payg": "Pagamento a consumo",
         "trial": "Prova",
-        "unlimited": "Illimitato"
+        "personal": "Personal",
+        "pro": "Pro",
+        "business": "Business"
       },
       "viewPlans": "Vedi i piani"
     },
@@ -1142,9 +1193,9 @@
     },
     "payg": {
       "manage": "Vedi fatturazione",
-      "overMinimum": "{{ overage }} oltre il tuo minimo di {{ min }} — aggiunto automaticamente alla tua prossima fattura.",
+      "overMinimum": "L’eccedenza di {{ overage }} oltre i {{ min }} inclusi sarà addebitata automaticamente.",
       "title": "Questo mese",
-      "underMinimum": "Incluso nel tuo minimo mensile di {{ min }} — niente altro da pagare."
+      "underMinimum": "{{ min }} al mese inclusi. Il saldo inutilizzato scade."
     },
     "retry": {
       "title": "Il tuo messaggio non è stato inviato",
@@ -1440,7 +1491,6 @@
     "listAuthMethods": "Impossibile caricare i metodi di accesso",
     "loadPersonas": "Impossibile caricare le persona",
     "openInvoice": "Impossibile aprire la fattura. Riprova.",
-    "openPortal": "Impossibile aprire il portale di fatturazione. Riprova.",
     "refreshToken": "Errore durante l'aggiornamento del token di autenticazione",
     "resetPassword": "Impossibile reimpostare la password. Il link potrebbe essere scaduto.",
     "savePersona": "Impossibile salvare la persona",
@@ -1448,7 +1498,6 @@
     "sendPasswordReset": "Impossibile inviare l'e-mail per reimpostare la password",
     "sendVerification": "Impossibile inviare l'e-mail di verifica",
     "somethingWentWrong": "Qualcosa è andato storto",
-    "startCheckout": "Impossibile avviare il pagamento. Riprova.",
     "startEmailChange": "Impossibile avviare la modifica dell'e-mail",
     "updatePersona": "Impossibile aggiornare la persona",
     "updatePreferences": "Impossibile aggiornare le preferenze utente",
@@ -1886,15 +1935,15 @@
     "create": {
       "heading": "Crea un'organizzazione",
       "intro": "Configura una nuova organizzazione per collaborare con il tuo team.",
-      "pricing": "Da {{ minimumFloor }} al mese — minimo {{ minSeats }} posti a {{ price }} ciascuno, fatturati mensilmente. L'utilizzo è condiviso nella tua organizzazione.",
+      "pricing": "Business costa 55 € per posto al mese o 550 € all’anno, a partire da un posto. Ogni posto aggiunge 20 € al credito mensile condiviso.",
       "nameLabel": "Nome dell'organizzazione",
       "namePlaceholder": "Acme Corp",
       "submit": "Crea organizzazione",
       "error": "Impossibile creare l'organizzazione. Riprova.",
       "checkoutHeading": "{{ name }} è pronta",
-      "checkoutIntro": "Aggiungi un metodo di pagamento per attivare la tua organizzazione. Ti verranno fatturati almeno {{ minSeats }} posti ({{ minimumFloor }} al mese a {{ price }} per posto). L'utilizzo oltre il minimo condiviso è ripartito nel team.",
-      "checkoutNote": "La tua organizzazione sarà attiva al termine del checkout. Potrai poi invitare membri del team e creare progetti — fatturiamo sempre almeno tre posti, anche con un team più piccolo.",
-      "checkoutCta": "Aggiungi metodo di pagamento",
+      "checkoutIntro": "Business costa 55 € per posto al mese o 550 € all’anno, a partire da un posto. Ogni posto aggiunge 20 € al credito mensile condiviso.",
+      "checkoutNote": "Gli acquisti non sono ancora disponibili.",
+      "checkoutCta": "Gli acquisti non sono ancora disponibili.",
       "checkoutError": "Impossibile avviare il checkout. Riprova."
     },
     "memberOnly": {
@@ -1988,21 +2037,21 @@
       "pastDueBody": "Pagamento non riuscito. I progetti dell'organizzazione sono in sola lettura fino al ripristino della fatturazione.",
       "pastDueAction": "Aggiorna metodo di pagamento",
       "pastDueAskOwner": "Chiedi a un proprietario o amministratore di aggiornare il metodo di pagamento.",
-      "inactiveBody": "Questa organizzazione non ha fatturazione attiva. Aggiungi un metodo di pagamento per attivare l'accesso completo.",
-      "inactiveAction": "Aggiungi metodo di pagamento",
+      "inactiveBody": "Gli acquisti non sono ancora disponibili.",
+      "inactiveAction": "Gli acquisti non sono ancora disponibili.",
       "inactiveAskOwner": "Chiedi a un proprietario o amministratore di aggiungere un metodo di pagamento.",
       "seats": "Posti",
-      "seatsHint": "{{ price }} per posto al mese (minimo {{ minSeats }} posti)",
-      "seatsMinimum": "Le organizzazioni sono fatturate per almeno {{ minSeats }} posti. L'utilizzo è condiviso nel team.",
+      "seatsHint": "Business costa 55 € per posto al mese o 550 € all’anno, a partire da un posto. Ogni posto aggiunge 20 € al credito mensile condiviso.",
+      "seatsMinimum": "Il proprietario occupa un posto. Il credito è condiviso dall’organizzazione.",
       "pendingSeats": "{{ count }} in sospeso",
       "cycle": "Ciclo attuale",
-      "floor": "Pavimento",
+      "floor": "Credito mensile",
       "usageSoFar": "Utilizzo finora",
       "progressLabel": "Progresso dell'utilizzo: {{ percent }} per cento",
       "projectedOverTitle": "Eccesso previsto di {{ amount }}",
       "projectedOverBody": "alla chiusura del ciclo il {{ date }}",
-      "projectedAt": "In linea per raggiungere il pavimento entro il {{ date }}",
-      "projectedUnder": "{{ amount }} rimanenti sotto il pavimento",
+      "projectedAt": "Il credito potrebbe esaurirsi il {{ date }}.",
+      "projectedUnder": "Rimangono {{ amount }} di credito condiviso",
       "perMemberHeading": "Utilizzo per membro",
       "metadataOnly": "Solo utilizzo e costi — nessuno può vedere le conversazioni degli altri.",
       "usageLoadError": "Impossibile caricare l'utilizzo. Riprova.",
@@ -2010,8 +2059,7 @@
       "colMember": "Membro",
       "colCost": "Costo",
       "colCompletions": "Completions",
-      "colModels": "Modelli",
-      "portalError": "Impossibile aprire il portale di fatturazione. Riprova."
+      "colModels": "Modelli"
     },
     "policies": {
       "heading": "Regole",

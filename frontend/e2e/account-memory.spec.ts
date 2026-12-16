@@ -54,7 +54,7 @@ test('views and edits user memory, persisting re-encrypted ciphertext', async ({
   });
   await page.route(`${PB}/api/v1/billing`, (r) =>
     r.fulfill({
-      json: { plan_type: 'trial', status: 'trial', balance_chf: 2, trial_seed_chf: 2 },
+      json: { plan_type: 'trial', status: 'trial', balance_eur: 2, trial_seed_eur: 2 },
     }),
   );
   await page.route(`${PB}/api/v1/billing/usage`, (r) =>

@@ -15,6 +15,7 @@ const (
 )
 
 type UsageRecord struct {
+	Hold   *Hold
 	UserID string
 	// OrganisationID attributes the usage to an Organisation's pooled PAYG
 	// cycle (org-owned Project scope). Empty for personal usage. UserID is
@@ -44,7 +45,7 @@ type UsageRecord struct {
 	AmountMicroRappen       int64
 	ProviderCostMicroRappen int64
 	UserCostMicroRappen     int64
-	FXRateUSDCHF            float64
+	FXRateUSDEUR            float64
 	InputTokens             int64
 	OutputTokens            int64
 	BalanceAfterRappen      *int64
@@ -59,7 +60,7 @@ type BuildUsageRecordInput struct {
 	EventID        string
 	ModelID        string
 	Cost           CostBreakdown
-	FXRateUSDCHF   float64
+	FXRateUSDEUR   float64
 	InputTokens    int64
 	OutputTokens   int64
 	// OperationType defaults to OperationTypeText when empty.
@@ -76,7 +77,7 @@ type LedgerRepo interface {
 }
 
 func (s *Service) BuildUsageRecord(state State, input BuildUsageRecordInput) UsageRecord {
-	providerCostRappen := int64(math.Round(input.Cost.ProviderCostUSD * input.FXRateUSDCHF * 100))
+	providerCostRappen := int64(math.Round(input.Cost.ProviderCostUSD * input.FXRateUSDEUR * 100))
 	userCostRappen := input.Cost.CostRappen
 	userCostMicroRappen := input.Cost.CostMicroRappen
 	providerCostMicroRappen := input.Cost.ProviderCostMicroRappen
@@ -100,7 +101,7 @@ func (s *Service) BuildUsageRecord(state State, input BuildUsageRecordInput) Usa
 		UserCostRappen:          userCostRappen,
 		ProviderCostMicroRappen: providerCostMicroRappen,
 		UserCostMicroRappen:     userCostMicroRappen,
-		FXRateUSDCHF:            input.FXRateUSDCHF,
+		FXRateUSDEUR:            input.FXRateUSDEUR,
 		InputTokens:             input.InputTokens,
 		OutputTokens:            input.OutputTokens,
 	}
@@ -109,7 +110,7 @@ func (s *Service) BuildUsageRecord(state State, input BuildUsageRecordInput) Usa
 	case PlanTypeUnlimited:
 		record.AmountRappen = 0
 		record.AmountMicroRappen = 0
-	case PlanTypeTrial, PlanTypePayG:
+	case PlanTypeTrial, PlanTypePersonal, PlanTypePro, PlanTypeBusiness, PlanTypePayG:
 		record.AmountRappen = -userCostRappen
 		record.AmountMicroRappen = -userCostMicroRappen
 		// Org-attributed usage never projects a balance: orgs have no trial

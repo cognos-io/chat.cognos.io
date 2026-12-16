@@ -824,12 +824,12 @@ func TestCompletionsTemporaryDoesNotPersistMessages(t *testing.T) {
 		ExpectedStatus: http.StatusOK,
 		ExpectedContent: []string{
 			`"request_id":"req-temp"`,
-			`"content":"temporary reply"`, // 0.42 USD * 1.22 margin = 0.5124 CHF
+			`"content":"temporary reply"`, // 0.42 USD * 1.25 margin = 0.525 EUR
 			`"cache_creation_input_tokens":7`,
 			`"cache_read_input_tokens":11`,
-			`"cost_usd":0.5124`,
-			`"cost_chf":0.5124`,
-			`"cost_rappen":51`,
+			`"cost_usd":0.525`,
+			`"cost_eur":0.525`,
+			`"cost_rappen":53`,
 			`"used_provider_cost":true`,
 		},
 		TestAppFactory: func(t testing.TB) *tests.TestApp {
@@ -1017,7 +1017,7 @@ func TestCompletionsRecordPayGUsageAfterGatewayCall(t *testing.T) {
 		ExpectedStatus: http.StatusOK,
 		ExpectedContent: []string{
 			`"content":"payg reply"`,
-			`"cost_rappen":51`,
+			`"cost_rappen":53`,
 		},
 		TestAppFactory: func(t testing.TB) *tests.TestApp {
 			return setupTestAppWithHookParams(t, appHookParams{
@@ -1043,18 +1043,18 @@ func TestCompletionsRecordPayGUsageAfterGatewayCall(t *testing.T) {
 			if record.PlanType != billing.PlanTypePayG {
 				t.Errorf("RecordUsage().PlanType = %q, want %q", record.PlanType, billing.PlanTypePayG)
 			}
-			if record.AmountRappen != -51 {
-				t.Errorf("RecordUsage().AmountRappen = %d, want %d", record.AmountRappen, -51)
+			if record.AmountRappen != -53 {
+				t.Errorf("RecordUsage().AmountRappen = %d, want %d", record.AmountRappen, -53)
 			}
-			if record.UserCostRappen != 51 {
-				t.Errorf("RecordUsage().UserCostRappen = %d, want %d", record.UserCostRappen, 51)
+			if record.UserCostRappen != 53 {
+				t.Errorf("RecordUsage().UserCostRappen = %d, want %d", record.UserCostRappen, 53)
 			}
-			// Precise sub-rappen cost: 0.42 USD * 1.22 margin = 0.5124 CHF = 51_240_000 µR.
-			if record.UserCostMicroRappen != 51_240_000 {
-				t.Errorf("RecordUsage().UserCostMicroRappen = %d, want %d", record.UserCostMicroRappen, 51_240_000)
+			// Precise sub-rappen cost: 0.42 USD * 1.25 margin = 0.525 EUR = 52_500_000 µR.
+			if record.UserCostMicroRappen != 52_500_000 {
+				t.Errorf("RecordUsage().UserCostMicroRappen = %d, want %d", record.UserCostMicroRappen, 52_500_000)
 			}
-			if record.AmountMicroRappen != -51_240_000 {
-				t.Errorf("RecordUsage().AmountMicroRappen = %d, want %d", record.AmountMicroRappen, -51_240_000)
+			if record.AmountMicroRappen != -52_500_000 {
+				t.Errorf("RecordUsage().AmountMicroRappen = %d, want %d", record.AmountMicroRappen, -52_500_000)
 			}
 			if record.ProviderCostRappen != 42 {
 				t.Errorf("RecordUsage().ProviderCostRappen = %d, want %d", record.ProviderCostRappen, 42)
@@ -1100,7 +1100,7 @@ func TestCompletionsRecordUnlimitedUsageWithoutDeduction(t *testing.T) {
 		ExpectedStatus: http.StatusOK,
 		ExpectedContent: []string{
 			`"content":"unlimited reply"`,
-			`"cost_rappen":51`,
+			`"cost_rappen":53`,
 		},
 		TestAppFactory: func(t testing.TB) *tests.TestApp {
 			return setupTestAppWithHookParams(t, appHookParams{
@@ -1129,13 +1129,13 @@ func TestCompletionsRecordUnlimitedUsageWithoutDeduction(t *testing.T) {
 			if record.AmountRappen != 0 {
 				t.Errorf("RecordUsage().AmountRappen = %d, want 0", record.AmountRappen)
 			}
-			if record.UserCostRappen != 51 {
-				t.Errorf("RecordUsage().UserCostRappen = %d, want %d", record.UserCostRappen, 51)
+			if record.UserCostRappen != 53 {
+				t.Errorf("RecordUsage().UserCostRappen = %d, want %d", record.UserCostRappen, 53)
 			}
 			// Unlimited records the precise cost (for fair-use monitoring) but
 			// never debits it.
-			if record.UserCostMicroRappen != 51_240_000 {
-				t.Errorf("RecordUsage().UserCostMicroRappen = %d, want %d", record.UserCostMicroRappen, 51_240_000)
+			if record.UserCostMicroRappen != 52_500_000 {
+				t.Errorf("RecordUsage().UserCostMicroRappen = %d, want %d", record.UserCostMicroRappen, 52_500_000)
 			}
 			if record.AmountMicroRappen != 0 {
 				t.Errorf("RecordUsage().AmountMicroRappen = %d, want 0", record.AmountMicroRappen)
@@ -1178,7 +1178,7 @@ func TestCompletionsRecordTrialUsageAndBalanceAfter(t *testing.T) {
 		ExpectedStatus: http.StatusOK,
 		ExpectedContent: []string{
 			`"content":"trial reply"`,
-			`"cost_rappen":12`,
+			`"cost_rappen":13`,
 		},
 		TestAppFactory: func(t testing.TB) *tests.TestApp {
 			return setupTestAppWithHookParams(t, appHookParams{
@@ -1204,18 +1204,18 @@ func TestCompletionsRecordTrialUsageAndBalanceAfter(t *testing.T) {
 			if record.PlanType != billing.PlanTypeTrial {
 				t.Errorf("RecordUsage().PlanType = %q, want %q", record.PlanType, billing.PlanTypeTrial)
 			}
-			if record.AmountRappen != -12 {
-				t.Errorf("RecordUsage().AmountRappen = %d, want %d", record.AmountRappen, -12)
+			if record.AmountRappen != -13 {
+				t.Errorf("RecordUsage().AmountRappen = %d, want %d", record.AmountRappen, -13)
 			}
-			// 0.10 USD * 1.22 margin = 0.122 CHF = 12_200_000 µR debited exactly.
-			if record.AmountMicroRappen != -12_200_000 {
-				t.Errorf("RecordUsage().AmountMicroRappen = %d, want %d", record.AmountMicroRappen, -12_200_000)
+			// 0.10 USD * 1.25 margin = 0.125 EUR = 12_500_000 µR debited exactly.
+			if record.AmountMicroRappen != -12_500_000 {
+				t.Errorf("RecordUsage().AmountMicroRappen = %d, want %d", record.AmountMicroRappen, -12_500_000)
 			}
 			if record.BalanceAfterMicroRappen == nil {
 				t.Fatal("RecordUsage().BalanceAfterMicroRappen = nil, want non-nil")
 			}
-			if *record.BalanceAfterMicroRappen != 187_800_000 {
-				t.Errorf("RecordUsage().BalanceAfterMicroRappen = %d, want %d", *record.BalanceAfterMicroRappen, 187_800_000)
+			if *record.BalanceAfterMicroRappen != 187_500_000 {
+				t.Errorf("RecordUsage().BalanceAfterMicroRappen = %d, want %d", *record.BalanceAfterMicroRappen, 187_500_000)
 			}
 			if record.BalanceAfterRappen == nil {
 				t.Fatal("RecordUsage().BalanceAfterRappen = nil, want non-nil")
@@ -1314,8 +1314,8 @@ func TestCompletionsUseFXRateProviderForResponseAndLedger(t *testing.T) {
 		ExpectedStatus: http.StatusOK,
 		ExpectedContent: []string{
 			`"content":"fx reply"`,
-			`"cost_chf":0.46115999999999996`,
-			`"cost_rappen":46`,
+			`"cost_eur":0.4725`,
+			`"cost_rappen":47`,
 		},
 		TestAppFactory: func(t testing.TB) *tests.TestApp {
 			return setupTestAppWithHookParams(t, appHookParams{
@@ -1339,18 +1339,18 @@ func TestCompletionsUseFXRateProviderForResponseAndLedger(t *testing.T) {
 				t.Fatalf("RecordUsage() count = %d, want %d", len(ledgerRepo.records), 1)
 			}
 			record := ledgerRepo.records[0]
-			if record.FXRateUSDCHF != 0.9 {
-				t.Errorf("RecordUsage().FXRateUSDCHF = %f, want %f", record.FXRateUSDCHF, 0.9)
+			if record.FXRateUSDEUR != 0.9 {
+				t.Errorf("RecordUsage().FXRateUSDEUR = %f, want %f", record.FXRateUSDEUR, 0.9)
 			}
 			if record.ProviderCostRappen != 38 {
 				t.Errorf("RecordUsage().ProviderCostRappen = %d, want %d", record.ProviderCostRappen, 38)
 			}
-			if record.UserCostRappen != 46 {
-				t.Errorf("RecordUsage().UserCostRappen = %d, want %d", record.UserCostRappen, 46)
+			if record.UserCostRappen != 47 {
+				t.Errorf("RecordUsage().UserCostRappen = %d, want %d", record.UserCostRappen, 47)
 			}
-			// 0.42 USD * 1.22 margin * 0.9 fx = 0.46116 CHF = 46_116_000 µR.
-			if record.UserCostMicroRappen != 46_116_000 {
-				t.Errorf("RecordUsage().UserCostMicroRappen = %d, want %d", record.UserCostMicroRappen, 46_116_000)
+			// 0.42 USD * 1.25 margin * 0.9 fx = 0.4725 EUR = 47_250_000 µR.
+			if record.UserCostMicroRappen != 47_250_000 {
+				t.Errorf("RecordUsage().UserCostMicroRappen = %d, want %d", record.UserCostMicroRappen, 47_250_000)
 			}
 		},
 	}
@@ -1435,11 +1435,11 @@ func TestCompletionsEmitUsageEventAfterGatewayCall(t *testing.T) {
 			if event.ProviderCostUSD != 0.42 {
 				t.Errorf("Emit().ProviderCostUSD = %f, want %f", event.ProviderCostUSD, 0.42)
 			}
-			if event.CostUSD != 0.5124 {
-				t.Errorf("Emit().CostUSD = %f, want %f", event.CostUSD, 0.5124)
+			if event.CostUSD != 0.525 {
+				t.Errorf("Emit().CostUSD = %f, want %f", event.CostUSD, 0.525)
 			}
-			if event.CostCHF != 0.5124 {
-				t.Errorf("Emit().CostCHF = %f, want %f", event.CostCHF, 0.5124)
+			if event.CostEUR != 0.525 {
+				t.Errorf("Emit().CostEUR = %f, want %f", event.CostEUR, 0.525)
 			}
 			if event.EventID == "" {
 				t.Error("Emit().EventID = empty, want non-empty")
@@ -1474,8 +1474,8 @@ func TestCompletionsReturnTrialExhaustedBeforeGatewayCall(t *testing.T) {
 		ExpectedContent: []string{
 			`"error":"TRIAL_EXHAUSTED"`,
 			`"message":"Your free trial has been used up."`,
-			`"balance_chf":0.02`,
-			`"estimated_cost_chf":0.03`,
+			`"balance_eur":0.02`,
+			`"estimated_cost_eur":0.03`,
 			`"next_step":"subscribe"`,
 		},
 		TestAppFactory: func(t testing.TB) *tests.TestApp {

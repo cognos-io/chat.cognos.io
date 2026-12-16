@@ -38,7 +38,7 @@ const seedBaseRoutes = async (
   // The settings shell that hosts the projects pages loads billing.
   await page.route(`${API}/api/v1/billing`, async (route) => {
     await route.fulfill({
-      json: { plan_type: 'trial', status: 'trial', balance_chf: 2, trial_seed_chf: 2 },
+      json: { plan_type: 'trial', status: 'trial', balance_eur: 2, trial_seed_eur: 2 },
     });
   });
 };

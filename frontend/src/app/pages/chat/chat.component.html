@@ -255,7 +255,7 @@
     @if (!workspaces.isOrgWorkspace()) {
       @if (billing.isTrial()) {
         <app-trial-credit-card></app-trial-credit-card>
-      } @else if (billing.isPayg()) {
+      } @else if (billing.isMetered()) {
         <app-payg-usage-card></app-payg-usage-card>
       }
     }
@@ -272,15 +272,18 @@
           <app-chat-header />
         </header>
 
-        @if (billing.isSendingLocked()) {
+        @if (billing.isPastDue()) {
+          <app-billing-past-due-banner
+            class="chat-page__lock-banner"
+            [showAction]="false"
+          />
+        } @else if (billing.isSendingLocked()) {
           <app-billing-lock-banner class="chat-page__lock-banner" />
         } @else if (orgBillingBlock(); as orgBlock) {
           <!-- Org billing pause: explains the block where the member hits it,
                reads as the Organisation's issue (never the member's), and the
                personal workspace stays fully usable. -->
           <app-org-billing-banner class="chat-page__lock-banner" [block]="orgBlock" />
-        } @else if (billing.isPastDue()) {
-          <app-billing-past-due-banner class="chat-page__lock-banner" />
         }
       }
 

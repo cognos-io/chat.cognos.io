@@ -311,6 +311,61 @@
     }
   },
   "billing": {
+    "payments": {
+      "personalCap": "Persönliches Ausgabenlimit",
+      "poolCap": "Gemeinsames Ausgabenlimit",
+      "capHelp": "Das Limit gilt jeden Monat für die Nutzung über dem Guthaben vor Steuern. Mit 0 vermeidest du Zusatzkosten. Ein Limit sperrt Bilder, Websuchen und Anfragen ohne bekannten Höchstpreis.",
+      "noCap": "Zusätzliche Nutzung wird ohne Limit verrechnet.",
+      "currentCap": "Monatliche Zusatzkosten bis {{amount}}.",
+      "capLabel": "Monatslimit für zusätzliche Nutzung (EUR)",
+      "capInvalid": "Gib 0 bis 10 Millionen mit bis zu zwei Dezimalstellen ein.",
+      "capSave": "Limit speichern",
+      "capRemove": "Limit entfernen",
+      "switch": "Zu Personal wechseln",
+      "monthlyChange": "Du behältst Pro bis {{date}}. Danach kostet Personal {{price}} im Monat plus Steuern.",
+      "annualChange": "Du behältst Pro bis {{date}}. Danach kostet Personal {{price}} im Jahr plus Steuern.",
+      "keepHelp": "Bis zu drei persönliche Projekte und drei eigene Personas bleiben aktiv. Die übrigen kannst du lesen, exportieren oder löschen. Mit einem aktiven Business-Platz bleiben alle Personas verfügbar.",
+      "projects": "Wähle drei Projekte",
+      "personas": "Wähle drei Personas",
+      "schedule": "Wechsel planen",
+      "planned": "Personal beginnt am {{date}}. Wenn du die Verlängerung stoppst, entfällt der Wechsel.",
+      "undo": "Pro behalten",
+      "modify": "Auswahl prüfen",
+      "saveChoice": "Auswahl speichern",
+      "readOnly": "In diesem Abo schreibgeschützt",
+      "capBlocked": "Diese Anfrage könnte das Monatslimit überschreiten. Wähle ein günstigeres Modell oder prüfe die Abrechnung.",
+      "unbounded": "Das Ausgabenlimit sperrt Anfragen ohne bekannten Höchstpreis. Versuche es mit Text ohne Websuche.",
+      "closing": "Die monatliche Nutzung wird abgerechnet. Versuche es gleich erneut.",
+      "paused": "Neue Zahlungen sind vorübergehend pausiert. Du kannst deine Rechnungen weiterhin ansehen.",
+      "review": "Deine Zahlung muss geprüft werden. Kontaktiere den Support vor einer weiteren Zahlung.",
+      "missing": "Aktualisiere deine Karte vor der nächsten Zahlung.",
+      "choose": "{{ plan }} wählen",
+      "name": "Rechnungsname",
+      "country": "Ländercode (3 Buchstaben)",
+      "street": "Strasse",
+      "city": "Ort",
+      "postal_code": "Postleitzahl",
+      "region": "Region (optional)",
+      "tax_id": "MWST-Nummer (optional)",
+      "calculate": "Steuer berechnen",
+      "go": "Weiter zu Mollie",
+      "net": "Netto",
+      "tax": "Steuer",
+      "consent": "Ich erlaube wiederkehrende Kartenzahlungen für mein Abo und monatliche Zahlungen für Mehrverbrauch einschliesslich Steuern.",
+      "pending": "Zahlungsbestätigung ausstehend.",
+      "docs": "Deine Rechnung oder Gutschrift wird erstellt.",
+      "retry": "Offenen Betrag bezahlen",
+      "repair": "Karte ändern",
+      "pdf": "Herunterladen",
+      "refresh": "Zahlungen aktualisieren",
+      "renew": "Verlängerung am",
+      "ends": "Endet am",
+      "reset": "Neues Guthaben am",
+      "cancel": "Verlängerung stoppen",
+      "resume": "Verlängerung aktivieren",
+      "inactive": "Inaktiv",
+      "error": "Prüfe deine Angaben und den Zahlungsstatus vor einem weiteren Versuch."
+    },
     "lock": {
       "body": "Deine Chats bleiben verschlüsselt und lesbar. Wähle einen Tarif, um wieder Nachrichten zu senden.",
       "choosePlan": "Tarif wählen",
@@ -318,14 +373,14 @@
       "titleTrialUsedUp": "Dein Testguthaben ist aufgebraucht"
     },
     "pastDue": {
-      "body": "Aktualisiere deine Karte, um deinen Tarif zu behalten — dein Zugang bleibt vorerst bestehen.",
+      "body": "Du kannst wieder Nachrichten senden, sobald das Zahlungsproblem gelöst ist.",
       "title": "Wir konnten deine letzte Zahlung nicht einziehen",
-      "updateCard": "Karte aktualisieren"
+      "updateCard": "Zahlung prüfen"
     },
     "paygSoftAlert": {
-      "body": "Du hast dein monatliches Minimum von {{ min }} erreicht. Verbrauch darüber wird automatisch deiner nächsten Rechnung hinzugefügt — du kannst weiter chatten.",
+      "body": "Monatlich {{ min }} inklusive. Restbeträge verfallen. Das Guthaben wird monatlich erneuert. Mehrverbrauch wird auch im Jahresabo jeden Monat automatisch abgerechnet. Preise zzgl. anfallender MwSt.",
       "gotIt": "Verstanden",
-      "title": "Du hast dein monatliches Minimum erreicht"
+      "title": "Dein Monatsguthaben ist aufgebraucht."
     },
     "plan": {
       "actions": {
@@ -344,9 +399,7 @@
       "blurb": {
         "cancelsSoon": "Dein Tarif wird gekündigt. Er funktioniert bis zum Ende der Periode weiter.",
         "inactive": "Deine Chats bleiben verschlüsselt und lesbar. Wähle einen Tarif, um wieder Nachrichten zu senden.",
-        "payg": "Zahle für das, was du nutzt — auf jedem Modell. Deine Monatsrechnung beträgt mindestens CHF 15; Verbrauch darüber wird automatisch abgerechnet.",
-        "trial": "Du nutzt die kostenlose Testphase. Wähle einen Tarif, um weiterhin Nachrichten zu senden, sobald sie endet.",
-        "unlimited": "Unbegrenzt Nachrichten über alle Cognos-Modelle, mit priorisierter Rechenleistung."
+        "trial": "Du nutzt die kostenlose Testphase. Wähle einen Tarif, um weiterhin Nachrichten zu senden, sobald sie endet."
       },
       "breadcrumbs": {
         "planBilling": "Tarif & Abrechnung",
@@ -355,7 +408,7 @@
       "dateHeading": {
         "accessUntil": "Zugang bis",
         "ended": "Beendet",
-        "nextMinCharge": "Nächste Mindestbelastung",
+        "nextMinCharge": "Verlängerung",
         "renews": "Verlängert sich",
         "retrying": "Zahlung wird erneut versucht",
         "trial": "Testphase"
@@ -374,29 +427,28 @@
       },
       "invoices": {
         "downloadPdf": "Rechnungs-PDF herunterladen",
-        "foot": "Rechnungen & MwSt-Belege werden von Paddle.com Market Ltd, unserem Merchant of Record, ausgestellt.",
+        "foot": "Bei Fragen zur Rechnung hilft dir der Support.",
         "invoiceLabel": "Rechnung {{ number }}",
-        "note": "Deine Rechnungen und MwSt-Belege sind in deinem Paddle-Portal verfügbar.",
-        "openPortal": "Paddle-Portal öffnen",
+        "note": "Bei Fragen zur Rechnung hilft dir der Support.",
         "title": "Rechnungen"
       },
       "names": {
         "none": "Kein Tarif",
-        "payg": "Pay as you go",
         "trial": "Testphase",
-        "unlimited": "Unlimited"
+        "personal": "Personal",
+        "pro": "Pro",
+        "business": "Business"
       },
       "payment": {
         "card": "Karte",
         "expires": "Läuft ab {{ expiry }}",
         "noCard": "Keine Karte verfügbar",
-        "note": "Die Abrechnung erfolgt über Paddle, unseren Zahlungsanbieter. Wir speichern ein Token, niemals deine Kartennummer.",
+        "note": "Bei Fragen zur Rechnung hilft dir der Support.",
         "title": "Zahlungsmethode",
         "update": "Aktualisieren"
       },
       "price": {
         "perMonth": "{{ price }} / Monat",
-        "perMonthMin": "{{ price }} / Monat min.",
         "perYear": "{{ price }} / Jahr"
       },
       "refundSent": "Rückerstattungsanfrage gesendet — wir melden uns.",
@@ -415,12 +467,14 @@
         "messagesSince": "Nachrichten seit {{ date }}",
         "noLimit": "Kein Limit",
         "noneRecorded": "In dieser Periode noch keine Nutzung erfasst.",
-        "notePayg": "Deine Monatsrechnung beträgt mindestens {{ min }}. Verbrauch darüber wird nach Token-Nutzung berechnet und automatisch deiner nächsten Rechnung hinzugefügt.",
-        "noteUnlimited": "Unlimited deckt die normale individuelle Nutzung ab — die Rechenleistung wird nur intern gemessen, um den Dienst fair zu halten.",
-        "spentSince": "ausgegeben seit {{ date }} · CHF 15 Minimum",
+        "notePayg": "Das Guthaben wird monatlich erneuert. Mehrverbrauch wird auch im Jahresabo jeden Monat automatisch abgerechnet. Preise zzgl. anfallender MwSt.",
+        "noteUnlimited": "Die Nutzung wird pro Arbeitsbereich monatlich erfasst.",
+        "spentSince": "Verbrauch seit {{ date }}",
         "title": "Nutzung in dieser Periode",
-        "overMinimum": "{{ overage }} über deinem Minimum von {{ min }} werden automatisch deiner nächsten Rechnung hinzugefügt.",
-        "underMinimum": "Durch dein monatliches Minimum von {{ min }} gedeckt — in diesem Zyklus fällt nichts zusätzlich an."
+        "overMinimum": "{{ overage }} über dem Guthaben von {{ min }} werden automatisch abgerechnet.",
+        "underMinimum": "Dein Guthaben deckt diese Nutzung. Monatlich {{ min }} inklusive. Restbeträge verfallen.",
+        "reset": "Neues Guthaben am {{ date }}",
+        "nearLimit": "Du hast {{ percent }} % deines monatlichen Guthabens verbraucht."
       }
     },
     "pricing": {
@@ -446,7 +500,7 @@
       "back": "Zurück zu deinen Chats",
       "footer": {
         "link": "Sprich mit uns",
-        "text": "Preise in CHF, MwSt. beim Checkout berechnet. Fragen zu einem Tarif?"
+        "text": "Preise in EUR zzgl. anfallender MwSt."
       },
       "guarantee": {
         "body": "Nicht das Richtige? Kündige jederzeit — dein Tarif läuft bis zum Ende des bezahlten Zeitraums weiter. Beantrage innerhalb von 14 Tagen nach einer Zahlung eine Rückerstattung, und wir erstatten sie vollständig.",
@@ -455,45 +509,55 @@
       "intervalAria": "Abrechnungsintervall",
       "monthly": "Monatlich",
       "monthsFree": "2 Monate gratis",
-      "payg": {
-        "blurb": "Zahle für das, was du nutzt — auf jedem Modell. Deine Monatsrechnung beträgt mindestens CHF 15; Verbrauch darüber wird automatisch abgerechnet.",
-        "cta": "Mit Pay as you go starten",
-        "features": {
-          "everyModel": "Funktioniert mit jedem Modell und jedem Skill",
-          "noCommitment": "Keine jährliche Bindung",
-          "overageAuto": "Verbrauch über CHF 15 wird automatisch abgerechnet",
-          "payForUse": "Zahle nur für das, was du tatsächlich nutzt"
-        },
-        "fine": "Der Verbrauch wird pro Nachricht gemessen. Du zahlst jeden Monat CHF 15 oder deinen tatsächlichen Verbrauch — je nachdem, was höher ist.",
-        "name": "Pay as you go",
-        "priceNote": "Monatlich abgerechnet · jederzeit kündbar",
-        "tag": "Flexibel",
-        "unit": "/ Monat min."
-      },
       "status": {
         "sendingPaused": "Senden pausiert",
         "trialUsedUp": "Testguthaben aufgebraucht"
       },
-      "subtitle": "Deine Test-Chats sind weiterhin hier und vollständig lesbar. Wähle einen Plan, um neue Nachrichten zu senden — gleiche Verschlüsselung, gleiche Privatsphäre.",
+      "subtitle": "Deine Daten sind in allen Abos gleich geschützt. Beim Jahresabo sind zwei Monate gratis.",
       "title": "Privat weitermachen",
-      "unlimited": {
-        "blurb": "Unbegrenzt Nachrichten über alle Cognos-Modelle, mit priorisierter Rechenleistung.",
-        "cta": "Unlimited wählen",
-        "features": {
-          "cancel": "Jederzeit kündbar — läuft bis zum Periodenende weiter",
-          "priority": "Priorisierte Rechenleistung für jedes Modell",
-          "skills": "Alle Skills, Prompt-Bibliothek und Teilen",
-          "unlimited": "Unbegrenzt Nachrichten auf jedem Modell"
+      "yearly": "Jährlich",
+      "offers": {
+        "personal": {
+          "title": "Personal",
+          "tagline": "Für alltägliche Chats",
+          "items": {
+            "0": "Jeden Monat 10 € Nutzung inklusive",
+            "1": "3 persönliche Projekte und 3 eigene Personas",
+            "2": "Persönliche Erinnerungen, Websuche und Bilderstellung"
+          },
+          "period": "pro Monat",
+          "annual": "pro Jahr"
         },
-        "fine": "Faire Nutzung gilt",
-        "name": "Unlimited",
-        "perMonth": "/ Monat",
-        "perYear": "/ Jahr",
-        "savesMonthly": "{{ yearly }}/Jahr spart dir {{ saving }}",
-        "savesYearly": "Zwei Monate gratis gegenüber monatlich",
-        "tag": "Empfohlen"
+        "pro": {
+          "title": "Pro",
+          "tagline": "Für wiederkehrende Aufgaben",
+          "items": {
+            "0": "Jeden Monat 15 € Nutzung inklusive",
+            "1": "Beliebig viele Projekte und eigene Personas",
+            "2": "Projekterinnerungen und Erstellung von Word-, PDF- und Excel-Dateien"
+          },
+          "period": "pro Monat",
+          "annual": "pro Jahr"
+        },
+        "business": {
+          "title": "Business",
+          "tagline": "Eine Organisation, eine Rechnung",
+          "items": {
+            "0": "Jeder Platz trägt monatlich 20 € zum gemeinsamen Guthaben bei",
+            "1": "Alles aus Pro, dazu gemeinsame Projekte und zentrale Abrechnung",
+            "2": "Ab einem Platz. Die Projekte gehören der Organisation."
+          },
+          "period": "pro Monat · pro Platz",
+          "annual": "pro Jahr · pro Platz"
+        }
       },
-      "yearly": "Jährlich"
+      "rules": "Das Guthaben wird monatlich erneuert. Mehrverbrauch wird auch im Jahresabo jeden Monat automatisch abgerechnet. Preise zzgl. anfallender MwSt.",
+      "paused": "Der Kauf ist noch nicht möglich.",
+      "limit": "Abolimit erreicht. Vergleiche die enthaltenen Leistungen.",
+      "premium": "Diese Funktion ist in Pro und Business enthalten.",
+      "remaining": "Verbleibend",
+      "extra": "Mehrverbrauch",
+      "allowance": "Monatliches Guthaben"
     },
     "switch": {
       "billingPeriod": "Abrechnungszeitraum",
@@ -502,24 +566,10 @@
       "monthly": "Monatlich",
       "monthsFree": "2 Monate gratis",
       "note": "Änderungen werden sofort wirksam. Innerhalb von 14 Tagen nach einer Zahlung kannst du eine Rückerstattung beantragen.",
-      "payg": {
-        "desc": "Zahle für das, was du nutzt — auf jedem Modell. Deine Monatsrechnung beträgt mindestens CHF 15.",
-        "name": "Pay as you go",
-        "per": "/ Mt. min.",
-        "sub": "Gemessener Verbrauch auf jedem Modell · monatlich abgerechnet",
-        "tag": "Flexibel"
-      },
       "perMonth": "/ Monat",
       "perYear": "/ Jahr",
       "switch": "Wechseln",
-      "title": "Tarif wechseln",
-      "unlimited": {
-        "desc": "Unbegrenzt Nachrichten über alle Cognos-Modelle, mit priorisierter Rechenleistung.",
-        "name": "Unlimited",
-        "tag": "Empfohlen"
-      },
-      "unlimitedSubMonthly": "{{ yearly }} / Jahr spart dir {{ saving }}",
-      "unlimitedSubYearly": "Zwei Monate gratis gegenüber monatlicher Zahlung",
+      "title": "Abos vergleichen",
       "yearly": "Jährlich"
     },
     "toasts": {
@@ -1065,7 +1115,7 @@
     },
     "sidebar": {
       "accountBilling": "Konto & Abrechnung",
-      "creditLeft": "CHF {{ amount }} übrig",
+      "creditLeft": "Verbleibend · {{ amount }}",
       "help": "Hilfe",
       "lock": "Sperren",
       "lockTitle": "Sperrt dein Konto und meldet dich nicht ab.",
@@ -1075,9 +1125,10 @@
       "plan": {
         "inactive": "Kein aktiver Tarif",
         "loading": "Wird geladen…",
-        "payg": "Nutzungsbasiert",
         "trial": "Testphase",
-        "unlimited": "Unbegrenzt"
+        "personal": "Personal",
+        "pro": "Pro",
+        "business": "Business"
       },
       "viewPlans": "Tarife ansehen"
     },
@@ -1142,9 +1193,9 @@
     },
     "payg": {
       "manage": "Abrechnung ansehen",
-      "overMinimum": "{{ overage }} über deinem Minimum von {{ min }} — wird automatisch deiner nächsten Rechnung hinzugefügt.",
+      "overMinimum": "{{ overage }} über dem Guthaben von {{ min }} werden automatisch abgerechnet.",
       "title": "Diesen Monat",
-      "underMinimum": "Im monatlichen Minimum von {{ min }} enthalten — nichts zusätzlich zu zahlen."
+      "underMinimum": "Monatlich {{ min }} inklusive. Restbeträge verfallen."
     },
     "retry": {
       "title": "Deine Nachricht wurde nicht gesendet",
@@ -1440,7 +1491,6 @@
     "listAuthMethods": "Anmeldemethoden konnten nicht geladen werden",
     "loadPersonas": "Personas konnten nicht geladen werden",
     "openInvoice": "Die Rechnung konnte nicht geöffnet werden. Bitte versuche es erneut.",
-    "openPortal": "Das Abrechnungsportal konnte nicht geöffnet werden. Bitte versuche es erneut.",
     "refreshToken": "Fehler beim Aktualisieren des Anmelde-Tokens",
     "resetPassword": "Passwort konnte nicht zurückgesetzt werden. Der Link ist möglicherweise abgelaufen.",
     "savePersona": "Persona konnte nicht gespeichert werden",
@@ -1448,7 +1498,6 @@
     "sendPasswordReset": "E-Mail zum Zurücksetzen des Passworts konnte nicht gesendet werden",
     "sendVerification": "Bestätigungs-E-Mail konnte nicht gesendet werden",
     "somethingWentWrong": "Etwas ist schiefgelaufen",
-    "startCheckout": "Der Bezahlvorgang konnte nicht gestartet werden. Bitte versuche es erneut.",
     "startEmailChange": "Die E-Mail-Änderung konnte nicht gestartet werden",
     "updatePersona": "Persona konnte nicht aktualisiert werden",
     "updatePreferences": "Benutzereinstellungen konnten nicht aktualisiert werden",
@@ -1886,15 +1935,15 @@
     "create": {
       "heading": "Organisation erstellen",
       "intro": "Richte eine neue Organisation ein, um mit deinem Team zusammenzuarbeiten.",
-      "pricing": "Ab {{ minimumFloor }} pro Monat — mindestens {{ minSeats }} Plätze zu je {{ price }}, monatlich abgerechnet. Die Nutzung wird in deiner Organisation zusammengefasst.",
+      "pricing": "Business kostet 55 € pro Platz und Monat oder 550 € pro Jahr, ab einem Platz. Jeder Platz bringt monatlich 20 € gemeinsames Guthaben.",
       "nameLabel": "Name der Organisation",
       "namePlaceholder": "Acme Corp",
       "submit": "Organisation erstellen",
       "error": "Die Organisation konnte nicht erstellt werden. Bitte versuche es erneut.",
       "checkoutHeading": "{{ name }} ist bereit",
-      "checkoutIntro": "Füge eine Zahlungsmethode hinzu, um deine Organisation zu aktivieren. Dir werden mindestens {{ minSeats }} Plätze berechnet ({{ minimumFloor }} pro Monat zu je {{ price }}). Nutzung über dem gemeinsamen Floor wird im Team geteilt.",
-      "checkoutNote": "Deine Organisation ist aktiv, sobald der Checkout abgeschlossen ist. Danach kannst du Teammitglieder einladen und Projekte erstellen — dir werden mindestens drei Plätze berechnet, auch wenn das Team kleiner ist.",
-      "checkoutCta": "Zahlungsmethode hinzufügen",
+      "checkoutIntro": "Business kostet 55 € pro Platz und Monat oder 550 € pro Jahr, ab einem Platz. Jeder Platz bringt monatlich 20 € gemeinsames Guthaben.",
+      "checkoutNote": "Der Kauf ist noch nicht möglich.",
+      "checkoutCta": "Der Kauf ist noch nicht möglich.",
       "checkoutError": "Der Checkout konnte nicht gestartet werden. Bitte versuche es erneut."
     },
     "memberOnly": {
@@ -1988,21 +2037,21 @@
       "pastDueBody": "Zahlung fehlgeschlagen. Organisation-Projekte sind schreibgeschützt, bis die Abrechnung wiederhergestellt ist.",
       "pastDueAction": "Zahlungsmethode aktualisieren",
       "pastDueAskOwner": "Bitte einen Owner oder Admin, die Zahlungsmethode zu aktualisieren.",
-      "inactiveBody": "Diese Organisation hat keine aktive Abrechnung. Füge eine Zahlungsmethode hinzu, um den vollen Zugriff zu aktivieren.",
-      "inactiveAction": "Zahlungsmethode hinzufügen",
+      "inactiveBody": "Der Kauf ist noch nicht möglich.",
+      "inactiveAction": "Der Kauf ist noch nicht möglich.",
       "inactiveAskOwner": "Bitte einen Owner oder Admin, eine Zahlungsmethode hinzuzufügen.",
       "seats": "Plätze",
-      "seatsHint": "{{ price }} pro Platz pro Monat (mindestens {{ minSeats }} Plätze)",
-      "seatsMinimum": "Organisationen werden mindestens für {{ minSeats }} Plätze abgerechnet. Die Nutzung wird im Team zusammengefasst.",
+      "seatsHint": "Business kostet 55 € pro Platz und Monat oder 550 € pro Jahr, ab einem Platz. Jeder Platz bringt monatlich 20 € gemeinsames Guthaben.",
+      "seatsMinimum": "Der Inhaber belegt einen Platz. Die Organisation teilt sich das Guthaben.",
       "pendingSeats": "{{ count }} ausstehend",
       "cycle": "Aktueller Zyklus",
-      "floor": "Floor",
+      "floor": "Monatliches Guthaben",
       "usageSoFar": "Nutzung bisher",
       "progressLabel": "Nutzungsfortschritt: {{ percent }} Prozent",
       "projectedOverTitle": "Erwartete Überschreitung von {{ amount }}",
       "projectedOverBody": "bei Zyklusende am {{ date }}",
-      "projectedAt": "Im Zeitplan, um den Floor bis {{ date }} zu erreichen",
-      "projectedUnder": "{{ amount }} verbleibend unter dem Floor",
+      "projectedAt": "Das Guthaben reicht voraussichtlich bis {{ date }}.",
+      "projectedUnder": "Noch {{ amount }} gemeinsames Guthaben",
       "perMemberHeading": "Nutzung pro Mitglied",
       "metadataOnly": "Nur Nutzung und Kosten — niemand kann die Gespräche anderer sehen.",
       "usageLoadError": "Nutzung konnte nicht geladen werden. Bitte versuche es erneut.",
@@ -2010,8 +2059,7 @@
       "colMember": "Mitglied",
       "colCost": "Kosten",
       "colCompletions": "Completions",
-      "colModels": "Modelle",
-      "portalError": "Das Abrechnungsportal konnte nicht geöffnet werden. Bitte versuche es erneut."
+      "colModels": "Modelle"
     },
     "policies": {
       "heading": "Richtlinien",

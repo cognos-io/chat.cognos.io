@@ -24,7 +24,7 @@ working week; incident acknowledgement targets apply only after the named alert 
 
 1. Open an incident record outside the affected system; name the commander and record UTC times.
 2. Preserve relevant content-free logs and configuration/version evidence. Never paste Message text,
-   Account Keys, access tokens, email addresses or Paddle identifiers into incident channels.
+   Account Keys, access tokens, email addresses or Mollie identifiers into incident channels.
 3. Classify confidentiality, integrity, availability, billing and personal-data impact separately.
 4. Contain before repairing: disable an affected Provider/feature, revoke credentials, block ingress
    or stop image promotion as appropriate.
@@ -37,7 +37,7 @@ working week; incident acknowledgement targets apply only after the named alert 
 | Backup failed or newest usable archive exceeds RPO | Protect the current data volume; stop destructive changes; investigate repository/storage credentials without logging them | Run repository checks, create a new archive, then perform the isolated restore drill. Escalate to SEV-2 when RPO is threatened                                       |
 | Provider outage or degraded responses              | Disable the Provider in the allowlist; do not send content to an unapproved substitute                                     | Use only a contractually approved Provider/residency fallback; otherwise show a content-free outage message and preserve queued user input client-side               |
 | Account/authentication incident                    | Revoke affected sessions/credentials, rate-limit or disable the vulnerable path                                            | Preserve auth audit evidence, assess cross-Account access, require fresh authentication and contact affected Account holders through an approved channel             |
-| Billing incident                                   | Pause checkout or the affected plan; preserve Paddle webhook IDs only in restricted billing systems                        | Reconcile against Paddle as source of truth; prevent duplicate charges; route refunds/disputes through the billing runbook                                           |
+| Billing incident                                   | Pause checkout or the affected plan; preserve Mollie webhook IDs only in restricted billing systems                        | Reconcile against Mollie as source of truth; prevent duplicate charges; route refunds/disputes through the billing runbook                                           |
 | Suspected personal-data breach                     | Treat as SEV-1; contain access; involve the privacy lead immediately                                                       | Establish data, people, jurisdictions and times affected; preserve a decision log; obtain legal advice and meet applicable authority/customer notification deadlines |
 
 ## Rollback

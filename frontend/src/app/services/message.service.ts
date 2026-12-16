@@ -479,6 +479,7 @@ export const applyCompletionStreamDelta = (
   delta: string,
   personaId: string,
   modelId: string,
+  documentsEnabled = true,
 ): Message[] => {
   const assistantId = streamingAssistantMessageId(request.requestId);
   const assistantIndex = existing.findIndex(
@@ -491,6 +492,7 @@ export const applyCompletionStreamDelta = (
         ? {
             ...message,
             isStreaming: true,
+            ...(!documentsEnabled && { suppressDocumentCards: true }),
             decryptedData: {
               ...message.decryptedData,
               content: `${message.decryptedData.content ?? ''}${delta}`,
@@ -507,6 +509,7 @@ export const applyCompletionStreamDelta = (
       parentMessageId: request.parentMessageId,
       createdAt: new Date(),
       isStreaming: true,
+      ...(!documentsEnabled && { suppressDocumentCards: true }),
       decryptedData: {
         content: delta,
         persona_id: personaId,
@@ -664,6 +667,7 @@ export const applyCompletionStreamResponse = (
   existing: ReadonlyArray<Message>,
   requestId: string,
   resp: CompleteResponse,
+  documentsEnabled = true,
   receipt?: Partial<MessageData>,
 ): Message[] => {
   // Citations accumulated during streaming are NOT echoed on the terminal
@@ -702,7 +706,8 @@ export const applyCompletionStreamResponse = (
       )
     : result;
 
-  if (!citations?.length && !citationAnchors?.length) {
+  const suppressDocumentCards = !documentsEnabled || streaming?.suppressDocumentCards;
+  if (!suppressDocumentCards && !citations?.length && !citationAnchors?.length) {
     return built;
   }
 
@@ -710,6 +715,7 @@ export const applyCompletionStreamResponse = (
     message.record_id === resp.assistantMessage.id
       ? {
           ...message,
+          ...(suppressDocumentCards && { suppressDocumentCards: true }),
           decryptedData: {
             ...message.decryptedData,
             ...(citations?.length ? { citations } : {}),
@@ -860,11 +866,6 @@ export const isEmailNotVerifiedError = (error: unknown): boolean => {
 // /complete endpoint returns when billing blocks a send (spec). It
 // returns null for any other error so the caller falls back to a toast.
 //
-// The backend billing service (backend/internal/billing/service.go
-// EvaluateAccess) only emits two codes: INACTIVE and TRIAL_EXHAUSTED. PAYG has
-// no separate "exhausted" code — it accrues overage and is billed, and a lapsed
-// PAYG subscription surfaces here as INACTIVE — so both are handled already and
-// PAYG users get the same calm locked-composer state rather than a raw toast.
 export const parseCompletionBillingRestriction = (
   error: unknown,
 ): CompletionBillingRestriction | null => {
@@ -874,12 +875,16 @@ export const parseCompletionBillingRestriction = (
   const body = error.error as {
     error?: string;
     message?: string;
-    balance_chf?: number;
-    estimated_cost_chf?: number;
+    balance_eur?: number;
+    estimated_cost_eur?: number;
     next_step?: string;
   } | null;
   const code = body?.error;
-  if (code !== 'TRIAL_EXHAUSTED' && code !== 'INACTIVE') {
+  if (
+    code !== 'TRIAL_EXHAUSTED' &&
+    code !== 'INACTIVE' &&
+    code !== 'PAYMENT_REQUIRED'
+  ) {
     return null;
   }
   return {
@@ -887,9 +892,11 @@ export const parseCompletionBillingRestriction = (
     message:
       typeof body?.message === 'string' && body.message.trim() !== ''
         ? body.message
-        : 'Your account needs an active plan before you can keep chatting.',
-    balanceChf: body?.balance_chf,
-    estimatedCostChf: body?.estimated_cost_chf,
+        : code === 'PAYMENT_REQUIRED'
+          ? 'A payment is overdue.'
+          : 'Your account needs an active plan before you can keep chatting.',
+    balanceEur: body?.balance_eur,
+    estimatedCostEur: body?.estimated_cost_eur,
     nextStep: body?.next_step,
   };
 };
@@ -904,11 +911,29 @@ export const parseCompletionBillingRestriction = (
 //   guaranteed to fail until the Organisation's billing is fixed.
 // - 'retryable': everything else. Keep the user's message and show the inline
 //   retry card.
-export type CompletionFailureHandling = 'locked' | 'org_blocked' | 'retryable';
+export type CompletionFailureHandling =
+  'locked' | 'org_blocked' | 'retryable' | 'usage';
 
+function usageNoticeKey(error: unknown): string | null {
+  if (!(error instanceof HttpErrorResponse)) return null;
+  if (error.status === 403 && error.error?.data?.error === 'PLAN_LIMIT')
+    return 'billing.payments.readOnly';
+  if (error.status !== 402) return null;
+  switch (error.error?.error) {
+    case 'PERIOD_CLOSING':
+      return 'billing.payments.closing';
+    case 'SPENDING_CAP':
+      return 'billing.payments.capBlocked';
+    case 'SPENDING_CAP_UNBOUNDED':
+      return 'billing.payments.unbounded';
+    default:
+      return null;
+  }
+}
 export const classifyCompletionFailure = (
   error: unknown,
 ): CompletionFailureHandling => {
+  if (usageNoticeKey(error)) return 'usage';
   if (parseOrgCompletionBillingRestriction(error)) {
     return 'org_blocked';
   }
@@ -1014,6 +1039,7 @@ export class MessageService {
   // user's message in the thread and remember the (already-redacted) request so
   // an inline "Retry" affordance can re-send it without re-typing or re-redacting.
   private _failedRequest: MessageRequest | null = null;
+  readonly usageNotice = signal<string | null>(null);
   private readonly _sendFailed = signal(false);
   readonly sendFailed = this._sendFailed.asReadonly();
   readonly reviewEveryMessage = this._userPreferences.reviewEveryMessage;
@@ -1097,6 +1123,7 @@ export class MessageService {
             // banner never leaks onto a different thread.
             this._failedRequest = null;
             this._sendFailed.set(false);
+            this.usageNotice.set(null);
 
             if (!conversation) {
               return of(initialState);
@@ -1137,6 +1164,7 @@ export class MessageService {
           // A fresh send clears any prior failed-send retry affordance.
           this._failedRequest = null;
           this._sendFailed.set(false);
+          this.usageNotice.set(null);
           const conversation = this._conversationService.conversation();
           if (!conversation) {
             return;
@@ -1613,7 +1641,7 @@ export class MessageService {
       this._scopedMemory.loadUserMemory().subscribe(swallow);
     }
     const projectId = conversation?.record.project;
-    if (projectId) {
+    if (projectId && this._scopedMemory.canUseProjectMemory(projectId)) {
       this._scopedMemory.loadProjectMemory(projectId).subscribe(swallow);
     }
   }
@@ -1823,6 +1851,7 @@ export class MessageService {
     // The streaming assistant placeholder is a child of the user message we just
     // added (record_id === requestId), not of the user message's parent — so the
     // active-path resolver threads it correctly while it streams.
+    const documentsEnabled = this._composerTools.documentsEnabled();
     const receipt = this.requestReceipt(request);
     const streamingRequest: MessageRequest = {
       ...messageRequest,
@@ -1845,6 +1874,7 @@ export class MessageService {
                 event.delta,
                 request.personaId,
                 request.modelId,
+                documentsEnabled,
               ),
             };
           case 'reasoning_delta':
@@ -1884,6 +1914,7 @@ export class MessageService {
                 this.state().messages,
                 messageRequest.requestId,
                 event.response,
+                documentsEnabled,
                 receipt,
               ),
             };
@@ -1907,7 +1938,7 @@ export class MessageService {
           return EMPTY;
         }
 
-        if (handling === 'locked') {
+        if (handling === 'locked' || handling === 'usage') {
           // Billing lock / email-not-verified: the locked-composer surface
           // carries the recovery path, so clear the optimistic turn entirely.
           return of({
@@ -1927,6 +1958,7 @@ export class MessageService {
           // optimistic transcript turn to avoid implying it was delivered.
           this._failedRequest = null;
           this._sendFailed.set(false);
+          this.usageNotice.set(null);
           return of({
             status: MessageStatus.ErrorSending,
             messages: removeStreamingCompletionMessages(
@@ -2512,6 +2544,7 @@ export class MessageService {
 
     const receipt = this.requestReceipt(request);
     // Only requestId + parentMessageId are read by the streaming helpers.
+    const documentsEnabled = this._composerTools.documentsEnabled();
     const streamingRequest: MessageRequest = {
       requestId,
       content: '',
@@ -2553,6 +2586,7 @@ export class MessageService {
                 event.delta,
                 request.personaId,
                 request.modelId,
+                documentsEnabled,
               ),
               // Surface the in-progress response as the active branch.
               branchSelections: {
@@ -2600,6 +2634,7 @@ export class MessageService {
                 this.state().messages,
                 requestId,
                 event.response,
+                documentsEnabled,
                 receipt,
               ),
               // Keep the freshly generated branch selected.
@@ -2748,6 +2783,9 @@ export class MessageService {
   private reportCompletionError(err: unknown): CompletionFailureHandling {
     const handling = classifyCompletionFailure(err);
     switch (handling) {
+      case 'usage':
+        this.usageNotice.set(usageNoticeKey(err));
+        break;
       case 'org_blocked': {
         // Org billing pause (fail closed): surface the org banner and preserve
         // the member's composer draft (persona PER-006). The banner owns the
@@ -2803,6 +2841,7 @@ export class MessageService {
   private resend(request: MessageRequest) {
     this._failedRequest = null;
     this._sendFailed.set(false);
+    this.usageNotice.set(null);
     // Drop the kept optimistic user turn; the resend re-adds it with the same id.
     this.state.deleteMessage({
       messageId: request.requestId,

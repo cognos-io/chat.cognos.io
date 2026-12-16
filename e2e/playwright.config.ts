@@ -45,6 +45,9 @@ const E2E_MFA_TOTP_ENCRYPTION_KEY = Buffer.from('0123456789abcdef'.repeat(2)).to
 );
 
 const BACKEND_ENV = [
+  'COGNOS_BILLING_MODE=mock',
+  `COGNOS_BILLING_PUBLIC_URL=${POCKETBASE_URL}`,
+  `COGNOS_BILLING_MOCK_URL=${AI_MOCK_URL}`,
   'COGNOS_INFOMANIAK_API_KEY=e2e-dummy-key',
   `COGNOS_INFOMANIAK_URL=${AI_MOCK_URL}`,
   'COGNOS_INFOMANIAK_PRODUCT_ID=e2e-dummy-product',
@@ -58,12 +61,6 @@ const BACKEND_ENV = [
   // identity endpoints in cmd/mock-ai-provider. The API refuses this override
   // outside --dev or when the URL is not loopback.
   `COGNOS_E2E_GOOGLE_OAUTH_URL=${AI_MOCK_URL}`,
-  // Never inherit a developer's sandbox/production Paddle credentials. The
-  // local mock accepts subscription quantity updates so Organisation invite
-  // flows exercise the real billing call without leaving the E2E process.
-  'COGNOS_PADDLE_API_KEY=e2e-dummy-key',
-  `COGNOS_PADDLE_API_BASE=${AI_MOCK_URL}`,
-  'COGNOS_PADDLE_PRICE_ORG_SEAT=pri_e2e_org_seat',
   // Point the grounding-redirect resolver at the mock's own origin so its
   // Vertex-shaped fixture proxy URLs resolve offline (never to real Google).
   `COGNOS_GATEWAY_GROUNDING_REDIRECT_PREFIX=${AI_MOCK_URL}/grounding-redirect/`,

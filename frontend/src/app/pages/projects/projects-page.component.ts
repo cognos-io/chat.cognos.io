@@ -78,11 +78,15 @@ export class ProjectsPageComponent {
   protected readonly name = signal('');
   protected readonly description = signal('');
   protected readonly creating = signal(false);
+  protected readonly limitReached = signal(false);
 
   constructor() {
-    this._projects.projectCreateFailed$.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.creating.set(false);
-    });
+    this._projects.projectCreateFailed$
+      .pipe(takeUntilDestroyed())
+      .subscribe((reason) => {
+        this.limitReached.set(reason === 'limit');
+        this.creating.set(false);
+      });
   }
 
   protected create(): void {
@@ -93,6 +97,7 @@ export class ProjectsPageComponent {
     if (name === '' || this.creating()) {
       return;
     }
+    this.limitReached.set(false);
     this.creating.set(true);
     // The service handles encryption + persistence and navigates to the new
     // project's detail page on success.

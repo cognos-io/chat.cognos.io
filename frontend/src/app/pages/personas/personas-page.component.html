@@ -155,6 +155,7 @@
       type="button"
       class="persona-card__body"
       [attr.aria-pressed]="isActive(persona)"
+      [disabled]="!!persona.planReadOnly"
       (click)="select(persona)"
     >
       <span class="persona-card__top">
@@ -162,6 +163,11 @@
         <span class="persona-card__heading">
           <span class="persona-card__name">{{ persona.name }}</span>
           <span class="persona-card__badges">
+            @if (persona.planReadOnly) {
+              <cog-lozenge tone="neutral">{{
+                t('billing.payments.readOnly')
+              }}</cog-lozenge>
+            }
             @if (isActive(persona)) {
               <cog-lozenge tone="green">{{
                 t('personas.page.badges.active')
@@ -189,12 +195,12 @@
         type="button"
         class="persona-card__action"
         [attr.aria-label]="
-          persona.source === 'cognos'
+          persona.source === 'cognos' || persona.planReadOnly
             ? t('personas.page.actions.viewPersona')
             : t('personas.page.actions.editPersona')
         "
         [title]="
-          persona.source === 'cognos'
+          persona.source === 'cognos' || persona.planReadOnly
             ? t('personas.page.actions.view')
             : t('personas.page.actions.edit')
         "
@@ -217,6 +223,7 @@
             ? t('personas.page.actions.defaultForNewChats')
             : t('personas.page.actions.setDefault')
         "
+        [disabled]="!!persona.planReadOnly"
         (click)="setDefault(persona, $event)"
       >
         <cog-icon name="sparkles" [size]="15" />

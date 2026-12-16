@@ -10,6 +10,7 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/forms"
 	"ganigeorgiev.com/pocketbase/pocketbase/tools/types"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/auth"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/billing"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/crypto"
 )
 
@@ -95,6 +96,7 @@ type userPreferencesRecordResponse struct {
 }
 
 type personaRecordResponse struct {
+	PlanReadOnly   bool   `json:"plan_read_only,omitempty"`
 	ID             string `json:"id"`
 	Created        string `json:"created"`
 	Updated        string `json:"updated"`
@@ -452,7 +454,7 @@ func PersonasList(app core.App) func(e *core.RequestEvent) error {
 			"personas",
 			"user={:user_id}",
 			"-updated",
-			100,
+			0,
 			0,
 			dbx.Params{"user_id": user.ID},
 		)
@@ -460,9 +462,15 @@ func PersonasList(app core.App) func(e *core.RequestEvent) error {
 			return apis.NewApiError(http.StatusInternalServerError, "Failed to load personas", err)
 		}
 
+		locked, err := billing.ReadOnlyIDs(app, user.ID, true)
+		if err != nil {
+			return apis.NewApiError(503, "Unable to verify plan limits.", err)
+		}
 		items := make([]personaRecordResponse, 0, len(records))
 		for _, record := range records {
-			items = append(items, personaRecordToResponse(record))
+			item := personaRecordToResponse(record)
+			item.PlanReadOnly = locked[record.Id]
+			items = append(items, item)
 		}
 
 		return e.JSON(http.StatusOK, listPersonasResponse{Items: items})
@@ -490,12 +498,17 @@ func PersonasCreate(app core.App) func(e *core.RequestEvent) error {
 		}
 
 		record := core.NewRecord(collection)
-		form := forms.NewRecordUpsert(app, record)
-		form.Load(map[string]any{
-			"data": req.Data,
-			"user": user.ID,
-		})
-		if err := form.Submit(); err != nil {
+		record.Set("data", req.Data)
+		record.Set("user", user.ID)
+		if err := app.RunInTransaction(func(tx core.App) error {
+			if err := checkCreationLimit(tx, user.ID, true); err != nil {
+				return err
+			}
+			return tx.Save(record)
+		}); err != nil {
+			if err == errPlanLimit {
+				return planLimitError()
+			}
 			return apis.NewBadRequestError("Failed to create persona", err)
 		}
 
@@ -518,9 +531,17 @@ func PersonasUpdate(app core.App) func(e *core.RequestEvent) error {
 			return apis.NewBadRequestError("data is required", nil)
 		}
 
-		form := forms.NewRecordUpsert(app, record)
-		form.Load(map[string]any{"data": req.Data})
-		if err := form.Submit(); err != nil {
+		if err := app.RunInTransaction(func(tx core.App) error {
+			if err := checkEditable(tx, record.GetString("user"), record.Id, true); err != nil {
+				return err
+			}
+			form := forms.NewRecordUpsert(tx, record)
+			form.Load(map[string]any{"data": req.Data})
+			return form.Submit()
+		}); err != nil {
+			if err == errPlanLimit {
+				return planLimitError()
+			}
 			return apis.NewBadRequestError("Failed to update persona", err)
 		}
 

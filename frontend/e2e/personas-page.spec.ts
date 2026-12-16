@@ -7,8 +7,8 @@ const API = 'http://localhost:8090';
 const billingResponse = {
   plan_type: 'trial',
   status: 'active',
-  balance_chf: 5,
-  trial_seed_chf: 5,
+  balance_eur: 5,
+  trial_seed_eur: 5,
 };
 
 const modelsResponse = {

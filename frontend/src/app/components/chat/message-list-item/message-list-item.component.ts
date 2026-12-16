@@ -1740,6 +1740,9 @@ export class MessageListItemComponent implements OnChanges {
   // path for the overwhelmingly common "no <cog-doc> block" case, so
   // re-running it every change-detection pass is cheap.
   messageSegments(): MessageSegment[] {
+    if (this.message?.suppressDocumentCards) {
+      return [{ kind: 'markdown', text: this.message.decryptedData.content ?? '' }];
+    }
     return segmentMessageContent(this.message?.decryptedData.content, {
       streaming: !!this.message?.isStreaming,
     });
@@ -2038,7 +2041,9 @@ export class MessageListItemComponent implements OnChanges {
   canAddToProject(): boolean {
     return (
       this.canAddToMemory() &&
-      !!this._conversationService.conversation()?.record.project
+      this._scopedMemory.canUseProjectMemory(
+        this._conversationService.conversation()?.record.project,
+      )
     );
   }
 

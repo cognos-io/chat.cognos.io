@@ -131,8 +131,8 @@ describe('ChatComponent', () => {
           provide: BillingService,
           useValue: {
             planType: signal('trial'),
-            balanceChf: signal(2),
-            trialSeedChf: signal(2),
+            balanceEur: signal(2),
+            trialSeedEur: signal(2),
             isTrial: signal(true),
             isSendingLocked: signal(false),
             isTrialUsedUp: signal(false),
@@ -367,8 +367,8 @@ describe('ChatComponent org billing gates', () => {
           provide: BillingService,
           useValue: {
             planType: signal('trial'),
-            balanceChf: signal(2),
-            trialSeedChf: signal(2),
+            balanceEur: signal(2),
+            trialSeedEur: signal(2),
             isTrial: signal(true),
             isSendingLocked: signal(false),
             isTrialUsedUp: signal(false),

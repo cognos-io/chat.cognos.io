@@ -36,7 +36,7 @@ test('authenticated user sees trial exhaustion feedback when billing blocks send
 
   await page.route('http://localhost:8090/api/v1/billing', async (route) => {
     await route.fulfill({
-      json: { plan_type: 'trial', balance_chf: 0.02, trial_seed_chf: 2.0 },
+      json: { plan_type: 'trial', balance_eur: 0.02, trial_seed_eur: 2.0 },
     });
   });
 
@@ -111,8 +111,8 @@ test('authenticated user sees trial exhaustion feedback when billing blocks send
         body: JSON.stringify({
           error: 'TRIAL_EXHAUSTED',
           message: 'Your free trial has been used up.',
-          balance_chf: 0.02,
-          estimated_cost_chf: 0.32,
+          balance_eur: 0.02,
+          estimated_cost_eur: 0.32,
           next_step: 'subscribe',
         }),
       });

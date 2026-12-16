@@ -181,40 +181,47 @@
     "eyebrow": "Des tarifs simples",
     "titleLine1": "Payez pour l'IA.",
     "titleLine2": "La confidentialité est offerte.",
-    "lead": "Deux façons de payer. La même confidentialité dans les deux cas. Pas convaincu ? Résiliez à tout moment - et vous pouvez demander un remboursement sous 14 jours.",
-    "vatNote": "Prix en CHF, TVA ajoutée au paiement.",
-    "individuals": {
-      "title": "À l'usage",
-      "currency": "CHF",
-      "amount": "15",
-      "period": "/ mois minimum",
-      "tagline": "Ne payez que ce que vous utilisez, dès CHF 15 par mois - tout ce qui dépasse est facturé automatiquement. La plupart des conversations courantes ne coûtent que quelques centimes.",
-      "items": [
-        "Chaque conversation reçoit <b>toute la protection</b>",
-        "Messages qui s'effacent et mode incognito inclus",
-        "Modèles suisses et européens, monde entier en option",
-        "Minimum de CHF 15 par mois facturé ; tout dépassement est facturé automatiquement"
-      ],
-      "cta": "Commencer à l'usage"
+    "lead": "La même confidentialité pour toutes les offres. Deux mois offerts avec la facturation annuelle.",
+    "vatNote": "Le crédit est renouvelé chaque mois. Le dépassement est facturé automatiquement chaque mois, même avec un abonnement annuel. Prix hors TVA applicable.",
+    "roadmap": "Deux places partagent 40 €. Pour 47 € d’utilisation, la facture mensuelle est de 117 € hors TVA. ",
+    "roadmapLink": "Une organisation, une facture",
+    "roadmapAfter": "",
+    "offers": {
+      "personal": {
+        "title": "Personal",
+        "tagline": "Conversations du quotidien",
+        "items": [
+          "10 € d’utilisation inclus par mois",
+          "3 projets personnels et 3 personas personnalisés",
+          "Mémoire personnelle, recherche web et création d’images"
+        ],
+        "period": "par mois",
+        "annual": "par an"
+      },
+      "pro": {
+        "title": "Pro",
+        "tagline": "Tâches récurrentes",
+        "items": [
+          "15 € d’utilisation inclus par mois",
+          "Nombre de projets et de personas personnalisés sans limite",
+          "Mémoire de projet et création de fichiers Word, PDF et Excel"
+        ],
+        "period": "par mois",
+        "annual": "par an"
+      },
+      "business": {
+        "title": "Business",
+        "tagline": "Une organisation, une facture",
+        "items": [
+          "20 € de crédit partagé par place et par mois",
+          "Tout Pro, avec projets partagés et facturation centralisée",
+          "Dès une place. Les projets appartiennent à l’organisation."
+        ],
+        "period": "par mois · par place",
+        "annual": "par an · par place"
+      }
     },
-    "business": {
-      "title": "Illimité",
-      "badge": "Meilleur prix",
-      "currency": "CHF",
-      "amount": "150",
-      "period": "/ mois",
-      "annual": "ou <b>CHF 1500 / an</b> - deux mois offerts.",
-      "items": [
-        "<b>Conversations illimitées</b>, sur tous les modèles d'IA que nous proposons",
-        "Restez en Suisse quand vous le souhaitez",
-        "Gardez tout votre historique - toujours privé",
-        "Téléchargez ou supprimez tout, quand vous voulez"
-      ],
-      "cta": "Passer à l'illimité"
-    },
-    "roadmap": "Équipes : à partir de CHF 45/mois (3 sièges minimum) + usage, une facture - disponible pour des partenaires pilotes sélectionnés. ",
-    "roadmapLink": "Écrivez-nous",
-    "roadmapAfter": "."
+    "cta": "Essayer gratuitement"
   },
   "security": {
     "eyebrow": "En résumé",
@@ -936,7 +943,7 @@
           "p": "Cognos est une application de chat IA chiffrée fournie par <b>Climacrux GmbH</b>, St. Niklausenstrasse 96, 6047 Kastanienbaum, Suisse."
         },
         {
-          "p": "Notre processus de commande est géré par notre revendeur en ligne Paddle.com. Paddle.com est le Merchant of Record pour toutes nos commandes, et les remboursements sont versés via Paddle sur votre moyen de paiement d'origine. Cette politique suit la <a href=\"https://www.paddle.com/legal/refund-policy\">politique de remboursement de Paddle</a>."
+          "p": "Les achats ne sont pas encore ouverts."
         },
         {
           "p": "Cette politique explique comment résilier et comment demander un remboursement. Si quelque chose n'est pas clair, écrivez à <a href=\"mailto:support@cognos.io\">support@cognos.io</a>."
@@ -951,7 +958,7 @@
                 "Vous pouvez résilier vous-même n'importe quelle formule, à tout moment, dans l'application. Votre formule reste active jusqu'à la fin de la période déjà payée.",
                 "Demandez un remboursement dans les 14 jours suivant un paiement et nous vous remboursons intégralement ce paiement.",
                 "Vous n'avez pas besoin de donner de raison, et rien à justifier.",
-                "Les remboursements sont versés via Paddle sur le moyen de paiement que vous avez utilisé.",
+                "Les remboursements sont effectués sur le moyen de paiement initial.",
                 "Vos droits statutaires de consommateur s'appliquent toujours en plus de cette politique."
               ]
             }
@@ -975,10 +982,10 @@
               "p": "Demandez dans les <b>14 jours</b> suivant le paiement que vous souhaitez rembourser, et nous vous le remboursons intégralement."
             },
             {
-              "p": "Utilisez l'option « Demander un remboursement » dans l'application, ou écrivez à <a href=\"mailto:support@cognos.io\">support@cognos.io</a> depuis l'adresse e-mail de votre compte. Vous pouvez aussi demander un remboursement directement depuis le reçu que Paddle vous a envoyé par e-mail."
+              "p": "Écrivez à <a href=\"mailto:support@cognos.io\">support@cognos.io</a> depuis l’adresse de votre compte en indiquant le numéro de facture."
             },
             {
-              "p": "Nous répondons sous quelques jours ouvrables. Paddle verse ensuite le remboursement sur votre moyen de paiement d'origine, dans les 14 jours suivant l'approbation de la demande ; le délai d'apparition sur votre compte dépend de votre banque ou de votre émetteur de carte."
+              "p": "Nous répondons sous quelques jours ouvrables. Après accord, nous effectuons le remboursement sous 14 jours."
             },
             {
               "p": "Nous ne lisons jamais vos conversations pour traiter un remboursement. Nous examinons uniquement le paiement lui-même ; vos conversations restent verrouillées."
@@ -995,9 +1002,6 @@
               "p": "Chaque paiement ne peut être remboursé qu'une seule fois."
             },
             {
-              "p": "Paddle n'effectue pas de remboursements en cas de fraude, d'abus de remboursement ou d'autre comportement manipulateur - voir la <a href=\"https://www.paddle.com/legal/refund-policy\">politique de remboursement de Paddle</a>."
-            },
-            {
               "p": "Indépendamment des remboursements, nos <a href=\"/fr/terms\">Conditions</a> nous permettent de suspendre ou de fermer les comptes utilisés pour la fraude, l'abus automatisé, le partage d'identifiants ou la revente de Cognos. Il s'agit de la façon dont un compte peut être utilisé, pas de savoir si vous pouvez récupérer votre argent."
             }
           ]
@@ -1006,13 +1010,7 @@
           "heading": "Vos droits statutaires",
           "blocks": [
             {
-              "p": "Les consommateurs en Suisse, dans l'UE, l'EEE et au Royaume-Uni disposent également d'un droit de rétractation de 14 jours pour un achat, conformément à la <a href=\"https://www.paddle.com/legal/refund-policy\">politique de remboursement de Paddle</a> et, le cas échéant, au droit local."
-            },
-            {
               "p": "Rien dans cette politique ne limite les droits obligatoires de remboursement, de rétractation, de résiliation ou autres droits des consommateurs applicables selon la loi du pays où vous vivez. Lorsque ces droits vont au-delà de cette politique, ils priment."
-            },
-            {
-              "p": "Paddle étant le Merchant of Record, vous pouvez aussi adresser vos questions de paiement directement à Paddle via le reçu qu'ils vous ont envoyé par e-mail."
             }
           ]
         },
@@ -1106,13 +1104,6 @@
                     "Votre adresse e-mail et les détails des messages",
                     "UE",
                     "Uniquement les e-mails que nous envoyons"
-                  ],
-                  [
-                    "Paddle",
-                    "Paiements & abonnements",
-                    "Détails de facturation, de taxe et de facture",
-                    "É.-U. / UE / R.-U.",
-                    "Non - uniquement les données de facturation"
                   ],
                   [
                     "Infomaniak",
@@ -1449,20 +1440,20 @@
       },
       "pricing": {
         "title": "Un prix simple par personne",
-        "body": "L'offre Illimité est à CHF 150 par personne / mois, TVA ajoutée au paiement - conversations illimitées sur tous les modèles d'IA que nous proposons. Ou payez à l'usage à partir de CHF 15/mois."
+        "body": "Business coûte 55 € par place et par mois ou 550 € par an, dès une place. Chaque place ajoute 20 € au crédit mensuel partagé. Prix en EUR hors TVA applicable."
       },
       "team": {
         "eyebrow": "Pour les équipes",
-        "title": "Une organisation, une facture - pour nos partenaires pilotes",
-        "lead": "L'offre Équipes est disponible pour un petit groupe de partenaires pilotes. Elle comprend :",
+        "title": "Une organisation, une facture",
+        "lead": "Business coûte 55 € par place et par mois ou 550 € par an, dès une place. Chaque place ajoute 20 € au crédit mensuel partagé.",
         "points": [
-          "<b>Une organisation, une facture</b> - à partir de CHF 45/mois minimum (trois sièges à CHF 15 chacun), plus ce que votre équipe utilise réellement, mutualisé",
+          "Deux places partagent 40 €. Pour 47 € d’utilisation, la facture mensuelle est de 117 € hors TVA.",
           "<b>Invitez et retirez des personnes vous-même</b> - sans projet informatique",
           "<b>Les administrateurs voient l'usage et les coûts</b> - jamais les conversations de qui que ce soit",
           "<b>Le travail reste à l'entreprise</b> - les projets appartiennent à l'organisation, les conversations personnelles restent personnelles",
           "<b>Un départ propre</b> - l'accès est coupé immédiatement, et le compte personnel de la personne reste intact"
         ],
-        "footnote": "La connexion unique n'est pas incluse. Les politiques d'administration sont déjà disponibles. Parlez-nous de votre équipe ci-dessous ; nous accompagnons personnellement les partenaires pilotes sélectionnés."
+        "footnote": "Le crédit est renouvelé chaque mois. Le dépassement est facturé automatiquement chaque mois, même avec un abonnement annuel. Prix hors TVA applicable."
       },
       "form": {
         "heading": "Discuter d’un essai en équipe",
@@ -1650,7 +1641,7 @@
                   "to": "/docs/plans-and-pricing",
                   "icon": "CreditCard",
                   "title": "Forfaits et facturation",
-                  "body": "Crédit d'essai, forfaits Pay as you go et Unlimited."
+                  "body": "Essayez avec un crédit gratuit, sans carte. Dès 29 € par mois."
                 }
               ]
             }
@@ -3674,9 +3665,9 @@
       "plans-and-pricing": {
         "navTitle": "Forfaits et tarifs",
         "metaTitle": "Forfaits et tarifs - Documentation Cognos",
-        "metaDescription": "Commencez avec un crédit d'essai gratuit, puis choisissez Pay as you go ou Unlimited. Comment Cognos tarife l'utilisation, et où choisir un forfait.",
+        "metaDescription": "Essayez avec un crédit gratuit, sans carte. Dès 29 € par mois. La même confidentialité pour toutes les offres. Deux mois offerts avec la facturation annuelle.",
         "title": "Forfaits et tarifs",
-        "lead": "Commencez avec un crédit d'essai gratuit, puis choisissez Pay as you go ou Unlimited. Les paiements passent par Paddle.",
+        "lead": "Essayez avec un crédit gratuit, sans carte. Dès 29 € par mois. La même confidentialité pour toutes les offres. Deux mois offerts avec la facturation annuelle.",
         "time": "3 min de lecture",
         "updated": "22 juillet 2026",
         "sections": [
@@ -3692,12 +3683,16 @@
                       "Un solde de départ gratuit. Une fois épuisé, votre compte est en lecture seule jusqu'à ce que vous choisissiez un forfait."
                     ],
                     [
-                      "<b>Pay as you go</b>",
-                      "Vous payez ce que vous utilisez, avec un minimum mensuel de CHF 15."
+                      "Personal",
+                      "29 € par mois · 290 € par an · 10 € d’utilisation inclus par mois · 3 projets personnels et 3 personas personnalisés · Mémoire personnelle, recherche web et création d’images"
                     ],
                     [
-                      "<b>Unlimited</b>",
-                      "Un tarif fixe de CHF 150 par mois (ou CHF 1'500 par an) sous réserve d'un usage raisonnable."
+                      "Pro",
+                      "39 € par mois · 390 € par an · 15 € d’utilisation inclus par mois · Nombre de projets et de personas personnalisés sans limite · Mémoire de projet et création de fichiers Word, PDF et Excel"
+                    ],
+                    [
+                      "Business",
+                      "55 € par mois · par place · 550 € par an · par place · 20 € de crédit partagé par place et par mois · Tout Pro, avec projets partagés et facturation centralisée · Dès une place. Les projets appartiennent à l’organisation."
                     ]
                   ]
                 }
@@ -3708,7 +3703,10 @@
             "heading": "Comment l'utilisation est tarifée",
             "blocks": [
               {
-                "p": "Avec Pay as you go, le coût d'un message correspond au coût du fournisseur d'IA majoré d'une marge de 22 %, converti en francs suisses. Chaque <a href=\"/docs/web-search\">recherche web</a> effectuée ajoute un petit forfait fixe."
+                "p": "Le crédit est renouvelé chaque mois. Le dépassement est facturé automatiquement chaque mois, même avec un abonnement annuel. Prix hors TVA applicable."
+              },
+              {
+                "p": "Deux places partagent 40 €. Pour 47 € d’utilisation, la facture mensuelle est de 117 € hors TVA."
               }
             ]
           },
@@ -3716,14 +3714,7 @@
             "heading": "Choisissez un forfait",
             "blocks": [
               {
-                "p": "Choisissez ou changez de forfait depuis <a href=\"https://app.cognos.io/pricing\">la page des tarifs</a> ou <a href=\"https://app.cognos.io/account/billing\">vos paramètres de facturation</a>."
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/pricing.png",
-                  "alt": "La page des tarifs affichant les cartes des forfaits Pay as you go et Unlimited.",
-                  "caption": "Les forfaits Pay as you go et Unlimited."
-                }
+                "p": "<a href=\"https://app.cognos.io/pricing\">Comparer les offres</a>. Les achats ne sont pas encore ouverts."
               },
               {
                 "note": {
@@ -3780,9 +3771,9 @@
       "managing-your-subscription": {
         "navTitle": "Gérer la facturation",
         "metaTitle": "Gérer votre abonnement - Documentation Cognos",
-        "metaDescription": "Consultez l'utilisation, téléchargez les factures, changez de forfait ou annulez - le tout depuis vos paramètres de facturation. Les paiements sont gérés par Paddle.",
+        "metaDescription": "L’utilisation mensuelle est suivie par espace de travail. Le crédit est renouvelé chaque mois. Le dépassement est facturé automatiquement chaque mois, même avec un abonnement annuel. Prix hors TVA applicable.",
         "title": "Gérer votre abonnement",
-        "lead": "Consultez l'utilisation, téléchargez les factures, changez de forfait ou annulez - le tout depuis vos paramètres de facturation.",
+        "lead": "L’utilisation mensuelle est suivie par espace de travail. Le crédit est renouvelé chaque mois. Le dépassement est facturé automatiquement chaque mois, même avec un abonnement annuel. Prix hors TVA applicable.",
         "time": "2 min",
         "updated": "22 juillet 2026",
         "sections": [
@@ -3790,14 +3781,7 @@
             "heading": "Où aller",
             "blocks": [
               {
-                "p": "<a href=\"https://app.cognos.io/account/billing\">Offre et facturation</a> affiche votre forfait actuel, l'utilisation de cette période, votre moyen de paiement et l'historique des factures avec téléchargements PDF. Les paiements et le portail de paiement sont gérés par Paddle."
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/billing.png",
-                  "alt": "La page Offre et facturation avec le forfait actuel et les factures.",
-                  "caption": "La page Offre et facturation."
-                }
+                "p": "<a href=\"https://app.cognos.io/account/billing\">Gérer la facturation</a>. L’utilisation mensuelle est suivie par espace de travail."
               }
             ]
           },
@@ -3805,7 +3789,7 @@
             "heading": "Changer ou annuler",
             "blocks": [
               {
-                "p": "Basculez entre Pay as you go et Unlimited, ou annulez, depuis la même page."
+                "p": "<a href=\"https://app.cognos.io/pricing\">Comparer les offres</a>. Les achats ne sont pas encore ouverts."
               }
             ]
           },
@@ -3854,7 +3838,7 @@
               {
                 "note": {
                   "variant": "info",
-                  "body": "Les organisations sont aujourd'hui disponibles pour un groupe restreint de partenaires de conception."
+                  "body": "Business coûte 55 € par place et par mois ou 550 € par an, dès une place. Chaque place ajoute 20 € au crédit mensuel partagé."
                 }
               },
               {
@@ -3911,9 +3895,9 @@
       "seats-and-billing": {
         "navTitle": "Sièges et facturation",
         "metaTitle": "Sièges et facturation de l'organisation - Documentation Cognos",
-        "metaDescription": "Les organisations paient une seule facture : CHF 15 par siège et par mois, avec un minimum de trois sièges (CHF 45). Comment fonctionnent l'utilisation mutualisée et le dépassement.",
+        "metaDescription": "Business coûte 55 € par place et par mois ou 550 € par an, dès une place. Chaque place ajoute 20 € au crédit mensuel partagé.",
         "title": "Sièges et facturation",
-        "lead": "Les organisations paient une seule facture : CHF 15 par siège et par mois, avec un minimum de trois sièges (CHF 45).",
+        "lead": "Business coûte 55 € par place et par mois ou 550 € par an, dès une place. Chaque place ajoute 20 € au crédit mensuel partagé.",
         "time": "3 min de lecture",
         "updated": "22 juillet 2026",
         "sections": [
@@ -3921,14 +3905,7 @@
             "heading": "Sièges",
             "blocks": [
               {
-                "p": "Chaque adhésion active occupe un siège, facturé CHF 15 par siège et par mois. Une organisation est toujours facturée pour au moins trois sièges (CHF 45 par mois), même avec moins de personnes actives."
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/team.png",
-                  "alt": "La page de réglages Équipe affichant les membres et les sièges.",
-                  "caption": "Membres et sièges sur la page Équipe."
-                }
+                "p": "Business coûte 55 € par place et par mois ou 550 € par an, dès une place. Chaque place ajoute 20 € au crédit mensuel partagé."
               }
             ]
           },
@@ -3936,7 +3913,7 @@
             "heading": "Utilisation mutualisée",
             "blocks": [
               {
-                "p": "Le travail de tous les membres dans les projets de l'organisation est mutualisé en une seule facture. L'utilisation au-delà du plancher combiné des sièges est facturée en une seule ligne de dépassement à la fin du cycle. Le travail en organisation facture toujours l'organisation - jamais le solde personnel d'un membre."
+                "p": "Deux places partagent 40 €. Pour 47 € d’utilisation, la facture mensuelle est de 117 € hors TVA. Le crédit est renouvelé chaque mois. Le dépassement est facturé automatiquement chaque mois, même avec un abonnement annuel. Prix hors TVA applicable."
               }
             ]
           },
@@ -3946,7 +3923,7 @@
               {
                 "ul": [
                   "Il n'existe pas d'essai pour les organisations - la facturation commence dès le premier jour.",
-                  "Retirer un siège en cours de cycle n'est pas remboursé ; le nombre baisse au cycle suivant, et jamais en dessous de trois.",
+                  "Le propriétaire occupe une place. Le crédit est partagé au sein de l’organisation.",
                   "Si la facturation de l'organisation cesse, ses <a href=\"/docs/organisation-projects\">projets</a> passent en lecture seule pour tout le monde jusqu'à résolution."
                 ]
               }

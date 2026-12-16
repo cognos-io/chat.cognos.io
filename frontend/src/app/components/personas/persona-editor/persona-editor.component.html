@@ -16,7 +16,13 @@
       <p class="persona-editor__subtitle">
         @if (readOnly()) {
           <cog-icon name="lock" [size]="12" />
-          {{ t('personas.editor.readOnlySubtitle') }}
+          {{
+            t(
+              persona()?.planReadOnly
+                ? 'billing.payments.readOnly'
+                : 'personas.editor.readOnlySubtitle'
+            )
+          }}
         } @else {
           <cog-icon name="lock" [size]="12" />
           {{ t('personas.editor.encryptedSubtitle') }}
@@ -112,9 +118,15 @@
       <cog-button appearance="subtle" (click)="close()">{{
         t('personas.editor.closeButton')
       }}</cog-button>
-      <cog-button appearance="primary" icon="copy-plus" (click)="duplicate()">
-        {{ t('personas.editor.duplicateToEdit') }}
-      </cog-button>
+      @if (persona()?.planReadOnly) {
+        <cog-button [disabled]="saving()" (click)="remove()">{{
+          t('personas.editor.delete')
+        }}</cog-button>
+      } @else {
+        <cog-button appearance="primary" icon="copy-plus" (click)="duplicate()">
+          {{ t('personas.editor.duplicateToEdit') }}
+        </cog-button>
+      }
     } @else {
       @if (isEditing()) {
         <button

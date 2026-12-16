@@ -522,6 +522,11 @@ h2.sec-h {
 }
 
 /* ============================ PRICING =============================== */
+@media (max-width: 990px) {
+  .price-grid {
+    grid-template-columns: 1fr;
+  }
+}
 .price-grid {
   align-items: stretch;
 }
@@ -582,6 +587,7 @@ h2.sec-h {
 
 /* Price figure: superscript currency, oversized amount, muted period. */
 .price-figure {
+  flex-wrap: wrap;
   display: flex;
   align-items: baseline;
   gap: var(--cog-space-075);

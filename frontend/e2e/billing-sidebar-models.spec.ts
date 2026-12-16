@@ -111,8 +111,8 @@ test('the sidebar profile button shows the plan and routes to the account page',
       json: {
         plan_type: 'trial',
         status: 'trial',
-        balance_chf: 0.32,
-        trial_seed_chf: 2.0,
+        balance_eur: 0.32,
+        trial_seed_eur: 2.0,
       },
     });
   });
@@ -130,7 +130,7 @@ test('the sidebar profile button shows the plan and routes to the account page',
   await expect(profile.getByText('Trial', { exact: true })).toBeVisible();
   await expect(profile.getByText('EJ')).toBeVisible();
   // Trial credit is surfaced in the dedicated card above the profile.
-  await expect(page.getByText('CHF 0.32 left of your CHF 2.00 trial')).toBeVisible();
+  await expect(page.getByText('€0.32 left of your €2.00 trial')).toBeVisible();
 
   await profile.click();
   await expect(page).toHaveURL(/\/account$/);
@@ -155,7 +155,7 @@ test('the model selector tags models with low/medium/high cost tiers', async ({
 
   await page.route(`${API}/api/v1/billing`, async (route) => {
     await route.fulfill({
-      json: { plan_type: 'trial', balance_chf: 2.0, trial_seed_chf: 2.0 },
+      json: { plan_type: 'trial', balance_eur: 2.0, trial_seed_eur: 2.0 },
     });
   });
 

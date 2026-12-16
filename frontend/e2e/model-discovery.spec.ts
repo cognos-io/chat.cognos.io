@@ -75,7 +75,9 @@ async function setup(page: Page): Promise<{ modelCalls: () => number }> {
     route.fulfill({ json: [] }),
   );
   await page.route(`${API}/api/v1/billing`, (route) =>
-    route.fulfill({ json: { plan_type: 'payg', status: 'active', balance_chf: 5 } }),
+    route.fulfill({
+      json: { plan_type: 'personal', status: 'active', balance_eur: 5 },
+    }),
   );
   await page.route(`${API}/api/v1/billing/usage`, (route) =>
     route.fulfill({

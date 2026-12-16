@@ -23,6 +23,9 @@ import { VaultService } from './vault.service';
 // it silently vanishes from the org Workspace's filtered list.
 describe('ProjectService', () => {
   let createProject: ReturnType<typeof vi.fn>;
+  const unlock = new Subject<object>();
+  const listProjects = vi.fn();
+  const deleteProject = vi.fn();
   let workspace: string;
   let applyOrgBillingRestriction: ReturnType<typeof vi.fn>;
 
@@ -54,9 +57,8 @@ describe('ProjectService', () => {
         {
           provide: VaultService,
           useValue: {
-            // Never emits: the fetch-on-unlock source stays quiet so the test
-            // exercises the create path in isolation.
-            keyPair$: new Subject(),
+            // Only the quota test unlocks the vault.
+            keyPair$: unlock,
             keyPair: () => ({
               publicKey: new Uint8Array(32),
               secretKey: new Uint8Array(32),
@@ -66,12 +68,17 @@ describe('ProjectService', () => {
         {
           provide: CryptoService,
           useValue: {
+            openSealedBox: () => new Uint8Array(32),
+            openSecretBox: () => new TextEncoder().encode(JSON.stringify(projectData)),
             randomKey: () => new Uint8Array(32),
             secretBox: () => new Uint8Array(8),
             createSealedBox: () => new Uint8Array(8),
           },
         },
-        { provide: CognosApiService, useValue: { createProject } },
+        {
+          provide: CognosApiService,
+          useValue: { createProject, listProjects, deleteProject },
+        },
         { provide: Router, useValue: { navigate: vi.fn() } },
         {
           provide: OrganisationService,
@@ -84,6 +91,7 @@ describe('ProjectService', () => {
           provide: BillingService,
           useValue: {
             applyOrgBillingRestriction,
+            quotaChanges$: new Subject(),
           },
         },
       ],
@@ -92,6 +100,37 @@ describe('ProjectService', () => {
     return TestBed.inject(ProjectService);
   }
 
+  it('refreshes access to excess Projects when deletion frees a slot', async () => {
+    const records = ['one', 'two', 'three', 'four'].map((id, i) => ({
+      id,
+      wrapped_project_key: 'a2V5',
+      data: 'ZW5j',
+      plan_read_only: i === 3,
+    }));
+    listProjects
+      .mockReturnValueOnce(of(records))
+      .mockReturnValueOnce(
+        of(records.slice(1).map((p) => ({ ...p, plan_read_only: false }))),
+      );
+    deleteProject.mockReturnValue(of(undefined));
+    const service = setup(PERSONAL_WORKSPACE);
+    service.projects();
+    unlock.next({});
+    await vi.waitFor(() =>
+      expect(service.projects()[3]?.record.plan_read_only).toBe(true),
+    );
+    service.deleteProject$.next('one');
+    await vi.waitFor(() =>
+      expect(service.projects().map((p) => p.record.id)).toEqual([
+        'two',
+        'three',
+        'four',
+      ]),
+    );
+    await vi.waitFor(() =>
+      expect(service.projects()[2].record.plan_read_only).toBeFalsy(),
+    );
+  });
   it('includes the organisation when an org Workspace is active', () => {
     const service = setup('org_123');
 

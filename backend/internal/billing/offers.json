@@ -1,0 +1,5 @@
+[
+  {"plan":"personal","monthly_cents":2900,"annual_cents":29000,"allowance_cents":1000},
+  {"plan":"pro","monthly_cents":3900,"annual_cents":39000,"allowance_cents":1500},
+  {"plan":"business","monthly_cents":5500,"annual_cents":55000,"allowance_cents":2000}
+]

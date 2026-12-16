@@ -151,6 +151,8 @@ export interface Message {
   expires?: Date;
   parentMessageId?: string;
   isStreaming?: boolean;
+  // Local to this generation. Previously saved documents remain downloadable.
+  suppressDocumentCards?: boolean;
   // Client-only transient flag: a web search is in progress for this streaming
   // assistant message (docs/business_processes/web-search.md). Never persisted;
   // drives the "Searching the web…" status while streaming.

@@ -30,7 +30,7 @@ import (
 // them — they're retained for accounting, per product policy.
 //
 // Deletion is refused while a paid plan is active: removing the account would
-// orphan the Paddle subscription and keep billing a user who no longer exists.
+// orphan a Subscription and keep billing a user who no longer exists.
 // The user must cancel first. Trial, inactive, or no billing row are all fine.
 type accountDeleteRequest struct {
 	Password      string `json:"password"`
@@ -103,7 +103,7 @@ func AccountDelete(params AccountDeleteParams) func(e *core.RequestEvent) error 
 			return apis.NewApiError(http.StatusInternalServerError, "Failed to load billing state", err)
 		}
 		if err == nil &&
-			(state.PlanType == billing.PlanTypePayG || state.PlanType == billing.PlanTypeUnlimited) {
+			(state.PlanType.PersonalSubscription() || billing.OpenObligations(params.MFA.App, "account:"+user.ID)) {
 			return apis.NewApiError(
 				http.StatusConflict,
 				"Cancel your plan before deleting your account",

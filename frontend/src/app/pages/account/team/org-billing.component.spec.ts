@@ -10,6 +10,7 @@ import {
   OrgUsageRecord,
   OrganisationRecord,
 } from '@app/interfaces/organisation';
+import { BillingService } from '@app/services/billing.service';
 import { CognosApiService } from '@app/services/cognos-api.service';
 import { ErrorService } from '@app/services/error.service';
 import { ModelService } from '@app/services/model.service';
@@ -30,13 +31,13 @@ function makeOrg(role: OrganisationRecord['role']): OrganisationRecord {
 
 function makeBilling(overrides: Partial<OrgBillingRecord> = {}): OrgBillingRecord {
   return {
-    plan_type: 'payg',
+    plan_type: 'business',
     past_due: false,
     seat_quantity: 3,
     pending_seat_quantity: 2,
     cycle_start_at: '2026-01-01T00:00:00Z',
     cycle_end_at: '2026-01-31T00:00:00Z',
-    floor_rappen: 4500,
+    allowance_cents: 4500,
     pooled_usage_rappen: 2000,
     projected_overage_rappen: 0,
     ...overrides,
@@ -67,11 +68,8 @@ function makeMemberUsage(
 
 describe('OrgBillingComponent', () => {
   let fixture: ComponentFixture<OrgBillingComponent>;
-  let component: OrgBillingComponent;
   let getOrgBilling: ReturnType<typeof vi.fn>;
   let getOrgUsage: ReturnType<typeof vi.fn>;
-  let getOrgBillingPortal: ReturnType<typeof vi.fn>;
-  let createOrgCheckout: ReturnType<typeof vi.fn>;
   let errorAlert: ReturnType<typeof vi.fn>;
 
   const modelList = vi.fn(() => [{ id: 'gpt-4o', name: 'GPT-4o' }]);
@@ -81,12 +79,14 @@ describe('OrgBillingComponent', () => {
       imports: [OrgBillingComponent],
       providers: [
         {
+          provide: BillingService,
+          useValue: { refresh: vi.fn(), clearOrgSendingBlocked: vi.fn() },
+        },
+        {
           provide: CognosApiService,
           useValue: {
             getOrgBilling,
             getOrgUsage,
-            getOrgBillingPortal,
-            createOrgCheckout,
           },
         },
         {
@@ -98,7 +98,6 @@ describe('OrgBillingComponent', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(OrgBillingComponent);
-    component = fixture.componentInstance;
     fixture.componentRef.setInput('org', org);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -109,8 +108,6 @@ describe('OrgBillingComponent', () => {
     vi.clearAllMocks();
     getOrgBilling = vi.fn(() => of(makeBilling()));
     getOrgUsage = vi.fn(() => of(makeUsage()));
-    getOrgBillingPortal = vi.fn(() => of({ portal_url: 'https://portal' }));
-    createOrgCheckout = vi.fn(() => of({ checkout_url: 'https://checkout' }));
     errorAlert = vi.fn();
   });
 
@@ -143,16 +140,6 @@ describe('OrgBillingComponent', () => {
 
   // ---- Past due: role-based actions -----------------------------------------
 
-  it('shows portal button for owner when past_due', async () => {
-    getOrgBilling = vi.fn(() => of(makeBilling({ past_due: true })));
-    await render(makeOrg('owner'));
-    fixture.detectChanges();
-
-    const btn = fixture.nativeElement.querySelector('cog-button');
-    expect(btn).not.toBeNull();
-    expect(btn.textContent).toContain('Update payment method');
-  });
-
   it('shows ask-owner copy for admin when past_due', async () => {
     getOrgBilling = vi.fn(() => of(makeBilling({ past_due: true })));
     await render(makeOrg('admin'));
@@ -173,7 +160,7 @@ describe('OrgBillingComponent', () => {
 
     const btn = fixture.nativeElement.querySelector('cog-button');
     expect(btn).not.toBeNull();
-    expect(btn.textContent).toContain('Add payment method');
+    expect(btn.textContent).toContain('Paid checkout is not open yet.');
   });
 
   it('shows ask-owner copy for admin when inactive', async () => {
@@ -197,7 +184,7 @@ describe('OrgBillingComponent', () => {
     {
       name: 'under floor shows headroom',
       billing: {
-        floor_rappen: 4500,
+        allowance_cents: 4500,
         pooled_usage_rappen: 2000,
         projected_overage_rappen: 0,
       },
@@ -206,7 +193,7 @@ describe('OrgBillingComponent', () => {
     {
       name: 'at floor shows at callout',
       billing: {
-        floor_rappen: 4500,
+        allowance_cents: 4500,
         pooled_usage_rappen: 4500,
         projected_overage_rappen: 0,
       },
@@ -215,7 +202,7 @@ describe('OrgBillingComponent', () => {
     {
       name: 'over floor shows overage warning',
       billing: {
-        floor_rappen: 4500,
+        allowance_cents: 4500,
         pooled_usage_rappen: 5000,
         projected_overage_rappen: 500,
       },
@@ -232,9 +219,9 @@ describe('OrgBillingComponent', () => {
     expect(panel).not.toBeNull();
 
     if (expectedState === 'under') {
-      expect(panel.textContent).toContain('remaining under the floor');
+      expect(panel.textContent).toContain('of shared usage remaining');
     } else if (expectedState === 'at') {
-      expect(panel.textContent).toContain('On track to reach the floor by');
+      expect(panel.textContent).toContain('The shared allowance may run out by');
     } else {
       expect(panel.textContent).toContain('Projected overage of');
     }
@@ -273,66 +260,5 @@ describe('OrgBillingComponent', () => {
     expect(rows).toHaveLength(2);
     expect(rows[0].textContent).toContain('Pat');
     expect(rows[0].textContent).toContain('10');
-  });
-
-  // ---- Portal / checkout navigation seams -----------------------------------
-
-  it('calls getOrgBillingPortal and opens portal for owner', async () => {
-    const openUrl = vi.fn();
-    getOrgBilling = vi.fn(() => of(makeBilling({ past_due: true })));
-    await render(makeOrg('owner'));
-    fixture.detectChanges();
-
-    component['openUrl'] = openUrl;
-    component['openPortal']();
-
-    expect(getOrgBillingPortal).toHaveBeenCalledWith('org_1');
-    expect(openUrl).toHaveBeenCalledWith('https://portal');
-  });
-
-  it('calls createOrgCheckout and redirects for owner', async () => {
-    const redirect = vi.fn<(url: string) => void>();
-    getOrgBilling = vi.fn(() => of(makeBilling({ plan_type: 'inactive' })));
-    await render(makeOrg('owner'));
-    fixture.detectChanges();
-
-    component['redirect'] = redirect;
-    component['startCheckout']();
-
-    expect(createOrgCheckout).toHaveBeenCalledWith('org_1');
-    expect(redirect).toHaveBeenCalledWith('https://checkout');
-  });
-
-  it('shows error alert when portal call fails', async () => {
-    TestBed.resetTestingModule();
-    getOrgBillingPortal = vi.fn(() => throwError(() => new Error('boom')));
-    getOrgBilling = vi.fn(() => of(makeBilling({ past_due: true })));
-
-    await TestBed.configureTestingModule({
-      imports: [OrgBillingComponent],
-      providers: [
-        {
-          provide: CognosApiService,
-          useValue: {
-            getOrgBilling,
-            getOrgUsage,
-            getOrgBillingPortal,
-            createOrgCheckout,
-          },
-        },
-        { provide: ModelService, useValue: { modelList } },
-        { provide: ErrorService, useValue: { alert: errorAlert } },
-      ],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(OrgBillingComponent);
-    component = fixture.componentInstance;
-    fixture.componentRef.setInput('org', makeOrg('owner'));
-    fixture.detectChanges();
-    await fixture.whenStable();
-
-    component['openPortal']();
-
-    expect(errorAlert).toHaveBeenCalled();
   });
 });

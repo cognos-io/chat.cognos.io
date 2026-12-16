@@ -35,7 +35,7 @@ const seedProjectsShell = async (
   });
   await page.route(`${API}/api/v1/billing`, async (route) => {
     await route.fulfill({
-      json: { plan_type: 'trial', status: 'trial', balance_chf: 2, trial_seed_chf: 2 },
+      json: { plan_type: 'trial', status: 'trial', balance_eur: 2, trial_seed_eur: 2 },
     });
   });
   await page.route(`${API}/api/v1/projects`, async (route) => {
@@ -173,7 +173,7 @@ test('sidebar empty org workspace shows billing guidance instead of create-proje
   });
   await page.route(`${API}/api/v1/billing`, async (route) => {
     await route.fulfill({
-      json: { plan_type: 'trial', status: 'trial', balance_chf: 2, trial_seed_chf: 2 },
+      json: { plan_type: 'trial', status: 'trial', balance_eur: 2, trial_seed_eur: 2 },
     });
   });
   await page.route(`${API}/api/v1/models`, async (route) => {

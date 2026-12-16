@@ -115,7 +115,7 @@ describe('overageDisplay', () => {
   it.each(cases)('$name', ({ floor, usage, projected, expected }) => {
     expect(
       overageDisplay({
-        floor_rappen: floor,
+        allowance_cents: floor,
         pooled_usage_rappen: usage,
         projected_overage_rappen: projected,
       }),

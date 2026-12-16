@@ -37,7 +37,7 @@ test('creates a project and sees its decrypted name', async ({ page }) => {
   // The settings shell (which now hosts the projects pages) loads billing.
   await page.route(`${API}/api/v1/billing`, async (route) => {
     await route.fulfill({
-      json: { plan_type: 'trial', status: 'trial', balance_chf: 2, trial_seed_chf: 2 },
+      json: { plan_type: 'trial', status: 'trial', balance_eur: 2, trial_seed_eur: 2 },
     });
   });
 
@@ -133,7 +133,7 @@ test('decrypts an existing project on load', async ({ page }) => {
   // The settings shell (which now hosts the projects pages) loads billing.
   await page.route(`${API}/api/v1/billing`, async (route) => {
     await route.fulfill({
-      json: { plan_type: 'trial', status: 'trial', balance_chf: 2, trial_seed_chf: 2 },
+      json: { plan_type: 'trial', status: 'trial', balance_eur: 2, trial_seed_eur: 2 },
     });
   });
   await page.route(`${API}/api/v1/projects`, async (route) => {

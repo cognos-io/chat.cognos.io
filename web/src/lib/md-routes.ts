@@ -1,3 +1,4 @@
+import offers from '../../../backend/internal/billing/offers.json' with { type: 'json' };
 import { COMPANY, CONTACT_EMAILS } from '../config';
 import { type Lang, bcp47 } from '../i18n/config';
 import { type Translator, useTranslations } from '../i18n/ui';
@@ -269,18 +270,23 @@ const homeRoute: MdRoute = {
   title: (t) => t('hero.title'),
   description: (t) => t('meta.description'),
   body: (t, lang) => {
-    const plan = (key: 'individuals' | 'business') => {
-      const base = `audience.${key}`;
-      const price = `**${t(`${base}.currency`)} ${t(`${base}.amount`)}** ${t(`${base}.period`)}`;
-      // Only the pay-as-you-go plan carries a tagline, and only Unlimited an
-      // annual price, so both resolve through `maybe`.
+    const plan = ({ plan, monthly_cents, annual_cents }: (typeof offers)[number]) => {
+      const base = 'audience.offers.' + plan;
+      const price =
+        '**€' +
+        monthly_cents / 100 +
+        '** ' +
+        t(base + '.period') +
+        ' · **€' +
+        annual_cents / 100 +
+        '** ' +
+        t(base + '.annual');
       return mdSection(
         3,
         inline(t(`${base}.title`), lang),
         joinParts([
           price,
           maybe(t, `${base}.tagline`) && inline(t(`${base}.tagline`), lang),
-          maybe(t, `${base}.annual`) && inline(t(`${base}.annual`), lang),
           bullets(t.raw<string[]>(`${base}.items`) ?? [], lang),
         ]),
       );
@@ -327,8 +333,8 @@ const homeRoute: MdRoute = {
         `${inline(t('audience.titleLine1'), lang)} ${inline(t('audience.titleLine2'), lang)}`,
         joinParts([
           inline(t('audience.lead'), lang),
-          plan('individuals'),
-          plan('business'),
+          ...offers.map(plan),
+          inline(t('audience.roadmap'), lang),
           inline(t('audience.vatNote'), lang),
         ]),
       ),

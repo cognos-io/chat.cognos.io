@@ -181,40 +181,47 @@
     "eyebrow": "Simple pricing",
     "titleLine1": "Pay for the AI.",
     "titleLine2": "The privacy comes free.",
-    "lead": "Two ways to pay. The same privacy either way. Not for you? Cancel anytime - and you can request a refund within 14 days.",
-    "vatNote": "Prices in CHF, VAT added at checkout.",
-    "individuals": {
-      "title": "Pay as you go",
-      "currency": "CHF",
-      "amount": "15",
-      "period": "/ month minimum",
-      "tagline": "Only pay for what you use, from CHF 15 a month - anything above that is billed automatically. Most everyday chats cost just a few rappen.",
-      "items": [
-        "Every chat gets the <b>full privacy treatment</b>",
-        "Self-deleting messages & incognito included",
-        "Swiss and European models, with Global as an option",
-        "CHF 15 minimum each billing month; usage above it is billed automatically"
-      ],
-      "cta": "Start pay as you go"
+    "lead": "All plans include the same privacy protections. Annual billing gives you two months free.",
+    "vatNote": "Usage resets monthly. Extra usage is billed automatically each month, even on annual plans. Prices exclude applicable VAT.",
+    "roadmap": "Two seats share €40. At €47 of usage the monthly bill is €117 before VAT. ",
+    "roadmapLink": "One Organisation, one invoice",
+    "roadmapAfter": "",
+    "offers": {
+      "personal": {
+        "title": "Personal",
+        "tagline": "Everyday conversations",
+        "items": [
+          "€10 of usage included each month",
+          "3 personal Projects and 3 custom Personas",
+          "Personal memory, web search and image generation"
+        ],
+        "period": "per month",
+        "annual": "per year"
+      },
+      "pro": {
+        "title": "Pro",
+        "tagline": "Recurring work",
+        "items": [
+          "€15 of usage included each month",
+          "No limit on Projects or custom Personas",
+          "Project memory and Word, PDF and Excel generation"
+        ],
+        "period": "per month",
+        "annual": "per year"
+      },
+      "business": {
+        "title": "Business",
+        "tagline": "One Organisation, one invoice",
+        "items": [
+          "€20 pooled per seat each month",
+          "Everything in Pro, plus shared Projects and central billing",
+          "From one seat. The Organisation owns its Projects."
+        ],
+        "period": "per month · per seat",
+        "annual": "per year · per seat"
+      }
     },
-    "business": {
-      "title": "Unlimited",
-      "badge": "Best value",
-      "currency": "CHF",
-      "amount": "150",
-      "period": "/ month",
-      "annual": "or <b>CHF 1500 / year</b> - two months free.",
-      "items": [
-        "<b>Unlimited chats</b>, across every AI model we offer",
-        "Stay in Switzerland whenever you want to",
-        "Keep your whole history - always private",
-        "Download or delete everything, anytime"
-      ],
-      "cta": "Go Unlimited"
-    },
-    "roadmap": "Teams: from CHF 45/month (3 seats minimum) + usage, one invoice - available to selected design partners. ",
-    "roadmapLink": "Get in touch",
-    "roadmapAfter": "."
+    "cta": "Try for free"
   },
   "security": {
     "eyebrow": "The short version",
@@ -435,24 +442,24 @@
           "heading": "Billing data",
           "blocks": [
             {
-              "p": "Payments are handled by <b>Paddle</b>."
+              "p": "Paid checkout is not open yet."
             },
             {
-              "p": "Cognos does not store full payment card details. Paddle handles payment cards, tax, checkout, and invoices."
+              "p": "Cognos does not store full payment card details. We plan to use Mollie for card payments and GoodVat for tax calculations and invoices."
             },
             {
               "p": "Cognos may store:"
             },
             {
               "ul": [
-                "Paddle customer and subscription IDs",
+                "customer and subscription IDs",
                 "billing status",
                 "invoice metadata",
                 "business name",
                 "VAT number",
                 "billing country",
                 "usage ledger data",
-                "limited card display details, such as brand, last four digits, or expiry, if provided by Paddle"
+                "limited card display details, such as brand, last four digits or expiry, if provided by the payment processor"
               ]
             },
             {
@@ -686,7 +693,6 @@
                 "Bunny.net, for CDN/DNS",
                 "BorgBase, for backups",
                 "Scaleway, for transactional email",
-                "Paddle, for payments, subscriptions, tax, and invoices",
                 "Infomaniak, for Swiss AI infrastructure",
                 "Requesty, for AI gateway services",
                 "Ghost, for marketing site infrastructure",
@@ -728,9 +734,6 @@
                 "encrypted vault-session data",
                 "authentication state"
               ]
-            },
-            {
-              "p": "Paddle may use its own cookies or storage during checkout."
             },
             {
               "p": "If Plausible analytics is enabled, it is intended to be cookieless."
@@ -1194,16 +1197,16 @@
               "p": "Prices, plan features, usage limits, fair-use thresholds, supported models, and billing terms are shown in the app, at checkout, or in an applicable order form. We avoid listing exact prices in these Terms because plans may change."
             },
             {
-              "p": "Our order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for all our orders. Payment processing, taxes, invoices, chargebacks, and some refund handling are subject to Paddle’s terms and processes."
+              "p": "Paid checkout is not open yet."
             },
             {
               "p": "Paid subscriptions renew automatically unless cancelled before renewal. You can cancel anytime, usually effective at the end of the current billing period unless the checkout page or applicable plan terms say otherwise."
             },
             {
-              "p": "Usage-based or pay-as-you-go plans may include minimum commitments, credits, usage ledgers, overages, or other usage rules shown in the app or checkout flow."
+              "p": "Usage resets monthly. Extra usage is billed automatically each month, even on annual plans. Prices exclude applicable VAT."
             },
             {
-              "p": "You are responsible for taxes, fees, and charges associated with your purchase, except where a payment provider or merchant of record handles them directly."
+              "p": "Climacrux GmbH is the seller. We show the applicable tax and total in EUR before you confirm payment."
             }
           ]
         },
@@ -1214,7 +1217,7 @@
               "p": "How refunds work is described in our <a href=\"/refund\">Refund Policy</a>. In short: you can request a refund within 14 days of a payment, and we refund it in full."
             },
             {
-              "p": "Because Paddle.com is the Merchant of Record for our orders, refunds follow <a href=\"https://www.paddle.com/legal/refund-policy\">Paddle’s refund policy</a> and are paid back through Paddle to your original payment method. Paddle does not issue refunds where there is evidence of fraud, refund abuse, or other manipulative behaviour."
+              "p": "Refunds go back to the payment method used for the purchase."
             },
             {
               "p": "A refunded payment ends the access it paid for. Separately from refunds, we may suspend or close an account where we reasonably believe there has been fraud, automated abuse, credential sharing, resale of Cognos, or a breach of these Terms."
@@ -1466,7 +1469,7 @@
           "p": "Cognos is an encrypted AI chat application provided by <b>Climacrux GmbH</b>, St. Niklausenstrasse 96, 6047 Kastanienbaum, Switzerland."
         },
         {
-          "p": "Our order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for all our orders, and refunds are paid back through Paddle to your original payment method. This policy follows <a href=\"https://www.paddle.com/legal/refund-policy\">Paddle’s refund policy</a>."
+          "p": "Paid checkout is not open yet."
         },
         {
           "p": "This policy explains how to cancel and how to ask for a refund. If anything is unclear, write to <a href=\"mailto:support@cognos.io\">support@cognos.io</a>."
@@ -1481,7 +1484,7 @@
                 "You can cancel any plan yourself, anytime, in the app. Your plan then runs to the end of the period you have already paid for.",
                 "Ask for a refund within 14 days of a payment and we refund that payment in full.",
                 "You do not need to give a reason, and there is nothing to justify.",
-                "Refunds are paid through Paddle to the payment method you used.",
+                "Refunds go back to the payment method used for the purchase.",
                 "Your statutory consumer rights always apply on top of this policy."
               ]
             }
@@ -1505,10 +1508,10 @@
               "p": "Ask within <b>14 days</b> of the payment you want refunded, and we refund it in full."
             },
             {
-              "p": "Use the “Request a refund” option in the app, or email <a href=\"mailto:support@cognos.io\">support@cognos.io</a> from your account email address. You can also request a refund straight from the receipt Paddle emailed you."
+              "p": "Email <a href=\"mailto:support@cognos.io\">support@cognos.io</a> from your account email address."
             },
             {
-              "p": "We reply within a few business days. Paddle then pays the refund back to your original payment method, within 14 days of the request being approved; how long it takes to show up depends on your bank or card provider."
+              "p": "We reply within a few business days. Refunds go back to your original payment method within 14 days of approval. Your bank or card provider may take longer to show the refund."
             },
             {
               "p": "We never read your chats to handle a refund. We only look at the payment itself; your conversations stay locked."
@@ -1525,9 +1528,6 @@
               "p": "Each payment can be refunded once."
             },
             {
-              "p": "Paddle does not issue refunds where there is evidence of fraud, refund abuse, or other manipulative behaviour - see <a href=\"https://www.paddle.com/legal/refund-policy\">Paddle’s refund policy</a>."
-            },
-            {
               "p": "Separately from refunds, our <a href=\"/terms\">Terms</a> let us suspend or close accounts used for fraud, automated abuse, shared credentials, or resale of Cognos. That is about how an account may be used, not about whether you can get your money back."
             }
           ]
@@ -1536,13 +1536,7 @@
           "heading": "Your statutory rights",
           "blocks": [
             {
-              "p": "Consumers in Switzerland, the EU, the EEA and the UK also have a 14-day right to withdraw from a purchase under <a href=\"https://www.paddle.com/legal/refund-policy\">Paddle’s refund policy</a> and, where it applies, under local law."
-            },
-            {
               "p": "Nothing in this policy limits mandatory refund, withdrawal, cancellation, or other consumer rights that apply under the law where you live. Where those rights go further than this policy, they come first."
-            },
-            {
-              "p": "Because Paddle is the Merchant of Record, you can also raise payment questions with Paddle directly via the receipt they emailed you."
             }
           ]
         },
@@ -1636,13 +1630,6 @@
                     "Your email address and message details",
                     "EU",
                     "Only the emails we send"
-                  ],
-                  [
-                    "Paddle",
-                    "Payments & subscriptions",
-                    "Billing, tax and invoice details",
-                    "US / EU / UK",
-                    "No - billing details only"
                   ],
                   [
                     "Infomaniak",
@@ -1979,20 +1966,20 @@
       },
       "pricing": {
         "title": "Simple per-person pricing",
-        "body": "Unlimited is CHF 150 per person / month, plus VAT added at checkout - unlimited chats across every AI model we offer. Or pay as you go from CHF 15/month."
+        "body": "Business costs €55 per seat per month or €550 per year, from one seat. Each seat adds €20 to the shared monthly allowance. Prices in EUR, plus applicable VAT."
       },
       "team": {
         "eyebrow": "For teams",
-        "title": "One organisation, one invoice - for design partners",
-        "lead": "The Teams offer is live for a small group of design partners. It includes:",
+        "title": "One Organisation, one invoice",
+        "lead": "Business costs €55 per seat per month or €550 per year, from one seat. Each seat adds €20 to the shared monthly allowance.",
         "points": [
-          "<b>One organisation, one invoice</b> - from CHF 45/month minimum (three seats at CHF 15 each), plus whatever your team actually uses, pooled together",
+          "Two seats share €40. At €47 of usage the monthly bill is €117 before VAT.",
           "<b>Invite and remove people yourself</b> - no IT project needed",
           "<b>Admins see usage and costs</b> - never anyone's conversations",
           "<b>Work stays with the firm</b> - projects belong to the organisation, personal chats stay personal",
           "<b>Leaving is clean</b> - access ends straight away, and the person's own account is untouched"
         ],
-        "footnote": "Single sign-on is not included. Admin policies are available now. Tell us about your team below; we onboard selected design partners personally."
+        "footnote": "Usage resets monthly. Extra usage is billed automatically each month, even on annual plans. Prices exclude applicable VAT."
       },
       "form": {
         "heading": "Discuss a team trial",
@@ -2181,7 +2168,7 @@
                   "to": "/docs/plans-and-pricing",
                   "icon": "CreditCard",
                   "title": "Plans & billing",
-                  "body": "Trial credit, Pay-As-You-Go and Unlimited plans."
+                  "body": "Try it with free credit, no card required. Plans from €29 a month."
                 }
               ]
             }
@@ -4197,9 +4184,9 @@
       "plans-and-pricing": {
         "navTitle": "Plans & pricing",
         "metaTitle": "Plans & pricing - Cognos Docs",
-        "metaDescription": "Start with free trial credit, then choose Pay-As-You-Go or Unlimited. How Cognos prices usage, and where to pick a plan.",
+        "metaDescription": "Try it with free credit, no card required. Plans from €29 a month. All plans include the same privacy protections. Annual billing gives you two months free.",
         "title": "Plans & pricing",
-        "lead": "Start with free trial credit, then choose Pay-As-You-Go or Unlimited. Payments run through Paddle.",
+        "lead": "Try it with free credit, no card required. Plans from €29 a month. All plans include the same privacy protections. Annual billing gives you two months free.",
         "time": "3 min read",
         "updated": "22 July 2026",
         "sections": [
@@ -4215,12 +4202,16 @@
                       "A free starting balance. When it's used up, your account is read-only until you pick a plan."
                     ],
                     [
-                      "<b>Pay-As-You-Go</b>",
-                      "You pay for what you use, with a CHF 15 monthly minimum."
+                      "Personal",
+                      "29 € per month · 290 € per year · €10 of usage included each month · 3 personal Projects and 3 custom Personas · Personal memory, web search and image generation"
                     ],
                     [
-                      "<b>Unlimited</b>",
-                      "A flat CHF 150 a month (or CHF 1'500 a year) under fair use."
+                      "Pro",
+                      "39 € per month · 390 € per year · €15 of usage included each month · No limit on Projects or custom Personas · Project memory and Word, PDF and Excel generation"
+                    ],
+                    [
+                      "Business",
+                      "55 € per month · per seat · 550 € per year · per seat · €20 pooled per seat each month · Everything in Pro, plus shared Projects and central billing · From one seat. The Organisation owns its Projects."
                     ]
                   ]
                 }
@@ -4231,7 +4222,10 @@
             "heading": "How usage is priced",
             "blocks": [
               {
-                "p": "On Pay-As-You-Go, your cost for a message is the AI provider's cost plus a 22% margin, converted to Swiss francs. Each <a href=\"/docs/web-search\">web search</a> that runs adds a small flat fee."
+                "p": "Usage resets monthly. Extra usage is billed automatically each month, even on annual plans. Prices exclude applicable VAT."
+              },
+              {
+                "p": "Two seats share €40. At €47 of usage the monthly bill is €117 before VAT."
               }
             ]
           },
@@ -4239,14 +4233,7 @@
             "heading": "Choose a plan",
             "blocks": [
               {
-                "p": "Pick or switch a plan from <a href=\"https://app.cognos.io/pricing\">the pricing page</a> or <a href=\"https://app.cognos.io/account/billing\">your billing settings</a>."
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/pricing.png",
-                  "alt": "The pricing page showing Pay-As-You-Go and Unlimited plan cards.",
-                  "caption": "The Pay-As-You-Go and Unlimited plans."
-                }
+                "p": "<a href=\"https://app.cognos.io/pricing\">Compare plans</a>. Paid checkout is not open yet."
               },
               {
                 "note": {
@@ -4303,9 +4290,9 @@
       "managing-your-subscription": {
         "navTitle": "Managing billing",
         "metaTitle": "Managing your subscription - Cognos Docs",
-        "metaDescription": "View usage, download invoices, switch plans, or cancel - all from your billing settings. Payments are handled by Paddle.",
+        "metaDescription": "Monthly usage is tracked separately for each workspace. Usage resets monthly. Extra usage is billed automatically each month, even on annual plans. Prices exclude applicable VAT.",
         "title": "Managing your subscription",
-        "lead": "View usage, download invoices, switch plans, or cancel - all from your billing settings.",
+        "lead": "Monthly usage is tracked separately for each workspace. Usage resets monthly. Extra usage is billed automatically each month, even on annual plans. Prices exclude applicable VAT.",
         "time": "2 min",
         "updated": "22 July 2026",
         "sections": [
@@ -4313,14 +4300,7 @@
             "heading": "Where to go",
             "blocks": [
               {
-                "p": "<a href=\"https://app.cognos.io/account/billing\">Plan & billing</a> shows your current plan, usage this period, payment method, and invoice history with PDF downloads. Payments and the payment portal are handled by Paddle."
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/billing.png",
-                  "alt": "The Plan & billing page with the current plan and invoices.",
-                  "caption": "The Plan & billing page."
-                }
+                "p": "<a href=\"https://app.cognos.io/account/billing\">Managing billing</a>. Monthly usage is tracked separately for each workspace."
               }
             ]
           },
@@ -4328,7 +4308,7 @@
             "heading": "Change or cancel",
             "blocks": [
               {
-                "p": "Switch between Pay-As-You-Go and Unlimited, or cancel, from the same page."
+                "p": "<a href=\"https://app.cognos.io/pricing\">Compare plans</a>. Paid checkout is not open yet."
               }
             ]
           },
@@ -4377,7 +4357,7 @@
               {
                 "note": {
                   "variant": "info",
-                  "body": "Organisations are available to selected design partners today."
+                  "body": "Business costs €55 per seat per month or €550 per year, from one seat. Each seat adds €20 to the shared monthly allowance."
                 }
               },
               {
@@ -4434,9 +4414,9 @@
       "seats-and-billing": {
         "navTitle": "Seats & billing",
         "metaTitle": "Organisation seats & billing - Cognos Docs",
-        "metaDescription": "Organisations pay one bill: CHF 15 per seat per month, with a three-seat (CHF 45) minimum. How pooled usage and overage work.",
+        "metaDescription": "Business costs €55 per seat per month or €550 per year, from one seat. Each seat adds €20 to the shared monthly allowance.",
         "title": "Seats & billing",
-        "lead": "Organisations pay one bill: CHF 15 per seat per month, with a three-seat (CHF 45) minimum.",
+        "lead": "Business costs €55 per seat per month or €550 per year, from one seat. Each seat adds €20 to the shared monthly allowance.",
         "time": "3 min read",
         "updated": "22 July 2026",
         "sections": [
@@ -4444,14 +4424,7 @@
             "heading": "Seats",
             "blocks": [
               {
-                "p": "Every active membership takes one seat, billed at CHF 15 per seat per month. An Organisation is always billed for at least three seats (CHF 45 a month), even with fewer active people."
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/team.png",
-                  "alt": "The Team settings page showing members and seats.",
-                  "caption": "Members and seats on the Team page."
-                }
+                "p": "Business costs €55 per seat per month or €550 per year, from one seat. Each seat adds €20 to the shared monthly allowance."
               }
             ]
           },
@@ -4459,7 +4432,7 @@
             "heading": "Pooled usage",
             "blocks": [
               {
-                "p": "All members' work in Organisation projects pools into one bill. Usage above the combined seat floor is billed as a single overage line at the end of the cycle. Organisation work always bills the Organisation - never a member's personal balance."
+                "p": "Two seats share €40. At €47 of usage the monthly bill is €117 before VAT. Usage resets monthly. Extra usage is billed automatically each month, even on annual plans. Prices exclude applicable VAT."
               }
             ]
           },
@@ -4469,7 +4442,7 @@
               {
                 "ul": [
                   "There's no Organisation trial - billing starts from day one.",
-                  "Removing a seat mid-cycle isn't refunded; the count drops at the next cycle, and never below three.",
+                  "One seat includes the Owner. Usage is pooled across the Organisation.",
                   "If Organisation billing lapses, its <a href=\"/docs/organisation-projects\">projects</a> go read-only for everyone until it's resolved."
                 ]
               }

@@ -21,9 +21,9 @@ func TestParsePlanTypeValidRoundTripProperties(t *testing.T) {
 	rapid.Check(t, func(t *rapid.T) {
 		tc := rapid.SampledFrom([]planCase{
 			{raw: string(PlanTypeTrial), want: PlanTypeTrial},
-			{raw: string(PlanTypePayG), want: PlanTypePayG},
-			{raw: string(PlanTypeUnlimited), want: PlanTypeUnlimited},
-			{raw: "flat_rate", want: PlanTypeUnlimited},
+			{raw: string(PlanTypePersonal), want: PlanTypePersonal},
+			{raw: string(PlanTypePro), want: PlanTypePro},
+			{raw: "business", want: PlanTypeBusiness},
 			{raw: string(PlanTypeInactive), want: PlanTypeInactive},
 		}).Draw(t, "plan")
 		prefix := rapid.SampledFrom([]string{"", " ", "\t", "\n", " \t"}).Draw(t, "prefix")

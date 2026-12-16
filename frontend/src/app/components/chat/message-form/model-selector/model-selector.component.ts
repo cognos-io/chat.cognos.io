@@ -26,7 +26,6 @@ import {
 
 import { localizedModelIneligibility } from '@app/i18n/model-ineligibility';
 import { Model } from '@app/interfaces/model';
-import { BillingService } from '@app/services/billing.service';
 import { ModelService } from '@app/services/model.service';
 import { ProjectService } from '@app/services/project.service';
 import { UserPreferencesService } from '@app/services/user-preferences.service';
@@ -138,19 +137,18 @@ export type ModelSelectorLayout = 'dropdown' | 'sheet';
                       {{ t('chat.models.unavailable.badge') }}
                     </cog-lozenge>
                   }
-                  @if (!hideCost()) {
-                    <cog-lozenge
-                      class="model-selector__cost"
-                      [tone]="costTierTone(model)"
-                      [attr.title]="
-                        t('chat.models.estimatedCost', {
-                          cost: t('chat.models.costTier.' + costTier(model)),
-                        })
-                      "
-                    >
-                      {{ t('chat.models.costTier.' + costTier(model)) }}
-                    </cog-lozenge>
-                  }
+
+                  <cog-lozenge
+                    class="model-selector__cost"
+                    [tone]="costTierTone(model)"
+                    [attr.title]="
+                      t('chat.models.estimatedCost', {
+                        cost: t('chat.models.costTier.' + costTier(model)),
+                      })
+                    "
+                  >
+                    {{ t('chat.models.costTier.' + costTier(model)) }}
+                  </cog-lozenge>
                 </span>
 
                 @if (model.isEligible && model.verification; as check) {
@@ -614,7 +612,7 @@ export type ModelSelectorLayout = 'dropdown' | 'sheet';
 export class ModelSelectorComponent implements OnInit {
   private readonly _modelService = inject(ModelService);
   private readonly _preferences = inject(UserPreferencesService);
-  private readonly _billing = inject(BillingService);
+
   private readonly _projects = inject(ProjectService);
   private readonly _transloco = inject(TranslocoService);
   private readonly _host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -657,8 +655,6 @@ export class ModelSelectorComponent implements OnInit {
   );
 
   readonly selectedModelId = computed(() => this._modelService.selectedModel().id);
-
-  protected readonly hideCost = computed(() => this._billing.isUnlimited());
 
   // True when the active project sets a default model that isn't usable for this
   // user (ineligible for their tier, or no longer in the catalogue). Resolution

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+import { sealPrivate } from '../src/app/crypto/sealed-box';
 import { buildVaultFixture, seedAuthenticatedUnlockState } from './fixtures';
 
 const API = 'http://localhost:8090';
@@ -7,8 +8,8 @@ const API = 'http://localhost:8090';
 const billingResponse = {
   plan_type: 'trial',
   status: 'active',
-  balance_chf: 5,
-  trial_seed_chf: 5,
+  balance_eur: 5,
+  trial_seed_eur: 5,
 };
 
 const modelsResponse = {
@@ -190,4 +191,67 @@ test('official personas open read-only and can be duplicated to edit', async ({
   await expect(
     page.getByRole('button', { name: 'Save encrypted persona' }),
   ).toBeEnabled();
+});
+
+test('deleting an active Persona unlocks its replacement without reloading', async ({
+  page,
+}) => {
+  const user = buildVaultFixture('user_quota', 'quota@example.com');
+  await seedAuthenticatedUnlockState(page, user);
+  const records = ['One', 'Two', 'Three', 'Four'].map((name) => ({
+    id: 'persona_' + name,
+    user: user.authState.model.id,
+    data: Buffer.from(
+      sealPrivate(
+        new TextEncoder().encode(
+          JSON.stringify({
+            version: '1',
+            name: 'Coach ' + name,
+            description: 'Test description',
+            system_prompt: 'Test instructions',
+          }),
+        ),
+        user.userKeyPair,
+        'persona',
+      ),
+    ).toString('base64'),
+  }));
+  for (const [endpoint, json] of Object.entries({
+    'user-key-pair': user.userKeyPairRecord,
+    'vault-session': user.vaultSession,
+    billing: { plan_type: 'personal', status: 'active' },
+    models: modelsResponse,
+    projects: [],
+    conversations: [],
+  })) {
+    await page.route(API + '/api/v1/' + endpoint, (r) => r.fulfill({ json }));
+  }
+  let removed = false;
+  await page.route(API + '/api/v1/personas', (r) =>
+    r.fulfill({
+      json: {
+        items: removed
+          ? records.slice(1)
+          : records.map((p, i) => ({ ...p, plan_read_only: i === 3 })),
+      },
+    }),
+  );
+  await page.route(API + '/api/v1/personas/persona_One', (r) => {
+    expect(r.request().method()).toBe('DELETE');
+    removed = true;
+    return r.fulfill({ status: 204 });
+  });
+  await page.goto('/personas');
+  const first = page.getByRole('article').filter({ hasText: 'Coach One' });
+  const next = page.getByRole('article').filter({ hasText: 'Coach Four' }).first();
+  const select = next.getByRole('button', { name: /Coach Four/ });
+  await expect(select).toBeDisabled();
+  await first.getByRole('button', { name: 'Edit persona' }).click();
+  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(first).toHaveCount(0);
+  await expect(select).toBeEnabled();
+  await select.click();
+  await expect(select).toHaveAttribute('aria-pressed', 'true');
+  await next.getByRole('button', { name: 'Edit persona' }).click();
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Coach Four');
 });

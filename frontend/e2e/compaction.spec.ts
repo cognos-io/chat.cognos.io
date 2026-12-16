@@ -34,7 +34,7 @@ const COMPLETE_STREAM = (assistantId: string, userId: string) =>
           cache_creation_input_tokens: 0,
           cache_read_input_tokens: 0,
           cost_usd: 0.02,
-          cost_chf: 0.02,
+          cost_eur: 0.02,
           cost_rappen: 2,
           used_provider_cost: true,
         },
@@ -238,8 +238,7 @@ test('triggers a background compaction once context passes the threshold', async
   });
 
   let compactionPost:
-    | { model_id: string; anchor_message_id: string; messages: unknown[] }
-    | undefined;
+    { model_id: string; anchor_message_id: string; messages: unknown[] } | undefined;
 
   await seedAuthenticatedUnlockState(page, userFixture);
   await page.route('http://localhost:8090/api/v1/user-key-pair', async (route) => {

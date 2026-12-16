@@ -20,7 +20,7 @@ several drills and monitoring show that the target is sustainable.
 
 - The deployment repository's restore procedure, immutable image digest and secret injection are
   available to the operator.
-- The isolated target cannot send real email, call paid Providers or deliver Paddle webhooks.
+- The isolated target cannot send real email, call paid Providers or deliver Mollie webhooks.
 - The operator can read the Borg repository and decrypt the archive without copying credentials into
   this repository or the drill record.
 - A second person is named to review the evidence and confirm the target is isolated.
@@ -33,7 +33,7 @@ several drills and monitoring show that the target is sustainable.
    time, but no repository credential or customer data.
 3. Restore to a new empty volume using the deployment repository procedure. Do not overwrite the
    production volume.
-4. Start the exact release image by immutable digest with outbound email, Provider and Paddle access
+4. Start the exact release image by immutable digest with outbound email, Provider and Mollie access
    disabled or directed to test doubles.
 5. Verify migrations complete once, the readiness endpoint succeeds, an operator can authenticate
    with a synthetic Account, encrypted records can be read by that Account, another Account cannot
@@ -46,7 +46,7 @@ several drills and monitoring show that the target is sustainable.
 ## Drill record template
 
 ```markdown
-# Restore drill — YYYY-MM-DD
+# Restore drill - YYYY-MM-DD
 
 - Status: planned | passed | failed
 - Operator:

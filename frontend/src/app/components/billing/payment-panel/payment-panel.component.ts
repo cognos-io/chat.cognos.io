@@ -1,0 +1,221 @@
+import { DatePipe } from '@angular/common';
+import {
+  Component,
+  DestroyRef,
+  Injector,
+  OnChanges,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
+
+import { Observable, Subscription, timer } from 'rxjs';
+
+import { TranslocoModule } from '@jsverse/transloco';
+
+import { CognosButtonComponent } from '@cognos/ui-angular';
+
+import { euros, offerFor } from '@app/billing/pricing';
+import {
+  PaymentAction,
+  PaymentHistory,
+  PaymentQuote,
+  PlanSelection,
+} from '@app/interfaces/billing';
+import { CognosApiService } from '@app/services/cognos-api.service';
+import { PersonaService } from '@app/services/persona.service';
+import { ProjectService } from '@app/services/project.service';
+
+@Component({
+  imports: [TranslocoModule, DatePipe, CognosButtonComponent],
+  selector: 'app-payment-panel',
+  styleUrl: './payment-panel.component.scss',
+  templateUrl: './payment-panel.component.html',
+})
+export class PaymentPanelComponent implements OnChanges {
+  private readonly api = inject(CognosApiService);
+  private readonly destroyRef = inject(DestroyRef);
+  readonly plan = input('');
+  readonly interval = input('monthly');
+  readonly orgId = input('');
+  readonly manage = input(false);
+  protected readonly fields = [
+    'name',
+    'country',
+    'street',
+    'city',
+    'postal_code',
+    'region',
+    'tax_id',
+  ];
+  protected readonly busy = signal(false);
+  protected readonly error = signal(false);
+  protected readonly quote = signal<PaymentQuote | null>(null);
+  protected readonly accepted = signal(false);
+  protected readonly history = signal<PaymentHistory | null>(null);
+  protected readonly sent = signal(false);
+  protected readonly euros = euros;
+  private readonly injector = inject(Injector);
+  protected readonly groups = ['projects', 'personas'] as const;
+  protected readonly cap = signal('');
+  protected readonly capCents = computed(() => {
+    const input = this.cap().trim().replace(',', '.');
+    if (!/^\d+(?:\.\d{1,2})?$/.test(input)) return null;
+    const cents = Math.round(Number(input) * 100);
+    return cents <= 1000000000 ? cents : null;
+  });
+  protected readonly chosen = signal<PlanSelection>({ projects: [], personas: [] });
+  protected readonly ready = computed(() => {
+    const eligible = this.history()?.eligible;
+    return (
+      eligible &&
+      this.groups.every(
+        (g) => this.chosen()[g].length === Math.min(3, eligible[g].length),
+      )
+    );
+  });
+  protected readonly personal = offerFor('personal')!;
+  protected name(group: keyof PlanSelection, id: string) {
+    return group === 'projects'
+      ? (this.injector
+          .get(ProjectService)
+          .projects()
+          .find((p) => p.record.id === id)?.decryptedData.name ?? id)
+      : (this.injector
+          .get(PersonaService)
+          .customPersonas()
+          .find((p) => p.id === id)?.name ?? id);
+  }
+  protected toggle(group: keyof PlanSelection, id: string) {
+    this.chosen.update((s) => ({
+      ...s,
+      [group]: s[group].includes(id)
+        ? s[group].filter((x) => x !== id)
+        : [...s[group], id],
+    }));
+  }
+  protected change(action: 'cap' | 'downgrade', data: object) {
+    this.run(this.api.paymentAction(this.orgId(), action, { ...data }), () =>
+      this.refresh(),
+    );
+  }
+  readonly historyRefreshed = output<void>();
+  private readonly route = inject(ActivatedRoute);
+  private revision = 0;
+  private poll?: Subscription;
+  ngOnChanges() {
+    this.revision++;
+    this.poll?.unsubscribe();
+    this.busy.set(false);
+    this.error.set(false);
+    this.sent.set(false);
+    this.resetQuote();
+    this.history.set(null);
+    this.cap.set('');
+    this.chosen.set({ projects: [], personas: [] });
+    if (this.manage())
+      this.loadHistory(
+        this.route.snapshot.queryParamMap.get('payment') === 'pending',
+        30,
+      );
+  }
+  protected resetQuote() {
+    this.quote.set(null);
+    this.accepted.set(false);
+  }
+  private run<T>(operation: Observable<T>, success: (result: T) => void) {
+    if (this.busy()) return;
+    const revision = this.revision;
+    this.error.set(false);
+    this.busy.set(true);
+    operation.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (r) => {
+        if (revision !== this.revision) return;
+        this.busy.set(false);
+        success(r);
+      },
+      error: () => {
+        if (revision !== this.revision) return;
+        this.busy.set(false);
+        this.error.set(true);
+        this.resetQuote();
+      },
+    });
+  }
+  protected refresh() {
+    this.resetQuote();
+    this.loadHistory(true, 30);
+  }
+
+  // Wait for settlement without navigating away. The first response after
+  // return may already be settled, even if the plan request was slightly earlier.
+  private loadHistory(notify: boolean, remaining: number) {
+    this.poll?.unsubscribe();
+    this.run(this.api.paymentHistory(this.orgId()), (h) => {
+      const settled = this.history()?.pending && (!h.pending || h.review_required);
+      this.history.set(h);
+      if (notify || remaining === 30 || settled) {
+        this.cap.set(h.cap_cents == null ? '' : String(h.cap_cents / 100));
+        const eligible = h.eligible;
+        if (eligible) {
+          const initial = (g: keyof PlanSelection) =>
+            eligible[g].length <= 3
+              ? eligible[g]
+              : eligible[g].filter((id) => h.downgrade?.[g].includes(id));
+          this.chosen.set({
+            projects: initial('projects'),
+            personas: initial('personas'),
+          });
+        }
+      }
+      if (notify || settled) this.historyRefreshed.emit();
+      if ((h.pending || h.documents_pending) && !h.review_required && remaining > 0) {
+        this.poll = timer(2500)
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe(() => this.loadHistory(false, remaining - 1));
+      }
+    });
+  }
+  protected preview(event: SubmitEvent) {
+    event.preventDefault();
+    const data = new FormData(event.target as HTMLFormElement);
+    this.resetQuote();
+    this.run(
+      this.api.paymentAction<PaymentQuote>(this.orgId(), 'quote', {
+        ...Object.fromEntries(data.entries()),
+        plan: this.plan(),
+        interval: data.get('interval') || this.interval(),
+        seats: Number(data.get('seats') || 1),
+      }),
+      (q) => this.quote.set(q),
+    );
+  }
+  protected act(action: Exclude<PaymentAction, 'quote' | 'cap' | 'downgrade'>) {
+    this.run(
+      this.api.paymentAction<{ checkout_url?: string }>(this.orgId(), action, {
+        ...(action === 'refund-request'
+          ? { id: this.history()?.refundable }
+          : action === 'cancel' || action === 'resume'
+            ? {}
+            : { consent: this.accepted(), quote_id: this.quote()?.id }),
+      }),
+      (r) => {
+        if (r.checkout_url) {
+          window.location.assign(r.checkout_url);
+          return;
+        }
+        if (action === 'refund-request') this.sent.set(true);
+        this.refresh();
+      },
+    );
+  }
+  protected download(id: string) {
+    this.run(this.api.invoiceLink(this.orgId(), id), (r) =>
+      window.location.assign(r.url),
+    );
+  }
+}

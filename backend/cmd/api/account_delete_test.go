@@ -136,7 +136,7 @@ func TestAccountDeleteBlockedWhileOnPaidPlan(t *testing.T) {
 		ExpectedContent: []string{`Cancel your plan before deleting your account`},
 		TestAppFactory:  setupTestApp,
 		BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
-			seedUserBilling(t, app, "test1@example.com", "unlimited")
+			seedUserBilling(t, app, "test1@example.com", "pro")
 			withRecordAuth("users", "test1@example.com")(t, app, e)
 		},
 		AfterTestFunc: func(t testing.TB, app *tests.TestApp, _ *http.Response) {

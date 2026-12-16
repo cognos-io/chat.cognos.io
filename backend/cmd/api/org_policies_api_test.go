@@ -295,7 +295,7 @@ func TestOrgMFARequiredBlocksCompletion(t *testing.T) {
 			seedOrgMembership(t, app, orgID, "test2@example.com", "member", false)
 			userRecord, _ := app.FindAuthRecordByEmail("users", "test2@example.com")
 			seedProjectParticipant(t, app, projectID, userRecord.Id, "Editor")
-			seedOrgBilling(t, app, orgID, "payg", false, 2)
+			seedOrgBilling(t, app, orgID, "business", false, 2)
 			conversationPublicKey = seedProjectConversation(t, app, projectID, conversationID, "test1@example.com")
 			withRecordAuth("users", "test2@example.com")(t, app, e)
 		},
@@ -354,7 +354,7 @@ func TestOrgMFARequiredPassesWithMFA(t *testing.T) {
 			seedOrgMembership(t, app, orgID, "test2@example.com", "member", false)
 			userRecord, _ := app.FindAuthRecordByEmail("users", "test2@example.com")
 			seedProjectParticipant(t, app, projectID, userRecord.Id, "Editor")
-			seedOrgBilling(t, app, orgID, "payg", false, 2)
+			seedOrgBilling(t, app, orgID, "business", false, 2)
 			seedUserMFA(t, app, "test2@example.com", true)
 			conversationPublicKey = seedProjectConversation(t, app, projectID, conversationID, "test1@example.com")
 			withRecordAuth("users", "test2@example.com")(t, app, e)
@@ -422,7 +422,7 @@ func TestOrgPrivacyTierCeilingBlocksCompletion(t *testing.T) {
 			seedOrgProject(t, app, projectID, orgID)
 			seedOrgMembership(t, app, orgID, "test2@example.com", "member", false)
 			seedProjectParticipant(t, app, projectID, userRecord.Id, "Editor")
-			seedOrgBilling(t, app, orgID, "payg", false, 2)
+			seedOrgBilling(t, app, orgID, "business", false, 2)
 
 			providerID := seedAIProvider(t, app, providerSeed{
 				ProviderID:        "openai",
@@ -559,7 +559,7 @@ func TestOrgRetentionDefaultOnConversationCreate(t *testing.T) {
 		TestAppFactory:  setupTestApp,
 		BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
 			seedOrganisation(t, app, orgID, "Acme", "test1@example.com")
-			seedOrgBilling(t, app, orgID, "payg", false, 1)
+			seedOrgBilling(t, app, orgID, "business", false, 1)
 			seedOrgPolicies(t, app, orgID, "", 7, false)
 			seedOwnedProject(t, app, projectID, "test1@example.com")
 			seedOrgProject(t, app, projectID, orgID)
@@ -610,7 +610,7 @@ func TestOrgRetentionDefaultOnMove(t *testing.T) {
 		TestAppFactory:  setupTestApp,
 		BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
 			seedOrganisation(t, app, orgID, "Acme", "test1@example.com")
-			seedOrgBilling(t, app, orgID, "payg", false, 1)
+			seedOrgBilling(t, app, orgID, "business", false, 1)
 			seedOrgPolicies(t, app, orgID, "", 7, false)
 			seedOwnedProject(t, app, projectID, "test1@example.com")
 			seedOrgProject(t, app, projectID, orgID)
@@ -651,7 +651,7 @@ func TestOrgRetentionShorterOwnWins(t *testing.T) {
 		TestAppFactory:  setupTestApp,
 		BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
 			seedOrganisation(t, app, orgID, "Acme", "test1@example.com")
-			seedOrgBilling(t, app, orgID, "payg", false, 1)
+			seedOrgBilling(t, app, orgID, "business", false, 1)
 			seedOrgPolicies(t, app, orgID, "", 7, false)
 			seedOwnedProject(t, app, projectID, "test1@example.com")
 			seedOrgProject(t, app, projectID, orgID)
@@ -702,7 +702,7 @@ func TestOrgRetentionLongerOwnLoses(t *testing.T) {
 		TestAppFactory:  setupTestApp,
 		BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
 			seedOrganisation(t, app, orgID, "Acme", "test1@example.com")
-			seedOrgBilling(t, app, orgID, "payg", false, 1)
+			seedOrgBilling(t, app, orgID, "business", false, 1)
 			seedOrgPolicies(t, app, orgID, "", 7, false)
 			seedOwnedProject(t, app, projectID, "test1@example.com")
 			seedOrgProject(t, app, projectID, orgID)

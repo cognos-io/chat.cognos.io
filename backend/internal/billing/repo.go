@@ -47,17 +47,20 @@ func (r *PocketBaseRepo) StateForUser(userID string) (State, error) {
 	if balanceMicroRappen == 0 && balanceRappen > 0 {
 		balanceMicroRappen = balanceRappen * MicroRappenPerRappen
 	}
+	if planType == PlanTypeBusiness {
+		return State{}, fmt.Errorf("invalid personal plan")
+	}
 	return State{
 		PlanType:              planType,
+		Interval:              record.GetString("billing_interval"),
 		BalanceRappen:         balanceRappen,
 		BalanceMicroRappen:    balanceMicroRappen,
 		TrialSeedRappen:       int64(record.GetInt("trial_seed_granted_rappen")),
 		BillingUserID:         record.Id,
-		PaddlePriceID:         record.GetString("paddle_price_id"),
 		PlanStartedAt:         record.GetDateTime("plan_started_at").Time().UTC(),
 		PlanEndsAt:            record.GetDateTime("plan_ends_at").Time().UTC(),
-		CycleStartAt:          record.GetDateTime("paddle_cycle_start_at").Time().UTC(),
-		CycleEndAt:            record.GetDateTime("paddle_cycle_end_at").Time().UTC(),
+		CycleStartAt:          record.GetDateTime("cycle_start_at").Time().UTC(),
+		CycleEndAt:            record.GetDateTime("cycle_end_at").Time().UTC(),
 		RefundEligibleUntilAt: record.GetDateTime("refund_eligible_until_at").Time().UTC(),
 		PastDue:               record.GetBool("past_due"),
 		SoftAlertCycleStartAt: record.GetDateTime("payg_soft_alert_cycle_start_at").Time().UTC(),
@@ -97,11 +100,11 @@ func (r *PocketBaseRepo) StateForOrg(orgID string) (State, error) {
 
 	return State{
 		PlanType: planType,
-		// Orgs are balance-free: pooled PAYG only, nothing to deplete.
+		Interval: record.GetString("billing_interval"),
+		// Orgs are balance-free: pooled Business usage, nothing to deplete.
 		BillingUserID: record.Id,
-		PaddlePriceID: record.GetString("paddle_price_id"),
-		CycleStartAt:  record.GetDateTime("paddle_cycle_start_at").Time().UTC(),
-		CycleEndAt:    record.GetDateTime("paddle_cycle_end_at").Time().UTC(),
+		CycleStartAt:  record.GetDateTime("cycle_start_at").Time().UTC(),
+		CycleEndAt:    record.GetDateTime("cycle_end_at").Time().UTC(),
 		PastDue:       record.GetBool("past_due"),
 	}, nil
 }
@@ -192,6 +195,13 @@ func (r *PocketBaseRepo) EnsureTrialState(userID string, seedRappen int64) error
 
 func (r *PocketBaseRepo) RecordUsage(record UsageRecord) error {
 	return r.app.RunInTransaction(func(txApp core.App) error {
+		occurred := time.Now().UTC()
+		if record.Hold != nil {
+			if err := record.Hold.settle(txApp, record); err != nil {
+				return err
+			}
+			occurred = record.Hold.started
+		}
 		// Org-attributed usage never mutates any balance: orgs are pure
 		// pooled PAYG (no trial, no prepaid credit) and the acting member's
 		// personal balance must stay untouched. The OrganisationID guard is
@@ -242,7 +252,7 @@ func (r *PocketBaseRepo) RecordUsage(record UsageRecord) error {
 		if record.OrganisationID != "" {
 			transactionRecord.Set("organisation", record.OrganisationID)
 		}
-		transactionRecord.Set("occurred_at", time.Now().UTC())
+		transactionRecord.Set("occurred_at", occurred)
 		transactionRecord.Set("type", record.Type)
 		transactionRecord.Set("amount_rappen", record.AmountRappen)
 		transactionRecord.Set("event_id", record.EventID)
@@ -253,7 +263,8 @@ func (r *PocketBaseRepo) RecordUsage(record UsageRecord) error {
 		transactionRecord.Set("amount_microrappen", record.AmountMicroRappen)
 		transactionRecord.Set("provider_cost_microrappen", record.ProviderCostMicroRappen)
 		transactionRecord.Set("user_cost_microrappen", record.UserCostMicroRappen)
-		transactionRecord.Set("fx_rate_usd_chf", record.FXRateUSDCHF)
+		transactionRecord.Set("currency", Currency)
+		transactionRecord.Set("fx_rate_usd_eur", record.FXRateUSDEUR)
 		transactionRecord.Set("input_tokens", record.InputTokens)
 		transactionRecord.Set("output_tokens", record.OutputTokens)
 		transactionRecord.Set("search_count", record.SearchCount)
@@ -283,7 +294,7 @@ func (r *PocketBaseRepo) billingRecordsForUser(app core.App, userID string, limi
 }
 
 // AckPAYGSoftAlert stamps payg_soft_alert_cycle_start_at with the Account's
-// current paddle cycle start so the soft warning stays quiet for this cycle.
+// current billing cycle start so the soft warning stays quiet for this cycle.
 // Idempotent: re-acking the same cycle is a no-op. Returns ErrStateNotFound
 // when there is no billing row.
 func (r *PocketBaseRepo) AckPAYGSoftAlert(userID string) error {
@@ -299,7 +310,14 @@ func (r *PocketBaseRepo) AckPAYGSoftAlert(userID string) error {
 	}
 
 	record := records[0]
-	cycleStart := record.GetDateTime("paddle_cycle_start_at").Time().UTC()
+	cycleStart := record.GetDateTime("cycle_start_at").Time().UTC()
+	if record.GetString("billing_interval") != "" {
+		anchor := record.GetDateTime("plan_started_at").Time()
+		if anchor.IsZero() {
+			anchor = cycleStart
+		}
+		cycleStart, _ = MonthlyWindow(anchor, time.Now())
+	}
 	if cycleStart.IsZero() {
 		// No cycle window yet (e.g. trial) — nothing to acknowledge.
 		return nil
@@ -312,4 +330,15 @@ func (r *PocketBaseRepo) AckPAYGSoftAlert(userID string) error {
 
 	record.Set("payg_soft_alert_cycle_start_at", cycleStart)
 	return r.app.Save(record)
+}
+
+// HasBusinessSeat checks current membership at the time of access. Never use
+// this account-wide privilege to select a payer or grant access to a Project.
+func (r *PocketBaseRepo) HasBusinessSeat(userID string) (bool, error) {
+	var active int
+	err := r.app.DB().NewQuery(`SELECT EXISTS(
+ SELECT 1 FROM org_memberships m JOIN org_billing b ON b.organisation=m.organisation
+ WHERE m.user={:user} AND m.removed_at='' AND b.plan_type='business' AND b.past_due=0
+ )`).Bind(dbx.Params{"user": userID}).Row(&active)
+	return active == 1, err
 }

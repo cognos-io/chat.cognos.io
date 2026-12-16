@@ -92,7 +92,7 @@ test.describe('organisations API lifecycle', () => {
       });
       expect(orgRes.status()).toBe(201);
       const { id: orgId } = (await orgRes.json()) as { id: string };
-      await upsertOrgBilling(orgId, { planType: 'payg', seats: 1 });
+      await upsertOrgBilling(orgId, { planType: 'business', seats: 1 });
 
       const projectRes = await owner.api.post('/api/v1/projects', {
         data: {
@@ -199,7 +199,7 @@ test.describe('organisations API lifecycle', () => {
       });
       expect(orgRes.status()).toBe(201);
       const { id: orgId } = (await orgRes.json()) as { id: string };
-      await upsertOrgBilling(orgId, { planType: 'payg', seats: 1 });
+      await upsertOrgBilling(orgId, { planType: 'business', seats: 1 });
 
       const projectRes = await owner.api.post('/api/v1/projects', {
         data: {
@@ -456,20 +456,14 @@ test.describe('organisations API lifecycle', () => {
       // 5. Billing gate: without org_billing, org completion 402s
       //    Also verify billing GET permissions.
       // ---------------------------------------------------------------------
-      await test.step('owner starts checkout for all active Seats', async () => {
+      await test.step('checkout requires a quote and consent', async () => {
         const res = await userA.api.post(`/api/v1/orgs/${orgId}/billing/checkout`);
-        expect(res.ok(), `checkout: ${res.status()} ${await res.text()}`).toBe(true);
-        expect(await res.json()).toEqual({
-          checkout_url: 'https://checkout.paddle.test/e2e-organisation',
-        });
+        expect(res.status()).toBe(400);
       });
 
-      await test.step('owner opens the organisation billing portal', async () => {
-        const res = await userA.api.get(`/api/v1/orgs/${orgId}/billing/portal`);
-        expect(res.ok(), `portal: ${res.status()} ${await res.text()}`).toBe(true);
-        expect(await res.json()).toEqual({
-          portal_url: 'https://customer-portal.paddle.test/e2e-organisation',
-        });
+      await test.step('invoice history is empty before checkout', async () => {
+        const res = await userA.api.get(`/api/v1/orgs/${orgId}/billing/invoices`);
+        expect(await res.json()).toMatchObject({ invoices: [] });
       });
 
       await test.step('owner can read the empty usage summary before activation', async () => {
@@ -521,17 +515,18 @@ test.describe('organisations API lifecycle', () => {
         // The security gate also blocks creating new org Projects while
         // billing is inactive, so create this fixture while active and then
         // lapse it before the completion attempt.
-        await upsertOrgBilling(orgId, { planType: 'payg', seats: 3 });
+        await upsertOrgBilling(orgId, { planType: 'business', seats: 1 });
 
-        await test.step('org billing GET reports three-seat minimum floor', async () => {
+        await test.step('org billing GET includes one Business Seat', async () => {
           const res = await userA.api.get(`/api/v1/orgs/${orgId}/billing`);
           expect(res.ok(), `billing: ${res.status()} ${await res.text()}`).toBe(true);
-          const billing = (await res.json()) as {
-            seat_quantity: number;
-            floor_rappen: number;
-          };
-          expect(billing.seat_quantity).toBe(3);
-          expect(billing.floor_rappen).toBe(4500);
+          expect(await res.json()).toMatchObject({
+            plan_type: 'business',
+            currency: 'EUR',
+            seat_quantity: 1,
+            allowance_cents: 2000,
+            monthly_cents: 5500,
+          });
         });
 
         // Create an org-owned project via the projects API.
@@ -646,9 +641,9 @@ test.describe('organisations API lifecycle', () => {
         expect(res.ok(), `billing: ${res.status()} ${await res.text()}`).toBe(true);
         expect(res.status()).toBe(200);
 
-        const body = (await res.json()) as { plan_type: string; balance_chf: number };
+        const body = (await res.json()) as { plan_type: string; balance_eur: number };
         expect(typeof body.plan_type).toBe('string');
-        expect(typeof body.balance_chf).toBe('number');
+        expect(typeof body.balance_eur).toBe('number');
       });
 
       // ---------------------------------------------------------------------
@@ -805,9 +800,9 @@ test.describe('organisations API lifecycle', () => {
         ).toBe(401);
       });
 
-      await test.step('GET /orgs/anyid/billing/portal → 401', async () => {
+      await test.step('GET /orgs/anyid/billing/invoices → 401', async () => {
         expect(
-          (await anon.get('/api/v1/orgs/org000000000001/billing/portal')).status(),
+          (await anon.get('/api/v1/orgs/org000000000001/billing/invoices')).status(),
         ).toBe(401);
       });
 
@@ -820,4 +815,150 @@ test.describe('organisations API lifecycle', () => {
       await anon.dispose();
     }
   });
+});
+
+test('only the Owner may quote Business Seats on the Organisation', async () => {
+  const a = await provisionApiUser(),
+    b = await provisionApiUser();
+  try {
+    const org = await (
+      await a.api.post('/api/v1/orgs', { data: { name: 'Test firm' } })
+    ).json();
+    const path = '/api/v1/orgs/' + org.id + '/billing/quote';
+    const data = {
+      plan: 'business',
+      interval: 'monthly',
+      country: 'DEU',
+      postal_code: '10115',
+      city: 'Berlin',
+      street: 'Test 2',
+      name: 'Test firm',
+      seats: 2,
+    };
+    expect((await b.api.post(path, { data })).status()).toBe(404);
+    const quote = await a.api.post(path, { data });
+    expect(quote.status()).toBe(200);
+    const q = await quote.json();
+    expect(q).toMatchObject({
+      currency: 'EUR',
+      net: 11000,
+      tax: 2090,
+      gross: 13090,
+    });
+    const billing = path.slice(0, -6);
+    const start = async (quote_id: string) => {
+      const checkout = await a.api.post(billing + '/checkout', {
+        data: { consent: true, quote_id },
+      });
+      expect(checkout.status()).toBe(200);
+      return (await checkout.json()).checkout_url as string;
+    };
+    const pay = async (url: string, result: string) => {
+      expect(
+        (await a.api.post(url, { form: { result }, maxRedirects: 0 })).status(),
+      ).toBe(303);
+      expect(
+        (
+          await a.api.post('/webhooks/mollie', {
+            form: { id: new URL(url).pathname.split('/').pop()! },
+          })
+        ).status(),
+      ).toBe(200);
+    };
+    const first = await start(q.id);
+    expect(await start(q.id)).toBe(first);
+    await pay(first, 'failed');
+    expect((await (await a.api.get(billing)).json()).plan_type).toBe('inactive');
+    const approved = await start((await (await a.api.post(path, { data })).json()).id);
+    await pay(approved, 'paid');
+    expect(await (await a.api.get(billing)).json()).toMatchObject({
+      plan_type: 'business',
+      seat_quantity: 2,
+      allowance_cents: 4000,
+    });
+    expect((await (await a.api.get('/api/v1/billing')).json()).plan_type).toBe('trial');
+    const extra = await (
+      await a.api.post(path, { data: { ...data, seats: 3 } })
+    ).json();
+    expect(extra.net).toBe(5500);
+    await pay(await start(extra.id), 'paid');
+    expect(await (await a.api.get(billing)).json()).toMatchObject({
+      seat_quantity: 3,
+      allowance_cents: 6000,
+    });
+  } finally {
+    await a.api.dispose();
+    await b.api.dispose();
+  }
+});
+
+test('Business checkout respects active members at quote, checkout and invitation acceptance', async () => {
+  const owner = await provisionApiUser(),
+    member = await provisionApiUser(),
+    extra = await provisionApiUser();
+  try {
+    const org = await (
+      await owner.api.post('/api/v1/orgs', { data: { name: 'Seat count' } })
+    ).json();
+    const path = '/api/v1/orgs/' + org.id;
+    const quote = (seats: number) =>
+      owner.api.post(path + '/billing/quote', {
+        data: {
+          name: 'Seat test',
+          country: 'DEU',
+          postal_code: '10115',
+          street: 'Test 1',
+          city: 'Berlin',
+          plan: 'business',
+          interval: 'monthly',
+          seats,
+        },
+      });
+    const invite = async (user: typeof owner) => {
+      const { token } = await (
+        await owner.api.post(path + '/invites', {
+          data: { role: 'member', email: user.account.email },
+        })
+      ).json();
+      return user.api.post('/api/v1/org-invites/accept', { data: { token } });
+    };
+    const start = (quote_id: string) =>
+      owner.api.post(path + '/billing/checkout', { data: { quote_id, consent: true } });
+    const first = await (await quote(1)).json();
+    expect((await invite(member)).status()).toBe(200);
+    expect(
+      (await (await owner.api.get(path + '/billing/invoices')).json()).minimum_seats,
+    ).toBe(2);
+    expect((await quote(1)).status()).toBe(409);
+    expect((await start(first.id)).status()).toBe(409);
+    const checkout = await start((await (await quote(2)).json()).id);
+    expect(checkout.status()).toBe(200);
+    expect((await invite(extra)).status()).toBe(409);
+    const url = (await checkout.json()).checkout_url;
+    await owner.api.post(url, { maxRedirects: 0 });
+    const id = new URL(url).pathname.split('/').pop()!;
+    expect((await owner.api.post('/webhooks/mollie', { form: { id } })).status()).toBe(
+      200,
+    );
+    const limit = { data: { cap_cents: 1250 } };
+    expect((await member.api.post(path + '/billing/cap', limit)).ok()).toBeFalsy();
+    expect((await owner.api.post(path + '/billing/cap', limit)).status()).toBe(200);
+    expect(
+      (await (await owner.api.get(path + '/billing/invoices')).json()).cap_cents,
+    ).toBe(1250);
+    await owner.api.delete(path + '/members/' + member.userId);
+    const state = async () => (await owner.api.get(path + '/billing')).json();
+    expect(await state()).toMatchObject({ seat_quantity: 2, pending_seat_quantity: 1 });
+    for (const action of ['cancel', 'resume']) {
+      expect((await owner.api.post(path + '/billing/' + action)).status()).toBe(200);
+      expect(await state()).toMatchObject({
+        seat_quantity: 2,
+        pending_seat_quantity: 1,
+      });
+    }
+    expect((await invite(member)).status()).toBe(200);
+    expect(await state()).toMatchObject({ seat_quantity: 2, pending_seat_quantity: 2 });
+  } finally {
+    await Promise.all([owner, member, extra].map((u) => u.api.dispose()));
+  }
 });

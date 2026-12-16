@@ -647,7 +647,7 @@ export class AuthService implements OnDestroy {
   // Persist the user's UI language onto their own record. The language is not
   // sensitive (unlike chat content) so it's stored in plaintext: it must apply
   // before the vault is unlocked, follow the user across devices, and be
-  // available server-side (localised emails, Paddle checkout locale). The SDK
+  // available server-side (localised emails). The SDK
   // saves the updated record into the authStore, which re-emits `user`.
   setPreferredLanguage(language: string): Observable<AuthUser> {
     const userId = this.user()?.['id'] as string | undefined;

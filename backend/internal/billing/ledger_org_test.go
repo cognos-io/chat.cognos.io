@@ -21,7 +21,7 @@ func TestBuildUsageRecordCarriesOrgAttribution(t *testing.T) {
 		EventID:        "evt-org-1",
 		ModelID:        "llama-3-3-infomaniak",
 		Cost:           cost,
-		FXRateUSDCHF:   1,
+		FXRateUSDEUR:   1,
 		InputTokens:    10,
 		OutputTokens:   5,
 	})
@@ -54,7 +54,7 @@ func TestBuildUsageRecordLeavesOrganisationEmptyForPersonalUsage(t *testing.T) {
 		EventID:      "evt-1",
 		ModelID:      "llama-3-3-infomaniak",
 		Cost:         cost,
-		FXRateUSDCHF: 1,
+		FXRateUSDEUR: 1,
 	})
 
 	if got.OrganisationID != "" {

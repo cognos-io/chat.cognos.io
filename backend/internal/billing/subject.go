@@ -1,8 +1,7 @@
 package billing
 
 // SubjectKind discriminates who pays for a request: a personal Account
-// (user_billing) or an Organisation (org_billing). The Paddle webhook slice
-// reuses the same discriminator to route subscription events.
+// (user_billing) or an Organisation (org_billing).
 type SubjectKind string
 
 const (
@@ -44,6 +43,7 @@ func (s Subject) OrganisationID() string {
 // Organisation's name so restriction copy can name it. OrganisationName is
 // operational metadata, never content.
 type ResolvedState struct {
+	Hold             *Hold
 	Subject          Subject
 	State            State
 	OrganisationName string

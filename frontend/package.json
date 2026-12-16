@@ -17,7 +17,6 @@
     "@noble/post-quantum": "0.8.0",
     "@orama/orama": "^3.1.18",
     "@orama/stemmers": "^3.1.18",
-    "@paddle/paddle-js": "^1.6.6",
     "@tesseract.js-data/eng": "^1.0.0",
     "argon2id": "^1.0.1",
     "blakejs": "catalog:",

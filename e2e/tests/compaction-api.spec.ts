@@ -132,7 +132,7 @@ test.describe('conversation compaction API', () => {
       });
       expect(orgRes.status()).toBe(201);
       const { id: organisationId } = (await orgRes.json()) as { id: string };
-      await upsertOrgBilling(organisationId, { planType: 'payg', seats: 1 });
+      await upsertOrgBilling(organisationId, { planType: 'business', seats: 1 });
 
       const projectRes = await actor.api.post('/api/v1/projects', {
         data: {

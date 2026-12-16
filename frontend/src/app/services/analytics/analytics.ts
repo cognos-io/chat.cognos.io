@@ -35,11 +35,9 @@ export type AppAnalyticsEvent =
   | 'trial_exhausted'
   | 'checkout_started'
   | 'checkout_completed'
-  | 'plan_changed'
-  | 'billing_portal_opened';
+  | 'plan_changed';
 
-// Abstract class doubles as the DI token (same pattern as PADDLE_CONFIG's
-// service). Swapping vendors later means one new class implementing this.
+// Abstract class doubles as the DI token. Swapping vendors later means one new class implementing this.
 export abstract class Analytics {
   abstract track(event: AppAnalyticsEvent, props?: EventProps): void;
   abstract page(routePattern: string): void;
@@ -66,7 +64,7 @@ export const ANALYTICS_CONFIG = new InjectionToken<AnalyticsConfig>(
   },
 );
 
-// The network side effect behind a token (mirrors PADDLE_INITIALIZE) so tests
+// The network side effect behind a token so tests
 // can inject a failing/spying fetch without touching globals.
 export type AnalyticsFetch = typeof fetch;
 
@@ -82,6 +80,7 @@ export const SIGNUP_SOURCES = [
   'navbar',
   'hero',
   'how_it_works',
+  'pricing_pro',
   'pricing_individuals',
   'pricing_business',
   'cta_individuals',

@@ -7,11 +7,15 @@ interface Props {
   t: Translator;
   lang: Lang;
 }
+import offers from '../../../backend/internal/billing/offers.json';
+import { bcp47 } from '../i18n/config';
 const { t, lang } = Astro.props;
-// List copy carries light inline <b> emphasis; these are trusted, static,
-// author-controlled strings rendered with set:html.
-const indItems = t.raw<string[]>('audience.individuals.items');
-const bizItems = t.raw<string[]>('audience.business.items');
+const formatter = new Intl.NumberFormat(bcp47[lang], {
+  style: 'currency',
+  currency: 'EUR',
+  maximumFractionDigits: 0,
+});
+const euros = (cents: number) => formatter.format(cents / 100);
 ---
 
 <section class="sec-pad" id="audience">
@@ -24,81 +28,37 @@ const bizItems = t.raw<string[]>('audience.business.items');
       <p>{t('audience.lead')}</p>
     </div>
 
-    <div class="grid grid--2 section-grid price-grid">
-      <!-- Pay as you go -->
-      <div class="reveal">
-        <div class="price-card">
-          <div class="price-head">
-            <span class="ficon"><Icon name="Gauge" size={22} /></span>
-            <h3>{t('audience.individuals.title')}</h3>
+    <div class="grid grid--3 section-grid price-grid">
+      {offers.map(({ plan, monthly_cents, annual_cents }) => {
+        const key = 'audience.offers.' + plan;
+        const featured = plan === 'pro';
+        const ref = plan === 'business' ? 'pricing_business' : featured ? 'pricing_pro' : 'pricing_individuals';
+        return (
+          <div class="reveal">
+            <div class:list={['price-card', { 'price-card--featured': featured }]}>
+              <div class="price-head"><h3>{t(key + '.title')}</h3></div>
+              <p class="price-sub">{t(key + '.tagline')}</p>
+              <div class="price-figure">
+                <span class="price-amt">{euros(monthly_cents)}</span>
+                <span class="price-per">{t(key + '.period')}</span>
+              </div>
+              <p class="price-sub"><b>{euros(annual_cents)}</b> {t(key + '.annual')}</p>
+              <ul class="price-list">
+                {t.raw<string[]>(key + '.items').map((item) => (
+                  <li><Icon name="Check" size={18} /><span>{item}</span></li>
+                ))}
+              </ul>
+              <a class:list={['btn btn-lg price-cta', featured ? 'price-cta--featured' : 'btn-outline']}
+                href={signUpUrl(ref) + '&plan=' + plan}
+                data-track="cta_click" data-track-location={ref} data-track-target="signup">
+                {t('audience.cta')}
+              </a>
+            </div>
           </div>
-          <div class="price-figure">
-            <span class="price-cur">{t('audience.individuals.currency')}</span>
-            <span class="price-amt">{t('audience.individuals.amount')}</span>
-            <span class="price-per">{t('audience.individuals.period')}</span>
-          </div>
-          <p class="price-sub">{t('audience.individuals.tagline')}</p>
-          <p class="price-vat">{t('audience.vatNote')}</p>
-          <ul class="price-list">
-            {
-              indItems.map((item) => (
-                <li>
-                  <Icon name="Check" size={18} /> <span set:html={item} />
-                </li>
-              ))
-            }
-          </ul>
-          <a
-            class="btn btn-lg btn-outline price-cta"
-            href={signUpUrl('pricing_individuals')}
-            data-track="cta_click"
-            data-track-location="pricing_individuals"
-            data-track-target="signup"
-          >
-            {t('audience.individuals.cta')}
-          </a>
-        </div>
-      </div>
-
-      <!-- Unlimited -->
-      <div class="reveal">
-        <div class="price-card price-card--featured">
-          <div class="price-head">
-            <span class="ficon"><Icon name="Infinity" size={22} /></span>
-            <h3>{t('audience.business.title')}</h3>
-            <span class="price-badge">
-              <Icon name="Sparkles" size={12} /> {t('audience.business.badge')}
-            </span>
-          </div>
-          <div class="price-figure">
-            <span class="price-cur">{t('audience.business.currency')}</span>
-            <span class="price-amt">{t('audience.business.amount')}</span>
-            <span class="price-per">{t('audience.business.period')}</span>
-          </div>
-          <p class="price-sub" set:html={t('audience.business.annual')} />
-          <p class="price-vat">{t('audience.vatNote')}</p>
-          <ul class="price-list">
-            {
-              bizItems.map((item) => (
-                <li>
-                  <Icon name="Check" size={18} /> <span set:html={item} />
-                </li>
-              ))
-            }
-          </ul>
-          <a
-            class="btn btn-lg price-cta price-cta--featured"
-            href={signUpUrl('pricing_business')}
-            data-track="cta_click"
-            data-track-location="pricing_business"
-            data-track-target="signup"
-          >
-            {t('audience.business.cta')}
-          </a>
-        </div>
-      </div>
+        )
+      })}
     </div>
-
+    <p class="roadmap-note">{t('audience.vatNote')}</p>
     <p class="roadmap-note reveal">
       {t('audience.roadmap')}<a class="roadmap-link" href={localizedPath(lang, '/business')}
         >{t('audience.roadmapLink')}</a

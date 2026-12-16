@@ -10,6 +10,8 @@ import {
   ScopedMemoryPayload,
 } from '@app/interfaces/compaction';
 
+import { AuthService } from './auth.service';
+import { BillingService } from './billing.service';
 import { ApiMemoryRecord, CognosApiService } from './cognos-api.service';
 import { CryptoService } from './crypto.service';
 import { ProjectService } from './project.service';
@@ -44,6 +46,24 @@ export class ScopedMemoryService {
   private readonly _crypto = inject(CryptoService);
   private readonly _vault = inject(VaultService);
   private readonly _projects = inject(ProjectService);
+  private readonly _auth = inject(AuthService);
+  private readonly _billing = inject(BillingService);
+  canUseProjectMemory(id?: string): boolean {
+    if (!id) return false;
+    const project = this._projects.projects().find((p) => p.record.id === id);
+    if (!project) return false;
+    const { record } = project;
+    // Personal billing is live in this tab. Shared and Organisation
+    // Projects carry only the owner's effective capability from the API.
+    if (
+      !record.organisation &&
+      record.creator &&
+      record.creator === this._auth.user()?.['id']
+    ) {
+      return this._billing.entitlements()?.project_memory === true;
+    }
+    return record.project_memory_enabled === true;
+  }
   private readonly _preferences = inject(UserPreferencesService);
 
   private readonly _userMemory = signal<ScopedMemory | null>(null);
@@ -56,7 +76,9 @@ export class ScopedMemoryService {
 
   /** projectMemoryFor returns the cached decrypted memory for a project. */
   projectMemoryFor(projectId: string): ScopedMemory | null {
-    return this._projectMemory().get(projectId) ?? null;
+    return this.canUseProjectMemory(projectId)
+      ? (this._projectMemory().get(projectId) ?? null)
+      : null;
   }
 
   /** loadUserMemory fetches and decrypts the user's memory into the cache. */
@@ -172,6 +194,7 @@ export class ScopedMemoryService {
 
   /** addProjectFact appends a snippet to a project's memory. */
   addProjectFact(projectId: string, fact: string): Observable<ScopedMemory | null> {
+    if (!this.canUseProjectMemory(projectId)) return of(null);
     const contentKey = this.projectContentKey(projectId);
     if (!contentKey) {
       return of(null);

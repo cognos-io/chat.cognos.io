@@ -42,7 +42,7 @@ function completionResponse(content: string, suffix: string): unknown {
       cache_creation_input_tokens: 0,
       cache_read_input_tokens: 0,
       cost_usd: 0.02,
-      cost_chf: 0.02,
+      cost_eur: 0.02,
       cost_rappen: 2,
       used_provider_cost: true,
     },

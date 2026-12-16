@@ -26,8 +26,6 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/apis"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"ganigeorgiev.com/pocketbase/pocketbase/tests"
-
-	"github.com/cognos-io/chat.cognos.io/backend/internal/config"
 )
 
 const (
@@ -529,39 +527,6 @@ func TestOrgAuditEventRecordedOnPoliciesUpdate(t *testing.T) {
 		AfterTestFunc: func(t testing.TB, app *tests.TestApp, _ *http.Response) {
 			requireAuditEvent(t, app, "orgaudit0000014", "org.policies.updated")
 			assertAuditRowsContentFree(t, app, "orgaudit0000014")
-		},
-	}
-	scenario.Test(t)
-}
-
-func TestOrgAuditEventRecordedOnBillingCheckout(t *testing.T) {
-	t.Parallel()
-
-	scenario := tests.ApiScenario{
-		Name:            "billing checkout records org.billing.checkout_started",
-		Method:          http.MethodPost,
-		URL:             "/api/v1/orgs/orgaudit0000015/billing/checkout",
-		ExpectedStatus:  http.StatusOK,
-		ExpectedContent: []string{`"checkout_url"`},
-		TestAppFactory: func(t testing.TB) *tests.TestApp {
-			return setupTestAppWithHookParams(t, appHookParams{
-				Config: &config.APIConfig{
-					InfomaniakAPIKey:     "test-infomaniak-key",
-					InfomaniakProductID:  "test-product-id",
-					RequestyAPIKey:       "test-requesty-key",
-					MFATOTPEncryptionKey: testMFAKeyB64,
-					PaddlePriceOrgSeat:   "pri_org_seat_test",
-				},
-				PaddleClient: &fakeOrgPaddleClient{checkoutURL: "https://sandbox.paddle.test/checkout"},
-			})
-		},
-		BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
-			seedOrganisation(t, app, "orgaudit0000015", "Acme GmbH", "test1@example.com")
-			withRecordAuth("users", "test1@example.com")(t, app, e)
-		},
-		AfterTestFunc: func(t testing.TB, app *tests.TestApp, _ *http.Response) {
-			requireAuditEvent(t, app, "orgaudit0000015", "org.billing.checkout_started")
-			assertAuditRowsContentFree(t, app, "orgaudit0000015")
 		},
 	}
 	scenario.Test(t)

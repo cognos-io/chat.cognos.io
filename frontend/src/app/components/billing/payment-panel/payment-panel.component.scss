@@ -1,0 +1,55 @@
+section,
+form,
+label {
+  display: grid;
+  gap: var(--cog-space-100);
+}
+section {
+  padding: var(--cog-space-200);
+  color: var(--cog-text);
+  background: var(--cog-surface);
+  border-radius: var(--cog-radius-lg);
+}
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cog-space-150);
+  margin: 0;
+  border: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+fieldset label {
+  flex: 1 1 15rem;
+  min-inline-size: 0;
+}
+input,
+select,
+button {
+  padding: var(--cog-space-100);
+  border: 1px solid var(--cog-border);
+  border-radius: var(--cog-radius-sm);
+  background: var(--cog-app-bg);
+  color: inherit;
+  font: inherit;
+  min-inline-size: 0;
+}
+button {
+  cursor: pointer;
+}
+label:has(input[type='checkbox']) {
+  grid-template-columns: auto 1fr;
+  align-items: start;
+}
+
+summary {
+  cursor: pointer;
+}
+details,
+fieldset label {
+  overflow-wrap: anywhere;
+}
+fieldset,
+details[open] summary {
+  margin-block: var(--cog-space-150);
+}

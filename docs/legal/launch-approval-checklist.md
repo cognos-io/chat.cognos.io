@@ -37,6 +37,9 @@ owner records evidence for every external item below.
       processing policy.
 - [ ] Confirm Paddle's controller/processor roles, checkout disclosures, cookies, tax-record
   retention, and international transfers against the production agreement and configuration.
+- [ ] Confirm Mollie and GoodVat controller/processor roles, checkout disclosures, cookies,
+      tax-record retention, and international transfers against the production agreement and
+      configuration.
 
 ## Retention and rights operations
 

@@ -1,42 +1,76 @@
 ---
-description: Billing plan changes are initiated in Cognos, completed in Paddle, mirrored back by webhook, then enforced by the billing access gate
+description: EUR Plans, monthly Usage and feature access before paid checkout opens
 name: billing-plan-management
 ---
 
 # Billing Plan Management
 
-The Account holder chooses or changes a **Plan** in Cognos. Payment collection,
-subscription state, invoices, and the customer portal are delegated to Paddle;
-Cognos mirrors the resulting state for access control and in-app display.
+The [launch prices](../launch-pricing.md) apply worldwide. The API, app and site share
+[one catalogue in cents](../../backend/internal/billing/offers.json). Checkout defaults to off.
+Local fixtures and provider test mode are available under the
+[Mollie and GoodVat rollout](../operations/mollie-rollout.md).
 
-```mermaid
-flowchart LR
-  A[Choose plan] --> B[POST checkout or change-plan]
-  B --> C[Paddle checkout or subscription update]
-  C --> D[Paddle webhook]
-  D --> E[verify HMAC]
-  E --> F[mirror billing state]
-  F --> G[billing-access-gate enforces plan]
-```
+- A new Account previews Pro with one-time Trial credit. The [access gate](./billing-access-gate.md)
+  stops new Completions when the credit cannot cover the estimate.
+- Personal includes three active personal Projects and three custom Personas. Archiving a
+  Project frees a place. Restoring one requires a place. Built-in Personas do not count.
+- Pro removes those quotas and enables Project memory and guided document creation.
+  Older documents remain downloadable. A downgrade preserves existing work and prevents
+  new creation above quota. The Account holder chooses which items stay active.
+- An active Business Seat removes the Account's custom Persona quota. Other Business
+  benefits apply in the [Organisation](./org-billing.md). A Seat grants no access to
+  other members' personal Projects or Personas.
 
-Customer-facing endpoints:
+## Reading the dashboard
 
-| Method | Path                                  | Behaviour                            |
-| ------ | ------------------------------------- | ------------------------------------ |
-| `GET`  | `/api/v1/billing`                     | Current Plan and subscription        |
-| `GET`  | `/api/v1/billing/usage`               | Usage summary (+ PAYG soft alert)    |
-| `POST` | `/api/v1/billing/payg-soft-alert/ack` | Acknowledge one-per-cycle soft alert |
-| `POST` | `/api/v1/billing/checkout`            | Start Paddle checkout                |
-| `POST` | `/api/v1/billing/change-plan`         | Change an existing subscription      |
-| `POST` | `/api/v1/billing/cancel`              | Cancel at Paddle                     |
-| `POST` | `/api/v1/billing/resume`              | Resume a cancelled subscription      |
-| `POST` | `/api/v1/billing/portal`              | Open Paddle customer portal          |
-| `GET`  | `/api/v1/billing/invoices`            | List invoices                        |
-| `GET`  | `/api/v1/billing/invoices/{id}/pdf`   | Fetch invoice PDF link               |
+The authenticated Account reads its Plan, status, interval and features from
+`GET /api/v1/billing`. The app uses `GET /api/v1/billing/usage` for the current Usage
+breakdown. The annual renewal date and the next monthly reset are separate.
+Monthly boundaries use the original UTC day, clamped in shorter months.
 
-The unauthenticated `/webhooks/paddle` route is gated by HMAC signature
-verification and is not rate-limited, so Paddle retries are not dropped.
+## Spending caps
 
-If Paddle is unavailable, existing mirrored billing state continues to gate
-Completions. New checkout, portal, invoice, or plan-change actions may show a
-temporary billing error until Paddle is reachable again.
+In Plan & billing, set a monthly limit on additional Usage before tax. Zero permits only
+included Usage. Removing the limit permits metered extras. An Organisation Owner sets a
+separate shared cap in Organisation billing. The cap stays in place across resets. It
+excludes subscription fees and never reverses Usage that has already accrued.
+
+The app sends integer euro cents or an explicit null to `POST /billing/cap` or
+`POST /orgs/{id}/billing/cap`. Wait for in-flight work to finish before changing a cap.
+A cap blocks web searches and image requests because their maximum cost is unknown.
+
+## Switch from Pro to Personal
+
+Choose **Switch to Personal** under Plan & billing. If there are more than three active
+personal Projects or custom Personas, select three of each affected kind. Only identifiers
+are sent to `POST /billing/downgrade`. Review the selection or choose **Keep Pro** before
+renewal. Stopping renewal clears the pending change.
+
+Pro continues until the next base renewal. The closing month keeps its €15 allowance.
+The next term costs €29 monthly or €290 annually plus applicable tax, with €10 of Usage
+each month. Payment recovery honours the original selection and invoice. A successful
+payment activates Personal. A failed payment uses the usual overdue payment rules.
+
+You can still read, export or delete the rest. A vacancy goes to the first
+remaining item in identifier order. An upgrade to Pro restores editing. An active Business
+Seat keeps all custom Personas available regardless of the selection.
+
+## Checkout and settlement
+
+The authenticated Account or Organisation Owner requests a tax quote. The server derives
+the net amount from the offer, saves the GoodVat result and returns the EUR total. The
+payer has ten minutes to accept that quote and approve recurring card charges. The hosted
+Mollie return page shows payment status. Only server verification grants paid access.
+While payment is pending, the app checks for settlement for a limited time. Refreshing
+payment history also reloads access and usage. If a Completion returns `PAYMENT_REQUIRED`,
+the composer offers payment recovery and leaves the Message unsent.
+
+Cognos closes each monthly period once. Annual renewals include the next year's base fee.
+Cancellation stops the next base fee and preserves final excess. A declined renewal pauses paid
+requests until the payer settles the balance. An invoice delay alone leaves paid access intact.
+Payment history keeps existing invoices visible while a credit note is pending. A temporary mandate
+lookup failure leaves the current period open for retry. An
+[operational pause](../billing-ops-runbook.md#pause-new-collection) stops new charges while payment
+verification and document delivery continue. The Account holder or Owner can request a refund for
+operator review within 14 days. See the [runbook](../billing-ops-runbook.md) for recovery and launch
+gates.

@@ -49,7 +49,7 @@ func TestBuildUsageRecordProperties(t *testing.T) {
 			EventID:             "event-1",
 			ModelID:             "model-1",
 			Cost:                cost,
-			FXRateUSDCHF:        1,
+			FXRateUSDEUR:        1,
 			InputTokens:         123,
 			OutputTokens:        456,
 			OperationType:       operationType,

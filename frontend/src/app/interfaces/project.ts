@@ -86,11 +86,13 @@ export const ProjectData = z.object({
 export type ProjectData = z.infer<typeof ProjectData>;
 
 export interface ProjectRecord {
+  plan_read_only?: boolean;
   id: string;
   created: string;
   updated: string;
   data: string;
   creator?: string;
+  project_memory_enabled?: boolean;
   // wrapped_project_key is the symmetric project content key sealed to the
   // current user's public key, embedded in list/get responses so the client
   // can decrypt `data` without a second request.

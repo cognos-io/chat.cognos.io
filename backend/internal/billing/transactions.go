@@ -35,11 +35,11 @@ func (r *PocketBaseRepo) TransactionsForUser(userID string, limit int) ([]Transa
 
 	records, err := r.app.FindRecordsByFilter(
 		balanceTransactionsCollectionName,
-		"user_id = {:user_id}",
+		"user_id = {:user_id} && organisation = '' && currency = {:currency}",
 		"-occurred_at",
 		limit,
 		0,
-		dbx.Params{"user_id": userID},
+		dbx.Params{"user_id": userID, "currency": Currency},
 	)
 	if err != nil {
 		return nil, err
@@ -58,7 +58,7 @@ func (r *PocketBaseRepo) TransactionsForUser(userID string, limit int) ([]Transa
 			Description:  record.GetString("description"),
 		}
 		// balance_after_rappen is only meaningful when a trial deduction
-		// happened — the column is null for unlimited/payg rows. Using the
+		// happened — the column is null for paid rows. Using the
 		// plan_type marker keeps zero-balance trials representable while
 		// still hiding the field when it carries no information.
 		if record.GetString("plan_type") == string(PlanTypeTrial) {

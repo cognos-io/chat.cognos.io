@@ -54,7 +54,7 @@ Fill `<LANG NAME>`, `<lang>`, and the variant rule. Keep the rest verbatim.
 > array order and lengths. Keep HTML tags `<b>/<a>/<code>`; keep every `href="…"`
 > byte-for-byte; keep `<code>` filenames/tokens/shortcuts (`cognos-emergency-kit.txt`,
 > `[[PII_IBAN_Q7K9M2]]`, `Ctrl/Cmd + Enter`, `DELETE`, `.zip`, `.json`, `#`,
-> `&lsaquo; 1/2 &rsaquo;`); keep `{{ }}` placeholders; keep brands (Cognos, Paddle,
+> `&lsaquo; 1/2 &rsaquo;`); keep `{{ }}` placeholders; keep brands (Cognos, Mollie,
 > Argon2id, ChatGPT, Claude, Requesty), CHF and numbers. In `figure` blocks
 > translate `alt` and `caption` but keep `src` unchanged.
 >

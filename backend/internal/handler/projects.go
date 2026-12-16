@@ -21,11 +21,13 @@ import (
 const projectKeyWrappingsCollection = "project_key_wrappings"
 
 type projectRecordResponse struct {
-	ID      string `json:"id"`
-	Created string `json:"created"`
-	Updated string `json:"updated"`
-	Data    string `json:"data"`
-	Creator string `json:"creator,omitempty"`
+	PlanReadOnly         bool   `json:"plan_read_only,omitempty"`
+	ID                   string `json:"id"`
+	Created              string `json:"created"`
+	Updated              string `json:"updated"`
+	Data                 string `json:"data"`
+	Creator              string `json:"creator,omitempty"`
+	ProjectMemoryEnabled bool   `json:"project_memory_enabled"`
 	// Organisation is plaintext operational metadata: set when the Project is
 	// org-owned, empty for personal Projects. The client scopes Workspaces on it.
 	Organisation string `json:"organisation,omitempty"`
@@ -89,8 +91,9 @@ func ProjectsList(app core.App) func(e *core.RequestEvent) error {
 		})
 
 		response := make([]projectRecordResponse, 0, len(records))
+		present := projectPresenter(app)
 		for _, record := range records {
-			item := projectRecordToResponse(record)
+			item := present(record)
 			wrapped, err := callerWrappedProjectKey(app, record.Id, user.ID, item.KeyVersion)
 			if err != nil {
 				return apis.NewApiError(http.StatusInternalServerError, "Failed to load project key", err)
@@ -175,6 +178,11 @@ func ProjectsCreate(app core.App) func(e *core.RequestEvent) error {
 		// its own creator), and a project with no key wrapping would be
 		// undecryptable. The transaction makes both impossible.
 		if err := app.RunInTransaction(func(txApp core.App) error {
+			if req.Organisation == "" {
+				if err := checkCreationLimit(txApp, user.ID, false); err != nil {
+					return err
+				}
+			}
 			if err := txApp.Save(record); err != nil {
 				return err
 			}
@@ -195,10 +203,13 @@ func ProjectsCreate(app core.App) func(e *core.RequestEvent) error {
 			wrappingRecord.Set("wrapped_project_key", req.WrappedProjectKey)
 			return txApp.Save(wrappingRecord)
 		}); err != nil {
+			if err == errPlanLimit {
+				return planLimitError()
+			}
 			return apis.NewApiError(http.StatusInternalServerError, "Failed to create project", err)
 		}
 
-		response := projectRecordToResponse(record)
+		response := projectPresenter(app)(record)
 		response.WrappedProjectKey = req.WrappedProjectKey
 		return e.JSON(http.StatusCreated, response)
 	}
@@ -211,7 +222,7 @@ func ProjectsGet(app core.App) func(e *core.RequestEvent) error {
 		if err != nil {
 			return err
 		}
-		response := projectRecordToResponse(record)
+		response := projectPresenter(app)(record)
 		wrapped, err := callerWrappedProjectKey(app, record.Id, user.ID, response.KeyVersion)
 		if err != nil {
 			return apis.NewApiError(http.StatusInternalServerError, "Failed to load project key", err)
@@ -242,16 +253,36 @@ func ProjectsUpdate(app core.App) func(e *core.RequestEvent) error {
 			return apis.NewBadRequestError("Project data is required", nil)
 		}
 
-		form := forms.NewRecordUpsert(app, record)
-		form.Load(map[string]any{
-			"data":        req.Data,
-			"archived_at": strings.TrimSpace(req.ArchivedAt),
-		})
-		if err := form.Submit(); err != nil {
+		// Re-read under the write lock. A concurrent archive must not let a
+		// stale editor restore a fourth active Project.
+		if err := app.RunInTransaction(func(tx core.App) error {
+			current, err := tx.FindRecordById("projects", record.Id)
+			if err != nil {
+				return err
+			}
+			if current.GetString("organisation") == "" {
+				if err := checkEditable(tx, current.GetString("creator"), current.Id, false); err != nil {
+					return err
+				}
+			}
+			archive := strings.TrimSpace(req.ArchivedAt)
+			if archive == "" && current.GetString("archived_at") != "" && current.GetString("organisation") == "" {
+				if err := checkCreationLimit(tx, current.GetString("creator"), false); err != nil {
+					return err
+				}
+			}
+			record = current
+			form := forms.NewRecordUpsert(tx, current)
+			form.Load(map[string]any{"data": req.Data, "archived_at": archive})
+			return form.Submit()
+		}); err != nil {
+			if err == errPlanLimit {
+				return planLimitError()
+			}
 			return apis.NewBadRequestError("Failed to update project", err)
 		}
 
-		return e.JSON(http.StatusOK, projectRecordToResponse(record))
+		return e.JSON(http.StatusOK, projectPresenter(app)(record))
 	}
 }
 
@@ -322,6 +353,9 @@ func requireProjectContentWritable(app core.App, project *core.Record) error {
 	}
 	if project == nil {
 		return nil
+	}
+	if project.GetString("organisation") == "" {
+		return requireEditable(app, project.GetString("creator"), project.Id, false)
 	}
 	return requireOrgBillingWritable(app, project.GetString("organisation"))
 }
@@ -421,20 +455,43 @@ func callerWrappedProjectKey(app core.App, projectID, userID string, keyVersion 
 	return record.GetString("wrapped_project_key"), nil
 }
 
-func projectRecordToResponse(record *core.Record) projectRecordResponse {
-	version := record.GetInt("key_version")
-	if version < 1 {
-		version = 1
-	}
-	return projectRecordResponse{
-		ID:              record.Id,
-		Created:         record.GetString("created"),
-		Updated:         record.GetString("updated"),
-		Data:            record.GetString("data"),
-		Creator:         record.GetString("creator"),
-		Organisation:    record.GetString("organisation"),
-		KeyVersion:      version,
-		RotationPending: record.GetBool("rotation_pending"),
-		ArchivedAt:      record.GetString("archived_at"),
+// Return only the effective capability. Never expose another Account's
+// subscription. Resolve each owner once per list request.
+func projectPresenter(app core.App) func(*core.Record) projectRecordResponse {
+	locked := make(map[string]map[string]bool)
+	capabilities := make(map[billing.Subject]bool)
+	return func(record *core.Record) projectRecordResponse {
+		subject := billing.UserSubject(record.GetString("creator"))
+		if org := record.GetString("organisation"); org != "" {
+			subject = billing.OrgSubject(org)
+		}
+		enabled, ok := capabilities[subject]
+		if !ok {
+			enabled = projectMemoryEnabled(app, record)
+			capabilities[subject] = enabled
+		}
+
+		version := record.GetInt("key_version")
+		if version < 1 {
+			version = 1
+		}
+		if subject.Kind == billing.SubjectUser {
+			if _, loaded := locked[subject.ID]; !loaded {
+				locked[subject.ID], _ = billing.ReadOnlyIDs(app, subject.ID, false)
+			}
+		}
+		return projectRecordResponse{
+			PlanReadOnly:         locked[subject.ID][record.Id],
+			ID:                   record.Id,
+			ProjectMemoryEnabled: enabled,
+			Created:              record.GetString("created"),
+			Updated:              record.GetString("updated"),
+			Data:                 record.GetString("data"),
+			Creator:              record.GetString("creator"),
+			Organisation:         record.GetString("organisation"),
+			KeyVersion:           version,
+			RotationPending:      record.GetBool("rotation_pending"),
+			ArchivedAt:           record.GetString("archived_at"),
+		}
 	}
 }

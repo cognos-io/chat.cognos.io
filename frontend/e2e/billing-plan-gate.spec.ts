@@ -98,14 +98,14 @@ test('active trial surfaces the credit card and an enabled composer', async ({
   await wireChatShell(page, userFixture, conversationFixture, 'conv_trial');
   await page.route(`${API}/api/v1/billing`, async (route) => {
     await route.fulfill({
-      json: { plan_type: 'trial', balance_chf: 0.32, trial_seed_chf: 2.0 },
+      json: { plan_type: 'trial', balance_eur: 0.32, trial_seed_eur: 2.0 },
     });
   });
 
   await page.goto('/c/conv_trial');
 
   // The sidebar trial-credit card shows remaining credit against the seed.
-  await expect(page.getByText('CHF 0.32 left of your CHF 2.00 trial')).toBeVisible();
+  await expect(page.getByText('€0.32 left of your €2.00 trial')).toBeVisible();
   // New chat stays available while in credit.
   await expect(page.getByRole('button', { name: 'New chat' })).toBeEnabled();
   await expect(page.getByText('Used up')).toHaveCount(0);
@@ -123,7 +123,7 @@ test('exhausting the trial locks the composer and shows the in-chat banners', as
   await wireChatShell(page, userFixture, conversationFixture, 'conv_exhaust');
   await page.route(`${API}/api/v1/billing`, async (route) => {
     await route.fulfill({
-      json: { plan_type: 'trial', balance_chf: 0.02, trial_seed_chf: 2.0 },
+      json: { plan_type: 'trial', balance_eur: 0.02, trial_seed_eur: 2.0 },
     });
   });
   await page.route(
@@ -135,8 +135,8 @@ test('exhausting the trial locks the composer and shows the in-chat banners', as
         body: JSON.stringify({
           error: 'TRIAL_EXHAUSTED',
           message: 'Your free trial has been used up.',
-          balance_chf: 0.02,
-          estimated_cost_chf: 0.32,
+          balance_eur: 0.02,
+          estimated_cost_eur: 0.32,
           next_step: 'subscribe',
         }),
       });
@@ -179,7 +179,7 @@ test('inactive users keep read access but cannot send', async ({ page }) => {
   await wireChatShell(page, userFixture, conversationFixture, 'conv_inactive');
   await page.route(`${API}/api/v1/billing`, async (route) => {
     await route.fulfill({
-      json: { plan_type: 'inactive', balance_chf: 0, trial_seed_chf: 0 },
+      json: { plan_type: 'inactive', balance_eur: 0, trial_seed_eur: 0 },
     });
   });
 
@@ -208,7 +208,7 @@ test('a locked banner CTA opens the pricing page', async ({ page }) => {
   await wireChatShell(page, userFixture, conversationFixture, 'conv_price');
   await page.route(`${API}/api/v1/billing`, async (route) => {
     await route.fulfill({
-      json: { plan_type: 'inactive', balance_chf: 0, trial_seed_chf: 0 },
+      json: { plan_type: 'inactive', balance_eur: 0, trial_seed_eur: 0 },
     });
   });
 
@@ -219,4 +219,80 @@ test('a locked banner CTA opens the pricing page', async ({ page }) => {
   await expect(
     page.getByRole('heading', { name: 'Keep going, privately' }),
   ).toBeVisible();
+});
+
+test('an overdue payment rolls back the outgoing turn and opens payment recovery', async ({
+  page,
+}) => {
+  const user = buildVaultFixture('user_overdue', 'overdue@example.com');
+  const conversation = buildConversationFixture(
+    user,
+    'conv_overdue',
+    'Overdue payment',
+  );
+  await wireChatShell(page, user, conversation, 'conv_overdue');
+  await page.route(API + '/api/v1/billing', (r) =>
+    r.fulfill({ json: { plan_type: 'pro', status: 'active', interval: 'monthly' } }),
+  );
+  await page.route(API + '/api/v1/billing/usage', (r) =>
+    r.fulfill({ json: { by_model: [] } }),
+  );
+  await page.route(API + '/api/v1/conversations/conv_overdue/complete', (r) =>
+    r.fulfill({
+      status: 402,
+      json: { error: 'PAYMENT_REQUIRED', message: 'A payment is overdue.' },
+    }),
+  );
+  const loaded = page.waitForResponse((r) =>
+    r.url().includes('/conversations/conv_overdue/messages'),
+  );
+  await page.goto('/c/conv_overdue');
+  await loaded;
+  await expect(
+    page.getByText('Get started by sending a message using the composer below.'),
+  ).toBeVisible();
+  await page
+    .getByLabel('Message Cognos — stored encrypted; sent to your provider to reply')
+    .fill('overdue test turn');
+  await page.getByRole('button', { name: 'Send' }).click();
+  await expect(page.getByText("We couldn't take your last payment")).toBeVisible();
+  await expect(page.getByText('overdue test turn')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'New chat' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Review payment' }).first().click();
+  await expect(page).toHaveURL(/account\/billing/);
+});
+
+test('a cap restores the draft without disabling the composer', async ({ page }) => {
+  const user = buildVaultFixture('user_capped', 'capped@example.com');
+  const conversation = buildConversationFixture(user, 'conv_capped', 'Overdue payment');
+  await wireChatShell(page, user, conversation, 'conv_capped');
+  await page.route(API + '/api/v1/billing', (r) =>
+    r.fulfill({ json: { plan_type: 'pro', status: 'active', interval: 'monthly' } }),
+  );
+  await page.route(API + '/api/v1/billing/usage', (r) =>
+    r.fulfill({ json: { by_model: [] } }),
+  );
+  await page.route(API + '/api/v1/conversations/conv_capped/complete', (r) =>
+    r.fulfill({
+      status: 402,
+      json: { error: 'SPENDING_CAP', message: 'A payment is capped.' },
+    }),
+  );
+  const loaded = page.waitForResponse((r) =>
+    r.url().includes('/conversations/conv_capped/messages'),
+  );
+  await page.goto('/c/conv_capped');
+  await loaded;
+  await expect(
+    page.getByText('Get started by sending a message using the composer below.'),
+  ).toBeVisible();
+  await page
+    .getByLabel('Message Cognos — stored encrypted; sent to your provider to reply')
+    .fill('capped test turn');
+  await page.getByRole('button', { name: 'Send' }).click();
+  await expect(page.getByText(/This request could exceed/)).toBeVisible();
+  await expect(page.locator('textarea:visible').first()).toHaveValue(
+    'capped test turn',
+  );
+  await expect(page.getByRole('button', { name: 'Send' })).toBeEnabled();
 });

@@ -59,7 +59,7 @@ test('a different account on the same session is not shown the previous user’s
   );
   await page.route(`${API}/api/v1/billing`, (route) =>
     route.fulfill({
-      json: { plan_type: 'trial', status: 'trial', balance_chf: 2, trial_seed_chf: 2 },
+      json: { plan_type: 'trial', status: 'trial', balance_eur: 2, trial_seed_eur: 2 },
     }),
   );
   await page.route(`${API}/api/v1/billing/usage`, (route) =>

@@ -155,7 +155,7 @@ test('memory-only redaction placeholders extend the system prompt', async ({
                 cache_creation_input_tokens: 0,
                 cache_read_input_tokens: 0,
                 cost_usd: 0,
-                cost_chf: 0,
+                cost_eur: 0,
                 cost_rappen: 0,
                 used_provider_cost: false,
               },

@@ -11,7 +11,7 @@ func TestCalculateCostUsesProviderCostWhenAvailable(t *testing.T) {
 	t.Parallel()
 
 	providerCostUSD := 0.1234
-	wantUserCostUSD := providerCostUSD * 1.22
+	wantUserCostUSD := providerCostUSD * 1.25
 	service := NewService()
 	model := catalogue.Model{
 		Pricing: catalogue.Pricing{
@@ -62,9 +62,9 @@ func TestCalculateCostDerivesCostFromCataloguePricing(t *testing.T) {
 	}, 0.90)
 
 	wantProviderUSD := 1.0
-	wantUserUSD := 1.22
-	wantCHF := 1.098
-	wantRappen := int64(110)
+	wantUserUSD := 1.25
+	wantEUR := 1.125
+	wantRappen := int64(113)
 
 	if diff := math.Abs(got.ProviderCostUSD - wantProviderUSD); diff > 1e-9 {
 		t.Errorf("CalculateCost(...).ProviderCostUSD = %f, want %f", got.ProviderCostUSD, wantProviderUSD)
@@ -72,8 +72,8 @@ func TestCalculateCostDerivesCostFromCataloguePricing(t *testing.T) {
 	if diff := math.Abs(got.CostUSD - wantUserUSD); diff > 1e-9 {
 		t.Errorf("CalculateCost(...).CostUSD = %f, want %f", got.CostUSD, wantUserUSD)
 	}
-	if diff := math.Abs(got.CostCHF - wantCHF); diff > 1e-9 {
-		t.Errorf("CalculateCost(...).CostCHF = %f, want %f", got.CostCHF, wantCHF)
+	if diff := math.Abs(got.CostEUR - wantEUR); diff > 1e-9 {
+		t.Errorf("CalculateCost(...).CostEUR = %f, want %f", got.CostEUR, wantEUR)
 	}
 	if got.CostRappen != wantRappen {
 		t.Errorf("CalculateCost(...).CostRappen = %d, want %d", got.CostRappen, wantRappen)
@@ -116,9 +116,9 @@ func TestRealisticTurnIsMeteredInMicroRappen(t *testing.T) {
 		OutputTokens: 335,
 	}, 0.88)
 
-	// provider 0.00117 USD * 1.22 margin * 0.88 fx = 0.001256112 CHF
-	// = 0.1256112 rappen = 125611 micro-rappen (rounded).
-	wantMicro := int64(125611)
+	// provider 0.00117 USD * 1.25 margin * 0.88 fx = 0.001287000 EUR
+	// = 0.1287000 rappen = 128700 micro-rappen (rounded).
+	wantMicro := int64(128700)
 	if got.CostMicroRappen != wantMicro {
 		t.Errorf("CalculateCost(realistic turn).CostMicroRappen = %d, want %d", got.CostMicroRappen, wantMicro)
 	}
@@ -153,9 +153,9 @@ func TestSubRappenTurnsAccumulateAcrossASession(t *testing.T) {
 		totalMicro += got.CostMicroRappen
 	}
 
-	// 100 * 125611 = 12_561_100 micro-rappen -> ceil to 13 whole rappen.
-	if totalMicro != 12_561_100 {
-		t.Errorf("accumulated micro-rappen = %d, want %d", totalMicro, 12_561_100)
+	// 100 * 128700 = 12_870_000 micro-rappen -> ceil to 13 whole rappen.
+	if totalMicro != 12_870_000 {
+		t.Errorf("accumulated micro-rappen = %d, want %d", totalMicro, 12_870_000)
 	}
 	if got := CeilRappenFromMicro(totalMicro); got != 13 {
 		t.Errorf("CeilRappenFromMicro(session total) = %d, want 13", got)
@@ -178,7 +178,7 @@ func TestEstimateUpperBoundCostUsesCataloguePricingAndMargin(t *testing.T) {
 	got := service.EstimateUpperBoundCost(model, 0, 1)
 
 	wantProviderUSD := 0.144384
-	wantUserUSD := wantProviderUSD * 1.22
+	wantUserUSD := wantProviderUSD * 1.25
 	wantRappen := int64(18)
 
 	if diff := math.Abs(got.ProviderCostUSD - wantProviderUSD); diff > 1e-6 {
@@ -230,12 +230,11 @@ func TestParsePlanType(t *testing.T) {
 		wantErr bool
 	}{
 		{name: "trial", input: "trial", want: PlanTypeTrial},
-		{name: "payg", input: "payg", want: PlanTypePayG},
-		{name: "unlimited", input: "unlimited", want: PlanTypeUnlimited},
+		{name: "personal", input: "personal", want: PlanTypePersonal}, {name: "pro", input: "pro", want: PlanTypePro}, {name: "business", input: "business", want: PlanTypeBusiness}, {name: "legacy payg", input: "payg", wantErr: true}, {name: "legacy unlimited", input: "unlimited", wantErr: true},
 		{name: "inactive", input: "inactive", want: PlanTypeInactive},
-		{name: "legacy flat rate alias", input: "flat_rate", want: PlanTypeUnlimited},
+		{name: "legacy flat rate alias", input: "flat_rate", wantErr: true},
 		{name: "whitespace padded", input: "  trial  ", want: PlanTypeTrial},
-		{name: "tab padded legacy alias", input: "\tflat_rate\n", want: PlanTypeUnlimited},
+		{name: "tab padded legacy alias", input: "\tflat_rate\n", wantErr: true},
 		{name: "empty rejected", input: "", wantErr: true},
 		{name: "whitespace only rejected", input: "   ", wantErr: true},
 		{name: "case mismatch rejected", input: "Trial", wantErr: true},
@@ -375,7 +374,7 @@ func TestCeilRappenFromMicro(t *testing.T) {
 		{name: "sub-rappen turn rounds up to one rappen", micro: 125_611, want: 1},
 		{name: "exactly one rappen", micro: 1_000_000, want: 1},
 		{name: "just over one rappen rounds up", micro: 1_000_001, want: 2},
-		{name: "session total rounds up", micro: 12_561_100, want: 13},
+		{name: "session total rounds up", micro: 12_870_000, want: 13},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -430,7 +429,7 @@ func TestCalculateCostWebSearchFloorFeeMatrix(t *testing.T) {
 		name             string
 		usage            Usage
 		floorMicroRappen int64
-		usdToCHFRate     float64
+		usdToEURRate     float64
 		wantFloorApplied bool
 		wantSearchCount  int64
 	}{
@@ -438,21 +437,21 @@ func TestCalculateCostWebSearchFloorFeeMatrix(t *testing.T) {
 			name:             "no search: token cost only, no floor",
 			usage:            Usage{InputTokens: 100, OutputTokens: 200},
 			floorMicroRappen: 900_000,
-			usdToCHFRate:     0.9,
+			usdToEURRate:     0.9,
 			wantFloorApplied: false,
 		},
 		{
 			name:             "no search with provider cost: no floor",
 			usage:            Usage{ProviderCostUSD: &providerCostUSD},
 			floorMicroRappen: 900_000,
-			usdToCHFRate:     0.9,
+			usdToEURRate:     0.9,
 			wantFloorApplied: false,
 		},
 		{
 			name:             "search with token cost: floor added on top",
 			usage:            Usage{InputTokens: 100, OutputTokens: 200, SearchCount: 1},
 			floorMicroRappen: 900_000,
-			usdToCHFRate:     0.9,
+			usdToEURRate:     0.9,
 			wantFloorApplied: true,
 			wantSearchCount:  1,
 		},
@@ -460,7 +459,7 @@ func TestCalculateCostWebSearchFloorFeeMatrix(t *testing.T) {
 			name:             "search WITH provider cost trusted: floor still added (Decision 4 amended)",
 			usage:            Usage{ProviderCostUSD: &providerCostUSD, SearchCount: 1},
 			floorMicroRappen: 900_000,
-			usdToCHFRate:     0.9,
+			usdToEURRate:     0.9,
 			wantFloorApplied: true,
 			wantSearchCount:  1,
 		},
@@ -468,7 +467,7 @@ func TestCalculateCostWebSearchFloorFeeMatrix(t *testing.T) {
 			name:             "multiple searches multiply the floor",
 			usage:            Usage{ProviderCostUSD: &providerCostUSD, SearchCount: 3},
 			floorMicroRappen: 900_000,
-			usdToCHFRate:     0.9,
+			usdToEURRate:     0.9,
 			wantFloorApplied: true,
 			wantSearchCount:  3,
 		},
@@ -487,9 +486,9 @@ func TestCalculateCostWebSearchFloorFeeMatrix(t *testing.T) {
 					CacheReadInputTokens:     tt.usage.CacheReadInputTokens,
 					ProviderCostUSD:          tt.usage.ProviderCostUSD,
 					// SearchCount deliberately zero for the baseline.
-				}, tt.usdToCHFRate)
+				}, tt.usdToEURRate)
 
-			got := service.CalculateCost(model, tt.usage, tt.usdToCHFRate)
+			got := service.CalculateCost(model, tt.usage, tt.usdToEURRate)
 
 			if got.SearchCount != tt.wantSearchCount {
 				t.Errorf("CalculateCost(...).SearchCount = %d, want %d", got.SearchCount, tt.wantSearchCount)
@@ -511,7 +510,7 @@ func TestCalculateCostWebSearchFloorFeeMatrix(t *testing.T) {
 	}
 }
 
-// The configured default (1_100_000 micro-rappen = CHF 0.011 = 1.1 rappen) is
+// The configured default (1_100_000 micro-rappen = EUR 0.011 = 1.1 rappen) is
 // what a bare NewService() uses, and it must never resolve to zero.
 func TestCalculateCostDefaultWebSearchFloorNeverFree(t *testing.T) {
 	t.Parallel()
@@ -570,7 +569,7 @@ func TestNewServiceWithMargin(t *testing.T) {
 		{name: "custom margin honoured", marginBPS: 3000, want: 3000},
 		{name: "zero falls back to default", marginBPS: 0, want: DefaultMarginBPS},
 		{name: "negative falls back to default", marginBPS: -100, want: DefaultMarginBPS},
-		{name: "default constructor is 22%", marginBPS: DefaultMarginBPS, want: 2200},
+		{name: "default constructor is 25%", marginBPS: DefaultMarginBPS, want: 2500},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
