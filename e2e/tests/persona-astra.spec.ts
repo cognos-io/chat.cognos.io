@@ -13,42 +13,31 @@ test('Astra copies one reply on touch without sharing internal notes', async ({
   await page.getByRole('button', { name: /^send$/i }).tap();
   const answer = page.locator('cog-assistant-message');
   await expect(answer.getByText('Mocked assistant reply')).toBeVisible();
-  const copy = answer.getByRole('button', { name: 'Copy reply' });
-  const more = answer.getByRole('button', { name: 'More', exact: true });
-  for (const action of [copy, more]) {
-    await expect(action).toBeVisible();
-    expect(
-      await action.evaluate((button) => button.checkVisibility({ checkOpacity: true })),
-    ).toBe(true);
-    const rect = await action.boundingBox();
-    expect(rect?.width).toBeGreaterThanOrEqual(40);
-    expect(rect?.height).toBeGreaterThanOrEqual(40);
-  }
+  const more = answer.getByRole('button', { name: 'Reply actions' });
+  const panel = page.getByRole('dialog', { name: 'Reply actions' });
+  await expect(more).toBeVisible({ timeout: 3500 });
+  await expect(page.getByRole('button', { name: 'Copy reply' })).toBeHidden();
+  const rect = await more.boundingBox();
+  expect(rect?.width).toBeGreaterThanOrEqual(40);
+  expect(rect?.height).toBeGreaterThanOrEqual(40);
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-  await copy.tap();
+  await page.evaluate(() => navigator.clipboard.writeText(''));
+  await more.tap();
+  await panel.getByRole('button', { name: 'Copy reply' }).tap();
   await expect
     .poll(() => page.evaluate(() => navigator.clipboard.readText()))
     .toBe('Mocked assistant reply');
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  const remove = answer.getByRole('button', { name: 'Delete message' });
-  await expect(remove).toHaveCount(0);
-  const target = await more.boundingBox();
-  if (!target) throw new Error('More button is missing');
-  await page.touchscreen.tap(target.x - 2, target.y + target.height / 2);
-  await expect(remove).toHaveCount(0);
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(answer.getByRole('button', { name: 'Regenerate response' })).toBeHidden({
-    timeout: 1000,
-  });
   await more.tap();
   await expect(
-    answer.getByRole('button', { name: 'Regenerate response' }),
+    panel.getByRole('button', { name: 'Regenerate response' }),
   ).toBeVisible();
-  await expect(answer.getByRole('button', { name: 'Markdown (.md)' })).toBeVisible();
-  await expect(remove).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Delete message' })).toBeVisible();
+  await panel.getByText('Download reply', { exact: true }).tap();
+  await expect(panel.getByRole('button', { name: 'Markdown (.md)' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(more).toBeFocused();
-  await expect(remove).toHaveCount(0);
+  await expect(panel).toHaveCount(0);
   await page.getByRole('button', { name: 'Conversation menu' }).tap();
   await page.getByRole('menuitem', { name: 'Share entire chat' }).tap();
   const dialog = page.getByRole('dialog', { name: 'Share conversation' });

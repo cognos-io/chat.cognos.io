@@ -158,8 +158,9 @@ test('keyboard rename and two-turn export at 720px', async ({ page }) => {
   await page
     .locator('cog-assistant-message')
     .last()
-    .getByRole('button', { name: 'More', exact: true })
+    .getByRole('button', { name: 'Reply actions', exact: true })
     .press('Enter');
+  await page.getByText('Download reply', { exact: true }).press('Enter');
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Markdown (.md)' }).press('Enter');
   const file = await download;

@@ -87,7 +87,10 @@ import { CognosIconComponent } from '../../icon/icon.component';
       }
 
       @media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
-        .cog-user-message:not(:hover):not(:focus-within) .cog-user-message__actions {
+        .cog-user-message:not(:hover):not(:focus-within):not(
+            :has([aria-expanded='true'], cog-branch-switcher)
+          )
+          .cog-user-message__actions {
           opacity: 0;
           pointer-events: none;
         }

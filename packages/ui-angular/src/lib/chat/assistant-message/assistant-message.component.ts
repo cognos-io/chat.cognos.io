@@ -62,6 +62,7 @@ import { CognosIconButtonComponent } from '../../primitives/icon-button/icon-but
               }
             }
             {{ time() }}
+            <ng-content select="[cogMessageInfo]" />
           </div>
         }
         <div class="cog-assistant-message__footer">

@@ -57,20 +57,36 @@ for (const width of [390, 1280]) {
         page.getByText('Mocked assistant reply', { exact: true }),
       ).toHaveCount(2);
       await page.reload({ waitUntil: 'domcontentloaded' });
-      const info = page.getByRole('button', { name: 'Sent message info' });
-      await expect(info).toHaveCount(2);
-      await info.first().click();
+      const openInfo = async (role: 'user' | 'assistant', index: number) => {
+        const turn = page.locator('cog-' + role + '-message').nth(index);
+        if (width === 390) {
+          await turn
+            .getByRole('button', {
+              name: role === 'user' ? 'Message actions' : 'Reply actions',
+            })
+            .click();
+        } else {
+          await turn.hover();
+        }
+        await page
+          .getByRole('button', {
+            name: role === 'user' ? 'Sent message info' : 'Reply info',
+          })
+          .nth(width === 390 ? 0 : index)
+          .click();
+      };
+      await openInfo('user', 0);
       const dialog = page.getByRole('dialog', { name: 'Sent message info' });
       await expect(dialog).toContainText('£420');
       await expect(dialog).toContainText('[[PII_EMAIL_');
       await expect(dialog).not.toContainText('lea@example.com');
       await page.keyboard.press('Escape');
-      await info.last().click();
+      await openInfo('user', 1);
       await expect(dialog).toContainText('No earlier messages');
       await expect(dialog).toContainText('When can we arrange a meeting?');
       await expect(dialog).not.toContainText('£420');
       await page.keyboard.press('Escape');
-      await page.getByRole('button', { name: 'Reply info' }).last().click();
+      await openInfo('assistant', 1);
       await expect(page.getByRole('dialog', { name: 'Reply info' })).toContainText(
         'Mocked assistant reply',
       );
@@ -116,6 +132,7 @@ test('reviewing a regeneration or edit waits for approval and preserves a cancel
   await save.click();
   await approve.click();
   await expect(page.getByText('Mocked assistant reply', { exact: true })).toBeVisible();
+  await page.locator('cog-user-message').first().hover();
   await page.getByRole('button', { name: 'Sent message info' }).first().click();
   await expect(page.getByRole('dialog', { name: 'Sent message info' })).toContainText(
     '[[PII_EMAIL_',

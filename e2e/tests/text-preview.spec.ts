@@ -61,6 +61,7 @@ test('the preview shows unhidden text when detection is off', async ({ page }) =
   await expect(dialog.getByTestId('draft-text')).not.toContainText('lea@example.com');
   await dialog.getByRole('button', { name: 'Send', exact: true }).click();
   await expect(page.getByText('Mocked assistant reply', { exact: true })).toBeVisible();
+  await page.locator('cog-user-message').hover();
   await page.getByRole('button', { name: 'Sent message info' }).click();
   const receipt = page.getByRole('dialog', { name: 'Sent message info' });
   await expect(receipt).not.toContainText('lea@example.com');

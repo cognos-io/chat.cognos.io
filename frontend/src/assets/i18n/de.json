@@ -977,7 +977,9 @@
       },
       "copyReply": "Antwort kopieren",
       "more": "Mehr",
-      "downloadReply": "Antwort herunterladen"
+      "downloadReply": "Antwort herunterladen",
+      "sentActions": "Nachrichtenoptionen",
+      "replyActions": "Antwortoptionen"
     },
     "models": {
       "costTier": {

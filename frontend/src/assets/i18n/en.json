@@ -977,7 +977,9 @@
       },
       "copyReply": "Copy reply",
       "more": "More",
-      "downloadReply": "Download reply"
+      "downloadReply": "Download reply",
+      "sentActions": "Message actions",
+      "replyActions": "Reply actions"
     },
     "models": {
       "costTier": {
