@@ -1,10 +1,20 @@
 package chat
 
+// RequestScope is stored inside the sealed message. Do not retain copies of
+// previous turns, system prompts, memory or transient file contents here.
+type RequestScope struct {
+	Earlier int  `json:"earlier"`
+	Files   int  `json:"files"`
+	Memory  bool `json:"memory"`
+	Search  bool `json:"search"`
+}
+
 // MessageRecordData represents the data of a message record.
 // Ensure this matches the interface in the frontend.
 type MessageRecordData struct {
-	Version string `json:"version,omitempty"`
-	Content string `json:"content"`
+	RequestScope *RequestScope `json:"request_scope,omitempty"`
+	Version      string        `json:"version,omitempty"`
+	Content      string        `json:"content"`
 	// Reasoning is provider-returned reasoning text for assistant messages, when
 	// the model exposes it. It is encrypted at rest alongside Content and is
 	// never written to plaintext columns, logs, analytics, or billing records.
@@ -58,6 +68,7 @@ type MessageRecordData struct {
 // privacy receipt from what actually served the turn rather than the live
 // catalogue. Keep in sync with the frontend MessageData interface.
 type ServedModel struct {
+	ServedHost string `json:"served_host,omitempty"`
 	// ServedModelName is the catalogue Name (full technical name) at serve time.
 	ServedModelName      string `json:"served_model_name,omitempty"`
 	ServedProviderName   string `json:"served_provider_name,omitempty"`

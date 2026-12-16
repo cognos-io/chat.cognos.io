@@ -100,6 +100,7 @@ func webSearchEnabledForModel(reqWebSearch *bool, model catalogue.Model) bool {
 // render time. Catalogue metadata only — safe to store, never user content.
 func servedModelSnapshot(model catalogue.Model) chat.ServedModel {
 	return chat.ServedModel{
+		ServedHost:           model.ModelHost,
 		ServedModelName:      model.Name,
 		ServedProviderName:   model.ProviderName,
 		ServedProviderID:     model.ProviderID,
@@ -649,6 +650,7 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 		// regenerated.
 		assistantParentID := req.ParentMessageID
 
+		scope := &chat.RequestScope{Earlier: len(req.Messages) - 1, Files: len(req.AttachmentContexts), Memory: req.ContextSummary != "", Search: enableWebSearch}
 		var userMessageRecord *core.Record
 		if shouldPersist {
 			if regenerate {
@@ -661,9 +663,11 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 				}
 			} else {
 				userMessageData := chat.MessageRecordData{
-					OwnerID:   owner.ID,
-					Content:   lastMessage.Content,
-					CreatedAt: time.Now().UTC().Format(time.RFC3339),
+					ServedModel:  servedModelSnapshot(model),
+					RequestScope: scope,
+					OwnerID:      owner.ID,
+					Content:      lastMessage.Content,
+					CreatedAt:    time.Now().UTC().Format(time.RFC3339),
 				}
 				if len(req.AttachmentIDs) > 0 {
 					// Embed encrypted references to the uploaded attachments. Only
@@ -760,6 +764,7 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 					PersonaID:       req.PersonaID,
 					ModelID:         model.ID,
 					ServedModel:     servedModelSnapshot(model),
+					RequestScope:    scope,
 					CreatedAt:       assistantCreatedAt,
 					InputTokens:     gatewayResp.Usage.InputTokens,
 					OutputTokens:    gatewayResp.Usage.OutputTokens,

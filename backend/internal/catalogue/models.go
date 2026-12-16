@@ -37,6 +37,7 @@ type Model struct {
 	Description         string        `json:"description"`
 	ProviderID          string        `json:"provider_id"`
 	ProviderName        string        `json:"provider_name,omitempty"`
+	ModelHost           string        `json:"model_host,omitempty"`
 	ProviderModelID     string        `json:"-"`
 	PrivacyTier         PrivacyTier   `json:"privacy_tier"`
 	Tags                []Tag         `json:"tags,omitempty"`
