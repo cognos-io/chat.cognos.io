@@ -37,9 +37,11 @@ for (const base of ['/', '/de/', '/fr/', '/es/', '/pt/', '/it/']) {
             'Inceptron',
           ])
             await expect(page.locator('main')).toContainText(service);
+        await page.setViewportSize({ width: 320, height: 720 });
         expect(
           await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
         ).toBe(true);
+        await page.setViewportSize({ width: 390, height: 844 });
         await page.goto(base);
       }
     },

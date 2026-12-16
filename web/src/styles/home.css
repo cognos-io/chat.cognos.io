@@ -741,6 +741,8 @@ h2.sec-h {
   max-width: 680px;
 }
 .text-page__title {
+  hyphens: auto;
+  overflow-wrap: anywhere;
   font-size: clamp(
     calc(var(--cog-fs-h-lg) + var(--cog-space-150)),
     5vw,
