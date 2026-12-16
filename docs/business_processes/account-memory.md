@@ -21,6 +21,10 @@ Account memory uses `/api/v1/user-memory`. Project memory uses
 update/delete. Every write carries client-encrypted data; Project routes use the same role and
 `rotation_pending` write gates as other Project content.
 
+The Project response gives participants a `project_memory_enabled` flag based on the
+Project creator's or Organisation's entitlement. It reveals no plan details. A participant's
+own plan cannot enable or disable memory for a shared Project.
+
 Deleting or changing memory affects future Completions only. Past Messages and existing Compactions
 are not rewritten. Conversation-specific manual and generated memory is covered by
 [Conversation compaction](./conversation-compaction.md).

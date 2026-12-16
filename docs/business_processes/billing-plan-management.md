@@ -34,6 +34,9 @@ The authenticated Account or Organisation Owner requests a tax quote. The server
 the net amount from the offer, saves the GoodVat result and returns the EUR total. The
 payer has ten minutes to accept that quote and approve recurring card charges. The hosted
 Mollie return page shows payment status. Only server verification grants paid access.
+While payment is pending, the app checks for settlement for a limited time. Refreshing
+payment history also reloads access and usage. If a Completion returns `PAYMENT_REQUIRED`,
+the composer offers payment recovery and leaves the Message unsent.
 
 Cognos closes each monthly period once. Annual renewals include the next year's base fee.
 Cancellation stops the next base fee and preserves final excess. A declined renewal

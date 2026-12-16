@@ -44,8 +44,9 @@ agreed to.
 
 ## Seat changes and lapses
 
-A new Organisation starts inactive. Seed an active Business Subscription only in local tests.
-[Offboarding](./org-seat-management.md) revokes access immediately. The pending quantity
-has a minimum of one. Payment confirmation, proration and collection are pending under
-[OP-005](../open-points.md). An inactive or past-due Organisation keeps read access to
-its [Projects](./org-project-access.md).
+A new Organisation starts inactive. The Owner must buy enough Seats for all active
+Memberships. [Offboarding](./org-seat-management.md) revokes access immediately.
+At the next base renewal the charge uses the reduced quantity, with at least one Seat.
+The new allowance takes effect once payment settles. An annual plan keeps its prepaid
+Seats through interim monthly usage resets. An inactive or past-due Organisation keeps
+read access to its [Projects](./org-project-access.md).

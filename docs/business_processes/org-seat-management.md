@@ -28,14 +28,19 @@ flowchart LR
   D -- no --> E[invitee signs up]
   D -- yes --> F[invitee accepts]
   E --> F
-  F --> G[Membership active, Seat billed]
+  F --> I{Seat available?}
+  I -- yes --> G[Membership active]
+  I -- no --> J[Reject acceptance]
   G --> H[Admin may add member to individual Projects]
 ```
 
-Accepting an invite creates or reactivates the Organisation Membership and updates the Seat
-quantity. It does **not** grant access to every Organisation Project. An Admin separately adds the
-member to each Project and supplies that member's client-wrapped Project key. There is no separate
-Organisation root key.
+An Organisation can add members before checkout. The quote and payment must cover every
+active Membership, including the Owner. Creating or reactivating a Membership must fit both the
+paid Seats and any payment in progress. Reusing a Seat raises a pending reduction if needed.
+
+Accepting an invite does **not** grant access to every Organisation Project. An Admin separately
+adds the member to each Project and supplies that member's client-wrapped Project key. There is no
+separate Organisation root key.
 
 ## Offboarding
 
@@ -46,9 +51,8 @@ Order matters - access is always cut **before** billing catches up:
 3. An Admin client completes forward-only Project key rotation before writes resume, so the former
    member cannot decrypt anything encrypted after removal.
 4. Set `pending_seat_quantity = max(remaining active members, 1)` for the
-   **next** billing cycle - no mid-cycle refund (see
-   [org-billing](./org-billing.md)). Billing never schedules fewer than one
-   Seat.
+   next monthly or annual [base renewal](./org-billing.md). The closing month keeps its
+   original allowance. There is no mid-cycle refund.
 
 The departed person's personal Account, personal Projects, and personal
 data are completely untouched - offboarding only ever removes _org_ access.

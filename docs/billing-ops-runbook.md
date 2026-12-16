@@ -82,7 +82,10 @@ SELECT COUNT(*) FROM billing_orders WHERE state='paid' AND kind!='repair' AND do
 - **Refund** A request queues operator review. Verify ownership, original charge, previous
   refunds and disputes. Issue an approved refund once in Mollie. Compare each settled refund
   with its GoodVat credit note. Escalate access changes and chargebacks for manual review.
-- **Dispute** Reconcile with Mollie before further collection. No automated write-off.
+- **Dispute** A verified chargeback marks the Account or Organisation past due and stops
+  further collection. A reversal alone does not lift the hold. Reconcile the original charge,
+  outstanding balances, other disputes and the paid term with Mollie before restoring access.
+  Preserve the evidence and escalate for manual review. There is no automatic release.
   Keep references out of analytics. Check final excess and unresolved requests before deletion.
 
 If reconciliation fails repeatedly, stop testing, preserve the database and check outstanding
