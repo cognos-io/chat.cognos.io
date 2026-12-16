@@ -92,7 +92,7 @@ type APIConfig struct {
 	BillingTrialSeedRappen             int64 `koanf:"billing.trial_seed_rappen"`
 	BillingPaygMinCommitRappen         int64 `koanf:"billing.payg_min_commit_rappen"`
 	BillingUnlimitedFairUseAlertRappen int64 `koanf:"billing.unlimited_fair_use_alert_rappen"`
-	// BillingMarginBPS is the markup over provider cost in basis points
+	// BillingMarginBPS is the markup over list price in basis points
 	// (2500 = 25%). Defaults to billing.DefaultMarginBPS.
 	BillingMarginBPS int64 `koanf:"billing.margin_bps"`
 	// BillingWebSearchFloorMicroRappen is the per-search floor fee added
@@ -101,6 +101,7 @@ type APIConfig struct {
 	// it must never resolve to zero, or search would be silently free.
 	BillingWebSearchFloorMicroRappen int64  `koanf:"billing.web_search_floor_micro_rappen"`
 	BillingPaused                    bool   `koanf:"billing.paused"`
+	BillingRequestyReportsList       bool   `koanf:"billing.requesty_reports_list"`
 	BillingMode                      string `koanf:"billing.mode"`
 	BillingPublicURL                 string `koanf:"billing.public_url"`
 	BillingMockURL                   string `koanf:"billing.mock_url"`

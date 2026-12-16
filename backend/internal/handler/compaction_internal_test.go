@@ -15,6 +15,7 @@ const validCompactionJSON = `{"durable_memory":{"items":[]},"rolling_narrative":
 // scriptedGateway returns a queued response per Complete call and records whether
 // each call asked for JSON response format.
 type scriptedGateway struct {
+	usage         []gateway.Usage
 	replies       []string
 	calls         int
 	jsonRequested []bool
@@ -26,8 +27,12 @@ func (g *scriptedGateway) Complete(_ context.Context, req gateway.CompleteReques
 	if g.calls < len(g.replies) {
 		reply = g.replies[g.calls]
 	}
+	var usage gateway.Usage
+	if g.calls < len(g.usage) {
+		usage = g.usage[g.calls]
+	}
 	g.calls++
-	return gateway.CompleteResponse{Message: gateway.Message{Role: "assistant", Content: reply}}, nil
+	return gateway.CompleteResponse{Usage: usage, Message: gateway.Message{Role: "assistant", Content: reply}}, nil
 }
 
 func (g *scriptedGateway) CompleteStream(context.Context, gateway.CompleteRequest) (<-chan gateway.CompleteStreamEvent, error) {
@@ -149,5 +154,31 @@ func TestRunCompactionUsesDelimitedWhenStructuredUnsupported(t *testing.T) {
 	}
 	if gw.jsonRequested[0] != false {
 		t.Errorf("expected no JSON response format request, got %v", gw.jsonRequested)
+	}
+}
+
+func TestCompactionSumsRetryCharges(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		second *float64
+		want   int64
+	}{
+		{"both reported", new(0.21), 37500000},
+		{"missing retry uses catalogue only for retry", nil, 13750000},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			model := catalogue.Model{ProviderID: "requesty", Pricing: catalogue.Pricing{InputUSDPerMillionTokens: 1}}
+			gw := &scriptedGateway{replies: []string{"invalid", validCompactionJSON}, usage: []gateway.Usage{
+				{InputTokens: 5, ProviderCostUSD: new(0.105)}, {InputTokens: 10000, ProviderCostUSD: tc.second},
+			}}
+			_, _, usage, err := runCompaction(CompactionHandlerParams{GatewayClient: gw}, model, nil, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got := billing.NewService().CalculateAttempts(model, usage, 1)
+			if got.InputTokens != 10005 || got.CostMicroRappen != tc.want {
+				t.Fatalf("runCompaction(retry) = %+v, want %d", got, tc.want)
+			}
+		})
 	}
 }

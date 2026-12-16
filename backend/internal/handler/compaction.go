@@ -283,7 +283,7 @@ func runCompaction(
 	model catalogue.Model,
 	prior *compaction.PriorSummary,
 	messages []compaction.InputMessage,
-) (compaction.ParseResult, compaction.OutputMode, gateway.Usage, error) {
+) (compaction.ParseResult, compaction.OutputMode, []billing.Usage, error) {
 	userContent := compaction.BuildUserContent(prior, messages)
 
 	maxOutput := compactionMaxOutputTokens
@@ -304,7 +304,7 @@ func runCompaction(
 	}
 
 	var lastErr error
-	var totalUsage gateway.Usage
+	var attempts []billing.Usage
 	for _, structured := range structuredAttempts {
 		resp, err := params.GatewayClient.Complete(context.Background(), gateway.CompleteRequest{
 			ProviderID:         model.ProviderID,
@@ -314,9 +314,13 @@ func runCompaction(
 			JSONResponseFormat: structured,
 		})
 		if err != nil {
-			return compaction.ParseResult{}, "", totalUsage, err
+			return compaction.ParseResult{}, "", attempts, err
 		}
-		totalUsage = addUsage(totalUsage, resp.Usage)
+		attempts = append(attempts, billing.Usage{
+			InputTokens: resp.Usage.InputTokens, OutputTokens: resp.Usage.OutputTokens,
+			CacheCreationInputTokens: resp.Usage.CacheCreationInputTokens, CacheReadInputTokens: resp.Usage.CacheReadInputTokens,
+			ProviderCostUSD: resp.Usage.ProviderCostUSD,
+		})
 
 		parsed, parseErr := compaction.Parse(resp.Message.Content, aliasMap)
 		if parseErr == nil {
@@ -324,21 +328,11 @@ func runCompaction(
 			if structured {
 				mode = compaction.OutputModeStructured
 			}
-			return parsed, mode, totalUsage, nil
+			return parsed, mode, attempts, nil
 		}
 		lastErr = parseErr
 	}
-	return compaction.ParseResult{}, "", totalUsage, lastErr
-}
-
-func addUsage(a, b gateway.Usage) gateway.Usage {
-	a.InputTokens += b.InputTokens
-	a.OutputTokens += b.OutputTokens
-	a.TotalTokens += b.TotalTokens
-	a.CacheCreationInputTokens += b.CacheCreationInputTokens
-	a.CacheReadInputTokens += b.CacheReadInputTokens
-	a.ReasoningTokens += b.ReasoningTokens
-	return a
+	return compaction.ParseResult{}, "", attempts, lastErr
 }
 
 // recordCompactionUsage records billing/analytics for the compaction provider
@@ -350,16 +344,10 @@ func recordCompactionUsage(
 	resolved billing.ResolvedState, usdToEURRate float64,
 	userTier catalogue.PrivacyTier,
 	model catalogue.Model,
-	usage gateway.Usage,
+	attempts []billing.Usage,
 ) {
 	state := resolved.State
-	cost := params.BillingService.CalculateCost(model, billing.Usage{
-		InputTokens:              usage.InputTokens,
-		OutputTokens:             usage.OutputTokens,
-		CacheCreationInputTokens: usage.CacheCreationInputTokens,
-		CacheReadInputTokens:     usage.CacheReadInputTokens,
-		ProviderCostUSD:          usage.ProviderCostUSD,
-	}, usdToEURRate)
+	cost := params.BillingService.CalculateAttempts(model, attempts, usdToEURRate)
 
 	resolved.Hold.Limit(&cost, usdToEURRate)
 	eventID := uuid.NewString()
@@ -371,8 +359,8 @@ func recordCompactionUsage(
 			ModelID:        model.ID,
 			Cost:           cost,
 			FXRateUSDEUR:   usdToEURRate,
-			InputTokens:    usage.InputTokens,
-			OutputTokens:   usage.OutputTokens,
+			InputTokens:    cost.InputTokens,
+			OutputTokens:   cost.OutputTokens,
 		})
 		usageRecord.Hold = resolved.Hold
 		if err := params.BillingLedgerRepo.RecordUsage(usageRecord); err != nil {
