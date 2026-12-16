@@ -2,16 +2,18 @@
 
 OP-005 · Pre-launch implementation plan · 15 December 2026
 
-**Scope agreed.** Replace Paddle after the [pricing rollout](./pricing-rollout.md). There
+**Scope agreed.** Implement direct billing after the [pricing rollout](./pricing-rollout.md). There
 are no live customers. Break the billing API and replace test fixtures as needed. Skip
 customer transfer, subscription imports, dual billing and legacy checkout compatibility.
 Charge customers worldwide in EUR only. Keep the [six offers](../launch-pricing.md) intact.
 
 ## Selected approach
 
-Proceed with Mollie and GoodVat for now. Prove the EUR quote and invoice flow in section 2
-before committing to provider-specific implementation. Keep the pricing engine independent
-of both providers.
+The [test implementation](../billing-ops-runbook.md) supports mock and provider test modes.
+Production stays off. Local fixtures cover hosted checkout, declines, invoice ownership,
+partial credits and replay. The scheduler handles monthly close, final excess and annual
+renewal. Do not close OP-005 on fixture results. Evidence for provider tests, paid access
+after refunds, operational alerts, caps and plan reductions remains outstanding.
 
 | System  | Responsibility                                                                       |
 | ------- | ------------------------------------------------------------------------------------ |
@@ -109,28 +111,21 @@ merchant profile. Public support for a payment method does not guarantee account
 
 [Mollie's agreement, section 5.3.3](https://www.mollie.com/legal/user-agreement) assigns tax
 assessment, collection, reporting and payment to the merchant. Treat Climacrux GmbH as seller.
-The existing Paddle refund policy and tax delegation cannot simply change names.
+Review the seller refund policy and tax responsibilities before launch.
 
 ### Prove the integration before checkout work
 
-GoodVat advertises a [native Mollie connection](https://goodvat.com/integrations/mollie/)
-for syncing payments and refunds. Its [REST integration](https://goodvat.com/integrations/api/)
-describes submitting transactions, while its
-[global tax calculation API](https://goodvat.com/products/global-tax-calculation/) is listed
-as coming soon. A completed payment import cannot determine the amount to debit beforehand.
+Use the [GoodVat API](https://goodvat.com/api-reference/) to quote tax before payment.
+After verification record a sale via the [sales API](https://goodvat.com/docs/sales/).
+Disable native imports to avoid a second invoice for the same payment.
 
 - [ ] Confirm Swiss seller onboarding and obtain a supported way to quote tax in EUR
   before both hosted checkout and unattended recurring charges. Test a new purchase, a
   renewal and an annual Pro overage of EUR 8 before tax. Capture anonymised inputs, outputs
   and rounding rules. Keep collection disabled if the pre-payment calculation is unavailable.
-- [ ] Demonstrate the native sync with a synthetic Organisation. Verify the mapping of
-  billing country, VAT ID, service classification, net lines, tax, gross EUR amount and
-  payment reference. Check whether GoodVat issues a numbered invoice and downloadable PDF
-  automatically, and whether a partial refund produces exactly one matching EUR credit note.
-- [ ] Choose one way to record each sale. Prefer native import if it preserves the quoted
-  tax and documents. If import lacks required fields, verify an API-only path with overlapping
-  imports disabled. Do not submit the same sale or refund through both paths. If neither
-  works, reopen the tax service choice under OP-005 before accepting payments.
+- [x] Select one path for sales and credits. Use direct API submission only.
+- [ ] Verify a numbered invoice and PDF, registration coverage and a partial credit
+  against the original sale using both providers' test accounts.
 
 ### Confirm the filing quote
 
@@ -229,25 +224,25 @@ never moves an allowance boundary. Examples below exclude tax and assume no prio
 
 ## 4. Implement and test the Go payment flow
 
-- [ ] First add failing API and browser journeys to `e2e/tests/billing-api.spec.ts`,
+- [x] Add failing API and browser journeys to `e2e/tests/billing-api.spec.ts`,
   `organisations-api.spec.ts` and `frontend/e2e/billing-*.spec.ts`. Extend
   `backend/cmd/mock-ai-provider` with a fake Mollie checkout, method, mandate, payment,
-  refund and dispute lifecycle. Model GoodVat using verified examples from section 2.
-  Simulate quote failure, sync before and after Mollie confirmation, delayed documents,
+  and partial refund.
+- [ ] Add dispute fixtures and verify document samples against provider test accounts.
+- [ ] Simulate quote failure, sync before and after Mollie confirmation, delayed documents,
   replayed imports and partial credits. Use a fake clock for a full year plus renewal.
-- [ ] Add a server-side GoodVat client in `backend/internal/goodvat/`. Persist the statement
-  and its tax snapshot, billing subject, GoodVat contact and document IDs, Mollie attempts
-  and allocations. On confirmed payment, queue a durable reconciliation job. For native
-  sync, wait for the imported record and alert on missing documents. Never create a second
-  invoice to recover from delayed sync. Enforce unique sale and refund references.
-  On ambiguous API writes, reconcile before retrying or flag for review.
-  A GoodVat outage after payment must never trigger another debit or suspend paid access.
-- [ ] Replace `backend/internal/paddle` with a small Mollie client. Wire it in
+- [ ] Add a server-side GoodVat client in `backend/internal/goodvat/`. Persist the statement and its
+      tax snapshot, billing subject, GoodVat contact and document IDs, Mollie attempts and
+      allocations. On confirmed payment, queue a durable reconciliation job. Alert on missing
+      documents. Never create a second invoice to recover from delayed sync. Enforce unique sale and
+      refund references. On ambiguous API writes, reconcile before retrying or flag for review. A
+      GoodVat outage after payment must never trigger another debit or suspend paid access.
+- [x] Implement a small Mollie client. Wire it in
   `backend/cmd/api/main.go` and `routes.go`. Use one Mollie Customer per billing subject,
   separate for an Account and each Organisation. Store the selected mandate, consent,
   statement, payment attempts and external references. Use opaque references in metadata.
   Keep credentials server-side and separate test and live modes.
-- [ ] In `backend/db/migrations/`, remove active Paddle-specific fields and collections
+- [ ] In `backend/db/migrations/`, remove obsolete provider fields and collections
   through a forward migration. Rebuild disposable fixtures. Test fresh install and upgrade
   from the current development schema. Preserve unrelated Accounts, Keys and Conversations.
 - [ ] Replace checkout and portal handlers. Create the Customer and first EUR base payment
@@ -257,7 +252,7 @@ never moves an allowance boundary. Examples below exclude tax and assume no prio
   payment method repair, never a second initial fee. For card replacement, verify a
   zero-amount EUR first payment on this profile. Switch only once the new mandate is valid.
   Keep payment method repair separate from settling an unpaid invoice.
-- [ ] Replace `paddle_webhook.go` with a
+- [ ] Implement a
       [payment webhook](https://docs.mollie.com/reference/webhooks). Treat the posted ID as a
       notification. Fetch the payment from Mollie and match mode, customer, local attempt, amount
       and EUR. Process state changes once. Reconcile delayed, duplicated, unknown and out-of-order
@@ -269,7 +264,7 @@ never moves an allowance boundary. Examples below exclude tax and assume no prio
   [idempotency key](https://docs.mollie.com/reference/api-idempotency) for uncertain retries
   within Mollie's one-hour window. After that, reconcile by payment ID or opaque reference.
   Hold ambiguous outcomes for review. Only a confirmed failure permits a fresh attempt.
-- [ ] Replace Paddle renewal hooks with a durable due-work job in `backend/internal/billing/`.
+- [ ] Implement a durable due-work job in `backend/internal/billing/`.
   Reconcile missed callbacks, pending attempts, partial refunds, disputes, fees and payouts.
   Track full and partial refunds against the original payment, issue each credit once and
   prevent refunding a disputed amount twice. Alert on overdue jobs and unmatched payments.
@@ -282,9 +277,9 @@ never moves an allowance boundary. Examples below exclude tax and assume no prio
   Test cancellation, Account deletion and Organisation dissolution with open obligations.
   Never fall back to a member's personal payment method.
 
-## 5. Replace the customer journey and retire Paddle
+## 5. Replace the customer journey and retire the former integration
 
-- [ ] Replace the Angular Paddle overlay and portal with hosted checkout, pending status,
+- [ ] Replace the Angular overlay and portal with hosted checkout, pending status,
   payment method update, cancellation, invoice history and refund requests in Account and
   Organisation billing. Require Owner approval for Organisation changes. Cover direct API
   denials and update [API permissions](../api-permissions.md). Show next renewal and next
@@ -293,18 +288,18 @@ never moves an allowance boundary. Examples below exclude tax and assume no prio
   through authorised backend routes. Test cross-Account and cross-Organisation denials.
   Show pending documents after payment without prompting another checkout. Choose a single
   invoice email sender and document GoodVat's data processing in the privacy notice.
-- [ ] Remove Paddle.js, logos, frontend tokens, analytics events and obsolete CSP rules.
-  Update the Astro pricing and business pages, Terms, privacy notice, guides, screenshots,
+- [x] Remove the former browser SDK, logos, frontend tokens, analytics events and obsolete CSP
+      rules.
+- [ ] Update the Astro pricing and business pages, Terms, privacy notice, guides, screenshots,
   billing emails and Markdown versions in all six locales. Verify accessible focus and
   recovery after checkout, rejected cards and interrupted redirects.
 - [ ] Update `AGENTS.md`, `CONTEXT.md`, business processes, deployment configuration, mock
-  servers, CI and operator runbooks at cutover. Replace Paddle validation and OP-013's
+  servers, CI and operator runbooks at cutover. Replace the former validation and OP-013's
   provider-specific dissolution path with local obligation tracking and retryable cleanup.
-- [ ] In the separate infrastructure repo review `tofu/paddle_cognos.tf`,
-  `tofu/modules/cognos_paddle_catalogue/`, provider aliases, outputs, inventory and CI.
-  Remove Cognos-only Paddle provisioning after reviewing the plan for shared resources.
-  Configure Mollie callbacks and separate server credentials for Mollie and GoodVat in each
-  environment. Verify no old collector is running before enabling any new one.
+- [ ] Retire the former catalogue, aliases, inventory, outputs and CI in a separate infrastructure
+      change. Review the plan for shared resources. Configure Mollie callbacks and separate server
+      credentials for Mollie and GoodVat in each environment. Verify no old collector is running
+      before enabling any new one.
 
 ## 6. Acceptance and launch
 
@@ -316,14 +311,14 @@ never moves an allowance boundary. Examples below exclude tax and assume no prio
   Cover invalid tax IDs, failed quotes, rounding, duplicate callbacks, delayed invoice
   creation, deferred balances and partial refunds. Reconcile a sample EU OSS return and a
   separate UK VAT return to their underlying invoices and credits. Verify that the quote,
-  payment and imported invoice agree to the cent. Confirm the filing quote, coverage and
+  payment and issued invoice agree to the cent. Confirm the filing quote, coverage and
   remittance ownership for both before launch.
 - [ ] With an approved merchant profile, obtain controlled live evidence for an international
   EUR checkout, variable recurring debit, cancellation, refund and bank reconciliation.
   Simulate annual timing with the test clock. A full year of live trading is unnecessary.
   Verify tax evidence, actual fees and the 8–12% overage contribution target on representative
   amounts. Use test fixtures for disputes. Keep payment evidence outside the repository.
-- [ ] Replace the Paddle launch checklist and close OP-005 only after evidence is reviewed.
+- [ ] Replace the previous launch checklist and close OP-005 only after evidence is reviewed.
   On failure, pause new checkout and collection jobs, keep reconciliation running and
-  preserve paid access. Resolve uncertain attempts before resuming. Never restart Paddle.
+  preserve paid access. Resolve uncertain attempts before resuming. Use only the new scheduler.
   Move lasting rules into business processes and runbooks, then remove this working plan.

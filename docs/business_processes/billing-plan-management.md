@@ -6,8 +6,9 @@ name: billing-plan-management
 # Billing Plan Management
 
 The [launch prices](../launch-pricing.md) apply worldwide. The API, app and site share
-[one catalogue in cents](../../backend/internal/billing/offers.json). Paid checkout is
-disabled until the [Mollie and GoodVat rollout](../operations/mollie-rollout.md).
+[one catalogue in cents](../../backend/internal/billing/offers.json). Checkout defaults to off.
+Local fixtures and provider test mode are available under the
+[Mollie and GoodVat rollout](../operations/mollie-rollout.md).
 
 - A new Account previews Pro with one-time Trial credit. The [access gate](./billing-access-gate.md)
   stops new Completions when the credit cannot cover the estimate.
@@ -27,6 +28,15 @@ The authenticated Account reads its Plan, status, interval and features from
 breakdown. The annual renewal date and the next monthly reset are separate.
 Monthly boundaries use the original UTC day, clamped in shorter months.
 
-The dashboard calculates excess. It cannot collect money. The
-[rollout checklist](../operations/pricing-rollout.md) tracks monthly close, hard caps, payment
-confirmation and refund handling.
+## Checkout and settlement
+
+The authenticated Account or Organisation Owner requests a tax quote. The server derives
+the net amount from the offer, saves the GoodVat result and returns the EUR total. The
+payer has ten minutes to accept that quote and approve recurring card charges. The hosted
+Mollie return page shows payment status. Only server verification grants paid access.
+
+Cognos closes each monthly period once. Annual renewals include the next year's base fee.
+Cancellation stops the next base fee and preserves final excess. A declined renewal
+pauses paid requests until the payer settles the balance. An invoice delay alone leaves
+paid access intact. The Account holder or Owner can request a refund for operator review
+within 14 days. See the [runbook](../billing-ops-runbook.md) for recovery and launch gates.

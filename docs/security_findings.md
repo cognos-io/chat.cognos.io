@@ -6,11 +6,11 @@ This register supersedes the 6 June 2026 security findings that previously lived
 review described retired deployment files and pre-MFA application behaviour; Git history preserves
 it for audit purposes. Current controls and launch evidence live in:
 
-- [`security-model.md`](./security-model.md) — authoritative trust boundaries and cryptographic
+- [`security-model.md`](./security-model.md) - authoritative trust boundaries and cryptographic
   model
-- [`business_processes/`](./business_processes/) — current product and security behaviour
-- [`open-points.md`](./open-points.md) — consolidated unresolved work and recommendations
-- [`deployment-interface.md`](./deployment-interface.md) — application/deployment ownership boundary
+- [`business_processes/`](./business_processes/) - current product and security behaviour
+- [`open-points.md`](./open-points.md) - consolidated unresolved work and recommendations
+- [`deployment-interface.md`](./deployment-interface.md) - application/deployment ownership boundary
 
 Statuses: **Open** needs engineering or operational work; **Accepted** is consciously tolerated for
 the stated launch motion; **External gate** needs evidence from an operator, Provider, counsel or
@@ -34,8 +34,8 @@ the final column.
 
 - Organisation Seat additions are serialised per Organisation. This relies on the documented
   single-writer, single-instance PocketBase deployment invariant.
-- Reactivation and subscription updates raise an under-billed Paddle Seat quantity to
-  `max(active members, 3)`; transient reconciliation failures are retryable.
+- Active Business Memberships require paid Seat capacity. The Owner confirms the increase before a
+  new Member joins.
 - Product and marketing now consistently describe Teams as available only to selected design
   partners, not as either unshipped or self-serve GA.
 - App analytics emission is enabled (`plausible.io` in CSP `connect-src`); catalogue goals and

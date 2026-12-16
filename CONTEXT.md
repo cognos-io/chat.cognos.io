@@ -321,7 +321,8 @@ _Avoid:_ tier (reserved for privacy tier), package, license
 ### Subscription
 
 An Account or Organisation's agreement to pay for a Plan monthly or annually.
-Allowances reset monthly on both intervals.
+Cognos schedules renewal. Allowances reset monthly on both intervals.
+Mollie collects payments. GoodVat calculates tax and issues invoices and credit notes.
 
 ### Usage
 

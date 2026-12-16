@@ -230,29 +230,22 @@ Prices, plan features, usage limits, fair-use thresholds, supported models, and 
 shown in the app, at checkout, or in an applicable order form. We avoid listing exact prices in
 these Terms because plans may change.
 
-Payments may be processed by a third-party payment provider or merchant of record, such as Paddle.
-Payment processing, taxes, invoices, chargebacks, and some refund handling may be subject to that
-provider’s terms and processes.
+Climacrux GmbH is the seller. We plan to use Mollie for card payments and GoodVat for tax and
+invoices.
 
 Paid subscriptions renew automatically unless cancelled before renewal. You can cancel anytime,
 usually effective at the end of the current billing period unless the checkout page or applicable
 plan terms say otherwise.
 
-Usage-based or pay-as-you-go plans may include minimum commitments, credits, usage ledgers,
-overages, or other usage rules shown in the app or checkout flow.
-
-You are responsible for taxes, fees, and charges associated with your purchase, except where a
-payment provider or merchant of record handles them directly.
+We charge the Plan in EUR in advance. We bill Usage above the allowance monthly, including on annual
+Plans. Cancellation stops renewal. Final excess Usage remains due.
 
 ## 13. Refunds
 
 You can request a refund within 14 days of a payment and we will refund it in full, as described in
 our Refund Policy (cognos.io/refund).
 
-Because Paddle.com is the Merchant of Record for our orders, refunds follow Paddle's refund policy
-(paddle.com/legal/refund-policy) and are paid back through Paddle to your original payment method.
-Paddle does not issue refunds where there is evidence of fraud, refund abuse, or other manipulative
-behaviour.
+Approved refunds go back to the original payment method.
 
 A refunded payment ends the access it paid for. Separately from refunds, we may suspend or close an
 account where we reasonably believe there has been fraud, automated abuse, credential sharing,

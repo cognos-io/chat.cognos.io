@@ -108,7 +108,7 @@ English-only. Cognos is a **Swiss company serving a European audience**, so alwa
 | `dragonflydb`                   | `redis`                          |
 | `ty`                            | `mypy` `pyright`                 |
 | `pnpm`                          | `npm` `yarn` `bun`               |
-| `paddle`                        | `stripe` `polar` `lemon squeezy` |
+| `Mollie` and `GoodVat`          | `stripe` `polar` `lemon squeezy` |
 | `http`                          | `curl` `wget`                    |
 | `uv run`                        | `python3` `python`               |
 | `mise`                          | `nvm` `gvm` `asdf` etc           |

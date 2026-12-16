@@ -30,7 +30,7 @@ or release evidence. See the [local checks](../billing-ops-runbook.md#local-chec
    privacy and billing questions. Release matching app, checkout and marketing copy together.
 
 Cognos has no live customers. Breaking changes are acceptable. Replace existing test fixtures
-and skip Paddle compatibility, new Paddle offers and customer migration.
+and skip compatibility and customer migration.
 
 ### Defaults to review before launch
 
@@ -108,8 +108,7 @@ These details affect customer bills or access. They are separate from the agreed
   Persist period boundaries, price version and Seat changes. Aggregate millionths of a cent before
   rounding under the existing currency rules. Test exact allowance, one cent above,
   fractional amounts, FX, year boundaries, leap days and no carry-over.
-- [ ] Move period close out of renewal-only logic in `handler/paddle_webhook.go`,
-  `billing_change_plan.go` and `organisations.go` into a shared billing operation. An annual
+- [ ] Verify period close in the shared billing scheduler. An annual
   Subscription produces twelve monthly Usage periods and one base fee. Close the final
   period on termination. Persist one charge intent per subject and period. Retry failures
   without duplicating charges. Test missed jobs, replay, out-of-order events and refunds.

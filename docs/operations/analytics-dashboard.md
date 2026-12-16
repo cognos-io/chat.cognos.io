@@ -24,11 +24,11 @@ Use synthetic Accounts and test billing only. Inspect browser requests and the P
 - [ ] DNT and GPC each suppress all marketing and app events.
 - [ ] Marketing emits pageviews, `cta_click` and `locale_switched` with catalogue enum properties.
 - [ ] App pageviews contain route patterns, never record IDs, share tokens or query strings.
-- [ ] App events contain no email, Account/Paddle/Conversation IDs, filenames, Message content,
+- [ ] App events contain no email, Account/Mollie/Conversation IDs, filenames, Message content,
       prompts, key material or error payloads.
 - [ ] Signup `ref` values outside the allowlist become `other`; no cross-site visitor identifier is
       created.
-- [ ] Goal rates (deferred-funnel substitutes) are visible on the correct site. Paddle totals remain
+- [ ] Goal rates (deferred-funnel substitutes) are visible on the correct site. Mollie totals remain
       the billing source of truth.
 - [ ] Save a dated, access-controlled screenshot/export and reviewer sign-off; do not add private
       production data to this repository.
@@ -46,7 +46,7 @@ per-Account conversion rates.
 - Dashboard evidence location:
 - Week 1 / 2 / 3 / 4 K1:
 - Week 1 / 2 / 3 / 4 K2:
-- Week 1 / 2 / 3 / 4 K3 (Paddle cross-check):
+- Week 1 / 2 / 3 / 4 K3 (Mollie cross-check):
 - Data-quality deviations:
 - First action and owner:
 ```

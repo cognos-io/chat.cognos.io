@@ -28,6 +28,10 @@ annually and adds €20 to the monthly pool. The dashboard sums exact Usage acro
 members before rounding up to cents. Two Seats using €47 have €7 excess, for a total
 of €117 on a monthly Subscription before VAT.
 
+Only the Owner manages payment methods, purchases Seats and reads invoices. An Admin
+can inspect pooled Usage. A new Member needs an available paid Seat on an active
+Business Plan. Adding Seats preserves the billing dates and prorates the fee and pool.
+
 ## Fail closed, never fall back
 
 If org billing is missing, `inactive`, or `past_due`, a Completion in that
