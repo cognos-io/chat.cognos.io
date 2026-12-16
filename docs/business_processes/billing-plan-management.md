@@ -28,6 +28,18 @@ The authenticated Account reads its Plan, status, interval and features from
 breakdown. The annual renewal date and the next monthly reset are separate.
 Monthly boundaries use the original UTC day, clamped in shorter months.
 
+## Small standalone charges
+
+Calculate excess for each Account or Organisation each month, before tax. A standalone
+amount below €2 waits until the annual Plan renews or ends. Display the sum of these
+closed months separately in billing. It uses none of the new month's allowance or cap.
+An amount of €2 or more is collected at monthly close. Earlier deferred amounts keep
+their original collection date even if their sum reaches €2.
+
+At term end, include all deferred amounts and the final month's excess, even one cent.
+Add the new base fee only if renewing. The pending order or unpaid balance now includes
+the deferred amount. Recovery uses that order's quote. Never count the same amount twice.
+
 ## Spending caps
 
 In Plan & billing, set a monthly limit on additional Usage before tax. Zero permits only

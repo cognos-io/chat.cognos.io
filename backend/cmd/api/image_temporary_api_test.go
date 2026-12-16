@@ -360,6 +360,7 @@ func TestTemporaryResourcesRecordBillingParity(t *testing.T) {
 				TestAppFactory: func(t testing.TB) *tests.TestApp {
 					return setupTestAppWithHookParams(t, appHookParams{
 						GatewayClient:    tc.client,
+						FXRateProvider:   billing.StaticFXRateProvider{Rate: 0.92},
 						BillingService:   billing.NewService(),
 						BillingStateRepo: paygStateRepo(),
 					})
@@ -385,8 +386,20 @@ func TestTemporaryResourcesRecordBillingParity(t *testing.T) {
 					if got := row.GetInt("generated_image_count"); got != tc.wantImages {
 						t.Errorf("generated_image_count = %d, want %d", got, tc.wantImages)
 					}
-					if got := row.GetInt("user_cost_microrappen"); got <= 0 {
-						t.Errorf("user_cost_microrappen = %d, want > 0", got)
+					// Both routes report USD 0.42. Only Requesty's image
+					// route includes a 5% fee in that total (USD 0.40 list).
+					want := 48_300_000 + tc.wantSearch*1_100_000
+					if tc.url == "/api/v1/images" {
+						want = 46_000_000
+					}
+					if got := row.GetInt("user_cost_microrappen"); got != want {
+						t.Errorf("customer cost = %d, want %d", got, want)
+					}
+					if got := row.GetInt("provider_cost_microrappen"); got != 38_640_000 {
+						t.Errorf("supplier cost = %d, want 38640000", got)
+					}
+					if got := row.GetFloat("fx_rate_usd_eur"); got != 0.92 {
+						t.Errorf("stored FX = %v, want 0.92", got)
 					}
 				},
 			}

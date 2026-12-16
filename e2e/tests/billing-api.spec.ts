@@ -392,7 +392,10 @@ test('hosted EUR checkout verifies payment, keeps ownership and records one invo
       plan_type: 'pro',
       interval: 'annual',
     });
-    const { invoices } = await (await a.api.get(path + 'invoices')).json();
+    const { invoices, deferred_cents } = await (
+      await a.api.get(path + 'invoices')
+    ).json();
+    expect(deferred_cents).toBe(0);
     expect(invoices).toHaveLength(1);
 
     const controls = async () => (await a.api.get(path + 'invoices')).json();

@@ -64,6 +64,7 @@ interface SseCitationAnchor {
 }
 
 interface WebSearchStream {
+  costEUR?: number;
   deltaText: string;
   citations: SseCitation[];
   anchors: SseCitationAnchor[];
@@ -95,7 +96,7 @@ async function readWebSearchStream(res: APIResponse): Promise<WebSearchStream> {
       citations?: SseCitation[];
       citation_anchors?: SseCitationAnchor[];
       search_activity?: string;
-      response?: { assistant_message?: { id?: string } };
+      response?: { usage?: { cost_eur: number }; assistant_message?: { id?: string } };
     };
     if (event.type === 'error') {
       throw new Error(`completion stream error: ${event.message ?? 'unknown'}`);
@@ -107,6 +108,7 @@ async function readWebSearchStream(res: APIResponse): Promise<WebSearchStream> {
       if (event.search_activity) out.activities.push(event.search_activity);
     }
     if (event.type === 'complete' && event.response) {
+      out.costEUR = event.response.usage?.cost_eur;
       out.assistantId = event.response.assistant_message?.id;
     }
   }
@@ -551,7 +553,7 @@ test.describe('web search billing: per-search floor fee', () => {
       expect(txn.model_id).toBe(WEB_SEARCH_MODEL_ID);
       // Token cost on the mock's 1-input/1-output-token usage rounds to
       // nothing at whole-rappen granularity; the seeded floor fee
-      // (CHF 0.009, config default) rounds up to CHF 0.01 on its own — so a
+      // (EUR 0.011, config default) rounds to EUR 0.01 on its own — so a
       // non-trivial charge here proves the floor applied.
       expect(Math.abs(txn.amount_eur)).toBeGreaterThanOrEqual(0.01);
     } finally {
@@ -589,10 +591,11 @@ test.describe('web search billing: per-search floor fee', () => {
       if (!metered) return;
 
       const txn = await newestUsageTransaction(user);
-      // The markup applies once, before adding the flat search charge.
-      const providerCostOnlyEUR = MOCK_PROVIDER_COST_USD * 1.25 * 0.92;
-      expect(Math.round(providerCostOnlyEUR * 100)).toBe(4);
-      expect(Math.abs(txn.amount_eur)).toBeCloseTo(0.06, 2);
+      // The mock supplier total includes 5%. Apply the customer markup to
+      // list only, then add the post-markup EUR fee for one completed search.
+      const expected = (MOCK_PROVIDER_COST_USD / 1.05) * 1.25 * 0.92 + 0.011;
+      expect(stream.costEUR).toBeCloseTo(expected, 8);
+      expect(Math.abs(txn.amount_eur)).toBe(Math.round(expected * 100) / 100);
     } finally {
       await user.api.dispose();
     }

@@ -16,13 +16,35 @@ func (p *Payments) monthAllowance(s string, end, fallback int64) (int64, error) 
 	return n, err
 }
 
+// Carry only net excess from immutable, uniquely keyed closes in this term.
+// Advancing the renewal (or ending the contract) retires those rows without
+// a second mutable balance or a separate collection job.
+func (p *Payments) deferred(c contract) (int64, error) {
+	if c.Due == 0 {
+		return 0, nil
+	}
+	var cents int64
+	err := p.app.DB().NewQuery(`SELECT COALESCE(SUM(json_extract(quote,'$.DeferredCents')),0)
+ FROM billing_orders WHERE subject={:s} AND kind='cycle' AND state='closed'
+ AND period>{:start} AND period<{:due} AND json_extract(quote,'$.Renewal')={:renewal}`).Bind(dbx.Params{
+		"s": c.Subject, "start": previousBoundary(c.Anchor, c.Renewal, 12), "due": c.Due, "renewal": c.Renewal,
+	}).Row(&cents)
+	return cents, err
+}
+
+const standaloneMinimumCents = 200
+
+func deferExcess(due, renewal, excess int64) bool {
+	return due < renewal && excess > 0 && excess < standaloneMinimumCents
+}
+
 // Snapshot applies the same partial-month allowance as collection to the UI.
 func (p *Payments) Snapshot(subject string, a Amounts) (Amounts, error) {
 	if p == nil || a.AllowanceCents == 0 {
 		return a, nil
 	}
-	var end int64
-	if err := p.app.DB().NewQuery("SELECT COALESCE(MAX(due),0) FROM billing_contracts WHERE subject={:s} AND mode={:m}").Bind(dbx.Params{"s": subject, "m": p.mode}).Row(&end); err != nil {
+	var end, renewal int64
+	if err := p.app.DB().NewQuery("SELECT COALESCE(MAX(due),0),COALESCE(MAX(renewal),0) FROM billing_contracts WHERE subject={:s} AND mode={:m}").Bind(dbx.Params{"s": subject, "m": p.mode}).Row(&end, &renewal); err != nil {
 		return a, err
 	}
 	if end == 0 || end <= p.now().Unix() {
@@ -35,13 +57,16 @@ func (p *Payments) Snapshot(subject string, a Amounts) (Amounts, error) {
 	a.AllowanceCents = n
 	a.ExcessCents = max(a.UsedCents-n, 0)
 	a.DueCents = a.ExcessCents
+	if deferExcess(end, renewal, a.ExcessCents) {
+		a.DueCents = 0
+	}
 	a.RemainingCents = max(n-a.UsedCents, 0)
 	return a, nil
 }
 
 // Monthly close is independent of renewal. Always work from the original
 // anchor, so February does not move a 31st-of-the-month subscription.
-func nextStatement(c contract, t Terms, used, allowance int64) StatementData {
+func nextStatement(c contract, t Terms, used, allowance, carried int64) StatementData {
 	d := StatementData{Terms: t, From: previousBoundary(c.Anchor, c.Due, 1), Renewal: c.Renewal, Mandate: c.Mandate}
 	d.Next = previousBoundary(c.Anchor, c.Due, -1)
 	if c.Due == c.Renewal {
@@ -55,7 +80,15 @@ func nextStatement(c contract, t Terms, used, allowance int64) StatementData {
 			d.line(string(t.Plan)+"_"+t.Interval, t.fee())
 		}
 	}
-	d.line("usage", used-allowance)
+	excess := max(used-allowance, 0)
+	if deferExcess(c.Due, c.Renewal, excess) {
+		d.DeferredCents = excess
+	} else {
+		d.line("usage", excess)
+	}
+	if c.Due == c.Renewal {
+		d.line("deferred_usage", carried)
+	}
 	return d
 }
 
@@ -82,7 +115,14 @@ func (p *Payments) close(ctx context.Context, c contract) error {
 	if err != nil {
 		return err
 	}
-	d := nextStatement(c, next, CeilRappenFromMicro(micro), allowance)
+	var carried int64
+	if c.Due == c.Renewal {
+		carried, err = p.deferred(c)
+		if err != nil {
+			return err
+		}
+	}
+	d := nextStatement(c, next, CeilRappenFromMicro(micro), allowance, carried)
 	if err := p.rate(ctx, &d); err != nil {
 		return err
 	}

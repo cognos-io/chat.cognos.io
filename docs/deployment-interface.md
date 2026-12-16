@@ -173,11 +173,10 @@ is not mounted; pointing at a missing file intentionally fails startup.
 | `COGNOS_REQUESTY_FORCE_DISABLE_ABSENT`           | Optional; normally `false`                           | No     | Catalogue-sync emergency override                           |
 | `COGNOS_GATEWAY_GROUNDING_REDIRECT_PREFIX`       | Optional                                             | No     | Approved grounding redirect service                         |
 | `COGNOS_BILLING_TRIAL_SEED_RAPPEN`               | Required commercial decision                         | No     | Trial credit                                                |
-| `COGNOS_BILLING_PAYG_MIN_COMMIT_RAPPEN`          | Required when PAYG is sold                           | No     | Minimum PAYG commitment                                     |
-| `COGNOS_BILLING_UNLIMITED_FAIR_USE_ALERT_RAPPEN` | Required when Unlimited is sold                      | No     | Fair-use alert threshold                                    |
-| `COGNOS_BILLING_MARGIN_BPS`                      | Required when paid AI is enabled                     | No     | Provider-cost markup                                        |
+| `COGNOS_BILLING_MARGIN_BPS`                      | Required when paid AI is enabled                     | No     | List-price markup of 2,500 basis points                     |
+| `COGNOS_BILLING_REQUESTY_REPORTS_LIST`           | Defaults to false                                    | No     | Set true for reports excluding the 5% fee                   |
 | `COGNOS_BILLING_WEB_SEARCH_FLOOR_MICRO_RAPPEN`   | Required when web search is enabled                  | No     | Per-search floor                                            |
-| `BILLING_FX_RATE_FALLBACK_USD_CHF`               | Required commercial decision                         | No     | Exchange-rate fallback                                      |
+| `BILLING_FX_RATE_FALLBACK_USD_EUR`               | Required commercial decision                         | No     | EUR per USD when the daily feed fails, default 0.92         |
 | `COGNOS_CUSTOM_STORAGE_QUOTA_BYTES`              | Optional; defaults to 100 MB                         | No     | Free-tier cap on sealed custom-provider Message ciphertext  |
 | `COGNOS_BILLING_MODE`                            | Defaults to off                                      | No     | mock for local fixtures or test for provider tests          |
 | `COGNOS_BILLING_PAUSED`                          | Defaults to false                                    | No     | Stop new charges while keeping reconciliation active        |

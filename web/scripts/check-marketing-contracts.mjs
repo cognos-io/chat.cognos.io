@@ -27,6 +27,12 @@ for (const locale of locales) {
       'utf8',
     ),
   );
+  if (
+    app.billing.pricing.rules !== catalogue.audience.vatNote ||
+    !/(€2|2 €)/.test(app.billing.pricing.rules)
+  ) {
+    throw new Error(locale + ' inconsistent or missing small charge rule');
+  }
   if (app.team.billing.seatsHint !== catalogue.pages.business.team.lead) {
     throw new Error(locale + ' inconsistent Business seat terms');
   }

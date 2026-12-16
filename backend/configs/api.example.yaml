@@ -50,8 +50,8 @@ requesty:
   api_key: ""
 
 # --- Billing ------------------------------------------------------------------
-# Starting trial balance granted to new accounts, in Swiss Rappen (centimes).
-# Must be > 0; defaults to 100 (EUR 1.00) when unset or non-positive.
+# Starting trial balance granted to new accounts, in euro cents.
+# Must be > 0; defaults to 200 (EUR 2.00) when unset or non-positive.
 # Env override: COGNOS_BILLING_TRIAL_SEED_RAPPEN
 #
 # Per-search floor fee added to a completion's cost whenever it used provider
@@ -63,7 +63,9 @@ requesty:
 # or non-positive — it must never resolve to zero, or search would be free.
 # Env override: COGNOS_BILLING_WEB_SEARCH_FLOOR_MICRO_RAPPEN
 billing:
-  trial_seed_rappen: 100
+  trial_seed_rappen: 200
+  margin_bps: 2500
+  requesty_reports_list: false
   web_search_floor_micro_rappen: 1100000
 
 # Checkout stays disabled until the Mollie and GoodVat rollout.
@@ -92,5 +94,5 @@ mfa:
   totp_encryption_key_previous: ""
 
 # --- Env-only (not loaded from YAML) ------------------------------------------
-# BILLING_FX_RATE_FALLBACK_USD_EUR — fallback USD→EUR rate when the live rate
+# BILLING_FX_RATE_FALLBACK_USD_EUR — fallback USD→EUR rate when the daily Frankfurter rate
 # is unavailable. Defaults to 0.92. Set via environment variable only.

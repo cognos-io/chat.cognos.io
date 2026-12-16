@@ -69,7 +69,7 @@ test('active Pro dashboard shows plan, renewal, usage and the settings nav', asy
   await expect(page.getByRole('heading', { name: /Pro/ })).toBeVisible();
   await expect(page.getByText('€39 / month').first()).toBeVisible();
   await expect(page.getByText('Active', { exact: true })).toBeVisible();
-  await expect(page.getByText('Renews')).toBeVisible();
+  await expect(page.getByText('Renews', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Compare plans' })).toBeVisible();
   await expect(page.getByText('No limit')).toHaveCount(0);
   await expect(page.locator('.pb__usage-total')).toBeVisible();

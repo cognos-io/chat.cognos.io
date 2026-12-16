@@ -427,6 +427,7 @@ type History struct {
 	Pending          bool       `json:"pending"`
 	DocumentsPending bool       `json:"documents_pending"`
 	Repair           bool       `json:"repair"`
+	DeferredCents    int64      `json:"deferred_cents"`
 	Outstanding      int64      `json:"outstanding"`
 	Cancel           bool       `json:"cancelled"`
 	Renewal          int64      `json:"renewal"`
@@ -475,6 +476,10 @@ func (p *Payments) History(subject string) (History, error) {
 			}
 		}
 	}
+	h.DeferredCents, err = p.deferred(c)
+	if err != nil {
+		return h, err
+	}
 	h.Reset = c.Due
 	h.Cancel = c.Cancel != 0
 	h.Repair = c.Due > 0 && c.Mandate == ""
@@ -491,6 +496,11 @@ func (p *Payments) History(subject string) (History, error) {
 		if o.State == "open" || o.State == "creating" || o.State == "review" || o.Disputed > 0 {
 			h.Pending = true
 			h.Checkout = o.Checkout
+		}
+		// The term-end order now includes the carried balance. Do not
+		// display it again alongside the payment or its recovery.
+		if o.Period.Valid && o.Period.Int64 == c.Renewal {
+			h.DeferredCents = 0
 		}
 		if o.State == "debt" {
 			h.Outstanding += d.Gross

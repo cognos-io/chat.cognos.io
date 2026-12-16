@@ -18,7 +18,7 @@ test('return from hosted checkout waits for verified payment and shows the invoi
     await page.getByLabel(label).fill(value);
   await page.getByRole('button', { name: 'Calculate tax' }).click();
   await expect(page.getByText(/€34.51/)).toBeVisible();
-  await page.getByRole('checkbox').check();
+  await page.getByRole('checkbox', { name: /including any deferred usage/ }).check();
   await page.getByRole('button', { name: 'Continue to Mollie' }).click();
   await page.waitForURL('**/pay/tr_*');
   const id = new URL(page.url()).pathname.split('/').pop()!;
@@ -45,4 +45,28 @@ test('return from hosted checkout waits for verified payment and shows the invoi
   await expect(page.getByText('Extra usage is billed without a cap.')).toBeVisible();
   await page.getByRole('button', { name: 'Stop renewal' }).click();
   await expect(page.getByRole('button', { name: 'Resume renewal' })).toBeVisible();
+});
+
+test('carried usage is separate from payment recovery and the monthly cap', async ({
+  page,
+}) => {
+  await provisionUnlockedAccount(page);
+  await page.route('**/api/v1/billing/invoices', async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({
+      response,
+      json: {
+        ...(await response.json()),
+        plan: 'pro',
+        interval: 'annual',
+        deferred_cents: 137,
+        renewal: 1893456000,
+        reset: 1877558400,
+        cap_cents: 0,
+      },
+    });
+  });
+  await page.goto('/account/billing');
+  await expect(page.getByText(/€1.37 in earlier extra usage/)).toBeVisible();
+  await expect(page.getByLabel('Monthly cap on extra usage (EUR)')).toHaveValue('0');
 });

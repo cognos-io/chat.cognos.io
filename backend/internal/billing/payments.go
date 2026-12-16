@@ -103,6 +103,8 @@ type Terms struct {
 }
 
 type StatementData struct {
+	// DeferredCents is this period's net excess earmarked for term end.
+	DeferredCents                                   int64
 	Terms                                           Terms
 	Cart                                            goodvat.Cart
 	Quote                                           goodvat.Quote

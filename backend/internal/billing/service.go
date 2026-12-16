@@ -3,7 +3,6 @@ package billing
 import (
 	"errors"
 	"fmt"
-	"math"
 	"time"
 
 	"github.com/cognos-io/chat.cognos.io/backend/internal/catalogue"
@@ -17,7 +16,7 @@ const (
 	PlanTypeUnlimited PlanType = "unlimited"
 	PlanTypeInactive  PlanType = "inactive"
 
-	// DefaultMarginBPS is the markup applied to the provider's cost, in basis
+	// DefaultMarginBPS is the markup applied to the list price, in basis
 	// points (2500 = 25%). Configurable via billing.margin_bps.
 	DefaultMarginBPS = 2500
 
@@ -43,7 +42,7 @@ func CeilRappenFromMicro(microRappen int64) int64 {
 	if microRappen <= 0 {
 		return 0
 	}
-	return (microRappen + MicroRappenPerRappen - 1) / MicroRappenPerRappen
+	return 1 + (microRappen-1)/MicroRappenPerRappen
 }
 
 // FloorRappenFromMicro converts a micro-rappen balance to whole rappen, rounding
@@ -151,6 +150,8 @@ type CostBreakdown struct {
 
 type Service struct {
 	MarginBPS int64
+	// RequestyReportsList means usage.cost excludes the supplier fee.
+	RequestyReportsList bool
 	// WebSearchFloorMicroRappen is the per-search fee CalculateCost adds
 	// whenever Usage.SearchCount > 0. Always positive — see
 	// DefaultWebSearchFloorMicroRappen.
@@ -180,62 +181,6 @@ func NewServiceWithOptions(marginBPS, webSearchFloorMicroRappen int64) *Service 
 		webSearchFloorMicroRappen = DefaultWebSearchFloorMicroRappen
 	}
 	return &Service{MarginBPS: marginBPS, WebSearchFloorMicroRappen: webSearchFloorMicroRappen}
-}
-
-func (s *Service) CalculateCost(
-	model catalogue.Model,
-	usage Usage,
-	usdToEURRate float64,
-) CostBreakdown {
-	providerCostUSD := s.providerCostUSD(model, usage)
-	userCostUSD := s.applyMargin(providerCostUSD)
-	costEUR := userCostUSD * usdToEURRate
-	providerCostEUR := providerCostUSD * usdToEURRate
-	// Round the usage-derived cost before adding the already-integral search
-	// fee. Combining both as floats before rounding can shift the fee by one
-	// micro-rappen at a rounding boundary.
-	baseCostMicroRappen := int64(math.Round(costEUR * 100 * MicroRappenPerRappen))
-
-	// Web-search floor fee: added whenever the completion counted any search
-	// invocations, REGARDLESS of whether a provider-reported total was
-	// trusted above (UsedProviderCost). Requesty has not confirmed that its
-	// reported cost includes the underlying provider's own search fee (see
-	// Q1), so Decision 4 as amended by the spike is to always add the
-	// floor on top when SearchCount > 0 — over-charging slightly beats
-	// silently eating the cost, and revisit once pass-through is confirmed.
-	//
-	// WebSearchFloorMicroRappen is already a user-facing, post-margin price
-	// (the configured default is seeded from the provider's per-search fee
-	// *plus* margin baked in — see DefaultWebSearchFloorMicroRappen), so it
-	// is added directly in EUR/micro-rappen terms here rather than run back
-	// through applyMargin, which would margin it a second time.
-	var searchFloorMicroRappen int64
-	if usage.SearchCount > 0 {
-		searchFloorMicroRappen = usage.SearchCount * s.WebSearchFloorMicroRappen
-	}
-	// 1 EUR = 100 rappen = 100 * MicroRappenPerRappen micro-rappen.
-	searchFloorEUR := float64(searchFloorMicroRappen) / (100 * MicroRappenPerRappen)
-	costEUR += searchFloorEUR
-	if usdToEURRate > 0 {
-		userCostUSD += searchFloorEUR / usdToEURRate
-	}
-
-	return CostBreakdown{
-		InputTokens:              usage.InputTokens,
-		OutputTokens:             usage.OutputTokens,
-		CacheCreationInputTokens: usage.CacheCreationInputTokens,
-		CacheReadInputTokens:     usage.CacheReadInputTokens,
-		ProviderCostUSD:          providerCostUSD,
-		CostUSD:                  userCostUSD,
-		CostEUR:                  costEUR,
-		CostRappen:               int64(math.Round(costEUR * 100)),
-		// Add the integral search fee after rounding the usage-derived EUR cost
-		// so the configured per-search amount remains exactly additive.
-		CostMicroRappen:         baseCostMicroRappen + searchFloorMicroRappen,
-		ProviderCostMicroRappen: int64(math.Round(providerCostEUR * 100 * MicroRappenPerRappen)),
-		UsedProviderCost:        usage.ProviderCostUSD != nil,
-		SearchCount:             usage.SearchCount,
-	}
 }
 
 func (s *Service) EstimateUpperBoundCost(
@@ -335,20 +280,6 @@ func (s *Service) EvaluateOrgAccess(resolved ResolvedState) *AccessRestriction {
 	}
 
 	return nil
-}
-
-func (s *Service) applyMargin(providerCostUSD float64) float64 {
-	return providerCostUSD * (1 + float64(s.MarginBPS)/10_000)
-}
-
-func (s *Service) providerCostUSD(model catalogue.Model, usage Usage) float64 {
-	if usage.ProviderCostUSD != nil {
-		return *usage.ProviderCostUSD
-	}
-
-	inputCost := float64(usage.InputTokens) / 1_000_000 * model.Pricing.InputUSDPerMillionTokens
-	outputCost := float64(usage.OutputTokens) / 1_000_000 * model.Pricing.OutputUSDPerMillionTokens
-	return inputCost + outputCost
 }
 
 func int64Ptr(v int64) *int64 {

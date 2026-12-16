@@ -57,3 +57,12 @@ func TestRequestyVerificationConfig(t *testing.T) {
 		t.Fatal("MustLoadAPIConfig() failed to load the verification configuration")
 	}
 }
+
+func TestBillingPriceOverrides(t *testing.T) {
+	t.Setenv("COGNOS_BILLING_REQUESTY_REPORTS_LIST", "true")
+	t.Setenv("COGNOS_BILLING_MARGIN_BPS", "2750")
+	cfg := MustLoadAPIConfig(slog.Default())
+	if !cfg.BillingRequestyReportsList || cfg.BillingMarginBPS != 2750 {
+		t.Errorf("billing overrides = (%t,%d), want (true,2750)", cfg.BillingRequestyReportsList, cfg.BillingMarginBPS)
+	}
+}
