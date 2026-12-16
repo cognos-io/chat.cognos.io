@@ -40,3 +40,23 @@ only the public key to encrypt new Messages.
   or the sealed image key and MIME type for generated images. The separate
   `attachment_usages` rows link Conversation, Message and Attachment IDs for the
   [Library's usage and removal cues](./attachment-processing.md).
+
+## Reviewing a Message
+
+**Review** in the composer is optional. **Review every message** saves that choice
+in encrypted Account preferences. It also covers edits, retries and regenerated
+replies. Closing the review leaves the draft in place.
+
+The browser prepares the content for one reply, including earlier Messages,
+assistant instructions, selected memory and available Attachment context.
+**Just this draft** excludes earlier Messages, memory, Attachments and Project
+instructions for this send. Assistant instructions still apply. A later reply
+can include history again. Titles and summaries are separate operations.
+
+**Info** shows the stored Message text before the browser restores hidden
+values. New saved text completions include the model details and request scope
+inside each encrypted Message. The scope records counts for earlier Messages
+and files, whether memory or a summary was included, and whether web search was
+allowed. It does not duplicate earlier text, instructions, memory or files.
+Older Messages can lack this record. Model details describe the selected route
+and cannot confirm a Provider's live logging settings.

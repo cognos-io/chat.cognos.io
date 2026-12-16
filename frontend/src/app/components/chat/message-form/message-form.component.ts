@@ -768,9 +768,9 @@ interface RedactionPreviewGroup {
                 isStreaming() ||
                 (!hasDraft() && !attachments.attachments().length)
               "
-              [withFiles]="attachments.attachments().length > 0"
               [redactionEnabled]="redactionEnabled()"
               [compose]="previewRequest"
+              (approved)="sendMessage($event)"
             />
           </ng-template>
 
@@ -2582,7 +2582,7 @@ export class MessageFormComponent {
     this.sendMessage();
   }
 
-  sendMessage() {
+  sendMessage(approved?: MessageRequest) {
     const content = this.messageForm.controls.content;
     const contentValue = content.value ?? '';
 
@@ -2615,8 +2615,12 @@ export class MessageFormComponent {
     // Blocking guard: the draft still contains detected sensitive values the
     // user opted out of redacting. Confirm before they reach the provider in
     // the clear. Nothing detected (or everything being redacted) → no prompt.
+    if (!approved && this.messageService.reviewEveryMessage?.()) {
+      void this.previewComponent()?.openPreview();
+      return;
+    }
     const unredacted = this.unredactedDetected(contentValue);
-    if (unredacted.length > 0) {
+    if (unredacted.length > 0 && !approved) {
       this._pendingUnredacted.set(unredacted.length);
       this._pendingUnredactedSeverity.set(
         unredacted
@@ -2627,7 +2631,7 @@ export class MessageFormComponent {
       return;
     }
 
-    this._dispatchSend(contentValue);
+    this._dispatchSend(contentValue, approved);
   }
 
   // Detected sensitive values still present in `content` that the user has
@@ -2697,9 +2701,9 @@ export class MessageFormComponent {
     };
   }
 
-  private _dispatchSend(contentValue: string) {
+  private _dispatchSend(contentValue: string, approved?: MessageRequest) {
     this._previousMessage = contentValue;
-    const request = this.composeRequest(contentValue);
+    const request = approved ?? this.composeRequest(contentValue);
     this.composerTools.setWebSearch(false);
     this.messageService.sendMessage$.next(request);
     this.attachments.clear();

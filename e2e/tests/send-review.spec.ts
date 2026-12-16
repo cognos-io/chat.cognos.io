@@ -1,0 +1,123 @@
+import { expect, test } from '@playwright/test';
+
+import { composer, provisionUnlockedAccount } from './persona-helpers';
+
+for (const width of [390, 1280]) {
+  test(
+    'review and narrow a follow-up, then inspect both sides at ' + width,
+    async ({ page }) => {
+      page.setDefaultTimeout(5000);
+      await page.setViewportSize({ width, height: 844 });
+      await provisionUnlockedAccount(page);
+      const box = composer(page),
+        review = page.getByRole('button', { name: 'Review', exact: true });
+      const modal = page.getByRole('dialog', { name: 'Review before sending' });
+      const calls: {
+        messages: { content: string }[];
+        context_summary?: string;
+        attachment_contexts?: unknown[];
+      }[] = [];
+      page.on('request', (r) => {
+        if (r.method() === 'POST' && r.url().endsWith('/complete'))
+          calls.push(r.postDataJSON());
+      });
+      await box.fill(
+        'Ask lea@example.com to call +44 7700 900123 about the £420 invoice.',
+      );
+      await review.click({ timeout: 3000 });
+      await expect(modal).toBeVisible();
+      await expect(modal).not.toContainText('lea@example.com');
+      await modal.getByLabel('Review every message').check();
+      const first = await modal.getByTestId('draft-text').textContent();
+      expect(calls).toHaveLength(0);
+      const approve = modal.getByRole('button', { name: 'Send', exact: true });
+      await approve.click();
+      await expect(
+        page.getByText('Mocked assistant reply', { exact: true }).first(),
+      ).toBeVisible();
+      expect(calls[0].messages.at(-1)?.content).toBe(first);
+      await box.fill('When can we arrange a meeting?');
+      await page.getByRole('button', { name: 'Send', exact: true }).click();
+      await expect(modal).toContainText('£420');
+      await expect(modal).toContainText('Mocked assistant reply');
+      await expect(modal).not.toContainText('lea@example.com');
+      await modal.getByRole('button', { name: /Hide £420/ }).click();
+      await expect(modal.getByTestId('review-turns')).not.toContainText('£420');
+      await modal.getByRole('button', { name: 'Just this draft' }).click();
+      await expect(modal).not.toContainText('Mocked assistant reply');
+      expect(calls).toHaveLength(1);
+      await approve.click();
+      await expect(page.locator('cog-assistant-message')).toHaveCount(2);
+      expect(calls[1].messages.map((m) => m.content)).toEqual([
+        'When can we arrange a meeting?',
+      ]);
+      expect(calls[1].context_summary).toBeFalsy();
+      expect(calls[1].attachment_contexts ?? []).toHaveLength(0);
+      await expect(
+        page.getByText('Mocked assistant reply', { exact: true }),
+      ).toHaveCount(2);
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      const info = page.getByRole('button', { name: 'Sent message info' });
+      await expect(info).toHaveCount(2);
+      await info.first().click();
+      const dialog = page.getByRole('dialog', { name: 'Sent message info' });
+      await expect(dialog).toContainText('£420');
+      await expect(dialog).toContainText('[[PII_EMAIL_');
+      await expect(dialog).not.toContainText('lea@example.com');
+      await page.keyboard.press('Escape');
+      await info.last().click();
+      await expect(dialog).toContainText('No earlier messages');
+      await expect(dialog).toContainText('When can we arrange a meeting?');
+      await expect(dialog).not.toContainText('£420');
+      await page.keyboard.press('Escape');
+      await page.getByRole('button', { name: 'Reply info' }).last().click();
+      await expect(page.getByRole('dialog', { name: 'Reply info' })).toContainText(
+        'Mocked assistant reply',
+      );
+      await page.keyboard.press('Escape');
+      await box.fill('Keep this draft');
+      await page.getByRole('button', { name: 'Send', exact: true }).click();
+      await expect(modal).toBeVisible();
+      await modal.getByLabel('Review every message').uncheck();
+      await modal.getByRole('button', { name: 'Edit', exact: true }).click();
+      await expect(box).toHaveValue('Keep this draft');
+      expect(calls).toHaveLength(2);
+    },
+  );
+}
+
+test('reviewing a regeneration or edit waits for approval and preserves a cancelled edit', async ({
+  page,
+}) => {
+  await provisionUnlockedAccount(page);
+  page.setDefaultTimeout(5000);
+  const box = composer(page),
+    modal = page.getByRole('dialog', { name: 'Review before sending' });
+  const approve = modal.getByRole('button', { name: 'Send', exact: true });
+  await box.fill('Check a draft.');
+  await page.getByRole('button', { name: 'Review', exact: true }).click();
+  await modal.getByLabel('Review every message').check();
+  await approve.click();
+  await expect(page.getByText('Mocked assistant reply', { exact: true })).toBeVisible();
+  await page.locator('cog-assistant-message').hover();
+  await page.getByRole('button', { name: 'Regenerate response' }).click();
+  await expect(modal.getByTestId('draft-text')).toHaveText('Check a draft.');
+  await expect(modal).not.toContainText('Mocked assistant reply');
+  await page.keyboard.press('Escape');
+  await page.locator('cog-user-message').hover();
+  await page.getByRole('button', { name: 'Edit message' }).click();
+  const edit = page.getByRole('textbox', { name: 'Edit message' });
+  await edit.fill('Email lea@example.com');
+  const save = page.getByRole('button', { name: 'Save', exact: true });
+  await save.click();
+  await expect(modal.getByTestId('draft-text')).toContainText('[[PII_EMAIL_');
+  await page.keyboard.press('Escape');
+  await expect(edit).toHaveValue('Email lea@example.com');
+  await save.click();
+  await approve.click();
+  await expect(page.getByText('Mocked assistant reply', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Sent message info' }).first().click();
+  await expect(page.getByRole('dialog', { name: 'Sent message info' })).toContainText(
+    '[[PII_EMAIL_',
+  );
+});

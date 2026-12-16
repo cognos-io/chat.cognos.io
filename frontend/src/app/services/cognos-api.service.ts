@@ -278,6 +278,7 @@ interface ApiModel {
   input_context_tokens: number;
   max_output_tokens?: number;
   pricing: ApiPricing;
+  model_host?: string;
   no_retention?: boolean;
   is_open_source?: boolean;
   hosting_country?: string;
@@ -2545,6 +2546,7 @@ export class CognosApiService {
         inputUsdPerMillionTokens: model.pricing.input_usd_per_million_tokens,
         outputUsdPerMillionTokens: model.pricing.output_usd_per_million_tokens,
       },
+      modelHost: model.model_host,
       noRetention: model.no_retention,
       isOpenSource: model.is_open_source,
       hostingCountry: model.hosting_country,

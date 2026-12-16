@@ -37,6 +37,7 @@ import { CognosIconComponent } from '../../icon/icon.component';
                 <cog-icon name="lock" [size]="12" tone="text-subtlest" />
               }
               <span>{{ meta() }}</span>
+              <ng-content select="[cogMessageInfo]" />
             }
           }
         </footer>

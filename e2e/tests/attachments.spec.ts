@@ -20,7 +20,7 @@ import {
 import { apiLogin } from './persona-helpers';
 
 const COMPOSER_LABEL =
-  'Message Cognos — stored encrypted; sent to your provider to reply';
+  'Message Cognos - stored encrypted; sent to your provider to reply';
 
 async function provisionUnlockedAccount(page: Page) {
   const account = makeTestAccount();
@@ -160,16 +160,29 @@ test.describe('composer attachments', () => {
     await expect(promptStatus).toBeHidden();
     await expect(chip).toContainText('Text checked');
 
+    // A ready file can be inspected before a message has been typed.
+    await page.getByRole('button', { name: 'Review', exact: true }).click();
+    const fileOnly = page.getByRole('dialog', { name: 'Review before sending' });
+    await expect(fileOnly.getByTestId('file-text')).toContainText('[[PII_');
+    await expect(
+      fileOnly.getByRole('button', { name: 'Send', exact: true }),
+    ).toBeDisabled();
+    await page.keyboard.press('Escape');
     await page.getByLabel(COMPOSER_LABEL).fill('Summarise for reader@example.com');
-    const preview = page.getByRole('dialog', { name: 'Preview message and files' });
+    const preview = page.getByRole('dialog', { name: 'Review before sending' });
     await expect(preview).toHaveCount(0);
-    await page.getByRole('button', { name: 'Preview message and files' }).click();
+    await page.getByRole('button', { name: 'Review' }).click();
     await expect(preview).toContainText('file-1', { timeout: 1500 });
     await expect(preview).not.toContainText('Ava-Meyer');
     await expect(preview).toContainText(/Summarise for \[\[PII_EMAIL_/);
     await expect(preview).not.toContainText('@');
-    const preparedPrompt = await preview.locator('pre').first().innerText();
-    const prepared = await preview.locator('pre').last().textContent();
+    const preparedPrompt = await preview
+      .locator('[data-testid=draft-text]')
+      .textContent();
+    const prepared = await preview
+      .locator('[data-testid=file-text]')
+      .first()
+      .textContent();
     await preview.getByRole('button', { name: 'Close' }).first().click();
     const send = page.getByRole('button', { name: /^send$/i });
     await expect(send).toBeEnabled();
@@ -181,7 +194,7 @@ test.describe('composer attachments', () => {
     const text = sentContexts?.[0]?.text_context ?? '';
     const normalise = (s: string) =>
       s.replace(/\[\[PII_EMAIL_[A-Z0-9]+\]\]/g, '[email]');
-    expect(normalise(sentPrompt)).toBe(normalise(preparedPrompt));
+    expect(normalise(sentPrompt)).toBe(normalise(preparedPrompt!));
     expect(text).toBe(prepared);
     expect(sentContexts?.[0]).toMatchObject({ display_name: 'file-1' });
     expect(JSON.stringify(sentContexts)).not.toContain('Ava-Meyer');
@@ -537,6 +550,17 @@ test.describe('composer attachments', () => {
     expect(followUpRequests.length).toBeGreaterThan(0);
     expect(JSON.stringify(sentContexts)).not.toContain('cognos_test.txt');
     expect(JSON.stringify(followUpRequests)).toContain('previous-file-1');
+    await page.getByLabel(COMPOSER_LABEL).fill('Write a greeting.');
+    await page.getByRole('button', { name: 'Review', exact: true }).click();
+    const review = page.getByRole('dialog', { name: 'Review before sending' });
+    await expect(review).toContainText('previous-file-1');
+    await expect(review).not.toContainText('DE75512108001245126199');
+    await review.getByRole('button', { name: 'Just this draft' }).click();
+    await expect(review).toContainText('No memory or files');
+    await expect(review).not.toContainText('previous-file-1');
+    await review.getByRole('button', { name: 'Send', exact: true }).click();
+    await expect(page.getByText('Mocked assistant reply')).toHaveCount(3);
+    expect(sentContexts.at(-1)).toEqual([]);
     expect(
       followUpRequests.some((contexts) => contexts.some((c) => !!c.attachment_id)),
     ).toBe(true);

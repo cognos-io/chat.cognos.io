@@ -1,0 +1,196 @@
+<ng-container *transloco="let t">
+  @if (!compact() || disabled() || !redactionEnabled()) {
+  <span class="request-preview-status" [class.is-off]="!redactionEnabled()">
+    <cog-icon [name]="redactionEnabled() ? 'shield-check' : 'eye'" [size]="15" />
+    {{ t(redactionEnabled() ? 'chat.preview.on' : 'chat.preview.off') }}</span
+  >
+  } @if (!compact() || !disabled()) {
+  <button
+    type="button"
+    aria-haspopup="dialog"
+    class="request-preview-action"
+    [disabled]="disabled()"
+    (click)="openPreview()"
+  >
+    @if (compact()) {
+    <cog-icon [name]="redactionEnabled() ? 'shield-check' : 'eye'" [size]="16" />
+    }
+    <span>{{ t('review.open') }}</span>
+  </button>
+  }
+  <dialog
+    #previewDialog
+    class="request-preview"
+    [attr.aria-label]="t('review.title')"
+    (cancel)="clearPreview()"
+  >
+    <cog-dialog-surface
+      [title]="t('review.title')"
+      [footer]="true"
+      [closeLabel]="t('common.close')"
+      (close)="clearPreview()"
+    >
+      @if (payload(); as p) {
+      <div class="body">
+        @if (changed()) {
+        <p role="alert" class="alert">{{ t('review.changed') }}</p>
+        }
+        <div [class.uncovered]="!redactionEnabled()" class="status" aria-live="polite">
+          <strong
+            >{{ t(redactionEnabled() ? 'chat.preview.on' : 'review.off') }}</strong
+          >
+          <span
+            >{{ earlier() > 0 ? t('review.count', { count: earlier() }) :
+            t('review.none') }}</span
+          >
+        </div>
+        @if (hasCodes()) {
+        <small class="codes">{{ t('review.reviewNote') }}</small>
+        } @if (warnVisible()) {
+        <p class="alert">{{ t('review.visible') }}</p>
+        } @if (suggestion().contacts.length) {
+        <button type="button" class="hide" (click)="hide(suggestion().contacts)">
+          {{ t('review.contacts') }}
+        </button>
+        } @for (value of suggestion().amounts; track value) {
+        <button type="button" class="hide" (click)="hide([value])">
+          {{ t('review.hide', { value }) }}
+        </button>
+        } @if ( only() || p.messages.length > 1 || p.contextSummary ||
+        p.attachmentContexts?.length || service.reviewVersion().project ) {
+        <div class="scope">
+          <button type="button" [attr.aria-pressed]="!only()" (click)="refresh(false)">
+            {{ t('review.all') }}
+          </button>
+          <button
+            type="button"
+            [attr.aria-pressed]="only()"
+            [disabled]="!prepared()?.content"
+            (click)="refresh(true)"
+          >
+            {{ t('review.only') }}
+          </button>
+        </div>
+        @if (only()) {
+        <small>{{ t(p.systemPrompt ? 'review.excluded' : 'review.limited') }}</small>
+        } }
+        <div class="turns" data-testid="review-turns">
+          @for (turn of turns(); track $index) {
+          <article>
+            <b
+              >{{ t( $last && prepared()?.content ? 'review.draft' : turn.role ===
+              'user' ? 'review.you' : 'review.reply' ) }}</b
+            >
+            <p class="turn-text">
+              @for (part of turn.parts; track $index) { @if (part.label) {
+              <mark>{{ t('chat.composer.redaction.types.' + part.label) }}</mark>
+              } @else { {{ part.text }} } }
+            </p>
+          </article>
+          }
+        </div>
+        @if (p.contextSummary) {
+        <details>
+          <summary>{{ t('review.memory') }}</summary>
+          <pre>{{ p.contextSummary }}</pre>
+        </details>
+        } @for (file of p.attachmentContexts; track $index) {
+        <details open>
+          <summary>
+            {{ t('chat.preview.filename') }}
+            <bdi>{{ file.fileName || file.displayName }}</bdi>
+          </summary>
+          @if (file.textContext) {
+          <pre data-testid="file-text">{{ file.textContext }}</pre>
+          } @if (file.contextTruncated) {
+          <p>{{ t('chat.composer.attachments.truncated') }}</p>
+          } @if (file.fileBase64 || file.imageBase64) {
+          <strong>{{ t('chat.preview.binary') }}</strong>
+          }
+        </details>
+        } @if (!p.contextSummary && !p.attachmentContexts?.length) {
+        <small>{{ t('review.noExtra') }}</small>
+        }
+        <details>
+          <summary>{{ t('review.previewDetails') }}</summary>
+          @for (turn of p.messages; track $index) {
+          <pre [attr.data-testid]="$last ? 'draft-text' : null">
+{{
+                turn.content
+              }}</pre>
+          } @if (p.systemPrompt) {
+          <b>{{ t('review.instructions') }}</b>
+          <pre>{{ p.systemPrompt }}</pre>
+          }
+        </details>
+        @if (prepared()?.imageGeneration) {
+        <p>{{ t('review.image') }}</p>
+        }
+        <small class="scope-note">{{ t('review.scope') }}</small>
+        <div class="route">
+          <b>{{ model().displayName || model().name }}</b>
+          <p>
+            {{ t('review.cognos') }} → {{ model().providerName || model().providerId }}
+            @if (model().modelHost) { → {{ model().modelHost }} }
+          </p>
+          <p>
+            {{ t('review.region') }} · {{ model().hostingCountry ||
+            model().hostingRegion || t('review.' + model().privacyTier) }}
+          </p>
+          <p>{{ t('review.process') }}</p>
+          @if (p.webSearch) {
+          <p class="alert">{{ t('review.search') }}</p>
+          } @else {
+          <small>{{ t('review.noSearch') }}</small>
+          }
+          <details>
+            <summary>{{ t('review.retention') }}</summary>
+            @if (model().providerId === 'requesty') {
+            <p>{{ t('review.gateway') }}</p>
+            <a
+              href="https://docs.requesty.ai/features/data-privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+              >{{ t('review.gatewayLink') }} ↗</a
+            >
+            } @if (model().noRetention) {
+            <p>{{ t('review.catalogue') }}</p>
+            }
+            <p>{{ t('review.terms') }}</p>
+            <a [href]="policy()" target="_blank" rel="noopener noreferrer"
+              >{{ t('chat.privacy.links.subprocessors') }} ↗</a
+            >
+          </details>
+        </div>
+      </div>
+      } @else if (failed()) {
+      <p role="alert">{{ t('chat.preview.failed') }}</p>
+      } @else {
+      <p role="status">{{ t('chat.composer.attachments.redaction.checking') }}</p>
+      }
+      <div cogDialogFooter class="foot">
+        <label
+          ><input
+            type="checkbox"
+            #always
+            [checked]="service.reviewEveryMessage()"
+            (change)="service.setReviewEveryMessage(always.checked)"
+          />{{ t('review.always') }}</label
+        >
+        <cog-dialog-actions>
+          <cog-button type="button" appearance="subtle" (click)="clearPreview()"
+            >{{ t(action() ? 'common.close' : 'review.edit') }}</cog-button
+          >
+          <cog-button
+            type="button"
+            appearance="primary"
+            [disabled]="!prepared()?.content || (!action() && disabled())"
+            (click)="confirm()"
+            >{{ t( warnVisible() ? 'chat.composer.redactionWarning.sendAnyway' :
+            'chat.composer.send' ) }}</cog-button
+          >
+        </cog-dialog-actions>
+      </div>
+    </cog-dialog-surface>
+  </dialog>
+</ng-container>

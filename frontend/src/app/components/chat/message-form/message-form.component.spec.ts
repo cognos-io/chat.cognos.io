@@ -46,6 +46,7 @@ describe('MessageFormComponent', () => {
   const selectedReasoningEffort = signal('');
 
   const messageService = {
+    reviewEveryMessage: signal(false),
     status,
     messages,
     sendMessage$: { next: vi.fn() },

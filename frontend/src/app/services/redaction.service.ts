@@ -203,6 +203,7 @@ export class RedactionService {
     text: string,
     selected?: RedactionCandidate[],
     source?: RedactionSource,
+    pending: readonly RedactionEntry[] = [],
   ): { redactedText: string; newEntries: RedactionEntry[] } {
     const candidates = selected ?? this.detect(text);
     if (candidates.length === 0) {
@@ -214,7 +215,7 @@ export class RedactionService {
     const result = applyRedactions(
       text,
       candidates,
-      existing,
+      [...existing, ...pending],
       defaultTokenGenerator,
       source,
     );

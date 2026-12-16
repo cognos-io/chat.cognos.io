@@ -70,6 +70,7 @@ export class UserPreferencesService {
     UserPreferencesData['redactionMode']
   >();
   private readonly _setRedactionFirstRunSeen = new Subject<boolean>();
+  private readonly _setReviewEveryMessage = new Subject<boolean>();
   private readonly _setMemoryEnabled = new Subject<boolean>();
   private readonly _setModelReasoningEffort = new Subject<{
     modelId: string;
@@ -301,6 +302,19 @@ export class UserPreferencesService {
             }),
           ),
         ),
+      () =>
+        this._setReviewEveryMessage.pipe(
+          map((reviewEveryMessage) => ({ reviewEveryMessage })),
+        ),
+      (state) =>
+        this._setReviewEveryMessage.pipe(
+          concatMap((reviewEveryMessage) =>
+            this.upsertUserPreferences(state().recordId, {
+              ...state(),
+              reviewEveryMessage,
+            }),
+          ),
+        ),
       // Toggle personal memory (opt-in), local then remote
       () => this._setMemoryEnabled.pipe(map((enabled) => ({ memoryEnabled: enabled }))),
       (state) =>
@@ -441,6 +455,7 @@ export class UserPreferencesService {
       setRedactionEnabled: this._setRedactionEnabled,
       setRedactionMode: this._setRedactionMode,
       setRedactionFirstRunSeen: this._setRedactionFirstRunSeen,
+      setReviewEveryMessage: this._setReviewEveryMessage,
       setMemoryEnabled: this._setMemoryEnabled,
       setModelReasoningEffort: this._setModelReasoningEffort,
       setModelQuickFilter: this._setModelQuickFilter,
@@ -521,6 +536,10 @@ export class UserPreferencesService {
   public redactionEnabled = this.state.redactionEnabled;
   public redactionMode = this.state.redactionMode;
   public redactionFirstRunSeen = this.state.redactionFirstRunSeen;
+  readonly reviewEveryMessage = this.state.reviewEveryMessage;
+  setReviewEveryMessage(value: boolean) {
+    this.state.setReviewEveryMessage(value);
+  }
   public memoryEnabled = this.state.memoryEnabled;
   public modelReasoningEfforts = this.state.modelReasoningEfforts;
   public recentModels = this.state.recentModels;

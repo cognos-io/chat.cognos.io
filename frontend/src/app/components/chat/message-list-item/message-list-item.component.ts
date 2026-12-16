@@ -26,6 +26,7 @@ import {
   CognosAssistantMessageComponent,
   CognosBranchSwitcherComponent,
   CognosButtonComponent,
+  CognosDialogSurfaceComponent,
   CognosIconButtonComponent,
   CognosIconComponent,
   CognosImageGridComponent,
@@ -99,6 +100,7 @@ import {
     CognosUserMessageComponent,
     CognosIconButtonComponent,
     CognosIconComponent,
+    CognosDialogSurfaceComponent,
     CognosBranchSwitcherComponent,
     CognosButtonComponent,
     CognosImageGridComponent,
@@ -117,6 +119,102 @@ import {
         [attr.data-owner-id]="message.decryptedData.owner_id"
         [attr.data-parent-id]="message.parentMessageId"
       >
+        <ng-template #messageInfo>
+          @if (!message.decryptedData.deleted && !message.isStreaming) {
+            @let data = message.decryptedData;
+            @let fromOwner = isMessageFromUser(data);
+            @let infoLabel = t(fromOwner ? 'review.sent' : 'review.received');
+            <button
+              type="button"
+              class="message-info-trigger"
+              aria-haspopup="dialog"
+              [attr.aria-label]="infoLabel"
+              [title]="infoLabel"
+              (click)="infoOpen.set(true); detailsDialog.showModal()"
+            >
+              <cog-icon name="info" [size]="16" tone="current" />{{ t('review.info') }}
+            </button>
+            <dialog
+              #detailsDialog
+              class="message-info"
+              [attr.aria-label]="infoLabel"
+              (close)="infoOpen.set(false)"
+            >
+              @if (infoOpen()) {
+                <cog-dialog-surface
+                  [title]="infoLabel"
+                  [closeLabel]="t('common.close')"
+                  (close)="detailsDialog.close()"
+                >
+                  <div class="message-info__body">
+                    <strong>{{
+                      t(fromOwner ? 'review.sentBody' : 'review.receivedBody')
+                    }}</strong>
+                    <pre>{{ data.content || t('review.empty') }}</pre>
+                    @if (data.reasoning) {
+                      <details>
+                        <summary>{{ t('review.reasoning') }}</summary>
+                        <pre>{{ data.reasoning }}</pre>
+                      </details>
+                    }
+                    @if (data.attachments?.length) {
+                      <p>
+                        {{ t('review.attached', { count: data.attachments?.length }) }}
+                      </p>
+                    }
+                    @if (data.served_model_name) {
+                      <b>{{ data.served_model_name }}</b>
+                      <div>
+                        {{ data.served_provider_name || data.served_provider_id }}
+                        @if (data.served_host) {
+                          → {{ data.served_host }}
+                        }
+                      </div>
+                      @if (
+                        data.served_hosting_region ||
+                        data.served_hosting_country ||
+                        data.served_privacy_tier
+                      ) {
+                        <div>
+                          {{ t('review.region') }} ·
+                          {{
+                            data.served_hosting_country ||
+                              data.served_hosting_region ||
+                              t('review.' + data.served_privacy_tier)
+                          }}
+                        </div>
+                      }
+                    }
+                    @if (data.request_scope; as scope) {
+                      <p>
+                        {{
+                          scope.earlier
+                            ? t('review.count', { count: scope.earlier })
+                            : t('review.none')
+                        }}
+                      </p>
+                      @if (!scope.files && !scope.memory) {
+                        <p>{{ t('review.noExtra') }}</p>
+                      }
+                      @if (scope.files) {
+                        <p>{{ t('review.files', { count: scope.files }) }}</p>
+                      }
+                      @if (scope.memory) {
+                        <p>{{ t('review.used') }}</p>
+                      }
+                      <p>
+                        {{ t(scope.search ? 'review.searchUsed' : 'review.noSearch') }}
+                      </p>
+                    } @else {
+                      <p>{{ t('review.missing') }}</p>
+                    }
+                    <small>{{ t('review.historical') }}</small>
+                  </div>
+                </cog-dialog-surface>
+              }
+            </dialog>
+          }
+        </ng-template>
         <ng-template #messageActions>
           @if (branchInfo(); as info) {
             <cog-branch-switcher
@@ -235,6 +333,9 @@ import {
             </span>
           }
 
+          @if (!isMessageFromUser(message.decryptedData)) {
+            <ng-container *ngTemplateOutlet="messageInfo" />
+          }
           @if (message.expires) {
             <cog-icon-button
               size="lg"
@@ -347,6 +448,9 @@ import {
               [meta]="userMeta()"
               [branchCount]="branchPointCount()"
             >
+              <ng-container cogMessageInfo
+                ><ng-container *ngTemplateOutlet="messageInfo"
+              /></ng-container>
               @if (isEditing()) {
                 <div class="message-list-item__edit">
                   <textarea
@@ -728,6 +832,81 @@ import {
       margin-bottom: var(--cog-space-150);
     }
 
+    .message-info-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--cog-space-050);
+      color: var(--cog-text-subtle);
+      font: inherit;
+      font-size: var(--cog-fs-body-sm);
+      background: none;
+      border: 0;
+      border-radius: var(--cog-radius-sm);
+      cursor: pointer;
+      min-height: 2rem;
+      padding-inline: var(--cog-space-075);
+    }
+    .message-info-trigger:hover {
+      background: var(--cog-surface-hover);
+      color: var(--cog-text);
+    }
+    .message-info-trigger:focus-visible {
+      outline: var(--cog-border-width-strong) solid var(--cog-brand);
+    }
+    @media (pointer: coarse) {
+      .message-info-trigger {
+        min-height: 44px;
+      }
+    }
+    .message-info {
+      margin: auto;
+      max-height: 92dvh;
+      border: 0;
+      background: var(--cog-surface);
+      color: var(--cog-text);
+      padding: 0;
+      border-radius: var(--cog-radius-lg);
+      width: min(94vw, 36rem);
+      max-width: 94vw;
+      text-align: start;
+    }
+    .message-info::backdrop {
+      background: var(--cog-scrim);
+    }
+    .message-info__body {
+      font-size: var(--cog-fs-body-sm);
+      line-height: var(--cog-lh-body);
+      overflow-wrap: anywhere;
+      display: grid;
+      gap: var(--cog-space-100);
+      grid-template-columns: minmax(0, 1fr);
+      text-align: start;
+    }
+    .message-info p,
+    .message-info pre {
+      margin: 0;
+    }
+    .message-info pre {
+      font-size: var(--cog-fs-body);
+      font-family: inherit;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: var(--cog-surface-sunken);
+      padding: var(--cog-space-150);
+      border-radius: var(--cog-radius-md);
+    }
+    .message-info small {
+      font-size: inherit;
+      color: var(--cog-text-subtle);
+    }
+    @media (max-width: 640px) {
+      .message-info {
+        margin: auto 0 0;
+        width: 100%;
+        max-width: 100%;
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+    }
     .message-list-item__actions {
       display: flex;
       flex-wrap: wrap;
@@ -1077,6 +1256,7 @@ export class MessageListItemComponent implements OnChanges {
   protected readonly temporary = computed(() =>
     this._conversationService.isTemporaryConversation(),
   );
+  readonly infoOpen = signal(false);
   readonly privacyPopoverOpen = signal(false);
 
   // Reasoning disclosure: null means "follow the default" (open while the
@@ -1798,9 +1978,8 @@ export class MessageListItemComponent implements OnChanges {
     if (!message || !content) {
       return;
     }
-    this._messageService.editMessage(message, content);
-    this.isEditing.set(false);
-    this.editDraft.set('');
+    // Leave the inline editor intact if Review is dismissed.
+    this._messageService.editMessage(message, content, () => this.cancelEdit());
   }
 
   onPreviousBranch(): void {

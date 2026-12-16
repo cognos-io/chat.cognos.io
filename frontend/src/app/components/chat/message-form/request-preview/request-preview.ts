@@ -1,215 +1,219 @@
-import { Component, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  OnDestroy,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { TranslocoModule } from '@jsverse/transloco';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 
-import { CognosDialogSurfaceComponent, CognosIconComponent } from '@cognos/ui-angular';
+import {
+  CognosButtonComponent,
+  CognosDialogActionsComponent,
+  CognosDialogSurfaceComponent,
+  CognosIconComponent,
+} from '@cognos/ui-angular';
 
-import { MessageRequest, MessageService } from '@app/services/message.service';
+import {
+  REDACTION_TYPES,
+  TOKEN_RE,
+  detectSensitiveText,
+  tokenTypeCode,
+} from '@app/redaction';
+import {
+  MessageRequest,
+  MessageService,
+  ReviewAction,
+} from '@app/services/message.service';
+import { ModelService } from '@app/services/model.service';
+
+import { environment } from '@environments/environment';
+
+const tokenLabels = new Map(REDACTION_TYPES.map((type) => [tokenTypeCode(type), type]));
+const splitTokens = new RegExp('(' + TOKEN_RE.source + ')', 'g');
 
 @Component({
   selector: 'app-request-preview',
   host: { '[class.compact]': 'compact()' },
-  imports: [CognosDialogSurfaceComponent, CognosIconComponent, TranslocoModule],
-  template: `
-    <ng-container *transloco="let t">
-      @let title = t(withFiles() ? 'chat.preview.title' : 'chat.preview.message');
-      @if (!compact() || disabled() || !redactionEnabled()) {
-        <span class="request-preview-status" [class.is-off]="!redactionEnabled()">
-          <cog-icon [name]="redactionEnabled() ? 'shield-check' : 'eye'" [size]="15" />
-          {{ t(redactionEnabled() ? 'chat.preview.on' : 'chat.preview.off') }}
-        </span>
-      }
-      @if (!compact() || !disabled()) {
-        <button
-          aria-haspopup="dialog"
-          type="button"
-          class="request-preview-action"
-          [disabled]="disabled()"
-          (click)="openPreview(previewDialog)"
-        >
-          @if (compact()) {
-            <cog-icon
-              [name]="redactionEnabled() ? 'shield-check' : 'eye'"
-              [size]="16"
-            />
-          }
-          <span>{{ title }}</span>
-        </button>
-      }
-      <dialog
-        #previewDialog
-        class="request-preview"
-        [attr.aria-label]="title"
-        (close)="clearPreview()"
-      >
-        <cog-dialog-surface
-          [title]="title"
-          [closeLabel]="t('common.close')"
-          (close)="previewDialog.close()"
-        >
-          @if (withFiles()) {
-            <p>{{ t('chat.preview.scope') }}</p>
-          } @else {
-            <p>
-              {{
-                t(
-                  redactionEnabled()
-                    ? 'chat.preview.draftScope'
-                    : 'chat.preview.offScope'
-                )
-              }}
-            </p>
-          }
-          @if (preview(); as prepared) {
-            <pre>{{ prepared.prompt }}</pre>
-            @for (file of prepared.files; track $index) {
-              <strong>{{ t('chat.preview.filename') }}</strong>
-              <bdi>{{ file.fileName || file.displayName }}</bdi>
-              @if (file.textContext) {
-                <pre>{{ file.textContext }}</pre>
-                @if (file.contextTruncated) {
-                  <p>{{ t('chat.composer.attachments.truncated') }}</p>
-                }
-              } @else {
-                <p>{{ t('chat.preview.binary') }}</p>
-              }
-            }
-          } @else if (previewFailed()) {
-            <p role="alert">{{ t('chat.preview.failed') }}</p>
-          } @else {
-            <p role="status">{{ t('chat.composer.attachments.redaction.checking') }}</p>
-          }
-        </cog-dialog-surface>
-      </dialog>
-    </ng-container>
-  `,
-  styles: `
-    :host {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      column-gap: var(--cog-space-100);
-      font-size: var(--cog-fs-body-sm);
-    }
-    :host(.compact) {
-      justify-content: center;
-      min-width: 0;
-      flex: 1;
-      line-height: var(--cog-lh-body-sm);
-      text-align: center;
-    }
-    :host(.compact) button {
-      display: inline-flex;
-      gap: var(--cog-space-050);
-      align-items: center;
-      min-height: 44px;
-    }
-    :host(.compact) .is-off + button {
-      padding-inline: var(--cog-space-100);
-    }
-    :host(.compact) .is-off + button span {
-      position: absolute;
-      clip-path: inset(50%);
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-    }
-    .request-preview-status {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--cog-space-050);
-      color: var(--cog-text-subtle);
-    }
-    .request-preview-status.is-off {
-      color: var(--cog-warning-text);
-      font-weight: var(--cog-fw-semibold);
-    }
-    .request-preview-action:focus-visible {
-      outline: var(--cog-border-width-strong) solid var(--cog-brand);
-      outline-offset: var(--cog-space-025);
-    }
-    .request-preview-action {
-      background: transparent;
-      color: var(--cog-link);
-      border: 0;
-      cursor: pointer;
-      font-size: var(--cog-fs-body-sm);
-      padding-block: var(--cog-space-075);
-      font-weight: var(--cog-fw-semibold);
-      text-decoration: underline;
-      text-underline-offset: var(--cog-space-050);
-      text-decoration-color: var(--cog-selected-border);
-    }
-    .request-preview-action:disabled {
-      color: var(--cog-text-subtlest);
-      font-weight: var(--cog-fw-regular);
-      text-decoration: none;
-      cursor: default;
-    }
-    .request-preview {
-      padding: 0;
-      border: none;
-      margin: auto;
-      max-height: 85dvh;
-      width: min(94vw, 38rem);
-      max-width: 94vw;
-      background: var(--cog-surface);
-      color: var(--cog-text);
-      border-radius: var(--cog-radius-lg);
-      overflow-wrap: anywhere;
-    }
-    .request-preview pre {
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      margin-block: var(--cog-space-150);
-      padding: var(--cog-space-200);
-      border-radius: var(--cog-radius-md);
-      color: var(--cog-selected-text);
-      background: var(--cog-selected-bg);
-      font-size: var(--cog-fs-body-sm);
-    }
-
-    dialog::backdrop {
-      background: var(--cog-scrim);
-    }
-  `,
+  imports: [
+    CognosDialogSurfaceComponent,
+    CognosDialogActionsComponent,
+    CognosButtonComponent,
+    CognosIconComponent,
+    TranslocoModule,
+  ],
+  templateUrl: './request-preview.html',
+  styleUrl: './request-preview.css',
 })
-export class RequestPreview {
+export class RequestPreview implements OnDestroy {
   readonly compact = input(false);
-  readonly withFiles = input.required<boolean>();
+
   readonly redactionEnabled = input.required<boolean>();
   readonly disabled = input.required<boolean>();
   readonly compose = input.required<() => MessageRequest>();
-  private readonly messageService = inject(MessageService);
-
-  protected readonly preview = signal<{
-    prompt: string;
-    files: NonNullable<MessageRequest['attachmentContexts']>;
-  } | null>(null);
-  protected readonly previewFailed = signal(false);
-  private previewDialog?: HTMLDialogElement;
-  private previewRevision = 0;
-
-  clearPreview() {
-    this.previewRevision++;
-    this.preview.set(null);
-    this.previewFailed.set(false);
-    this.previewDialog?.close();
-    this.previewDialog = undefined;
-  }
-
-  protected async openPreview(dialog: HTMLDialogElement) {
-    const revision = ++this.previewRevision;
-    this.previewDialog = dialog;
-    dialog.showModal();
-    try {
-      const request = this.compose()();
-      const prompt = await this.messageService.previewPrompt(request);
-      if (revision === this.previewRevision)
-        this.preview.set({ prompt, files: request.attachmentContexts ?? [] });
-    } catch {
-      if (revision === this.previewRevision) this.previewFailed.set(true);
+  readonly approved = output<MessageRequest>();
+  protected readonly service = inject(MessageService);
+  private readonly models = inject(ModelService);
+  private readonly lang = inject(TranslocoService);
+  private readonly dialog =
+    viewChild.required<ElementRef<HTMLDialogElement>>('previewDialog');
+  protected readonly prepared = signal<MessageRequest | null>(null);
+  protected readonly failed = signal(false);
+  protected readonly changed = signal(false);
+  protected readonly only = signal(false);
+  protected readonly action = signal<ReviewAction | undefined>(undefined);
+  protected readonly payload = computed(() => this.prepared()?.reviewed?.payload);
+  protected readonly earlier = computed(
+    () => (this.payload()?.messages.length ?? 0) - (this.prepared()?.content ? 1 : 0),
+  );
+  protected readonly model = computed(
+    () =>
+      this.models.getModel(this.payload()?.modelId ?? '') ??
+      this.models.selectedModel(),
+  );
+  protected readonly turns = computed(
+    () =>
+      this.payload()?.messages.map((turn) => ({
+        ...turn,
+        parts: turn.content.split(splitTokens).map((part, index) => ({
+          text: part,
+          label: index % 2 ? (tokenLabels.get(part.split('_')[1]) ?? null) : null,
+        })),
+      })) ?? [],
+  );
+  protected readonly hasCodes = computed(() =>
+    this.turns().some((turn) => turn.parts.some((part) => part.label)),
+  );
+  protected readonly suggestion = computed(() => {
+    const p = this.payload();
+    if (!p) return { contacts: [], amounts: [] };
+    const texts = [
+      ...p.messages.map((m) => m.content),
+      p.contextSummary ?? '',
+      ...(p.attachmentContexts ?? []).map((f) => f.textContext ?? ''),
+    ];
+    const contacts = new Set<string>(),
+      amounts = new Set<string>();
+    for (const text of texts) {
+      for (const c of detectSensitiveText(text))
+        if (c.type === 'email' || c.type === 'phone') contacts.add(c.value);
+      for (const [value] of text.matchAll(
+        /(?:[£€$]|\b(?:CHF|EUR|USD|GBP))\s?\d(?:[\d'’.,\u00a0 ]*\d)?|\b\d{1,16}(?:['’.,\u00a0 ]\d{3})*(?:[.,]\d{1,2})?\s?(?:[€£$]|CHF\b|EUR\b|USD\b|GBP\b)/gu,
+      ))
+        amounts.add(value);
     }
+    return { contacts: [...contacts], amounts: [...amounts].slice(0, 5) };
+  });
+  protected policy() {
+    const lang = this.lang.getActiveLang();
+    return (
+      environment.marketingBaseUrl +
+      (lang === 'en' ? '' : '/' + lang) +
+      '/data-processing'
+    );
+  }
+  protected readonly hidden = signal<string[]>([]);
+  protected readonly warnVisible = computed(
+    () => !!this.prepared()?.redactionDeselected?.length && this.redactionEnabled(),
+  );
+  private sourceVersion?: ReturnType<MessageService['reviewVersion']>;
+  private source?: MessageRequest;
+  private revision = 0;
+  constructor() {
+    this.service.reviewAction$
+      ?.pipe(takeUntilDestroyed())
+      .subscribe((action) => void this.openPreview(action));
+  }
+  ngOnDestroy() {
+    this.revision++;
+    this.source = undefined;
+  }
+  clearPreview() {
+    this.revision++;
+    this.prepared.set(null);
+    this.failed.set(false);
+    this.only.set(false);
+    this.changed.set(false);
+    this.source = undefined;
+    this.sourceVersion = undefined;
+    this.hidden.set([]);
+    this.action.set(undefined);
+    const dialog = this.dialog().nativeElement;
+    if (dialog.open) dialog.close();
+  }
+  async openPreview(action?: ReviewAction) {
+    if (!action && this.disabled()) return;
+    const dialog = this.dialog().nativeElement;
+    if (dialog.open) return;
+    this.action.set(action);
+    this.sourceVersion = this.service.reviewVersion();
+    this.source = action?.request ?? this.compose()();
+    dialog.showModal();
+    await this.refresh(action?.request.reviewed?.draftOnly ?? false);
+  }
+  protected hide(values: string[]) {
+    this.hidden.update((prev) => [...prev, ...values]);
+    void this.refresh(this.only());
+  }
+  protected async refresh(only: boolean) {
+    const revision = ++this.revision;
+    this.only.set(only);
+    this.prepared.set(null);
+    this.failed.set(false);
+    if (!this.source) return;
+    try {
+      const review = await this.service.prepareReview(
+        this.source,
+        only,
+        this.hidden(),
+        this.action(),
+      );
+      if (this.revision === revision) this.prepared.set(review);
+    } catch {
+      if (this.revision === revision) this.failed.set(true);
+    }
+  }
+  protected confirm() {
+    const approved = this.prepared(),
+      action = this.action();
+    if (
+      !approved?.reviewed ||
+      !approved.content ||
+      !this.source ||
+      (!action && this.disabled())
+    )
+      return;
+    const fresh = action?.request ?? this.compose()();
+    const now = this.service.reviewVersion();
+    const before = approved.reviewed.version;
+    if (
+      this.sourceVersion?.owner !== now.owner ||
+      this.sourceVersion?.id !== now.id ||
+      this.sourceVersion?.temporary !== now.temporary
+    ) {
+      this.clearPreview();
+      return;
+    }
+    if (
+      now !== before ||
+      this.source.content !== fresh.content ||
+      this.source.imageGeneration !== fresh.imageGeneration ||
+      this.source.webSearch !== fresh.webSearch ||
+      this.source.attachmentIds?.join() !== fresh.attachmentIds?.join()
+    ) {
+      this.source = fresh;
+      this.changed.set(true);
+      void this.refresh(this.only());
+      return;
+    }
+    this.clearPreview();
+    if (action) this.service.confirmAction(action, approved);
+    else this.approved.emit(approved);
   }
 }

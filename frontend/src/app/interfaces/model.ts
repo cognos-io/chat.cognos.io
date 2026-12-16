@@ -22,6 +22,7 @@ export const Model = z.object({
   displayName: z.string().default(''),
   slug: z.string(),
   providerId: z.string(),
+  modelHost: z.string().optional(),
   providerName: z.string().optional(),
   description: z.string(),
   privacyTier: PrivacyTier,
