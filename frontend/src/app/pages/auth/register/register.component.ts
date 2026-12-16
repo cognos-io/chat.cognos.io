@@ -181,6 +181,9 @@ import { authRequestErrorKind } from '../auth-request-error';
           }
         </form>
 
+        <p class="auth-page__hint">
+          {{ t('auth.register.processing') }}
+        </p>
         <p class="auth-page__legal">
           {{ t('auth.register.legalPrefix') }}
           <a [href]="legalUrl('terms')" rel="noopener noreferrer" target="_blank">{{
@@ -189,8 +192,7 @@ import { authRequestErrorKind } from '../auth-request-error';
           {{ t('common.and') }}
           <a [href]="legalUrl('privacy')" rel="noopener noreferrer" target="_blank">{{
             t('common.privacyPolicy')
-          }}</a
-          >.
+          }}</a>.
         </p>
 
         <p class="auth-page__switch">

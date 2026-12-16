@@ -35,6 +35,9 @@ async function provisionUnlockedAccount(page: Page) {
   const account = makeTestAccount();
 
   await gotoRegister(page);
+  await expect(
+    page.getByText(/Cognos and the AI provider read your message after redaction/),
+  ).toBeVisible();
   await fillRegisterForm(page, account);
   await submitRegister(page, account);
 
@@ -76,7 +79,7 @@ test.describe('high-level user journeys', () => {
 
     const box = page.getByRole('textbox', { name: /^Message Cognos/ });
     await expect(box).toBeVisible();
-    await page.getByRole('button', { name: /draft or improve/i }).click();
+    await page.getByRole('button', { name: /draft an email/i }).click();
     await expect(box).toBeFocused();
     await expect(box).toHaveValue('');
     await expect(box).toHaveAttribute('placeholder', /Who are you writing to/);

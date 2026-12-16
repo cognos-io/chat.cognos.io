@@ -82,6 +82,7 @@ type HeaderMenuEntry = CognosMenuItem & { action: HeaderMenuAction };
 
 @Component({
   selector: 'app-chat-header',
+  host: { '[class.values-visible]': '_hasRedactions() && !_redaction.valuesHidden()' },
   standalone: true,
   imports: [
     CognosAvatarComponent,
@@ -108,7 +109,7 @@ export class ChatHeaderComponent {
   private readonly _publicShare = inject(PublicShareService);
   private readonly _transloco = inject(TranslocoService);
   private readonly _projectService = inject(ProjectService);
-  private readonly _redaction = inject(RedactionService);
+  protected readonly _redaction = inject(RedactionService);
   private readonly _compaction = inject(CompactionService);
   private readonly _overlay = inject(Overlay);
   private readonly _export = inject(ExportService);
@@ -274,7 +275,7 @@ export class ChatHeaderComponent {
 
   // Whether the active conversation has any decrypted redaction mappings. Reads
   // revision() so it recomputes when mappings finish loading.
-  private readonly _hasRedactions = computed(() => {
+  protected readonly _hasRedactions = computed(() => {
     this._redaction.revision();
     return this._redaction.entriesFor(this._conversationId() ?? undefined).size > 0;
   });

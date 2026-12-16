@@ -267,7 +267,8 @@
         "rateLimit": "Troppi tentativi di registrazione. Attendi qualche minuto e riprova.",
         "network": "Cognos non è raggiungibile. Controlla la connessione e riprova.",
         "server": "Al momento non è possibile creare il tuo account. Riprova tra poco."
-      }
+      },
+      "processing": "Per risponderti, Cognos e il fornitore di IA leggono il messaggio dopo l’oscuramento dei dati. Le chat salvate sono cifrate."
     },
     "reset": {
       "backToLogin": "Torna all'accesso",
@@ -757,7 +758,10 @@
         "cancel": "Continua a modificare"
       },
       "temporaryLabel": "Scrivi a Cognos · Temporanea · Fuori dalla cronologia · Cognos e il fornitore di IA leggono il tuo messaggio per rispondere.",
-      "shortcut": "{{ keys }} per inviare"
+      "shortcut": "{{ keys }} per inviare",
+      "options": "Opzioni messaggio",
+      "detectionScope": "Per tutti i nuovi messaggi",
+      "persona": "Persona"
     },
     "conversation": {
       "drawerTitle": "Navigazione",
@@ -1764,7 +1768,7 @@
     "welcome": {
       "eyebrow": "Nuova chat",
       "title": "Cosa vuoi scrivere?",
-      "body": "Scegli un punto di partenza oppure salta questo passaggio e scrivi il tuo messaggio.",
+      "body": "Scegli un suggerimento o scrivi il tuo messaggio.",
       "import": "Importa conversazioni esistenti",
       "privacy": "Controlla le impostazioni sulla privacy",
       "skip": "Salta per ora",
@@ -1772,12 +1776,12 @@
     },
     "starters": {
       "think": {
-        "title": "Riflettere in privato",
+        "title": "Ragionarci insieme",
         "description": "Esamina una decisione, una domanda alla volta.",
         "prompt": "Quale decisione devi prendere?"
       },
       "draft": {
-        "title": "Scrivi o migliora un’e-mail",
+        "title": "Scrivere un’e-mail",
         "description": "Chiedi informazioni su una fattura o rispondi a un cliente.",
         "prompt": "A chi scrivi e cosa vuoi dire?"
       },

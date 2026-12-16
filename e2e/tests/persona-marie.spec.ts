@@ -45,11 +45,9 @@ test.describe('persona walkthrough: Marie — privacy-conscious individual', () 
 
       await expect(
         page.getByText(/Cognos and the AI provider read your message/i),
-      ).toBeInViewport();
+      ).toHaveCount(0);
       await expect(composer(page)).toBeVisible();
-      await page
-        .getByRole('button', { name: /think through something privately/i })
-        .click();
+      await page.getByRole('button', { name: /think it through/i }).click();
 
       await expect(composer(page)).toHaveValue('');
       await expect(composer(page)).toHaveAttribute('placeholder', /decision/i);

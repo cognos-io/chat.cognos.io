@@ -314,3 +314,23 @@ cog-mobile-shell .chat-shell__search-hint {
   justify-content: center;
   background: color-mix(in srgb, var(--cog-scrim) 88%, transparent);
 }
+
+:host:has(.values-visible):not(:has(.request-preview[open])) {
+  --brand-bird: var(--cog-shell-bird-covered);
+}
+
+.chat-shell__import {
+  display: flex;
+  gap: var(--cog-space-100);
+  align-items: center;
+  min-height: var(--cog-space-500);
+  padding-inline: var(--cog-space-100);
+  border-radius: var(--cog-radius-md);
+  color: var(--cog-text-subtle);
+  font-size: var(--cog-fs-body-sm);
+  text-decoration: none;
+  &:hover,
+  &:focus-visible {
+    background: var(--cog-surface-hover);
+  }
+}

@@ -1,5 +1,4 @@
 import { Component, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
 
 import { TranslocoModule } from '@jsverse/transloco';
 
@@ -12,7 +11,7 @@ import {
 
 @Component({
   selector: 'app-first-value',
-  imports: [CognosIconComponent, RouterLink, TranslocoModule],
+  imports: [CognosIconComponent, TranslocoModule],
   templateUrl: './first-value.html',
   styleUrl: './first-value.css',
 })

@@ -545,9 +545,11 @@ describe('MessageFormComponent', () => {
       }
     )._redactionCandidatesContent.set(content);
 
-    component.highlightRedactions.set(true);
+    expect(component.highlightRedactions()).toBe(true);
 
     expect(component.redactionHighlightHtml()).toContain('<mark>John Doe</mark>');
+    component.toggleRedaction(component.redactionCandidates()[0]);
+    expect(component.redactionHighlightHtml()).toBe(content);
   });
 
   it('sends an image request when the tool is on for a capable model', () => {

@@ -236,6 +236,12 @@
         } @else {
           <ng-container *ngTemplateOutlet="navProjects"></ng-container>
           <ng-container *ngTemplateOutlet="navConversations"></ng-container>
+          @if (showPersonalConversations()) {
+            <a class="chat-shell__import" routerLink="/import" (click)="closeDrawer()">
+              <cog-icon name="upload" [size]="16" />
+              {{ t('adoption.welcome.import') }}
+            </a>
+          }
         }
       </div>
     </div>

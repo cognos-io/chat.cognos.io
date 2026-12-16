@@ -1,7 +1,7 @@
 import { A11yModule } from '@angular/cdk/a11y';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
-import { isPlatformBrowser } from '@angular/common';
+import { NgTemplateOutlet, isPlatformBrowser } from '@angular/common';
 import {
   Component,
   ElementRef,
@@ -36,6 +36,7 @@ import {
   CognosRedactedTextComponent,
   type CognosRedactedTextKind,
   type CognosRedactedTextLabels,
+  CognosSheetComponent,
   CognosToastService,
 } from '@cognos/ui-angular';
 
@@ -81,6 +82,7 @@ import { QuickFilter } from '@app/utils/model-discovery';
 
 import { redactionKindFor, redactionModalLabels } from '../redaction-ui';
 import { ComposerToolsComponent } from './composer-tools/composer-tools.component';
+import { MessageOptions } from './message-options/message-options';
 import { ModelSelectorComponent } from './model-selector/model-selector.component';
 import { PersonaChipsComponent } from './persona-chips/persona-chips.component';
 import { PersonaSwitcherComponent } from './persona-switcher/persona-switcher.component';
@@ -116,6 +118,9 @@ interface RedactionPreviewGroup {
   standalone: true,
   imports: [
     ReactiveFormsModule,
+    NgTemplateOutlet,
+    CognosSheetComponent,
+    MessageOptions,
     CdkTextareaAutosize,
     A11yModule,
     OverlayModule,
@@ -204,7 +209,7 @@ interface RedactionPreviewGroup {
           </p>
         </div>
       } @else {
-        @if (showPersonaChips()) {
+        @if (!isMobile() && showPersonaChips()) {
           <app-persona-chips />
         }
 
@@ -352,6 +357,7 @@ interface RedactionPreviewGroup {
 
           <div
             class="message-form__editor"
+            [class.values-visible]="hasRedactionPreview() && redactionActiveCount() > 0"
             [class.message-form__editor--highlight]="highlightRedactions()"
           >
             @if (highlightRedactions()) {
@@ -547,18 +553,7 @@ interface RedactionPreviewGroup {
             </div>
           }
 
-          <app-request-preview
-            [disabled]="
-              !canSendMessage() ||
-              isStreaming() ||
-              (!hasDraft() && !attachments.attachments().length)
-            "
-            [withFiles]="attachments.attachments().length > 0"
-            [redactionEnabled]="redactionEnabled()"
-            [compose]="previewRequest"
-          />
-
-          <div class="message-form__controls">
+          <ng-template #choices>
             <button
               #personaTrigger="cdkOverlayOrigin"
               cdkOverlayOrigin
@@ -571,6 +566,9 @@ interface RedactionPreviewGroup {
               "
               (click)="togglePersonaSwitcher()"
             >
+              @if (isMobile()) {
+                {{ t('chat.composer.persona') }} ·
+              }
               <app-persona-avatar
                 [icon]="personaService.selectedPersona().icon"
                 [color]="personaService.selectedPersona().color"
@@ -605,10 +603,14 @@ interface RedactionPreviewGroup {
               cdkOverlayOrigin
               class="message-form__model"
               appearance="subtle"
+              [size]="isMobile() ? 'lg' : 'md'"
               iconAfter="chevron-down"
               type="button"
               (click)="toggleModelSelector()"
             >
+              @if (isMobile()) {
+                {{ t('chat.privacy.rows.model') }} ·
+              }
               {{ modelService.selectedModel().displayName }}
             </cog-button>
 
@@ -634,36 +636,14 @@ interface RedactionPreviewGroup {
                   (closed)="closeModelSelector()"
                 ></app-model-selector>
               </ng-template>
-            } @else if (modelSelectorOpen()) {
-              <!-- Mobile: full-width bottom sheet (spec §4.5). -->
-              <div
-                class="model-sheet-backdrop"
-                (click)="closeModelSelector()"
-                aria-hidden="true"
-              ></div>
-              <div
-                class="model-sheet"
-                role="dialog"
-                aria-modal="true"
-                cdkTrapFocus
-                [cdkTrapFocusAutoCapture]="true"
-              >
-                <app-model-selector
-                  layout="sheet"
-                  [requiredCapability]="composerTools.requiredCapability()"
-                  [filterOverride]="modelFilterOverride()"
-                  (modelSelected)="closeModelSelector()"
-                  (closed)="closeModelSelector()"
-                ></app-model-selector>
-              </div>
             }
-
             @if (modelService.selectedModel().reasoningEfforts.length) {
               <cog-button
                 #reasoningTrigger="cdkOverlayOrigin"
                 cdkOverlayOrigin
                 class="message-form__reasoning"
                 appearance="subtle"
+                [size]="isMobile() ? 'lg' : 'md'"
                 icon="brain"
                 iconAfter="chevron-down"
                 type="button"
@@ -754,6 +734,7 @@ interface RedactionPreviewGroup {
               class="message-form__tools"
               [class.message-form__tools--open]="toolsMenuOpen()"
               appearance="subtle"
+              [size]="isMobile() ? 'lg' : 'md'"
               icon="plus"
               type="button"
               [title]="t('chat.composer.tools.label')"
@@ -761,9 +742,7 @@ interface RedactionPreviewGroup {
               [attr.aria-pressed]="anyToolActive()"
               (click)="toggleToolsMenu()"
             >
-              @if (!isMobile()) {
-                {{ t('chat.composer.tools.label') }}
-              }
+              {{ t('chat.composer.tools.label') }}
             </cog-button>
 
             <ng-template
@@ -780,12 +759,79 @@ interface RedactionPreviewGroup {
             >
               <app-composer-tools></app-composer-tools>
             </ng-template>
+          </ng-template>
+          <ng-template #preview>
+            <app-request-preview
+              [compact]="isMobile()"
+              [disabled]="
+                !canSendMessage() ||
+                isStreaming() ||
+                (!hasDraft() && !attachments.attachments().length)
+              "
+              [withFiles]="attachments.attachments().length > 0"
+              [redactionEnabled]="redactionEnabled()"
+              [compose]="previewRequest"
+            />
+          </ng-template>
 
+          @if (!isMobile()) {
+            <ng-container *ngTemplateOutlet="preview" />
+          }
+          <div class="message-form__controls">
+            @if (isMobile()) {
+              <cog-icon-button
+                name="settings"
+                size="lg"
+                [title]="t('chat.composer.options')"
+                [selected]="optionsOpen() || anyToolActive()"
+                (click)="optionsOpen.set(true)"
+              />
+              @if (optionsOpen()) {
+                <cog-sheet
+                  [open]="true"
+                  [title]="t('chat.composer.options')"
+                  [closeLabel]="t('common.close')"
+                  (close)="closeOptions()"
+                >
+                  <app-message-options>
+                    <ng-container *ngTemplateOutlet="choices" />
+                  </app-message-options>
+                </cog-sheet>
+              }
+              @if (modelSelectorOpen()) {
+                <!-- Mobile: full-width bottom sheet (spec §4.5). -->
+                <div
+                  class="model-sheet-backdrop"
+                  (click)="closeModelSelector()"
+                  aria-hidden="true"
+                ></div>
+                <div
+                  class="model-sheet"
+                  role="dialog"
+                  [attr.aria-label]="t('chat.models.pickAria')"
+                  (keydown.escape)="$event.stopPropagation(); closeModelSelector()"
+                  aria-modal="true"
+                  cdkTrapFocus
+                  [cdkTrapFocusAutoCapture]="true"
+                >
+                  <app-model-selector
+                    layout="sheet"
+                    [requiredCapability]="composerTools.requiredCapability()"
+                    [filterOverride]="modelFilterOverride()"
+                    (modelSelected)="closeModelSelector()"
+                    (closed)="closeModelSelector()"
+                  ></app-model-selector>
+                </div>
+              }
+            } @else {
+              <ng-container *ngTemplateOutlet="choices" />
+            }
             @if (canAttach()) {
               <cog-icon-button
                 #attachTrigger="cdkOverlayOrigin"
                 cdkOverlayOrigin
                 name="paperclip"
+                [size]="isMobile() ? 'lg' : 'md'"
                 class="message-form__attach"
                 [title]="t('chat.composer.attachments.add')"
                 [disabled]="!attachments.canAddMore()"
@@ -831,6 +877,9 @@ interface RedactionPreviewGroup {
               </ng-template>
             }
 
+            @if (isMobile()) {
+              <ng-container *ngTemplateOutlet="preview" />
+            }
             @if (canClearTemporaryMessages() && !isMobile()) {
               <cog-icon-button
                 name="eraser"
@@ -843,6 +892,7 @@ interface RedactionPreviewGroup {
             @if (isStreaming()) {
               <cog-button
                 class="message-form__send"
+                [size]="isMobile() ? 'lg' : 'md'"
                 appearance="primary"
                 icon="x"
                 [title]="t('chat.composer.stop')"
@@ -856,6 +906,7 @@ interface RedactionPreviewGroup {
             } @else {
               <cog-button
                 class="message-form__send"
+                [size]="isMobile() ? 'lg' : 'md'"
                 appearance="primary"
                 icon="send"
                 [title]="t('chat.composer.send')"
@@ -873,22 +924,6 @@ interface RedactionPreviewGroup {
         </div>
 
         <div class="message-form__meta">
-          @if (!temporary()) {
-            <span class="message-form__security">
-              <cog-icon
-                [name]="_conversationService.conversation() ? 'eye' : 'lock'"
-                [size]="12"
-                tone="text-subtlest"
-              />
-              <span>{{
-                t(
-                  _conversationService.conversation()
-                    ? 'chat.empty.live'
-                    : 'chat.composer.encrypted'
-                )
-              }}</span>
-            </span>
-          }
           @if (!auth.needsEmailVerification()) {
             <span class="message-form__shortcut">
               @if (isMac) {
@@ -1201,6 +1236,7 @@ interface RedactionPreviewGroup {
     }
 
     .message-form__textarea {
+      display: block;
       width: 100%;
       resize: none;
       border: 0;
@@ -1228,7 +1264,7 @@ interface RedactionPreviewGroup {
     }
 
     .message-form__highlights ::ng-deep mark {
-      background-color: var(--cog-selected-bg);
+      background-color: var(--cog-shell-highlight);
       color: transparent;
       border-radius: var(--cog-radius-xs);
     }
@@ -1526,18 +1562,14 @@ interface RedactionPreviewGroup {
       font-weight: var(--cog-fw-semibold);
     }
 
-    @media (max-width: 599px) {
-      .message-form__persona {
-        flex-basis: 100%;
-        inline-size: 100%;
-        max-width: none;
-        justify-content: space-between;
-      }
-
-      .message-form__model {
-        flex: 1;
-        min-width: 0;
-      }
+    app-message-options .message-form__persona {
+      min-height: 44px;
+      max-width: none;
+      justify-content: start;
+    }
+    .message-form__controls:has(app-request-preview) {
+      flex-wrap: nowrap;
+      gap: var(--cog-space-025);
     }
 
     .message-form__locked-wrap {
@@ -1600,15 +1632,9 @@ interface RedactionPreviewGroup {
       line-height: var(--cog-lh-caption);
     }
 
-    .message-form__meta,
-    .message-form__security {
-      display: flex;
-      align-items: center;
-      gap: var(--cog-space-100);
-    }
-
     .message-form__meta {
-      justify-content: space-between;
+      display: flex;
+      justify-content: flex-end;
       flex-wrap: wrap;
       color: var(--cog-text-subtlest);
       font-size: var(--cog-fs-caption);
@@ -2093,7 +2119,7 @@ export class MessageFormComponent {
   protected readonly hasDraft = computed(() => this._liveDraft().trim().length > 0);
 
   // Eye toggle: paint the values that will be redacted directly in the composer.
-  readonly highlightRedactions = signal(false);
+  readonly highlightRedactions = signal(true);
   private readonly _highlights =
     viewChild<ElementRef<HTMLElement>>('redactionHighlights');
 
@@ -2106,11 +2132,10 @@ export class MessageFormComponent {
     }
     const text = this._liveDraft() ?? '';
     const deselected = this._redactionDeselected();
-    const detected =
-      this._redactionCandidatesContent() === text
-        ? this.redactionCandidates()
-        : this._redactionService.detect(text);
-    const auto = detected.filter(
+    // Reuse the debounced result. Old offsets can highlight the wrong text
+    // while typing and running detection per keystroke stalls large pastes.
+    if (this._redactionCandidatesContent() !== text) return '';
+    const auto = this.redactionCandidates().filter(
       (candidate) => !deselected.has(candidateKey(candidate)),
     );
     const custom = buildCustomCandidates(text, [
@@ -2170,9 +2195,10 @@ export class MessageFormComponent {
 
   readonly hasRedactionPreview = computed(
     () =>
-      this.redactionCandidates().length > 0 ||
-      this.activeCustomRedactions().length > 0 ||
-      this.rememberedCustomRedactions().length > 0,
+      this.redactionEnabled() &&
+      (this.redactionCandidates().length > 0 ||
+        this.activeCustomRedactions().length > 0 ||
+        this.rememberedCustomRedactions().length > 0),
   );
 
   // How many values (detected-and-selected + manual + remembered) get redacted.
@@ -2246,7 +2272,9 @@ export class MessageFormComponent {
       if (!isPlatformBrowser(this._platformId)) {
         return;
       }
-      const locked = this.isMobile() && this.modelSelectorOpen();
+      if (!this.isMobile()) this.optionsOpen.set(false);
+      const locked =
+        this.isMobile() && (this.optionsOpen() || this.modelSelectorOpen());
       document.body.style.overflow = locked ? 'hidden' : '';
       // Always release the lock on teardown (component destroyed mid-open, e.g.
       // the footer link routes to Settings while the sheet is up) so the next
@@ -2268,6 +2296,7 @@ export class MessageFormComponent {
       const draft = this._redactionDraft() ?? '';
       this._redactionService.revision();
       if (!this._redactionService.enabled() || !draft) {
+        this._redactionRequestSeq++;
         this.redactionCandidates.set([]);
         this._redactionCandidatesContent.set(draft);
         return;
@@ -2283,7 +2312,11 @@ export class MessageFormComponent {
         return;
       }
       void detectForPreview(draft).then((candidates) => {
-        if (seq === this._redactionRequestSeq && draft === this._redactionDraft()) {
+        if (
+          this.redactionEnabled() &&
+          seq === this._redactionRequestSeq &&
+          draft === this._redactionDraft()
+        ) {
           this.redactionCandidates.set(candidates);
           this._redactionCandidatesContent.set(draft);
         }
@@ -2291,6 +2324,14 @@ export class MessageFormComponent {
     });
   }
 
+  readonly optionsOpen = signal(false);
+  protected closeOptions() {
+    if (this.modelSelectorOpen()) return;
+    this.closeToolsMenu();
+    this.closePersonaSwitcher();
+    this.reasoningMenuOpen.set(false);
+    this.optionsOpen.set(false);
+  }
   readonly modelSelectorOpen = signal(false);
   readonly reasoningMenuOpen = signal(false);
 
@@ -2785,7 +2826,7 @@ export class MessageFormComponent {
   }
 
   onComposerEscape(event: Event) {
-    if (!this.isStreaming()) {
+    if (!this.isStreaming() || this.optionsOpen() || this.modelSelectorOpen()) {
       return;
     }
 

@@ -267,7 +267,8 @@
         "rateLimit": "Zu viele Registrierungsversuche. Warte einige Minuten und versuche es erneut.",
         "network": "Cognos ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
         "server": "Dein Konto kann gerade nicht erstellt werden. Bitte versuche es in Kürze erneut."
-      }
+      },
+      "processing": "Cognos und der KI-Anbieter lesen deine Nachricht nach der Schwärzung, um dir zu antworten. Gespeicherte Chats sind verschlüsselt."
     },
     "reset": {
       "backToLogin": "Zurück zur Anmeldung",
@@ -757,7 +758,10 @@
         "cancel": "Weiter bearbeiten"
       },
       "temporaryLabel": "Cognos schreiben · Temporär · Nicht im Verlauf gespeichert · Cognos und der KI-Anbieter lesen deine Nachricht, um zu antworten.",
-      "shortcut": "Mit {{ keys }} senden"
+      "shortcut": "Mit {{ keys }} senden",
+      "options": "Nachrichtenoptionen",
+      "detectionScope": "Für alle neuen Nachrichten",
+      "persona": "Persona"
     },
     "conversation": {
       "drawerTitle": "Navigation",
@@ -1764,7 +1768,7 @@
     "welcome": {
       "eyebrow": "Neuer Chat",
       "title": "Was möchtest du schreiben?",
-      "body": "Wähle einen Einstieg oder überspringe dies und schreibe deine eigene Nachricht.",
+      "body": "Wähle einen Vorschlag oder schreibe deine eigene Nachricht.",
       "import": "Bestehende Chats importieren",
       "privacy": "Datenschutz-Einstellungen prüfen",
       "skip": "Vorerst überspringen",
@@ -1772,17 +1776,17 @@
     },
     "starters": {
       "think": {
-        "title": "Etwas privat durchdenken",
+        "title": "Etwas durchdenken",
         "description": "Gehe eine Entscheidung Frage für Frage durch.",
         "prompt": "Welche Entscheidung steht an?"
       },
       "draft": {
-        "title": "E-Mail schreiben oder verbessern",
+        "title": "E-Mail entwerfen",
         "description": "Frag zu einer Rechnung nach oder beantworte eine Kundenanfrage.",
         "prompt": "Wem schreibst du und was möchtest du sagen?"
       },
       "plan": {
-        "title": "Meine nächsten Schritte planen",
+        "title": "Nächste Schritte planen",
         "description": "Mache aus einem Ziel einen praktischen, realistischen Plan.",
         "prompt": "Was möchtest du bis wann erreichen?"
       }

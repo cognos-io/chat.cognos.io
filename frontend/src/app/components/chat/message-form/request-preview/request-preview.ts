@@ -8,23 +8,34 @@ import { MessageRequest, MessageService } from '@app/services/message.service';
 
 @Component({
   selector: 'app-request-preview',
+  host: { '[class.compact]': 'compact()' },
   imports: [CognosDialogSurfaceComponent, CognosIconComponent, TranslocoModule],
   template: `
     <ng-container *transloco="let t">
       @let title = t(withFiles() ? 'chat.preview.title' : 'chat.preview.message');
-      <span class="request-preview-status" [class.is-off]="!redactionEnabled()">
-        <cog-icon [name]="redactionEnabled() ? 'shield-check' : 'eye'" [size]="15" />
-        {{ t(redactionEnabled() ? 'chat.preview.on' : 'chat.preview.off') }}
-      </span>
-      <button
-        aria-haspopup="dialog"
-        type="button"
-        class="request-preview-action"
-        [disabled]="disabled()"
-        (click)="openPreview(previewDialog)"
-      >
-        {{ title }}
-      </button>
+      @if (!compact() || disabled() || !redactionEnabled()) {
+        <span class="request-preview-status" [class.is-off]="!redactionEnabled()">
+          <cog-icon [name]="redactionEnabled() ? 'shield-check' : 'eye'" [size]="15" />
+          {{ t(redactionEnabled() ? 'chat.preview.on' : 'chat.preview.off') }}
+        </span>
+      }
+      @if (!compact() || !disabled()) {
+        <button
+          aria-haspopup="dialog"
+          type="button"
+          class="request-preview-action"
+          [disabled]="disabled()"
+          (click)="openPreview(previewDialog)"
+        >
+          @if (compact()) {
+            <cog-icon
+              [name]="redactionEnabled() ? 'shield-check' : 'eye'"
+              [size]="16"
+            />
+          }
+          <span>{{ title }}</span>
+        </button>
+      }
       <dialog
         #previewDialog
         class="request-preview"
@@ -80,6 +91,29 @@ import { MessageRequest, MessageService } from '@app/services/message.service';
       justify-content: space-between;
       column-gap: var(--cog-space-100);
       font-size: var(--cog-fs-body-sm);
+    }
+    :host(.compact) {
+      justify-content: center;
+      min-width: 0;
+      flex: 1;
+      line-height: var(--cog-lh-body-sm);
+      text-align: center;
+    }
+    :host(.compact) button {
+      display: inline-flex;
+      gap: var(--cog-space-050);
+      align-items: center;
+      min-height: 44px;
+    }
+    :host(.compact) .is-off + button {
+      padding-inline: var(--cog-space-100);
+    }
+    :host(.compact) .is-off + button span {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
     }
     .request-preview-status {
       display: inline-flex;
@@ -142,6 +176,7 @@ import { MessageRequest, MessageService } from '@app/services/message.service';
   `,
 })
 export class RequestPreview {
+  readonly compact = input(false);
   readonly withFiles = input.required<boolean>();
   readonly redactionEnabled = input.required<boolean>();
   readonly disabled = input.required<boolean>();

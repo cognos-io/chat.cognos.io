@@ -18,7 +18,7 @@ for (const viewport of [
         .toBeInViewport({ ratio: 1, timeout: 1500 });
       await expect
         .soft(page.getByText(/Cognos and the AI provider read your message/i))
-        .toBeInViewport({ ratio: 1, timeout: 1500 });
+        .toHaveCount(0);
       await expect
         .soft(page.getByRole('switch', { name: 'Temporary chat' }))
         .toBeInViewport({ ratio: 1, timeout: 1500 });
@@ -31,14 +31,14 @@ for (const viewport of [
       await expect
         .soft(
           welcome.getByRole('button', {
-            name: /draft or improve|think through|plan my next/i,
+            name: /draft an email|think it through|plan my next/i,
           }),
         )
-        .toHaveCount(1, { timeout: 1000 });
+        .toHaveCount(viewport.height > 540 ? 3 : 1, { timeout: 1000 });
       await expect(
-        welcome.getByRole('button', { name: /draft or improve/i }),
+        welcome.getByRole('button', { name: /draft an email/i }),
       ).toBeInViewport({ ratio: 1 });
-      await welcome.getByRole('button', { name: /draft or improve/i }).click();
+      await welcome.getByRole('button', { name: /draft an email/i }).click();
       await expect(welcome).toBeHidden({ timeout: 1500 });
       await expect(box).toBeFocused();
       await expect(box).toHaveAttribute('placeholder', /Who are you writing to/);

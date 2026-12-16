@@ -267,7 +267,8 @@
         "rateLimit": "Trop de tentatives d’inscription. Attendez quelques minutes, puis réessayez.",
         "network": "Cognos est inaccessible. Vérifiez votre connexion et réessayez.",
         "server": "Votre compte ne peut pas être créé pour le moment. Veuillez réessayer sous peu."
-      }
+      },
+      "processing": "Pour vous répondre, Cognos et le fournisseur d’IA lisent votre message après masquage. Les discussions enregistrées sont chiffrées."
     },
     "reset": {
       "backToLogin": "Retour à la connexion",
@@ -757,7 +758,10 @@
         "cancel": "Continuer la modification"
       },
       "temporaryLabel": "Écrire à Cognos · Temporaire · Hors historique · Cognos et le fournisseur d’IA lisent votre message pour répondre.",
-      "shortcut": "{{ keys }} pour envoyer"
+      "shortcut": "{{ keys }} pour envoyer",
+      "options": "Options du message",
+      "detectionScope": "Pour tous les nouveaux messages",
+      "persona": "Persona"
     },
     "conversation": {
       "drawerTitle": "Navigation",
@@ -1764,7 +1768,7 @@
     "welcome": {
       "eyebrow": "Nouvelle discussion",
       "title": "Que souhaitez-vous écrire ?",
-      "body": "Choisissez un point de départ, ou passez cette étape et écrivez votre propre message.",
+      "body": "Choisissez une suggestion ou rédigez votre propre message.",
       "import": "Importer des Conversations existantes",
       "privacy": "Vérifier les réglages de confidentialité",
       "skip": "Passer pour le moment",
@@ -1772,17 +1776,17 @@
     },
     "starters": {
       "think": {
-        "title": "Réfléchir en privé",
+        "title": "Réfléchir ensemble",
         "description": "Examinez une décision, une question à la fois.",
         "prompt": "Quelle décision devez-vous prendre ?"
       },
       "draft": {
-        "title": "Rédiger ou améliorer un e-mail",
+        "title": "Rédiger un e-mail",
         "description": "Relancez une facture ou répondez à un client.",
         "prompt": "À qui écrivez-vous et que souhaitez-vous dire ?"
       },
       "plan": {
-        "title": "Planifier mes prochaines étapes",
+        "title": "Planifier la suite",
         "description": "Transformez un objectif en plan pratique et réaliste.",
         "prompt": "Quel est votre objectif et pour quand ?"
       }

@@ -136,15 +136,12 @@ import {
                   {{ t('chat.empty.temporaryChat') }}
                 </button>
               }
-              <span class="conversation-detail__disclosure">
-                {{ t('chat.empty.live') }}
-                {{
-                  t(temporary() ? 'chat.empty.outcomeTemp' : 'chat.empty.outcomeSaved')
-                }}
-                @if (temporary()) {
+              @if (temporary()) {
+                <span class="conversation-detail__disclosure">
+                  {{ t('chat.empty.outcomeTemp') }}
                   <strong>{{ t('chat.empty.lockWarning') }}</strong>
-                }
-              </span>
+                </span>
+              }
             </div>
           }
           <app-message-form></app-message-form>

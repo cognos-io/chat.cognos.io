@@ -267,7 +267,8 @@
         "rateLimit": "Too many signup attempts. Wait a few minutes, then try again.",
         "network": "We couldn't reach Cognos. Check your connection and try again.",
         "server": "We couldn't create your account right now. Please try again shortly."
-      }
+      },
+      "processing": "Cognos and the AI provider read your message after redaction to answer you. Saved chats are encrypted."
     },
     "reset": {
       "backToLogin": "Back to log in",
@@ -757,7 +758,10 @@
         "cancel": "Keep editing"
       },
       "temporaryLabel": "Message Cognos · Temporary · Not saved to history · Cognos and the AI provider read your message to reply.",
-      "shortcut": "{{ keys }} to send"
+      "shortcut": "{{ keys }} to send",
+      "options": "Message options",
+      "detectionScope": "For all new messages",
+      "persona": "Persona"
     },
     "conversation": {
       "drawerTitle": "Navigation",
@@ -1764,7 +1768,7 @@
     "welcome": {
       "eyebrow": "New chat",
       "title": "What would you like to write?",
-      "body": "Choose a starting point, or skip this and write your own message.",
+      "body": "Choose a suggestion or write your own message.",
       "import": "Bring existing Conversations",
       "privacy": "Review privacy controls",
       "skip": "Skip for now",
@@ -1772,12 +1776,12 @@
     },
     "starters": {
       "think": {
-        "title": "Think through something privately",
+        "title": "Think it through",
         "description": "Work through a decision one question at a time.",
         "prompt": "What decision are you weighing up?"
       },
       "draft": {
-        "title": "Draft or improve an email",
+        "title": "Draft an email",
         "description": "Follow up on an invoice or reply to a customer.",
         "prompt": "Who are you writing to, and what do you want to say?"
       },

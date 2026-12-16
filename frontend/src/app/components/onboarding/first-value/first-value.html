@@ -26,35 +26,11 @@
       <span class="first-value__starter-icon" aria-hidden="true">
         <cog-icon [name]="icons[starter]" [size]="18" tone="brand" />
       </span>
-      <span class="first-value__starter-copy">
-        <span class="first-value__starter-title">
-          {{ t('adoption.starters.' + starter + '.title') }}
-        </span>
-        <span class="first-value__starter-description">
-          {{ t('adoption.starters.' + starter + '.description') }}
-        </span>
-      </span>
-      <cog-icon name="chevron-right" [size]="18" tone="text-subtle" />
+      <span class="first-value__starter-title"
+        >{{ t('adoption.starters.' + starter + '.title') }}</span
+      >
     </button>
     }
-  </div>
-
-  <div class="first-value__trust">
-    {{ t('adoption.trust.persisted') }}
-    <details class="first-value__details">
-      <summary>{{ t('adoption.trust.learnMore') }}</summary>
-      <p>{{ t('adoption.trust.detail') }}</p>
-    </details>
-  </div>
-
-  <div class="first-value__actions">
-    <a routerLink="/import">{{ t('adoption.welcome.import') }}</a>
-    <a routerLink="/account" fragment="data-processing-heading">
-      {{ t('adoption.welcome.privacy') }}
-    </a>
-    <button type="button" class="first-value__skip" (click)="journey.dismiss()">
-      {{ t('adoption.welcome.skip') }}
-    </button>
   </div>
 </section>
 }

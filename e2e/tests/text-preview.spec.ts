@@ -16,10 +16,12 @@ for (const width of [390, 1280]) {
       await expect(page.getByText('Redaction on', { exact: true })).toBeVisible({
         timeout: 3000,
       });
-      await expect(preview).toBeDisabled();
+      if (width === 390) await expect(preview).toBeHidden();
+      else await expect(preview).toBeDisabled();
       for (const [i, email] of ['lea@example.com', 'jo@example.net'].entries()) {
         const draft = 'Ask ' + email + ' about invoice A-17.';
         await box.fill(draft);
+        await expect(page.locator('form mark')).toHaveText(email);
         await expect(preview).toBeInViewport();
         await preview.press('Enter');
         const dialog = page.getByRole('dialog', { name: 'What the AI sees' });
@@ -48,8 +50,104 @@ test('the preview shows unhidden text when detection is off', async ({ page }) =
   const box = composer(page);
   await expect(page.getByText('Redaction off', { exact: true })).toBeVisible();
   await box.fill('Ask lea@example.com for a reply.');
+  await expect(page.locator('form mark')).toHaveCount(0);
   await page.getByRole('button', { name: 'What the AI sees' }).click();
   const dialog = page.getByRole('dialog', { name: 'What the AI sees' });
   await expect(dialog).toContainText('lea@example.com');
   await expect(dialog).toContainText('Redaction is off');
+});
+
+test('phone options preserve the draft and leave attachments and preview in reach', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await provisionUnlockedAccount(page);
+  const box = composer(page);
+  const draft = 'Call +44 7700 900123 today.';
+  await box.fill(draft);
+  const options = page.getByRole('button', { name: 'Message options' });
+  await expect(options).toBeVisible({ timeout: 2500 });
+  const row = await Promise.all(
+    [
+      options,
+      page.getByTestId('attach-button').locator('button'),
+      page.getByRole('button', { name: 'What the AI sees' }),
+      page.getByRole('button', { name: 'Send', exact: true }),
+    ].map(async (button) => {
+      const rect = (await button.boundingBox())!;
+      return rect.y + rect.height / 2;
+    }),
+  );
+  expect(Math.max(...row) - Math.min(...row)).toBeLessThan(3);
+  await options.click();
+  const sheet = page.getByRole('dialog', { name: 'Message options' });
+  await expect(sheet.getByText('Simple Assistant')).toBeVisible();
+  await expect(sheet.getByText('Tools', { exact: true })).toBeVisible();
+  const model = sheet.getByRole('button', { name: /Gemini/ });
+  await expect(model).toBeVisible();
+  await sheet
+    .getByRole('combobox', { name: /Redact sensitive values/ })
+    .selectOption('off');
+  await expect(sheet.getByText(/Redaction is off/)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(options).toBeFocused();
+  await expect(page.getByText('Redaction off', { exact: true })).toBeVisible();
+  await expect(page.locator('form mark')).toHaveCount(0);
+  await options.click();
+  await expect(sheet.getByRole('combobox')).toHaveValue('off');
+  await sheet
+    .getByRole('combobox', { name: /Redact sensitive values/ })
+    .selectOption('simple');
+  await model.click();
+  await expect(page.locator('app-model-selector')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('app-model-selector')).toBeHidden();
+  await expect(sheet).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(options).toBeFocused();
+  await expect(box).toHaveValue(draft);
+  await expect(page.locator('form mark')).toHaveText('+44 7700 900123');
+});
+
+test('the reply restores the codes that were sent and respects Hide sensitive values', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await provisionUnlockedAccount(page);
+  const box = composer(page);
+  const email = 'lea@example.com';
+  const phone = '+44 7700 900123';
+  const logo = page.getByRole('img', { name: 'Cognos', exact: true }).first();
+  const bird = () => logo.evaluate((el) => getComputedStyle(el).backgroundImage);
+  await box.fill(
+    '[echo] Ask ' + email + ' to call ' + phone + ' about the £420 invoice.',
+  );
+  await expect(page.locator('form mark')).toHaveText([email, phone]);
+  await expect.poll(bird).toContain('#covered');
+  const outgoing = page.waitForRequest(
+    (request) => request.method() === 'POST' && request.url().endsWith('/complete'),
+  );
+  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  const content = (await outgoing).postDataJSON().messages.at(-1).content;
+  expect(content).toMatch(
+    /Ask \[\[PII_EMAIL_[A-Z0-9]+\]\] to call \[\[PII_PHONE_[A-Z0-9]+\]\] about the £420 invoice/,
+  );
+  expect(content).not.toContain(email);
+  expect(content).not.toContain(phone);
+  const reply = page.locator('cog-assistant-message');
+  await expect(reply).toContainText(email);
+  await expect(reply).toContainText(phone);
+  await expect.poll(bird).toContain('#covered');
+  await page.setViewportSize({ width: 320, height: 650 });
+  const menu = page.getByRole('button', { name: 'Conversation menu' });
+  await expect(menu).toBeInViewport({ ratio: 1, timeout: 2200 });
+  await menu.click();
+  await page.getByText('Hide sensitive values', { exact: true }).click();
+  await expect(reply).not.toContainText(email);
+  await expect(reply).not.toContainText(phone);
+  await expect.poll(bird).not.toContain('#covered');
+  await menu.click();
+  await page.getByText('Show sensitive values', { exact: true }).click();
+  await expect(reply).toContainText(email);
+  await expect.poll(bird).toContain('#covered');
 });

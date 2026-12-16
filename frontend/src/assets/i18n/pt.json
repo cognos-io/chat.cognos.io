@@ -267,7 +267,8 @@
         "rateLimit": "Demasiadas tentativas de registo. Aguarda alguns minutos e tenta novamente.",
         "network": "Não foi possível contactar o Cognos. Verifica a ligação e tenta novamente.",
         "server": "Não é possível criar a tua conta agora. Tenta novamente dentro de instantes."
-      }
+      },
+      "processing": "Para te responder, o Cognos e o fornecedor de IA leem a mensagem após a ocultação dos dados. As conversas guardadas são cifradas."
     },
     "reset": {
       "backToLogin": "Voltar ao início de sessão",
@@ -757,7 +758,10 @@
         "cancel": "Continuar a editar"
       },
       "temporaryLabel": "Escreve para o Cognos · Temporária · Não fica no histórico · A Cognos e o fornecedor de IA leem a tua mensagem para responder.",
-      "shortcut": "{{ keys }} para enviar"
+      "shortcut": "{{ keys }} para enviar",
+      "options": "Opções da mensagem",
+      "detectionScope": "Para todas as mensagens novas",
+      "persona": "Perfil"
     },
     "conversation": {
       "drawerTitle": "Navegação",
@@ -1764,7 +1768,7 @@
     "welcome": {
       "eyebrow": "Nova conversa",
       "title": "O que queres escrever?",
-      "body": "Escolhe um ponto de partida ou ignora este passo e escreve a tua própria mensagem.",
+      "body": "Escolhe uma sugestão ou escreve a tua mensagem.",
       "import": "Trazer conversas existentes",
       "privacy": "Rever os controlos de privacidade",
       "skip": "Ignorar por agora",
@@ -1772,17 +1776,17 @@
     },
     "starters": {
       "think": {
-        "title": "Pensar em algo em privado",
+        "title": "Pensar em conjunto",
         "description": "Analisa uma decisão, uma pergunta de cada vez.",
         "prompt": "Que decisão estás a ponderar?"
       },
       "draft": {
-        "title": "Escrever ou melhorar um e-mail",
+        "title": "Escrever um email",
         "description": "Pede informações sobre uma fatura ou responde a um cliente.",
         "prompt": "A quem escreves e o que queres dizer?"
       },
       "plan": {
-        "title": "Planear os meus próximos passos",
+        "title": "Planear os próximos passos",
         "description": "Transforma um objetivo num plano prático e realista.",
         "prompt": "O que queres alcançar e até quando?"
       }
