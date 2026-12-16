@@ -108,6 +108,9 @@ func advance(app core.App, c contract, t Terms) error {
 }
 
 func (p *Payments) Cancel(subject string, cancel bool) error {
+	if p.paused && !cancel {
+		return ErrPaused
+	}
 	c, err := p.contract(subject)
 	if err != nil || c.Due == 0 || p.now().Unix() >= c.Due {
 		return ErrConflict
@@ -401,6 +404,7 @@ type Invoice struct {
 }
 
 type History struct {
+	CollectionPaused bool      `json:"collection_paused"`
 	MinimumSeats     int64     `json:"minimum_seats,omitempty"`
 	ReviewRequired   bool      `json:"review_required"`
 	Invoices         []Invoice `json:"invoices"`
@@ -418,7 +422,7 @@ type History struct {
 }
 
 func (p *Payments) History(subject string) (History, error) {
-	h := History{Invoices: []Invoice{}}
+	h := History{CollectionPaused: p.paused, Invoices: []Invoice{}}
 	if isOrg(subject) {
 		n, err := activeMembers(p.app, subjectID(subject))
 		if err != nil {
@@ -486,6 +490,10 @@ func (p *Payments) History(subject string) (History, error) {
 		if h.Refundable == "" && o.Disputed == 0 && o.ReportedRefund == 0 && o.Refunded == 0 && o.RefundRequested == 0 && p.now().Unix()-o.Paid < 14*86400 {
 			h.Refundable = o.ID
 		}
+	}
+	if p.paused {
+		h.Checkout = ""
+		h.Repair = false
 	}
 	if h.ReviewRequired {
 		h.Repair = false

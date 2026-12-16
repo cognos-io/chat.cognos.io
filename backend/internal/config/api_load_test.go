@@ -45,6 +45,7 @@ func TestMustLoadAPIConfig_ReadsAllProviderEnvVars(t *testing.T) {
 		"COGNOS_INFOMANIAK_PRODUCT_ID":                 "product-id",
 		"COGNOS_REQUESTY_URL":                          "https://requesty.test/",
 		"COGNOS_REQUESTY_API_KEY":                      "requesty-key",
+		"COGNOS_BILLING_PAUSED":                        "true",
 		"COGNOS_BILLING_TRIAL_SEED_RAPPEN":             "500",
 		"COGNOS_REQUESTY_FORCE_DISABLE_ABSENT":         "true",
 		"COGNOS_BILLING_WEB_SEARCH_FLOOR_MICRO_RAPPEN": "12345",
@@ -71,6 +72,9 @@ func TestMustLoadAPIConfig_ReadsAllProviderEnvVars(t *testing.T) {
 		if tc.got != tc.want {
 			t.Errorf("%s = %q, want %q", tc.field, tc.got, tc.want)
 		}
+	}
+	if !cfg.BillingPaused {
+		t.Error("billing pause flag ignored")
 	}
 	if cfg.BillingTrialSeedRappen != 500 {
 		t.Errorf("BillingTrialSeedRappen = %d, want 500", cfg.BillingTrialSeedRappen)

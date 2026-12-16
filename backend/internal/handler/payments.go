@@ -108,6 +108,8 @@ func Payments(app core.App, p *billing.Payments, action string) func(*core.Reque
 			return e.NoContent(404)
 		}
 		switch {
+		case errors.Is(err, billing.ErrPaused):
+			return apis.NewApiError(503, "Payment collection is temporarily paused.", nil)
 		case errors.Is(err, billing.ErrInvalid):
 			return apis.NewBadRequestError("Invalid offer or payment.", nil)
 		case errors.Is(err, billing.ErrConflict):

@@ -329,7 +329,7 @@ func bindAppHooks(
 		var payments *billing.Payments
 		if cfg := params.Config; cfg != nil {
 			var setupErr error
-			payments, setupErr = billing.NewPayments(app, billing.PaymentConfig{Mode: cfg.BillingMode, PublicURL: cfg.BillingPublicURL, MockURL: cfg.BillingMockURL, MollieKey: cfg.MollieAPIKey, GoodVatKey: cfg.GoodVatAPIKey})
+			payments, setupErr = billing.NewPayments(app, billing.PaymentConfig{Mode: cfg.BillingMode, Paused: cfg.BillingPaused, PublicURL: cfg.BillingPublicURL, MockURL: cfg.BillingMockURL, MollieKey: cfg.MollieAPIKey, GoodVatKey: cfg.GoodVatAPIKey})
 			if setupErr != nil {
 				return setupErr
 			}

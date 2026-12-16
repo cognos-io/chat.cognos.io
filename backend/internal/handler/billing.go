@@ -16,13 +16,14 @@ import (
 const defaultBillingTransactionLimit = 50
 
 type billingResponse struct {
-	CheckoutEnabled bool                 `json:"checkout_enabled"`
-	Currency        string               `json:"currency"`
-	Catalogue       [3]billing.Offer     `json:"catalogue"`
-	Entitlements    billing.Entitlements `json:"entitlements"`
-	AllowanceCents  int64                `json:"allowance_cents"`
-	ResetAt         string               `json:"reset_at,omitempty"`
-	PlanType        billing.PlanType     `json:"plan_type"`
+	CheckoutEnabled  bool                 `json:"checkout_enabled"`
+	CollectionPaused bool                 `json:"collection_paused"`
+	Currency         string               `json:"currency"`
+	Catalogue        [3]billing.Offer     `json:"catalogue"`
+	Entitlements     billing.Entitlements `json:"entitlements"`
+	AllowanceCents   int64                `json:"allowance_cents"`
+	ResetAt          string               `json:"reset_at,omitempty"`
+	PlanType         billing.PlanType     `json:"plan_type"`
 	// active | cancels_soon | inactive | trial — drives the dashboard state.
 	Status                string           `json:"status"`
 	Interval              string           `json:"interval,omitempty"`
@@ -86,7 +87,8 @@ func BillingGet(params BillingGetParams) func(e *core.RequestEvent) error {
 		}
 
 		resp := buildBillingResponse(state)
-		resp.CheckoutEnabled = params.Payments != nil
+		resp.CheckoutEnabled = params.Payments.CheckoutEnabled()
+		resp.CollectionPaused = params.Payments.Paused()
 		snapshot, err := params.Payments.Snapshot("account:"+owner.ID, billing.Amounts{AllowanceCents: resp.AllowanceCents})
 		if err != nil {
 			return apis.NewApiError(500, "Cannot load monthly allowance.", nil)
