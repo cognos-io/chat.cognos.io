@@ -67,15 +67,18 @@ export class PersonaService {
   readonly defaultPersona = computed(() => {
     const saved = this._preferences.defaultPersonaId();
     return (
-      this.personaList().find((persona) => persona.id === saved) ?? fallbackPersona
+      this.personaList().find(
+        (persona) => persona.id === saved && !persona.planReadOnly,
+      ) ?? fallbackPersona
     );
   });
 
   readonly selectedPersona = computed(() => {
     const selectedId = this._selectedPersonaId();
     return (
-      this.personaList().find((persona) => persona.id === selectedId) ??
-      this.defaultPersona()
+      this.personaList().find(
+        (persona) => persona.id === selectedId && !persona.planReadOnly,
+      ) ?? this.defaultPersona()
     );
   });
 
@@ -145,7 +148,7 @@ export class PersonaService {
 
   selectPersona(id: string): void {
     const persona = this.personaList().find((candidate) => candidate.id === id);
-    if (persona) {
+    if (persona && !persona.planReadOnly) {
       this._selectedPersonaId.set(id);
       this._preferences.markRecentPersona(id);
     }
@@ -318,7 +321,9 @@ export class PersonaService {
     );
   }
 
-  private decryptPersonaRecord(record: PersonasResponse): Persona {
+  private decryptPersonaRecord(
+    record: PersonasResponse & { plan_read_only?: boolean },
+  ): Persona {
     const userKeyPair = this._vaultService.keyPair();
     if (!userKeyPair) {
       throw new Error('User key pair not found');
@@ -335,6 +340,7 @@ export class PersonaService {
     return Persona.parse({
       id: record.id,
       recordId: record.id,
+      planReadOnly: record.plan_read_only,
       name: data.name,
       description: data.description,
       systemPrompt: data.system_prompt,

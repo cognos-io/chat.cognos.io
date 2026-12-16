@@ -105,7 +105,15 @@ export interface OrgCompletionBillingRestriction {
   adminMessage: string;
 }
 
+export interface PlanSelection {
+  projects: string[];
+  personas: string[];
+}
 export interface PaymentHistory {
+  plan?: string;
+  cap_cents?: number | null;
+  eligible?: PlanSelection;
+  downgrade?: PlanSelection | null;
   collection_paused?: boolean;
   minimum_seats?: number;
   review_required?: boolean;
@@ -130,4 +138,12 @@ export interface PaymentQuote {
   gross: number;
 }
 export type PaymentAction =
-  'quote' | 'checkout' | 'retry' | 'repair' | 'cancel' | 'resume' | 'refund-request';
+  | 'cap'
+  | 'downgrade'
+  | 'quote'
+  | 'checkout'
+  | 'retry'
+  | 'repair'
+  | 'cancel'
+  | 'resume'
+  | 'refund-request';

@@ -2,7 +2,9 @@ import { DatePipe } from '@angular/common';
 import {
   Component,
   DestroyRef,
+  Injector,
   OnChanges,
+  computed,
   inject,
   input,
   output,
@@ -17,9 +19,16 @@ import { TranslocoModule } from '@jsverse/transloco';
 
 import { CognosButtonComponent } from '@cognos/ui-angular';
 
-import { euros } from '@app/billing/pricing';
-import { PaymentAction, PaymentHistory, PaymentQuote } from '@app/interfaces/billing';
+import { euros, offerFor } from '@app/billing/pricing';
+import {
+  PaymentAction,
+  PaymentHistory,
+  PaymentQuote,
+  PlanSelection,
+} from '@app/interfaces/billing';
 import { CognosApiService } from '@app/services/cognos-api.service';
+import { PersonaService } from '@app/services/persona.service';
+import { ProjectService } from '@app/services/project.service';
 
 @Component({
   imports: [TranslocoModule, DatePipe, CognosButtonComponent],
@@ -50,6 +59,50 @@ export class PaymentPanelComponent implements OnChanges {
   protected readonly history = signal<PaymentHistory | null>(null);
   protected readonly sent = signal(false);
   protected readonly euros = euros;
+  private readonly injector = inject(Injector);
+  protected readonly groups = ['projects', 'personas'] as const;
+  protected readonly cap = signal('');
+  protected readonly capCents = computed(() => {
+    const input = this.cap().trim().replace(',', '.');
+    if (!/^\d+(?:\.\d{1,2})?$/.test(input)) return null;
+    const cents = Math.round(Number(input) * 100);
+    return cents <= 1000000000 ? cents : null;
+  });
+  protected readonly chosen = signal<PlanSelection>({ projects: [], personas: [] });
+  protected readonly ready = computed(() => {
+    const eligible = this.history()?.eligible;
+    return (
+      eligible &&
+      this.groups.every(
+        (g) => this.chosen()[g].length === Math.min(3, eligible[g].length),
+      )
+    );
+  });
+  protected readonly personal = offerFor('personal')!;
+  protected name(group: keyof PlanSelection, id: string) {
+    return group === 'projects'
+      ? (this.injector
+          .get(ProjectService)
+          .projects()
+          .find((p) => p.record.id === id)?.decryptedData.name ?? id)
+      : (this.injector
+          .get(PersonaService)
+          .customPersonas()
+          .find((p) => p.id === id)?.name ?? id);
+  }
+  protected toggle(group: keyof PlanSelection, id: string) {
+    this.chosen.update((s) => ({
+      ...s,
+      [group]: s[group].includes(id)
+        ? s[group].filter((x) => x !== id)
+        : [...s[group], id],
+    }));
+  }
+  protected change(action: 'cap' | 'downgrade', data: object) {
+    this.run(this.api.paymentAction(this.orgId(), action, { ...data }), () =>
+      this.refresh(),
+    );
+  }
   readonly historyRefreshed = output<void>();
   private readonly route = inject(ActivatedRoute);
   private revision = 0;
@@ -62,6 +115,8 @@ export class PaymentPanelComponent implements OnChanges {
     this.sent.set(false);
     this.resetQuote();
     this.history.set(null);
+    this.cap.set('');
+    this.chosen.set({ projects: [], personas: [] });
     if (this.manage())
       this.loadHistory(
         this.route.snapshot.queryParamMap.get('payment') === 'pending',
@@ -103,6 +158,20 @@ export class PaymentPanelComponent implements OnChanges {
     this.run(this.api.paymentHistory(this.orgId()), (h) => {
       const settled = this.history()?.pending && (!h.pending || h.review_required);
       this.history.set(h);
+      if (notify || remaining === 30 || settled) {
+        this.cap.set(h.cap_cents == null ? '' : String(h.cap_cents / 100));
+        const eligible = h.eligible;
+        if (eligible) {
+          const initial = (g: keyof PlanSelection) =>
+            eligible[g].length <= 3
+              ? eligible[g]
+              : eligible[g].filter((id) => h.downgrade?.[g].includes(id));
+          this.chosen.set({
+            projects: initial('projects'),
+            personas: initial('personas'),
+          });
+        }
+      }
       if (notify || settled) this.historyRefreshed.emit();
       if ((h.pending || h.documents_pending) && !h.review_required && remaining > 0) {
         this.poll = timer(2500)
@@ -125,7 +194,7 @@ export class PaymentPanelComponent implements OnChanges {
       (q) => this.quote.set(q),
     );
   }
-  protected act(action: Exclude<PaymentAction, 'quote'>) {
+  protected act(action: Exclude<PaymentAction, 'quote' | 'cap' | 'downgrade'>) {
     this.run(
       this.api.paymentAction<{ checkout_url?: string }>(this.orgId(), action, {
         ...(action === 'refund-request'

@@ -22,6 +22,104 @@
         >{{ t(key + (h?.cancelled ? 'resume' : 'cancel')) }}</cog-button
       >
     }
+    @if (h && h.reset && h.plan) {
+      <form
+        (submit)="
+          $event.preventDefault();
+          capCents() !== null && change('cap', { cap_cents: capCents() })
+        "
+      >
+        <h3>{{ t(key + (orgId() ? 'poolCap' : 'personalCap')) }}</h3>
+        <p>{{ t(key + 'capHelp') }}</p>
+        <p role="status">
+          {{
+            h.cap_cents === null || h.cap_cents === undefined
+              ? t(key + 'noCap')
+              : t(key + 'currentCap', { amount: euros(h.cap_cents / 100) })
+          }}
+        </p>
+        <label
+          >{{ t(key + 'capLabel') }}
+          <input
+            #amount
+            inputmode="decimal"
+            required
+            [value]="cap()"
+            (input)="cap.set(amount.value)"
+            [attr.aria-invalid]="cap() && capCents() === null ? 'true' : null"
+          />
+        </label>
+        @if (cap() && capCents() === null) {
+          <p role="alert">{{ t(key + 'capInvalid') }}</p>
+        }
+        <button
+          type="submit"
+          [disabled]="busy() || capCents() === null || capCents() === h.cap_cents"
+        >
+          {{ t(key + 'capSave') }}
+        </button>
+        @if (h.cap_cents !== null && h.cap_cents !== undefined) {
+          <cog-button
+            type="button"
+            [disabled]="busy()"
+            (click)="change('cap', { cap_cents: null })"
+            >{{ t(key + 'capRemove') }}</cog-button
+          >
+        }
+      </form>
+      @if (!orgId() && h.plan === 'pro' && h.eligible && !h.cancelled) {
+        @let date = h.renewal * 1000 | date: 'mediumDate' : 'UTC';
+        @let frozen = busy() || h.pending || !!h.outstanding || !!h.review_required;
+        @if (h.downgrade) {
+          <p role="status">{{ t(key + 'planned', { date }) }}</p>
+          <cog-button
+            [disabled]="frozen"
+            (click)="change('downgrade', { undo: true })"
+            >{{ t(key + 'undo') }}</cog-button
+          >
+        }
+        <details>
+          <summary>{{ t(key + (h.downgrade ? 'modify' : 'switch')) }}</summary>
+          <p>
+            {{
+              t(key + (h.interval === 'annual' ? 'annualChange' : 'monthlyChange'), {
+                date,
+                price: euros(
+                  (h.interval === 'annual'
+                    ? personal.annual_cents
+                    : personal.monthly_cents) / 100
+                ),
+              })
+            }}
+          </p>
+          <p>{{ t(key + 'keepHelp') }}</p>
+          @for (group of groups; track group) {
+            @if (h.eligible[group].length > 3) {
+              <fieldset [disabled]="frozen">
+                <legend>{{ t(key + group) }} ({{ chosen()[group].length }}/3)</legend>
+                @for (id of h.eligible[group]; track id) {
+                  <label
+                    ><input
+                      type="checkbox"
+                      [checked]="chosen()[group].includes(id)"
+                      (change)="toggle(group, id)"
+                      [disabled]="
+                        chosen()[group].length >= 3 && !chosen()[group].includes(id)
+                      "
+                    />{{ name(group, id) }}</label
+                  >
+                }
+              </fieldset>
+            }
+          }
+          <cog-button
+            [disabled]="frozen || !ready()"
+            (click)="change('downgrade', chosen())"
+            >{{ t(key + (h.downgrade ? 'saveChoice' : 'schedule')) }}</cog-button
+          >
+        </details>
+      }
+    }
     @if (h?.repair && !h?.outstanding && !h?.collection_paused) {
       <p role="status">{{ t(key + 'missing') }}</p>
     }

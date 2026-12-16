@@ -527,3 +527,70 @@ test('a collection pause keeps invoices and cancellation available without a new
     }),
   ).toHaveCount(0);
 });
+
+test('a cap can forbid extras or be cleared and an annual downgrade can be undone', async ({
+  page,
+}) => {
+  await seedAuth(page, buildVaultFixture('user_controls', 'controls@example.com'));
+  await page.route(API + '/api/v1/billing', (r) =>
+    r.fulfill({
+      json: {
+        checkout_enabled: true,
+        plan_type: 'pro',
+        status: 'active',
+        interval: 'annual',
+      },
+    }),
+  );
+  await page.route(API + '/api/v1/billing/usage', (r) =>
+    r.fulfill({ json: usageJson }),
+  );
+  const eligible = { projects: ['A', 'B', 'C', 'D'], personas: [] };
+  let cap: number | null = null;
+  let change: typeof eligible | null = null;
+  await page.route(API + '/api/v1/billing/invoices', (r) =>
+    r.fulfill({
+      json: {
+        plan: 'pro',
+        interval: 'annual',
+        reset: 1890000000,
+        renewal: 1900000000,
+        cap_cents: cap,
+        downgrade: change,
+        eligible,
+        invoices: [],
+      },
+    }),
+  );
+  await page.route(API + '/api/v1/billing/cap', (r) => {
+    cap = r.request().postDataJSON().cap_cents;
+    return r.fulfill({ json: { ok: true } });
+  });
+  await page.route(API + '/api/v1/billing/downgrade', (r) => {
+    const data = r.request().postDataJSON();
+    change = data.undo ? null : data;
+    return r.fulfill({ json: { ok: true } });
+  });
+  await page.goto('/account/billing');
+  const input = page.getByLabel('Monthly cap on extra usage (EUR)');
+  for (const [raw, value] of [
+    ['12,75', 1275],
+    ['0', 0],
+  ] as const) {
+    await input.fill(raw);
+    await page.getByRole('button', { name: 'Save cap' }).click();
+    await expect.poll(() => cap).toBe(value);
+    await expect(page.getByRole('button', { name: 'Remove cap' })).toBeEnabled();
+  }
+  await page.getByRole('button', { name: 'Remove cap' }).click();
+  await expect.poll(() => cap).toBeNull();
+  await page.getByText('Switch to Personal').click();
+  const schedule = page.getByRole('button', { name: 'Schedule downgrade' });
+  await expect(schedule).toBeDisabled();
+  for (const name of ['A', 'C', 'D'])
+    await page.getByRole('checkbox', { name, exact: true }).check();
+  await schedule.click();
+  await expect.poll(() => change).toEqual({ projects: ['A', 'C', 'D'], personas: [] });
+  await page.getByRole('button', { name: 'Keep Pro' }).click();
+  await expect.poll(() => change).toBeNull();
+});
