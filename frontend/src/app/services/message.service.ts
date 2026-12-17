@@ -3105,7 +3105,19 @@ export class MessageService {
     }
     const source = { kind: 'message' as const, id: raw.requestId };
     const input = { ...raw, content: raw.content.trim(), reviewed: undefined };
-    const mandatoryEntries: RedactionEntry[] = [];
+    if (rules) input.content = input.content.normalize('NFC');
+    const request =
+      action && action.kind !== 'edit' ? input : await this.redactRequest(input, rules);
+    if (draftOnly) {
+      request.attachmentIds = undefined;
+      request.attachmentContexts = undefined;
+      request.attachmentRedactionEntries = undefined;
+    }
+    // Share pending mappings across the draft and every later source. A retry
+    // or scope change must not mutate the entries of an earlier preview.
+    const entries = (request.redactionEntries ?? []).filter(
+      (e) => !draftOnly || !raw.attachmentRedactionEntries?.includes(e),
+    );
     const mask = (text: string) => {
       if (!rules || !text) return text;
       const normalized = text.normalize('NFC');
@@ -3116,26 +3128,13 @@ export class MessageService {
         normalized,
         matches,
         source,
-        mandatoryEntries,
+        entries,
       );
-      mandatoryEntries.push(...result.newEntries);
+      entries.push(...result.newEntries);
       if (businessMatches(result.redactedText, rules).length)
         throw new Error('Policy unresolved');
       return result.redactedText;
     };
-    if (rules) input.content = input.content.normalize('NFC');
-    const request =
-      action && action.kind !== 'edit' ? input : await this.redactRequest(input, rules);
-    // Retries and personal opt-outs still need the mandatory pass.
-    request.content = mask(request.content);
-    if (draftOnly) {
-      request.attachmentIds = undefined;
-      request.attachmentContexts = undefined;
-      request.attachmentRedactionEntries = undefined;
-    }
-    const entries = [...mandatoryEntries, ...(request.redactionEntries ?? [])].filter(
-      (e) => !draftOnly || !raw.attachmentRedactionEntries?.includes(e),
-    );
     const protect = (text: string) => {
       text = mask(text);
       if (!hidden.length || !text) return text;
@@ -3346,6 +3345,7 @@ export class MessageService {
       instructions,
       candidates,
       source,
+      pending,
     );
     if (pending) pending.push(...newEntries);
     else if (newEntries.length > 0) {

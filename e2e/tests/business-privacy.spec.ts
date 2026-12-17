@@ -54,18 +54,44 @@ test('publish rules locally and review protected Project text on a phone', async
       if (r.url().includes('/complete') && r.method() === 'POST')
         calls.push(r.postData() ?? '');
     });
-    await composer(page).fill('Ask Fictional Orchard about WO-987654.');
+    await composer(page).fill('[echo] Ask Fictional Orchard about WO-987654.');
+    await expect(
+      page.getByRole('button', { name: 'Review', exact: true }),
+    ).toBeEnabled();
+    await expect(page.getByText(/Required by your organisation/)).toBeVisible();
+    await page.getByRole('button', { name: 'Attach file', exact: true }).click();
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Upload file', exact: true }).click();
+    // The second reference appears only in file context, after the draft pass.
+    await (
+      await chooser
+    ).setFiles({
+      name: 'order.md',
+      mimeType: 'text/markdown',
+      buffer: Buffer.from('Compare WO-123001 with WO-987654.'),
+    });
+    await expect(page.getByTestId('attachment-chip')).toContainText('Text checked');
     await page.getByRole('button', { name: 'Review', exact: true }).click();
     const modal = page.getByRole('dialog', { name: 'Review before sending' });
     await expect(modal.getByTestId('draft-text')).toContainText('[[PII_');
+    await expect(modal.getByTestId('file-text')).toContainText('[[PII_');
+    await expect(modal.getByTestId('file-text')).not.toContainText('WO-');
     await expect(modal.getByLabel('Review every message')).toBeDisabled();
     expect(calls).toHaveLength(0);
     await modal.getByRole('button', { name: 'Send', exact: true }).click();
-    await expect(
-      page.getByText('Mocked assistant reply', { exact: true }),
-    ).toBeVisible();
+    const restored = page.getByText('WO-123001', { exact: true }).first();
+    await expect(restored).toBeVisible();
     expect(calls).toHaveLength(2);
-    expect(calls.join('')).not.toMatch(/Orchard|987654/);
+    expect(calls.join('')).not.toMatch(/Orchard|987654|123001/);
+    const sent = JSON.parse(calls[1]);
+    const token = sent.messages
+      .at(-1)
+      .content.match(/\[\[PII_[^\]]+\]\]/g)
+      .at(-1);
+    expect(sent.attachment_contexts[0].text_context).toContain(token);
+    await page.reload();
+    await expect(restored).toBeVisible();
+    await expect(page.locator('body')).not.toContainText('[[PII_CUSTOM_');
   } finally {
     await api.dispose();
   }
