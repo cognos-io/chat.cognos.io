@@ -1,8 +1,12 @@
 package handler
 
 import (
+	"encoding/json"
 	"net/http"
+	"slices"
+	"strconv"
 	"strings"
+	"time"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/apis"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -12,71 +16,127 @@ import (
 )
 
 type updateOrgPoliciesRequest struct {
-	PolicyPrivacyTier   *string `json:"policy_privacy_tier,omitempty"`
-	PolicyRetentionDays *int    `json:"policy_retention_days,omitempty"`
-	PolicyMFARequired   *bool   `json:"policy_mfa_required,omitempty"`
+	Revision            *int            `json:"policy_revision"`
+	Routes              json.RawMessage `json:"policy_routes"`
+	Contract            *bool           `json:"policy_contract"`
+	Review              *bool           `json:"policy_review"`
+	ConfirmBlock        bool            `json:"confirm_block"`
+	PolicyPrivacyTier   *string         `json:"policy_privacy_tier,omitempty"`
+	PolicyRetentionDays *int            `json:"policy_retention_days,omitempty"`
+	PolicyMFARequired   *bool           `json:"policy_mfa_required,omitempty"`
 }
 
 // OrganisationPoliciesUpdate handles PATCH /api/v1/orgs/{orgID}/policies.
 // Only owners and admins may modify policy settings.
-func OrganisationPoliciesUpdate(app core.App) func(e *core.RequestEvent) error {
+func OrganisationPoliciesUpdate(app core.App, service catalogue.Service) func(e *core.RequestEvent) error {
 	return func(e *core.RequestEvent) error {
-		org, role, err := memberOrganisationOr404(app, e)
+		var response organisationResponse
+		err := app.RunInTransaction(func(tx core.App) error {
+			org, role, err := memberOrganisationOr404(tx, e)
+			if err != nil {
+				return err
+			}
+			if !role.CanManage() {
+				return apis.NewForbiddenError("Only organisation owners and admins can update policies", nil)
+			}
+
+			var req updateOrgPoliciesRequest
+			if err := e.BindBody(&req); err != nil {
+				return apis.NewBadRequestError("Failed to read request data", err)
+			}
+
+			record, err := tx.FindRecordById("organisations", org.ID)
+			if err != nil {
+				return apis.NewNotFoundError("Organisation not found", err)
+			}
+
+			if req.PolicyPrivacyTier != nil {
+				tier := strings.TrimSpace(*req.PolicyPrivacyTier)
+				if tier != "" && tier != "ch_only" && tier != "eu" && tier != "global" {
+					return apis.NewBadRequestError("Invalid privacy tier", nil)
+				}
+				record.Set("policy_privacy_tier", tier)
+			}
+			if req.PolicyRetentionDays != nil {
+				if *req.PolicyRetentionDays < 0 {
+					return apis.NewBadRequestError("Retention days cannot be negative", nil)
+				}
+				record.Set("policy_retention_days", *req.PolicyRetentionDays)
+			}
+			if req.PolicyMFARequired != nil {
+				record.Set("policy_mfa_required", *req.PolicyMFARequired)
+			}
+
+			p := org.Policy
+			if !p.Valid() || (req.Revision == nil && (p.Revision != 0 || req.Routes != nil || req.Contract != nil || req.Review != nil)) || (req.Revision != nil && *req.Revision != p.Revision) {
+				return apis.NewApiError(409, "ORG_POLICY_STALE", nil)
+			}
+			if req.Routes != nil && json.Unmarshal(req.Routes, &p.Routes) != nil {
+				return apis.NewBadRequestError("Invalid routes", nil)
+			}
+			if req.Contract != nil {
+				p.Contract = *req.Contract
+			}
+			if req.Review != nil {
+				p.Review = *req.Review
+			}
+			if !p.Valid() {
+				return apis.NewBadRequestError("Invalid routes", nil)
+			}
+			if req.Revision != nil {
+				models, err := service.ActiveModels(e.Request.Context())
+				if err != nil {
+					return apis.NewApiError(503, "Catalogue unavailable", nil)
+				}
+				eligible := false
+				for _, m := range models {
+					if m.IsActive && m.SupportsTextCompletion && allowsRoute(p, record.GetString("policy_privacy_tier"), m) {
+						eligible = true
+					}
+				}
+				if !eligible && !req.ConfirmBlock {
+					return apis.NewBadRequestError("ORG_POLICY_CONFIRM_BLOCK", nil)
+				}
+			}
+			p.Revision++
+			raw, _ := json.Marshal(p)
+			record.Set("policy_revision", p.Revision)
+			record.Set("dispatch_policy", string(raw))
+			if err := tx.Save(record); err != nil {
+				return organisationWriteError("Failed to update organisation policies", err)
+			}
+
+			collection, err := tx.FindCollectionByNameOrId(organisations.AuditCollectionName)
+			if err != nil {
+				return err
+			}
+			row := core.NewRecord(collection)
+			row.Set("organisation", org.ID)
+			row.Set("actor", auth.ExtractUser(e).ID)
+			row.Set("action", organisations.AuditPoliciesUpdated)
+			row.Set("target", org.ID+":"+strconv.Itoa(p.Revision))
+			if err := tx.Save(row); err != nil {
+				return err
+			}
+			response = organisationToResponse(organisationFromRecord(record), role)
+			return nil
+		})
 		if err != nil {
 			return err
 		}
-		if !role.CanManage() {
-			return apis.NewForbiddenError("Only organisation owners and admins can update policies", nil)
-		}
-
-		var req updateOrgPoliciesRequest
-		if err := e.BindBody(&req); err != nil {
-			return apis.NewBadRequestError("Failed to read request data", err)
-		}
-
-		record, err := app.FindRecordById("organisations", org.ID)
-		if err != nil {
-			return apis.NewNotFoundError("Organisation not found", err)
-		}
-
-		if req.PolicyPrivacyTier != nil {
-			tier := strings.TrimSpace(*req.PolicyPrivacyTier)
-			if tier != "" && tier != "ch_only" && tier != "eu" && tier != "global" {
-				return apis.NewBadRequestError("Invalid privacy tier", nil)
-			}
-			record.Set("policy_privacy_tier", tier)
-		}
-		if req.PolicyRetentionDays != nil {
-			if *req.PolicyRetentionDays < 0 {
-				return apis.NewBadRequestError("Retention days cannot be negative", nil)
-			}
-			record.Set("policy_retention_days", *req.PolicyRetentionDays)
-		}
-		if req.PolicyMFARequired != nil {
-			record.Set("policy_mfa_required", *req.PolicyMFARequired)
-		}
-
-		if err := app.Save(record); err != nil {
-			return organisationWriteError("Failed to update organisation policies", err)
-		}
-
-		if caller := auth.ExtractUser(e); caller != nil {
-			organisations.RecordAudit(app, org.ID, caller.ID, organisations.AuditPoliciesUpdated, "")
-		}
-
-		return e.JSON(http.StatusOK, organisationToResponse(organisationFromRecord(record), role))
+		return e.JSON(http.StatusOK, response)
 	}
 }
 
 // organisationFromRecord builds an Organisation from a PocketBase record.
 func organisationFromRecord(record *core.Record) organisations.Organisation {
 	return organisations.Organisation{
-		ID:                  record.Id,
-		Name:                record.GetString("name"),
-		OwnerID:             record.GetString("owner"),
-		Created:             record.GetString("created"),
-		Updated:             record.GetString("updated"),
-		PolicyPrivacyTier:   record.GetString("policy_privacy_tier"),
+		ID:      record.Id,
+		Name:    record.GetString("name"),
+		OwnerID: record.GetString("owner"),
+		Created: record.GetString("created"),
+		Updated: record.GetString("updated"),
+		Policy:  organisations.ReadPolicy(record), PolicyPrivacyTier: record.GetString("policy_privacy_tier"),
 		PolicyRetentionDays: record.GetInt("policy_retention_days"),
 		PolicyMFARequired:   record.GetBool("policy_mfa_required"),
 	}
@@ -106,19 +166,7 @@ func requireOrgMFA(app core.App, orgID, userID string) error {
 	return nil
 }
 
-// orgPrivacyCeiling returns the organisation's privacy tier ceiling when set.
-// An empty org tier means no ceiling applies.
-func orgPrivacyCeiling(app core.App, orgID string) (catalogue.PrivacyTier, bool) {
-	if orgID == "" {
-		return "", false
-	}
-	org, err := app.FindRecordById("organisations", orgID)
-	if err != nil {
-		return "", false
-	}
-	tier := org.GetString("policy_privacy_tier")
-	if tier == "" {
-		return "", false
-	}
-	return catalogue.NormalizePrivacyTier(tier), true
+func allowsRoute(p organisations.Policy, tier string, m catalogue.Model) bool {
+	return p.Valid() && (tier == "" || catalogue.IsEligibleForTier(catalogue.NormalizePrivacyTier(tier), m.PrivacyTier)) &&
+		(p.Routes == nil || slices.Contains(p.Routes, m.RouteID())) && (!p.Contract || m.ContractCurrent(time.Now()))
 }

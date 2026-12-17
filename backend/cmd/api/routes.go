@@ -496,7 +496,7 @@ func addPocketBaseRoutes(
 
 	e.Router.PATCH(
 		"/api/v1/orgs/{orgID}/policies",
-		handler.OrganisationPoliciesUpdate(app),
+		handler.OrganisationPoliciesUpdate(app, catalogueService),
 	).Bind(
 		apis.RequireAuth(),
 		rateLimiterMiddleware(app),

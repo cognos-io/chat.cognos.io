@@ -493,7 +493,7 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 		billingConversationID := ""
 
 		var conversation chat.Conversation
-		if shouldPersist {
+		if conversationID != "" {
 			if params.App != nil {
 				// Authorise the caller against the conversation BEFORE we
 				// reveal whether the conversation exists. A non-participant
@@ -534,6 +534,14 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 			}
 		}
 
+		op := operation{search: req.WebSearch != nil && *req.WebSearch, files: len(req.AttachmentContexts)+len(req.AttachmentIDs) > 0, history: len(req.Messages) > 1 || req.ContextSummary != "" || regenerate}
+		policy, err := dispatchPolicy(params.App, params.CatalogueService, owner.ID, conversationID, model, op)
+		if err != nil {
+			return err
+		}
+		if policy.Review {
+			return apis.NewForbiddenError("ORG_POLICY_REVIEW", nil)
+		}
 		var billingState *billing.State
 		// billingSubject is who the request settles against: the caller
 		// personally, or — when the conversation lives in an org-owned
@@ -602,37 +610,6 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 				}
 				defer hold.Release()
 				billingState = &state
-			}
-		}
-
-		// Org-project policy gates: MFA and privacy-tier ceiling. They run
-		// after conversation access is confirmed (no existence leak) and only
-		// on org-billed paths; personal conversations are untouched.
-		if billingConversationID != "" && params.App != nil {
-			projectID := ""
-			if convRecord, convErr := params.App.FindRecordById("conversations", billingConversationID); convErr == nil {
-				projectID = convRecord.GetString("project")
-			}
-			project, projErr := (*core.Record)(nil), error(nil)
-			if projectID != "" {
-				project, projErr = params.App.FindRecordById("projects", projectID)
-			}
-			if projErr == nil && project != nil {
-				if orgID := project.GetString("organisation"); orgID != "" {
-					if err := requireOrgMFA(params.App, orgID, owner.ID); err != nil {
-						return err
-					}
-					if orgTier, ok := orgPrivacyCeiling(params.App, orgID); ok {
-						userTier := catalogue.NormalizePrivacyTier(e.Auth.GetString("privacy_tier"))
-						effectiveTier := mostRestrictiveTier(userTier, orgTier)
-						if !catalogue.IsEligibleForTier(effectiveTier, model.PrivacyTier) {
-							return e.JSON(http.StatusForbidden, CompleteBillingRestriction{
-								Error:   "ORG_PRIVACY_TIER",
-								Message: "This model is not available under the organisation's privacy tier ceiling.",
-							})
-						}
-					}
-				}
 			}
 		}
 
@@ -742,6 +719,12 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 			WebSearch:          enableWebSearch,
 		}
 
+		if err := policy.recheck(params.App, params.CatalogueService, model, op); err != nil {
+			if userMessageRecord != nil {
+				_ = params.MessageRepo.DeleteMessage(userMessageRecord.Id)
+			}
+			return err
+		}
 		gatewayResp, clientDisconnected, _, err := streamGatewayCompletion(e, params, gatewayReq, owner.ID, req.RequestID)
 		if err != nil {
 			if userMessageRecord != nil {

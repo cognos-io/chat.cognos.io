@@ -962,3 +962,68 @@ test('Business checkout respects active members at quote, checkout and invitatio
     await Promise.all([owner, member, extra].map((u) => u.api.dispose()));
   }
 });
+
+test('policy publication is revision checked and blocks even non-persisting sends', async () => {
+  const owner = await provisionApiUser();
+  const outsider = await provisionApiUser();
+  try {
+    const { id } = await (
+      await owner.api.post('/api/v1/orgs', { data: { name: 'Synthetic policy' } })
+    ).json();
+    await upsertOrgBilling(id, { planType: 'business', seats: 1 });
+    const path = '/api/v1/orgs/' + id + '/policies';
+    const data = { policy_revision: 0, policy_routes: [], confirm_block: true };
+    expect((await outsider.api.patch(path, { data })).status()).toBe(404);
+    expect(
+      (
+        await owner.api.patch(path, { data: { ...data, confirm_block: false } })
+      ).status(),
+    ).toBe(400);
+    const writes = await Promise.all([
+      owner.api.patch(path, { data }),
+      owner.api.patch(path, { data }),
+    ]);
+    expect(writes.map((r) => r.status()).sort()).toEqual([200, 409]);
+    expect(await (await owner.api.get('/api/v1/orgs/' + id)).json()).toMatchObject({
+      policy_revision: 1,
+      policy_routes: [],
+    });
+    const project = await (
+      await owner.api.post('/api/v1/projects', {
+        data: {
+          data: randomBase64(48),
+          wrapped_project_key: sealedFixture('key'),
+          organisation: id,
+        },
+      })
+    ).json();
+    const chat = await (
+      await owner.api.post('/api/v1/projects/' + project.id + '/conversations', {
+        data: {
+          data: conversationDataFixture('Test'),
+          public_key: generateKeyPair().publicKey,
+          wrapped_conversation_secret_key: randomBase64(48),
+        },
+      })
+    ).json();
+    for (const persist of [true, false]) {
+      const res = await owner.api.post(
+        '/api/v1/conversations/' + chat.id + '/complete',
+        {
+          data: {
+            model_id: 'llama-3-3-infomaniak',
+            persona_id: 'cognos:simple-assistant',
+            system_prompt: 'Test',
+            messages: [{ role: 'user', content: 'Test' }],
+            persist,
+          },
+        },
+      );
+      expect(res.status()).toBe(403);
+      expect(await res.text()).toContain('ORG_POLICY');
+    }
+  } finally {
+    await owner.api.dispose();
+    await outsider.api.dispose();
+  }
+});
