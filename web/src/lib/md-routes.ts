@@ -353,7 +353,7 @@ function workflowRoute(flow: Workflow): MdRoute {
           ]),
         ),
         ...page.questions.map(({ question, answer }) => mdSection(2, question, answer)),
-        t('workflows.processing'),
+        mdSection(2, t('workflows.provider'), t('workflows.processing')),
         '[' + t('checks.title') + '](' + absoluteUrl('/trust', lang) + ')',
         pricing(t, lang, flow.key),
       ]);

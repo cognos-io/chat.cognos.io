@@ -438,8 +438,8 @@ h2.sec-h {
 .hero h1 {
   font-size: clamp(
     var(--cog-space-500),
-    5.4vw,
-    calc(var(--cog-space-800) + var(--cog-space-100))
+    4.6vw,
+    calc(var(--cog-space-800) - var(--cog-space-050))
   );
   line-height: 1;
   letter-spacing: var(--cog-shell-tracking);
@@ -470,6 +470,13 @@ h2.sec-h {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'intro' 'actions' 'preview';
     padding-block: var(--cog-space-300) var(--cog-space-400);
+  }
+  .hero h1 {
+    font-size: clamp(
+      calc(var(--cog-fs-h-lg) + var(--cog-space-100)),
+      9.7vw,
+      var(--cog-space-500)
+    );
   }
   .hero__intro p {
     margin-top: var(--cog-space-150);
@@ -632,6 +639,22 @@ h2.sec-h {
       calc(var(--cog-space-800) + var(--cog-space-600))
     )
     0;
+}
+.campaign-hero {
+  padding-block: clamp(var(--cog-space-300), 5vw, var(--cog-space-800));
+}
+.campaign-hero .text-page__title {
+  font-size: clamp(
+    calc(var(--cog-fs-h-lg) + var(--cog-space-100)),
+    3.6vw,
+    var(--cog-space-600)
+  );
+}
+@media (max-width: 40rem) {
+  .business-page .text-page__hero,
+  .text-page__hero:has(.entry-action) {
+    padding-block: var(--cog-space-300);
+  }
 }
 .text-page__hero-copy {
   max-width: 680px;
@@ -798,7 +821,7 @@ h2.sec-h {
   color: var(--ink);
   font-weight: var(--cog-fw-semibold);
 }
-.text-page__body :where(a) {
+.text-page__body :where(a:not(.btn)) {
   color: var(--brand-deep);
   font-weight: var(--cog-fw-medium);
   text-decoration: underline;

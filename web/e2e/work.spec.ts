@@ -41,10 +41,9 @@ test('a visitor can check live processing and follow-up scope without signing in
   await expect(demo.getByText(/Just this draft/)).toBeHidden();
   await demo.getByText('What gets sent and to whom?').press('Enter');
   await expect(demo.getByText(/Just this draft/)).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Try Cognos' }).first()).toHaveAttribute(
-    'href',
-    /register/,
-  );
+  await expect(
+    page.getByRole('link', { name: 'Create an account' }).first(),
+  ).toHaveAttribute('href', /register/);
   await expect(page.locator('.hero')).toContainText('No card');
 });
 

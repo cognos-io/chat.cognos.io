@@ -17,12 +17,12 @@ for (const locale of ['', '/de', '/fr', '/it', '/es', '/pt']) {
       const main = page.getByRole('main');
       await expect(main.getByRole('heading', { level: 1 })).toBeVisible();
       await expect(main.getByRole('figure')).toContainText('500');
-      const access = main.locator('details');
+      const access = main.locator('details').first();
       await access.locator('summary').press('Enter');
       await expect(access.locator('p').first()).toBeVisible();
-      await expect(
-        main.locator('a[href="' + locale + '/business#pilot"]'),
-      ).toBeVisible();
+      await expect(main.locator('a[href="' + locale + '/business#pilot"]')).toHaveCount(
+        2,
+      );
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBeLessThanOrEqual(320);

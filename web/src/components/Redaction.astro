@@ -57,68 +57,72 @@ const chWidth = (p: Part) => `${Math.max((p.v ?? '').length, (p.tok ?? '').lengt
       </div>
     </div>
 
-    <div class="sec-head reveal">
-      <span class="eyebrow text-brand">{t('redaction.eyebrow')}</span>
-      <h2 class="sec-h">{t('redaction.title')}</h2>
-      <p>{t('redaction.lead')}</p>
-    </div>
+    <details>
+      <summary>{t('redaction.title')}</summary>
+      <p class="lead-copy">{t('redaction.lead')}</p>
 
-    <!-- Drag to compare the two copies of the letter. -->
-    <div class="rs reveal" data-redact-slider>
-      <div class="rs-win">
-        <div class="winbar">
-          <i class="winbar__dot--close"></i><i class="winbar__dot--minimise"></i><i
-            class="winbar__dot--maximise"></i>
-          <span class="lbl"><Icon name="FileText" size={12} /> {t('redaction.docName')}</span>
+      <!-- Drag to compare the two copies of the letter. -->
+      <div class="rs" data-redact-slider>
+        <div class="rs-win">
+          <div class="winbar">
+            <i class="winbar__dot--close"></i><i class="winbar__dot--minimise"></i><i
+              class="winbar__dot--maximise"></i>
+            <span class="lbl"><Icon name="FileText" size={12} /> {t('redaction.docName')}</span>
+          </div>
+
+          <div class="rs-stage" style={`--pos:52%`}>
+            <span class="rs-tag rs-tag--you"><Icon name="Eye" size={13} /> {t('redaction.you')}</span>
+            <span class="rs-tag rs-tag--ai"><Icon name="Bot" size={13} /> {t('redaction.ai')}</span>
+
+            <!-- Base layer: what the AI sees (placeholders) -->
+            <pre class="rs-layer rs-ai" aria-hidden="true">{
+              letter.map((p) =>
+                p.tok ? <span class="tok" style={`width:${chWidth(p)}`}>{p.tok}</span> : p.text,
+              )
+            }</pre>
+
+            <!-- Overlay: what you see (originals), clipped to the left of the divider -->
+            <pre class="rs-layer rs-you">{
+              letter.map((p) =>
+                p.v ? <span class="val" style={`width:${chWidth(p)}`}>{p.v}</span> : p.text,
+              )
+            }</pre>
+
+            <div class="rs-divider" aria-hidden="true"></div>
+            <button
+              type="button"
+              class="rs-handle"
+              role="slider"
+              tabindex="0"
+              aria-label={t('redaction.drag')}
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="52"
+            >
+              <Icon name="ChevronLeft" size={15} /><Icon name="ChevronRight" size={15} />
+            </button>
+          </div>
         </div>
-
-        <div class="rs-stage" style={`--pos:52%`}>
-          <span class="rs-tag rs-tag--you"><Icon name="Eye" size={13} /> {t('redaction.you')}</span>
-          <span class="rs-tag rs-tag--ai"><Icon name="Bot" size={13} /> {t('redaction.ai')}</span>
-
-          <!-- Base layer: what the AI sees (placeholders) -->
-          <pre class="rs-layer rs-ai" aria-hidden="true">{
-            letter.map((p) =>
-              p.tok ? <span class="tok" style={`width:${chWidth(p)}`}>{p.tok}</span> : p.text,
-            )
-          }</pre>
-
-          <!-- Overlay: what you see (originals), clipped to the left of the divider -->
-          <pre class="rs-layer rs-you">{
-            letter.map((p) =>
-              p.v ? <span class="val" style={`width:${chWidth(p)}`}>{p.v}</span> : p.text,
-            )
-          }</pre>
-
-          <div class="rs-divider" aria-hidden="true"></div>
-          <button
-            type="button"
-            class="rs-handle"
-            role="slider"
-            tabindex="0"
-            aria-label={t('redaction.drag')}
-            aria-valuemin="0"
-            aria-valuemax="100"
-            aria-valuenow="52"
-          >
-            <Icon name="ChevronLeft" size={15} /><Icon name="ChevronRight" size={15} />
-          </button>
-        </div>
+        <p class="rs-hint mono"><Icon name="MoveHorizontal" size={13} /> {t('redaction.drag')}</p>
       </div>
-      <p class="rs-hint mono"><Icon name="MoveHorizontal" size={13} /> {t('redaction.drag')}</p>
-    </div>
 
-    <a
-      class="btn btn-primary mt-200"
-      href={signUpUrl('redaction')}
-      data-track="cta_click"
-      data-track-location="redaction"
-      data-track-target="signup"
-    >
-      <Icon name="Lock" size={17} /> {t('redaction.cta')}
-    </a>
+      <a
+        class="btn btn-primary mt-200"
+        href={signUpUrl('redaction')}
+        data-track="cta_click"
+        data-track-location="redaction"
+        data-track-target="signup"
+      >
+        <Icon name="Lock" size={17} /> {t('redaction.cta')}
+      </a>
+    </details>
   </div>
 </section>
+<style>
+  .exchange { margin-bottom: var(--cog-space-300); }
+  summary { cursor: pointer; font-weight: var(--cog-fw-semibold); padding-block: var(--cog-space-150); }
+  .lead-copy { max-width: 68ch; }
+</style>
 
 <script>
   // Drag or use the arrow keys to compare the two copies of the letter.

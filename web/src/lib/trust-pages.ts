@@ -227,16 +227,16 @@ export function trustPage(path: string, t: Translator): TrustPage {
     return {
       title: 'Cognos vs ' + name + ' | ' + tr('privacy'),
       heading: 'Cognos vs ' + name,
-      lead: tr(id + '.title'),
+      lead: tr(id + '.lead'),
       sections: [
         { title: tr(id + '.task'), body: tr(id + '.example') },
-        { title: tr('keys'), body: tr('difference') + ' ' + tr('storage') },
+        { title: name, body: tr(id + '.title'), links: comparisonSources[id] },
+        { title: tr('keys'), body: tr('storage') },
         {
           title: tr('models'),
           body: tr('processing') + ' ' + tr('region') + ' ' + tr('providers'),
         },
         { title: tr('agents.title'), body: tr(id + '.body') + ' ' + tr('agents.body') },
-        { title: tr('sources'), body: name, links: comparisonSources[id] },
       ],
     };
   }

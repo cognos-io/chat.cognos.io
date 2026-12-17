@@ -14,6 +14,7 @@ export function workflowPath(flow: Workflow) {
 }
 
 interface WorkflowCopy {
+  kicker: string;
   label: string;
   title: string;
   description: string;

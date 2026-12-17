@@ -6,24 +6,26 @@ import { businessPilot } from '../lib/business-pilot';
 import { continuityPath as path } from '../lib/workflows';
 import Footer from './Footer.astro';
 import Icon from './Icon.astro';
-import Navbar from './Navbar.astro';
+import CampaignHeader from './CampaignHeader.astro';
+import EntryAction from './EntryAction.astro';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const pilot = businessPilot(t, lang);
-const business = localizedPath(lang, '/business');
+const offer = { href: localizedPath(lang, '/business') + '#pilot', short: pilot.short };
 ---
 
 <BaseLayout lang={lang} path={path} title={t('continuity.title') + ' | Cognos'} description={t('continuity.description')}>
-  <Navbar t={t} lang={lang} path={path} />
+  <CampaignHeader t={t} lang={lang} />
   <main id="main-content">
-    <header class="text-page__hero">
+    <header class="text-page__hero campaign-hero">
       <div class="wrap pair">
         <div>
-          <a class="back" href={business}><Icon name="ArrowLeft" size={16} />{t('nav.business')}</a>
+          <span class="eyebrow">{t('continuity.kicker')}</span>
           <h1 class="text-page__title">{t('continuity.heading')}</h1>
           <p class="text-page__lead">{t('continuity.lead')}</p>
+          <EntryAction t={t} pilot={offer} />
         </div>
         <figure>
           <figcaption>
@@ -55,14 +57,11 @@ const business = localizedPath(lang, '/business');
         </details>
       </div>
       <div class="pilot">
-        <a class="btn btn-primary btn-lg" href={business + '#pilot'}>
-          {t('continuity.cta')} <Icon name="ArrowRight" size={18} />
-        </a>
-        <p>{pilot.short}</p>
+        <EntryAction t={t} pilot={offer} />
       </div>
     </section>
   </main>
-  <Footer t={t} lang={lang} path={path} />
+  <Footer t={t} lang={lang} path={path} compact />
 </BaseLayout>
 
 <style>
@@ -111,7 +110,6 @@ const business = localizedPath(lang, '/business');
   .exercise { padding-block: clamp(var(--cog-space-400), 5vw, var(--cog-space-800)); }
   .exercise p { margin: var(--cog-space-100) 0; }
   summary { cursor: pointer; font-weight: var(--cog-fw-semibold); padding-block: var(--cog-space-100); }
-  .pilot { justify-self: center; text-align: center; }
-  .pilot a { white-space: normal; max-width: 100%; }
+  .pilot { justify-self: center; }
   main :focus-visible { outline: var(--cog-space-025) solid var(--ink); outline-offset: var(--cog-space-050); }
 </style>

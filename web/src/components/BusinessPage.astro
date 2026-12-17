@@ -50,8 +50,8 @@ const sizes = t.raw<string[]>(`${base}.form.sizes`);
           <p class="text-page__lead">{t(`${base}.lead`)}</p>
           <div class="business-actions">
             <a href={signUpUrl('cta_business') + '&plan=business'} class="btn btn-primary">{pilot.setup}</a>
-            <a href="#pilot" class="btn btn-outline">{pilot.request}</a>
-            <a href={localizedPath(lang, '/trust')} class="btn">{t('checks.routes')} <Icon name="ArrowRight" size={16} /></a>
+            <a href="#pilot" class="roadmap-link">{t('continuity.cta')} <Icon name="ArrowDown" size={16} /></a>
+            <a href={localizedPath(lang, '/trust')} class="roadmap-link">{t('checks.routes')} <Icon name="ArrowRight" size={16} /></a>
           </div>
         </div>
       </div>
@@ -142,15 +142,15 @@ const sizes = t.raw<string[]>(`${base}.form.sizes`);
             }
           </ul>
 
-          <dl class="contact-facts">
+          <div class="contact-facts">
             <div class="contact-fact">
               <span class="contact-fact__icon"><Icon name="Users" size={18} /></span>
-              <div>
+              <dl>
                 <dt>{t(`${base}.pricing.title`)}</dt>
                 <dd>{t(`${base}.pricing.body`)}</dd>
-              </div>
+              </dl>
             </div>
-          </dl>
+          </div>
         </div>
 
         <aside id="contact" class="contact-form-card reveal">
@@ -158,12 +158,12 @@ const sizes = t.raw<string[]>(`${base}.form.sizes`);
           <p class="contact-form__note">{t(`${base}.form.note`)}</p>
           <form class="contact-form business-form" data-email={CONTACT_EMAILS.support}>
             <label class="contact-field">
-              <span>{t(`${base}.form.name`)}</span>
-              <input name="name" type="text" required autocomplete="name" />
-            </label>
-            <label class="contact-field">
               <span>{t(`${base}.form.email`)}</span>
               <input name="email" type="email" required autocomplete="email" />
+            </label>
+            <label class="contact-field">
+              <span>{t(`${base}.form.name`)}</span>
+              <input name="name" type="text" required autocomplete="name" />
             </label>
             <label class="contact-field">
               <span>{t(`${base}.form.company`)}</span>
@@ -196,10 +196,27 @@ const sizes = t.raw<string[]>(`${base}.form.sizes`);
   <Footer t={t} lang={lang} path="/business" />
 </BaseLayout>
 <style>
+  .contact-fact dl { margin: 0; }
   #pilot { scroll-margin-top: var(--cog-space-800); }
   .pilot-terms { display: grid; justify-items: start; gap: var(--cog-space-150); }
   .pilot-terms p { margin: 0; line-height: var(--cog-lh-body); }
-  .business-actions { display: flex; align-items: center; gap: var(--cog-space-150); flex-wrap: wrap; }
+  .business-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: var(--cog-space-250);
+    gap: var(--cog-space-100) var(--cog-space-250);
+  }
+  .business-actions .roadmap-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cog-space-050);
+    min-height: var(--cog-space-500);
+    font-size: var(--cog-fs-label);
+  }
+  @media (max-width: 40rem) {
+    .business-actions .btn { width: 100%; }
+  }
 </style>
 
 <script>
