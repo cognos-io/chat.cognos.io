@@ -805,7 +805,8 @@ interface RedactionPreviewGroup {
           </ng-template>
           @if (
             messageService.policyDenied?.() ||
-            (messageService.organisationPolicy?.() && !modelService.selectedModel().id)
+            (messageService.organisationPolicy?.() &&
+              !modelService.selectedModel().isEligible)
           ) {
             <p role="alert">{{ t('business.blocked') }}</p>
           }

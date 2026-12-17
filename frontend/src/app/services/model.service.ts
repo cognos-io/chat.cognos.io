@@ -124,6 +124,14 @@ export class ModelService {
     selectors: (state) => ({
       selectedModel: () => {
         const modelList = this.scoped(state.modelList());
+        // A policy change must not substitute a new recipient for an explicit pick.
+        const chosen = modelList.find((m) => m.id === state.selectedModelId());
+        if (
+          chosen &&
+          !chosen.isEligible &&
+          this._projects.policyFor?.(this.conversationProject())
+        )
+          return chosen;
         // Resolution is per the active capability context (tool-aware-model-
         // selection.md). Every candidate must be eligible AND capable of the
         // context: session pick → project default → per-context default →
