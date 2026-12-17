@@ -197,11 +197,12 @@ SELECT kind, COUNT(*), MAX(attempts), MIN(next) FROM billing_notices WHERE sent=
 SELECT COUNT(*) FROM billing_contracts WHERE frozen=1;
 ```
 
-The worker queues at most one operator alert per UTC day for unresolved reviews, unmatched
-callbacks, delayed jobs, payments, documents or repeated mail failures. Check SMTP separately.
-Unknown callbacks increment a counter without storing the submitted ID. Match provider activity
-to known orders and review pending creations first. Record the result privately. Clear only
-the reviewed count of unmatched callbacks for that mode, preserving later arrivals.
+The worker queues at most one operator alert per UTC day for unresolved reviews, verified
+payment mismatches, delayed jobs, payments, documents or repeated mail failures. Check SMTP
+separately. Unknown callback IDs are ignored. The `unmatched` timestamp records the latest
+disagreement between a known order and a payment fetched from Mollie. It triggers alerts for
+24 hours after the last mismatch. Compare the provider and order privately before resuming
+collection.
 
 ## Match an EUR payout
 

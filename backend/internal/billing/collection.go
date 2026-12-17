@@ -176,9 +176,7 @@ func (p *Payments) Reconcile(ctx context.Context, id string) error {
 	var ref string
 	err := p.app.DB().NewQuery("SELECT id FROM billing_orders WHERE payment={:pay}").Bind(dbx.Params{"pay": id}).Row(&ref)
 	if errors.Is(err, sql.ErrNoRows) {
-		// Count unknown notifications without storing untrusted payment IDs.
-		_, err = p.app.DB().NewQuery("INSERT INTO billing_monitor(mode,unmatched) VALUES({:m},1) ON CONFLICT(mode) DO UPDATE SET unmatched=unmatched+1").Bind(dbx.Params{"m": p.mode}).Execute()
-		return err
+		return nil
 	}
 	if err != nil {
 		return ErrReview
@@ -196,10 +194,19 @@ func (p *Payments) Reconcile(ctx context.Context, id string) error {
 		return ErrReview
 	}
 	pay, err := p.card.Get(ctx, id)
-	if err != nil || !pay.Matches(p.card.Mode, c.Customer, ref, d.Mandate, d.Gross) {
+	if err != nil {
 		return ErrReview
 	}
 	now := p.now().Unix()
+	if !pay.Matches(p.card.Mode, c.Customer, ref, d.Mandate, d.Gross) {
+		// Only a provider read for a known payment can signal a mismatch.
+		// Store the latest observation, never an ID or a callback count.
+		if err := exec(p.app, `INSERT INTO billing_monitor(mode,unmatched) VALUES({:m},{:n})
+ ON CONFLICT(mode) DO UPDATE SET unmatched=MAX(unmatched,excluded.unmatched)`, dbx.Params{"m": p.mode, "n": now}); err != nil {
+			return err
+		}
+		return ErrReview
+	}
 	// Check the verified payment even on replay, before granting any access.
 	disputed, err := amount(pay.AmountChargedBack)
 	if err != nil || disputed > d.Gross {

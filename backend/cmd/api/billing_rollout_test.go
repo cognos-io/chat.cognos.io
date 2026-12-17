@@ -133,9 +133,20 @@ func TestBillingNoticeDelivery(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	if app.TestMailer.TotalSend() != 1 {
+		t.Fatal("unknown callbacks triggered operator mail")
+	}
+	if _, err := app.DB().NewQuery("INSERT INTO billing_monitor(mode,completed,unmatched) VALUES('test',unixepoch(),unixepoch())").Execute(); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		if err := p.Notify("ops@example.org"); err != nil {
+			t.Fatal(err)
+		}
+	}
 	msg = app.TestMailer.LastMessage()
 	if app.TestMailer.TotalSend() != 2 || msg.To[0].Address != "ops@example.org" || strings.Contains(msg.Text, "tr_unknown") {
-		t.Fatal("unmatched notifications must produce one redacted operator alert")
+		t.Fatal("verified mismatches must produce one redacted operator alert")
 	}
 }
 
@@ -309,4 +320,53 @@ func TestClosedPayerNotices(t *testing.T) {
 	if err := p.Notify(""); err != nil || app.TestMailer.TotalSend() != 1 {
 		t.Fatalf("failed to retry after SMTP recovered: %v", err)
 	}
+}
+
+func TestPaymentMismatchAlert(t *testing.T) {
+	app := setupTestApp(t)
+	defer app.Cleanup()
+	for _, q := range []string{
+		"INSERT INTO billing_monitor(mode,completed) VALUES('mock',unixepoch())",
+		"INSERT INTO billing_contracts(subject,mode,customer) VALUES('account:a','mock','cst_fixture')",
+		`INSERT INTO billing_orders(id,subject,kind,state,created,started,revision,quote,payment) VALUES('order','account:a','first','open',unixepoch(),unixepoch(),1,'{"Gross":2900}','tr_known')`,
+	} {
+		if _, err := app.DB().NewQuery(q).Execute(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	p := reviewPayments(t, app, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/mollie/payments/tr_known" {
+			t.Error("unexpected provider lookup")
+			w.WriteHeader(404)
+			return
+		}
+		_, _ = w.Write([]byte(`{"id":"tr_known","customerId":"cst_fixture","mode":"test","sequenceType":"first","status":"paid","method":"creditcard","metadata":{"reference":"order"},"amount":{"currency":"EUR","value":"28.99"}}`))
+	})
+	count := func(want int) {
+		t.Helper()
+		if err := p.Notify("ops@example.org"); err != nil {
+			t.Fatal(err)
+		}
+		var n int
+		if err := app.DB().NewQuery("SELECT count(*) FROM billing_notices WHERE kind='attention'").Row(&n); err != nil || n != want {
+			t.Fatalf("alerts=%d want=%d err=%v", n, want, err)
+		}
+	}
+	if err := p.Reconcile(t.Context(), "tr_unknown"); err != nil {
+		t.Fatal(err)
+	}
+	count(0)
+	for range 2 {
+		if err := p.Reconcile(t.Context(), "tr_known"); err != billing.ErrReview {
+			t.Fatalf("mismatch accepted: %v", err)
+		}
+		count(1)
+	}
+	if _, err := app.DB().NewQuery("DELETE FROM billing_notices").Execute(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := app.DB().NewQuery("UPDATE billing_monitor SET unmatched=unixepoch()-86401").Execute(); err != nil {
+		t.Fatal(err)
+	}
+	count(0)
 }

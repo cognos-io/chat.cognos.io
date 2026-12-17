@@ -61,7 +61,7 @@ type notice struct {
 func (p *Payments) monitor(now int64, operator string) error {
 	var problems int
 	if err := p.app.DB().NewQuery(`SELECT
- EXISTS(SELECT 1 FROM billing_monitor WHERE mode={:m} AND (unmatched>0 OR completed<{:late}))
+ EXISTS(SELECT 1 FROM billing_monitor WHERE mode={:m} AND (unmatched>{:old} OR completed<{:late}))
  OR EXISTS(SELECT 1 FROM billing_contracts c WHERE mode={:m} AND (frozen=1 OR
  (due>0 AND due<{:late} AND NOT EXISTS(SELECT 1 FROM billing_orders o WHERE o.subject=c.subject AND o.state='debt'))))
  OR EXISTS(SELECT 1 FROM billing_orders o JOIN billing_contracts c ON c.subject=o.subject WHERE mode={:m}
