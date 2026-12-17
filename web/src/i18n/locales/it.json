@@ -51,7 +51,10 @@
         "title": "Quando salvi",
         "body": "Il browser apre la chat salvata. Anche se disattivi l’oscuramento, Cognos non conserva una copia leggibile."
       }
-    ]
+    ],
+    "files": "PDF, foto e scansioni",
+    "fileText": "Con l’oscuramento attivo, seleziona «Verifica» per controllare il testo estratto prima dell’invio. Nei PDF scansionati il browser prova a leggere il testo in inglese. Controlla il risultato. Senza oscuramento, il modello può ricevere il PDF originale.",
+    "fileImage": "Le foto e le scansioni inviate come immagini possono mostrare dati privati. Ritaglia prima quelle parti."
   },
   "redaction": {
     "eyebrow": "I tuoi dati, nascosti",
@@ -2485,7 +2488,7 @@
             "heading": "Verifica la ricerca web",
             "blocks": [
               {
-                "p": "La ricerca è attiva solo quando il servizio è approvato per l’elaborazione in Europa senza conservazione né addestramento. Disattivala in <b>Strumenti</b> quando vuoi. Gli altri modelli rispondono senza cercare."
+                "p": "La ricerca sul web è disattivata per impostazione predefinita. Se il modello lo consente, attivala in <b>Strumenti</b> per un messaggio. Per escludere i dettagli precedenti dalla ricerca, apri una nuova chat solo con informazioni pubbliche."
               },
               {
                 "figure": {
@@ -2509,7 +2512,7 @@
               {
                 "note": {
                   "variant": "info",
-                  "body": "Cognos e i fornitori scelti possono leggere la richiesta per rispondere. I fornitori di IA non ne conservano copie. La ricerca web può anche inviare una richiesta a un motore di ricerca."
+                  "body": "Il servizio di ricerca può conservare la richiesta. Controlla le condizioni del modello scelto in <a href=\"/trust\">Fiducia e privacy</a>."
                 }
               }
             ]
@@ -2737,12 +2740,12 @@
               {
                 "steps": [
                   {
-                    "title": "Apri il menu Strumenti",
-                    "body": "Nella casella del messaggio, apri <b>Strumenti</b> → <b>Allegati</b>."
+                    "title": "Allega file",
+                    "body": "Seleziona la graffetta nella casella del messaggio."
                   },
                   {
                     "title": "Carica o riutilizza",
-                    "body": "Scegli <b>Carica</b> per un nuovo file, oppure <b>Dalla libreria</b> per riutilizzarne uno. I tipi di file non supportati vengono respinti invece di essere caricati a metà."
+                    "body": "<b>Carica file</b> / <b>Dalla libreria</b>"
                   }
                 ]
               },

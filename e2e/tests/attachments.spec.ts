@@ -51,6 +51,47 @@ function setComposerFile(page: Page, name: string, mimeType: string, body: strin
 }
 
 test.describe('composer attachments', () => {
+  test('the chooser explains PDFs and images before selecting a file', async ({
+    page,
+  }) => {
+    await provisionUnlockedAccount(page);
+    const trigger = page.getByRole('button', { name: 'Attach file', exact: true });
+    const chooser = page.getByRole('dialog', { name: 'Attach file' });
+    const upload = chooser.getByRole('button', { name: 'Upload file' });
+    const library = chooser.getByRole('button', { name: 'From library' });
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 680 });
+      // Wait for the responsive toolbar to replace its desktop trigger.
+      await expect(page.getByRole('button', { name: 'Message options' })).toHaveCount(
+        width === 320 ? 1 : 0,
+      );
+      await trigger.press('Enter');
+      await expect(chooser).toBeInViewport({ ratio: 1 });
+      await expect(chooser).toHaveAccessibleDescription(
+        /only the text extracted from PDFs.*Crop.*photos and scans first/,
+      );
+      await expect(upload).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(library).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(chooser.getByRole('button', { name: 'Close' })).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(upload).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(chooser).toBeHidden();
+      await expect(trigger).toBeFocused();
+    }
+    await page.setViewportSize({ width: 1280, height: 844 });
+    await page.goto('/account');
+    await page.getByLabel('Detection').selectOption('off');
+    await expect(page.getByText(/Redaction is off. New messages/)).toBeVisible();
+    await page.goto('/');
+    await trigger.click();
+    await expect(chooser).toHaveAccessibleDescription(
+      /Redaction is off.*original PDF.*Crop.*photos and scans first/,
+    );
+  });
+
   test('attach a text file on a fresh chat, send, and see the assistant reply', async ({
     page,
   }) => {

@@ -51,7 +51,10 @@
         "title": "À l’enregistrement",
         "body": "Votre navigateur ouvre la conversation enregistrée. Même sans masquage, Cognos n’en conserve aucune copie lisible."
       }
-    ]
+    ],
+    "files": "PDF, photos et documents numérisés",
+    "fileText": "Avec le masquage activé, utilisez « Vérifier » pour relire le texte extrait avant l’envoi. Sur les PDF numérisés, le navigateur tente de lire le texte en anglais. Vérifiez le résultat. Sans masquage, le modèle peut recevoir le PDF original.",
+    "fileImage": "Les photos et documents envoyés comme images peuvent révéler des données privées. Recadrez-les avant l’envoi."
   },
   "redaction": {
     "eyebrow": "Vos informations, masquées",
@@ -2485,7 +2488,7 @@
             "heading": "Vérifier la recherche web",
             "blocks": [
               {
-                "p": "La recherche est activée uniquement si le service est approuvé pour un traitement en Europe sans conservation ni entraînement. Désactivez-la dans <b>Outils</b> quand vous le souhaitez. Les autres modèles répondent sans recherche."
+                "p": "La recherche web est désactivée par défaut. Si le modèle le permet, activez-la dans <b>Outils</b> pour un message. Pour exclure les détails précédents de la recherche, ouvrez une nouvelle conversation avec des informations publiques uniquement."
               },
               {
                 "figure": {
@@ -2509,7 +2512,7 @@
               {
                 "note": {
                   "variant": "info",
-                  "body": "Cognos et les prestataires choisis peuvent lire la demande pour y répondre. Les fournisseurs d’IA ne la conservent pas. La recherche web peut aussi transmettre une requête à un moteur de recherche."
+                  "body": "Le service de recherche peut conserver la requête. Consultez les conditions du modèle choisi dans <a href=\"/trust\">Confiance et confidentialité</a>."
                 }
               }
             ]
@@ -2741,12 +2744,12 @@
               {
                 "steps": [
                   {
-                    "title": "Ouvrez le menu Outils",
-                    "body": "Dans la zone de message, ouvrez <b>Outils</b> → <b>Pièces jointes</b>."
+                    "title": "Joindre un fichier",
+                    "body": "Sélectionnez le trombone dans la zone de message."
                   },
                   {
                     "title": "Téléversez ou réutilisez",
-                    "body": "Choisissez <b>Téléverser</b> pour un nouveau fichier, ou <b>Depuis la bibliothèque</b> pour en réutiliser un. Les types de fichiers non pris en charge sont refusés plutôt que téléversés à moitié."
+                    "body": "<b>Téléverser un fichier</b> / <b>Depuis la bibliothèque</b>"
                   }
                 ]
               },

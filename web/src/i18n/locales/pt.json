@@ -51,7 +51,10 @@
         "title": "Ao guardar",
         "body": "O teu navegador abre a conversa guardada. Mesmo com a ocultação desativada, a Cognos não conserva uma cópia legível."
       }
-    ]
+    ],
+    "files": "PDF, fotografias e digitalizações",
+    "fileText": "Com a ocultação ativa, escolhe «Rever» para conferir o texto extraído antes de enviares. Nos PDF digitalizados, o navegador tenta ler texto em inglês. Confirma o resultado. Sem ocultação, o modelo pode receber o PDF original.",
+    "fileImage": "As fotografias e digitalizações enviadas como imagens podem revelar dados privados. Recorta essas partes antes de enviares."
   },
   "redaction": {
     "eyebrow": "Os teus dados, ocultos",
@@ -2488,7 +2491,7 @@
             "heading": "Verificar a pesquisa na Web",
             "blocks": [
               {
-                "p": "A pesquisa só fica ativa quando o serviço é aprovado para tratar dados na Europa sem retenção nem treino. Desativa-a nas <b>Ferramentas</b> quando quiseres. Os outros modelos respondem sem pesquisar."
+                "p": "A pesquisa na Internet está desativada por predefinição. Se o modelo o permitir, ativa-a em <b>Ferramentas</b> para uma mensagem. Para excluir dados anteriores da pesquisa, inicia uma nova conversa apenas com informação pública."
               },
               {
                 "figure": {
@@ -2512,7 +2515,7 @@
               {
                 "note": {
                   "variant": "info",
-                  "body": "A Cognos e os prestadores escolhidos podem ler o pedido para responder. Os fornecedores de IA não guardam cópias. A pesquisa na Web também pode enviar uma consulta a um motor de pesquisa."
+                  "body": "O serviço de pesquisa pode guardar a consulta. Consulta as condições do modelo escolhido em <a href=\"/trust\">Confiança e privacidade</a>."
                 }
               }
             ]
@@ -2740,12 +2743,12 @@
               {
                 "steps": [
                   {
-                    "title": "Abre o menu Ferramentas",
-                    "body": "Na caixa de mensagem, abre <b>Ferramentas</b> → <b>Anexos</b>."
+                    "title": "Anexar ficheiro",
+                    "body": "Seleciona o clipe na caixa de mensagem."
                   },
                   {
                     "title": "Carrega ou reutiliza",
-                    "body": "Escolhe <b>Carregar ficheiro</b> para um ficheiro novo, ou <b>Da biblioteca</b> para reutilizar um. Os tipos de ficheiro não suportados são recusados em vez de carregados a meio."
+                    "body": "<b>Carregar ficheiro</b> / <b>Da biblioteca</b>"
                   }
                 ]
               },

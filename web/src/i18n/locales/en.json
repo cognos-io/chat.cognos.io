@@ -51,7 +51,10 @@
         "title": "When you save",
         "body": "Your browser opens the saved chat. Cognos keeps no copy it can read, even with redaction off."
       }
-    ]
+    ],
+    "files": "PDFs, photos and scans",
+    "fileText": "With redaction on, open Review to check the extracted text before sending. For scanned PDFs, the browser tries to read English text. Check for mistakes. With redaction off, the model may get the original PDF.",
+    "fileImage": "Photos and scans sent as images can reveal private details. Crop them out first."
   },
   "redaction": {
     "eyebrow": "Hiding your details",
@@ -3008,7 +3011,7 @@
             "heading": "Check web search",
             "blocks": [
               {
-                "p": "Web search starts on only where the search service is approved for European processing without retention or training. Turn it off in <b>Tools</b> whenever you like. Other models answer without searching."
+                "p": "Web search is off by default. On a supported model, switch it on in <b>Tools</b> for one message. To keep earlier details out of a query, start a new chat with public facts only."
               },
               {
                 "figure": {
@@ -3032,7 +3035,7 @@
               {
                 "note": {
                   "variant": "info",
-                  "body": "Cognos and the selected providers can read the request to answer it. AI providers keep no copy. If web search is available, a search service may also receive a query."
+                  "body": "The search service may keep the query. Check the selected model’s terms on <a href=\"/trust\">Trust and privacy</a>."
                 }
               }
             ]
@@ -3260,12 +3263,12 @@
               {
                 "steps": [
                   {
-                    "title": "Open the Tools menu",
-                    "body": "In the message box, open <b>Tools</b> → <b>Attachments</b>."
+                    "title": "Attach file",
+                    "body": "Select the paperclip in the message box."
                   },
                   {
                     "title": "Upload or reuse",
-                    "body": "Choose <b>Upload</b> for a new file, or <b>From library</b> to reuse one. Unsupported file types are turned away rather than half-uploaded."
+                    "body": "<b>Upload file</b> / <b>From library</b>"
                   }
                 ]
               },

@@ -51,7 +51,10 @@
         "title": "Al guardar",
         "body": "Tu navegador abre el chat guardado. Aunque desactives la ocultación, Cognos no conserva ninguna copia legible."
       }
-    ]
+    ],
+    "files": "PDF, fotos y escaneos",
+    "fileText": "Con la ocultación activada, pulsa «Revisar» para comprobar el texto extraído antes de enviarlo. En los PDF escaneados, el navegador intenta leer texto en inglés. Comprueba el resultado. Sin ocultación, el modelo puede recibir el PDF original.",
+    "fileImage": "Las fotos y los escaneos enviados como imágenes pueden mostrar datos privados. Recórtalos antes de enviarlos."
   },
   "redaction": {
     "eyebrow": "Tus datos, ocultos",
@@ -2492,7 +2495,7 @@
             "heading": "Comprobar la búsqueda web",
             "blocks": [
               {
-                "p": "La búsqueda solo se activa si el servicio está aprobado para el tratamiento en Europa sin conservar datos ni entrenar modelos. Desactívala en <b>Herramientas</b> cuando quieras. Los demás modelos responden sin buscar."
+                "p": "La búsqueda web está desactivada por defecto. Si el modelo lo permite, actívala en <b>Herramientas</b> para un mensaje. Para excluir los datos anteriores de la consulta, inicia un nuevo chat solo con información pública."
               },
               {
                 "figure": {
@@ -2516,7 +2519,7 @@
               {
                 "note": {
                   "variant": "info",
-                  "body": "Cognos y los proveedores elegidos pueden leer la consulta para responder. Los proveedores de IA no guardan copias. La búsqueda web también puede enviar una consulta a un buscador."
+                  "body": "El servicio de búsqueda puede guardar la consulta. Consulta las condiciones del modelo elegido en <a href=\"/trust\">Confianza y privacidad</a>."
                 }
               }
             ]
@@ -2744,12 +2747,12 @@
               {
                 "steps": [
                   {
-                    "title": "Abre el menú Herramientas",
-                    "body": "En el cuadro de mensaje, abre <b>Herramientas</b> → <b>Archivos adjuntos</b>."
+                    "title": "Adjuntar archivo",
+                    "body": "Selecciona el clip en el cuadro de mensaje."
                   },
                   {
                     "title": "Sube o reutiliza",
-                    "body": "Elige <b>Subir</b> para un archivo nuevo, o <b>Desde la biblioteca</b> para reutilizar uno. Los tipos de archivo no admitidos se rechazan en lugar de subirse a medias."
+                    "body": "<b>Subir archivo</b> / <b>Desde la biblioteca</b>"
                   }
                 ]
               },

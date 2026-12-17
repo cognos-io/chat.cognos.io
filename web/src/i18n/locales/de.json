@@ -51,7 +51,10 @@
         "title": "Beim Speichern",
         "body": "Dein Browser öffnet den gespeicherten Chat. Auch ohne Schwärzung behält Cognos keine lesbare Kopie."
       }
-    ]
+    ],
+    "files": "PDFs, Fotos und Scans",
+    "fileText": "Ist die Schwärzung aktiv, siehst du unter «Prüfen» vor dem Senden den erkannten Text. Bei gescannten PDFs versucht dein Browser, englischen Text zu lesen. Prüfe das Ergebnis. Ohne Schwärzung kann das Modell das Original-PDF erhalten.",
+    "fileImage": "Fotos und als Bild gesendete Scans können private Angaben zeigen. Schneide sie vorher weg."
   },
   "redaction": {
     "eyebrow": "Deine Daten bleiben verborgen",
@@ -2482,7 +2485,7 @@
             "heading": "Websuche prüfen",
             "blocks": [
               {
-                "p": "Die Websuche ist nur aktiv, wenn der Suchdienst für die Verarbeitung in Europa ohne Speicherung und Training zugelassen ist. Unter <b>Werkzeuge</b> kannst du sie ausschalten. Andere Modelle antworten ohne Suche."
+                "p": "Die Websuche ist standardmässig aus. Bei unterstützten Modellen kannst du sie unter <b>Werkzeuge</b> für eine Nachricht einschalten. Starte einen neuen Chat nur mit öffentlichen Angaben, damit frühere Details nicht in die Suchanfrage gelangen."
               },
               {
                 "figure": {
@@ -2506,7 +2509,7 @@
               {
                 "note": {
                   "variant": "info",
-                  "body": "Cognos und die gewählten Anbieter können die Anfrage beim Antworten lesen. KI-Anbieter speichern keine Kopie. Bei der Websuche kann auch ein Suchdienst eine Anfrage erhalten."
+                  "body": "Der Suchdienst kann die Suchanfrage speichern. Die Bedingungen für dein Modell findest du unter <a href=\"/trust\">Vertrauen und Datenschutz</a>."
                 }
               }
             ]
@@ -2738,12 +2741,12 @@
               {
                 "steps": [
                   {
-                    "title": "Öffne das Menü Werkzeuge",
-                    "body": "Öffne im Nachrichtenfeld <b>Werkzeuge</b> → <b>Anhänge</b>."
+                    "title": "Datei anhängen",
+                    "body": "Wähle die Büroklammer im Nachrichtenfeld."
                   },
                   {
                     "title": "Hochladen oder wiederverwenden",
-                    "body": "Wähle <b>Hochladen</b> für eine neue Datei oder <b>Aus Bibliothek</b>, um eine wiederzuverwenden. Nicht unterstützte Dateitypen werden abgewiesen statt halb hochgeladen."
+                    "body": "<b>Datei hochladen</b> / <b>Aus Bibliothek</b>"
                   }
                 ]
               },

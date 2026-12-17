@@ -61,3 +61,32 @@ test('find team access and overage controls before choosing a plan', async ({
   await expect(page.locator('main header')).toContainText('Editors');
   await expect(page.locator('main header')).toContainText('personal chats');
 });
+
+test('check what a model receives from a PDF or a photo before registering', async ({
+  page,
+}) => {
+  for (const path of ['/#how', '/docs', '/trust', '/docs/attachments']) {
+    await page.goto(path);
+    const guide = page.locator('details').filter({ hasText: 'PDFs, photos and scans' });
+    await expect(guide).toBeVisible({ timeout: 1500 });
+    await guide.locator('summary').press('Enter');
+    await expect(guide).toContainText('Review');
+    await expect(guide).toContainText('original PDF');
+    await expect(guide).toContainText('Crop');
+  }
+});
+
+test('search help matches the per-message setting and distinguishes provider terms', async ({
+  page,
+}) => {
+  await page.goto('/docs/web-search');
+  const article = page.getByRole('article');
+  await expect(article).not.toContainText(/starts on|providers keep no copy/, {
+    timeout: 1200,
+  });
+  await expect(article).toContainText(/off by default/);
+  await expect(article).toContainText(/public facts/);
+  await expect(
+    article.getByRole('link', { name: 'Trust and privacy' }),
+  ).toHaveAttribute('href', '/trust');
+});
