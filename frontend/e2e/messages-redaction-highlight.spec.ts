@@ -85,8 +85,8 @@ test('highlight toggle marks redaction targets in the composer', async ({ page }
     'Email jane@example.com and IBAN GB82 WEST 1234 5698 7654 32 today',
   );
 
-  // The redaction summary (and eye toggle) appear once values are detected.
-  await expect(page.getByRole('button', { name: 'Hiding 2 details' })).toBeVisible();
+  const summary = page.getByRole('button', { name: 'Hiding 2 details' });
+  await expect(summary).toHaveAttribute('aria-expanded', 'false');
 
   const highlights = page.locator('.message-form__highlights');
   // Highlight detected values by default. Both detected values are wrapped in <mark> in the overlay, in place.
@@ -100,7 +100,9 @@ test('highlight toggle marks redaction targets in the composer', async ({ page }
   await expect(highlights).toContainText('Email');
   await expect(highlights).toContainText('today');
 
-  // Toggling off removes the overlay.
+  // Highlights are on by default. The toggle lives in the expanded summary.
+  await summary.click();
+  await expect(summary).toHaveAttribute('aria-expanded', 'true');
   await page.getByRole('button', { name: 'Hide redaction highlight' }).click();
   await expect(highlights).toHaveCount(0);
   await page.getByRole('button', { name: 'Show what will be redacted' }).click();
