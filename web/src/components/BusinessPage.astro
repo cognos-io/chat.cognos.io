@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Navbar from './Navbar.astro';
 import WorkflowLinks from './WorkflowLinks.astro';
 import Footer from './Footer.astro';
+import { buyerStudy } from '../lib/work-value';
 import { businessPilot } from '../lib/business-pilot';
 import Icon from './Icon.astro';
 import { CONTACT_EMAILS, signUpUrl } from '../config';
@@ -128,6 +129,7 @@ const sizes = t.raw<string[]>(`${base}.form.sizes`);
           <span class="eyebrow text-brand">{t(`${base}.why.eyebrow`)}</span>
           <h2 class="about-h2">{t(`${base}.why.title`)}</h2>
           <div class="about-prose">
+            <p><a href={buyerStudy}>{t('pages.business.why.study')}</a></p>
             {whyBody.map((p) => <p>{p}</p>)}
           </div>
           <ul class="price-list">

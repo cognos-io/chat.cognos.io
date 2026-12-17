@@ -17,7 +17,7 @@
   },
   "hero": {
     "title": "IA para el trabajo que prefieres mantener en privado.",
-    "lead": "Revisa un contrato o replantea tus precios. Elige entre varios modelos de IA. Tus chats se guardan cifrados y Cognos no puede abrir la copia guardada.",
+    "lead": "Tus clientes te confían sus datos. ¿Los necesita la IA? Elige un modelo y revisa qué verá. Tus chats guardados están cifrados y Cognos no puede leerlos.",
     "case": "Una decisión sobre precios",
     "question": "¿Ofrecemos a lea@example.com un 15 % de descuento por renovar dos años?",
     "answer": "Con un 15 % de descuento, dos años generan los mismos ingresos que 20,4 meses a precio completo. ¿Se quedaría el cliente ese tiempo sin descuento?",
@@ -49,7 +49,7 @@
       },
       {
         "title": "Al enviar",
-        "body": "Pulsa «Revisar» para ver qué recibe la IA. La información del mensaje enviado muestra después el texto y el proveedor registrado."
+        "body": "Pulsa «Revisar» antes de enviar. Si un cliente pregunta después, «Información del mensaje enviado» muestra el texto y el proveedor registrados. No incluye mensajes anteriores ni el contenido de los archivos."
       },
       {
         "title": "Al guardar",
@@ -160,7 +160,7 @@
   "features": {
     "eyebrow": "Lo que consigues",
     "title": "Mantén el control de tus chats.",
-    "lead": "Pide una segunda opinión sin empezar de cero. Elige en qué regiones pueden funcionar tus modelos de IA y conserva un único historial cifrado.",
+    "lead": "Cambiar de herramienta puede obligarte a copiar datos privados en otro chat. Prueba aquí un segundo modelo y revisa qué mensajes anteriores recibirá.",
     "items": [
       {
         "title": "No se guarda nada legible",
@@ -1419,7 +1419,7 @@
       "metaDescription": "Revisa un contrato o replantea tus precios. Elige entre varios modelos de IA. Tus chats se guardan cifrados y Cognos no puede abrir la copia guardada.",
       "eyebrow": "Cognos para empresas",
       "title": "Chat privado de IA para el trabajo",
-      "lead": "Invita a tus compañeros a un proyecto compartido. Los lectores pueden leer, los editores escribir y los administradores gestionar el acceso. Tus chats personales siguen siendo privados.",
+      "lead": "Si un compañero se marcha, ¿podrá el equipo encontrar el precio acordado? Guarda la conversación en un proyecto compartido de la organización. Los lectores pueden leer, los editores escribir y los administradores gestionar el acceso. Tus chats personales siguen siendo privados.",
       "who": {
         "eyebrow": "Para quién es",
         "title": "Hecho para trabajos que viven de la confidencialidad",
@@ -1455,7 +1455,8 @@
           "Si activas la ocultación, Cognos revisa tu borrador en el navegador. Compruébalo antes de enviarlo. Puede pasar por alto algún dato.",
           "Elige dónde se ejecuta el modelo. Esto no cambia dónde se guardan tus chats ni dónde procesa Cognos las solicitudes.",
           "Cognos no usa tus chats para entrenar la IA. Consulta las condiciones de entrenamiento y conservación del proveedor elegido."
-        ]
+        ],
+        "study": "En un estudio con 606 compradores profesionales, quienes se sentían más expuestos tras una filtración de datos declararon menos confianza y mayor intención de cambiar de proveedor."
       },
       "pricing": {
         "title": "Precio sencillo por persona",
@@ -4454,7 +4455,7 @@
     },
     "vault": {
       "heading": "Conserva la conversación y la clave.",
-      "lead": "Retoma el trabajo donde lo dejaste. Tu navegador descifra los chats guardados. Cognos no conserva ninguna copia que pueda leer.",
+      "lead": "¿Y si alguien copiara la base de datos que guarda tus negociaciones? Esa copia por sí sola no revelaría tus mensajes guardados. Tu navegador los abre con tu clave.",
       "sections": [
         {
           "title": "¿Quién puede abrir un chat guardado?",
@@ -4480,7 +4481,7 @@
     },
     "multimodel": {
       "heading": "Cambia de modelo sin cambiar de espacio de trabajo.",
-      "lead": "Pide una segunda opinión sin empezar de cero. Elige en qué regiones pueden funcionar tus modelos de IA y conserva un único historial cifrado.",
+      "lead": "Si empiezas de cero, puedes perder los argumentos que llevaron al primer borrador. Consulta a otro modelo en el mismo chat. Revisa qué mensajes anteriores verá el nuevo proveedor.",
       "sections": [
         {
           "title": "¿Cómo cambio de modelo sin empezar de cero?",
@@ -4593,13 +4594,25 @@
     "seats": "Plazas Business",
     "result": "Estimación de tareas similares cubiertas por el saldo mensual",
     "invalid": "Introduce dos números enteros mayores que cero.",
-    "exampleLabel": "Ejemplo de Business · solo cuota mensual",
+    "exampleLabel": "¿Cuánto cuesta repetir el trabajo?",
     "average": "Coste medio de uso por tarea",
     "examples": {
-      "quotes": "A {{ hourly }} por hora y con {{ volume }} presupuestos al mes, ahorrar {{ time }} por presupuesto cubre los {{ fee }} mensuales de las {{ seats }} plazas.",
-      "translation": "A {{ hourly }} por hora y con {{ volume }} correos al mes, ahorrar {{ time }} por traducción cubre los {{ fee }} mensuales de las {{ seats }} plazas.",
-      "handover": "A {{ hourly }} por hora y con {{ volume }} cambios de turno al mes, ahorrar {{ time }} por relevo cubre los {{ fee }} mensuales de las {{ seats }} plazas."
-    }
+      "quotes": "Con {{ volume }} presupuestos y {{ minutes }} para reformular cada respuesta, dedicas {{ duration }} al mes a esa labor. A {{ hourly }} la hora, equivale a {{ cost }}.",
+      "translation": "Con {{ volume }} correos y {{ minutes }} por correo para volver a introducir datos, dedicas {{ duration }} al mes a esa labor. A {{ hourly }} la hora, equivale a {{ cost }}.",
+      "handover": "Con {{ volume }} cambios de turno y {{ minutes }} de aclaraciones por cambio, dedicas {{ duration }} al mes a resolver dudas. A {{ hourly }} la hora, equivale a {{ cost }}.",
+      "general": "Con {{ volume }} tareas y {{ minutes }} de corrección por tarea, dedicas {{ duration }} al mes a corregir. A {{ hourly }} la hora, equivale a {{ cost }}."
+    },
+    "adjust": "Usar tus propias cifras",
+    "monthly": "Ejemplo mensual de Business",
+    "volume": "Tareas al mes",
+    "minutes": "Minutos de corrección por tarea",
+    "hourly": "Coste de personal por hora (€)",
+    "invalidWork": "Introduce números enteros positivos. Los minutos de corrección pueden ser cero.",
+    "measure": "Cronometra cinco tareas similares con y sin Cognos, incluida la revisión. Compara la diferencia con la cuota mensual, sin IVA ni consumo adicional.",
+    "study": "En una encuesta de la OCDE, el 33 % de las pymes que usaban IA generativa declaró tener menos carga de trabajo y el 12 % más.",
+    "cover": "Para cubrir los {{ fee }} al mes de {{ seats }} plazas de Business, tendrías que ahorrar {{ time }} por tarea.",
+    "single": "En una tarea, {{ minutes }} de corrección a {{ hourly }} la hora equivalen a {{ cost }} en costes de personal.",
+    "singleSeat": "Para cubrir los {{ fee }} al mes de una plaza de Business, tendrías que ahorrar {{ time }} por tarea."
   },
   "workflows": {
     "heading": "Cognos en el trabajo",
@@ -4613,7 +4626,7 @@
       "title": "Negocia presupuestos con IA sin revelar tu margen",
       "description": "Redacta una contraoferta con Cognos. Deja fuera el margen interno y comprueba qué precios verá la IA antes de enviar el mensaje.",
       "heading": "Pide un precio mejor sin revelar tu margen",
-      "lead": "El proveedor necesita saber cuántas unidades vas a pedir. Tu margen objetivo puede quedarse en la hoja de cálculo. Con Cognos puedes redactar una contraoferta a partir de la cantidad y las condiciones de entrega.",
+      "lead": "Si tu proveedor conoce el margen que buscas, puedes perder poder de negociación. Deja ese dato en la hoja de cálculo. Pide a Cognos una contraoferta basada en la cantidad y las condiciones de entrega.",
       "contextLabel": "Nota interna · excluida",
       "context": "Margen objetivo del 18 %",
       "promptLabel": "Tu solicitud",
@@ -4637,7 +4650,7 @@
       "title": "Traduce correos de clientes con IA y oculta sus datos de contacto",
       "description": "Traduce una solicitud de recogida con Cognos. Comprueba qué recibe la IA y revisa los datos de contacto que el navegador repone en la traducción.",
       "heading": "Traduce el correo sin compartir la dirección",
-      "lead": "El equipo de logística necesita una solicitud de recogida en inglés. Cognos puede sustituir el correo del cliente por un código antes de traducir. El navegador vuelve a colocar la dirección en la respuesta.",
+      "lead": "Un error al teclear una dirección puede enviar la respuesta a otra persona. Deja que Cognos sustituya la dirección de correo por un código y comprueba la que recupera tu navegador en la traducción.",
       "contextLabel": "Texto para la IA · versión simplificada",
       "context": "Traduce al inglés. Confirme la recogida del 14 de mayo a las 09:00 por correo a [correo electrónico].",
       "promptLabel": "Tu solicitud",
@@ -4661,7 +4674,7 @@
       "title": "Partes de cambio de turno con IA sin pedidos anteriores",
       "description": "Prepara un parte de relevo en Cognos. Revisa el contexto y elige «Solo el borrador» para excluir los pedidos anteriores de esta respuesta.",
       "heading": "Comunica el retraso sin incluir el pedido anterior",
-      "lead": "El turno de tarde necesita saber qué falta y quién debe actuar. Indica a Cognos la situación actual y comprueba qué mensajes anteriores se enviarían con la solicitud.",
+      "lead": "Un número de pedido antiguo puede hacer que el siguiente turno busque la entrega equivocada. En «Revisar», elige «Solo el borrador» para esta respuesta. Comprueba el plazo y quién debe llamar.",
       "contextLabel": "Pedido anterior · excluido",
       "context": "07:00 · Cliente A, pedido 741",
       "promptLabel": "Tu solicitud",

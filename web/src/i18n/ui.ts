@@ -6,6 +6,7 @@
 // The locale list and path helpers live in `./config.ts` and are re-exported
 // here, so every existing `from '../i18n/ui'` import keeps working.
 import { type Lang, defaultLang } from './config';
+import { interpolate } from './interpolate';
 import de from './locales/de.json';
 import en from './locales/en.json';
 import es from './locales/es.json';
@@ -37,13 +38,6 @@ function resolve(dict: unknown, key: string): unknown {
       (acc, part) => (acc && typeof acc === 'object' ? (acc as Dict)[part] : undefined),
       dict,
     );
-}
-
-function interpolate(value: string, params?: Record<string, string | number>): string {
-  if (!params) return value;
-  return value.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, name: string) =>
-    name in params ? String(params[name]) : `{{ ${name} }}`,
-  );
 }
 
 export interface Translator {

@@ -1,7 +1,7 @@
 ---
 import '@cognos/ui/usage-estimate.css';
 import { exampleCents, taskCount } from '@cognos/ui/usage-estimate';
-import { sampleAverage, scenarios, workExample } from '../lib/work-value';
+import { sampleAverage, scenario, workCopy, workExample, workloadStudy } from '../lib/work-value';
 import type { Workflow } from '../lib/workflows';
 import { businessPilot } from '../lib/business-pilot';
 import Icon from './Icon.astro';
@@ -17,10 +17,12 @@ interface Props {
 import offers from '../../../backend/internal/billing/offers.json';
 import { bcp47 } from '../i18n/config';
 const { t, lang } = Astro.props;
-const workflow = Astro.props.workflow ?? 'quotes';
+const workflow = Astro.props.workflow;
 const business = offers.find(offer => offer.plan === 'business')!;
 const pilot = businessPilot(t, lang);
-const initialSeats = scenarios[workflow].seats;
+const initial = scenario(workflow);
+const initialSeats = initial.seats;
+const copy = workCopy(t, workflow);
 const formatter = new Intl.NumberFormat(bcp47[lang], {
   style: 'currency',
   currency: 'EUR',
@@ -37,9 +39,24 @@ const euros = (cents: number) => formatter.format(cents / 100);
         {t('audience.titleLine1')}<br />{t('audience.titleLine2')}
       </h2>
       <p>{t('audience.lead')} {t('audience.cap')} <a class="roadmap-link" href={localizedPath(lang,'/trust')}>{t('checks.title')} <Icon name="ArrowUpRight" size={15}/></a></p>
-      <div class="work-value">
+      <div class="work-value" data-work-value data-price={business.monthly_cents} data-lang={lang}
+        data-copy-templates={JSON.stringify(copy)} data-invalid={t('estimate.invalidWork')}>
         <strong>{t('estimate.exampleLabel')}</strong>
-        <div>{workExample(t, lang, business.monthly_cents, workflow)}</div>
+        <div role="status" aria-atomic="true">{workExample(lang, business.monthly_cents, initial, copy)}</div>
+        <details class="usage-estimate">
+          <summary>{t('estimate.adjust')}</summary>
+          <fieldset hidden>
+            <legend>{t('estimate.monthly')}</legend>
+            {(['volume','minutes','hourly','seats'] as const).map(key => (
+              <label>{t('estimate.' + key)}
+                <input type="number" min={key === 'minutes' ? 0 : 1} step="1" inputmode="numeric"
+                  value={initial[key]} data-field={key} autocomplete="off" required />
+              </label>
+            ))}
+          </fieldset>
+          <p>{t('estimate.measure')}</p>
+          <p><a class="roadmap-link" href={workloadStudy}>{t('estimate.study')}</a></p>
+        </details>
       </div>
       <details class="usage-estimate" data-locale={bcp47[lang]}>
         <summary>{Astro.props.estimateTitle ?? t('estimate.title')}</summary>
@@ -133,12 +150,36 @@ const euros = (cents: number) => formatter.format(cents / 100);
     text-wrap: pretty;
   }
   .work-value strong { background: var(--brand-bg); }
+  .work-value fieldset { padding: 0; margin: 0; min-inline-size: 0; border: 0; }
+  .work-value legend { font-weight: var(--cog-fw-semibold); padding: 0; }
+  .work-value .usage-estimate { width: 100%; }
+  .work-value .roadmap-link { text-decoration: underline; }
 </style>
 
 <script>
   import { taskCount } from '@cognos/ui/usage-estimate';
-  import { sampleAverage } from '../lib/work-value';
-  for (const root of document.querySelectorAll<HTMLElement>('.usage-estimate')) {
+  import { sampleAverage, workExample } from '../lib/work-value';
+  import type { Lang } from '../i18n/ui';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-work-value]')) {
+    const fields = root.querySelector('fieldset')!;
+    const output = root.querySelector<HTMLElement>('[role="status"]')!;
+    const templates = JSON.parse(root.dataset.copyTemplates!);
+    const value = (key: string) =>
+      fields.querySelector<HTMLInputElement>('[data-field="' + key + '"]')!.valueAsNumber;
+    fields.hidden = false;
+    fields.addEventListener('input', () => {
+      const inputs = {
+        volume: value('volume'),
+        minutes: value('minutes'),
+        hourly: value('hourly'),
+        seats: value('seats'),
+      };
+      output.textContent = workExample(
+        root.dataset.lang as Lang, Number(root.dataset.price), inputs, templates,
+      ) ?? root.dataset.invalid!;
+    });
+  }
+  for (const root of document.querySelectorAll<HTMLElement>('.usage-estimate[data-locale]')) {
     const cents = root.querySelector<HTMLInputElement>('[data-cents]')!;
     const seats = root.querySelector<HTMLInputElement>('[data-seats]')!;
     const results = root.querySelector<HTMLElement>('[data-results]')!;

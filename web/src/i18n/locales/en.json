@@ -17,7 +17,7 @@
   },
   "hero": {
     "title": "AI for work you’d rather keep private.",
-    "lead": "Review a contract or rethink your pricing. Choose from multiple AI models. Your saved chats are encrypted, and Cognos can’t open the stored copy.",
+    "lead": "Your customer trusted you with their details. Does the AI need them? Choose a model and check what it will see. Your saved chats are encrypted, so Cognos can’t read them.",
     "case": "A pricing decision",
     "question": "Should we offer lea@example.com a 15% discount to renew for two years?",
     "answer": "At 15% off, two years bring in the equivalent of 20.4 months at full price. Would they stay that long anyway?",
@@ -49,7 +49,7 @@
       },
       {
         "title": "When you ask",
-        "body": "Open Review to check what goes to the AI. Afterwards, Sent message info shows the message and the provider recorded for it."
+        "body": "Open Review before sending. If a customer asks later, Sent message info shows the recorded text and provider. Earlier messages and file contents aren’t shown there."
       },
       {
         "title": "When you save",
@@ -160,7 +160,7 @@
   "features": {
     "eyebrow": "What you get",
     "title": "Keep control of your chats.",
-    "lead": "Try a second opinion without starting over. Choose which regions your AI models can run in and keep your chats in one encrypted history.",
+    "lead": "Switching tools can mean copying the same private brief into another chat. Try a second model here and check which earlier messages it will receive.",
     "items": [
       {
         "title": "Nothing readable is kept",
@@ -1939,7 +1939,7 @@
       "metaDescription": "Review a contract or rethink your pricing. Choose from multiple AI models. Your saved chats are encrypted, and Cognos can’t open the stored copy.",
       "eyebrow": "Cognos for business",
       "title": "Private AI chat for work",
-      "lead": "Invite colleagues to a shared Project. Viewers can read, Editors can contribute and Admins manage access. Your personal chats stay private.",
+      "lead": "If a colleague leaves, can the team still find the agreed price? Keep the discussion in a shared Organisation Project. Viewers can read, Editors can contribute and Admins manage access. Your personal chats stay private.",
       "who": {
         "eyebrow": "Who it's for",
         "title": "Built for work that runs on confidentiality",
@@ -1975,7 +1975,8 @@
           "With redaction on, Cognos checks your draft in your browser. Review it before sending. It can miss details.",
           "Choose where the model runs. This setting doesn’t move saved chats or change where Cognos handles requests.",
           "Cognos doesn’t train AI on your chats. Check the selected provider’s terms for training and retention."
-        ]
+        ],
+        "study": "In a study of 606 business buyers, those who felt more exposed after a data breach reported less trust and a stronger intention to switch suppliers."
       },
       "pricing": {
         "title": "Simple per-person pricing",
@@ -4970,7 +4971,7 @@
     },
     "vault": {
       "heading": "Keep the conversation. Keep the key.",
-      "lead": "Pick up where you left off without giving Cognos a readable archive of your work. Your browser unlocks your saved chats.",
+      "lead": "What if someone copied the database holding your contract discussions? The copy alone wouldn’t reveal your saved messages. Your browser unlocks them with your key.",
       "sections": [
         {
           "title": "Who can open a saved AI chat?",
@@ -4996,7 +4997,7 @@
     },
     "multimodel": {
       "heading": "Change the model. Keep your workspace.",
-      "lead": "Try a second opinion without starting over. Choose which regions your AI models can run in and keep your chats in one encrypted history.",
+      "lead": "When a draft falls short, starting again can cost you the reasoning behind it. Ask a second model in the same chat. Check which earlier messages the new provider will see.",
       "sections": [
         {
           "title": "How do I switch AI models without starting again?",
@@ -5109,13 +5110,25 @@
     "seats": "Business seats",
     "result": "Estimated similar tasks per month within the allowance",
     "invalid": "Enter positive whole numbers for both fields.",
-    "exampleLabel": "Business example · monthly fee only",
+    "exampleLabel": "What does rework cost?",
     "average": "Average usage per task",
     "examples": {
-      "quotes": "At {{ hourly }} an hour, a team handling {{ volume }} quotes a month needs to save {{ time }} per quote to cover {{ seats }} seats at {{ fee }} a month in total.",
-      "translation": "At {{ hourly }} an hour and {{ volume }} emails a month, saving {{ time }} per translation covers {{ seats }} seats at {{ fee }} a month in total.",
-      "handover": "At {{ hourly }} an hour and {{ volume }} handovers a month, saving {{ time }} per handover covers {{ seats }} seats at {{ fee }} a month in total."
-    }
+      "quotes": "If each of {{ volume }} quotes needs {{ minutes }} of rewriting, that’s {{ duration }} a month, worth {{ cost }} at {{ hourly }} an hour.",
+      "translation": "If retyping details takes {{ minutes }} per email across {{ volume }} emails, that’s {{ duration }} a month, worth {{ cost }} at {{ hourly }} an hour.",
+      "handover": "If each of {{ volume }} handovers takes {{ minutes }} to clarify, that’s {{ duration }} a month, worth {{ cost }} at {{ hourly }} an hour.",
+      "general": "If each of {{ volume }} tasks takes {{ minutes }} to redo, that’s {{ duration }} a month. At {{ hourly }} an hour, that’s {{ cost }} in staff time."
+    },
+    "adjust": "Use your own figures",
+    "monthly": "Monthly Business example",
+    "volume": "Tasks per month",
+    "minutes": "Minutes of rework per task",
+    "hourly": "Staff cost per hour (€)",
+    "invalidWork": "Use positive whole numbers. Rework can be zero.",
+    "measure": "Time five similar tasks with and without Cognos. Include checks. Multiply the average time saved by your monthly volume. The fee excludes VAT and extra usage.",
+    "study": "In an OECD survey, 33% of SMEs using generative AI reported less work and 12% reported more.",
+    "cover": "To cover {{ seats }} Business seats at {{ fee }} a month, you’d need to save {{ time }} per task.",
+    "single": "For one task, {{ minutes }} of rework at {{ hourly }} an hour costs {{ cost }} in staff time.",
+    "singleSeat": "To cover one Business seat at {{ fee }} a month, you’d need to save {{ time }} per task."
   },
   "workflows": {
     "heading": "Cognos at work",
@@ -5129,7 +5142,7 @@
       "title": "Negotiate supplier quotes with AI and keep margins private",
       "description": "Draft a supplier counteroffer in Cognos. Keep internal margins out of the request and check the prices the AI will see before you send.",
       "heading": "Ask for a better price. Keep your margin to yourself.",
-      "lead": "A supplier needs to know your order size. Your target margin can stay in your spreadsheet. Use Cognos to turn the quantity and delivery terms into a counteroffer.",
+      "lead": "If a supplier sees your target margin, you may have less room to negotiate. Keep the margin in your spreadsheet. Ask Cognos to draft a counteroffer based on order size and delivery terms.",
       "contextLabel": "Internal note · left out",
       "context": "Target margin 18%",
       "promptLabel": "Your request",
@@ -5153,7 +5166,7 @@
       "title": "Translate customer emails with AI and hide contact details",
       "description": "Translate a delivery email in Cognos. Preview the text the AI receives and check the restored contact details before forwarding the translation.",
       "heading": "Translate the email without sharing the contact address.",
-      "lead": "Dispatch needs a collection request in French. Cognos can replace the customer’s email address with a code before translation and put it back in your browser.",
+      "lead": "One mistyped address can send a reply to the wrong person. Let Cognos replace the email with a code, then check the address your browser restores in the translation.",
       "contextLabel": "Text for the AI · simplified",
       "context": "Translate into French. Please confirm collection on 14 May at 09:00 by email to [email].",
       "promptLabel": "Your request",
@@ -5177,7 +5190,7 @@
       "title": "AI shift handover notes without previous customer orders",
       "description": "Turn a delay into a shift handover with Cognos. Check the context and use Just this draft to exclude earlier orders from the current reply.",
       "heading": "Brief the next shift without sharing the last customer’s order.",
-      "lead": "The evening team needs to know what is late and who should act. Give Cognos the latest update and check which earlier messages would go with it.",
+      "lead": "An old order number could send the next shift chasing the wrong delivery. In Review, choose “Just this draft” for this reply and check the deadline and who should call.",
       "contextLabel": "Previous order · excluded",
       "context": "07:00 · Customer A, order 741",
       "promptLabel": "Your request",

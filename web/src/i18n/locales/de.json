@@ -17,7 +17,7 @@
   },
   "hero": {
     "title": "KI für deine vertrauliche Arbeit.",
-    "lead": "Prüfe einen Vertrag oder überdenke deine Preise. Wähle aus mehreren KI-Modellen. Deine gespeicherten Chats sind verschlüsselt. Cognos kann sie nicht öffnen.",
+    "lead": "Deine Kunden vertrauen dir ihre Daten an. Braucht die KI sie auch? Wähle ein Modell und prüfe, was es sieht. Deine gespeicherten Chats sind verschlüsselt. Cognos kann sie nicht lesen.",
     "case": "Eine Preisfrage",
     "question": "Sollen wir lea@example.com bei einer Verlängerung um zwei Jahre 15 % Rabatt anbieten?",
     "answer": "Mit 15 % Rabatt bringen zwei Jahre so viel ein wie 20,4 Monate zum vollen Preis. Würde die Kundschaft ohnehin so lange bleiben?",
@@ -49,7 +49,7 @@
       },
       {
         "title": "Beim Fragen",
-        "body": "Unter «Prüfen» siehst du, was die KI erhält. Die Infos zur gesendeten Nachricht zeigen danach den Text und den erfassten Anbieter."
+        "body": "Wähle vor dem Senden «Prüfen». Fragt ein Kunde später nach, findest du unter «Infos zur gesendeten Nachricht» den erfassten Text und Anbieter. Frühere Nachrichten und Dateiinhalte fehlen dort."
       },
       {
         "title": "Beim Speichern",
@@ -160,7 +160,7 @@
   "features": {
     "eyebrow": "Das bekommst du",
     "title": "Behalte die Kontrolle über deine Chats.",
-    "lead": "Hol eine zweite Meinung ein, ohne neu anzufangen. Bestimme, in welchen Regionen deine KI-Modelle laufen dürfen. Dein Chatverlauf bleibt verschlüsselt.",
+    "lead": "Beim Wechsel zu einem anderen Dienst kopierst du vertrauliche Angaben oft erneut. Probiere hier ein zweites Modell aus und prüfe, welche früheren Nachrichten es erhält.",
     "items": [
       {
         "title": "Nichts Lesbares bleibt zurück",
@@ -1413,7 +1413,7 @@
       "metaDescription": "Prüfe einen Vertrag oder überdenke deine Preise. Wähle aus mehreren KI-Modellen. Deine gespeicherten Chats sind verschlüsselt. Cognos kann sie nicht öffnen.",
       "eyebrow": "Cognos für Unternehmen",
       "title": "Privater KI-Chat für die Arbeit",
-      "lead": "Lade Mitarbeitende in ein gemeinsames Projekt ein. Viewer lesen mit, Editoren schreiben und Admins verwalten den Zugriff. Deine persönlichen Chats bleiben privat.",
+      "lead": "Findet dein Team den vereinbarten Preis auch dann, wenn jemand die Firma verlässt? Halte die Absprache in einem gemeinsamen Projekt der Organisation fest. Viewer lesen mit, Editoren schreiben und Admins verwalten den Zugriff. Persönliche Chats bleiben privat.",
       "who": {
         "eyebrow": "Für wen es ist",
         "title": "Gebaut für Arbeit, die von Vertraulichkeit lebt",
@@ -1449,7 +1449,8 @@
           "Bei aktiver Schwärzung prüft Cognos deinen Entwurf im Browser. Lies ihn vor dem Senden durch. Cognos kann Angaben übersehen.",
           "Wähle, wo das Modell läuft. Das ändert weder den Speicherort deiner Chats noch den Ort, an dem Cognos Anfragen verarbeitet.",
           "Cognos nutzt deine Chats nicht für KI-Training. Für Training und Aufbewahrung gelten die Bedingungen des gewählten Anbieters."
-        ]
+        ],
+        "study": "In einer Studie mit 606 Geschäftskunden hatten jene, die sich nach einem Datenleck stärker gefährdet fühlten, weniger Vertrauen und erwogen eher einen Lieferantenwechsel."
       },
       "pricing": {
         "title": "Einfacher Preis pro Person",
@@ -4448,7 +4449,7 @@
     },
     "vault": {
       "heading": "Behalte den Chat und den Schlüssel.",
-      "lead": "Mach dort weiter, wo du aufgehört hast. Dein Browser entschlüsselt gespeicherte Chats. Bei Cognos bleibt keine lesbare Kopie.",
+      "lead": "Was, wenn jemand die Datenbank mit deinen Vertragsverhandlungen kopiert? Die Kopie allein gibt deine gespeicherten Nachrichten nicht preis. Dein Browser öffnet sie mit deinem Schlüssel.",
       "sections": [
         {
           "title": "Wer kann einen gespeicherten KI-Chat öffnen?",
@@ -4474,7 +4475,7 @@
     },
     "multimodel": {
       "heading": "Wechsle das Modell. Deine Arbeit bleibt hier.",
-      "lead": "Hol eine zweite Meinung ein, ohne neu anzufangen. Bestimme, in welchen Regionen deine KI-Modelle laufen dürfen. Dein Chatverlauf bleibt verschlüsselt.",
+      "lead": "Wenn der Entwurf nicht passt, geht bei einem Neustart leicht die Begründung verloren. Frage im selben Chat ein zweites Modell. Prüfe, welche früheren Nachrichten der neue Anbieter sieht.",
       "sections": [
         {
           "title": "Wie wechsle ich das KI-Modell, ohne neu anzufangen?",
@@ -4587,13 +4588,25 @@
     "seats": "Business-Plätze",
     "result": "Geschätzte Anzahl ähnlicher Aufgaben pro Monat mit dem enthaltenen Guthaben",
     "invalid": "Gib in beiden Feldern ganze Zahlen über null ein.",
-    "exampleLabel": "Beispiel für Business · nur die Monatsgebühr",
+    "exampleLabel": "Was kostet Nacharbeit?",
     "average": "Durchschnittliche Nutzungskosten pro Aufgabe",
     "examples": {
-      "quotes": "Bei {{ hourly }} pro Stunde und {{ volume }} Offerten pro Monat reichen {{ time }} Zeitersparnis pro Offerte, um {{ seats }} Plätze für insgesamt {{ fee }} im Monat zu decken.",
-      "translation": "Bei {{ hourly }} pro Stunde und {{ volume }} E-Mails pro Monat reichen {{ time }} Zeitersparnis pro Übersetzung, um {{ seats }} Plätze für insgesamt {{ fee }} im Monat zu decken.",
-      "handover": "Bei {{ hourly }} pro Stunde und {{ volume }} Schichtübergaben pro Monat reichen {{ time }} Zeitersparnis pro Übergabe, um {{ seats }} Plätze für insgesamt {{ fee }} im Monat zu decken."
-    }
+      "quotes": "Bei {{ volume }} Offerten und je {{ minutes }} fürs Umformulieren fallen monatlich {{ duration }} an. Bei {{ hourly }} pro Stunde entspricht das {{ cost }}.",
+      "translation": "Bei {{ volume }} E-Mails und je {{ minutes }} fürs Abtippen der Angaben fallen monatlich {{ duration }} an. Bei {{ hourly }} pro Stunde entspricht das {{ cost }}.",
+      "handover": "Bei {{ volume }} Schichtübergaben und je {{ minutes }} für Rückfragen fallen monatlich {{ duration }} an. Bei {{ hourly }} pro Stunde entspricht das {{ cost }}.",
+      "general": "Bei {{ volume }} Aufgaben und je {{ minutes }} Nacharbeit fallen monatlich {{ duration }} an. Bei {{ hourly }} pro Stunde entspricht das {{ cost }}."
+    },
+    "adjust": "Mit eigenen Zahlen rechnen",
+    "monthly": "Monatsbeispiel für Business",
+    "volume": "Aufgaben pro Monat",
+    "minutes": "Minuten Nacharbeit pro Aufgabe",
+    "hourly": "Personalkosten pro Stunde (€)",
+    "invalidWork": "Gib positive ganze Zahlen ein. Bei der Nacharbeit ist null möglich.",
+    "measure": "Miss die Zeit für fünf ähnliche Aufgaben mit und ohne Cognos, inklusive Kontrolle. Vergleiche den Unterschied mit der Monatsgebühr. MwSt. und Mehrverbrauch sind ausgeschlossen.",
+    "study": "In einer OECD-Umfrage meldeten 33 % der KMU, die generative KI nutzen, weniger Arbeitsaufwand und 12 % mehr.",
+    "cover": "Um die Monatsgebühr von {{ fee }} für {{ seats }} Business-Plätze zu decken, müsstest du pro Aufgabe {{ time }} sparen.",
+    "single": "Bei einer Aufgabe entsprechen {{ minutes }} Nacharbeit zu {{ hourly }} pro Stunde {{ cost }} an Personalkosten.",
+    "singleSeat": "Um die Monatsgebühr von {{ fee }} für einen Business-Platz zu decken, müsstest du pro Aufgabe {{ time }} sparen."
   },
   "workflows": {
     "heading": "Cognos im Arbeitsalltag",
@@ -4607,7 +4620,7 @@
       "title": "Mit KI Offerten nachverhandeln und Margen schützen",
       "description": "Formuliere mit Cognos eine Gegenofferte. Lass interne Margen weg und prüfe vor dem Senden, welche Preise die KI sieht.",
       "heading": "Bessere Preise aushandeln, ohne die Marge zu verraten",
-      "lead": "Dein Lieferant muss die Bestellmenge kennen. Die Zielmarge bleibt in deiner Kalkulation. Mit Cognos formulierst du aus Menge und Lieferbedingungen eine Gegenofferte.",
+      "lead": "Kennt der Lieferant deine Zielmarge, kann dein Verhandlungsspielraum schrumpfen. Lass die Marge in der Tabelle und bitte Cognos um ein Gegenangebot auf Basis von Menge und Lieferbedingungen.",
       "contextLabel": "Interne Notiz · weggelassen",
       "context": "Zielmarge 18 %",
       "promptLabel": "Deine Anfrage",
@@ -4631,7 +4644,7 @@
       "title": "Kundenmails mit KI übersetzen und Kontaktdaten schützen",
       "description": "Übersetze mit Cognos eine Abholanfrage. Prüfe den Text für die KI und kontrolliere vor dem Versand die wieder eingesetzten Kontaktdaten.",
       "heading": "Die E-Mail übersetzen, ohne die Adresse weiterzugeben",
-      "lead": "Die Disposition braucht eine Abholanfrage auf Englisch. Cognos kann die E-Mail-Adresse vor der Übersetzung durch einen Code ersetzen. Dein Browser setzt die Adresse wieder ein.",
+      "lead": "Ein Tippfehler in der Adresse kann die Antwort an die falsche Person schicken. Lass Cognos die E-Mail-Adresse durch einen Code ersetzen. Prüfe die Adresse, die dein Browser in die Übersetzung einsetzt.",
       "contextLabel": "Text für die KI · vereinfacht",
       "context": "Übersetze ins Englische. Bitte bestätigen Sie die Abholung am 14. Mai um 09:00 Uhr per E-Mail an [E-Mail-Adresse].",
       "promptLabel": "Deine Anfrage",
@@ -4655,7 +4668,7 @@
       "title": "Schichtübergabe mit KI ohne frühere Kundenaufträge",
       "description": "Erstelle mit Cognos eine Schichtübergabe. Prüfe den Kontext und schliesse frühere Aufträge mit «Nur dieser Entwurf» für die aktuelle Antwort aus.",
       "heading": "Die Verspätung weitergeben, den letzten Auftrag weglassen",
-      "lead": "Die Spätschicht muss wissen, was sich verzögert und wer handeln soll. Gib Cognos den aktuellen Stand und prüfe, welche früheren Nachrichten mitgehen würden.",
+      "lead": "Mit einer alten Bestellnummer sucht die nächste Schicht womöglich nach der falschen Lieferung. Wähle unter «Prüfen» für diese Antwort «Nur dieser Entwurf». Prüfe die Frist und wer anrufen soll.",
       "contextLabel": "Letzter Auftrag · ausgeschlossen",
       "context": "07:00 · Kunde A, Auftrag 741",
       "promptLabel": "Deine Anfrage",

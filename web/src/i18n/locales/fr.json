@@ -17,7 +17,7 @@
   },
   "hero": {
     "title": "L’IA pour vos dossiers confidentiels.",
-    "lead": "Examinez un contrat ou revoyez vos tarifs. Choisissez parmi plusieurs modèles d’IA. Vos conversations sont enregistrées sous forme chiffrée. Cognos ne peut pas ouvrir la copie enregistrée.",
+    "lead": "Vos clients vous confient leurs coordonnées. L’IA en a-t-elle besoin ? Choisissez un modèle et vérifiez ce qu’il verra. Vos conversations enregistrées sont chiffrées. Cognos ne peut pas les lire.",
     "case": "Une décision tarifaire",
     "question": "Faut-il proposer à lea@example.com une remise de 15 % pour un renouvellement de deux ans ?",
     "answer": "Avec 15 % de remise, deux ans rapportent autant que 20,4 mois au prix fort. Le client resterait-il aussi longtemps sans remise ?",
@@ -49,7 +49,7 @@
       },
       {
         "title": "À l’envoi",
-        "body": "Choisissez « Vérifier » pour voir ce que reçoit l’IA. Les détails du message envoyé indiquent ensuite le texte et le prestataire enregistré."
+        "body": "Avant l’envoi, choisissez « Vérifier ». Si un client vous interroge ensuite, « Détails du message envoyé » indique le texte et le prestataire enregistrés. Les messages précédents et le contenu des fichiers n’y figurent pas."
       },
       {
         "title": "À l’enregistrement",
@@ -160,7 +160,7 @@
   "features": {
     "eyebrow": "Ce que vous obtenez",
     "title": "Gardez le contrôle de vos conversations.",
-    "lead": "Demandez un second avis sans repartir de zéro. Choisissez les régions où vos modèles peuvent fonctionner et gardez un historique chiffré.",
+    "lead": "Changer d’outil peut obliger à recopier des informations confidentielles. Essayez un second modèle ici et vérifiez quels messages précédents il recevra.",
     "items": [
       {
         "title": "Rien de lisible n'est gardé",
@@ -1413,7 +1413,7 @@
       "metaDescription": "Examinez un contrat ou revoyez vos tarifs. Choisissez parmi plusieurs modèles d’IA. Vos conversations sont enregistrées sous forme chiffrée. Cognos ne peut pas ouvrir la copie enregistrée.",
       "eyebrow": "Cognos pour les entreprises",
       "title": "Chat IA privé pour le travail",
-      "lead": "Invitez vos collègues dans un projet partagé. Les lecteurs peuvent lire, les éditeurs contribuer et les administrateurs gérer les accès. Vos chats personnels restent privés.",
+      "lead": "Si un collègue part, votre équipe pourra-t-elle retrouver le prix convenu ? Gardez cet échange dans un projet partagé de l’organisation. Les lecteurs peuvent lire, les éditeurs contribuer et les administrateurs gérer les accès. Vos chats personnels restent privés.",
       "who": {
         "eyebrow": "Pour qui",
         "title": "Conçu pour les métiers fondés sur la confidentialité",
@@ -1449,7 +1449,8 @@
           "Si le masquage est activé, Cognos examine le brouillon dans votre navigateur. Relisez-le avant l’envoi. Certaines données peuvent passer inaperçues.",
           "Choisissez où le modèle fonctionne. Cela ne change ni le lieu de stockage des conversations ni celui où Cognos traite les requêtes.",
           "Cognos n’utilise pas vos conversations pour entraîner l’IA. Consultez les conditions du fournisseur choisi pour l’entraînement et la conservation."
-        ]
+        ],
+        "study": "Dans une étude auprès de 606 acheteurs professionnels, ceux qui se sentaient plus exposés après une fuite de données déclaraient avoir moins confiance et envisageaient davantage de changer de fournisseur."
       },
       "pricing": {
         "title": "Un prix simple par personne",
@@ -4451,7 +4452,7 @@
     },
     "vault": {
       "heading": "Gardez la conversation et sa clé.",
-      "lead": "Reprenez votre travail là où vous l’avez laissé. Votre navigateur déchiffre vos conversations. Cognos n’en conserve aucune copie lisible.",
+      "lead": "Et si quelqu’un copiait la base de données contenant vos négociations ? La copie seule ne révélerait pas vos messages enregistrés. Votre navigateur les ouvre avec votre clé.",
       "sections": [
         {
           "title": "Qui peut ouvrir une conversation enregistrée ?",
@@ -4477,7 +4478,7 @@
     },
     "multimodel": {
       "heading": "Changez de modèle. Gardez votre espace de travail.",
-      "lead": "Demandez un second avis sans repartir de zéro. Choisissez les régions où vos modèles peuvent fonctionner et gardez un historique chiffré.",
+      "lead": "En repartant de zéro, vous risquez de perdre le raisonnement derrière une première proposition. Interrogez un second modèle dans le même chat. Vérifiez quels échanges le nouveau fournisseur verra.",
       "sections": [
         {
           "title": "Comment changer de modèle sans repartir de zéro ?",
@@ -4590,13 +4591,25 @@
     "seats": "Places Business",
     "result": "Estimation du nombre de tâches similaires couvertes par le crédit mensuel",
     "invalid": "Saisissez deux nombres entiers supérieurs à zéro.",
-    "exampleLabel": "Exemple Business · abonnement mensuel seul",
+    "exampleLabel": "Combien de temps perdez-vous en corrections ?",
     "average": "Coût moyen d’utilisation par tâche",
     "examples": {
-      "quotes": "À {{ hourly }} de l’heure pour {{ volume }} devis par mois, gagner {{ time }} par devis suffit à couvrir les {{ fee }} par mois des {{ seats }} places.",
-      "translation": "À {{ hourly }} de l’heure pour {{ volume }} e-mails par mois, gagner {{ time }} par traduction suffit à couvrir les {{ fee }} par mois des {{ seats }} places.",
-      "handover": "À {{ hourly }} de l’heure pour {{ volume }} relèves par mois, gagner {{ time }} par relève suffit à couvrir les {{ fee }} par mois des {{ seats }} places."
-    }
+      "quotes": "Pour {{ volume }} devis, {{ minutes }} de reformulation par devis représentent {{ duration }} par mois, soit {{ cost }} à {{ hourly }} de l’heure.",
+      "translation": "Pour {{ volume }} e-mails, {{ minutes }} par message à ressaisir les coordonnées représentent {{ duration }} par mois, soit {{ cost }} à {{ hourly }} de l’heure.",
+      "handover": "Pour {{ volume }} passages de consignes, {{ minutes }} de précisions par passage représentent {{ duration }} par mois, soit {{ cost }} à {{ hourly }} de l’heure.",
+      "general": "Pour {{ volume }} tâches, {{ minutes }} de correction par tâche représentent {{ duration }} par mois, soit {{ cost }} à {{ hourly }} de l’heure."
+    },
+    "adjust": "Utiliser vos chiffres",
+    "monthly": "Exemple mensuel Business",
+    "volume": "Tâches par mois",
+    "minutes": "Minutes de correction par tâche",
+    "hourly": "Coût horaire du personnel (€)",
+    "invalidWork": "Saisissez des entiers positifs. Les minutes de correction peuvent être à zéro.",
+    "measure": "Chronométrez cinq tâches similaires avec et sans Cognos, vérifications comprises. Comparez la différence au prix mensuel, hors TVA et dépassements.",
+    "study": "Dans une enquête de l’OCDE, 33 % des PME utilisant l’IA générative ont signalé une baisse de la charge de travail et 12 % une hausse.",
+    "cover": "Pour couvrir les {{ fee }} par mois de vos {{ seats }} places Business, il faudrait gagner {{ time }} par tâche.",
+    "single": "Pour une tâche, {{ minutes }} de correction à {{ hourly }} de l’heure représentent {{ cost }} de frais de personnel.",
+    "singleSeat": "Pour couvrir les {{ fee }} par mois d’une place Business, il faudrait gagner {{ time }} par tâche."
   },
   "workflows": {
     "heading": "Cognos au travail",
@@ -4610,7 +4623,7 @@
       "title": "Négocier un devis avec l’IA sans révéler sa marge",
       "description": "Rédigez une contre-offre avec Cognos. Gardez votre marge en interne et vérifiez les prix visibles par l’IA avant l’envoi.",
       "heading": "Obtenez un meilleur prix sans dévoiler votre marge",
-      "lead": "Votre fournisseur a besoin de connaître la quantité commandée. Votre marge cible peut rester dans votre tableur. Cognos rédige une contre-offre à partir du volume et des conditions de livraison.",
+      "lead": "Si votre fournisseur connaît votre objectif de marge, vous risquez de perdre du pouvoir de négociation. Gardez ce chiffre dans votre tableur. Demandez à Cognos une contre-offre fondée sur la quantité et les conditions de livraison.",
       "contextLabel": "Note interne · exclue",
       "context": "Marge cible de 18 %",
       "promptLabel": "Votre demande",
@@ -4634,7 +4647,7 @@
       "title": "Traduire un e-mail client avec l’IA en masquant ses coordonnées",
       "description": "Traduisez une demande d’enlèvement avec Cognos. Vérifiez le texte transmis à l’IA, puis les coordonnées rétablies dans la traduction.",
       "heading": "Traduisez le message sans transmettre l’adresse e-mail",
-      "lead": "Le service logistique doit demander un enlèvement en anglais. Cognos peut remplacer l’adresse e-mail du client par un code avant la traduction. Votre navigateur rétablit ensuite l’adresse.",
+      "lead": "Une faute de frappe dans l’adresse peut envoyer la réponse à la mauvaise personne. Laissez Cognos remplacer l’adresse par un code, puis vérifiez celle que votre navigateur rétablit dans la traduction.",
       "contextLabel": "Texte pour l’IA · version simplifiée",
       "context": "Traduis en anglais. Merci de confirmer l’enlèvement du 14 mai à 9 h par e-mail à [adresse e-mail].",
       "promptLabel": "Votre demande",
@@ -4658,7 +4671,7 @@
       "title": "Relève d’équipe avec l’IA sans les commandes précédentes",
       "description": "Rédigez une consigne de relève avec Cognos. Vérifiez le contexte et sélectionnez « Brouillon seul » pour exclure les anciens échanges de cette réponse.",
       "heading": "Signalez le retard sans reprendre la commande précédente",
-      "lead": "L’équipe du soir doit savoir ce qui manque et qui doit intervenir. Indiquez la situation à Cognos et vérifiez quels messages précédents accompagneraient votre demande.",
+      "lead": "Un ancien numéro de commande peut conduire l’équipe suivante à chercher la mauvaise livraison. Dans « Vérifier », choisissez « Brouillon seul » pour cette réponse. Vérifiez l’échéance et qui doit appeler.",
       "contextLabel": "Commande précédente · exclue",
       "context": "07 h 00 · Client A, commande 741",
       "promptLabel": "Votre demande",

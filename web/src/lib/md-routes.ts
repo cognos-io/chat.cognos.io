@@ -16,7 +16,13 @@ import {
 } from './markdown';
 import { resolveMedia } from './media';
 import { trustPage, trustPaths } from './trust-pages';
-import { workExample } from './work-value';
+import {
+  buyerStudy,
+  scenario,
+  workCopy,
+  workExample,
+  workloadStudy,
+} from './work-value';
 import { type Workflow, workflowCopy, workflowPath, workflows } from './workflows';
 
 // The map of every markdown twin: one entry per page, rendered per locale by
@@ -306,11 +312,13 @@ function pricing(t: Translator, lang: Lang, workflow?: Workflow['key']): string 
       t('estimate.exampleLabel') +
         '\n\n' +
         workExample(
-          t,
           lang,
           offers.find((o) => o.plan === 'business')!.monthly_cents,
-          workflow,
+          scenario(workflow),
+          workCopy(t, workflow),
         ),
+      t('estimate.measure'),
+      '[' + t('estimate.study') + '](' + workloadStudy + ')',
       ...offers.map(plan),
       inline(t('audience.roadmap'), lang),
       inline(t('audience.vatNote'), lang),
@@ -525,6 +533,7 @@ const businessRoute: MdRoute = {
         2,
         inline(t(`${base}.why.title`), lang),
         joinParts([
+          '[' + t('pages.business.why.study') + '](' + buyerStudy + ')',
           ...(t.raw<string[]>(`${base}.why.body`) ?? []).map((p) => inline(p, lang)),
           bullets(t.raw<string[]>(`${base}.why.points`) ?? [], lang),
         ]),
