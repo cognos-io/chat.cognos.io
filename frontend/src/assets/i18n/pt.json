@@ -2287,5 +2287,13 @@
     "region": "Região do modelo",
     "until": "Verificação válida até",
     "policyReview": "Política verificada"
+  },
+  "estimate": {
+    "title": "Quantas tarefas estão incluídas?",
+    "help": "Experimenta cinco tarefas semelhantes com o mesmo modelo. Indica quanto gastaste do saldo de teste. Os 25 cêntimos são um exemplo. Conversas mais longas e outros modelos podem custar mais.",
+    "cents": "Custo de cinco tarefas em cêntimos",
+    "seats": "Lugares Business",
+    "result": "Estimativa de tarefas semelhantes cobertas pelo saldo mensal",
+    "invalid": "Introduz dois números inteiros superiores a zero."
   }
 }

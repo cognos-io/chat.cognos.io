@@ -4578,5 +4578,13 @@
     "region": "Regione del modello",
     "until": "Verifica valida fino al",
     "policyReview": "Politica verificata"
+  },
+  "estimate": {
+    "title": "Quante attività sono incluse?",
+    "help": "Prova cinque attività simili con lo stesso modello. Inserisci il credito di prova consumato. I 25 centesimi sono un esempio. Le chat più lunghe e altri modelli possono costare di più.",
+    "cents": "Costo di cinque attività in centesimi",
+    "seats": "Posti Business",
+    "result": "Stima delle attività simili coperte dal credito mensile",
+    "invalid": "Inserisci due numeri interi maggiori di zero."
   }
 }

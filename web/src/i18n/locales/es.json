@@ -4585,5 +4585,13 @@
     "region": "Región del modelo",
     "until": "Revisión válida hasta",
     "policyReview": "Política revisada"
+  },
+  "estimate": {
+    "title": "¿Cuántas tareas se incluyen?",
+    "help": "Prueba cinco tareas similares con el mismo modelo. Introduce lo que ha bajado tu saldo de prueba. Los 25 céntimos son un ejemplo. Los chats más largos y otros modelos pueden costar más.",
+    "cents": "Coste de cinco tareas en céntimos",
+    "seats": "Plazas Business",
+    "result": "Estimación de tareas similares cubiertas por el saldo mensual",
+    "invalid": "Introduce dos números enteros mayores que cero."
   }
 }

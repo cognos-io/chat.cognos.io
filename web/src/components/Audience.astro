@@ -1,4 +1,6 @@
 ---
+import '@cognos/ui/usage-estimate.css';
+import { exampleCents, taskCount } from '@cognos/ui/usage-estimate';
 import Icon from './Icon.astro';
 import { signUpUrl } from '../config';
 import { localizedPath, type Lang, type Translator } from '../i18n/ui';
@@ -26,6 +28,28 @@ const euros = (cents: number) => formatter.format(cents / 100);
         {t('audience.titleLine1')}<br />{t('audience.titleLine2')}
       </h2>
       <p>{t('audience.lead')} {t('audience.cap')} <a class="roadmap-link" href={localizedPath(lang,'/trust')}>{t('checks.title')} <Icon name="ArrowUpRight" size={15}/></a></p>
+      <details class="usage-estimate">
+        <summary>{t('estimate.title')}</summary>
+        <p>{t('estimate.help')}</p>
+        <label>{t('estimate.cents')}
+          <input type="number" min="1" step="1" inputmode="numeric" value={exampleCents} autocomplete="off" disabled data-cents />
+        </label>
+        <label>{t('estimate.seats')}
+          <input type="number" min="1" step="1" inputmode="numeric" value="1" autocomplete="off" disabled data-seats />
+        </label>
+        <div role="status" aria-atomic="true">
+          <div data-results>
+            <p>{t('estimate.result')}</p>
+            <dl>
+              {offers.map(({plan, allowance_cents})=>(
+                <div><dt>{t('audience.offers.'+plan+'.title')}</dt>
+                <dd data-plan={plan} data-allowance={allowance_cents}>{taskCount(allowance_cents,exampleCents,1)}</dd></div>
+              ))}
+            </dl>
+          </div>
+          <p data-error hidden>{t('estimate.invalid')}</p>
+        </div>
+      </details>
     </div>
 
     <div class="grid grid--3 section-grid price-grid">
@@ -66,3 +90,27 @@ const euros = (cents: number) => formatter.format(cents / 100);
     </p>
   </div>
 </section>
+
+<script>
+  import { taskCount } from '@cognos/ui/usage-estimate';
+  for (const root of document.querySelectorAll<HTMLElement>('.usage-estimate')) {
+    const cents = root.querySelector<HTMLInputElement>('[data-cents]')!;
+    const seats = root.querySelector<HTMLInputElement>('[data-seats]')!;
+    const results = root.querySelector<HTMLElement>('[data-results]')!;
+    const error = root.querySelector<HTMLElement>('[data-error]')!;
+    function update() {
+      let valid = true;
+      for (const cell of root.querySelectorAll<HTMLElement>('[data-plan]')) {
+        const count = taskCount(Number(cell.dataset.allowance), cents.valueAsNumber,
+          cell.dataset.plan === 'business' ? seats.valueAsNumber : 1);
+        if (count === null) valid = false;
+        cell.textContent = count === null ? '' : String(count);
+      }
+      results.hidden = !valid;
+      error.hidden = valid;
+    }
+    cents.disabled = seats.disabled = false;
+    root.addEventListener('input', update);
+    update();
+  }
+</script>

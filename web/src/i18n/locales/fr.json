@@ -4582,5 +4582,13 @@
     "region": "Région du modèle",
     "until": "Vérification valable jusqu’au",
     "policyReview": "Politique vérifiée"
+  },
+  "estimate": {
+    "title": "Combien de tâches sont comprises ?",
+    "help": "Essayez cinq tâches similaires avec un même modèle. Indiquez la baisse de votre crédit d’essai. Les 25 centimes sont un exemple. Une conversation plus longue ou un autre modèle peut coûter plus cher.",
+    "cents": "Coût de cinq tâches en centimes d’euro",
+    "seats": "Places Business",
+    "result": "Estimation du nombre de tâches similaires couvertes par le crédit mensuel",
+    "invalid": "Saisissez deux nombres entiers supérieurs à zéro."
   }
 }

@@ -1,0 +1,50 @@
+.usage-estimate {
+  width: min(100%, 58ch);
+  text-align: start;
+  font-size: var(--cog-fs-body);
+  line-height: var(--cog-lh-body);
+  color: var(--cog-text);
+}
+.usage-estimate summary {
+  cursor: pointer;
+  font-weight: var(--cog-fw-semibold);
+  text-decoration: underline;
+  text-underline-offset: var(--cog-space-050);
+  padding-block: var(--cog-space-100);
+}
+.usage-estimate :is(summary, input):focus-visible {
+  outline: var(--cog-border-width-strong) solid currentColor;
+  outline-offset: var(--cog-space-025);
+}
+.usage-estimate p {
+  margin: var(--cog-space-100) 0;
+  font-size: inherit;
+  color: inherit;
+}
+.usage-estimate label,
+.usage-estimate dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cog-space-100);
+  padding-block: var(--cog-space-050);
+}
+.usage-estimate input {
+  flex: none;
+  width: 8ch;
+  padding: var(--cog-space-100);
+  border: var(--cog-border-width) solid var(--cog-border);
+  border-radius: var(--cog-radius-sm);
+  font: inherit;
+  background: var(--cog-surface-raised);
+  color: inherit;
+}
+.usage-estimate dl {
+  margin: var(--cog-space-100) 0;
+  border-block-start: var(--cog-border-width) solid var(--cog-border);
+}
+.usage-estimate dd {
+  margin: 0;
+  font-weight: var(--cog-fw-semibold);
+  font-variant-numeric: tabular-nums;
+}

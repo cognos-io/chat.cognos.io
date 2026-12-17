@@ -4579,5 +4579,13 @@
     "region": "Modellregion",
     "until": "Prüfung gültig bis",
     "policyReview": "Richtlinie geprüft"
+  },
+  "estimate": {
+    "title": "Wie viel Arbeit ist inbegriffen?",
+    "help": "Probiere fünf ähnliche Aufgaben mit demselben Modell aus. Gib ein, wie viel Testguthaben du dafür verbraucht hast. 25 Cent sind ein Beispiel. Längere Chats und andere Modelle können mehr kosten.",
+    "cents": "Kosten für fünf Aufgaben in Cent",
+    "seats": "Business-Plätze",
+    "result": "Geschätzte Anzahl ähnlicher Aufgaben pro Monat mit dem enthaltenen Guthaben",
+    "invalid": "Gib in beiden Feldern ganze Zahlen über null ein."
   }
 }

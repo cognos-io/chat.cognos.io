@@ -10,7 +10,8 @@
     "./fonts/noto-sans.css",
     "./fonts/reddit-mono.css",
     "./styles/tokens.css",
-    "./styles/themes.css"
+    "./styles/themes.css",
+    "./styles/usage-estimate.css"
   ],
   "exports": {
     ".": {
@@ -26,6 +27,8 @@
       "default": "./icons.js"
     },
     "./processing": "./processing.ts",
+    "./usage-estimate": "./usage-estimate.ts",
+    "./usage-estimate.css": "./styles/usage-estimate.css",
     "./bird.svg": "./bird.svg",
     "./tokens.css": "./tokens.css",
     "./app.css": "./app.css",

@@ -149,3 +149,31 @@ test('match the app review labels and keep the exact codes available', async ({
     'Switzerland',
   );
 });
+
+test('compare monthly task estimates without changing a plan', async ({ page }) => {
+  await page.goto('/#audience');
+  await page.setViewportSize({ width: 390, height: 844 });
+  const guide = page
+    .locator('details')
+    .filter({ hasText: 'How much work is included?' });
+  await guide.locator('summary').press('Enter', { timeout: 2500 });
+  const cents = guide.getByLabel('Cost of five tasks in cents');
+  const seats = guide.getByLabel('Business seats');
+  const result = guide.getByRole('status');
+  await expect(result).toContainText(/Personal\s*200/);
+  await seats.fill('4');
+  await cents.fill('50');
+  await expect(result).toContainText(/Personal\s*100/);
+  await expect(result).toContainText(/Business\s*800/);
+  await cents.fill('0');
+  await expect(result).toContainText('positive whole numbers');
+  await expect(result).not.toContainText('800');
+  await cents.fill('50');
+  await seats.fill('2.5');
+  await expect(result).toContainText('positive whole numbers');
+  await seats.fill('2');
+  await expect(result).toContainText(/Business\s*400/);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+});

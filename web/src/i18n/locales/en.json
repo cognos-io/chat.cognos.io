@@ -5101,5 +5101,13 @@
     "region": "Model region",
     "until": "Review valid until",
     "policyReview": "Policy reviewed"
+  },
+  "estimate": {
+    "title": "How much work is included?",
+    "help": "Try five similar tasks on one model. Enter the drop in your trial balance. 25 cents is an example. Longer chats and other models can cost more.",
+    "cents": "Cost of five tasks in cents",
+    "seats": "Business seats",
+    "result": "Estimated similar tasks per month within the allowance",
+    "invalid": "Enter positive whole numbers for both fields."
   }
 }
