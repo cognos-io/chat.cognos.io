@@ -35,6 +35,21 @@ for (const width of [390, 1280]) {
         'Ask lea@example.com to call +44 7700 900123 about the £420 invoice.',
       );
       await expect(review).toBeEnabled({ timeout: 15000 });
+      const hidden = page.getByRole('button', { name: /Hiding 2 details/ });
+      await expect(hidden).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Change suggestion' })).toHaveCount(
+        0,
+        { timeout: 1200 },
+      );
+      const highlights = page.getByRole('button', { name: 'Hide redaction highlight' });
+      await expect(highlights).toHaveCount(0);
+      await hidden.press('Enter');
+      await highlights.press('Enter');
+      await page
+        .getByRole('button', { name: 'Show what will be redacted' })
+        .press('Enter');
+      await hidden.click();
+      await expect(highlights).toHaveCount(0);
       if (width === 390) {
         await expect(page.getByRole('button', { name: 'Message options' })).toHaveText(
           'Gemini 3.5 Flash · EU',
@@ -227,4 +242,28 @@ test('switching to a checked text model preserves the draft and requires approva
   await modal.getByText('Provider policy confirmed').click();
   await expect(modal).toContainText('Zero days');
   await expect(modal.getByRole('button', { name: 'Send', exact: true })).toBeEnabled();
+});
+
+test('hide a visible price from the composer before opening Review', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await provisionUnlockedAccount(page);
+  const box = composer(page);
+  await box.fill('Write to lea@example.com about £420.');
+  const hide = page.getByRole('button', { name: 'Hide £420', exact: true });
+  await expect(hide).toBeInViewport({ ratio: 1, timeout: 2000 });
+  await hide.press('Enter');
+  await expect(hide).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Hiding 2 details' })).toBeVisible();
+  await page.getByRole('button', { name: 'Review', exact: true }).click();
+  const draft = page.getByTestId('draft-text');
+  await expect(draft).toContainText('PII_CUSTOM_');
+  await expect(draft).not.toContainText('£420');
+  await page.keyboard.press('Escape');
+  await expect(box).toHaveValue(/£420/);
+  await box.fill('What is 15 % of this total?');
+  await expect(page.getByRole('button', { name: 'Hide 15 %' })).toBeVisible();
+  await box.fill('What is the total?');
+  await expect(page.getByRole('button', { name: 'Hide 15 %' })).toHaveCount(0);
 });

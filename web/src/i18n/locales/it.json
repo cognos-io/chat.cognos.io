@@ -34,7 +34,8 @@
     "showRate": "Mostra 15%",
     "noRate": "Entrambi i dati sono nascosti. L’IA può suggerire domande, ma non calcolare lo sconto.",
     "trial": "Senza carta. Verifica la tua email per ricevere il credito di prova.",
-    "scope": "Cognos e il fornitore elaborano il testo visibile e possono ricevere messaggi precedenti. Durante la verifica scegli «Solo la bozza» per escluderli da questa risposta."
+    "scope": "Cognos e il fornitore elaborano il testo visibile e possono ricevere messaggi precedenti. Durante la verifica scegli «Solo la bozza» per escluderli da questa risposta.",
+    "temporary": "Scegli «Chat temporanea» per escludere la chat dalla cronologia. Cognos e il fornitore di IA elaborano comunque il testo visibile."
   },
   "how": {
     "title": "Come funziona",
@@ -49,7 +50,7 @@
       },
       {
         "title": "Quando salvi",
-        "body": "Il browser apre la chat salvata. Anche se disattivi l’oscuramento, Cognos non conserva una copia leggibile."
+        "body": "Le chat salvate sono cifrate. Scegli «Chat temporanea» per escludere la chat dalla cronologia. Cognos e il fornitore di IA elaborano comunque il testo visibile."
       }
     ],
     "files": "PDF, foto e scansioni",

@@ -34,7 +34,8 @@
     "showRate": "Mostrar 15 %",
     "noRate": "Ambos datos quedan ocultos. La IA puede sugerir preguntas, pero no calcular el descuento.",
     "trial": "Sin tarjeta. Verifica tu correo para recibir crédito de prueba.",
-    "scope": "Cognos y el proveedor procesan el texto visible y pueden recibir mensajes anteriores. Al revisar, elige «Solo el borrador» para excluirlos de esta respuesta."
+    "scope": "Cognos y el proveedor procesan el texto visible y pueden recibir mensajes anteriores. Al revisar, elige «Solo el borrador» para excluirlos de esta respuesta.",
+    "temporary": "Elige «Chat temporal» para que no aparezca en el historial. Cognos y el proveedor de IA siguen procesando el texto visible."
   },
   "how": {
     "title": "Cómo funciona",
@@ -49,7 +50,7 @@
       },
       {
         "title": "Al guardar",
-        "body": "Tu navegador abre el chat guardado. Aunque desactives la ocultación, Cognos no conserva ninguna copia legible."
+        "body": "Los chats guardados están cifrados. Elige «Chat temporal» para que no aparezca en el historial. Cognos y el proveedor de IA siguen procesando el texto visible."
       }
     ],
     "files": "PDF, fotos y escaneos",

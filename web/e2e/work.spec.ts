@@ -109,3 +109,16 @@ test('the example result uses only visible numbers, even in the saved view', asy
   await demo.getByRole('button', { name: 'Show 15%' }).click();
   await expect(answer).toBeVisible();
 });
+
+test('find the no-history option where saved chats are explained', async ({ page }) => {
+  await page.goto('/');
+  const demo = page.getByRole('group', { name: 'A pricing decision' });
+  await demo.getByRole('button', { name: 'Your saved chat' }).click();
+  await expect(demo.getByText(/Temporary chat/)).toBeVisible({ timeout: 1200 });
+  await expect(page.locator('#how')).toContainText('Temporary chat');
+  await page.goto('/trust');
+  await expect(page.getByRole('link', { name: /Web search/i }).first()).toHaveAttribute(
+    'href',
+    '/docs/web-search',
+  );
+});

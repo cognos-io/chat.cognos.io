@@ -133,6 +133,8 @@ for (const width of [390, 1280]) {
       await expect(dialog.getByTestId('draft-text')).toContainText('PII_CUSTOM_');
       await page.keyboard.press('Escape');
       await expect(box).toHaveValue(/15%/);
+      await box.fill('');
+      await page.getByRole('button', { name: 'Draft an email' }).click();
       await box.fill('My own draft');
       await page.getByRole('button', { name: 'Change suggestion' }).click();
       await expect(example).toHaveCount(0);

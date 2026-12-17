@@ -34,7 +34,8 @@
     "showRate": "Afficher 15 %",
     "noRate": "Les deux éléments sont masqués. L’IA peut suggérer des questions mais ne peut pas calculer la remise.",
     "trial": "Sans carte bancaire. Confirmez votre e-mail pour obtenir le crédit d’essai.",
-    "scope": "Cognos et le prestataire traitent le texte visible, parfois aussi les messages précédents. Lors de la vérification, choisissez « Brouillon seul » pour les exclure de cette réponse."
+    "scope": "Cognos et le prestataire traitent le texte visible, parfois aussi les messages précédents. Lors de la vérification, choisissez « Brouillon seul » pour les exclure de cette réponse.",
+    "temporary": "Choisissez « Conversation temporaire » pour éviter l’enregistrement dans l’historique. Cognos et le fournisseur d’IA traitent toujours le texte visible."
   },
   "how": {
     "title": "Comment ça marche",
@@ -49,7 +50,7 @@
       },
       {
         "title": "À l’enregistrement",
-        "body": "Votre navigateur ouvre la conversation enregistrée. Même sans masquage, Cognos n’en conserve aucune copie lisible."
+        "body": "Les conversations enregistrées sont chiffrées. Choisissez « Conversation temporaire » pour éviter l’enregistrement dans l’historique. Cognos et le fournisseur d’IA traitent toujours le texte visible."
       }
     ],
     "files": "PDF, photos et documents numérisés",

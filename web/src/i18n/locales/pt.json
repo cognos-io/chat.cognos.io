@@ -34,7 +34,8 @@
     "showRate": "Mostrar 15 %",
     "noRate": "Ambos os dados estão ocultos. A IA pode sugerir perguntas, mas não calcular o desconto.",
     "trial": "Sem cartão. Confirma o teu e-mail para receberes crédito de teste.",
-    "scope": "O Cognos e o fornecedor processam o texto visível e podem receber mensagens anteriores. Ao rever, escolhe «Só o rascunho» para as excluir desta resposta."
+    "scope": "O Cognos e o fornecedor processam o texto visível e podem receber mensagens anteriores. Ao rever, escolhe «Só o rascunho» para as excluir desta resposta.",
+    "temporary": "Escolhe «Conversa temporária» para que não fique no histórico. A Cognos e o fornecedor de IA continuam a processar o texto visível."
   },
   "how": {
     "title": "Como funciona",
@@ -49,7 +50,7 @@
       },
       {
         "title": "Ao guardar",
-        "body": "O teu navegador abre a conversa guardada. Mesmo com a ocultação desativada, a Cognos não conserva uma cópia legível."
+        "body": "As conversas guardadas são encriptadas. Escolhe «Conversa temporária» para que não fique no histórico. A Cognos e o fornecedor de IA continuam a processar o texto visível."
       }
     ],
     "files": "PDF, fotografias e digitalizações",

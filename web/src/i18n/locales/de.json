@@ -34,7 +34,8 @@
     "showRate": "15 % zeigen",
     "noRate": "Beides ist verborgen. Die KI kann Fragen vorschlagen, aber den Rabatt nicht berechnen.",
     "trial": "Keine Karte nötig. Bestätige deine E-Mail für das Testguthaben.",
-    "scope": "Cognos und der Anbieter verarbeiten sichtbaren Text, auch frühere Nachrichten. Wähle bei der Prüfung «Nur dieser Entwurf», um sie für diese Antwort wegzulassen."
+    "scope": "Cognos und der Anbieter verarbeiten sichtbaren Text, auch frühere Nachrichten. Wähle bei der Prüfung «Nur dieser Entwurf», um sie für diese Antwort wegzulassen.",
+    "temporary": "Mit «Temporärer Chat» bleibt der Chat aus dem Verlauf. Cognos und der KI-Anbieter verarbeiten den sichtbaren Text trotzdem."
   },
   "how": {
     "title": "So funktioniert's",
@@ -49,7 +50,7 @@
       },
       {
         "title": "Beim Speichern",
-        "body": "Dein Browser öffnet den gespeicherten Chat. Auch ohne Schwärzung behält Cognos keine lesbare Kopie."
+        "body": "Gespeicherte Chats sind verschlüsselt. Mit «Temporärer Chat» bleibt der Chat aus dem Verlauf. Cognos und der KI-Anbieter verarbeiten den sichtbaren Text trotzdem."
       }
     ],
     "files": "PDFs, Fotos und Scans",

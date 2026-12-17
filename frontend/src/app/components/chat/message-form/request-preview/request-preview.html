@@ -136,7 +136,6 @@
         @if (prepared()?.imageGeneration) {
         <p>{{ t('review.image') }}</p>
         }
-        <small class="scope-note">{{ t('review.scope') }}</small>
         <div class="route">
           <b>{{ model().displayName || model().name }}</b>
           <p>
@@ -166,6 +165,9 @@
             [evidence]="model().verification"
           />
         </div>
+        @if (!service.reviewVersion().temporary) {
+        <small class="scope-note">{{ t('review.scope') }}</small>
+        }
       </div>
       } @else if (failed()) {
       <p role="alert">{{ t('chat.preview.failed') }}</p>

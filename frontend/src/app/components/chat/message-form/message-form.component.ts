@@ -81,6 +81,7 @@ import { VaultService } from '@app/services/vault.service';
 import { QuickFilter } from '@app/utils/model-discovery';
 
 import { redactionKindFor, redactionModalLabels } from '../redaction-ui';
+import { visibleAmounts } from './amounts';
 import { ComposerToolsComponent } from './composer-tools/composer-tools.component';
 import { MessageOptions } from './message-options/message-options';
 import { ModelSelectorComponent } from './model-selector/model-selector.component';
@@ -441,52 +442,66 @@ interface RedactionPreviewGroup {
             </button>
           }
 
-          @if (hasRedactionPreview()) {
+          @if (hasRedactionPreview() || suggestedAmount()) {
             <div class="message-form__redaction">
               <div class="message-form__redaction-head">
-                <button
-                  type="button"
-                  class="message-form__redaction-summary"
-                  [attr.aria-expanded]="redactionPreviewOpen()"
-                  (click)="toggleRedactionPreview()"
-                >
-                  <cog-icon name="shield-check" [size]="14" tone="text-subtle" />
-                  <span>
-                    @if (redactionActiveCount() > 0) {
-                      {{
-                        t(
-                          redactionActiveCount() === 1
-                            ? 'chat.composer.redaction.one'
-                            : 'chat.composer.redaction.summary',
-                          {
-                            count: redactionActiveCount(),
-                          }
-                        )
-                      }}
-                    } @else {
-                      {{ t('chat.composer.redaction.none') }}
-                    }
-                  </span>
-                  <cog-icon
-                    [name]="redactionPreviewOpen() ? 'chevron-down' : 'chevron-right'"
-                    [size]="14"
-                    tone="text-subtle"
-                  />
-                </button>
+                @if (hasRedactionPreview()) {
+                  <button
+                    type="button"
+                    class="message-form__redaction-summary"
+                    [attr.aria-expanded]="redactionPreviewOpen()"
+                    (click)="toggleRedactionPreview()"
+                  >
+                    <cog-icon name="shield-check" [size]="14" tone="text-subtle" />
+                    <span>
+                      @if (redactionActiveCount() > 0) {
+                        {{
+                          t(
+                            redactionActiveCount() === 1
+                              ? 'chat.composer.redaction.one'
+                              : 'chat.composer.redaction.summary',
+                            {
+                              count: redactionActiveCount(),
+                            }
+                          )
+                        }}
+                      } @else {
+                        {{ t('chat.composer.redaction.none') }}
+                      }
+                    </span>
+                    <cog-icon
+                      [name]="redactionPreviewOpen() ? 'chevron-down' : 'chevron-right'"
+                      [size]="14"
+                      tone="text-subtle"
+                    />
+                  </button>
 
-                <cog-icon-button
-                  [name]="highlightRedactions() ? 'eye' : 'eye-off'"
-                  [title]="
-                    highlightRedactions()
-                      ? t('chat.composer.redaction.hideHighlight')
-                      : t('chat.composer.redaction.showHighlight')
-                  "
-                  [selected]="highlightRedactions()"
-                  (click)="highlightRedactions.set(!highlightRedactions())"
-                />
+                  @if (redactionPreviewOpen()) {
+                    <cog-icon-button
+                      [name]="highlightRedactions() ? 'eye' : 'eye-off'"
+                      [title]="
+                        highlightRedactions()
+                          ? t('chat.composer.redaction.hideHighlight')
+                          : t('chat.composer.redaction.showHighlight')
+                      "
+                      [selected]="highlightRedactions()"
+                      (click)="highlightRedactions.set(!highlightRedactions())"
+                    />
+                  }
+                }
+                @if (suggestedAmount(); as value) {
+                  <button
+                    type="button"
+                    class="message-form__redaction-summary message-form__amount"
+                    (click)="addCustomRedaction(value); composerInput.focus()"
+                  >
+                    <cog-icon name="eye-off" [size]="14" />
+                    {{ t('review.hide', { value }) }}
+                  </button>
+                }
               </div>
 
-              @if (redactionPreviewOpen()) {
+              @if (hasRedactionPreview() && redactionPreviewOpen()) {
                 <ul class="message-form__redaction-list">
                   @for (group of redactionPreviewGroups(); track group.severity) {
                     <li class="message-form__redaction-group">
@@ -1386,6 +1401,7 @@ interface RedactionPreviewGroup {
     }
 
     .message-form__redaction-summary {
+      min-height: var(--cog-space-400);
       display: inline-flex;
       align-items: center;
       gap: var(--cog-space-075);
@@ -1393,6 +1409,18 @@ interface RedactionPreviewGroup {
       padding: 0;
       font: inherit;
       font-size: var(--cog-fs-caption);
+    }
+
+    .message-form__redaction-head {
+      flex-wrap: wrap;
+    }
+
+    .message-form__amount {
+      color: var(--cog-text);
+      font-weight: var(--cog-fw-semibold);
+      text-decoration: underline;
+      text-underline-offset: var(--cog-space-050);
+      overflow-wrap: anywhere;
     }
 
     .message-form__redaction-list {
@@ -2195,6 +2223,20 @@ export class MessageFormComponent {
     );
   });
 
+  protected readonly suggestedAmount = computed(() => {
+    if (!this.redactionEnabled() || this.isStreaming()) return;
+    const text = this._liveDraft();
+    if (text !== this._redactionDraft()) return;
+    const hidden = new Set([
+      ...this.activeCustomRedactions(),
+      ...this.rememberedCustomRedactions(),
+    ]);
+    for (const amount of visibleAmounts(text)) {
+      if (!hidden.has(amount)) return amount;
+    }
+    return;
+  });
+
   readonly hasRedactionPreview = computed(
     () =>
       this.redactionEnabled() &&
@@ -2537,7 +2579,7 @@ export class MessageFormComponent {
     () => this.isMobile() && this.inputFocused() && !this.auth.needsEmailVerification(),
   );
   protected readonly showChange = computed(
-    () => this.canSuggest() && this._firstValueJourney.writing(),
+    () => this.canSuggest() && !!this._firstValueJourney.activeStarter(),
   );
   protected readonly canSuggest = computed(
     () =>
