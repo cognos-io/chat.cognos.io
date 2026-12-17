@@ -16,6 +16,18 @@ describe('Business rules', () => {
       '3,5%',
     ]);
   });
+  it('matches signed and grouped figures without consuming dates or batch numbers', () => {
+    const r = parseRules('', '', true, true);
+    const text =
+      '2026-12-17 WO-123456 -2,75% CHF -23’500.55 1.250.000,30 EUR EUR1250 7%';
+    expect(businessMatches(text, r).map((x) => x.value)).toEqual([
+      '-2,75%',
+      'CHF -23’500.55',
+      '1.250.000,30 EUR',
+      'EUR1250',
+      '7%',
+    ]);
+  });
   it.each([
     ['foo\nfoo', ''],
     ['', 'WO- 0'],

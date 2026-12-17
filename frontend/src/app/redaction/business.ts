@@ -114,12 +114,14 @@ export function businessMatches(input: string, r: Rules): RedactionCandidate[] {
       mark(i, end + digits);
     }
   }
-  const number = String.raw`(?<![0-9./-])[0-9]{1,20}(?:['’\u00a0\u202f ][0-9]{3}){0,5}(?:[.,][0-9]{1,6}){0,2}`;
-  const currency = String.raw`(?:\p{Sc}|\b(?:CHF|EUR|GBP|USD)\b)`;
+  // Require a currency marker or percent sign. Consume signed and grouped
+  // amounts as one span, including Swiss and European grouping separators.
+  const number = String.raw`(?<![0-9./-])[+−-]?[0-9]{1,20}(?:[.,'’\u00a0\u202f ][0-9]{3}){0,6}(?:[.,][0-9]{1,8})?`;
+  const currency = String.raw`(?:\p{Sc}|(?<!\p{L})(?:CHF|EUR|GBP|USD)(?!\p{L}))`;
   const patterns = [];
   if (r.amounts)
     patterns.push(
-      currency + '\\s{0,3}' + number,
+      currency + '\\s{0,3}' + number + '(?![0-9]|[.,][0-9])',
       number + '\\s{0,3}' + currency + '(?![0-9])',
     );
   if (r.percentages) patterns.push(number + '\\s{0,3}%');
