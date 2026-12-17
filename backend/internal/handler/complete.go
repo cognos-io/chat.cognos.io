@@ -30,6 +30,7 @@ type completionMessage struct {
 }
 
 type completeRequest struct {
+	RulesRevision   int                 `json:"rules_revision,omitempty"`
 	Confirmation    string              `json:"confirmation,omitempty"`
 	Route           string              `json:"route_id,omitempty"`
 	Messages        []completionMessage `json:"messages"`
@@ -536,7 +537,13 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 			}
 		}
 
-		op := operation{search: req.WebSearch != nil && *req.WebSearch, files: len(req.AttachmentContexts)+len(req.AttachmentIDs) > 0, history: len(req.Messages) > 1 || req.ContextSummary != "" || regenerate}
+		binary := false
+		for _, file := range req.AttachmentContexts {
+			if file.TextContext == "" || file.ImageBase64 != "" || file.FileBase64 != "" || file.ContextTruncated {
+				binary = true
+			}
+		}
+		op := operation{binary: binary, rulesRevision: req.RulesRevision, search: req.WebSearch != nil && *req.WebSearch, files: len(req.AttachmentContexts)+len(req.AttachmentIDs) > 0, history: len(req.Messages) > 1 || req.ContextSummary != "" || regenerate}
 		policy, err := dispatchPolicy(params.App, params.CatalogueService, owner.ID, conversationID, model, op)
 		if err != nil {
 			return err

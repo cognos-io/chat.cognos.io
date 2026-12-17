@@ -9,6 +9,8 @@ import (
 )
 
 type operation struct {
+	rulesRevision                             int
+	binary                                    bool
 	image, background, search, files, history bool
 }
 type decision struct {
@@ -73,7 +75,10 @@ func dispatchPolicy(app core.App, service catalogue.Service, account, conversati
 	}
 	d.Revision = p.Revision
 	governed := p.Contract || p.Routes != nil
-	if governed || p.Review {
+	if p.Rules && (op.binary || op.search || op.image || op.background || op.rulesRevision != p.Revision || ruleEnvelope(app, d.Organisation, account, p.Revision) == "") {
+		return d, denied
+	}
+	if governed || p.Review || p.Rules {
 		// Do not accept a cached approval across catalogue changes on another API instance.
 		service.Invalidate()
 		live, ok, err := service.GetModelByID(context.Background(), m.ID)
@@ -85,7 +90,7 @@ func dispatchPolicy(app core.App, service catalogue.Service, account, conversati
 	if !allowsRoute(p, tier, m) || (governed && (op.search || op.image)) || (p.Contract && op.files) {
 		return d, denied
 	}
-	d.Review = required || p.Review || (governed && op.history)
+	d.Review = required || p.Review || p.Rules || (governed && op.history)
 	if d.Review && (op.background || op.image) {
 		return d, denied
 	}

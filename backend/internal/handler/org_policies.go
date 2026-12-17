@@ -16,14 +16,16 @@ import (
 )
 
 type updateOrgPoliciesRequest struct {
-	Revision            *int            `json:"policy_revision"`
-	Routes              json.RawMessage `json:"policy_routes"`
-	Contract            *bool           `json:"policy_contract"`
-	Review              *bool           `json:"policy_review"`
-	ConfirmBlock        bool            `json:"confirm_block"`
-	PolicyPrivacyTier   *string         `json:"policy_privacy_tier,omitempty"`
-	PolicyRetentionDays *int            `json:"policy_retention_days,omitempty"`
-	PolicyMFARequired   *bool           `json:"policy_mfa_required,omitempty"`
+	Rules               *bool             `json:"policy_rules"`
+	Boxes               map[string]string `json:"rule_boxes"`
+	Revision            *int              `json:"policy_revision"`
+	Routes              json.RawMessage   `json:"policy_routes"`
+	Contract            *bool             `json:"policy_contract"`
+	Review              *bool             `json:"policy_review"`
+	ConfirmBlock        bool              `json:"confirm_block"`
+	PolicyPrivacyTier   *string           `json:"policy_privacy_tier,omitempty"`
+	PolicyRetentionDays *int              `json:"policy_retention_days,omitempty"`
+	PolicyMFARequired   *bool             `json:"policy_mfa_required,omitempty"`
 }
 
 // OrganisationPoliciesUpdate handles PATCH /api/v1/orgs/{orgID}/policies.
@@ -68,7 +70,7 @@ func OrganisationPoliciesUpdate(app core.App, service catalogue.Service) func(e 
 			}
 
 			p := org.Policy
-			if !p.Valid() || (req.Revision == nil && (p.Revision != 0 || req.Routes != nil || req.Contract != nil || req.Review != nil)) || (req.Revision != nil && *req.Revision != p.Revision) {
+			if !p.Valid() || (req.Revision == nil && (p.Revision != 0 || req.Routes != nil || req.Contract != nil || req.Review != nil || req.Rules != nil || req.Boxes != nil)) || (req.Revision != nil && *req.Revision != p.Revision) {
 				return apis.NewApiError(409, "ORG_POLICY_STALE", nil)
 			}
 			if req.Routes != nil && json.Unmarshal(req.Routes, &p.Routes) != nil {
@@ -99,6 +101,12 @@ func OrganisationPoliciesUpdate(app core.App, service catalogue.Service) func(e 
 				}
 			}
 			p.Revision++
+			if req.Rules != nil {
+				p.Rules = *req.Rules
+			}
+			if err := replaceRules(tx, org.ID, p, req.Boxes); err != nil {
+				return err
+			}
 			raw, _ := json.Marshal(p)
 			record.Set("policy_revision", p.Revision)
 			record.Set("dispatch_policy", string(raw))
@@ -151,7 +159,7 @@ func requireOrgMFA(app core.App, orgID, userID string) error {
 	}
 	org, err := app.FindRecordById("organisations", orgID)
 	if err != nil {
-		return nil
+		return apis.NewForbiddenError("ORG_POLICY", nil)
 	}
 	if !org.GetBool("policy_mfa_required") {
 		return nil

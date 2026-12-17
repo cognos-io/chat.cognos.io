@@ -8,6 +8,7 @@ import (
 
 // nil routes inherit eligibility. A present empty list denies every route.
 type Policy struct {
+	Rules    bool     `json:"policy_rules,omitempty"`
 	Revision int      `json:"policy_revision"`
 	Routes   []string `json:"policy_routes"`
 	Contract bool     `json:"policy_contract"`

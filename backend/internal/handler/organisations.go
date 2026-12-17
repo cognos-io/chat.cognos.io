@@ -31,6 +31,7 @@ import (
 // roles) - never message content, titles, or memory.
 
 type organisationResponse struct {
+	RuleEnvelope string `json:"rule_envelope,omitempty"`
 	organisations.Policy
 	ID         string `json:"id"`
 	Name       string `json:"name"`
@@ -109,7 +110,12 @@ func OrganisationsGet(app core.App) func(e *core.RequestEvent) error {
 		if err != nil {
 			return err
 		}
-		return e.JSON(http.StatusOK, organisationToResponse(org, role))
+		response := organisationToResponse(org, role)
+		e.Response.Header().Set("Cache-Control", "no-store")
+		if org.Rules {
+			response.RuleEnvelope = ruleEnvelope(app, org.ID, e.Auth.Id, org.Revision)
+		}
+		return e.JSON(http.StatusOK, response)
 	}
 }
 
