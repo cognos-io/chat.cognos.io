@@ -1,5 +1,6 @@
 # Which SMEs should Cognos test first?
 
+[SME purchase decisions](purchase-decisions.md) ·
 [All scores and 50 individual journeys](scores.md) · [Profiles and weights](../../sme.md) ·
 [Scoring](../../scorecard.md) · [Reproduction](../../README.md)
 
