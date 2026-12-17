@@ -1,11 +1,12 @@
 ---
 import Icon from './Icon.astro';
-import type { Translator } from '../i18n/ui';
+import { localizedPath, type Lang, type Translator } from '../i18n/ui';
 
 interface Props {
   t: Translator;
+  lang: Lang;
 }
-const { t } = Astro.props;
+const { t, lang } = Astro.props;
 const items = t.raw<{ title: string; body: string }[]>('security.items');
 const icons = ['FileLock2', 'Ban', 'Landmark', 'KeyRound'] as const;
 ---
@@ -29,6 +30,7 @@ const icons = ['FileLock2', 'Ban', 'Landmark', 'KeyRound'] as const;
                   <div class="ficon"><Icon name={icons[i]} size={22} /></div>
                   <h3>{item.title}</h3>
                   <p>{item.body}</p>
+                  {i === 1 && <a class="model-link" href={localizedPath(lang, '/trust')}>{t('checks.routes')} <Icon name="ArrowRight" size={16} /></a>}
                 </div>
               </div>
             ))
@@ -38,3 +40,15 @@ const icons = ['FileLock2', 'Ban', 'Landmark', 'KeyRound'] as const;
     </div>
   </div>
 </section>
+
+<style>
+  .model-link {
+    display: inline-flex;
+    gap: var(--cog-space-075);
+    align-items: center;
+    min-height: var(--cog-space-500);
+    text-decoration: underline;
+    text-underline-offset: var(--cog-space-050);
+    font-weight: var(--cog-fw-semibold);
+  }
+</style>

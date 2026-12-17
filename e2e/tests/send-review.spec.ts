@@ -37,8 +37,8 @@ for (const width of [390, 1280]) {
       await expect(review).toBeEnabled({ timeout: 15000 });
       await review.click();
       await expect(modal).toBeVisible();
-      await expect(modal.getByText('Awaiting confirmation')).toBeVisible();
-      await modal.getByText('Awaiting confirmation').click();
+      await expect(modal.getByText('Zero retention unconfirmed')).toBeVisible();
+      await modal.getByText('Zero retention unconfirmed').click();
       await expect(modal.locator('a[href$="/trust#requesty"]')).toBeVisible();
       await expect(modal.locator('a[href$="/trust#vertex"]')).toBeVisible();
       await expect(modal).toContainText('Contractual zero retention');
@@ -49,11 +49,11 @@ for (const width of [390, 1280]) {
       const content = await (await file).createReadStream();
       let html = '';
       for await (const part of content) html += part;
-      expect(html).toContain('Awaiting confirmation');
+      expect(html).toContain('Zero retention unconfirmed');
       expect(html).toContain('Google Vertex AI');
       expect(html).toContain('https://www.requesty.ai/terms');
       expect(html).not.toMatch(/lea@example|PII_EMAIL|420 invoice/);
-      await modal.getByText('Awaiting confirmation').click();
+      await modal.getByText('Zero retention unconfirmed').click();
       await expect(modal).not.toContainText('lea@example.com');
       await modal.getByLabel('Review every message').check();
       const first = await modal.getByTestId('draft-text').textContent();
@@ -105,7 +105,7 @@ for (const width of [390, 1280]) {
       };
       await openInfo('user', 0);
       const dialog = page.getByRole('dialog', { name: 'Sent message info' });
-      await expect(dialog).toContainText('Awaiting confirmation');
+      await expect(dialog).toContainText('Zero retention unconfirmed');
       await dialog.locator('app-provider-checks summary').click();
       await expect(dialog).toContainText('At the time of this message');
       await expect(dialog.locator('a[href$="/trust#vertex"]')).toHaveCount(1);

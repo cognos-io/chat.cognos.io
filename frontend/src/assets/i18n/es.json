@@ -2267,7 +2267,7 @@
   "evidence": {
     "contractual": "Protección contractual",
     "policy": "Política del proveedor confirmada",
-    "pending": "Pendiente de confirmación",
+    "pending": "Sin confirmar si se conservan los textos",
     "contractualDetail": "Hemos revisado la configuración y los contratos de cada proveedor. Excluyen conservar los textos tras procesarlos y usarlos para entrenamiento.",
     "policyDetail": "Las políticas y la configuración revisadas indican que los textos no se conservan ni se usan para entrenamiento. Estamos verificando la cobertura contractual.",
     "pendingDetail": "Estamos reuniendo la documentación de estos proveedores. Puedes consultar las condiciones disponibles a continuación.",

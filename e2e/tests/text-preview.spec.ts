@@ -78,6 +78,9 @@ test('phone options preserve the draft and leave attachments and preview in reac
   await box.fill(draft);
   const options = page.getByRole('button', { name: 'Message options' });
   await expect(options).toBeVisible({ timeout: 2500 });
+  await expect(options).toHaveText(/\S/);
+  await expect(page.getByText(/(Ctrl|⌘) \+ Enter to send/)).toBeHidden();
+  const selectedModel = (await options.innerText()).trim();
   const row = await Promise.all(
     [
       options,
@@ -99,6 +102,7 @@ test('phone options preserve the draft and leave attachments and preview in reac
   await expect(sheet.getByText('Tools', { exact: true })).toBeVisible();
   const model = sheet.getByRole('button', { name: /^Model · .+ · (Swiss|EU|Global)$/ });
   await expect(model).toBeVisible();
+  await expect(model).toContainText(selectedModel);
   await sheet
     .getByRole('combobox', { name: /Redact sensitive values/ })
     .selectOption('off');

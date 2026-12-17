@@ -5073,7 +5073,7 @@
   "evidence": {
     "contractual": "Contractually protected",
     "policy": "Provider policy confirmed",
-    "pending": "Awaiting confirmation",
+    "pending": "Zero retention unconfirmed",
     "contractualDetail": "We checked the settings and agreements for every company on this route. They cover no retention of text after processing and no training on it.",
     "policyDetail": "The published rules and settings we checked indicate no text retention or training. We’re still confirming contract coverage.",
     "pendingDetail": "We’re gathering evidence for this route. You can review the available terms below.",

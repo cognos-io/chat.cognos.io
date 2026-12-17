@@ -807,13 +807,20 @@ interface RedactionPreviewGroup {
           }
           <div class="message-form__controls">
             @if (isMobile()) {
-              <cog-icon-button
-                [name]="composerTools.webSearchEnabled() ? 'search' : 'settings'"
+              @let model = modelService.selectedModel();
+              <cog-button
+                class="message-form__options"
+                [icon]="composerTools.webSearchEnabled() ? 'search' : 'settings'"
                 size="lg"
-                [title]="t('chat.composer.options')"
-                [selected]="optionsOpen() || anyToolActive()"
+                [appearance]="optionsOpen() || anyToolActive() ? 'default' : 'subtle'"
+                [ariaLabel]="t('chat.composer.options')"
+                [title]="model.id ? model.displayName : t('chat.composer.options')"
                 (click)="optionsOpen.set(true)"
-              />
+              >
+                @if (model.id) {
+                  <span class="message-form__chip-name">{{ model.displayName }}</span>
+                }
+              </cog-button>
               @if (optionsOpen()) {
                 <cog-sheet
                   [open]="true"
@@ -1323,7 +1330,7 @@ interface RedactionPreviewGroup {
       font-size: var(--cog-fs-caption);
       color: var(--cog-text-subtle);
     }
-    @media (hover: none) and (pointer: coarse) {
+    @media (max-width: 600px), (hover: none) and (pointer: coarse) {
       .message-form__hints span,
       .message-form__hints:not(:has(button)) {
         display: none;
@@ -1598,6 +1605,10 @@ interface RedactionPreviewGroup {
     .message-form__controls:has(app-request-preview) {
       flex-wrap: nowrap;
       gap: var(--cog-space-025);
+    }
+    .message-form__options {
+      min-width: 0;
+      max-width: 42%;
     }
 
     .message-form__locked-wrap {

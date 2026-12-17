@@ -2267,7 +2267,7 @@
   "evidence": {
     "contractual": "Proteção contratual",
     "policy": "Política do fornecedor confirmada",
-    "pending": "A aguardar confirmação",
+    "pending": "Por confirmar se os textos são conservados",
     "contractualDetail": "Verificámos as definições e os contratos de cada fornecedor. Excluem a conservação dos textos após o tratamento e a sua utilização para treino.",
     "policyDetail": "As políticas e as definições verificadas indicam que os textos não são conservados nem usados para treino. Estamos a confirmar a cobertura contratual.",
     "pendingDetail": "Estamos a reunir a documentação destes fornecedores. Podes consultar as condições disponíveis abaixo.",

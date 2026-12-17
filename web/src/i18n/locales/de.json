@@ -4551,7 +4551,7 @@
   "evidence": {
     "contractual": "Vertraglich abgesichert",
     "policy": "Anbieterrichtlinie bestätigt",
-    "pending": "Bestätigung ausstehend",
+    "pending": "Löschung nach der Verarbeitung unbestätigt",
     "contractualDetail": "Wir haben die Einstellungen und Verträge aller beteiligten Anbieter geprüft. Sie schliessen die Aufbewahrung der Texte nach der Verarbeitung und die Nutzung fürs Training aus.",
     "policyDetail": "Die geprüften Richtlinien und Einstellungen sehen weder Aufbewahrung noch Training vor. Wir klären noch die vertragliche Abdeckung.",
     "pendingDetail": "Wir sammeln Nachweise für diese Anbieter. Unten findest du die verfügbaren Bedingungen.",

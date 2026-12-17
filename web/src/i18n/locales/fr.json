@@ -4554,7 +4554,7 @@
   "evidence": {
     "contractual": "Protection contractuelle",
     "policy": "Politique du fournisseur confirmée",
-    "pending": "En attente de confirmation",
+    "pending": "Non-conservation des textes à confirmer",
     "contractualDetail": "Nous avons vérifié les réglages et les contrats de chaque prestataire. Ils excluent la conservation des textes après traitement et leur utilisation pour l’entraînement.",
     "policyDetail": "Les politiques et réglages vérifiés excluent la conservation des textes et leur utilisation pour l’entraînement. Nous vérifions encore la couverture contractuelle.",
     "pendingDetail": "Nous réunissons les justificatifs pour ces prestataires. Vous pouvez consulter les conditions disponibles ci-dessous.",
