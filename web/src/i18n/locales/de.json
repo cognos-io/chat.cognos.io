@@ -38,7 +38,7 @@
     "temporary": "Mit «Temporärer Chat» bleibt der Chat aus dem Verlauf. Cognos und der KI-Anbieter verarbeiten den sichtbaren Text trotzdem.",
     "email": "E-Mail-Adresse",
     "discount": "Rabatt",
-    "exact": "Genauer Nachrichtentext"
+    "exact": "Was wird an wen gesendet?"
   },
   "how": {
     "title": "So funktioniert's",
@@ -4715,6 +4715,7 @@
     "access": "Wer sieht den Chat?",
     "roles": "Ein Admin erteilt Zugriff auf das Projekt. Mit Leserechten kannst du die Chats lesen, mit Bearbeitungsrechten auch antworten. Die Teammitgliedschaft allein gibt niemandem Zugriff auf deine persönlichen Chats.",
     "leaving": "Wer aus der Organisation entfernt wird, verliert den Projektzugriff. Bereits erstellte Kopien lassen sich nicht zurückholen.",
-    "cta": "Zum Business-Pilotangebot"
+    "cta": "Zum Business-Pilotangebot",
+    "provider": "Sams Anfrage enthält die Nachricht von Alex. Cognos und der gewählte KI-Anbieter verarbeiten den sichtbaren Text."
   }
 }

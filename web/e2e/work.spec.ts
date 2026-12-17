@@ -39,7 +39,7 @@ test('a visitor can check live processing and follow-up scope without signing in
     'true',
   );
   await expect(demo.getByText(/Just this draft/)).toBeHidden();
-  await demo.getByText('Exact message text').press('Enter');
+  await demo.getByText('What gets sent and to whom?').press('Enter');
   await expect(demo.getByText(/Just this draft/)).toBeVisible();
   await expect(page.getByRole('link', { name: 'Try Cognos' }).first()).toHaveAttribute(
     'href',
@@ -134,7 +134,7 @@ test('match the app review labels and keep the exact codes available', async ({
     timeout: 1200,
   });
   await expect(demo.getByRole('button', { name: 'Hide 15%' })).toBeInViewport();
-  await demo.getByText('Exact message text').click();
+  await demo.getByText('What gets sent and to whom?').click();
   const exact = demo.locator('pre');
   await expect(exact).toContainText('PII_EMAIL_');
   await expect(exact).not.toContainText('lea@example.com');

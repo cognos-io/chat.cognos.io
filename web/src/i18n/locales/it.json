@@ -38,7 +38,7 @@
     "temporary": "Scegli «Chat temporanea» per escludere la chat dalla cronologia. Cognos e il fornitore di IA elaborano comunque il testo visibile.",
     "email": "Indirizzo email",
     "discount": "Sconto",
-    "exact": "Testo esatto dei messaggi"
+    "exact": "Cosa viene inviato e a chi?"
   },
   "how": {
     "title": "Come funziona",
@@ -4714,6 +4714,7 @@
     "access": "Chi può vedere la chat?",
     "roles": "Un amministratore concede l’accesso al progetto. Chi ha i permessi di lettura può leggere le chat. Chi ha i permessi di modifica può anche rispondere. Entrare nel team non dà accesso alle tue chat personali.",
     "leaving": "Chi viene rimosso dall’organizzazione perde l’accesso al progetto. Le copie già fatte restano in suo possesso.",
-    "cta": "Scopri il programma pilota Business"
+    "cta": "Scopri il programma pilota Business",
+    "provider": "La richiesta di Sam include il messaggio di Alex. Cognos e il fornitore di IA scelto elaborano il testo visibile."
   }
 }

@@ -38,7 +38,7 @@
     "temporary": "Choisissez « Conversation temporaire » pour éviter l’enregistrement dans l’historique. Cognos et le fournisseur d’IA traitent toujours le texte visible.",
     "email": "Adresse e-mail",
     "discount": "Remise",
-    "exact": "Texte exact des messages"
+    "exact": "Quel texte est envoyé et à qui ?"
   },
   "how": {
     "title": "Comment ça marche",
@@ -4718,6 +4718,7 @@
     "access": "Qui peut voir la discussion ?",
     "roles": "Un administrateur accorde l’accès au projet. Les lecteurs peuvent consulter les discussions et les éditeurs peuvent y répondre. Rejoindre l’équipe ne donne pas accès à vos discussions personnelles.",
     "leaving": "En retirant une personne de l’organisation, vous lui retirez l’accès au projet. Cela n’efface pas les copies déjà faites.",
-    "cta": "Voir l’offre pilote Business"
+    "cta": "Voir l’offre pilote Business",
+    "provider": "La demande de Sam inclut le message d’Alex. Cognos et le prestataire d’IA choisi traitent le texte visible."
   }
 }

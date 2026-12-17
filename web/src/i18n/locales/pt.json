@@ -38,7 +38,7 @@
     "temporary": "Escolhe «Conversa temporária» para que não fique no histórico. A Cognos e o fornecedor de IA continuam a processar o texto visível.",
     "email": "Endereço de e-mail",
     "discount": "Desconto",
-    "exact": "Texto exato das mensagens"
+    "exact": "O que é enviado e a quem?"
   },
   "how": {
     "title": "Como funciona",
@@ -4717,6 +4717,7 @@
     "access": "Quem pode ver a conversa?",
     "roles": "Um administrador dá acesso ao projeto. Quem tem acesso de leitura pode ler as conversas. Quem tem acesso de edição também pode responder. Entrar na equipa não dá acesso às tuas conversas pessoais.",
     "leaving": "Quando removes alguém da organização, essa pessoa perde o acesso ao projeto. As cópias que já fez mantêm-se.",
-    "cta": "Ver o piloto do Business"
+    "cta": "Ver o piloto do Business",
+    "provider": "O pedido de Sam inclui a mensagem do Alex. A Cognos e o fornecedor de IA escolhido processam o texto visível."
   }
 }

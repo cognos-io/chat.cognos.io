@@ -38,7 +38,7 @@
     "temporary": "Choose Temporary chat to stay out of history. Cognos and the AI provider still process the visible text.",
     "email": "Email address",
     "discount": "Discount",
-    "exact": "Exact message text"
+    "exact": "What gets sent and to whom?"
   },
   "how": {
     "title": "How it works",
@@ -5237,6 +5237,7 @@
     "access": "Who can see the chat?",
     "roles": "An Admin grants access to the Project. Viewers can read its chats. Editors can reply. Joining the team alone gives no access to your personal chats.",
     "leaving": "Removing someone from the Organisation ends their Project access. It can’t recall copies they’ve already made.",
-    "cta": "See the Business pilot"
+    "cta": "See the Business pilot",
+    "provider": "Sam’s request includes Alex’s message. Cognos and the selected AI provider process the visible text."
   }
 }

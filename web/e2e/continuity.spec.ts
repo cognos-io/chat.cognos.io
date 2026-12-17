@@ -28,6 +28,10 @@ for (const locale of ['', '/de', '/fr', '/it', '/es', '/pt']) {
       ).toBeLessThanOrEqual(320);
       if (!locale) {
         await expect(access).toContainText('personal chats');
+        await expect(access).toContainText('AI provider');
+        await expect(
+          access.getByRole('link', { name: 'Check a model' }),
+        ).toHaveAttribute('href', '/trust');
         await expect(main).toContainText('€38.50');
       }
     },

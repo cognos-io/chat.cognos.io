@@ -510,7 +510,12 @@ const continuityRoute: MdRoute = {
       mdSection(
         2,
         t('continuity.access'),
-        joinParts([t('continuity.roles'), t('continuity.leaving')]),
+        joinParts([
+          t('continuity.roles'),
+          t('continuity.leaving'),
+          t('continuity.provider'),
+          '[' + t('checks.routes') + '](' + absoluteUrl('/trust', lang) + ')',
+        ]),
       ),
       pilot.short,
       '[' + t('continuity.cta') + '](' + absoluteUrl('/business', lang) + '#pilot)',
