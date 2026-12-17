@@ -28,6 +28,7 @@ for (const locale of locales) {
     ),
   );
   if (
+    [app.billing.pricing.assurances.cap.title, app.billing.pricing.assurances.cap.body].join(' ') !== catalogue.audience.cap ||
     app.billing.pricing.rules !== catalogue.audience.vatNote ||
     !/(€2|2 €)/.test(app.billing.pricing.rules)
   ) {

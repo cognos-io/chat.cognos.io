@@ -102,7 +102,19 @@ func projectBilling(app core.App, c contract, t Terms) error {
 		if requested := int64(r.GetInt("pending_seat_quantity")); previousBusiness && requested > 0 && requested < old {
 			// Preserve reductions across cancellation toggles, card repairs, and
 			// prepaid months. A paid upgrade adds just its purchased delta.
-			pending = min(t.Seats, requested+max(t.Seats-old, 0))
+			added := max(t.Seats-old, 0)
+			// The first standard payment can include both a reduction and an
+			// approved increase. Only the net change is visible in t.Seats.
+			if t.Pilot == nil && c.Terms != "" {
+				var previous Terms
+				if json.Unmarshal([]byte(c.Terms), &previous) != nil {
+					return ErrReview
+				}
+				if pilot := previous.Pilot; pilot != nil && pilot.Renewal != nil && c.Due > 0 {
+					added = pilot.Renewal.Seats - pilot.ApprovedSeats
+				}
+			}
+			pending = min(t.Seats, requested+added)
 		}
 		r.Set("seat_quantity", t.Seats)
 		r.Set("pending_seat_quantity", pending)
@@ -154,21 +166,13 @@ func (p *Payments) Cancel(subject string, cancel bool) error {
 	c.Cancel = 0
 	if cancel {
 		c.Cancel = 1
+		if t.Pilot != nil {
+			t.Pilot.Renewal = nil
+			t.Pilot.ApprovedAt = 0
+			t.Pilot.ApprovedSeats = 0
+		}
 	}
-	return p.app.RunInTransaction(func(tx core.App) error {
-		var count int
-		if err := tx.DB().NewQuery(`SELECT count(*) FROM billing_orders WHERE subject={:s} AND
-  (state IN ('creating','open','review') OR (state='debt' AND {:allow}=0))`).Bind(dbx.Params{"s": subject, "allow": overdue}).Row(&count); err != nil || count != 0 {
-			return ErrConflict
-		}
-		if overdue {
-			check := c
-			if prepaid, err := prepaidWindow(tx, &check, p.now().Unix()); err != nil || !prepaid {
-				return ErrConflict
-			}
-		}
-		return advance(tx, c, t)
-	})
+	return p.saveDecision(c, t, overdue)
 }
 
 func (p *Payments) Reconcile(ctx context.Context, id string) error {
@@ -277,6 +281,14 @@ func (p *Payments) Reconcile(ctx context.Context, id string) error {
 		err = p.app.RunInTransaction(func(tx core.App) error {
 			if err := exec(tx, "UPDATE billing_orders SET state='paid',paid={:at},checkout='' WHERE id={:id} AND state='open'", dbx.Params{"at": paid.Unix(), "id": ref}); err != nil {
 				return err
+			}
+			if o.Kind == "first" && d.Terms.Pilot != nil {
+				if err := exec(tx, "UPDATE business_pilots SET redeemed_at={:at} WHERE id={:id} AND organisation={:org} AND redeemed_at=''", dbx.Params{"id": d.Terms.Pilot.Invitation, "org": subjectID(c.Subject), "at": paid.UTC().Format(pbDateLayout)}); err != nil {
+					return err
+				}
+				if err := exec(tx, "UPDATE billing_contracts SET cap=0 WHERE subject={:s}", dbx.Params{"s": c.Subject}); err != nil {
+					return err
+				}
 			}
 			if err := advance(tx, c, d.Terms); err != nil {
 				return err
@@ -554,6 +566,7 @@ type Invoice struct {
 type History struct {
 	Failed           bool       `json:"failed"`
 	PrepaidOnly      bool       `json:"prepaid_only"`
+	Pilot            *PilotInfo `json:"pilot,omitempty"`
 	Plan             PlanType   `json:"plan"`
 	Cap              *int64     `json:"cap_cents"`
 	Downgrade        *Selection `json:"downgrade"`
@@ -584,6 +597,10 @@ func (p *Payments) History(subject string) (History, error) {
 			return h, err
 		}
 		h.MinimumSeats = BilledOrgSeatQuantity(n)
+		if h.MinimumSeats <= 3 {
+			now := p.now().Unix()
+			h.Pilot = pilotInfo(contract{}, Terms{Pilot: pilotInvitation(p.app, subject, now), Seats: h.MinimumSeats}, now)
+		}
 	}
 	c, err := p.contract(subject)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -600,6 +617,7 @@ func (p *Payments) History(subject string) (History, error) {
 	h.Seats = terms.Seats
 	h.Interval = terms.Interval
 	if c.Due > 0 {
+		h.Pilot = pilotInfo(c, terms, p.now().Unix())
 		h.Renewal = c.Renewal
 		h.Plan = terms.Plan
 		if c.Cap >= 0 {

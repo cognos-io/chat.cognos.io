@@ -9,7 +9,8 @@ interface Props {
   lang: Lang;
 }
 const { t, lang } = Astro.props;
-const [before, after] = t('hero.question').split('lea@example.com');
+const [before, rest] = t('hero.question').split('lea@example.com');
+const [between, rate, after] = rest.split(/(15\s*%)/);
 ---
 
 <header class="hero" id="top">
@@ -30,13 +31,14 @@ const [before, after] = t('hero.question').split('lea@example.com');
         data-track-location="hero" data-track-target="signup">
         {t('hero.ctaPrimary')} <Icon name="ArrowRight" size={18} />
       </a>
+      <small>{t('hero.trial')}</small>
       <details>
         <summary>{t('trust.pq')}</summary>
         <p>{t('trust.pqBody')}</p>
         <a href={localizedPath(lang, '/encrypted-ai-chat')}>{t('trust.keys')}</a>
       </details>
     </div>
-    <div class="exchange exchange__chat work" role="group" aria-label={t('hero.case')} data-preview data-revealed>
+    <div class="exchange exchange__chat work" role="group" aria-label={t('hero.case')} data-preview data-revealed data-email={t('hero.email')} data-discount={t('hero.discount')}>
       <div class="exchange__header">
         <strong>{t('hero.case')}</strong>
         <span class="work__bird" aria-hidden="true" set:html={bird} />
@@ -48,20 +50,29 @@ const [before, after] = t('hero.question').split('lea@example.com');
       </div>
       <div class="work__body" aria-live="polite" aria-atomic="true">
         <div class="exchange__message exchange__message--user">
-          {before}<mark>lea@example.com</mark>{after}
+          {before}<mark>lea@example.com</mark>{between}<span data-rate>{rate}</span>{after}
         </div>
         <div data-only="saved">
-          <strong>Cognos</strong>
-          <p>{t('hero.answer')}</p>
           <strong class="work__status"><Icon name="Lock" size={15} /> {t('trust.encrypted')}</strong>
-          <p class="work__explain">{t('trust.storage')}</p>
+          <p class="work__explain">{t('trust.storage')} {t('hero.temporary')}</p>
         </div>
         <p data-only="draft" hidden>{t('hero.amount')}</p>
-        <p data-only="on" hidden>{t('hero.masked')}</p>
+        <div data-only="on" hidden>
+          <button class="work__rate" type="button" data-hide={t('hero.hideRate')} data-show={t('hero.showRate')}>{t('hero.hideRate')}</button>
+          <p data-rate-note>{t('hero.masked')}</p>
+        </div>
         <p data-only="off" hidden>{t('hero.visible')}</p>
-        <p data-only="provider" class="work__explain" hidden>{t('trust.processing')} <a href={localizedPath(lang,'/trust')}>{t('checks.title')}</a></p>
+        <div data-only="answer">
+          <strong>Cognos</strong>
+          <p data-answer data-hidden={t('hero.noRate')}>{t('hero.answer')}</p>
+        </div>
       </div>
       <label hidden><input type="checkbox" checked autocomplete="off" />{t('hero.protect')}</label>
+      <details data-only="provider" class="work__exact" hidden>
+        <summary>{t('hero.exact')}</summary>
+        <pre data-question={t('hero.question')}></pre>
+        <p class="work__explain">{t('hero.scope')} <a href={localizedPath(lang,'/trust')}>{t('checks.title')}</a></p>
+      </details>
       <small>{t('hero.example')}</small>
     </div>
   </div>
@@ -72,20 +83,43 @@ const [before, after] = t('hero.question').split('lea@example.com');
     const checkbox = demo.querySelector('input')!;
     const value = demo.querySelector('mark')!;
     const original = value.textContent;
+    const exact = demo.querySelector('pre')!;
+    const rate = demo.querySelector<HTMLElement>('[data-rate]')!;
+    const rateText = rate.textContent;
+    const toggle = demo.querySelector<HTMLButtonElement>('.work__rate')!;
+    const note = demo.querySelector<HTMLElement>('[data-rate-note]')!;
+    const answer = demo.querySelector<HTMLElement>('[data-answer]')!;
+    const calculation = answer.textContent;
+    let hideRate = false;
     const choices = demo.querySelectorAll<HTMLButtonElement>('[data-view]');
     function select(view: string) {
       const masked = checkbox.checked && view === 'provider';
+      if (!checkbox.checked) hideRate = false;
+      rate.textContent = masked && hideRate ? demo.dataset.discount! : rateText;
+      exact.textContent = view !== 'provider' ? '' : exact.dataset.question!
+        .replace(original, masked ? '[[PII_EMAIL_A8F2KD]]' : original)
+        .replace(rateText, masked && hideRate ? '[[PII_CUSTOM_4MZ7P2]]' : rateText);
+      rate.classList.toggle('is-hidden', masked && hideRate);
+      toggle.textContent = (hideRate ? toggle.dataset.show : toggle.dataset.hide)!;
+      note.hidden = hideRate;
+      answer.textContent = hideRate ? answer.dataset.hidden! : calculation;
       demo.toggleAttribute('data-codes', masked);
       demo.toggleAttribute('data-revealed', !masked);
-      value.textContent = masked ? '[[PII_EMAIL_A8F2KD]]' : original;
+      value.textContent = masked ? demo.dataset.email! : original;
       for (const button of choices) button.ariaPressed = String(button.dataset.view === view);
       for (const part of demo.querySelectorAll<HTMLElement>('[data-only]')) {
         const show = part.dataset.only;
-        part.hidden = show !== view && !(view === 'provider' && show === (masked ? 'on' : 'off'));
+        part.hidden = show === 'answer' ? view === 'draft' :
+          show !== view && !(view === 'provider' && show === (masked ? 'on' : 'off'));
       }
     }
     for (const button of choices) button.onclick = () => select(button.dataset.view!);
+    toggle.onclick = () => {
+      hideRate = !hideRate;
+      select('provider');
+    };
     checkbox.onchange = () => select('provider');
+    select('provider');
     demo.querySelector('label')!.hidden = false;
     demo.querySelector<HTMLElement>('.work__choices')!.hidden = false;
   }
@@ -100,6 +134,7 @@ const [before, after] = t('hero.question').split('lea@example.com');
   }
   .origin { width: fit-content; margin-bottom: var(--cog-space-250); }
   .origin:hover, details a { text-decoration: underline; }
+  .hero__actions small { color: var(--ink-sub); }
   .hero__actions details { font-size: var(--cog-fs-body); }
   .hero__actions summary { cursor: pointer; font-weight: var(--cog-fw-semibold); }
   .hero__actions details p { margin-block: var(--cog-space-100); }
@@ -121,6 +156,36 @@ const [before, after] = t('hero.question').split('lea@example.com');
     .work__bird :global(.wing) { transition: transform var(--cog-dur-sheet) var(--ease); }
   }
   .work__choices:not([hidden]) { display: flex; flex-wrap: wrap; gap: var(--cog-space-050); }
+  .work__rate {
+    cursor: pointer;
+    color: var(--ink);
+    background: transparent;
+    font: inherit;
+    font-size: var(--cog-fs-body);
+    font-weight: var(--cog-fw-semibold);
+    border: var(--cog-border-width) solid currentColor;
+    border-radius: var(--cog-radius-sm);
+    padding: var(--cog-space-075) var(--cog-space-150);
+    min-height: var(--cog-space-500);
+  }
+  .work__rate:hover { background: var(--cog-shell-yellow); color: var(--cog-shell-ink); }
+  .work[data-codes] mark, .work .is-hidden {
+    background: var(--cog-shell-highlight);
+    color: var(--cog-shell-ink);
+    font: inherit;
+    font-weight: var(--cog-fw-semibold);
+    padding-inline: var(--cog-space-050);
+  }
+  .work__exact { font-size: var(--cog-fs-body); }
+  .work__exact summary { cursor: pointer; font-weight: var(--cog-fw-semibold); }
+  .work__exact pre { white-space: pre-wrap; margin-bottom: 0; font-family: var(--cog-font-mono); }
+  .work [data-only="on"]:not([hidden]) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--cog-space-100);
+  }
+  .work [data-rate-note] { font-size: var(--cog-fs-body); flex: 1 1 14ch; }
   .work__choices button {
     font: inherit;
     font-size: var(--cog-fs-body);
@@ -138,6 +203,7 @@ const [before, after] = t('hero.question').split('lea@example.com');
   .work__body { line-height: var(--cog-lh-body); display: grid; gap: var(--cog-space-200); grid-template-columns: minmax(0, 1fr); }
   .work__body p { margin: var(--cog-space-050) 0 0; }
   .work__explain { font-size: var(--cog-fs-body); color: var(--ink-sub); }
+  .work__explain a { text-decoration: underline; text-underline-offset: var(--cog-space-025); font-weight: var(--cog-fw-semibold); }
   .work__status { margin-block: var(--cog-space-200) var(--cog-space-050); }
   .work label { cursor: pointer; min-height: var(--cog-space-500); }
   .work input { accent-color: var(--cog-shell-ink); width: var(--cog-space-250); height: var(--cog-space-250); }

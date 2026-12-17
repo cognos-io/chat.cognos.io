@@ -49,6 +49,8 @@ export const Model = z.object({
   providerId: z.string(),
   processors: z.array(Processor).optional(),
   contractRequired: z.boolean().optional(),
+  routeId: z.string().optional(),
+  contractCurrent: z.boolean().optional(),
   verification: Verification.optional(),
   modelHost: z.string().optional(),
   providerName: z.string().optional(),

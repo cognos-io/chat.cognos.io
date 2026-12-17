@@ -121,7 +121,7 @@ function parseAdminTab(value: string | null): AdminTab {
           "
         >
           @if (checkoutEnabled()) {
-            <app-payment-panel plan="business" [orgId]="created.id" />
+            <app-payment-panel plan="business" [orgId]="created.id" [manage]="true" />
           } @else {
             <cog-callout tone="info" icon="info">
               {{ t('team.create.checkoutNote') }}
@@ -417,6 +417,7 @@ export class TeamSettingsComponent {
 
   /** Merge a policy-updated record back into the list (role stays ours). */
   protected onOrgUpdated(record: OrganisationRecord): void {
+    this._workspaces.refreshMemberships?.().subscribe({ error: () => undefined });
     this.orgs.update((orgs) =>
       orgs.map((org) =>
         org.id === record.id ? { ...org, ...record, role: org.role } : org,

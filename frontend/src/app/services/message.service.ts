@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 
 import {
@@ -24,6 +24,7 @@ import {
   switchMap,
   take,
   tap,
+  throwError,
 } from 'rxjs';
 
 import { TranslocoService } from '@jsverse/transloco';
@@ -71,6 +72,7 @@ import { parseOrgCompletionBillingRestriction } from '@app/utils/org-billing-res
 import { saveBlob } from '@app/utils/save-blob';
 import { parseBackendDate } from '@app/utils/timestamp';
 
+import { Rules, businessMatches, openRules } from '../redaction/business';
 import { Analytics, modelProp } from './analytics/analytics';
 import { AuthService } from './auth.service';
 import { BillingService } from './billing.service';
@@ -85,6 +87,7 @@ import {
   GenerateImageResponse,
   MessageListResponse,
   MessageRecord,
+  reviewedText,
 } from './cognos-api.service';
 import {
   CompactionPlanMessage,
@@ -298,6 +301,7 @@ export const buildCompletionMessageContext = (
   options?: {
     // chars-per-token heuristic; defaults to the long-standing conservative 2.
     charsPerToken?: number;
+    strict?: boolean;
     // record ids already represented by a compaction summary — skipped so they
     // are not sent raw alongside the summary (spec).
     excludeMessageIds?: ReadonlySet<string>;
@@ -327,6 +331,7 @@ export const buildCompletionMessageContext = (
       continue;
     }
     if (usedContextLength + content.length >= targetContextChars) {
+      if (options?.strict) throw new Error('Shorter scope required');
       break;
     }
 
@@ -1042,9 +1047,75 @@ export class MessageService {
   readonly usageNotice = signal<string | null>(null);
   private readonly _sendFailed = signal(false);
   readonly sendFailed = this._sendFailed.asReadonly();
-  readonly reviewEveryMessage = this._userPreferences.reviewEveryMessage;
+  readonly organisationPolicy = computed(() =>
+    this._projectService.policyFor?.(
+      this._conversationService.conversation()?.record.project,
+    ),
+  );
+  readonly reviewLocked = computed(() => {
+    const p = this.organisationPolicy();
+    return (
+      !!p?.policy_rules ||
+      !!p?.policy_review ||
+      !!p?.policy_contract ||
+      p?.policy_routes != null
+    );
+  });
+  readonly reviewEveryMessage = computed(
+    () => this.reviewLocked() || !!this._userPreferences.reviewEveryMessage?.(),
+  );
+  readonly policyDenied = linkedSignal({
+    source: () => this._conversationService.conversation()?.record.id,
+    computation: () => false,
+  });
+
+  // Check without transferring the draft first. Only subscribe to the cold
+  // completion request if the Project still has the revision we prepared.
+  private guardProject<T>(
+    projectId: string | undefined,
+    send: Observable<T>,
+    reviewed?: MessageRequest,
+  ): Observable<T> {
+    if (!projectId) return send;
+    const project = this._projectService
+      .projects()
+      .find((p) => p.record.id === projectId);
+    const deny = () =>
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 403,
+            error: { message: 'ORG_POLICY_STALE' },
+          }),
+      );
+    if (!project) return deny();
+    const orgId = project.record.organisation;
+    if (!orgId) return send;
+    const expected = this._projectService.policyFor(projectId);
+    if (!expected || expected.policy_revision == null) return deny();
+    return this._api.getOrg(orgId).pipe(
+      catchError(deny),
+      switchMap((current) => {
+        if (
+          current.id !== orgId ||
+          current.policy_revision !== expected.policy_revision ||
+          (current.policy_rules &&
+            (!this._vaultService.keyPair() ||
+              reviewed?.reviewed?.payload.rulesRevision !== current.policy_revision ||
+              !current.rule_envelope)) ||
+          ((current.policy_rules ||
+            current.policy_review ||
+            current.policy_contract ||
+            current.policy_routes != null) &&
+            !reviewed?.reviewed?.payload.previewText)
+        )
+          return deny();
+        return send;
+      }),
+    );
+  }
   setReviewEveryMessage(value: boolean) {
-    this._userPreferences.setReviewEveryMessage(value);
+    if (!this.reviewLocked()) this._userPreferences.setReviewEveryMessage(value);
   }
   readonly reviewAction$ = new Subject<ReviewAction>();
   private readonly reviewedAction$ = new Subject<{
@@ -1165,6 +1236,7 @@ export class MessageService {
           this._failedRequest = null;
           this._sendFailed.set(false);
           this.usageNotice.set(null);
+          this.policyDenied.set(false);
           const conversation = this._conversationService.conversation();
           if (!conversation) {
             return;
@@ -1520,7 +1592,7 @@ export class MessageService {
   }
 
   public regenerate(message: Message): void {
-    if (this._userPreferences.reviewEveryMessage?.()) {
+    if (this.reviewEveryMessage()) {
       const parent = this.state
         .activeBranch()
         .path.find((m) => m.record_id === message.parentMessageId);
@@ -1543,7 +1615,7 @@ export class MessageService {
   // sent as a new sibling of the original (same parent) and answered afresh,
   // leaving the original turn and its replies reachable via the branch switcher.
   public editMessage(message: Message, content: string, onApproved?: () => void): void {
-    if (this._userPreferences.reviewEveryMessage?.()) {
+    if (this.reviewEveryMessage()) {
       this.reviewAction$.next({
         kind: 'edit',
         onApproved,
@@ -1651,7 +1723,10 @@ export class MessageService {
   // persisted once the conversation exists. Better mode awaits the same
   // NLP-inclusive worker detection used by the preview before any provider
   // payload is built.
-  private async redactRequest(req: MessageRequest): Promise<MessageRequest> {
+  private async redactRequest(
+    req: MessageRequest,
+    rules?: Rules,
+  ): Promise<MessageRequest> {
     // Redaction is opt-out: when the user has disabled it, send as typed.
     if (!this._redactionService.enabled()) {
       return { ...req, redactionEntries: [] };
@@ -1673,7 +1748,8 @@ export class MessageService {
     // Resolve overlaps so a manual selection touching a detected value doesn't
     // double-splice.
     const custom = buildCustomCandidates(req.content, customValues);
-    const candidates = resolveOverlaps([...auto, ...custom]);
+    const personal = resolveOverlaps([...auto, ...custom]);
+    const candidates = rules ? businessMatches(req.content, rules, personal) : personal;
     const { redactedText, newEntries } = this._redactionService.prepareRedaction(
       conversationId,
       req.content,
@@ -1833,10 +1909,14 @@ export class MessageService {
 
     const response$ = isTemporaryConversation
       ? this._api.completeStream(request, abortController.signal)
-      : this._api.completeConversationStream(
-          originConversationId!,
-          request,
-          abortController.signal,
+      : this.guardProject(
+          conversation?.record.project,
+          this._api.completeConversationStream(
+            originConversationId!,
+            request,
+            abortController.signal,
+          ),
+          messageRequest,
         );
 
     const shouldApplyCompletionUpdate = (): boolean => {
@@ -2046,31 +2126,33 @@ export class MessageService {
       messageRequest.reviewed?.payload ??
       this.buildRequestContext([...this.state.activeBranch().path].reverse());
 
-    return this._api
-      .generateConversationImage(conversation.record.id, {
+    return this.guardProject(
+      conversation.record.project,
+      this._api.generateConversationImage(conversation.record.id, {
         prompt: messageRequest.content,
         modelId,
         messages,
         promptParentMessageId: messageRequest.parentMessageId,
         requestId: messageRequest.requestId,
-      })
-      .pipe(
-        // Image generations count as sent messages for activation/model mix.
-        // They carry no user uploads and take no reasoning parameter.
-        tap(() =>
-          this.trackSuccessfulMessage({
-            model: modelProp(modelId),
-            attachments: false,
-            reasoning: 'none',
-          }),
-        ),
-        switchMap((response) =>
-          this.renderImageResponse(response, conversation, messageRequest.requestId),
-        ),
-        catchError((err: unknown) =>
-          this.handleImageError(err, messageRequest.requestId),
-        ),
-      );
+      }),
+      messageRequest,
+    ).pipe(
+      // Image generations count as sent messages for activation/model mix.
+      // They carry no user uploads and take no reasoning parameter.
+      tap(() =>
+        this.trackSuccessfulMessage({
+          model: modelProp(modelId),
+          attachments: false,
+          reasoning: 'none',
+        }),
+      ),
+      switchMap((response) =>
+        this.renderImageResponse(response, conversation, messageRequest.requestId),
+      ),
+      catchError((err: unknown) =>
+        this.handleImageError(err, messageRequest.requestId),
+      ),
+    );
   }
 
   // sendTemporaryImageGeneration runs an image request in a temporary chat. It
@@ -2143,18 +2225,20 @@ export class MessageService {
       reviewed?.reviewed?.payload ??
       this.buildRequestContext([...contextPath].reverse());
 
-    return this._api
-      .generateConversationImage(conversation.record.id, {
+    return this.guardProject(
+      conversation.record.project,
+      this._api.generateConversationImage(conversation.record.id, {
         prompt,
         modelId,
         messages,
         parentMessageId: parentId,
         requestId: self.crypto.randomUUID(),
-      })
-      .pipe(
-        switchMap((response) => this.renderImageResponse(response, conversation, '')),
-        catchError((err: unknown) => this.handleImageError(err, '')),
-      );
+      }),
+      reviewed,
+    ).pipe(
+      switchMap((response) => this.renderImageResponse(response, conversation, '')),
+      catchError((err: unknown) => this.handleImageError(err, '')),
+    );
   }
 
   // renderImageResponse folds the new assistant message into state. Shared by
@@ -2555,10 +2639,14 @@ export class MessageService {
 
     const response$ = isTemporaryConversation
       ? this._api.completeStream(request, abortController.signal)
-      : this._api.regenerateConversationStream(
-          originConversationId!,
-          request,
-          abortController.signal,
+      : this.guardProject(
+          conversation?.record.project,
+          this._api.regenerateConversationStream(
+            originConversationId!,
+            request,
+            abortController.signal,
+          ),
+          reviewed,
         );
 
     const shouldApplyCompletionUpdate = (): boolean => {
@@ -2781,6 +2869,14 @@ export class MessageService {
   }
 
   private reportCompletionError(err: unknown): CompletionFailureHandling {
+    if (
+      err instanceof HttpErrorResponse &&
+      err.status === 403 &&
+      String(err.error?.message).includes('ORG_POLICY')
+    ) {
+      this.policyDenied.set(true);
+      return 'org_blocked';
+    }
     const handling = classifyCompletionFailure(err);
     switch (handling) {
       case 'usage':
@@ -2829,7 +2925,7 @@ export class MessageService {
     if (!request) {
       return;
     }
-    if (request.reviewed || this._userPreferences.reviewEveryMessage?.()) {
+    if (request.reviewed || this.reviewEveryMessage()) {
       const original = this.state
         .activeBranch()
         .path.find((m) => m.record_id === request.requestId);
@@ -2917,6 +3013,10 @@ export class MessageService {
       return {
         id,
         project,
+        policyRevision: this.organisationPolicy()?.policy_revision,
+        unlocked: this.organisationPolicy()?.policy_rules
+          ? !!this._vaultService.keyPair()
+          : undefined,
         path,
         temporary: this._conversationService.isTemporaryConversation(),
         model: this._modelService.selectedModel(),
@@ -2969,19 +3069,74 @@ export class MessageService {
         : version.model;
     if (!model || !owner || (!raw.content.trim() && !raw.attachmentContexts?.length))
       throw new Error('Unavailable review');
+    let rules: Rules | undefined;
+    let rulesRevision: number | undefined;
+    const project = version.project
+      ? this._projectService.projects().find((p) => p.record.id === version.project)
+      : undefined;
+    if (version.project && !project) throw new Error('Project unavailable');
+    if (project?.record.organisation) {
+      const org = await firstValueFrom(this._api.getOrg(project.record.organisation));
+      if (
+        org.policy_revision !== this.organisationPolicy()?.policy_revision ||
+        org.id !== project.record.organisation
+      )
+        throw new Error('Policy changed');
+      if (org.policy_rules) {
+        const pair = this._vaultService.keyPair();
+        rulesRevision = org.policy_revision;
+        if (
+          !pair ||
+          !org.rule_envelope ||
+          !rulesRevision ||
+          !model.routeId ||
+          raw.imageGeneration ||
+          raw.webSearch
+        )
+          throw new Error('Policy unavailable');
+        rules = openRules(
+          org.rule_envelope,
+          pair,
+          org.id,
+          String(owner),
+          rulesRevision,
+        );
+      }
+    }
     const source = { kind: 'message' as const, id: raw.requestId };
     const input = { ...raw, content: raw.content.trim(), reviewed: undefined };
+    if (rules) input.content = input.content.normalize('NFC');
     const request =
-      action && action.kind !== 'edit' ? input : await this.redactRequest(input);
+      action && action.kind !== 'edit' ? input : await this.redactRequest(input, rules);
     if (draftOnly) {
       request.attachmentIds = undefined;
       request.attachmentContexts = undefined;
       request.attachmentRedactionEntries = undefined;
     }
-    const entries = [...(request.redactionEntries ?? [])].filter(
+    // Share pending mappings across the draft and every later source. A retry
+    // or scope change must not mutate the entries of an earlier preview.
+    const entries = (request.redactionEntries ?? []).filter(
       (e) => !draftOnly || !raw.attachmentRedactionEntries?.includes(e),
     );
+    const mask = (text: string) => {
+      if (!rules || !text) return text;
+      const normalized = text.normalize('NFC');
+      const matches = businessMatches(normalized, rules);
+      if (!matches.length) return text;
+      const result = this._redactionService.prepareRedaction(
+        id ?? null,
+        normalized,
+        matches,
+        source,
+        entries,
+      );
+      entries.push(...result.newEntries);
+      if (businessMatches(result.redactedText, rules).length)
+        throw new Error('Policy unresolved');
+      return result.redactedText;
+    };
     const protect = (text: string) => {
+      text = mask(text);
       if (!hidden.length || !text) return text;
       const candidates = resolveOverlaps(buildCustomCandidates(text, hidden));
       if (!candidates.length) return text;
@@ -3012,10 +3167,10 @@ export class MessageService {
       createdAt: new Date(),
       decryptedData: { owner_id: owner, content: request.content },
     };
-    const context = this.buildRequestContext([
-      latest,
-      ...(draftOnly ? [] : [...path].reverse()),
-    ]);
+    const context = this.buildRequestContext(
+      [latest, ...(draftOnly ? [] : [...path].reverse())],
+      true,
+    );
     if (!context.messages.length && request.content)
       throw new Error('Draft exceeds model context');
     const messages = context.messages.map((m, index) =>
@@ -3033,9 +3188,22 @@ export class MessageService {
             this.gatherHistoricalAttachmentContexts(request.attachmentIds ?? []),
           )
         : [];
-    const files = [...(request.attachmentContexts ?? []), ...historical].map((file) =>
-      file.textContext ? { ...file, textContext: protect(file.textContext) } : file,
-    );
+    const files = [...(request.attachmentContexts ?? []), ...historical].map((file) => {
+      if (
+        rules &&
+        (!file.textContext ||
+          file.contextTruncated ||
+          file.imageBase64 ||
+          file.fileBase64)
+      )
+        throw new Error('File unavailable');
+      return {
+        ...file,
+        displayName: mask(file.displayName),
+        fileName: file.fileName ? mask(file.fileName) : undefined,
+        textContext: file.textContext ? protect(file.textContext) : undefined,
+      };
+    });
     request.attachmentContexts = files.length ? files : undefined;
     const instructions =
       draftOnly || raw.imageGeneration
@@ -3052,6 +3220,11 @@ export class MessageService {
           instructions,
         );
     const payload: CompleteRequest = {
+      rulesRevision,
+      routeId: model.routeId,
+      parentMessageId: action
+        ? action.original.parentMessageId
+        : version.path.at(-1)?.record_id,
       messages,
       modelId: model.id,
       personaId: persona.id,
@@ -3063,6 +3236,23 @@ export class MessageService {
       attachmentIds: request.attachmentIds,
       attachmentContexts: request.attachmentContexts,
     };
+    if (rules) {
+      payload.systemPrompt = mask(payload.systemPrompt);
+      payload.messages = messages.map((m) => ({
+        ...m,
+        name: undefined,
+        content: mask(m.content),
+      }));
+      if (this._vaultService.keyPair() == null || version !== this.reviewVersion())
+        throw new Error('Policy unavailable');
+    }
+    if (request.content && !raw.imageGeneration && model.routeId) {
+      payload.previewText = reviewedText(payload);
+      payload.policyRevision = version.policyRevision;
+      payload.expires = Math.floor(Date.now() / 1000) + 120;
+      if (rules && payload.previewText.some((t) => businessMatches(t, rules).length))
+        throw new Error('Policy unresolved');
+    }
     return {
       ...request,
       redactionEntries: entries,
@@ -3155,6 +3345,7 @@ export class MessageService {
       instructions,
       candidates,
       source,
+      pending,
     );
     if (pending) pending.push(...newEntries);
     else if (newEntries.length > 0) {
@@ -3183,7 +3374,10 @@ export class MessageService {
   // of the branch, those messages are dropped from the raw context and the
   // summary is returned as contextSummary for the backend to fold into the
   // system prompt (spec).
-  private buildRequestContext(messagesNewestFirst: ReadonlyArray<Message>): {
+  private buildRequestContext(
+    messagesNewestFirst: ReadonlyArray<Message>,
+    strict = false,
+  ): {
     messages: Array<CompletionMessageRequest>;
     contextSummary?: string;
   } {
@@ -3215,7 +3409,7 @@ export class MessageService {
       model.inputContextLength,
       (id) => this._personaService.getPersona(id)()?.name,
       (id) => this._modelService.getModel(id)?.name,
-      { charsPerToken: model.approxCharsPerToken, excludeMessageIds },
+      { charsPerToken: model.approxCharsPerToken, excludeMessageIds, strict },
     );
     return {
       messages,
@@ -3268,6 +3462,7 @@ export class MessageService {
   // threshold. Non-blocking, at most one in flight per conversation, and never
   // for temporary, disappearing-message or project conversations (spec,).
   private maybeTriggerCompaction(conversationId: string): void {
+    if (this.reviewEveryMessage()) return;
     const conversation = this._conversationService.conversation();
     if (!conversation || conversation.record.id !== conversationId) {
       return;
@@ -3370,47 +3565,58 @@ export class MessageService {
 
   private generateConversationTitle(
     startingMessage: string,
+    projectConversationId?: string,
+    projectId?: string,
   ): Observable<string | null> {
     const model = this._modelService.selectedModel();
-    return this._api
-      .complete({
-        maxOutputTokens: TITLE_MAX_OUTPUT_TOKENS,
-        webSearch: false,
-        persist: false,
-        messages: [
-          {
-            role: 'user',
-            content: buildTitleGenerationUserMessage(startingMessage),
-          },
-        ],
-        modelId: model.id,
-        personaId: generateConversationPersonaId,
-        systemPrompt: generateConversationSystemPrompt,
-        // Pick a reasoning effort that leaves room for the title text: the off
-        // tier only when the model defaults to no reasoning, otherwise the
-        // lowest tier so the backend sizes a thinking budget and raises
-        // max_tokens above it. A reasoning-native model reasons regardless of an
-        // omitted param, so a bare off tier would burn the tiny budget on hidden
-        // reasoning and return an empty/truncated title.
-        reasoningEffort: titleReasoningEffort(
-          model.reasoningEfforts,
-          model.defaultReasoningEffort,
-        ),
-      })
-      .pipe(
-        catchError((err) => {
-          console.error('Error generating conversation title', err);
-          return EMPTY;
-        }),
-        map((resp) => resp.assistantMessage.content || null),
-      );
+    const complete = (request: CompleteRequest) =>
+      projectConversationId
+        ? this.guardProject(
+            projectId,
+            this._api.completeConversation(projectConversationId, request),
+          )
+        : this._api.complete(request);
+    return complete({
+      maxOutputTokens: TITLE_MAX_OUTPUT_TOKENS,
+      webSearch: false,
+      persist: false,
+      messages: [
+        {
+          role: 'user',
+          content: buildTitleGenerationUserMessage(startingMessage),
+        },
+      ],
+      modelId: model.id,
+      personaId: generateConversationPersonaId,
+      systemPrompt: generateConversationSystemPrompt,
+      // Pick a reasoning effort that leaves room for the title text: the off
+      // tier only when the model defaults to no reasoning, otherwise the
+      // lowest tier so the backend sizes a thinking budget and raises
+      // max_tokens above it. A reasoning-native model reasons regardless of an
+      // omitted param, so a bare off tier would burn the tiny budget on hidden
+      // reasoning and return an empty/truncated title.
+      reasoningEffort: titleReasoningEffort(
+        model.reasoningEfforts,
+        model.defaultReasoningEffort,
+      ),
+    }).pipe(
+      catchError(() => {
+        return EMPTY;
+      }),
+      map((resp) => resp.assistantMessage.content || null),
+    );
   }
 
   private generateAndSetConversationTitle(
-    conversation: { id: string; expiry_duration?: string },
+    conversation: { id: string; project?: string; expiry_duration?: string },
     startingMessage: string,
   ): Observable<{ id: string; expiry_duration?: string }> {
-    return this.generateConversationTitle(startingMessage).pipe(
+    if (this.reviewEveryMessage()) return EMPTY;
+    return this.generateConversationTitle(
+      startingMessage,
+      conversation.project ? conversation.id : undefined,
+      conversation.project,
+    ).pipe(
       filterNil(),
       switchMap((title) => {
         // Use max the first 10 words

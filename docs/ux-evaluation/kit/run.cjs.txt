@@ -1,0 +1,14 @@
+const fs=require('fs');
+const path='/tmp/c35/';
+const [id,...args]=process.argv.slice(2);
+if(!/^[A-Za-z0-9]+[dm]$/.test(id))throw Error('Unknown session');
+const action=args.join(' ');
+const file=Date.now()+'-'+id+'.json';
+if(!/^(click \d+ \d+|down|up|home|end|back|start|exit|esc)$/.test(action))throw Error('Action?');
+fs.writeFileSync(path+'in/'+file+'.tmp',JSON.stringify({id:id.toLowerCase(),action}));
+fs.renameSync(path+'in/'+file+'.tmp',path+'in/'+file);
+let n=0;const timer=setInterval(()=>{
+if(fs.existsSync(path+'out/'+file)){
+process.stdout.write(fs.readFileSync(path+'out/'+file));clearInterval(timer);
+}else if(n++>300){clearInterval(timer);throw Error('Review screen timed out')}
+},70)

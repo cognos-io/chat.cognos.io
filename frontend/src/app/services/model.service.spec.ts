@@ -100,7 +100,11 @@ describe('ModelService', () => {
         },
         {
           provide: ProjectService,
-          useValue: { selectedProject },
+          useValue: {
+            selectedProject,
+            policyFor: (id?: string) =>
+              id === 'work' ? { policy_routes: ['approved'] } : undefined,
+          },
         },
         {
           provide: PocketBase,
@@ -226,6 +230,29 @@ describe('ModelService', () => {
     expect(setDefaultModel).toHaveBeenCalledExactlyOnceWith('eu-model');
   });
 
+  it('keeps a blocked choice visible until the member explicitly picks another route', () => {
+    authUser$.next({ id: 'user-1' });
+    const destination = {
+      hosting_region: 'eu',
+      processors: [{ policy: 'infomaniak', name: 'Infomaniak' }],
+    };
+    httpController.expectOne('http://localhost:8090/api/v1/models').flush({
+      privacy_tier: 'global',
+      models: [
+        makeModel('a', { ...destination, route_id: 'other' }),
+        makeModel('b', { ...destination, route_id: 'approved' }),
+      ],
+    });
+    service.selectModel('a');
+    service.conversationProject.set('work');
+    expect(service.selectedModel().id).toBe('a');
+    expect(service.selectedModel().isEligible).toBe(false);
+    expect(service.eligibleModels().map((m) => m.id)).toEqual(['b']);
+    service.selectModel('b');
+    expect(service.selectedModel().id).toBe('b');
+    service.conversationProject.set(undefined);
+    expect(service.eligibleModels()).toHaveLength(2);
+  });
   it('uses the persisted default model once preferences provide it', () => {
     authUser$.next({ id: 'user-1' });
     const request = httpController.expectOne('http://localhost:8090/api/v1/models');

@@ -495,8 +495,8 @@
           "beforeLaunch": "Quando i pagamenti saranno disponibili, Mollie gestirà i pagamenti con carta. GoodVat calcolerà le imposte ed emetterà le fatture."
         },
         "cap": {
-          "body": "Imposta un limite di 0 € per usare solo il credito incluso. Qualsiasi limite disattiva anche la ricerca sul web e la creazione di immagini.",
-          "title": "Limita le spese extra"
+          "body": "Qualsiasi limite disattiva la ricerca sul web e la creazione di immagini.",
+          "title": "Imposta un limite di 0 € in Fatturazione per evitare costi di utilizzo extra."
         },
         "readable": {
           "body": "Anche se il tuo abbonamento termina, puoi sempre leggere e scaricare le chat precedenti: semplicemente non puoi più inviare nuovi messaggi.",
@@ -557,7 +557,7 @@
           "annual": "all’anno · per posto"
         }
       },
-      "rules": "Il credito si rinnova ogni mese. Addebitiamo l’utilizzo extra ogni mese. Per i piani annuali, addebitiamo gli importi mensili inferiori a 2 € al rinnovo o alla fine del piano. Puoi impostare un limite in Fatturazione. Prezzi IVA esclusa.",
+      "rules": "Il credito si rinnova ogni mese. Addebitiamo l’utilizzo extra ogni mese. Per i piani annuali, addebitiamo gli importi mensili inferiori a 2 € al rinnovo o alla fine del piano. Prezzi IVA esclusa.",
       "paused": "Gli acquisti non sono ancora disponibili.",
       "limit": "Hai raggiunto il limite. Confronta le funzioni dei piani.",
       "premium": "Questa funzione è inclusa in Pro e Business.",
@@ -767,7 +767,9 @@
         "remove": "Rimuovi {{ name }}",
         "unavailable": "Sblocca il tuo vault prima di allegare file",
         "tooMany": "Puoi allegare fino a {{ max }} file",
-        "providerNotice": "Se nascondi i dati, l’IA riceve il testo estratto dai PDF. Le immagini e i file originali possono mostrare dati personali.",
+        "providerNotice": "Con l’oscuramento attivo, l’IA riceve solo il testo estratto dai PDF.",
+        "providerNoticeOff": "L’oscuramento è disattivato. L’IA può ricevere il PDF originale.",
+        "imageNotice": "L’IA può vedere dati privati nelle immagini. Prima del caricamento, ritaglia le foto e le scansioni per escluderli.",
         "truncated": "Troncato",
         "truncatedHint": "Solo la prima parte di questo file è stata inviata all’IA.",
         "dropHint": "Rilascia i file da allegare",
@@ -1827,11 +1829,13 @@
     "welcome": {
       "eyebrow": "Nuova chat",
       "title": "Cosa vuoi scrivere?",
-      "body": "Le chat salvate restano cifrate anche senza oscuramento.",
+      "body": "Scrivi una bozza e seleziona «Verifica» per vedere cosa riceve l’IA.",
       "import": "Importa conversazioni esistenti",
       "privacy": "Controlla le impostazioni sulla privacy",
       "skip": "Salta per ora",
-      "change": "Cambia suggerimento"
+      "change": "Cambia suggerimento",
+      "example": "Prova l’esempio di sconto",
+      "sample": "Offriamo a lea@example.com uno sconto del 15% per un rinnovo di due anni?"
     },
     "starters": {
       "think": {
@@ -2182,6 +2186,7 @@
   },
   "review": {
     "open": "Verifica",
+    "history": "Verifica la chat",
     "title": "Verifica prima dell’invio",
     "off": "Mascheramento disattivato",
     "count": "Messaggi precedenti inclusi · {{ count }}",
@@ -2192,7 +2197,7 @@
     "hide": "Nascondi {{ value }}",
     "all": "Con contesto",
     "only": "Solo la bozza",
-    "excluded": "Solo per questa richiesta escludiamo i messaggi precedenti, la memoria, i file e le istruzioni del progetto. Restano valide le istruzioni dell’assistente qui sotto.",
+    "assistantApplies": "Restano valide le istruzioni dell’assistente qui sotto.",
     "draft": "Il tuo messaggio",
     "you": "Tu",
     "reply": "Assistente",
@@ -2210,7 +2215,7 @@
     "noSearch": "Ricerca web disattivata",
     "retention": "Cosa conserva il fornitore",
     "terms": "Chi ospita il modello e gli strumenti applicano regole di conservazione proprie.",
-    "scope": "Per il titolo, il modello può ricevere di nuovo il primo messaggio. Per un riepilogo, può ricevere messaggi precedenti. Si usa il modello selezionato in quel momento.",
+    "scope": "Il modello scelto in quel momento può ricevere il primo messaggio per il titolo o quelli precedenti per un riepilogo.",
     "always": "Verifica ogni messaggio",
     "edit": "Modifica",
     "sent": "Informazioni sul messaggio inviato",
@@ -2270,7 +2275,7 @@
   "evidence": {
     "contractual": "Protezione contrattuale",
     "policy": "Politica del fornitore confermata",
-    "pending": "In attesa di conferma",
+    "pending": "Da verificare se i testi vengono conservati",
     "contractualDetail": "Abbiamo verificato le impostazioni e i contratti di ogni fornitore. Escludono la conservazione dei testi dopo l’elaborazione e il loro uso per l’addestramento.",
     "policyDetail": "Le politiche e le impostazioni verificate indicano che i testi non vengono conservati né usati per l’addestramento. Stiamo verificando la copertura contrattuale.",
     "pendingDetail": "Stiamo raccogliendo la documentazione di questi fornitori. Puoi consultare le condizioni disponibili qui sotto.",
@@ -2285,5 +2290,58 @@
     "region": "Regione del modello",
     "until": "Verifica valida fino al",
     "policyReview": "Politica verificata"
+  },
+  "estimate": {
+    "title": "Quante attività sono incluse?",
+    "help": "Prova cinque attività simili con lo stesso modello. Inserisci il credito di prova consumato. I 25 centesimi sono un esempio. Le chat più lunghe e altri modelli possono costare di più.",
+    "cents": "Costo di cinque attività in centesimi",
+    "seats": "Posti Business",
+    "result": "Stima delle attività simili coperte dal credito mensile",
+    "invalid": "Inserisci due numeri interi maggiori di zero."
+  },
+  "pilot": {
+    "teaser": "Progetto pilota Business a pagamento su invito. Risparmia il {{ discount }}% per tre mesi a {{ price }} per posto al mese, IVA esclusa. Fino a tre persone, proprietario incluso.",
+    "request": "Richiedi un invito",
+    "cap": "Il limite di spesa extra iniziale è di 0 €. Qualsiasi limite disattiva la ricerca sul web e la generazione di immagini. Se lo rimuovi, si applicano le tariffe normali.",
+    "choose": "Scegli il progetto pilota Business a pagamento",
+    "active": "Progetto pilota Business · mese {{ month }} di 3",
+    "rate": "{{ price }} per posto al mese più IVA. Ogni posto aggiunge {{ pool }} al credito mensile.",
+    "schedule": "{{ seats }} posti · {{ amount }} al mese più IVA. Primo pagamento oggi, poi intorno al {{ second }} e al {{ third }}. Le date dipendono dalla conferma del pagamento.",
+    "upgrade": "I posti aggiunti sono fatturati in proporzione fino al prossimo addebito. La data di fine resta invariata.",
+    "standard": "Termina il {{ end }} senza conferma nel terzo mese. Il prezzo mensile ordinario di questi posti è di {{ amount }} più IVA.",
+    "consent": "Autorizzo gli addebiti mensili sulla carta per il periodo pilota restante, più imposte ed eventuali consumi extra che attivo. Il rinnovo a prezzo ordinario richiede la mia approvazione separata.",
+    "continue": "Continuare dopo il progetto pilota",
+    "seats": "Posti dal quarto mese",
+    "approve": "Accetto fino a {{ amount }} al mese più IVA e consumi extra dal {{ end }}. Eventuali riduzioni dei posti restano valide.",
+    "confirm": "Conferma il rinnovo mensile",
+    "approved": "Rinnovo mensile approvato dal {{ end }} per un massimo di {{ seats }} posti a {{ amount }} più IVA.",
+    "undo": "Revoca approvazione",
+    "reminder": "Il progetto pilota termina entro {{ days }} giorni. Potrai ancora leggere ed esportare il lavoro.",
+    "stop": "Il progetto pilota termina il {{ end }}. Il tuo team mantiene i diritti di lettura ed esportazione.",
+    "organisation": "Indica questo ID dell’organizzazione quando richiedi un invito"
+  },
+  "business": {
+    "allow": "Solo percorsi approvati",
+    "contract": "Richiedi protezione contrattuale per il testo",
+    "review": "Richiedi verifica prima di inviare",
+    "locked": "Richiesto dalla tua organizzazione",
+    "block": "Conferma il blocco di tutti i percorsi",
+    "count": "Percorsi di testo consentiti",
+    "blocked": "Scegli un modello consentito o contatta il tuo amministratore. Ricarica per verificare le regole.",
+    "limits": "Le restrizioni disattivano ricerca, immagini e riepiloghi automatici. La protezione contrattuale esclude anche i contenuti dei file. I file sono archiviati separatamente.",
+    "help": "La conferma non prova la lettura. La verifica disattiva titoli e riepiloghi automatici. Non puoi ritirare il testo inviato.",
+    "reload": "Ricarica regole",
+    "rules": "Valori sensibili",
+    "phrase": "Frasi esatte, una per riga",
+    "prefix": "Prefisso e numero di cifre per riga, ad es. WO- 6",
+    "amount": "Importi monetari",
+    "percent": "Percentuali",
+    "sample": "Solo prova locale",
+    "syntax": "Distingue maiuscole e minuscole, Unicode NFC. Fino a 100 regole di 128 caratteri e 1–16 cifre. A capo con \\\\n.",
+    "warning": "I membri possono consultare questa lista. Evita i segreti. Le cifre nascoste impediscono i calcoli. Una app modificata può evitare il controllo del browser. Si accetta solo testo estratto integralmente.",
+    "open": "Apri regole cifrate",
+    "invalid": "Verifica le regole vuote, ripetute o non valide.",
+    "renew": "Salva di nuovo per dare accesso ai nuovi membri. Tutti devono avere una coppia di chiavi dell’account.",
+    "unavailable": "Sblocca la cassaforte e verifica che ogni membro abbia una coppia di chiavi dell’account. Se necessario, chiedi a un amministratore di ripubblicare le regole."
   }
 }

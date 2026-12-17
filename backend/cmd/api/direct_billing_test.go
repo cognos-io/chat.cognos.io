@@ -428,3 +428,191 @@ func TestDeferredAnnualUsage(t *testing.T) {
 		})
 	}
 }
+
+func TestBusinessPilotThirdMonth(t *testing.T) {
+	app := setupTestApp(t)
+	defer app.Cleanup()
+	const org = "orgdirect000046"
+	const subject = "org:" + org
+	seedOrganisation(t, app, org, "Acme", "test1@example.com")
+	seedOrgBillingFields(t, app, org, map[string]any{"seat_quantity": 2, "pending_seat_quantity": 2})
+	now := time.Now().UTC()
+	due := now.AddDate(0, 0, 2)
+	if due.Day() > 28 {
+		due = time.Date(due.Year(), due.Month()+1, 1, 0, 0, 0, 0, time.UTC)
+	}
+	anchor := due.AddDate(0, -3, 0)
+	col, err := app.FindCollectionByNameOrId("business_pilots")
+	if err != nil {
+		t.Fatal(err)
+	}
+	invite := core.NewRecord(col)
+	invite.Set("organisation", org)
+	invite.Set("expires_at", now)
+	invite.Set("entity_ref", "acme")
+	invite.Set("redeemed_at", anchor)
+	if err := app.Save(invite); err != nil {
+		t.Fatal(err)
+	}
+	insertContract(t, app, subject, billing.Terms{Plan: "business", Interval: "monthly", Seats: 2, Pilot: &billing.PilotTerms{Invitation: invite.Id, Unit: 3850}}, anchor, due, due)
+	p := reviewPayments(t, app, func(w http.ResponseWriter, r *http.Request) { t.Error("unexpected collection") })
+	app.Settings().SMTP.Enabled = true
+	for range 2 {
+		if err := p.Run(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if app.TestMailer.TotalSend() != 1 {
+		t.Fatalf("reminders=%d", app.TestMailer.TotalSend())
+	}
+	h, err := p.History(subject)
+	if err != nil || h.Pilot == nil || h.Pilot.Month != 3 || h.Pilot.Reminder == 0 {
+		t.Fatal("missing reminder", err)
+	}
+	in := billing.PilotRenewal{Seats: 4, End: due.Unix(), Standard: 3850, Consent: true}
+	if p.SetPilotRenewal(subject, in) == nil {
+		t.Fatal("accepted incorrect price")
+	}
+	in.Standard = 5500
+	if err := p.SetPilotRenewal(subject, in); err != nil {
+		t.Fatal(err)
+	}
+	h, err = p.History(subject)
+	if err != nil || h.Seats != 2 || h.Pilot.RenewalSeats != 4 {
+		t.Fatal("early access or missing approval")
+	}
+	if err := p.SetPilotRenewal(subject, billing.PilotRenewal{End: in.End, Undo: true}); err != nil {
+		t.Fatal(err)
+	}
+	if err := p.SetPilotRenewal(subject, in); err != nil {
+		t.Fatal(err)
+	}
+	for _, cancel := range []bool{true, false} {
+		if err := p.Cancel(subject, cancel); err != nil {
+			t.Fatal(err)
+		}
+	}
+	h, err = p.History(subject)
+	if err != nil || h.Pilot.RenewalSeats != 0 {
+		t.Fatal("resumed full-price consent")
+	}
+}
+
+func TestBusinessPilotAutomaticStop(t *testing.T) {
+	app := setupTestApp(t)
+	defer app.Cleanup()
+	const org = "orgdirect000047"
+	const subject = "org:" + org
+	seedOrganisation(t, app, org, "Acme", "test1@example.com")
+	seedOrgBillingFields(t, app, org, map[string]any{"seat_quantity": 2, "pending_seat_quantity": 2})
+	now := time.Now().UTC()
+	due := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
+	insertContract(t, app, subject, billing.Terms{Plan: "business", Interval: "monthly", Seats: 2, Pilot: &billing.PilotTerms{Unit: 3850}}, due.AddDate(0, -3, 0), due, due)
+	p := reviewPayments(t, app, func(w http.ResponseWriter, r *http.Request) { t.Error("unexpected collection") })
+	for range 2 {
+		if err := p.Run(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	h, err := p.History(subject)
+	if err != nil || h.Pilot != nil || h.Reset != 0 || h.Plan != "" {
+		t.Fatal("pilot still active", err)
+	}
+	row, err := app.FindFirstRecordByData("org_billing", "organisation", org)
+	if err != nil || row.GetString("plan_type") != "inactive" {
+		t.Fatal("organisation still active", err)
+	}
+}
+
+func TestBusinessPilotRecovery(t *testing.T) {
+	for _, month := range []int{1, 3} {
+		t.Run(map[int]string{1: "discounted renewal", 3: "approved conversion"}[month], func(t *testing.T) {
+			app := setupTestApp(t)
+			defer app.Cleanup()
+			const org = "orgdirect000048"
+			const subject = "org:" + org
+			seedOrganisation(t, app, org, "Acme", "test1@example.com")
+			seedOrgBillingFields(t, app, org, map[string]any{"seat_quantity": 3, "pending_seat_quantity": 2})
+			now := time.Now().UTC()
+			due := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
+			pilot := &billing.PilotTerms{Unit: 3850, Invitation: "priorinvite"}
+			wantSeats, fee := int64(2), int64(7700)
+			if month == 3 {
+				pilot.Renewal = &billing.PilotRenewal{End: due.Unix(), Seats: 4, Standard: 5500, Consent: true}
+				pilot.ApprovedSeats = 3
+				pilot.ApprovedAt = due.Unix() - 86400
+				wantSeats, fee = 3, 16500 // remove one Seat and add one authorised Seat
+			}
+			insertContract(t, app, subject, billing.Terms{Plan: "business", Interval: "monthly", Seats: 3, Pilot: pilot}, due.AddDate(0, -month, 0), due, due)
+			p := recoveryForLines(t, app, now, []int64{fee}, nil)
+			if err := p.Run(); err != nil {
+				t.Fatal(err)
+			}
+			h, err := p.History(subject)
+			if err != nil || h.Outstanding != fee || h.Seats != 3 || h.Pilot.Month != month {
+				t.Fatal("incorrect debt", err)
+			}
+			if _, err := p.Recover(t.Context(), subject, false); err != nil {
+				t.Fatal(err)
+			}
+			for range 2 {
+				if err := p.Reconcile(t.Context(), "tr_recovery"); err != nil {
+					t.Fatal(err)
+				}
+			}
+			h, err = p.History(subject)
+			if err != nil || h.Outstanding != 0 || h.Seats != wantSeats || len(h.Invoices) != 1 || (month == 3) != (h.Pilot == nil) || h.Reset != due.AddDate(0, 1, 0).Unix() {
+				t.Fatal("incorrect recovery", err)
+			}
+			row, err := app.FindFirstRecordByData("org_billing", "organisation", org)
+			if err != nil || int64(row.GetInt("pending_seat_quantity")) != wantSeats {
+				t.Fatal("Seat reduction applied twice")
+			}
+			if month == 3 {
+				var agreed int64
+				if err := app.DB().NewQuery("SELECT json_extract(quote,'$.Conversion.ApprovedAt') FROM billing_orders WHERE state='paid'").Row(&agreed); err != nil || agreed != pilot.ApprovedAt {
+					t.Fatal("missing consent record")
+				}
+			}
+		})
+	}
+}
+
+func TestBusinessPilotExpiredInvitation(t *testing.T) {
+	app := setupTestApp(t)
+	defer app.Cleanup()
+	const org = "orgdirect000049"
+	const subject = "org:" + org
+	seedOrganisation(t, app, org, "Acme", "test1@example.com")
+	col, err := app.FindCollectionByNameOrId("business_pilots")
+	if err != nil {
+		t.Fatal(err)
+	}
+	invite := core.NewRecord(col)
+	invite.Set("organisation", org)
+	invite.Set("entity_ref", "acme")
+	invite.Set("expires_at", time.Now().Add(time.Hour))
+	if err := app.Save(invite); err != nil {
+		t.Fatal(err)
+	}
+	other := core.NewRecord(col)
+	other.Set("organisation", "orgdirect000099")
+	other.Set("entity_ref", "acme")
+	other.Set("expires_at", time.Now().Add(time.Hour))
+	if app.Save(other) == nil {
+		t.Fatal("repeat entity accepted")
+	}
+	p := recoveryForLines(t, app, time.Now(), []int64{3850}, nil)
+	purchase := billing.Purchase{Plan: "business", Interval: "monthly", Pilot: true, Seats: 1, Name: "Buyer", Street: "Test", City: "Berlin", Postal: "10115", Country: "DEU"}
+	quote, err := p.Quote(t.Context(), subject, purchase)
+	if err != nil {
+		t.Fatal(err)
+	}
+	invite.Set("expires_at", time.Now().Add(-time.Hour))
+	if err := app.Save(invite); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := p.Checkout(t.Context(), subject, quote.ID); !errors.Is(err, billing.ErrConflict) {
+		t.Fatal("expired invitation reached checkout", err)
+	}
+}

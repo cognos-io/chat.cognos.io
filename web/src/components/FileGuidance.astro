@@ -1,0 +1,30 @@
+---
+import type { Translator } from '../i18n/ui';
+interface Props { t: Translator }
+const { t } = Astro.props;
+---
+<details class="file-guidance">
+  <summary>{t('how.files')}</summary>
+  <p>{t('how.fileText')}</p>
+  <p>{t('how.fileImage')}</p>
+</details>
+
+<style>
+  .file-guidance {
+    margin-block: var(--cog-space-150);
+    max-width: 65ch;
+    font-size: var(--cog-fs-body);
+    line-height: var(--cog-lh-body);
+  }
+  .file-guidance summary {
+    width: fit-content;
+    cursor: pointer;
+    font-weight: var(--cog-fw-semibold);
+    padding-block: var(--cog-space-100);
+  }
+  .file-guidance summary:focus-visible {
+    outline: var(--cog-space-025) solid currentColor;
+    outline-offset: var(--cog-space-025);
+  }
+  .file-guidance p { margin-block: var(--cog-space-100); }
+</style>

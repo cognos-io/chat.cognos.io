@@ -16,20 +16,29 @@
     "blog": "Blog"
   },
   "hero": {
-    "title": "IA para el trabajo que prefieres mantener en privado.",
-    "lead": "Revisa un contrato o replantea tus precios. Elige entre varios modelos de IA. Tus chats se guardan cifrados y Cognos no puede abrir la copia guardada.",
+    "title": "Elige qué ve la IA en tu trabajo",
+    "lead": "Revisa qué recibe la IA. Tu navegador recupera los datos ocultos en las respuestas. Cognos no puede leer tu historial cifrado.",
     "case": "Una decisión sobre precios",
     "question": "¿Ofrecemos a lea@example.com un 15 % de descuento por renovar dos años?",
-    "answer": "Con un 15 % de descuento, dos años generan los mismos ingresos que 20,4 meses a precio completo. ¿Se quedaría el cliente ese tiempo sin descuento?",
+    "answer": "Con un 15 % de descuento, dos años equivalen a 20,4 meses a precio completo. ¿Se quedaría tanto tiempo?",
     "draft": "Tu borrador",
     "provider": "Lo que ve la IA",
     "saved": "Tu chat guardado",
-    "masked": "Tu navegador sustituye el correo por un código. El descuento y el plazo siguen visibles. Comprueba si falta algo por ocultar.",
+    "masked": "La IA recibe un código en lugar del correo electrónico.",
     "visible": "Cognos y el proveedor del modelo reciben la pregunta completa. Los chats guardados siguen cifrados.",
     "protect": "Ocultar el correo a la IA",
     "amount": "La IA puede usar el 15 %. Si lo prefieres, puedes quitar la cifra.",
     "example": "Ejemplo ficticio. No se envía nada.",
-    "ctaPrimary": "Crear tu cuenta"
+    "ctaPrimary": "Crear una cuenta",
+    "hideRate": "Ocultar 15 %",
+    "showRate": "Mostrar 15 %",
+    "noRate": "Ambos datos quedan ocultos. La IA puede sugerir preguntas, pero no calcular el descuento.",
+    "trial": "Sin tarjeta. Confirma tu correo para recibir crédito de prueba.",
+    "scope": "Cognos (Alemania) y el proveedor procesan el texto visible y pueden recibir mensajes anteriores. Al revisar, elige «Solo el borrador» para excluirlos de esta respuesta.",
+    "temporary": "Elige «Chat temporal» para que no aparezca en el historial. Cognos y el proveedor de IA siguen procesando el texto visible.",
+    "email": "Correo electrónico",
+    "discount": "Descuento",
+    "exact": "¿Qué se envía y a quién?"
   },
   "how": {
     "title": "Cómo funciona",
@@ -40,13 +49,16 @@
       },
       {
         "title": "Al enviar",
-        "body": "Cognos y el proveedor procesan el texto visible para responder. También se pueden enviar mensajes y respuestas anteriores."
+        "body": "Pulsa «Revisar» antes de enviar. Si un cliente pregunta después, «Información del mensaje enviado» muestra el texto y el proveedor registrados. No incluye mensajes anteriores ni el contenido de los archivos."
       },
       {
         "title": "Al guardar",
-        "body": "Tu navegador abre el chat guardado. Aunque desactives la ocultación, Cognos no conserva ninguna copia legible."
+        "body": "Los chats guardados están cifrados. Elige «Chat temporal» para que no aparezca en el historial. Cognos y el proveedor de IA siguen procesando el texto visible."
       }
-    ]
+    ],
+    "files": "PDF, fotos y escaneos",
+    "fileText": "Con la ocultación activada, pulsa «Revisar» para comprobar el texto extraído antes de enviarlo. En los PDF escaneados, el navegador intenta leer texto en inglés. Comprueba el resultado. Sin ocultación, el modelo puede recibir el PDF original.",
+    "fileImage": "Las fotos y los escaneos enviados como imágenes pueden mostrar datos privados. Recórtalos antes de enviarlos."
   },
   "redaction": {
     "eyebrow": "Tus datos, ocultos",
@@ -148,7 +160,7 @@
   "features": {
     "eyebrow": "Lo que consigues",
     "title": "Mantén el control de tus chats.",
-    "lead": "Pide una segunda opinión sin empezar de cero. Elige en qué regiones pueden funcionar tus modelos de IA y conserva un único historial cifrado.",
+    "lead": "Cambiar de herramienta puede obligarte a copiar datos privados en otro chat. Prueba aquí un segundo modelo y revisa qué mensajes anteriores recibirá.",
     "items": [
       {
         "title": "No se guarda nada legible",
@@ -182,7 +194,7 @@
     "titleLine1": "Paga por la IA.",
     "titleLine2": "La privacidad es gratis.",
     "lead": "Tus chats guardados se cifran con todos los planes. Paga el año al precio de diez meses.",
-    "vatNote": "Tu saldo se renueva cada mes. Cobramos el uso adicional mensualmente. En los planes anuales, cobramos los importes mensuales inferiores a 2 € cuando el plan se renueva o termina. Puedes fijar un límite en Facturación. Precios sin IVA.",
+    "vatNote": "Tu saldo se renueva cada mes. Cobramos el uso adicional mensualmente. En los planes anuales, cobramos los importes mensuales inferiores a 2 € cuando el plan se renueva o termina. Precios sin IVA.",
     "roadmap": "Dos plazas comparten 40 €. Con 47 € de uso, la factura mensual es de 117 € antes del IVA. ",
     "roadmapLink": "Una organización, una factura",
     "roadmapAfter": "",
@@ -221,27 +233,28 @@
         "annual": "al año · por plaza"
       }
     },
-    "cta": "Probar gratis"
+    "cta": "Probar gratis",
+    "cap": "Fija un límite de 0 € en Facturación para evitar cargos por uso adicional. Cualquier límite desactiva la búsqueda web y la creación de imágenes."
   },
   "security": {
     "eyebrow": "En pocas palabras",
-    "title": "Tú tienes el control.",
-    "lead": "Tu trabajo se guarda cifrado.",
+    "title": "¿Quién puede leer tus chats?",
+    "lead": "Al preguntar, Cognos en Alemania y el proveedor elegido procesan el texto visible. Puedes elegir un modelo alojado en Suiza. Los chats guardados permanecen cifrados en Europa.",
     "items": [
       {
-        "title": "Guardado con cifrado",
+        "title": "¿Puede Cognos leer mis chats guardados?",
         "body": "Tu navegador abre el chat guardado. Aunque desactives la ocultación, Cognos no conserva ninguna copia legible."
       },
       {
-        "title": "Proveedores de modelos y conservación",
+        "title": "¿Puede el proveedor de IA conservar mi mensaje?",
         "body": "Cognos no usa tus chats para entrenar la IA. Consulta las condiciones de entrenamiento y conservación del proveedor elegido."
       },
       {
-        "title": "Dónde se guardan tus chats",
+        "title": "¿Dónde se guardan mis chats?",
         "body": "Cognos aloja su servicio principal en Alemania y guarda los chats cifrados en Europa. Elegir otra región para la IA no cambia dónde se guardan."
       },
       {
-        "title": "Protección poscuántica para los chats guardados",
+        "title": "¿Qué cubre la protección poscuántica?",
         "body": "Combinamos dos métodos para proteger las claves de tus chats guardados. Uno está diseñado para resistir ataques de futuros ordenadores cuánticos. Esto protege el almacenamiento. La IA sigue procesando el texto que envías."
       }
     ]
@@ -1405,8 +1418,8 @@
       "metaTitle": "Cognos para empresas - IA privada en el trabajo",
       "metaDescription": "Revisa un contrato o replantea tus precios. Elige entre varios modelos de IA. Tus chats se guardan cifrados y Cognos no puede abrir la copia guardada.",
       "eyebrow": "Cognos para empresas",
-      "title": "Chat privado de IA para el trabajo",
-      "lead": "Revisa un contrato o replantea tus precios. Elige entre varios modelos de IA. Tus chats se guardan cifrados y Cognos no puede abrir la copia guardada.",
+      "title": "Un espacio de IA para tu equipo",
+      "lead": "Guarda decisiones en proyectos compartidos. Los lectores pueden leer, los editores responder y los administradores gestionar el acceso. Tus chats personales siguen siendo privados.",
       "who": {
         "eyebrow": "Para quién es",
         "title": "Hecho para trabajos que viven de la confidencialidad",
@@ -1442,7 +1455,8 @@
           "Si activas la ocultación, Cognos revisa tu borrador en el navegador. Compruébalo antes de enviarlo. Puede pasar por alto algún dato.",
           "Elige dónde se ejecuta el modelo. Esto no cambia dónde se guardan tus chats ni dónde procesa Cognos las solicitudes.",
           "Cognos no usa tus chats para entrenar la IA. Consulta las condiciones de entrenamiento y conservación del proveedor elegido."
-        ]
+        ],
+        "study": "En un estudio con 606 compradores profesionales, quienes se sentían más expuestos tras una filtración de datos declararon menos confianza y mayor intención de cambiar de proveedor."
       },
       "pricing": {
         "title": "Precio sencillo por persona",
@@ -1454,8 +1468,8 @@
         "lead": "Business cuesta 55 € por plaza al mes o 550 € al año, desde una plaza. Cada plaza añade 20 € al crédito mensual compartido.",
         "points": [
           "Dos plazas comparten 40 €. Con 47 € de uso, la factura mensual es de 117 € antes del IVA.",
-          "<b>Invita y elimina personas cuando quieras</b> - sin necesidad de un proyecto de IT",
-          "<b>Los administradores ven el uso y el coste</b> - nunca las conversaciones de nadie",
+          "<b>Cada persona elige</b> el modelo y si revisa cada mensaje. Los roles del proyecto no imponen estos ajustes.",
+          "<b>El panel de administración muestra uso y costes</b>, sin el contenido de los mensajes.",
           "<b>El trabajo se queda en la empresa</b> - los proyectos pertenecen a la organización, los chats personales siguen siendo personales",
           "<b>Una salida limpia</b> - el acceso termina al instante, y la cuenta personal de esa persona queda intacta"
         ],
@@ -1470,7 +1484,7 @@
         "teamSize": "Tamaño del equipo",
         "sizes": ["1–5 personas", "6–20 personas", "21–50 personas", "Más de 50"],
         "message": "¿Para qué lo usaría tu equipo?",
-        "submit": "Pedir más información",
+        "submit": "Abrir borrador de correo",
         "footnote": "De tu correo al nuestro · nunca se usa para entrenar nada"
       }
     },
@@ -2486,7 +2500,7 @@
             "heading": "Comprobar la búsqueda web",
             "blocks": [
               {
-                "p": "La búsqueda solo se activa si el servicio está aprobado para el tratamiento en Europa sin conservar datos ni entrenar modelos. Desactívala en <b>Herramientas</b> cuando quieras. Los demás modelos responden sin buscar."
+                "p": "La búsqueda web está desactivada por defecto. Si el modelo lo permite, actívala en <b>Herramientas</b> para un mensaje. Para excluir los datos anteriores de la consulta, inicia un nuevo chat solo con información pública."
               },
               {
                 "figure": {
@@ -2510,7 +2524,7 @@
               {
                 "note": {
                   "variant": "info",
-                  "body": "Cognos y los proveedores elegidos pueden leer la consulta para responder. Los proveedores de IA no guardan copias. La búsqueda web también puede enviar una consulta a un buscador."
+                  "body": "El servicio de búsqueda puede guardar la consulta. Consulta las condiciones del modelo elegido en <a href=\"/trust\">Confianza y privacidad</a>."
                 }
               }
             ]
@@ -2738,12 +2752,12 @@
               {
                 "steps": [
                   {
-                    "title": "Abre el menú Herramientas",
-                    "body": "En el cuadro de mensaje, abre <b>Herramientas</b> → <b>Archivos adjuntos</b>."
+                    "title": "Adjuntar archivo",
+                    "body": "Selecciona el clip en el cuadro de mensaje."
                   },
                   {
                     "title": "Sube o reutiliza",
-                    "body": "Elige <b>Subir</b> para un archivo nuevo, o <b>Desde la biblioteca</b> para reutilizar uno. Los tipos de archivo no admitidos se rechazan en lugar de subirse a medias."
+                    "body": "<b>Subir archivo</b> / <b>Desde la biblioteca</b>"
                   }
                 ]
               },
@@ -4431,23 +4445,26 @@
       "title": "En los planes personales de ChatGPT puedes desactivar el entrenamiento. Un PIN permite ocultar un chat. Business y Enterprise excluyen el entrenamiento por defecto. Las organizaciones que cumplan los requisitos pueden gestionar sus claves.",
       "body": "En ChatGPT, un navegador puede actuar por ti en sitios web. Puede convenirte para delegar tareas en línea.",
       "task": "Negociar una renovación",
-      "example": "Un PIN permite ocultar un chat en una pantalla compartida. ¿Quién puede abrir la oferta guardada? En Cognos puedes ocultar el correo del cliente y dejar el descuento visible para el cálculo. El proveedor del modelo ve ese descuento."
+      "example": "Un PIN permite ocultar un chat en una pantalla compartida. ¿Quién puede abrir la oferta guardada? En Cognos puedes ocultar el correo del cliente y dejar el descuento visible para el cálculo. El proveedor del modelo ve ese descuento.",
+      "lead": "Compara cómo se protegen las ofertas guardadas. En Cognos puedes ocultar el correo del cliente y dejar visible el descuento para calcularlo."
     },
     "claude": {
       "title": "Claude te permite decidir si contribuyes a mejorar los modelos. Los chats de incógnito quedan excluidos. Los planes comerciales excluyen el entrenamiento por defecto. Algunos clientes de Enterprise pueden gestionar sus claves.",
       "body": "Claude Cowork puede trabajar en las carpetas que conectes. Puede ser útil si necesitas muchos archivos locales.",
       "task": "Revisar un contrato",
-      "example": "Para comprobar un plazo de preaviso, pega solo la cláusula correspondiente en un chat nuevo de Cognos. Elimina los nombres y las referencias si hace falta. El modelo puede leer la cláusula aunque el chat guardado esté cifrado."
+      "example": "Para comprobar un plazo de preaviso, pega solo la cláusula correspondiente en un chat nuevo de Cognos. Elimina los nombres y las referencias si hace falta. El modelo puede leer la cláusula aunque el chat guardado esté cifrado.",
+      "lead": "Compara cómo se gestionan los contratos. En Cognos puedes revisar la cláusula que envías y conservar el chat cifrado."
     },
     "gemini": {
       "title": "Gemini te permite gestionar el historial y la mejora de los modelos. Las aplicaciones conectadas tienen sus propias normas. En los planes de Workspace que cumplan los requisitos, Google no entrena modelos fuera de tu dominio con tu contenido sin permiso.",
       "body": "Gemini puede usar el contexto de las aplicaciones de Google conectadas. Es útil si trabajas con Gmail o Drive.",
       "task": "Responder a un cliente",
-      "example": "Para mantener el resto de la bandeja de entrada aparte, pega la pregunta en Cognos. Revisa los nombres y números de pedido del borrador. El proveedor puede leer lo que dejes visible. Puedes redactar la respuesta sin conectar tu correo."
+      "example": "Para mantener el resto de la bandeja de entrada aparte, pega la pregunta en Cognos. Revisa los nombres y números de pedido del borrador. El proveedor puede leer lo que dejes visible. Puedes redactar la respuesta sin conectar tu correo.",
+      "lead": "Compara cómo se gestionan los correos de clientes. Con Cognos puedes redactar una respuesta sin conectar tu buzón."
     },
     "vault": {
       "heading": "Conserva la conversación y la clave.",
-      "lead": "Retoma el trabajo donde lo dejaste. Tu navegador descifra los chats guardados. Cognos no conserva ninguna copia que pueda leer.",
+      "lead": "Tu Clave de cuenta abre los chats guardados en tu navegador. Una copia de la base de datos por sí sola no revelaría la negociación.",
       "sections": [
         {
           "title": "¿Quién puede abrir un chat guardado?",
@@ -4472,8 +4489,8 @@
       ]
     },
     "multimodel": {
-      "heading": "Cambia de modelo sin cambiar de espacio de trabajo.",
-      "lead": "Pide una segunda opinión sin empezar de cero. Elige en qué regiones pueden funcionar tus modelos de IA y conserva un único historial cifrado.",
+      "heading": "Cambia de modelo en el mismo chat",
+      "lead": "Pide a un segundo modelo que revise una oferta en el mismo chat. Comprueba qué mensajes anteriores recibirá el nuevo proveedor.",
       "sections": [
         {
           "title": "¿Cómo cambio de modelo sin empezar de cero?",
@@ -4526,7 +4543,7 @@
     "limit": "Estos controles solo cubren los ajustes de texto y no demuestran el borrado. Las herramientas, los archivos y las imágenes tienen otras reglas.",
     "caution": "Para trabajos confidenciales, elimina los datos sensibles o elige un modelo con todos los controles superados.",
     "direct": "Proveedor directo · consulta sus condiciones más abajo",
-    "lead": "Los chats guardados están cifrados. Para responder, Cognos y los servicios elegidos procesan el texto visible. Comprueba quién lo recibe y qué declara conservar.",
+    "lead": "Los chats guardados están cifrados. Cognos procesa las solicitudes en Alemania, incluso si eliges un modelo alojado en Suiza. Comprueba quién más recibe el texto visible.",
     "routes": "Comprobar un modelo",
     "guide": "Elige un modelo para ver quién procesa tu texto. Estamos recabando confirmaciones de los proveedores y mostramos lo que podemos verificar en cada caso.",
     "fail": "Controles no disponibles. Los ajustes están sin confirmar.",
@@ -4563,7 +4580,7 @@
   "evidence": {
     "contractual": "Protección contractual",
     "policy": "Política del proveedor confirmada",
-    "pending": "Pendiente de confirmación",
+    "pending": "Sin confirmar si se conservan los textos",
     "contractualDetail": "Hemos revisado la configuración y los contratos de cada proveedor. Excluyen conservar los textos tras procesarlos y usarlos para entrenamiento.",
     "policyDetail": "Las políticas y la configuración revisadas indican que los textos no se conservan ni se usan para entrenamiento. Estamos verificando la cobertura contractual.",
     "pendingDetail": "Estamos reuniendo la documentación de estos proveedores. Puedes consultar las condiciones disponibles a continuación.",
@@ -4578,5 +4595,148 @@
     "region": "Región del modelo",
     "until": "Revisión válida hasta",
     "policyReview": "Política revisada"
+  },
+  "estimate": {
+    "title": "¿Cuántas tareas se incluyen?",
+    "help": "Completa cinco tareas similares con el mismo modelo. Introduce el coste total de uso que figura en Facturación o el crédito de prueba consumido. Los 25 céntimos son un ejemplo. Los chats más largos y otros modelos pueden costar más.",
+    "cents": "Coste de cinco tareas en céntimos",
+    "seats": "Plazas Business",
+    "result": "Estimación de tareas similares cubiertas por el saldo mensual",
+    "invalid": "Introduce dos números enteros mayores que cero.",
+    "exampleLabel": "¿Cuánto cuesta repetir el trabajo?",
+    "average": "Coste medio de uso por tarea",
+    "examples": {
+      "quotes": "Con {{ volume }} presupuestos y {{ minutes }} para reformular cada respuesta, dedicas {{ duration }} al mes a esa labor. A {{ hourly }} la hora, equivale a {{ cost }}.",
+      "translation": "Con {{ volume }} correos y {{ minutes }} por correo para volver a introducir datos, dedicas {{ duration }} al mes a esa labor. A {{ hourly }} la hora, equivale a {{ cost }}.",
+      "handover": "Con {{ volume }} cambios de turno y {{ minutes }} de aclaraciones por cambio, dedicas {{ duration }} al mes a resolver dudas. A {{ hourly }} la hora, equivale a {{ cost }}.",
+      "general": "Con {{ volume }} tareas y {{ minutes }} de corrección por tarea, dedicas {{ duration }} al mes a corregir. A {{ hourly }} la hora, equivale a {{ cost }}."
+    },
+    "monthly": "Ejemplo mensual de Business",
+    "volume": "Tareas al mes",
+    "minutes": "Minutos de corrección por tarea",
+    "hourly": "Coste de personal por hora (€)",
+    "invalidWork": "Introduce números enteros positivos. Los minutos de corrección pueden ser cero.",
+    "measure": "Cronometra cinco tareas similares con y sin Cognos, incluida la revisión. Compara la diferencia con la cuota mensual, sin IVA ni consumo adicional.",
+    "study": "En una encuesta de la OCDE, el 33 % de las pymes que usaban IA generativa declaró tener menos carga de trabajo y el 12 % más.",
+    "cover": "Para cubrir los {{ fee }} al mes de {{ seats }} plazas de Business, tendrías que ahorrar {{ time }} por tarea.",
+    "single": "En una tarea, {{ minutes }} de corrección a {{ hourly }} la hora equivalen a {{ cost }} en costes de personal.",
+    "singleSeat": "Para cubrir los {{ fee }} al mes de una plaza de Business, tendrías que ahorrar {{ time }} por tarea."
+  },
+  "workflows": {
+    "heading": "Cognos en el trabajo",
+    "example": "Ejemplo ficticio",
+    "copy": "Copiar solicitud",
+    "copied": "Solicitud copiada",
+    "manual": "Selecciona el texto y cópialo manualmente.",
+    "processing": "Cognos procesa el texto visible en Alemania y lo envía al proveedor de IA que elijas. Los chats guardados están cifrados. Antes de usar datos de clientes, comprueba cuánto tiempo los conserva el proveedor.",
+    "quotes": {
+      "label": "Negociar presupuestos con proveedores",
+      "title": "Negocia presupuestos con IA sin revelar tu margen",
+      "description": "Redacta una contraoferta con Cognos. Deja fuera el margen interno y comprueba qué precios verá la IA antes de enviar el mensaje.",
+      "heading": "Negocia sin revelar tu margen",
+      "lead": "Deja el margen en tu hoja de cálculo. Pide a la IA una contraoferta basada en la cantidad y las condiciones de entrega.",
+      "contextLabel": "Nota interna · excluida",
+      "context": "Margen objetivo del 18 %",
+      "promptLabel": "Tu solicitud",
+      "prompt": "Pide amablemente un precio unitario más bajo para 500 cajas si aceptamos recibirlas en una sola entrega.",
+      "resultLabel": "Posible respuesta",
+      "result": "¿Podrían ofrecernos un precio unitario mejor para 500 cajas si aceptamos recibir todo el pedido en una sola entrega?",
+      "questions": [
+        {
+          "question": "¿Cómo evito enviar precios confidenciales a la IA?",
+          "answer": "Abre un chat nuevo con las condiciones que puedas compartir. Si pegas un presupuesto, elimina los nombres y selecciona los importes que quieras ocultar. Pulsa «Revisar» y comprueba cada línea. Algunos precios pueden pasar inadvertidos."
+        },
+        {
+          "question": "¿Puede la IA calcular mi margen si oculto los costes?",
+          "answer": "La IA no puede hacer cálculos con cifras ocultas. Calcula el margen en tu hoja de cálculo y pide a Cognos que redacte el correo. Antes de reenviarlo, comprueba qué datos ha repuesto el navegador."
+        }
+      ],
+      "estimate": "¿Cuántas solicitudes de presupuesto cubre mi plan?",
+      "kicker": "Para equipos de compras"
+    },
+    "translation": {
+      "label": "Traducir correos de clientes",
+      "title": "Traduce correos de clientes con IA y oculta sus datos de contacto",
+      "description": "Traduce una solicitud de recogida con Cognos. Comprueba qué recibe la IA y revisa los datos de contacto que el navegador repone en la traducción.",
+      "heading": "Traduce correos ocultando las direcciones",
+      "lead": "Cognos sustituye la dirección de correo del cliente por un código antes de enviar el texto. Tu navegador la recupera en la traducción.",
+      "contextLabel": "Texto para la IA · versión simplificada",
+      "context": "Traduce al inglés. Confirme la recogida del 14 de mayo a las 09:00 por correo a [correo electrónico].",
+      "promptLabel": "Tu solicitud",
+      "prompt": "Traduce al inglés. Confirme la recogida del 14 de mayo a las 09:00 por correo a lea@example.com.",
+      "resultLabel": "Respuesta en inglés en tu navegador",
+      "result": "Please confirm collection on 14 May at 09:00 by email to lea@example.com.",
+      "questions": [
+        {
+          "question": "¿Qué datos del cliente recibe la IA?",
+          "answer": "Activa la ocultación y pega solo el párrafo necesario. Pulsa «Revisar» y comprueba que haya un código en lugar de la dirección. Oculta los nombres y las referencias de pedido que sigan visibles. En este ejemplo se ven la fecha y la hora."
+        },
+        {
+          "question": "¿Qué debo revisar antes de reenviar el correo?",
+          "answer": "Cuando el modelo devuelve un código, el navegador repone el dato original. Compara las fechas, las referencias y los destinatarios con el original. Si un código ha cambiado o falta, corrige el mensaje antes de enviarlo."
+        }
+      ],
+      "estimate": "¿Cuántos correos puedo traducir?",
+      "kicker": "Para atención al cliente"
+    },
+    "handover": {
+      "label": "Preparar el cambio de turno",
+      "title": "Partes de cambio de turno con IA sin pedidos anteriores",
+      "description": "Prepara un parte de relevo en Cognos. Revisa el contexto y elige «Solo el borrador» para excluir los pedidos anteriores de esta respuesta.",
+      "heading": "Cambia de turno sin arrastrar pedidos",
+      "lead": "En «Revisar», elige «Solo el borrador» para excluir pedidos anteriores de esta respuesta. Comprueba el plazo y quién debe llamar.",
+      "contextLabel": "Pedido anterior · excluido",
+      "context": "07:00 · Cliente A, pedido 741",
+      "promptLabel": "Tu solicitud",
+      "prompt": "Redacta un parte de relevo. Los palés se han retrasado. Si a las 16:00 no han llegado, el responsable del turno debe llamar a expediciones.",
+      "resultLabel": "Parte para el siguiente turno",
+      "result": "Palés pendientes. A las 16:00 el responsable del turno comprobará la recepción y llamará a expediciones si siguen sin llegar.",
+      "questions": [
+        {
+          "question": "¿Cómo excluyo el pedido anterior de la respuesta?",
+          "answer": "Abre un chat nuevo al cambiar de cliente. Pulsa «Revisar». Si aparece contexto anterior, elige «Solo el borrador». Se excluyen de esta respuesta el historial, la memoria, los archivos y las instrucciones del proyecto. Las instrucciones del asistente siguen vigentes. Elimina las referencias antiguas del borrador."
+        },
+        {
+          "question": "¿Se mantiene la selección en el siguiente turno?",
+          "answer": "Las respuestas posteriores pueden volver a incluir el historial. Activa «Revisar cada mensaje». El modelo puede recibir por separado el primer mensaje para generar un título o los mensajes anteriores para hacer un resumen."
+        }
+      ],
+      "estimate": "¿Cuántos partes cubre mi plan para dos turnos?",
+      "kicker": "Para responsables de turno"
+    },
+    "provider": "¿Quién procesa mi solicitud?",
+    "cost": "¿Cuánto cuesta?"
+  },
+  "pilot": {
+    "setup": "Crear tu equipo",
+    "short": "Por invitación · {{ price }} por plaza al mes durante 3 meses más IVA",
+    "title": "Prueba Business con tu equipo",
+    "teaser": "Piloto de pago de Business por invitación. Ahorra un {{ discount }} % durante tres meses a {{ price }} por plaza al mes, más IVA. Hasta tres personas, incluido el propietario.",
+    "request": "Solicitar una invitación",
+    "team": "Trabajad en proyectos compartidos. Cada plaza añade {{ pool }} al saldo mensual común. Un piloto por empresa nueva, con facturación mensual. La tarifa anual se aplica por separado.",
+    "cap": "El límite de gasto adicional empieza en 0 €. Con cualquier límite se desactivan la búsqueda web y la generación de imágenes. Si lo quitas, se aplican las tarifas habituales.",
+    "end": "El piloto termina a los tres meses. Para continuar a {{ standard }} por plaza al mes más IVA, el propietario debe confirmarlo en la facturación del equipo durante el tercer mes. Si no, aún podrás leer y exportar tu trabajo."
+  },
+  "continuity": {
+    "label": "Conservar las decisiones cuando alguien se va",
+    "title": "Cómo conservar el conocimiento de la empresa cuando alguien se va",
+    "description": "Da continuidad al trabajo con chats de IA compartidos. Guarda los acuerdos con proveedores en un proyecto de Cognos sin compartir tus chats personales.",
+    "heading": "Alex se va. ¿Quién sabe qué se acordó?",
+    "lead": "Guarda las condiciones del proveedor en un chat de IA compartido. Si alguien se va, un compañero con acceso puede retomar la negociación.",
+    "project": "Embalaje · Proyecto compartido",
+    "originalLabel": "Alex · Viernes",
+    "original": "El proveedor acepta vendernos 500 cajas a 2 € cada una, pero solo si las entrega de una vez.",
+    "nextLabel": "Sam · Lunes",
+    "next": "¿Podemos dividir la entrega? Redacta una respuesta con las condiciones anteriores.",
+    "replyLabel": "Cognos · Borrador",
+    "reply": "Acordamos 2 € por caja para una única entrega. ¿Podríais confirmar el precio para dos entregas?",
+    "test": "Prueba el relevo con un compañero",
+    "exercise": "Crea un proyecto con un pedido ficticio. Dale permisos de edición a un compañero. ¿Puede detectar la condición y redactar una respuesta sin llamarte?",
+    "access": "¿Quién puede ver el chat?",
+    "roles": "Un administrador da acceso al proyecto. Los lectores pueden leer los chats y los editores pueden responder. Unirse al equipo no da acceso a tus chats personales.",
+    "leaving": "Si eliminas a alguien de la organización, pierde el acceso al proyecto. Las copias que ya haya hecho se conservan.",
+    "cta": "Ver el piloto de Business",
+    "provider": "La solicitud de Sam incluye el mensaje de Alex. Cognos y el proveedor de IA elegido procesan el texto visible.",
+    "kicker": "Para equipos de compras"
   }
 }

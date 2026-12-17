@@ -109,9 +109,21 @@ export interface PlanSelection {
   projects: string[];
   personas: string[];
 }
+export interface BusinessPilot {
+  month: number;
+  seats: number;
+  unit_cents: number;
+  standard_cents: number;
+  second: number;
+  third: number;
+  end: number;
+  reminder: number;
+  renewal_seats: number;
+}
 export interface PaymentHistory {
   failed?: boolean;
   prepaid_only?: boolean;
+  pilot?: BusinessPilot;
   plan?: string;
   cap_cents?: number | null;
   eligible?: PlanSelection;
@@ -134,6 +146,7 @@ export interface PaymentHistory {
   refundable?: string;
 }
 export interface PaymentQuote {
+  pilot?: BusinessPilot;
   id: string;
   currency: 'EUR';
   net: number;
@@ -143,6 +156,7 @@ export interface PaymentQuote {
 export type PaymentAction =
   | 'cap'
   | 'downgrade'
+  | 'pilot-renewal'
   | 'quote'
   | 'checkout'
   | 'retry'

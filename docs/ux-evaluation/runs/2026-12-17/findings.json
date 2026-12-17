@@ -1,0 +1,281 @@
+{
+  "date": "17 December 2026",
+  "build": "6b66c77eca892544bb736adcb6bc98c65dc2afea",
+  "audit": {
+    "O1d": {
+      "outcome": "partial",
+      "reason": "Correct total and allowance. Found a cap that limits extras, but explicitly could not establish that setting it to zero prevents them. The question requires prevention."
+    }
+  },
+  "themes": [
+    {
+      "title": "Redaction has edges",
+      "stage": "Before sending",
+      "ids": [
+        "E2m",
+        "E3d",
+        "E5d",
+        "F3m",
+        "F4d",
+        "G1m",
+        "G3m",
+        "O5d",
+        "A1m",
+        "A3m",
+        "J1d",
+        "J2m"
+      ],
+      "note": "These reviewers explicitly flagged a risk that names, amounts, files or context might be assumed hidden. Show what remains readable, especially for images. Ask someone to correct the example without prompting."
+    },
+    {
+      "title": "Earlier and later messages matter",
+      "stage": "Follow-up and sharing",
+      "ids": ["P5d", "E1d", "E4m", "O2m", "O3d", "A2d", "J3d"],
+      "note": "Distinguish a single request from title or summary generation and from an evolving share link. Recheck recipients before sharing. Test whether a fixed excerpt is preferable."
+    },
+    {
+      "title": "A Swiss model is only one processing step",
+      "stage": "Choosing a model",
+      "ids": ["P2m", "P3d", "P4m", "G2d", "G5m", "O1d", "O4m", "A5m"],
+      "note": "Show both operator and host locations together. Ask where text travels and keep Swiss company identity distinct from model region."
+    },
+    {
+      "title": "The phone hides the chosen model",
+      "stage": "Mobile composer",
+      "ids": [
+        "P1d",
+        "P2m",
+        "P3d",
+        "P4m",
+        "P5d",
+        "F3m",
+        "E1d",
+        "E2m",
+        "E3d",
+        "G1m",
+        "G2d",
+        "G3m",
+        "G4d",
+        "G5m",
+        "O1d",
+        "O2m",
+        "O4m",
+        "O5d",
+        "A1m",
+        "A3m",
+        "A4d",
+        "A5m",
+        "J1d",
+        "J2m",
+        "J3d"
+      ],
+      "note": "Review was often easy to spot. People looked in options or Review for the selected model. Test a short route label on the existing row before adding another row."
+    },
+    {
+      "title": "An agreement is a buying condition",
+      "stage": "Approval",
+      "ids": [
+        "P1d",
+        "P2m",
+        "P3d",
+        "P4m",
+        "P5d",
+        "F3m",
+        "E3d",
+        "G1m",
+        "G2d",
+        "G3m",
+        "G4d",
+        "G5m",
+        "O1d",
+        "O4m",
+        "A2d",
+        "A4d",
+        "J1d"
+      ],
+      "note": "These decisions depend on route approval or documented provider limits. Put the existing processing statement within reach from Security and For business. Identify gaps honestly. Copy cannot secure an agreement."
+    },
+    {
+      "title": "An ambiguous status sits beside Send",
+      "stage": "Review",
+      "ids": ["P1d", "P3d", "P4m", "F2d", "F5m", "G2d", "G4d", "O1d", "A4d"],
+      "note": "The words ‘Awaiting confirmation’ left some readers wondering if they needed to act. Test ‘Provider retention terms unconfirmed’ with details about the precise agreement still being checked."
+    },
+    {
+      "title": "An allowance is hard to picture",
+      "stage": "Plans",
+      "ids": ["F1m", "F3m", "F4d", "E1d", "E2m", "E3d", "E5d"],
+      "note": "Give a worked range for common tasks with assumptions. Keep variable costs visible. A rough example must not imply a guaranteed message quota."
+    }
+  ],
+  "groups": {
+    "P": {
+      "title": "The Swiss label gets attention. Engineers want the entire route.",
+      "summary": "They could name a safe use for public or fictional material, but that rarely justified a second subscription.",
+      "test": "Put a direct model comparison on Security. Show Cognos in Germany alongside the selected host, its region and a dated statement. Ask for a supplier-ready answer without opening documentation.",
+      "themes": [
+        {
+          "topic": "Need processor-specific retention evidence or approval",
+          "ids": ["P1d", "P2m", "P3d", "P4m", "P5d"]
+        },
+        {
+          "topic": "Swiss model could be read as Swiss-only processing",
+          "ids": ["P2m", "P3d", "P4m"]
+        },
+        {
+          "topic": "Took the same Security detour without finding model proof",
+          "ids": ["P1d", "P3d"]
+        },
+        {
+          "topic": "Distinguished encrypted storage from live processing after one tap",
+          "ids": ["P4m"]
+        }
+      ]
+    },
+    "F": {
+      "title": "A reminder is useful. A monthly commitment is hard to justify.",
+      "summary": "All declined to buy. One would use the product for real reminders, while the scan and pitch scenarios exposed different limits.",
+      "test": "Try a reminder in the demo with both contact details hidden and a visible amount. Show a realistic range of tasks per allowance before testing a new pricing model.",
+      "themes": [
+        {
+          "topic": "Questioned what the monthly fee buys",
+          "ids": ["F1m", "F2d", "F3m", "F4d", "F5m"]
+        },
+        {
+          "topic": "Prefer occasional or prepaid use",
+          "ids": ["F1m", "F4d", "F5m"]
+        },
+        {
+          "topic": "Need the public example to explain a specific format or history choice",
+          "ids": ["F1m", "F2d", "F5m"]
+        },
+        {
+          "topic": "Found the Account Key recovery path unaided",
+          "ids": ["F4d"]
+        }
+      ]
+    },
+    "E": {
+      "title": "Staff need to know what the next action exposes.",
+      "summary": "All five would refer a purchase to someone else. Four asked how many real tasks a seat would cover.",
+      "test": "Let people correct the public example, then try a second customer. Ask whether a price, a photo or a prior message is included. Test sharing a single reply separately.",
+      "themes": [
+        {
+          "topic": "Might assume protection extends to prices, names, addresses or photos",
+          "ids": ["E2m", "E3d", "E5d"]
+        },
+        {
+          "topic": "Concerned about earlier or later messages crossing a boundary",
+          "ids": ["E1d", "E4m"]
+        },
+        {
+          "topic": "Could not translate the allowance into typical work",
+          "ids": ["E1d", "E2m", "E3d", "E5d"]
+        },
+        {
+          "topic": "Found the photo limit quickly and would crop first",
+          "ids": ["E5d"]
+        }
+      ]
+    },
+    "G": {
+      "title": "Understanding a limit can lead to a sound refusal.",
+      "summary": "Three got a quick answer. None would use live resident or embargoed material without clearance. The next audience is the person approving the route.",
+      "test": "Offer a dated processing statement from the business page with operator, subprocessors, regions, retention status and exclusions. Ask which task the council could authorise and which evidence is still missing.",
+      "themes": [
+        {
+          "topic": "Require organisational clearance or an approved agreement",
+          "ids": ["G1m", "G2d", "G3m", "G4d", "G5m"]
+        },
+        {
+          "topic": "Need stronger evidence of retention or deletion",
+          "ids": ["G1m", "G2d", "G3m", "G4d", "G5m"]
+        },
+        {
+          "topic": "Would practise with invented details",
+          "ids": ["G1m", "G3m", "G5m"]
+        },
+        {
+          "topic": "Flagged possible confusion over Swiss-only processing",
+          "ids": ["G2d", "G5m"]
+        },
+        {
+          "topic": "Could not account for every copy after deletion",
+          "ids": ["G4d"]
+        }
+      ]
+    },
+    "O": {
+      "title": "Owners ask whether the team can use it within clear limits.",
+      "summary": "Four conditional buyers. Two need a predictable bill, two need control of team sharing or provider changes and two need evidence to take to clients.",
+      "test": "Put a two-seat example beside the cap setting. Show what a zero cap does to tools. Pair it with a manager’s view of who can access a shared Project.",
+      "themes": [
+        {
+          "topic": "Would consider buying if blockers were resolved",
+          "ids": ["O1d", "O2m", "O3d", "O5d"]
+        },
+        {
+          "topic": "Cannot establish the exact spending cap effect",
+          "ids": ["O1d", "O5d"]
+        },
+        {
+          "topic": "Need a clear boundary on team sharing or changing provider",
+          "ids": ["O2m", "O3d"]
+        },
+        {
+          "topic": "Need written terms covering client material",
+          "ids": ["O1d", "O4m"]
+        }
+      ]
+    },
+    "A": {
+      "title": "A successful text preview does not clear a payroll file.",
+      "summary": "No complete unaided answer. The sticking points were enforcing policy, inspecting documents and demonstrating what happened to a particular message.",
+      "test": "Show an actual file walkthrough and a staff permissions matrix. Separate controls that can be required from optional settings. Explain what the sent record excludes.",
+      "themes": [
+        {
+          "topic": "Need enforceable rules across colleagues",
+          "ids": ["A1m", "A5m"]
+        },
+        {
+          "topic": "Cannot verify treatment of spreadsheets or scanned returns",
+          "ids": ["A1m", "A3m"]
+        },
+        {
+          "topic": "Need provider evidence for a partner or supplier review",
+          "ids": ["A2d", "A4d"]
+        },
+        {
+          "topic": "Could not reconstruct an entire follow-up from the sent record",
+          "ids": ["A2d"]
+        }
+      ]
+    },
+    "J": {
+      "title": "A single identifying detail can expose a source.",
+      "summary": "All five declined to pay. Each described useful public or sanitised work. The exact exposure differed between a distinctive number, transcript, live link, search and borrowed screen.",
+      "test": "Demonstrate one action at a time. Let visitors hide the amount, distinguish screen masking from sending and see how a shared link changes tomorrow.",
+      "themes": [
+        {
+          "topic": "Would keep work to public or anonymised material",
+          "ids": ["J1d", "J2m", "J3d", "J4m", "J5d"]
+        },
+        {
+          "topic": "Need assurance beyond the typed prompt for a file, link or search",
+          "ids": ["J2m", "J3d", "J4m"]
+        },
+        {
+          "topic": "Questioned what hiding actually protects",
+          "ids": ["J1d", "J5d"]
+        },
+        {
+          "topic": "Found the live link warning and would copy a checked excerpt",
+          "ids": ["J3d"]
+        }
+      ]
+    }
+  },
+  "headline": "People understood the promise. They needed proof for their own work.",
+  "intro": "31 of 35 asked about exposure or retention before seeing their task. The AI’s view was the first click for 20. Only seven found a complete answer within two choices and one scroll. Start with the example they already use.",
+  "scope": "English. Local Chromium, simulated participants and synthetic work. Free navigation on the site, then fixed app screens with a mock reply. Provider evidence was unconfirmed in this fixture. No verified release blocker in the tested paths. No real timing, purchase or legal conclusions."
+}

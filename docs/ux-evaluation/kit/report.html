@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en-GB">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cognos | 35 journeys</title>
+  <style>
+    :root {
+      --paper: #fafaf7;
+      --ink: #1b1d21;
+      --line: #d7d7d0;
+      --mute: #565851;
+      --yellow: #ffcf15;
+      --pale: #fff3b9;
+      font:
+        17px/1.48 -apple-system,
+        BlinkMacSystemFont,
+        'Helvetica Neue',
+        Arial,
+        sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      font-variant-numeric: tabular-nums;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    html {
+      scroll-padding-top: 80px;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 1030px;
+      padding: 0 5% 80px;
+      box-sizing: content-box;
+    }
+    header,
+    nav,
+    header a,
+    summary,
+    .theme {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header {
+      padding: 12px 0;
+      background: var(--paper);
+      position: sticky;
+      top: 0;
+      border-bottom: 1px solid var(--ink);
+      z-index: 1;
+    }
+    header a {
+      text-decoration: none;
+      font-weight: 650;
+      font-size: 0.88rem;
+    }
+    header a:first-child {
+      gap: 8px;
+    }
+    nav {
+      gap: 23px;
+    }
+    a {
+      color: inherit;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1px;
+    }
+    a:hover,
+    summary:hover,
+    .ref:hover {
+      background: var(--pale);
+    }
+    a:focus-visible,
+    summary:focus-visible {
+      outline: 3px solid #2269af;
+      outline-offset: 2px;
+    }
+    main > section,
+    article {
+      padding: 50px 0;
+      border-bottom: 1px solid var(--ink);
+    }
+    h1,
+    h2 {
+      letter-spacing: -0.045em;
+      line-height: 1.04;
+      text-wrap: balance;
+      margin: 18px 0 22px;
+    }
+    h1 {
+      font-size: clamp(2.15rem, 5.3vw, 3.95rem);
+      max-width: 990px;
+    }
+    h2 {
+      font-size: clamp(1.7rem, 4vw, 2.6rem);
+    }
+    h4 {
+      margin: 24px 0 8px;
+    }
+    p {
+      max-width: 76ch;
+    }
+    small,
+    .kicker {
+      font:
+        600 0.75rem/1.5 ui-monospace,
+        monospace;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--mute);
+    }
+    .kicker {
+      background: var(--yellow);
+      color: var(--ink);
+      padding: 0.32rem 0.5rem;
+      display: inline-block;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      margin: 30px 0 16px;
+      gap: 20px;
+      font-size: 0.92rem;
+    }
+    .stats div {
+      border-top: 2px solid;
+      padding: 8px 0;
+    }
+    strong {
+      display: block;
+      letter-spacing: -0.045em;
+      font-size: clamp(1.85rem, 4vw, 2.9rem);
+    }
+    .note {
+      padding: 15px 18px;
+      background: var(--pale);
+      max-width: none;
+      margin: 26px 0;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      text-align: right;
+    }
+    td,
+    th {
+      border-bottom: 1px solid var(--line);
+      padding: 14px 4px;
+    }
+    th:first-child {
+      text-align: left;
+    }
+    thead {
+      font-size: 0.85rem;
+    }
+    td:nth-child(2) {
+      font-weight: bold;
+    }
+    td:nth-child(3) {
+      background: #fff4c7;
+    }
+    details,
+    .theme {
+      border-top: 1px solid var(--line);
+      padding: 14px 0;
+    }
+    summary {
+      cursor: pointer;
+      justify-content: flex-start;
+      list-style: none;
+      font-weight: 600;
+      min-height: 32px;
+    }
+    summary::-webkit-details-marker {
+      display: none;
+    }
+    summary::before {
+      content: '+';
+      font-size: 1.15rem;
+    }
+    details[open] summary::before {
+      content: '−';
+    }
+    summary span:last-child,
+    .theme span:last-child {
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    summary span:last-child {
+      font-weight: 500;
+      text-transform: capitalize;
+    }
+    details[open] summary {
+      margin-bottom: 14px;
+    }
+    details:target {
+      border-top: 3px solid var(--yellow);
+    }
+    .theme b {
+      margin-right: 10px;
+    }
+    .ref {
+      display: inline-block;
+      padding: 5px 8px;
+      margin: 2px;
+      border: 1px solid var(--line);
+      background: white;
+      text-decoration: none;
+      font:
+        500 0.85rem/1.4 ui-monospace,
+        monospace;
+      border-radius: 5px;
+    }
+    dl {
+      display: grid;
+      grid-template-columns: 155px 1fr;
+      gap: 10px;
+      font-size: 0.96rem;
+    }
+    dt {
+      color: var(--mute);
+    }
+    dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+    .measure {
+      display: grid;
+      grid-template-columns: 145px 1fr 65px;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.9rem;
+      padding: 4px 0;
+    }
+    .measure b {
+      text-align: right;
+    }
+    progress {
+      accent-color: var(--ink);
+      width: 100%;
+      height: 13px;
+    }
+    footer {
+      padding: 22px 0;
+      color: var(--mute);
+      font-size: 0.9rem;
+    }
+    @media (max-width: 700px) {
+      :root {
+        font-size: 16px;
+      }
+      nav {
+        gap: 12px;
+      }
+      header a {
+        font-size: 0.8rem;
+      }
+      header span {
+        display: none;
+      }
+      main > section,
+      article {
+        padding: 32px 0;
+      }
+      .stats {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px 18px;
+      }
+      table,
+      thead {
+        font-size: 0.8rem;
+      }
+      td,
+      th {
+        padding: 11px 3px;
+      }
+      th:first-child {
+        max-width: 105px;
+      }
+      .theme {
+        align-items: start;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .theme span:last-child {
+        margin: 0;
+      }
+      dl {
+        display: block;
+      }
+      dd {
+        margin: 3px 0 12px;
+      }
+      summary {
+        font-size: 0.92rem;
+        gap: 8px;
+      }
+      .measure {
+        grid-template-columns: 115px 1fr 52px;
+        font-size: 0.82rem;
+      }
+    }
+  </style>
+  <header>
+    <a href="#top" aria-label="Cognos overview"
+      ><img
+        src="data:image/svg+xml;base64,{{bird}}"
+        alt=""
+        width="40"
+        height="36"
+      /><span>cognos / research</span></a
+    >
+    <nav>
+      <a href="#profiles">Profiles</a><a href="#themes">Themes</a
+      ><a href="#panel">Panel</a><a href="#method">Method</a>
+    </nav>
+  </header>
+  <main id="top">
+    <section>
+      <div class="kicker">35 simulated journeys · {{date}}</div>
+      <h1>{{headline}}</h1>
+      <p>{{intro}}</p>
+      <div class="stats">{{stats}}</div>
+      <details>
+        <summary>How the journey scored</summary>
+        <p>{{result}}</p>
+        {{metrics}}
+      </details>
+    </section>
+    <section id="profiles">
+      <small>01 / Seven profiles</small>
+      <h2>Who faced the most friction?</h2>
+      <p>
+        Start with the lowest experience score. Select a profile for the five individual
+        journeys. Trust measures willingness to use Cognos for the task as given.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Profile</th>
+            <th scope="col">Experience</th>
+            <th scope="col">Trust</th>
+            <th scope="col">Rapid</th>
+            <th scope="col">Stops</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{ranking}}
+        </tbody>
+      </table>
+    </section>
+    <section id="themes">
+      <small>02 / Across profiles</small>
+      <h2>What kept coming up?</h2>
+      <p>
+        Open a theme to see the evidence. Select an ID to read the original answers,
+        actions and scores. A journey may contribute to several themes.
+      </p>
+      {{themes}}
+    </section>
+    <section id="panel">
+      <small>03 / Design panel</small>
+      <h2>{{design}}</h2>
+      <p>
+        Five independent simulated critiques. Each pair shows desktop first. These
+        scores sit outside the baseline.
+      </p>
+      {{panel}}
+    </section>
+    {{groups}}
+    <section id="method">
+      <small>04 / Method · {{build}}</small>
+      <h2>How to read this baseline</h2>
+      <p>{{scope}}</p>
+      <p>
+        Each variant had one viewport before the task, then up to five actions. Rapid
+        means a full answer within two choices and at most one scroll. A stop includes a
+        deliberate decision to seek approval. The last letter of an ID means desktop or
+        mobile first.
+      </p>
+      <p>
+        Experience combines first impression (26%), unaided exploration (36%) and guided
+        diagnosis (38%). Trust and purchase or referral are separate judgement scores.
+        None of the scores estimate conversion. Reviewers use 0 for blocked, 50 for
+        partial and 100 for immediate and correct.
+      </p>
+      <p>
+        Each theme counts a participant once. Three of five is common, two recurring and
+        one isolated. All quoted answers are synthetic.
+      </p>
+      <a href="#top">Back to top ↑</a>
+    </section>
+  </main>
+  <footer>Cognos · Baseline 01 · English · {{date}}</footer>
+  <script>
+    function follow() {
+      const target = document.getElementById(location.hash.slice(1));
+      if (!target?.matches('details')) return;
+      target.open = true;
+      target.querySelector('summary').focus({ preventScroll: true });
+      target.scrollIntoView();
+    }
+    window.addEventListener('hashchange', follow);
+    follow();
+  </script>
+</html>

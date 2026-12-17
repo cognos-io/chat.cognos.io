@@ -71,7 +71,7 @@ E2E_POCKETBASE_DIR=$(mktemp -d) \
   E2E_POCKETBASE_URL=https://127.0.0.1:8097 \
   E2E_AI_MOCK_URL=http://127.0.0.1:18087 \
   E2E_AI_MOCK_HEALTH_URL=http://127.0.0.1:18087/health \
-  pnpm --dir e2e exec playwright test billing-api.spec.ts organisations-api.spec.ts hosted-billing.spec.ts web-search-api.spec.ts persona-sophie.spec.ts --workers=2
+  pnpm --dir e2e exec playwright test business-pilot billing-api.spec.ts organisations-api.spec.ts hosted-billing.spec.ts web-search-api.spec.ts persona-sophie.spec.ts --workers=2
 ```
 
 Replace `--workers=2` with `--headed --workers=1` to watch or run `just e2e-api` for the API suite.
@@ -150,6 +150,34 @@ Run from the repository root. The tests use isolated records and local HTTP fixt
   reporting a reversal leaves the payment under review.
 - A shared Project uses its owner's memory entitlement. Only the Organisation Owner can
   manage payments.
+
+## Issue a Business pilot
+
+Keep checkout off in production. Use synthetic Organisations and mailboxes in mock or
+provider test mode. Applying the migration creates an empty, superuser-only collection.
+Nobody receives the offer by default.
+
+1. The Owner creates an Organisation and opens **Team > Billing & usage > Request a pilot**.
+   The email draft includes the Organisation ID. Confirm the request came from its Owner
+   and verify the purchasing entity against prior invitations and paid subscriptions.
+2. In the PocketBase dashboard, create a **business_pilots** record. Set `organisation`
+   to that exact ID. Set `entity_ref` to the entity's stable, opaque internal reference
+   using lower-case letters, digits, underscores or hyphens. Never use an email or tax
+   number. Set `expires_at` in UTC. Leave redemption and reminder fields empty.
+   Both identifiers must be unique. A new reference for a repeat buyer bypasses the
+   manual identity check. Extend the same unused invitation if needed.
+3. Ask the Owner to refresh Billing, select the paid pilot and check the tax quote.
+   Invitations are checked again before hosted checkout. To withdraw an unstarted
+   invitation set its expiry in the past. An open checkout can still settle. Never delete
+   or reassign a record. Verified settlement writes `redeemed_at` and starts month one.
+4. Check SMTP, the public app URL and the minute job. A verified Owner receives an
+   email in their preferred language in each of the 14-day and 3-day windows while a
+   decision is outstanding. The job skips missed windows. The two reminder timestamps
+   prevent repeats. Team billing also shows the deadline without SMTP.
+5. For reconciliation use `Terms.Pilot` in the private order snapshot for discounted
+   periods and `Conversion` for the first standard order. Count only settled orders.
+   Inspect amounts and timestamps without exporting buyer details. Retry an outstanding
+   payment through Billing. Never reset an invitation to fix a payment.
 
 ## Deployed provider tests
 

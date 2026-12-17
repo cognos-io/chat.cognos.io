@@ -1,13 +1,13 @@
 ---
 import Icon from './Icon.astro';
-import type { Translator } from '../i18n/ui';
+import { localizedPath, type Lang, type Translator } from '../i18n/ui';
 
 interface Props {
   t: Translator;
+  lang: Lang;
 }
-const { t } = Astro.props;
+const { t, lang } = Astro.props;
 const items = t.raw<{ title: string; body: string }[]>('security.items');
-const icons = ['FileLock2', 'Ban', 'Landmark', 'KeyRound'] as const;
 ---
 
 <section class="sec-pad" id="security">
@@ -19,22 +19,31 @@ const icons = ['FileLock2', 'Ban', 'Landmark', 'KeyRound'] as const;
         <p class="lead-copy">
           {t('security.lead')}
         </p>
+        <a class="model-link" href={localizedPath(lang, '/trust')}>{t('checks.routes')} <Icon name="ArrowRight" size={16} /></a>
       </div>
       <div>
-        <div class="grid grid--sm-2 grid--compact">
-          {
-            items.map((item, i) => (
-              <div class="reveal">
-                <div class="fcard">
-                  <div class="ficon"><Icon name={icons[i]} size={22} /></div>
-                  <h3>{item.title}</h3>
-                  <p>{item.body}</p>
-                </div>
-              </div>
-            ))
-          }
-        </div>
+        {items.map((item) => (
+          <details>
+            <summary>{item.title}</summary>
+            <p>{item.body}</p>
+          </details>
+        ))}
       </div>
     </div>
   </div>
 </section>
+
+<style>
+  details { border-top: var(--cog-border-width) solid var(--line); }
+  summary { cursor: pointer; font-weight: var(--cog-fw-semibold); padding-block: var(--cog-space-200); }
+  details p { margin: 0 0 var(--cog-space-200); color: var(--ink-sub); line-height: var(--cog-lh-body); }
+  .model-link {
+    display: inline-flex;
+    gap: var(--cog-space-075);
+    align-items: center;
+    min-height: var(--cog-space-500);
+    text-decoration: underline;
+    text-underline-offset: var(--cog-space-050);
+    font-weight: var(--cog-fw-semibold);
+  }
+</style>

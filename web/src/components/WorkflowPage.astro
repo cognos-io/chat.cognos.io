@@ -1,0 +1,241 @@
+---
+import bird from '@cognos/ui/bird.svg?raw';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { localizedPath, useTranslations, type Lang } from '../i18n/ui';
+import { absoluteUrl } from '../lib/markdown';
+import { workflowCopy, workflowPath, type Workflow } from '../lib/workflows';
+import CampaignHeader from './CampaignHeader.astro';
+import EntryAction from './EntryAction.astro';
+import Footer from './Footer.astro';
+import Audience from './Audience.astro';
+import Icon from './Icon.astro';
+
+interface Props { lang: Lang; flow: Workflow }
+const { lang, flow } = Astro.props;
+const t = useTranslations(lang);
+const page = workflowCopy(t, flow);
+const path = workflowPath(flow);
+const letter = flow.key === 'translation';
+const context = { id: 'context', label: page.contextLabel, text: page.context };
+const promptRow = { id: 'prompt', label: page.promptLabel, text: page.prompt };
+const result = { id: 'result', label: page.resultLabel, text: page.result };
+const rows = letter ? [promptRow, context, result] : [context, promptRow, result];
+const breadcrumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { name: 'Cognos', item: absoluteUrl('/', lang) },
+    { name: t('nav.business'), item: absoluteUrl('/business', lang) },
+    { name: page.label, item: absoluteUrl(path, lang) },
+  ].map((entry, index) => ({ '@type': 'ListItem', position: index + 1, ...entry })),
+};
+---
+<BaseLayout lang={lang} path={path} title={page.title + ' | Cognos'} description={page.description}>
+  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbs).replaceAll('<', '\\u003c')} />
+  <CampaignHeader t={t} lang={lang} />
+  <main id="main-content">
+    <header class="text-page__hero campaign-hero">
+      <div class="wrap workflow">
+        <div class="workflow__intro">
+          <span class="eyebrow">{page.kicker}</span>
+          <h1 class="text-page__title">{page.heading}</h1>
+          <p class="text-page__lead">{page.lead}</p>
+          <EntryAction t={t} />
+        </div>
+
+        <figure class:list={['sample', 'sample--' + flow.key]}>
+          <figcaption>
+            <Icon name={flow.icon} />
+            <strong>{t('workflows.example')}</strong>
+            <span class="sample__bird" aria-hidden="true" set:html={bird} />
+          </figcaption>
+          <dl>
+            {rows.map(row => (
+              <div class={'sample__' + row.id}>
+                <dt>{row.label}</dt>
+                <dd lang={letter && row.id === 'result' ? (lang === 'en' ? 'fr' : 'en') : undefined}
+                  id={row.id === 'prompt' ? 'sample-prompt' : undefined}>{row.text}</dd>
+                {row.id === 'prompt' && (
+                  <dd class="sample__copy">
+                    <button type="button" hidden data-copy data-success={t('workflows.copied')} data-failure={t('workflows.manual')}>
+                      <Icon name="Copy" size={15} />{t('workflows.copy')}
+                    </button>
+                    <span role="status"></span>
+                  </dd>
+                )}
+              </div>
+            ))}
+          </dl>
+        </figure>
+      </div>
+    </header>
+
+    <section class="wrap workflow--guide">
+      <h2 class="sec-h">{page.label}</h2>
+      {page.questions.map(({ question, answer }) => (
+        <details>
+          <summary>{question}</summary>
+          <p>{answer}</p>
+        </details>
+      ))}
+      <details>
+        <summary>{t('workflows.provider')}</summary>
+        <p>{t('workflows.processing')}</p>
+        <a class="workflow__trust" href={localizedPath(lang, '/trust')}>
+          {t('checks.title')} <Icon name="ArrowRight" size={16} />
+        </a>
+      </details>
+      <details>
+        <summary>{t('workflows.cost')}</summary>
+        <Audience t={t} lang={lang} workflow={flow.key} estimateTitle={page.estimate} />
+      </details>
+      <EntryAction t={t} location="cta_business" />
+    </section>
+  </main>
+  <Footer t={t} lang={lang} path={path} compact />
+</BaseLayout>
+
+<script>
+  const copy = document.querySelector<HTMLButtonElement>('[data-copy]');
+  const request = document.getElementById('sample-prompt');
+  const feedback = copy?.nextElementSibling;
+  if (copy && request && feedback && navigator.clipboard) {
+    copy.hidden = false;
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(request.textContent ?? '');
+        feedback.textContent = copy.dataset.success ?? '';
+      } catch {
+        feedback.textContent = copy.dataset.failure ?? '';
+      }
+    });
+  }
+</script>
+
+<style>
+  .workflow {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--cog-space-400);
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 56rem) {
+    .workflow {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--cog-space-800);
+    }
+  }
+  .workflow__trust, .sample button:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cog-space-075);
+    min-height: calc(var(--cog-space-500) + var(--cog-space-050));
+    font-size: var(--cog-fs-label);
+    font-weight: var(--cog-fw-semibold);
+    text-decoration: underline;
+    text-underline-offset: var(--cog-space-050);
+  }
+  .sample__copy, .sample figcaption {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--cog-space-150);
+  }
+  .sample dt, .sample__copy { color: var(--ink-sub); }
+  .sample {
+    --inset: clamp(var(--cog-space-200), 3vw, var(--cog-space-400));
+    margin: 0;
+    background: var(--surface);
+    border: var(--cog-border-width) solid var(--line);
+    border-radius: var(--cog-radius-lg);
+    box-shadow: var(--shadow-ink);
+    padding: var(--cog-space-100) var(--inset) var(--cog-space-100);
+  }
+  .sample figcaption {
+    padding-block: var(--cog-space-100);
+    border-bottom: var(--cog-border-width) solid var(--line);
+  }
+  .sample__bird { margin-inline-start: auto; width: var(--cog-space-500); }
+  .sample__bird :global(svg) { width: 100%; }
+  .sample dl { margin: 0; }
+  .sample dl > div { padding-block: var(--cog-space-200); }
+  .sample dt { font-size: var(--cog-fs-body-sm); font-weight: var(--cog-fw-semibold); }
+  .sample dd {
+    margin: var(--cog-space-050) 0 0;
+    line-height: var(--cog-lh-body-lg);
+    white-space: pre-line;
+  }
+  .sample__copy { font-size: var(--cog-fs-body-sm); }
+  .sample button {
+    font-family: inherit;
+    cursor: pointer;
+    color: var(--ink);
+    background: none;
+    padding: 0;
+    border: 0;
+  }
+  .sample button:focus-visible, .workflow a:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: var(--cog-space-025);
+  }
+  /* A private line in a cost sheet, an email in transit and a shift log. */
+  .sample--quotes .sample__context {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cog-space-100);
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: var(--cog-border-width) dashed var(--line);
+  }
+  .sample--quotes .sample__context dd {
+    margin: 0;
+    font-family: var(--ff-mono);
+    background: var(--ink);
+    color: var(--surface);
+    padding: var(--cog-space-050) var(--cog-space-100);
+    border-radius: var(--cog-radius-sm);
+  }
+  .sample--quotes .sample__result {
+    border-top: var(--cog-border-width) solid var(--line);
+  }
+  .sample--translation .sample__context {
+    background: var(--brand-bg);
+    padding-inline: var(--cog-space-200);
+    border-radius: var(--cog-radius-md);
+  }
+  .sample--translation .sample__context dd {
+    font: var(--cog-fs-body)/var(--cog-lh-body) var(--ff-mono);
+  }
+  .sample--handover dl { margin-inline-start: var(--cog-space-100); }
+  .sample--handover dl > div {
+    position: relative;
+    padding-inline-start: var(--cog-space-300);
+    border-inline-start: var(--cog-border-width) solid var(--line);
+  }
+  .sample--handover dt::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: calc(-1 * var(--cog-space-075));
+    width: var(--cog-space-100);
+    aspect-ratio: 1;
+    border-radius: var(--cog-radius-pill);
+    border: 2px solid var(--ink);
+    background: var(--surface);
+  }
+  .sample--handover .sample__result dt::before { background: var(--brand-bright); }
+  .workflow--guide { padding-block: var(--cog-space-600); }
+  .workflow--guide h2 { margin-bottom: var(--cog-space-250); }
+  details { border-top: var(--cog-border-width) solid var(--line); }
+  summary {
+    cursor: pointer;
+    font-weight: var(--cog-fw-semibold);
+    padding-block: var(--cog-space-200);
+  }
+  details > p {
+    margin: 0 0 var(--cog-space-150);
+    color: var(--ink-sub);
+    line-height: var(--cog-lh-body-lg);
+    max-width: 68ch;
+  }
+</style>

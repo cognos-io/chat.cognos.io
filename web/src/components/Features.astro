@@ -12,8 +12,14 @@ interface Feature {
   body: string;
   pills?: string[];
 }
+// Detection and temporary chat are demonstrated above. Keep this row for
+// controls people can use after their first message.
 const items = t.raw<Feature[]>('features.items');
-const icons = ['Lock', 'Eraser', 'Server', 'Timer', 'EyeOff', 'KeyRound'] as const;
+const controls = [
+  { item: items[2], icon: 'Server' },
+  { item: items[3], icon: 'Timer' },
+  { item: items[5], icon: 'KeyRound' },
+] as const;
 const pillClasses = ['pill-green', 'pill-blue', 'pill-purple'];
 ---
 
@@ -26,10 +32,10 @@ const pillClasses = ['pill-green', 'pill-blue', 'pill-purple'];
     </div>
     <div class="grid grid--3 section-grid">
       {
-        items.map((item, i) => (
+        controls.map(({ item, icon }) => (
           <div class="reveal">
             <div class="fcard">
-              <div class="ficon"><Icon name={icons[i]} size={22} /></div>
+              <div class="ficon"><Icon name={icon} size={22} /></div>
               <h3>{item.title}</h3>
               <p>
                 {item.body}

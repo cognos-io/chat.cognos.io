@@ -36,14 +36,21 @@ type contract struct {
 
 type processingService struct {
 	Service
-	contracts []contract
-	required  bool
+	contracts    []contract
+	destinations map[string]string
+	required     bool
 }
 
 // NewProcessingService reads private, operator-reviewed contracts at startup.
 // Deliberately leave the list empty unless the operator supplies evidence.
 func NewProcessingService(service Service, file string, required bool) (Service, error) {
-	s := &processingService{Service: service, required: required}
+	return WithDestinations(service, file, required, nil)
+}
+
+// WithDestinations binds the configured transport endpoint without exposing
+// internal URLs in either the public or authenticated catalogue.
+func WithDestinations(service Service, file string, required bool, destinations map[string]string) (Service, error) {
+	s := &processingService{Service: service, required: required, destinations: destinations}
 	if file != "" {
 		root, err := os.OpenRoot(filepath.Dir(file))
 		if err != nil {
@@ -127,6 +134,7 @@ func (m *Model) RestrictToText() {
 }
 
 func (s *processingService) apply(m Model, now time.Time) Model {
+	m.Destination = s.destinations[m.ProviderID]
 	m.Processors = processors(m)
 	covered := true
 	for i := range m.Processors {

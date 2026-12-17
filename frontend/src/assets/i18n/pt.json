@@ -495,8 +495,8 @@
           "beforeLaunch": "Quando os pagamentos estiverem disponíveis, a Mollie irá processar os pagamentos com cartão. A GoodVat irá calcular os impostos e emitir as faturas."
         },
         "cap": {
-          "body": "Define um limite de 0 € para usares apenas o saldo incluído. Qualquer limite desativa também a pesquisa na Internet e a criação de imagens.",
-          "title": "Limita os custos adicionais"
+          "body": "Qualquer limite desativa a pesquisa na Internet e a criação de imagens.",
+          "title": "Define um limite de 0 € em Faturação para evitar custos de utilização adicional."
         },
         "readable": {
           "body": "Mesmo que a tua subscrição termine, podes sempre ler e transferir as tuas conversas anteriores — só não podes enviar novas mensagens.",
@@ -557,7 +557,7 @@
           "annual": "por ano · por lugar"
         }
       },
-      "rules": "O saldo renova-se todos os meses. Cobramos a utilização adicional todos os meses. Nos planos anuais, cobramos os valores mensais inferiores a 2 € quando o plano se renova ou termina. Podes definir um limite em Faturação. Preços sem IVA.",
+      "rules": "O saldo renova-se todos os meses. Cobramos a utilização adicional todos os meses. Nos planos anuais, cobramos os valores mensais inferiores a 2 € quando o plano se renova ou termina. Preços sem IVA.",
       "paused": "As compras ainda não estão disponíveis.",
       "limit": "Atingiste o limite do plano. Compara as funcionalidades incluídas.",
       "premium": "Esta funcionalidade está incluída no Pro e no Business.",
@@ -767,7 +767,9 @@
         "remove": "Remover {{ name }}",
         "unavailable": "Desbloqueia o teu cofre antes de anexares ficheiros",
         "tooMany": "Podes anexar até {{ max }} ficheiros",
-        "providerNotice": "Com a ocultação ativa, a IA recebe o texto extraído dos PDF. As imagens e os ficheiros originais podem mostrar dados pessoais.",
+        "providerNotice": "Com a ocultação ativa, a IA só recebe o texto extraído dos PDF.",
+        "providerNoticeOff": "A ocultação está desativada. A IA pode receber o PDF original.",
+        "imageNotice": "A IA pode ver dados privados nas imagens. Recorta as fotografias e os documentos digitalizados para os remover antes do envio.",
         "truncated": "Truncado",
         "truncatedHint": "Só a primeira parte deste ficheiro foi enviada à IA.",
         "dropHint": "Larga os ficheiros para anexar",
@@ -1827,11 +1829,13 @@
     "welcome": {
       "eyebrow": "Nova conversa",
       "title": "O que queres escrever?",
-      "body": "As conversas guardadas continuam cifradas mesmo sem ocultação.",
+      "body": "Escreve um rascunho e escolhe «Rever» para veres o que a IA recebe.",
       "import": "Trazer conversas existentes",
       "privacy": "Rever os controlos de privacidade",
       "skip": "Ignorar por agora",
-      "change": "Mudar sugestão"
+      "change": "Mudar sugestão",
+      "example": "Experimentar o exemplo de desconto",
+      "sample": "Devemos oferecer a lea@example.com um desconto de 15 % por uma renovação de dois anos?"
     },
     "starters": {
       "think": {
@@ -2182,6 +2186,7 @@
   },
   "review": {
     "open": "Rever",
+    "history": "Rever o chat",
     "title": "Rever antes de enviar",
     "off": "Ocultação desativada",
     "count": "Mensagens anteriores incluídas · {{ count }}",
@@ -2192,7 +2197,7 @@
     "hide": "Ocultar {{ value }}",
     "all": "Com contexto",
     "only": "Só o rascunho",
-    "excluded": "Só neste pedido ficam de fora as mensagens anteriores, a memória, os ficheiros e as instruções do projeto. As instruções do assistente abaixo continuam em vigor.",
+    "assistantApplies": "As instruções do assistente abaixo continuam em vigor.",
     "draft": "A tua mensagem",
     "you": "Tu",
     "reply": "Assistente",
@@ -2210,7 +2215,7 @@
     "noSearch": "Pesquisa na Web desativada",
     "retention": "O que o fornecedor guarda",
     "terms": "O fornecedor que aloja o modelo e as ferramentas têm regras próprias de conservação.",
-    "scope": "Para o título, o modelo pode voltar a receber a primeira mensagem. Para um resumo, pode receber mensagens anteriores. É usado o modelo escolhido nesse momento.",
+    "scope": "O modelo escolhido nesse momento pode receber a primeira mensagem para o título ou as anteriores para um resumo.",
     "always": "Rever cada mensagem",
     "edit": "Editar",
     "sent": "Informações da mensagem enviada",
@@ -2270,7 +2275,7 @@
   "evidence": {
     "contractual": "Proteção contratual",
     "policy": "Política do fornecedor confirmada",
-    "pending": "A aguardar confirmação",
+    "pending": "Por confirmar se os textos são conservados",
     "contractualDetail": "Verificámos as definições e os contratos de cada fornecedor. Excluem a conservação dos textos após o tratamento e a sua utilização para treino.",
     "policyDetail": "As políticas e as definições verificadas indicam que os textos não são conservados nem usados para treino. Estamos a confirmar a cobertura contratual.",
     "pendingDetail": "Estamos a reunir a documentação destes fornecedores. Podes consultar as condições disponíveis abaixo.",
@@ -2285,5 +2290,58 @@
     "region": "Região do modelo",
     "until": "Verificação válida até",
     "policyReview": "Política verificada"
+  },
+  "estimate": {
+    "title": "Quantas tarefas estão incluídas?",
+    "help": "Experimenta cinco tarefas semelhantes com o mesmo modelo. Indica quanto gastaste do saldo de teste. Os 25 cêntimos são um exemplo. Conversas mais longas e outros modelos podem custar mais.",
+    "cents": "Custo de cinco tarefas em cêntimos",
+    "seats": "Lugares Business",
+    "result": "Estimativa de tarefas semelhantes cobertas pelo saldo mensal",
+    "invalid": "Introduz dois números inteiros superiores a zero."
+  },
+  "pilot": {
+    "teaser": "Piloto pago do Business por convite. Poupa {{ discount }} % durante três meses a {{ price }} por lugar por mês, mais IVA. Até três pessoas, incluindo o proprietário.",
+    "request": "Pedir convite",
+    "cap": "O limite de despesas adicionais começa em 0 €. Qualquer limite desativa a pesquisa na Web e a geração de imagens. Se o retirares, aplicam-se as tarifas habituais.",
+    "choose": "Escolher o piloto pago do Business",
+    "active": "Piloto do Business · mês {{ month }} de 3",
+    "rate": "{{ price }} por lugar por mês mais IVA. Cada lugar acrescenta {{ pool }} ao saldo mensal.",
+    "schedule": "{{ seats }} lugares · {{ amount }} por mês mais IVA. Primeiro pagamento hoje, depois por volta de {{ second }} e {{ third }}. As datas dependem da confirmação do pagamento.",
+    "upgrade": "Os lugares adicionais são cobrados proporcionalmente até à próxima cobrança. O piloto termina na mesma data.",
+    "standard": "Termina a {{ end }} se não confirmares no terceiro mês. O preço mensal habitual destes lugares é {{ amount }} mais IVA.",
+    "consent": "Autorizo pagamentos mensais por cartão durante o resto do piloto, mais impostos e o consumo adicional que ativar. A renovação ao preço normal requer a minha aprovação em separado.",
+    "continue": "Continuar após o piloto",
+    "seats": "Lugares a partir do quarto mês",
+    "approve": "Aceito até {{ amount }} por mês mais IVA e consumo adicional a partir de {{ end }}. As reduções de lugares continuam a aplicar-se.",
+    "confirm": "Confirmar renovação mensal",
+    "approved": "Renovação mensal aprovada a partir de {{ end }} para um máximo de {{ seats }} lugares por {{ amount }} mais IVA.",
+    "undo": "Retirar aprovação",
+    "reminder": "O teu piloto termina dentro de {{ days }} dias ou menos. Poderás continuar a ler e exportar o teu trabalho.",
+    "stop": "O piloto termina a {{ end }}. A tua equipa mantém o acesso de leitura e exportação.",
+    "organisation": "Indica este identificador da organização ao pedir o convite"
+  },
+  "business": {
+    "allow": "Apenas rotas aprovadas",
+    "contract": "Exigir protecção contratual do texto",
+    "review": "Exigir revisão antes de enviar",
+    "locked": "Exigido pela tua organização",
+    "block": "Confirmar bloqueio de todas as rotas",
+    "count": "Rotas de texto permitidas",
+    "blocked": "Escolhe um modelo permitido ou contacta o administrador. Recarrega para veres as alterações.",
+    "limits": "As restrições desactivam a pesquisa, as imagens e os resumos automáticos. A protecção contratual também exclui o conteúdo dos ficheiros. O armazenamento é separado.",
+    "help": "A confirmação não prova a leitura. A revisão desactiva títulos e resumos automáticos. Não podes retirar texto enviado.",
+    "reload": "Recarregar políticas",
+    "rules": "Valores sensíveis",
+    "phrase": "Frases exactas, uma por linha",
+    "prefix": "Prefixo e número de dígitos por linha, por exemplo WO- 6",
+    "amount": "Montantes monetários",
+    "percent": "Percentagens",
+    "sample": "Apenas teste local",
+    "syntax": "Distingue maiúsculas, Unicode NFC. Até 100 regras de 128 caracteres e 1 a 16 dígitos. Muda de linha com \\\\n.",
+    "warning": "Os membros podem consultar a lista. Não incluas segredos. Não podes fazer cálculos com valores ocultos. Uma aplicação modificada pode ignorar a detecção do navegador. Só se aceita texto extraído na íntegra.",
+    "open": "Abrir regras cifradas",
+    "invalid": "Verifica se há regras vazias, repetidas ou inválidas.",
+    "renew": "Guarda de novo para dar acesso aos novos membros. Todos precisam de um par de chaves da conta.",
+    "unavailable": "Desbloqueia o cofre e confirma que cada membro tem um par de chaves da conta. Se necessário, pede a um administrador que volte a publicar as regras."
   }
 }

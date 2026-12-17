@@ -495,8 +495,8 @@
           "beforeLaunch": "When checkout opens, Mollie will handle card payments and GoodVat will calculate tax and issue invoices."
         },
         "cap": {
-          "body": "Set a €0 cap to stay within your allowance. A cap also disables web search and image generation.",
-          "title": "Limit extra charges"
+          "body": "Any cap disables web search and image generation.",
+          "title": "Set a €0 cap in Billing to avoid extra usage charges."
         },
         "readable": {
           "body": "Even if your subscription stops, you can still read and download your past chats - you just can't send new messages.",
@@ -557,7 +557,7 @@
           "annual": "per year · per seat"
         }
       },
-      "rules": "Your allowance resets monthly. We bill extra usage each month. On annual plans, we collect monthly extras under €2 when the plan renews or ends. Set a spending cap in Billing to limit extras. Prices exclude VAT.",
+      "rules": "Your allowance resets monthly. We bill extra usage each month. On annual plans, we collect monthly extras under €2 when the plan renews or ends. Prices exclude VAT.",
       "paused": "Paid checkout is not open yet.",
       "limit": "Plan limit reached. Compare plans to see what is included.",
       "premium": "This feature is included in Pro and Business.",
@@ -767,7 +767,9 @@
         "remove": "Remove {{ name }}",
         "unavailable": "Unlock your vault before attaching files",
         "tooMany": "You can attach up to {{ max }} files",
-        "providerNotice": "The AI receives extracted text from PDFs when hiding details is on. Images and original files can contain visible details.",
+        "providerNotice": "With redaction on, the AI receives only the text extracted from PDFs.",
+        "providerNoticeOff": "Redaction is off. The AI may receive the original PDF.",
+        "imageNotice": "The AI can see private details in images. Crop them out of photos and scans first.",
         "truncated": "Truncated",
         "truncatedHint": "Only the first part of this file was sent to the AI.",
         "dropHint": "Drop files to attach",
@@ -1827,11 +1829,13 @@
     "welcome": {
       "eyebrow": "New chat",
       "title": "What would you like to write?",
-      "body": "Saved chats stay encrypted even with redaction off.",
+      "body": "Write a draft, then choose Review to see what the AI gets.",
       "import": "Bring existing Conversations",
       "privacy": "Review privacy controls",
       "skip": "Skip for now",
-      "change": "Change suggestion"
+      "change": "Change suggestion",
+      "example": "Try the pricing example",
+      "sample": "Should we offer lea@example.com a 15% discount to renew for two years?"
     },
     "starters": {
       "think": {
@@ -2182,6 +2186,7 @@
   },
   "review": {
     "open": "Review",
+    "history": "Review history",
     "title": "Review before sending",
     "off": "Redaction is off",
     "count": "Earlier messages included · {{ count }}",
@@ -2192,7 +2197,7 @@
     "hide": "Hide {{ value }}",
     "all": "With context",
     "only": "Just this draft",
-    "excluded": "Earlier messages, memory, files and project instructions are left out for this request only. The assistant instructions below still apply.",
+    "assistantApplies": "The assistant instructions below still apply.",
     "draft": "Your message",
     "you": "You",
     "reply": "Assistant",
@@ -2210,7 +2215,7 @@
     "noSearch": "Web search off",
     "retention": "What the provider keeps",
     "terms": "The model host and any tools have their own retention rules.",
-    "scope": "For a title, the selected model can receive the first message again. For a summary, it can receive earlier messages. Both use the model selected at that time.",
+    "scope": "The model selected at the time can receive the first message for a title or earlier messages for a summary.",
     "always": "Review every message",
     "edit": "Edit",
     "sent": "Sent message info",
@@ -2228,7 +2233,7 @@
     "previewDetails": "Exact message text",
     "reviewNote": "Check the visible text. Codes replace hidden details.",
     "info": "Info",
-    "limited": "Earlier messages, memory, files and project instructions are excluded for this reply only."
+    "limited": "For this reply only, we leave out earlier messages, memory, files and project instructions."
   },
   "checks": {
     "title": "Trust and privacy",
@@ -2270,7 +2275,7 @@
   "evidence": {
     "contractual": "Contractually protected",
     "policy": "Provider policy confirmed",
-    "pending": "Awaiting confirmation",
+    "pending": "Zero retention unconfirmed",
     "contractualDetail": "We checked the settings and agreements for every company on this route. They cover no retention of text after processing and no training on it.",
     "policyDetail": "The published rules and settings we checked indicate no text retention or training. We’re still confirming contract coverage.",
     "pendingDetail": "We’re gathering evidence for this route. You can review the available terms below.",
@@ -2285,5 +2290,58 @@
     "region": "Model region",
     "until": "Review valid until",
     "policyReview": "Policy reviewed"
+  },
+  "estimate": {
+    "title": "How much work is included?",
+    "help": "Try five similar tasks on one model. Enter the drop in your trial balance. 25 cents is an example. Longer chats and other models can cost more.",
+    "cents": "Cost of five tasks in cents",
+    "seats": "Business seats",
+    "result": "Estimated similar tasks per month within the allowance",
+    "invalid": "Enter positive whole numbers for both fields."
+  },
+  "pilot": {
+    "teaser": "Paid Business pilot by invitation. Save {{ discount }}% for three months at {{ price }} per seat per month, plus VAT. Up to three people including the Owner.",
+    "request": "Request a pilot",
+    "cap": "The monthly limit on extra spending starts at €0. Web search and image generation stay off while a cap is set. If you remove it, standard usage rates apply.",
+    "choose": "Use the paid Business pilot",
+    "active": "Business pilot · month {{ month }} of 3",
+    "rate": "{{ price }} per seat per month, plus VAT. Each seat adds {{ pool }} to the monthly pool.",
+    "schedule": "Seats × {{ seats }} · {{ amount }} per month before VAT. First payment today, then around {{ second }} and {{ third }}. Dates follow payment confirmation.",
+    "upgrade": "Added seats are charged pro rata until the next billing date. The pilot end date stays the same.",
+    "standard": "Ends {{ end }} unless you confirm in month three. The standard monthly price for these seats is {{ amount }} plus VAT.",
+    "consent": "I authorise monthly card payments for the rest of this pilot, plus tax and any extra usage I enable. Full-price renewal requires my separate approval.",
+    "continue": "Continue after the pilot",
+    "seats": "Seats from month four",
+    "approve": "I approve up to {{ amount }} per month plus VAT and any extra usage from {{ end }}. Seat reductions still apply.",
+    "confirm": "Confirm monthly renewal",
+    "approved": "Monthly renewal approved for up to {{ seats }} seats at {{ amount }} plus VAT from {{ end }}.",
+    "undo": "Withdraw approval",
+    "reminder": "Your pilot ends within {{ days }} days. You can still read and export your work afterwards.",
+    "stop": "The pilot ends on {{ end }}. Your team keeps read and export access.",
+    "organisation": "Use this Organisation ID when requesting an invitation"
+  },
+  "business": {
+    "allow": "Only approved routes",
+    "contract": "Require contractual protection for text",
+    "review": "Require review before sending",
+    "locked": "Required by your organisation",
+    "block": "Confirm blocking all routes",
+    "count": "Eligible text routes",
+    "blocked": "Choose an allowed model or contact your admin. Reload to check for policy changes.",
+    "limits": "Route restrictions disable search, images and automatic summaries. Contract protection also excludes file context. File storage is separate.",
+    "help": "Confirmation cannot prove someone read the request. Review stops automatic titles and summaries. You cannot recall text already sent.",
+    "reload": "Reload policies",
+    "rules": "Sensitive values",
+    "phrase": "Exact phrases, one per line",
+    "prefix": "Prefix and digit count per line, e.g. WO- 6",
+    "amount": "Currency amounts",
+    "percent": "Percentages",
+    "sample": "Local test only",
+    "syntax": "Case sensitive, Unicode NFC. Up to 100 rules, 128 characters each and 1–16 digits. Use \\\\n for a line break.",
+    "warning": "Members can inspect this list. Keep secrets out. Hidden figures cannot be used for calculations. Matching runs in the browser and a modified app can skip it. Only complete extracted text is supported.",
+    "open": "Open encrypted rules",
+    "invalid": "Check for empty, repeated or invalid rules.",
+    "renew": "Save again to give new members access. All members need an Account key pair.",
+    "unavailable": "Unlock your vault and check that every member has an Account key pair. Ask an admin to publish the rules again if needed."
   }
 }

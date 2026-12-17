@@ -10,8 +10,7 @@ for (const width of [390, 1280]) {
       await provisionUnlockedAccount(page);
       const box = composer(page);
       const preview = page.getByRole('button', {
-        name: 'Review',
-        exact: true,
+        name: /^Review( history)?$/,
       });
       await expect(page.getByText('Redaction on', { exact: true })).toBeVisible({
         timeout: 3000,
@@ -23,12 +22,31 @@ for (const width of [390, 1280]) {
         await box.fill(draft);
         await expect(page.locator('form mark')).toHaveText(email);
         await expect(preview).toBeInViewport();
+        await expect(preview).toHaveAccessibleName(i ? 'Review history' : 'Review');
+        if (width === 390) {
+          const send = page.getByRole('button', { name: 'Send', exact: true });
+          for (const phoneWidth of [320, 390]) {
+            await page.setViewportSize({ width: phoneWidth, height: 844 });
+            const left = (await preview.boundingBox())!;
+            const right = (await send.boundingBox())!;
+            expect(right.x - left.x - left.width).toBeGreaterThanOrEqual(8);
+          }
+        }
         await preview.press('Enter');
         const dialog = page.getByRole('dialog', { name: 'Review before sending' });
         await expect(dialog).toContainText(/Ask \[\[PII_EMAIL_/);
         await expect(dialog).toContainText('invoice A-17');
-        if (i) await expect(dialog).toContainText('Mocked assistant reply');
-        else await expect(dialog).toContainText('No earlier messages');
+        if (i) {
+          await expect(dialog).toContainText('Mocked assistant reply');
+          const draftOnly = dialog.getByRole('button', { name: 'Just this draft' });
+          await expect(draftOnly).toHaveAttribute('aria-pressed', 'false');
+          await draftOnly.click();
+          await expect(draftOnly).toHaveAttribute('aria-pressed', 'true');
+          await expect(dialog).toContainText('For this reply only');
+          await expect(dialog).not.toContainText('Mocked assistant reply');
+        } else {
+          await expect(dialog).toContainText('No earlier messages');
+        }
         await expect(dialog).not.toContainText(email);
         await page.keyboard.press('Escape');
         await expect(preview).toBeFocused();
@@ -78,18 +96,27 @@ test('phone options preserve the draft and leave attachments and preview in reac
   await box.fill(draft);
   const options = page.getByRole('button', { name: 'Message options' });
   await expect(options).toBeVisible({ timeout: 2500 });
-  const row = await Promise.all(
-    [
+  await expect(options).toHaveText(/\S+.* · \S+/);
+  await expect(page.getByText(/(Ctrl|⌘) \+ Enter to send/)).toBeHidden();
+  const selectedModel = (await options.innerText()).split(' · ')[0].trim();
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    const row = [];
+    let right = 0;
+    for (const button of [
       options,
       page.getByTestId('attach-button').locator('button'),
       page.getByRole('button', { name: 'Review' }),
       page.getByRole('button', { name: 'Send', exact: true }),
-    ].map(async (button) => {
+    ]) {
       const rect = (await button.boundingBox())!;
-      return rect.y + rect.height / 2;
-    }),
-  );
-  expect(Math.max(...row) - Math.min(...row)).toBeLessThan(3);
+      expect(rect.x).toBeGreaterThanOrEqual(right);
+      right = rect.x + rect.width;
+      row.push(rect.y + rect.height / 2);
+    }
+    expect(right).toBeLessThanOrEqual(width);
+    expect(Math.max(...row) - Math.min(...row)).toBeLessThan(3);
+  }
   await options.click();
   const sheet = page.getByRole('dialog', { name: 'Message options' });
   await expect(
@@ -99,6 +126,7 @@ test('phone options preserve the draft and leave attachments and preview in reac
   await expect(sheet.getByText('Tools', { exact: true })).toBeVisible();
   const model = sheet.getByRole('button', { name: /^Model · .+ · (Swiss|EU|Global)$/ });
   await expect(model).toBeVisible();
+  await expect(model).toContainText(selectedModel);
   await sheet
     .getByRole('combobox', { name: /Redact sensitive values/ })
     .selectOption('off');

@@ -31,17 +31,23 @@ import (
 // roles) - never message content, titles, or memory.
 
 type organisationResponse struct {
-	ID         string `json:"id"`
-	Name       string `json:"name"`
-	Owner      string `json:"owner"`
-	CallerRole string `json:"caller_role,omitempty"`
-	Created    string `json:"created"`
-	Updated    string `json:"updated"`
+	RuleEnvelope string    `json:"rule_envelope,omitempty"`
+	Revision     int       `json:"policy_revision"`
+	Routes       *[]string `json:"policy_routes"`
+	Contract     bool      `json:"policy_contract"`
+	Review       bool      `json:"policy_review"`
+	Rules        bool      `json:"policy_rules"`
+	ID           string    `json:"id"`
+	Name         string    `json:"name"`
+	Owner        string    `json:"owner"`
+	CallerRole   string    `json:"caller_role,omitempty"`
+	Created      string    `json:"created"`
+	Updated      string    `json:"updated"`
 	// Policy fields are readable by every member; writable via
 	// PATCH /orgs/{id}/policies by owners/admins only.
-	PolicyPrivacyTier   string `json:"policy_privacy_tier,omitempty"`
-	PolicyRetentionDays int    `json:"policy_retention_days,omitempty"`
-	PolicyMFARequired   bool   `json:"policy_mfa_required,omitempty"`
+	PolicyPrivacyTier   string `json:"policy_privacy_tier"`
+	PolicyRetentionDays int    `json:"policy_retention_days"`
+	PolicyMFARequired   bool   `json:"policy_mfa_required"`
 }
 
 type orgMemberResponse struct {
@@ -108,32 +114,42 @@ func OrganisationsGet(app core.App) func(e *core.RequestEvent) error {
 		if err != nil {
 			return err
 		}
-		return e.JSON(http.StatusOK, organisationToResponse(org, role))
+		response := organisationToResponse(org, role)
+		e.Response.Header().Set("Cache-Control", "no-store")
+		if org.Rules {
+			response.RuleEnvelope = ruleEnvelope(app, org.ID, e.Auth.Id, org.Revision)
+		}
+		return e.JSON(http.StatusOK, response)
 	}
 }
 
 func OrganisationsUpdate(app core.App) func(e *core.RequestEvent) error {
 	return func(e *core.RequestEvent) error {
-		org, role, err := memberOrganisationOr404(app, e)
+		var response organisationResponse
+		// Saving a record loaded before a concurrent policy edit can restore the old policy.
+		err := app.RunInTransaction(func(tx core.App) error {
+			org, role, err := memberOrganisationOr404(tx, e)
+			if err != nil {
+				return err
+			}
+			if !role.CanManage() {
+				return apis.NewForbiddenError("Only organisation owners and admins can update the organisation", nil)
+			}
+			name, err := organisationNameFromBody(e)
+			if err != nil {
+				return err
+			}
+			renamed, err := organisations.NewPocketBaseRepo(tx).Rename(org.ID, name)
+			if err != nil {
+				return organisationWriteError("Failed to update organisation", err)
+			}
+			response = organisationToResponse(renamed, role)
+			return nil
+		})
 		if err != nil {
 			return err
 		}
-		if !role.CanManage() {
-			return apis.NewForbiddenError("Only organisation owners and admins can update the organisation", nil)
-		}
-
-		name, err := organisationNameFromBody(e)
-		if err != nil {
-			return err
-		}
-
-		repo := organisations.NewPocketBaseRepo(app)
-		renamed, err := repo.Rename(org.ID, name)
-		if err != nil {
-			return organisationWriteError("Failed to update organisation", err)
-		}
-
-		return e.JSON(http.StatusOK, organisationToResponse(renamed, role))
+		return e.JSON(http.StatusOK, response)
 	}
 }
 
@@ -374,6 +390,12 @@ func OrganisationBillingGet(params OrganisationBillingGetParams) func(e *core.Re
 			seatQty = billing.ClampOrgSeatQuantity(seatQty)
 		}
 		offer := planType.Offer()
+		if planType == billing.PlanTypeBusiness {
+			offer.MonthlyCents, err = params.Payments.BusinessUnit("org:"+org.ID, offer.MonthlyCents)
+			if err != nil {
+				return apis.NewApiError(http.StatusInternalServerError, "Invalid Business statement", nil)
+			}
+		}
 		var pooledUsageRappen int64
 		if !cycleStart.IsZero() && !cycleEnd.IsZero() {
 			usageMicro, err := sumOrgPAYGUsageMicro(params.App, org.ID, cycleStart, cycleEnd)
@@ -559,12 +581,12 @@ func memberOrganisationOr404(
 	}
 
 	return organisations.Organisation{
-		ID:                  record.Id,
-		Name:                record.GetString("name"),
-		OwnerID:             record.GetString("owner"),
-		Created:             record.GetString("created"),
-		Updated:             record.GetString("updated"),
-		PolicyPrivacyTier:   record.GetString("policy_privacy_tier"),
+		ID:      record.Id,
+		Name:    record.GetString("name"),
+		OwnerID: record.GetString("owner"),
+		Created: record.GetString("created"),
+		Updated: record.GetString("updated"),
+		Policy:  organisations.ReadPolicy(record), PolicyPrivacyTier: record.GetString("policy_privacy_tier"),
 		PolicyRetentionDays: record.GetInt("policy_retention_days"),
 		PolicyMFARequired:   record.GetBool("policy_mfa_required"),
 	}, role, nil
@@ -601,13 +623,20 @@ func organisationToResponse(
 	org organisations.Organisation,
 	callerRole organisations.Role,
 ) organisationResponse {
+	// PocketBase encodes nil slices as []. A nil pointer keeps inherited
+	// eligibility distinct from an explicit empty allowlist.
+	var routes *[]string
+	if org.Routes != nil {
+		routes = &org.Routes
+	}
 	return organisationResponse{
-		ID:                  org.ID,
-		Name:                org.Name,
-		Owner:               org.OwnerID,
-		CallerRole:          string(callerRole),
-		Created:             org.Created,
-		Updated:             org.Updated,
+		ID:         org.ID,
+		Name:       org.Name,
+		Owner:      org.OwnerID,
+		CallerRole: string(callerRole),
+		Created:    org.Created,
+		Updated:    org.Updated,
+		Revision:   org.Revision, Routes: routes, Contract: org.Contract, Review: org.Review, Rules: org.Rules,
 		PolicyPrivacyTier:   org.PolicyPrivacyTier,
 		PolicyRetentionDays: org.PolicyRetentionDays,
 		PolicyMFARequired:   org.PolicyMFARequired,

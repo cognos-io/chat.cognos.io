@@ -89,6 +89,29 @@ describe('UserPreferencesService', () => {
     TestBed.resetTestingModule();
   });
 
+  it('mirrors an encrypted review preference on the first unlocked session', async () => {
+    const data = Base64.fromUint8Array(
+      serializeUserPreferencesData({
+        reviewEveryMessage: true,
+        pinnedConversations: [],
+        pinnedModels: [],
+      }),
+    );
+    api.getUserPreferences.mockReturnValue(
+      of({ id: 'prefs-1', data, require_review: false }),
+    );
+    api.updateUserPreferences.mockReturnValue(
+      of({ id: 'prefs-1', data, require_review: true }),
+    );
+    emitKeyPair(currentKeyPair);
+    await flushPromises();
+    expect(api.updateUserPreferences).toHaveBeenCalledWith('prefs-1', {
+      data,
+      require_review: true,
+      sync_review: true,
+    });
+    expect(service.reviewEveryMessage()).toBe(true);
+  });
   it('hydrates pinned preferences after the key pair becomes available', async () => {
     api.getUserPreferences.mockReturnValue(
       of({

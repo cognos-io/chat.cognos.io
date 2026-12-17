@@ -1,9 +1,24 @@
 ---
-description: Each Account can only use Models whose privacy tier they meet — ch_only ≤ eu ≤ global
+description: Each Account can only use Models whose privacy tier they meet - ch_only ≤ eu ≤ global
 name: privacy-tier-gating
 ---
 
 # Privacy Tier Gating
+
+## Approved destinations
+
+The Account tier remains a ceiling. Apply the Organisation tier, active Model,
+capabilities and deployment checks as well. An absent or null route list
+inherits those decisions. An empty list denies everything. The picker uses
+the same route identifiers as the server. Each binds the Model and provider
+route to its configured endpoint, host, processing location and transport.
+A renamed display label keeps the approval. Changing destination needs a new one.
+
+An allowlist excludes unrecognised intermediaries, search and images.
+Contract-only also excludes file context. Every processor must have current
+[contract evidence](../legal/provider-contracts.md) at dispatch. Requesty
+also needs a current check. A public policy or logging check alone cannot
+qualify. A malformed stored policy blocks dispatch until repaired.
 
 Each model in the catalogue carries a `PrivacyTier`:
 
@@ -11,7 +26,7 @@ Each model in the catalogue carries a `PrivacyTier`:
 | ----------- | ---- | ------------------------------------------------------ |
 | `ch_only`   | 0    | Hosted in Switzerland, no data retention               |
 | `eu`        | 1    | Hosted in the EU                                       |
-| `global`    | 2    | Anywhere (default — most permissive)                   |
+| `global`    | 2    | Anywhere (default - most permissive)                   |
 
 Each Account has a `privacy_tier` field on their `users` record. The rule:
 

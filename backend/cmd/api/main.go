@@ -208,6 +208,7 @@ func bindAppHooks(
 	app.OnServe().BindFunc(func(e *core.ServeEvent) error {
 		catalogueService := params.CatalogueService
 		var checks *requestysync.Verifier
+		destinations := map[string]string{}
 		var onFetched func([]requestysync.RequestyModel)
 		if catalogueService == nil {
 			if params.Config == nil {
@@ -223,6 +224,17 @@ func bindAppHooks(
 			account, err := gateway.NewStaticAccountFromAPIConfig(params.Config)
 			if err != nil {
 				return err
+			}
+			providers, err := account.GetConfiguredProviders()
+			if err != nil {
+				return err
+			}
+			for _, provider := range providers {
+				config, err := account.GetConfigForProvider(provider)
+				if err != nil {
+					return err
+				}
+				destinations[string(provider)] = config.NetworkConfig.BaseURL
 			}
 			logBifrostProviderConfig(app.Logger(), account, bifrostschemas.ModelProvider("infomaniak"))
 			logBifrostProviderConfig(app.Logger(), account, bifrostschemas.ModelProvider("requesty"))
@@ -380,7 +392,7 @@ func bindAppHooks(
 				EvidenceFile:  cfg.RequestyEvidenceFile,
 				Strict:        cfg.RequestyStrict,
 			})
-			processing, err := catalogue.NewProcessingService(checks, cfg.ProcessingContractsFile, cfg.ProcessingRequireZDR)
+			processing, err := catalogue.WithDestinations(checks, cfg.ProcessingContractsFile, cfg.ProcessingRequireZDR, destinations)
 			if err != nil {
 				return err
 			}

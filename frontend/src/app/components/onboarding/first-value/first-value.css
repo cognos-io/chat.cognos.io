@@ -87,6 +87,19 @@
   scale: 0.99;
 }
 
+.first-value__example {
+  justify-self: center;
+  min-height: var(--cog-space-500);
+  background: none;
+  color: var(--cog-text);
+  font-size: var(--cog-fs-body);
+  text-decoration: underline;
+  text-underline-offset: var(--cog-space-050);
+  cursor: pointer;
+  border: 0;
+}
+
+.first-value__example:focus-visible,
 .first-value__starter:focus-visible {
   outline: var(--cog-border-width-strong) solid var(--cog-brand);
   outline-offset: var(--cog-space-025);
@@ -132,6 +145,7 @@
 }
 
 @media (max-height: 540px) {
+  .first-value__example,
   .first-value__body,
   .first-value__starters:not(.first-value__starters--expanded)
     .first-value__starter:not(.first-value__starter--draft) {

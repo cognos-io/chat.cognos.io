@@ -209,6 +209,11 @@ func CompactionCreate(params CompactionHandlerParams) func(e *core.RequestEvent)
 			return apis.NewApiError(http.StatusServiceUnavailable, "Provider is unavailable", nil)
 		}
 
+		op := operation{background: true, history: true}
+		policy, err := dispatchPolicy(params.App, params.CatalogueService, owner.ID, conversationID, model, op)
+		if err != nil {
+			return err
+		}
 		var resolved billing.ResolvedState
 		fx := float64(1)
 		if params.FXRateProvider != nil {
@@ -232,7 +237,7 @@ func CompactionCreate(params CompactionHandlerParams) func(e *core.RequestEvent)
 				defer resolved.Hold.Release()
 			}
 		}
-		parsed, outputMode, usage, err := runCompaction(params, model, prior, inputMessages)
+		parsed, outputMode, usage, err := runCompaction(params, model, prior, inputMessages, func() error { return policy.recheck(params.App, params.CatalogueService, model, op) })
 		if err != nil {
 			params.Logger.Error("compaction generation failed", "provider", model.ProviderID, "err", err)
 			return apis.NewApiError(http.StatusBadGateway, "Failed to generate compaction", err)
@@ -282,7 +287,7 @@ func runCompaction(
 	params CompactionHandlerParams,
 	model catalogue.Model,
 	prior *compaction.PriorSummary,
-	messages []compaction.InputMessage,
+	messages []compaction.InputMessage, check ...func() error,
 ) (compaction.ParseResult, compaction.OutputMode, []billing.Usage, error) {
 	userContent := compaction.BuildUserContent(prior, messages)
 
@@ -306,6 +311,11 @@ func runCompaction(
 	var lastErr error
 	var attempts []billing.Usage
 	for _, structured := range structuredAttempts {
+		for _, gate := range check {
+			if err := gate(); err != nil {
+				return compaction.ParseResult{}, "", attempts, err
+			}
+		}
 		resp, err := params.GatewayClient.Complete(context.Background(), gateway.CompleteRequest{
 			ProviderID:         model.ProviderID,
 			ProviderModelID:    model.ProviderModelID,

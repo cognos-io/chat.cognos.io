@@ -1,10 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Navbar from './Navbar.astro';
+import WorkflowLinks from './WorkflowLinks.astro';
 import Footer from './Footer.astro';
+import { buyerStudy } from '../lib/work-value';
+import { businessPilot } from '../lib/business-pilot';
 import Icon from './Icon.astro';
-import { CONTACT_EMAILS } from '../config';
-import { useTranslations, type Lang } from '../i18n/ui';
+import { CONTACT_EMAILS, signUpUrl } from '../config';
+import { localizedPath, useTranslations, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
@@ -12,6 +15,7 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const base = 'pages.business';
+const pilot = businessPilot(t, lang);
 
 interface WhoItem {
   title: string;
@@ -44,11 +48,33 @@ const sizes = t.raw<string[]>(`${base}.form.sizes`);
           <span class="eyebrow text-brand">{t(`${base}.eyebrow`)}</span>
           <h1 class="text-page__title">{t(`${base}.title`)}</h1>
           <p class="text-page__lead">{t(`${base}.lead`)}</p>
-          <a href="#contact" class="btn btn-primary">{t(`${base}.form.heading`)}</a>
+          <div class="business-actions">
+            <a href={signUpUrl('cta_business') + '&plan=business'} class="btn btn-primary">{pilot.setup}</a>
+            <a href="#pilot" class="roadmap-link">{t('continuity.cta')} <Icon name="ArrowDown" size={16} /></a>
+            <a href={localizedPath(lang, '/trust')} class="roadmap-link">{t('checks.routes')} <Icon name="ArrowRight" size={16} /></a>
+          </div>
         </div>
       </div>
     </header>
 
+    <section id="pilot" class="text-page__section" aria-labelledby="pilot-heading">
+      <div class="wrap contact-grid">
+        <div>
+          <h2 id="pilot-heading" class="about-h2">{pilot.title}</h2>
+          <p class="text-page__lead">{pilot.teaser}</p>
+        </div>
+        <div class="pilot-terms">
+          <p>{pilot.team}</p>
+          <p>{pilot.cap}</p>
+          <p>{pilot.end}</p>
+          <a class="btn btn-primary" href={`mailto:${CONTACT_EMAILS.support}?subject=${encodeURIComponent(pilot.title)}`}>
+            {pilot.request} <Icon name="ArrowRight" size={16} />
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <WorkflowLinks lang={lang} t={t} />
     <section class="sec-pad band">
       <div class="wrap">
         <div class="sec-head reveal">
@@ -92,6 +118,7 @@ const sizes = t.raw<string[]>(`${base}.form.sizes`);
             }
           </ul>
           <p class="price-vat">{t(`${base}.team.footnote`)}</p>
+          <a href="#contact" class="btn btn-outline">{t(`${base}.form.heading`)}</a>
         </div>
       </div>
     </section>
@@ -102,6 +129,7 @@ const sizes = t.raw<string[]>(`${base}.form.sizes`);
           <span class="eyebrow text-brand">{t(`${base}.why.eyebrow`)}</span>
           <h2 class="about-h2">{t(`${base}.why.title`)}</h2>
           <div class="about-prose">
+            <p><a href={buyerStudy}>{t('pages.business.why.study')}</a></p>
             {whyBody.map((p) => <p>{p}</p>)}
           </div>
           <ul class="price-list">
@@ -114,15 +142,15 @@ const sizes = t.raw<string[]>(`${base}.form.sizes`);
             }
           </ul>
 
-          <dl class="contact-facts">
+          <div class="contact-facts">
             <div class="contact-fact">
               <span class="contact-fact__icon"><Icon name="Users" size={18} /></span>
-              <div>
+              <dl>
                 <dt>{t(`${base}.pricing.title`)}</dt>
                 <dd>{t(`${base}.pricing.body`)}</dd>
-              </div>
+              </dl>
             </div>
-          </dl>
+          </div>
         </div>
 
         <aside id="contact" class="contact-form-card reveal">
@@ -130,12 +158,12 @@ const sizes = t.raw<string[]>(`${base}.form.sizes`);
           <p class="contact-form__note">{t(`${base}.form.note`)}</p>
           <form class="contact-form business-form" data-email={CONTACT_EMAILS.support}>
             <label class="contact-field">
-              <span>{t(`${base}.form.name`)}</span>
-              <input name="name" type="text" required autocomplete="name" />
-            </label>
-            <label class="contact-field">
               <span>{t(`${base}.form.email`)}</span>
               <input name="email" type="email" required autocomplete="email" />
+            </label>
+            <label class="contact-field">
+              <span>{t(`${base}.form.name`)}</span>
+              <input name="name" type="text" required autocomplete="name" />
             </label>
             <label class="contact-field">
               <span>{t(`${base}.form.company`)}</span>
@@ -167,6 +195,29 @@ const sizes = t.raw<string[]>(`${base}.form.sizes`);
   </main>
   <Footer t={t} lang={lang} path="/business" />
 </BaseLayout>
+<style>
+  .contact-fact dl { margin: 0; }
+  #pilot { scroll-margin-top: var(--cog-space-800); }
+  .pilot-terms { display: grid; justify-items: start; gap: var(--cog-space-150); }
+  .pilot-terms p { margin: 0; line-height: var(--cog-lh-body); }
+  .business-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: var(--cog-space-250);
+    gap: var(--cog-space-100) var(--cog-space-250);
+  }
+  .business-actions .roadmap-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cog-space-050);
+    min-height: var(--cog-space-500);
+    font-size: var(--cog-fs-label);
+  }
+  @media (max-width: 40rem) {
+    .business-actions .btn { width: 100%; }
+  }
+</style>
 
 <script>
   // The site is static, so "send" composes the message in the visitor's own

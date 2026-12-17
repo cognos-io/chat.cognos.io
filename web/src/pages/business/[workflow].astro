@@ -1,0 +1,9 @@
+---
+import WorkflowPage from '../../components/WorkflowPage.astro';
+import { workflows } from '../../lib/workflows';
+
+export function getStaticPaths() {
+  return workflows.map(flow => ({ params: { workflow: flow.slug }, props: { flow } }));
+}
+---
+<WorkflowPage lang="en" flow={Astro.props.flow} />

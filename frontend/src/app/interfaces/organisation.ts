@@ -25,7 +25,15 @@ export type OrgPrivacyTierCeiling = '' | 'ch_only' | 'eu' | 'global';
  * are visible to every member (read-only for role 'member'; editable via
  * PATCH /orgs/{id}/policies for Owner/Admin).
  */
-export interface OrganisationRecord {
+export interface DispatchPolicy {
+  policy_revision?: number;
+  policy_routes?: string[] | null;
+  policy_contract?: boolean;
+  policy_review?: boolean;
+  policy_rules?: boolean;
+}
+export interface OrganisationRecord extends DispatchPolicy {
+  rule_envelope?: string;
   id: string;
   name: string;
   role: OrgRole;
@@ -42,7 +50,9 @@ export interface OrganisationRecord {
  * OrgPolicyUpdateRequest is the PATCH /api/v1/orgs/{id}/policies body —
  * partial: only the fields present are changed (Owner/Admin only).
  */
-export interface OrgPolicyUpdateRequest {
+export interface OrgPolicyUpdateRequest extends DispatchPolicy {
+  confirm_block?: boolean;
+  rule_boxes?: Record<string, string>;
   policy_privacy_tier?: OrgPrivacyTierCeiling;
   policy_retention_days?: number;
   policy_mfa_required?: boolean;
@@ -82,6 +92,7 @@ export type OrgPlanState = 'business' | 'inactive';
 
 /** OrgBillingRecord is GET /api/v1/orgs/{id}/billing (Owner/Admin only). */
 export interface OrgBillingRecord {
+  monthly_cents?: number;
   checkout_enabled?: boolean;
   collection_paused?: boolean;
   plan_type: OrgPlanState;

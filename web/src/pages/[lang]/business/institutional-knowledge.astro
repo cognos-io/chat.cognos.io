@@ -1,0 +1,12 @@
+---
+import ContinuityPage from '../../../components/ContinuityPage.astro';
+import { nonDefaultLocales, type Lang } from '../../../i18n/ui';
+
+export function getStaticPaths() {
+  return nonDefaultLocales.map((lang) => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params as { lang: Lang };
+---
+
+<ContinuityPage lang={lang} />

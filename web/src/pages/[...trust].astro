@@ -4,6 +4,7 @@ import {locales,localizedPath,useTranslations,type Lang} from '../i18n/ui';
 import {comparisons,trustPage,trustPaths} from '../lib/trust-pages';
 import {signUpUrl} from '../config';
 import TextPage from '../components/TextPage.astro';
+import EntryAction from '../components/EntryAction.astro';
 import Icon from '../components/Icon.astro';
 
 export function getStaticPaths(){
@@ -19,7 +20,10 @@ const page=trustPage(path,t);
 const comparison=path.startsWith('/compare/');
 const notice=path==='/trust'||path==='/impressum'||path==='/data-processing';
 const dated=comparison||path==='/data-processing';
-const eyebrow=notice?t('footer.company.heading'):comparison?t('trust.privacy'):page.title;
+const eyebrow = notice ? t('footer.company.heading')
+  : comparison ? t('trust.privacy')
+  : path === '/encrypted-ai-chat' ? t('trust.encrypted')
+  : t('features.items.2.pills.2');
 const tabs=comparison?Object.entries(comparisons).map(([id,label])=>({
   label,href:localizedPath(lang,'/compare/'+id),current:path==='/compare/'+id
 })):undefined;
@@ -29,6 +33,7 @@ const tabs=comparison?Object.entries(comparisons).map(([id,label])=>({
   navLabel={eyebrow} tocLabel={t('pages.tocLabel')} tabs={tabs}
   updatedLabel={dated?t('trust.data.updated'):undefined} updatedValue={dated?'2026-12-16':undefined}
   asideItems={page.sections.map(({title,policy},i)=>({label:title,href:policy?'#'+policy:'#section-'+(i+1)}))}>
+  <Fragment slot="hero-action">{!notice && <EntryAction t={t} />}</Fragment>
   {page.sections.map(({title,body,links,policy,levels},i)=>(
     <section id={policy || 'section-'+(i+1)}>
       <h2><span class="text-page__section-number">{i+1}</span>{title}</h2>

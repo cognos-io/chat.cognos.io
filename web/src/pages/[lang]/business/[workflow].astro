@@ -1,0 +1,13 @@
+---
+import WorkflowPage from '../../../components/WorkflowPage.astro';
+import { nonDefaultLocales } from '../../../i18n/ui';
+import { workflows } from '../../../lib/workflows';
+
+export function getStaticPaths() {
+  return nonDefaultLocales.flatMap(lang => workflows.map(flow => ({
+    params: { lang, workflow: flow.slug },
+    props: { lang, flow },
+  })));
+}
+---
+<WorkflowPage lang={Astro.props.lang} flow={Astro.props.flow} />

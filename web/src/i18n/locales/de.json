@@ -17,19 +17,28 @@
   },
   "hero": {
     "title": "KI für deine vertrauliche Arbeit.",
-    "lead": "Prüfe einen Vertrag oder überdenke deine Preise. Wähle aus mehreren KI-Modellen. Deine gespeicherten Chats sind verschlüsselt. Cognos kann sie nicht öffnen.",
+    "lead": "Prüfe, was die KI erhält. Dein Browser setzt verborgene Angaben wieder ein. Cognos kann deinen verschlüsselten Chatverlauf nicht lesen.",
     "case": "Eine Preisfrage",
     "question": "Sollen wir lea@example.com bei einer Verlängerung um zwei Jahre 15 % Rabatt anbieten?",
-    "answer": "Mit 15 % Rabatt bringen zwei Jahre so viel ein wie 20,4 Monate zum vollen Preis. Würde die Kundschaft ohnehin so lange bleiben?",
+    "answer": "Mit 15 % Rabatt entsprechen zwei Jahre 20,4 Monaten zum vollen Preis. Würde die Kundin so lange bleiben?",
     "draft": "Dein Entwurf",
     "provider": "Was die KI sieht",
     "saved": "Dein gespeicherter Chat",
-    "masked": "Dein Browser ersetzt die E-Mail-Adresse durch einen Code. Rabatt und Laufzeit bleiben sichtbar. Prüfe, ob etwas übersehen wurde.",
+    "masked": "Die KI erhält einen Code statt der E-Mail-Adresse.",
     "visible": "Die ganze Frage geht an Cognos und den Modellanbieter. Gespeicherte Chats bleiben verschlüsselt.",
     "protect": "E-Mail-Adresse vor der KI verbergen",
     "amount": "Die KI kann die 15 % verwenden. Du kannst die Zahl vorher entfernen.",
     "example": "Fiktives Beispiel. Es wird nichts gesendet.",
-    "ctaPrimary": "Konto erstellen"
+    "ctaPrimary": "Konto erstellen",
+    "hideRate": "15 % verbergen",
+    "showRate": "15 % zeigen",
+    "noRate": "Beides ist verborgen. Die KI kann Fragen vorschlagen, aber den Rabatt nicht berechnen.",
+    "trial": "Keine Karte nötig. Bestätige deine E-Mail fürs Testguthaben.",
+    "scope": "Cognos (Deutschland) und der Anbieter verarbeiten sichtbaren Text, auch frühere Nachrichten. Wähle bei der Prüfung «Nur dieser Entwurf», um sie für diese Antwort wegzulassen.",
+    "temporary": "Mit «Temporärer Chat» bleibt der Chat aus dem Verlauf. Cognos und der KI-Anbieter verarbeiten den sichtbaren Text trotzdem.",
+    "email": "E-Mail-Adresse",
+    "discount": "Rabatt",
+    "exact": "Was wird an wen gesendet?"
   },
   "how": {
     "title": "So funktioniert's",
@@ -40,13 +49,16 @@
       },
       {
         "title": "Beim Fragen",
-        "body": "Cognos und der Anbieter verarbeiten den sichtbaren Text für die Antwort. Frühere Nachrichten und Antworten können mitgesendet werden."
+        "body": "Wähle vor dem Senden «Prüfen». Fragt ein Kunde später nach, findest du unter «Infos zur gesendeten Nachricht» den erfassten Text und Anbieter. Frühere Nachrichten und Dateiinhalte fehlen dort."
       },
       {
         "title": "Beim Speichern",
-        "body": "Dein Browser öffnet den gespeicherten Chat. Auch ohne Schwärzung behält Cognos keine lesbare Kopie."
+        "body": "Gespeicherte Chats sind verschlüsselt. Mit «Temporärer Chat» bleibt der Chat aus dem Verlauf. Cognos und der KI-Anbieter verarbeiten den sichtbaren Text trotzdem."
       }
-    ]
+    ],
+    "files": "PDFs, Fotos und Scans",
+    "fileText": "Ist die Schwärzung aktiv, siehst du unter «Prüfen» vor dem Senden den erkannten Text. Bei gescannten PDFs versucht dein Browser, englischen Text zu lesen. Prüfe das Ergebnis. Ohne Schwärzung kann das Modell das Original-PDF erhalten.",
+    "fileImage": "Fotos und als Bild gesendete Scans können private Angaben zeigen. Schneide sie vorher weg."
   },
   "redaction": {
     "eyebrow": "Deine Daten bleiben verborgen",
@@ -148,7 +160,7 @@
   "features": {
     "eyebrow": "Das bekommst du",
     "title": "Behalte die Kontrolle über deine Chats.",
-    "lead": "Hol eine zweite Meinung ein, ohne neu anzufangen. Bestimme, in welchen Regionen deine KI-Modelle laufen dürfen. Dein Chatverlauf bleibt verschlüsselt.",
+    "lead": "Beim Wechsel zu einem anderen Dienst kopierst du vertrauliche Angaben oft erneut. Probiere hier ein zweites Modell aus und prüfe, welche früheren Nachrichten es erhält.",
     "items": [
       {
         "title": "Nichts Lesbares bleibt zurück",
@@ -182,7 +194,7 @@
     "titleLine1": "Bezahl für die KI.",
     "titleLine2": "Die Privatsphäre gibt's gratis.",
     "lead": "Gespeicherte Chats sind in jedem Abo verschlüsselt. Beim Jahresabo zahlst du für zehn Monate.",
-    "vatNote": "Dein Guthaben gilt jeweils für einen Monat. Mehrverbrauch rechnen wir monatlich ab. Im Jahresabo ziehen wir Monatsbeträge unter 2 € erst bei Verlängerung oder Vertragsende ein. Unter Abrechnung kannst du ein Ausgabenlimit setzen. Preise ohne MwSt.",
+    "vatNote": "Dein Guthaben gilt jeweils für einen Monat. Mehrverbrauch rechnen wir monatlich ab. Im Jahresabo ziehen wir Monatsbeträge unter 2 € erst bei Verlängerung oder Vertragsende ein. Preise ohne MwSt.",
     "roadmap": "Zwei Plätze teilen sich 40 €. Bei 47 € Nutzung beträgt die Monatsrechnung 117 € vor MwSt. ",
     "roadmapLink": "Eine Organisation, eine Rechnung",
     "roadmapAfter": "",
@@ -221,27 +233,28 @@
         "annual": "pro Jahr · pro Platz"
       }
     },
-    "cta": "Gratis testen"
+    "cta": "Gratis testen",
+    "cap": "Setze das Limit unter Abrechnung auf 0 €, um Mehrkosten zu vermeiden. Jedes Limit deaktiviert die Websuche und die Bilderstellung."
   },
   "security": {
     "eyebrow": "Die Kurzfassung",
-    "title": "Du behältst die Kontrolle.",
-    "lead": "Deine Arbeit bleibt verschlüsselt gespeichert.",
+    "title": "Wer kann deine Chats lesen?",
+    "lead": "Bei einer Anfrage verarbeiten Cognos in Deutschland und der gewählte Anbieter den sichtbaren Text. Du kannst ein Modell mit Standort Schweiz wählen. Gespeicherte Chats bleiben verschlüsselt in Europa.",
     "items": [
       {
-        "title": "Verschlüsselt gespeichert",
+        "title": "Kann Cognos meine gespeicherten Chats lesen?",
         "body": "Dein Browser öffnet den gespeicherten Chat. Auch ohne Schwärzung behält Cognos keine lesbare Kopie."
       },
       {
-        "title": "Modellanbieter und Speicherung",
+        "title": "Kann der KI-Anbieter meine Nachricht speichern?",
         "body": "Cognos nutzt deine Chats nicht für KI-Training. Für Training und Aufbewahrung gelten die Bedingungen des gewählten Anbieters."
       },
       {
-        "title": "Wo deine Chats gespeichert sind",
+        "title": "Wo werden meine Chats gespeichert?",
         "body": "Cognos betreibt den Hauptdienst in Deutschland und speichert verschlüsselte Chats in Europa. Die Wahl der KI-Region ändert den Speicherort nicht."
       },
       {
-        "title": "Post-Quanten-Schutz für gespeicherte Chats",
+        "title": "Was schützt die Post-Quanten-Verschlüsselung?",
         "body": "Wir kombinieren zwei Verfahren, um die Schlüssel deiner gespeicherten Chats zu schützen. Eines davon soll Angriffen künftiger Quantencomputer standhalten. Das schützt die gespeicherten Daten. Die KI verarbeitet weiterhin den gesendeten Text."
       }
     ]
@@ -1399,8 +1412,8 @@
       "metaTitle": "Cognos für Unternehmen - private KI bei der Arbeit",
       "metaDescription": "Prüfe einen Vertrag oder überdenke deine Preise. Wähle aus mehreren KI-Modellen. Deine gespeicherten Chats sind verschlüsselt. Cognos kann sie nicht öffnen.",
       "eyebrow": "Cognos für Unternehmen",
-      "title": "Privater KI-Chat für die Arbeit",
-      "lead": "Prüfe einen Vertrag oder überdenke deine Preise. Wähle aus mehreren KI-Modellen. Deine gespeicherten Chats sind verschlüsselt. Cognos kann sie nicht öffnen.",
+      "title": "Ein KI-Arbeitsbereich für dein Team",
+      "lead": "Sichert Entscheidungen in gemeinsamen Projekten. Viewer lesen mit, Editoren antworten und Admins verwalten den Zugriff. Deine persönlichen Chats bleiben privat.",
       "who": {
         "eyebrow": "Für wen es ist",
         "title": "Gebaut für Arbeit, die von Vertraulichkeit lebt",
@@ -1436,7 +1449,8 @@
           "Bei aktiver Schwärzung prüft Cognos deinen Entwurf im Browser. Lies ihn vor dem Senden durch. Cognos kann Angaben übersehen.",
           "Wähle, wo das Modell läuft. Das ändert weder den Speicherort deiner Chats noch den Ort, an dem Cognos Anfragen verarbeitet.",
           "Cognos nutzt deine Chats nicht für KI-Training. Für Training und Aufbewahrung gelten die Bedingungen des gewählten Anbieters."
-        ]
+        ],
+        "study": "In einer Studie mit 606 Geschäftskunden hatten jene, die sich nach einem Datenleck stärker gefährdet fühlten, weniger Vertrauen und erwogen eher einen Lieferantenwechsel."
       },
       "pricing": {
         "title": "Einfacher Preis pro Person",
@@ -1448,8 +1462,8 @@
         "lead": "Business kostet 55 € pro Platz und Monat oder 550 € pro Jahr, ab einem Platz. Jeder Platz bringt monatlich 20 € gemeinsames Guthaben.",
         "points": [
           "Zwei Plätze teilen sich 40 €. Bei 47 € Nutzung beträgt die Monatsrechnung 117 € vor MwSt.",
-          "<b>Lade Leute selbst ein oder entferne sie</b> - ganz ohne IT-Projekt",
-          "<b>Admins sehen Nutzung und Kosten</b> - nie die Chats von irgendjemandem",
+          "<b>Jede Person wählt selbst</b> das Modell und ob sie jede Nachricht prüft. Projektrollen erzwingen diese Einstellungen nicht.",
+          "<b>Die Admin-Übersicht zeigt Nutzung und Kosten</b> ohne Nachrichteninhalte.",
           "<b>Die Arbeit bleibt bei der Firma</b> - Projekte gehören der Organisation, private Chats bleiben privat",
           "<b>Sauberer Austritt</b> - der Zugriff endet sofort, das eigene Konto bleibt unangetastet"
         ],
@@ -1464,7 +1478,7 @@
         "teamSize": "Teamgrösse",
         "sizes": ["1–5 Personen", "6–20 Personen", "21–50 Personen", "Mehr als 50"],
         "message": "Wofür würde dein Team es nutzen?",
-        "submit": "Mehr Informationen anfordern",
+        "submit": "E-Mail-Entwurf öffnen",
         "footnote": "Von deinem Postfach direkt zu uns · wird nie für Training verwendet"
       }
     },
@@ -2476,7 +2490,7 @@
             "heading": "Websuche prüfen",
             "blocks": [
               {
-                "p": "Die Websuche ist nur aktiv, wenn der Suchdienst für die Verarbeitung in Europa ohne Speicherung und Training zugelassen ist. Unter <b>Werkzeuge</b> kannst du sie ausschalten. Andere Modelle antworten ohne Suche."
+                "p": "Die Websuche ist standardmässig aus. Bei unterstützten Modellen kannst du sie unter <b>Werkzeuge</b> für eine Nachricht einschalten. Starte einen neuen Chat nur mit öffentlichen Angaben, damit frühere Details nicht in die Suchanfrage gelangen."
               },
               {
                 "figure": {
@@ -2500,7 +2514,7 @@
               {
                 "note": {
                   "variant": "info",
-                  "body": "Cognos und die gewählten Anbieter können die Anfrage beim Antworten lesen. KI-Anbieter speichern keine Kopie. Bei der Websuche kann auch ein Suchdienst eine Anfrage erhalten."
+                  "body": "Der Suchdienst kann die Suchanfrage speichern. Die Bedingungen für dein Modell findest du unter <a href=\"/trust\">Vertrauen und Datenschutz</a>."
                 }
               }
             ]
@@ -2732,12 +2746,12 @@
               {
                 "steps": [
                   {
-                    "title": "Öffne das Menü Werkzeuge",
-                    "body": "Öffne im Nachrichtenfeld <b>Werkzeuge</b> → <b>Anhänge</b>."
+                    "title": "Datei anhängen",
+                    "body": "Wähle die Büroklammer im Nachrichtenfeld."
                   },
                   {
                     "title": "Hochladen oder wiederverwenden",
-                    "body": "Wähle <b>Hochladen</b> für eine neue Datei oder <b>Aus Bibliothek</b>, um eine wiederzuverwenden. Nicht unterstützte Dateitypen werden abgewiesen statt halb hochgeladen."
+                    "body": "<b>Datei hochladen</b> / <b>Aus Bibliothek</b>"
                   }
                 ]
               },
@@ -4425,23 +4439,26 @@
       "title": "Bei privaten ChatGPT-Konten kannst du das Training ausschalten. Eine PIN kann einzelne Chats verbergen. Bei Business und Enterprise ist Training standardmässig aus. Berechtigte Organisationen können Schlüssel selbst verwalten.",
       "body": "In ChatGPT kann ein Browser für dich auf Websites handeln. Das ist praktisch, wenn du Aufgaben online erledigen lassen möchtest.",
       "task": "Eine Verlängerung aushandeln",
-      "example": "Eine PIN kann einen Chat auf einem geteilten Bildschirm verbergen. Aber wer kann das gespeicherte Angebot öffnen? In Cognos kannst du die E-Mail-Adresse ausblenden und den Rabatt für die Berechnung stehen lassen. Der Modellanbieter sieht den Rabatt."
+      "example": "Eine PIN kann einen Chat auf einem geteilten Bildschirm verbergen. Aber wer kann das gespeicherte Angebot öffnen? In Cognos kannst du die E-Mail-Adresse ausblenden und den Rabatt für die Berechnung stehen lassen. Der Modellanbieter sieht den Rabatt.",
+      "lead": "Vergleiche den Schutz gespeicherter Angebote. Bei Cognos kannst du die E-Mail-Adresse verbergen und den Rabatt für Berechnungen sichtbar lassen."
     },
     "claude": {
       "title": "Bei Claude entscheidest du, ob du zur Modellverbesserung beiträgst. Inkognito-Chats sind davon ausgenommen. Bei Geschäftskonten ist Training standardmässig aus. Manche Enterprise-Kunden können eigene Schlüssel verwalten.",
       "body": "Claude Cowork kann mit freigegebenen Ordnern arbeiten. Das kann bei vielen lokalen Dateien helfen.",
       "task": "Einen Vertrag prüfen",
-      "example": "Kopiere für die Prüfung einer Kündigungsfrist nur die entsprechende Klausel in einen neuen Cognos-Chat. Entferne bei Bedarf Namen und Referenzen. Das Modell kann die Klausel lesen, auch wenn der gespeicherte Chat verschlüsselt ist."
+      "example": "Kopiere für die Prüfung einer Kündigungsfrist nur die entsprechende Klausel in einen neuen Cognos-Chat. Entferne bei Bedarf Namen und Referenzen. Das Modell kann die Klausel lesen, auch wenn der gespeicherte Chat verschlüsselt ist.",
+      "lead": "Vergleiche den Umgang mit Verträgen. Bei Cognos prüfst du vor dem Senden die Klausel. Der gespeicherte Chat bleibt verschlüsselt."
     },
     "gemini": {
       "title": "Bei Gemini kannst du Verlauf und Modellverbesserung steuern. Verbundene Apps haben eigene Regeln. Bei berechtigten Workspace-Abos trainiert Google ohne Erlaubnis keine Modelle ausserhalb deiner Domain mit deinen Inhalten.",
       "body": "Gemini kann Informationen aus verbundenen Google-Apps nutzen. Das hilft bei der Arbeit mit Gmail oder Drive.",
       "task": "Eine Kundenanfrage beantworten",
-      "example": "Kopiere nur die Frage in Cognos, wenn du den restlichen Posteingang für dich behalten möchtest. Prüfe den Entwurf auf Namen und Bestellnummern. Der Anbieter sieht alle Angaben, die du stehen lässt. Für die Antwort musst du dein Postfach nicht verbinden."
+      "example": "Kopiere nur die Frage in Cognos, wenn du den restlichen Posteingang für dich behalten möchtest. Prüfe den Entwurf auf Namen und Bestellnummern. Der Anbieter sieht alle Angaben, die du stehen lässt. Für die Antwort musst du dein Postfach nicht verbinden.",
+      "lead": "Vergleiche den Umgang mit Kunden-E-Mails. Mit Cognos entwirfst du Antworten, ohne dein Postfach zu verbinden."
     },
     "vault": {
       "heading": "Behalte den Chat und den Schlüssel.",
-      "lead": "Mach dort weiter, wo du aufgehört hast. Dein Browser entschlüsselt gespeicherte Chats. Bei Cognos bleibt keine lesbare Kopie.",
+      "lead": "Dein Account-Schlüssel öffnet gespeicherte Chats im Browser. Eine Kopie der Datenbank allein würde deine Vertragsgespräche nicht offenlegen.",
       "sections": [
         {
           "title": "Wer kann einen gespeicherten KI-Chat öffnen?",
@@ -4466,8 +4483,8 @@
       ]
     },
     "multimodel": {
-      "heading": "Wechsle das Modell. Deine Arbeit bleibt hier.",
-      "lead": "Hol eine zweite Meinung ein, ohne neu anzufangen. Bestimme, in welchen Regionen deine KI-Modelle laufen dürfen. Dein Chatverlauf bleibt verschlüsselt.",
+      "heading": "Modell wechseln, im Chat bleiben",
+      "lead": "Lass ein zweites KI-Modell im selben Chat ein Angebot prüfen. Kontrolliere, welche früheren Nachrichten der neue Anbieter erhält.",
       "sections": [
         {
           "title": "Wie wechsle ich das KI-Modell, ohne neu anzufangen?",
@@ -4520,7 +4537,7 @@
     "limit": "Wir prüfen nur die Einstellungen für Text. Eine Löschung lässt sich so nicht belegen. Für Tools, Dateien und Bilder gelten eigene Regeln.",
     "caution": "Entferne für vertrauliche Aufgaben sensible Angaben oder wähle ein vollständig geprüftes Modell.",
     "direct": "Direkter Anbieter · siehe Bedingungen unten",
-    "lead": "Gespeicherte Chats sind verschlüsselt. Für die Antwort verarbeiten Cognos und die gewählten Dienste den sichtbaren Text. Prüfe, wer ihn erhält und was laut Anbieter gespeichert wird.",
+    "lead": "Gespeicherte Chats sind verschlüsselt. Cognos verarbeitet Anfragen in Deutschland, auch wenn du ein Modell mit Standort Schweiz wählst. Prüfe, wer den sichtbaren Text sonst noch erhält.",
     "routes": "Modell prüfen",
     "guide": "Wähle ein Modell und sieh nach, wer deine Texte verarbeitet. Wir holen Bestätigungen ein und zeigen dir, was wir für die beteiligten Anbieter belegen können.",
     "fail": "Aktuelle Prüfung nicht verfügbar. Die Einstellungen sind unbestätigt.",
@@ -4557,7 +4574,7 @@
   "evidence": {
     "contractual": "Vertraglich abgesichert",
     "policy": "Anbieterrichtlinie bestätigt",
-    "pending": "Bestätigung ausstehend",
+    "pending": "Löschung nach der Verarbeitung unbestätigt",
     "contractualDetail": "Wir haben die Einstellungen und Verträge aller beteiligten Anbieter geprüft. Sie schliessen die Aufbewahrung der Texte nach der Verarbeitung und die Nutzung fürs Training aus.",
     "policyDetail": "Die geprüften Richtlinien und Einstellungen sehen weder Aufbewahrung noch Training vor. Wir klären noch die vertragliche Abdeckung.",
     "pendingDetail": "Wir sammeln Nachweise für diese Anbieter. Unten findest du die verfügbaren Bedingungen.",
@@ -4572,5 +4589,148 @@
     "region": "Modellregion",
     "until": "Prüfung gültig bis",
     "policyReview": "Richtlinie geprüft"
+  },
+  "estimate": {
+    "title": "Wie viel Arbeit ist inbegriffen?",
+    "help": "Erledige fünf ähnliche Aufgaben mit einem Modell. Gib die gesamten Nutzungskosten aus der Abrechnung oder den Rückgang des Testguthabens ein. 25 Cent sind ein Beispiel. Längere Chats und andere Modelle können mehr kosten.",
+    "cents": "Kosten für fünf Aufgaben in Cent",
+    "seats": "Business-Plätze",
+    "result": "Geschätzte Anzahl ähnlicher Aufgaben pro Monat mit dem enthaltenen Guthaben",
+    "invalid": "Gib in beiden Feldern ganze Zahlen über null ein.",
+    "exampleLabel": "Was kostet Nacharbeit?",
+    "average": "Durchschnittliche Nutzungskosten pro Aufgabe",
+    "examples": {
+      "quotes": "Bei {{ volume }} Offerten und je {{ minutes }} fürs Umformulieren fallen monatlich {{ duration }} an. Bei {{ hourly }} pro Stunde entspricht das {{ cost }}.",
+      "translation": "Bei {{ volume }} E-Mails und je {{ minutes }} fürs Abtippen der Angaben fallen monatlich {{ duration }} an. Bei {{ hourly }} pro Stunde entspricht das {{ cost }}.",
+      "handover": "Bei {{ volume }} Schichtübergaben und je {{ minutes }} für Rückfragen fallen monatlich {{ duration }} an. Bei {{ hourly }} pro Stunde entspricht das {{ cost }}.",
+      "general": "Bei {{ volume }} Aufgaben und je {{ minutes }} Nacharbeit fallen monatlich {{ duration }} an. Bei {{ hourly }} pro Stunde entspricht das {{ cost }}."
+    },
+    "monthly": "Monatsbeispiel für Business",
+    "volume": "Aufgaben pro Monat",
+    "minutes": "Minuten Nacharbeit pro Aufgabe",
+    "hourly": "Personalkosten pro Stunde (€)",
+    "invalidWork": "Gib positive ganze Zahlen ein. Bei der Nacharbeit ist null möglich.",
+    "measure": "Miss die Zeit für fünf ähnliche Aufgaben mit und ohne Cognos, inklusive Kontrolle. Vergleiche den Unterschied mit der Monatsgebühr. MwSt. und Mehrverbrauch sind ausgeschlossen.",
+    "study": "In einer OECD-Umfrage meldeten 33 % der KMU, die generative KI nutzen, weniger Arbeitsaufwand und 12 % mehr.",
+    "cover": "Um die Monatsgebühr von {{ fee }} für {{ seats }} Business-Plätze zu decken, müsstest du pro Aufgabe {{ time }} sparen.",
+    "single": "Bei einer Aufgabe entsprechen {{ minutes }} Nacharbeit zu {{ hourly }} pro Stunde {{ cost }} an Personalkosten.",
+    "singleSeat": "Um die Monatsgebühr von {{ fee }} für einen Business-Platz zu decken, müsstest du pro Aufgabe {{ time }} sparen."
+  },
+  "workflows": {
+    "heading": "Cognos im Arbeitsalltag",
+    "example": "Beispiel",
+    "copy": "Anfrage kopieren",
+    "copied": "Kopiert",
+    "manual": "Markiere den Text und kopiere ihn von Hand.",
+    "processing": "Cognos verarbeitet den sichtbaren Text in Deutschland und leitet ihn an den gewählten KI-Anbieter weiter. Gespeicherte Chats sind verschlüsselt. Prüfe vor dem Einsatz von Kundendaten, wie lange der Anbieter Inhalte aufbewahrt.",
+    "quotes": {
+      "label": "Lieferantenofferten nachverhandeln",
+      "title": "Mit KI Offerten nachverhandeln und Margen schützen",
+      "description": "Formuliere mit Cognos eine Gegenofferte. Lass interne Margen weg und prüfe vor dem Senden, welche Preise die KI sieht.",
+      "heading": "Verhandeln, ohne die Marge zu zeigen",
+      "lead": "Lass die Marge in deiner Tabelle. Die KI formuliert ein Gegenangebot anhand der Bestellmenge und der Lieferbedingungen.",
+      "contextLabel": "Interne Notiz · weggelassen",
+      "context": "Zielmarge 18 %",
+      "promptLabel": "Deine Anfrage",
+      "prompt": "Bitte freundlich um einen tieferen Stückpreis für 500 Kartons, wenn wir alles in einer Lieferung abnehmen.",
+      "resultLabel": "Mögliche Antwort",
+      "result": "Können Sie uns für 500 Kartons einen besseren Stückpreis anbieten, wenn wir die gesamte Bestellung in einer Lieferung abnehmen?",
+      "questions": [
+        {
+          "question": "Wie halte ich interne Preise aus der Anfrage heraus?",
+          "answer": "Starte einen neuen Chat mit den Konditionen, die du teilen darfst. Wenn du eine Offerte einfügst, entferne Namen und markiere vertrauliche Beträge zum Schwärzen. Kontrolliere unter «Prüfen» jede Zeile. Die Erkennung kann Preise übersehen."
+        },
+        {
+          "question": "Kann die KI meine Marge mit geschwärzten Kosten berechnen?",
+          "answer": "Mit verborgenen Zahlen kann die KI nicht rechnen. Berechne die Marge in deiner Tabelle und nutze Cognos für den Text. Prüfe vor dem Weiterleiten, welche Angaben dein Browser wieder eingesetzt hat."
+        }
+      ],
+      "estimate": "Für wie viele Offertanfragen reicht mein Guthaben?",
+      "kicker": "Für den Einkauf"
+    },
+    "translation": {
+      "label": "Kundenmails übersetzen",
+      "title": "Kundenmails mit KI übersetzen und Kontaktdaten schützen",
+      "description": "Übersetze mit Cognos eine Abholanfrage. Prüfe den Text für die KI und kontrolliere vor dem Versand die wieder eingesetzten Kontaktdaten.",
+      "heading": "E-Mails ohne sichtbare Adresse übersetzen",
+      "lead": "Cognos ersetzt die E-Mail-Adresse vor dem Senden durch einen Code. Dein Browser setzt sie in der Übersetzung wieder ein.",
+      "contextLabel": "Text für die KI · vereinfacht",
+      "context": "Übersetze ins Englische. Bitte bestätigen Sie die Abholung am 14. Mai um 09:00 Uhr per E-Mail an [E-Mail-Adresse].",
+      "promptLabel": "Deine Anfrage",
+      "prompt": "Übersetze ins Englische. Bitte bestätigen Sie die Abholung am 14. Mai um 09:00 Uhr per E-Mail an lea@example.com.",
+      "resultLabel": "Englische Antwort in deinem Browser",
+      "result": "Please confirm collection on 14 May at 09:00 by email to lea@example.com.",
+      "questions": [
+        {
+          "question": "Welche Kundendaten sieht die KI?",
+          "answer": "Aktiviere die Schwärzung und füge nur den nötigen Absatz ein. Sieh unter «Prüfen» nach, ob ein Code die Adresse ersetzt. Schwärze Namen und Auftragsnummern selbst, falls sie noch sichtbar sind. Datum und Uhrzeit bleiben hier sichtbar."
+        },
+        {
+          "question": "Was prüfe ich vor dem Weiterleiten?",
+          "answer": "Wenn das Modell einen Code zurückgibt, setzt dein Browser die Originalangabe ein. Vergleiche vor allem Termine, Referenzen und Empfänger mit dem Original. Fehlt ein Code oder wurde er verändert, korrigiere die Antwort zuerst."
+        }
+      ],
+      "estimate": "Wie viele E-Mails kann ich übersetzen?",
+      "kicker": "Für den Kundendienst"
+    },
+    "handover": {
+      "label": "Schichtübergaben schreiben",
+      "title": "Schichtübergabe mit KI ohne frühere Kundenaufträge",
+      "description": "Erstelle mit Cognos eine Schichtübergabe. Prüfe den Kontext und schliesse frühere Aufträge mit «Nur dieser Entwurf» für die aktuelle Antwort aus.",
+      "heading": "Schichtübergabe ohne alte Aufträge",
+      "lead": "Wähle unter «Prüfen» «Nur dieser Entwurf», um frühere Aufträge für diese Antwort auszuschliessen. Prüfe die Frist und wer anrufen soll.",
+      "contextLabel": "Letzter Auftrag · ausgeschlossen",
+      "context": "07:00 · Kunde A, Auftrag 741",
+      "promptLabel": "Deine Anfrage",
+      "prompt": "Schreibe eine Schichtübergabe. Die Paletten sind verspätet. Sind sie um 16:00 Uhr noch nicht da, soll die Schichtleitung die Disposition anrufen.",
+      "resultLabel": "Für die nächste Schicht",
+      "result": "Paletten ausstehend. Die Schichtleitung prüft um 16:00 Uhr den Wareneingang und ruft die Disposition an, falls die Paletten noch fehlen.",
+      "questions": [
+        {
+          "question": "Wie lasse ich den letzten Auftrag weg?",
+          "answer": "Starte für einen anderen Kunden einen neuen Chat. Sieh unter «Prüfen» nach, was mitgeht. Falls früherer Kontext erscheint, wähle «Nur dieser Entwurf». Verlauf, Erinnerungen, Dateien und Projektanweisungen entfallen für diese Antwort. Anweisungen des Assistenten gelten weiterhin. Entferne alte Referenzen im Entwurf selbst."
+        },
+        {
+          "question": "Gilt das auch bei der nächsten Übergabe?",
+          "answer": "Spätere Antworten können den Verlauf wieder einbeziehen. Aktiviere «Jede Nachricht prüfen». Für Titel oder Zusammenfassungen kann das Modell die erste Nachricht beziehungsweise frühere Nachrichten separat erhalten."
+        }
+      ],
+      "estimate": "Für wie viele Übergaben in zwei Schichten reicht mein Guthaben?",
+      "kicker": "Für die Schichtleitung"
+    },
+    "provider": "Wer verarbeitet meine Anfrage?",
+    "cost": "Was kostet das?"
+  },
+  "pilot": {
+    "setup": "Team einrichten",
+    "short": "Auf Einladung · 3 Monate für {{ price }} pro Platz und Monat zzgl. MwSt.",
+    "title": "Teste Business mit deinem Team",
+    "teaser": "Kostenpflichtiger Business-Pilot auf Einladung. Spare drei Monate lang {{ discount }} % und zahle {{ price }} pro Platz und Monat zzgl. MwSt. Für bis zu drei Personen einschliesslich Inhaber.",
+    "request": "Pilot anfragen",
+    "team": "Arbeitet in gemeinsamen Projekten. Jeder Platz erhöht das gemeinsame Monatsguthaben um {{ pool }}. Ein Pilot pro neuem Unternehmen, monatlich abgerechnet. Der Jahrespreis gilt separat.",
+    "cap": "Das Limit für Zusatzkosten beträgt anfangs 0 €. Mit einem Limit bleiben Websuche und Bilderstellung aus. Wenn du es entfernst, gelten die üblichen Nutzungspreise.",
+    "end": "Der Pilot endet nach drei Monaten. Um für {{ standard }} pro Platz und Monat zzgl. MwSt. weiterzumachen, muss der Inhaber im dritten Monat in der Teamabrechnung zustimmen. Lesen und Exportieren bleiben sonst möglich."
+  },
+  "continuity": {
+    "label": "Entscheidungen bei Personalwechseln bewahren",
+    "title": "Wissen im Unternehmen behalten, wenn jemand geht",
+    "description": "Sichere die Arbeitsabläufe deines Teams mit gemeinsamen KI-Chats. Halte Lieferkonditionen in einem Cognos-Projekt fest. Persönliche Chats bleiben privat.",
+    "heading": "Alex geht. Wer kennt die Abmachung?",
+    "lead": "Halte Lieferbedingungen im gemeinsamen KI-Chat fest. Verlässt jemand den Einkauf, kann eine andere Person mit Zugriff die Verhandlung fortsetzen.",
+    "project": "Verpackung · Gemeinsames Projekt",
+    "originalLabel": "Alex · Freitag",
+    "original": "Der Lieferant bietet uns 500 Kartons für je 2 € an, aber nur bei einer einzigen Lieferung.",
+    "nextLabel": "Sam · Montag",
+    "next": "Können wir die Lieferung aufteilen? Formuliere eine Antwort anhand der Konditionen oben.",
+    "replyLabel": "Cognos · Entwurf",
+    "reply": "Wir haben 2 € pro Karton für eine einzige Lieferung vereinbart. Welcher Preis gilt bei zwei Lieferungen?",
+    "test": "Probiert die Übergabe zu zweit aus",
+    "exercise": "Lege ein Projekt mit einer fiktiven Bestellung an. Gib jemandem im Team Bearbeitungsrechte. Erkennt die Person die Bedingung und kann sie ohne Rückfrage eine Antwort entwerfen?",
+    "access": "Wer sieht den Chat?",
+    "roles": "Ein Admin erteilt Zugriff auf das Projekt. Mit Leserechten kannst du die Chats lesen, mit Bearbeitungsrechten auch antworten. Die Teammitgliedschaft allein gibt niemandem Zugriff auf deine persönlichen Chats.",
+    "leaving": "Wer aus der Organisation entfernt wird, verliert den Projektzugriff. Bereits erstellte Kopien lassen sich nicht zurückholen.",
+    "cta": "Zum Business-Pilotangebot",
+    "provider": "Sams Anfrage enthält die Nachricht von Alex. Cognos und der gewählte KI-Anbieter verarbeiten den sichtbaren Text.",
+    "kicker": "Für den Einkauf"
   }
 }

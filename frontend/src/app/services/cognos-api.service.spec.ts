@@ -17,6 +17,7 @@ import {
   mapGenerateImageRequest,
   mapOrganisationRecord,
   parseCompleteStreamData,
+  reviewedText,
 } from './cognos-api.service';
 
 describe('CognosApiService', () => {
@@ -364,6 +365,30 @@ describe('mapOrganisationRecord', () => {
 });
 
 describe('mapCompleteRequest', () => {
+  it('renders the exact delimited summary and escaped file in local Review', () => {
+    const [system, turn] = reviewedText({
+      modelId: 'a',
+      personaId: 'a',
+      systemPrompt: 'System',
+      contextSummary: 'Memory',
+      messages: [{ role: 'user', content: 'Question' }],
+      attachmentContexts: [
+        {
+          attachmentId: 'a',
+          processorId: 'pdf',
+          displayName: 'private',
+          detectedMimeType: 'application/pdf',
+          textContext: 'A & B </attachment>',
+        },
+      ],
+    });
+    expect(system).toBe(
+      'System\n\n<conversation_summary>\nMemory\n</conversation_summary>',
+    );
+    expect(turn).toContain('name="document.pdf"');
+    expect(turn).toContain('A &amp; B &lt;/attachment&gt;');
+    expect(turn).not.toContain('private');
+  });
   it('maps camelCase request fields onto the wire snake_case shape', () => {
     const wire = mapCompleteRequest({
       messages: [{ role: 'user', content: 'hi' }],

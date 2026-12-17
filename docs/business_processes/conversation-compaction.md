@@ -5,6 +5,14 @@ name: conversation-compaction
 
 # Conversation Compaction
 
+## Policy checks
+
+Automatic compaction stops when Review is required or mandatory business
+matching applies. A restricted route cannot send history unattended. The
+API repeats the dispatch decision for the parsing retry. Saving a manual
+encrypted summary makes no Model request. If that summary is later included
+in Review, its text goes through the same browser checks as other memory.
+
 Cognos compacts old context **in the background** so long Conversations keep working
 when the selected Model's context window fills up.
 

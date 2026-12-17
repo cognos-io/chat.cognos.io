@@ -84,6 +84,7 @@ func (p *Payments) Paused() bool          { return p != nil && p.paused }
 func (p *Payments) CheckoutEnabled() bool { return p != nil && !p.paused }
 
 type Purchase struct {
+	Pilot    bool     `json:"pilot,omitempty"`
 	Plan     PlanType `json:"plan"`
 	Interval string   `json:"interval"`
 	Seats    int64    `json:"seats"`
@@ -97,6 +98,7 @@ type Purchase struct {
 }
 
 type Terms struct {
+	Pilot    *PilotTerms `json:",omitempty"`
 	Plan     PlanType
 	Interval string
 	Seats    int64
@@ -106,6 +108,9 @@ type Terms struct {
 }
 
 type StatementData struct {
+	// Retain the separate full-price authorisation on the conversion order.
+	Conversion *PilotTerms `json:",omitempty"`
+	PilotQuote *PilotInfo  `json:",omitempty"`
 	// DeferredCents is this period's net excess earmarked for term end.
 	DeferredCents                                   int64
 	Terms                                           Terms
@@ -116,11 +121,12 @@ type StatementData struct {
 }
 
 type Preview struct {
-	ID       string `json:"id"`
-	Currency string `json:"currency"`
-	Net      int64  `json:"net"`
-	Tax      int64  `json:"tax"`
-	Gross    int64  `json:"gross"`
+	Pilot    *PilotInfo `json:"pilot,omitempty"`
+	ID       string     `json:"id"`
+	Currency string     `json:"currency"`
+	Net      int64      `json:"net"`
+	Tax      int64      `json:"tax"`
+	Gross    int64      `json:"gross"`
 }
 
 type contract struct {
@@ -183,6 +189,9 @@ func OpenObligations(app core.App, s string) bool {
 func isOrg(subject string) bool       { return strings.HasPrefix(subject, "org:") }
 func subjectID(subject string) string { _, id, _ := strings.Cut(subject, ":"); return id }
 func (t Terms) fee() int64 {
+	if t.Pilot != nil {
+		return t.Pilot.Unit * t.Seats
+	}
 	if t.Interval == "annual" {
 		return t.Plan.Offer().AnnualCents * t.Seats
 	}
@@ -225,6 +234,9 @@ func (p *Payments) Quote(ctx context.Context, subject string, in Purchase) (Prev
 	if p.paused {
 		return Preview{}, ErrPaused
 	}
+	if in.Pilot && (!isOrg(subject) || in.Interval != "monthly" || in.Seats > 3) {
+		return Preview{}, ErrInvalid
+	}
 	if in.Seats == 0 && !isOrg(subject) {
 		in.Seats = 1
 	}
@@ -263,11 +275,27 @@ func (p *Payments) Quote(ctx context.Context, subject string, in Purchase) (Prev
 	if err != nil {
 		return Preview{}, ErrConflict
 	}
+	if in.Pilot {
+		t.Pilot = pilotInvitation(p.app, subject, p.now().Unix())
+		if t.Pilot == nil {
+			return Preview{}, ErrConflict
+		}
+	}
 	kind := "first"
 	d := StatementData{Terms: t}
 	if c.Due > 0 {
 		var prev Terms
-		if json.Unmarshal([]byte(c.Terms), &prev) != nil || c.Cancel != 0 || prev.Interval != t.Interval || prev.fee() >= t.fee() || c.Due <= p.now().Unix() {
+		if json.Unmarshal([]byte(c.Terms), &prev) != nil || c.Cancel != 0 || prev.Interval != t.Interval || c.Due <= p.now().Unix() {
+			return Preview{}, ErrConflict
+		}
+		if prev.Pilot != nil {
+			if in.Seats > 3 || prev.Pilot.Renewal != nil {
+				return Preview{}, ErrConflict
+			}
+			t.Pilot = prev.Pilot
+			d.Terms = t
+		}
+		if prev.fee() >= t.fee() {
 			return Preview{}, ErrConflict
 		}
 		kind = "upgrade"
@@ -297,8 +325,9 @@ func (p *Payments) Quote(ctx context.Context, subject string, in Purchase) (Prev
 		return Preview{}, err
 	}
 	id, now := token(), p.now().Unix()
+	d.PilotQuote = pilotInfo(c, t, now)
 	err = exec(p.app, `INSERT INTO billing_orders(id,subject,kind,state,created,revision,quote) VALUES({:id},{:s},{:k},'quoted',{:now},{:r},{:q})`, dbx.Params{"id": id, "s": subject, "k": kind, "now": now, "r": c.Revision, "q": encode(d)})
-	return Preview{id, "EUR", d.Net, d.Tax, d.Gross}, err
+	return Preview{Pilot: d.PilotQuote, ID: id, Currency: "EUR", Net: d.Net, Tax: d.Tax, Gross: d.Gross}, err
 }
 
 func prorate(cents, left, total int64) int64 {
@@ -350,6 +379,12 @@ func (p *Payments) Checkout(ctx context.Context, subject, id string) (string, er
 	if err := p.app.RunInTransaction(func(tx core.App) error {
 		if err := checkCollection(tx, subject, d.Terms.Seats); err != nil {
 			return err
+		}
+		if o.Kind == "first" && d.Terms.Pilot != nil {
+			offer := pilotInvitation(tx, subject, now)
+			if offer == nil || offer.Invitation != d.Terms.Pilot.Invitation || offer.Unit != d.Terms.Pilot.Unit {
+				return ErrConflict
+			}
 		}
 		return exec(tx, `UPDATE billing_orders SET state='creating',started={:now},quote={:q} WHERE id={:id} AND state='quoted' AND revision=(SELECT revision FROM billing_contracts WHERE subject={:s})`, dbx.Params{"now": now, "id": id, "s": subject, "q": encode(d)})
 	}); err != nil {

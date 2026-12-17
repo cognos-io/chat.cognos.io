@@ -125,3 +125,15 @@ button:enabled:hover {
 [role='alert'] {
   color: var(--cog-danger-text);
 }
+
+.pilot {
+  display: grid;
+  gap: var(--cog-space-100);
+  padding: var(--cog-space-150);
+  background: var(--cog-app-bg);
+  border-radius: var(--cog-radius-md);
+  min-inline-size: 0;
+}
+.pilot summary {
+  font-weight: var(--cog-fw-semibold);
+}

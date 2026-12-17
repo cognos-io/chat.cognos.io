@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { of, throwError } from 'rxjs';
@@ -9,6 +10,7 @@ import { CognosToastService } from '@cognos/ui-angular';
 import { OrganisationRecord } from '@app/interfaces/organisation';
 import { CognosApiService } from '@app/services/cognos-api.service';
 import { ErrorService } from '@app/services/error.service';
+import { VaultService } from '@app/services/vault.service';
 
 import { OrgPoliciesComponent } from './org-policies.component';
 
@@ -26,6 +28,7 @@ function makeOrg(overrides: Partial<OrganisationRecord> = {}): OrganisationRecor
 }
 
 describe('OrgPoliciesComponent', () => {
+  const unlocked = signal(true);
   let fixture: ComponentFixture<OrgPoliciesComponent>;
   let component: OrgPoliciesComponent;
   let updateOrgPolicies: ReturnType<typeof vi.fn>;
@@ -38,6 +41,7 @@ describe('OrgPoliciesComponent', () => {
       providers: [
         { provide: CognosApiService, useValue: { updateOrgPolicies } },
         { provide: CognosToastService, useValue: { notify: toastNotify } },
+        { provide: VaultService, useValue: { isUnlocked: unlocked } },
         { provide: ErrorService, useValue: { alert: errorAlert } },
       ],
     }).compileComponents();
@@ -51,6 +55,7 @@ describe('OrgPoliciesComponent', () => {
   }
 
   beforeEach(() => {
+    unlocked.set(true);
     vi.clearAllMocks();
     updateOrgPolicies = vi.fn((_orgId: string, changes: object) =>
       of({ ...makeOrg(), ...changes }),
@@ -59,6 +64,18 @@ describe('OrgPoliciesComponent', () => {
     errorAlert = vi.fn();
   });
 
+  it('forgets draft rules and local samples on lock', async () => {
+    await render(makeOrg());
+    const input = fixture.nativeElement.querySelector(
+      'textarea',
+    ) as HTMLTextAreaElement;
+    input.value = 'Synthetic sample';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    unlocked.set(false);
+    fixture.detectChanges();
+    expect(input.value).toBe('');
+  });
   // ---- Role visibility ------------------------------------------------------
 
   it('shows the editable form with a save button for an owner', async () => {
@@ -235,12 +252,16 @@ describe('OrgPoliciesComponent', () => {
   it('warns before enabling the MFA requirement — it applies immediately', async () => {
     await render(makeOrg({ policy_mfa_required: false }));
 
-    expect(fixture.nativeElement.querySelector('cog-callout')).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('.org-policies__mfa cog-callout'),
+    ).toBeNull();
 
     component['mfa'].set(true);
     fixture.detectChanges();
 
-    const callout = fixture.nativeElement.querySelector('cog-callout');
+    const callout = fixture.nativeElement.querySelector(
+      '.org-policies__mfa cog-callout',
+    );
     expect(callout).not.toBeNull();
     expect(callout.textContent).toContain('as soon as you save');
   });
@@ -248,12 +269,16 @@ describe('OrgPoliciesComponent', () => {
   it('shows no warning when MFA is already required or being disabled', async () => {
     await render(makeOrg({ policy_mfa_required: true }));
 
-    expect(fixture.nativeElement.querySelector('cog-callout')).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('.org-policies__mfa cog-callout'),
+    ).toBeNull();
 
     component['mfa'].set(false);
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelector('cog-callout')).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('.org-policies__mfa cog-callout'),
+    ).toBeNull();
   });
 
   // ---- A11y ---------------------------------------------------------------------

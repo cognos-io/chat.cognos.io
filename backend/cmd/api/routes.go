@@ -165,6 +165,7 @@ func addPocketBaseRoutes(
 	// tell which binary is serving traffic — FE and API deploys can diverge.
 	e.Router.Bind(commitIdentityMiddleware())
 	e.Router.POST("/webhooks/mollie", handler.MollieWebhook(payments)).Bind(rateLimiterMiddleware(app))
+	e.Router.POST("/api/v1/orgs/{orgID}/billing/pilot-renewal", handler.Payments(app, payments, "pilot-renewal")).Bind(apis.RequireAuth(), rateLimiterMiddleware(app))
 	e.Router.POST("/api/v1/billing/downgrade", handler.Payments(app, payments, "downgrade")).Bind(apis.RequireAuth(), rateLimiterMiddleware(app))
 	for _, base := range []string{"/api/v1/billing", "/api/v1/orgs/{orgID}/billing"} {
 		for _, action := range []string{"quote", "checkout", "cancel", "resume", "repair", "refund-request", "retry", "cap"} {
@@ -496,7 +497,7 @@ func addPocketBaseRoutes(
 
 	e.Router.PATCH(
 		"/api/v1/orgs/{orgID}/policies",
-		handler.OrganisationPoliciesUpdate(app),
+		handler.OrganisationPoliciesUpdate(app, catalogueService),
 	).Bind(
 		apis.RequireAuth(),
 		rateLimiterMiddleware(app),

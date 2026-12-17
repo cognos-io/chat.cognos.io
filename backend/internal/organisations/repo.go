@@ -47,6 +47,7 @@ const MembershipsCollectionName = "org_memberships"
 
 // Organisation is the read-shape of a single organisations row.
 type Organisation struct {
+	Policy
 	ID      string
 	Name    string
 	OwnerID string
@@ -366,12 +367,12 @@ func (r *PocketBaseRepo) activeMembershipRecord(orgID, userID string) (*core.Rec
 
 func recordToOrganisation(record *core.Record) Organisation {
 	return Organisation{
-		ID:                  record.Id,
-		Name:                record.GetString("name"),
-		OwnerID:             record.GetString("owner"),
-		Created:             record.GetString("created"),
-		Updated:             record.GetString("updated"),
-		PolicyPrivacyTier:   record.GetString("policy_privacy_tier"),
+		ID:      record.Id,
+		Name:    record.GetString("name"),
+		OwnerID: record.GetString("owner"),
+		Created: record.GetString("created"),
+		Updated: record.GetString("updated"),
+		Policy:  ReadPolicy(record), PolicyPrivacyTier: record.GetString("policy_privacy_tier"),
 		PolicyRetentionDays: record.GetInt("policy_retention_days"),
 		PolicyMFARequired:   record.GetBool("policy_mfa_required"),
 	}
