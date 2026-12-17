@@ -237,6 +237,7 @@ export class RequestPreview implements OnDestroy {
       return;
     }
     if (
+      (approved.reviewed.payload.expires ?? Infinity) * 1000 <= Date.now() ||
       now !== before ||
       this.source.content !== fresh.content ||
       this.source.imageGeneration !== fresh.imageGeneration ||

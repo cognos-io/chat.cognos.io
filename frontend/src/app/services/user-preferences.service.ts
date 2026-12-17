@@ -656,6 +656,7 @@ export class UserPreferencesService {
     return this._api
       .createUserPreferences({
         data: Base64.fromUint8Array(encryptedData),
+        require_review: preferences.reviewEveryMessage,
       })
       .pipe(
         catchError((error) => {
@@ -675,6 +676,7 @@ export class UserPreferencesService {
     return this._api
       .updateUserPreferences(recordId, {
         data: Base64.fromUint8Array(encryptedData),
+        require_review: preferences.reviewEveryMessage,
       })
       .pipe(
         catchError((error) => {

@@ -298,6 +298,7 @@ export const buildCompletionMessageContext = (
   options?: {
     // chars-per-token heuristic; defaults to the long-standing conservative 2.
     charsPerToken?: number;
+    strict?: boolean;
     // record ids already represented by a compaction summary — skipped so they
     // are not sent raw alongside the summary (spec).
     excludeMessageIds?: ReadonlySet<string>;
@@ -327,6 +328,7 @@ export const buildCompletionMessageContext = (
       continue;
     }
     if (usedContextLength + content.length >= targetContextChars) {
+      if (options?.strict) throw new Error('Shorter scope required');
       break;
     }
 
@@ -1042,9 +1044,21 @@ export class MessageService {
   readonly usageNotice = signal<string | null>(null);
   private readonly _sendFailed = signal(false);
   readonly sendFailed = this._sendFailed.asReadonly();
-  readonly reviewEveryMessage = this._userPreferences.reviewEveryMessage;
+  readonly organisationPolicy = computed(() =>
+    this._projectService.policyFor?.(
+      this._conversationService.conversation()?.record.project,
+    ),
+  );
+  readonly reviewLocked = computed(() => {
+    const p = this.organisationPolicy();
+    return !!p?.policy_review || !!p?.policy_contract || p?.policy_routes != null;
+  });
+  readonly reviewEveryMessage = computed(
+    () => this.reviewLocked() || !!this._userPreferences.reviewEveryMessage?.(),
+  );
+  readonly policyDenied = signal(false);
   setReviewEveryMessage(value: boolean) {
-    this._userPreferences.setReviewEveryMessage(value);
+    if (!this.reviewLocked()) this._userPreferences.setReviewEveryMessage(value);
   }
   readonly reviewAction$ = new Subject<ReviewAction>();
   private readonly reviewedAction$ = new Subject<{
@@ -1520,7 +1534,7 @@ export class MessageService {
   }
 
   public regenerate(message: Message): void {
-    if (this._userPreferences.reviewEveryMessage?.()) {
+    if (this.reviewEveryMessage()) {
       const parent = this.state
         .activeBranch()
         .path.find((m) => m.record_id === message.parentMessageId);
@@ -1543,7 +1557,7 @@ export class MessageService {
   // sent as a new sibling of the original (same parent) and answered afresh,
   // leaving the original turn and its replies reachable via the branch switcher.
   public editMessage(message: Message, content: string, onApproved?: () => void): void {
-    if (this._userPreferences.reviewEveryMessage?.()) {
+    if (this.reviewEveryMessage()) {
       this.reviewAction$.next({
         kind: 'edit',
         onApproved,
@@ -2781,6 +2795,14 @@ export class MessageService {
   }
 
   private reportCompletionError(err: unknown): CompletionFailureHandling {
+    if (
+      err instanceof HttpErrorResponse &&
+      err.status === 403 &&
+      String(err.error?.message).includes('ORG_POLICY')
+    ) {
+      this.policyDenied.set(true);
+      return 'org_blocked';
+    }
     const handling = classifyCompletionFailure(err);
     switch (handling) {
       case 'usage':
@@ -2829,7 +2851,7 @@ export class MessageService {
     if (!request) {
       return;
     }
-    if (request.reviewed || this._userPreferences.reviewEveryMessage?.()) {
+    if (request.reviewed || this.reviewEveryMessage()) {
       const original = this.state
         .activeBranch()
         .path.find((m) => m.record_id === request.requestId);
@@ -3012,10 +3034,10 @@ export class MessageService {
       createdAt: new Date(),
       decryptedData: { owner_id: owner, content: request.content },
     };
-    const context = this.buildRequestContext([
-      latest,
-      ...(draftOnly ? [] : [...path].reverse()),
-    ]);
+    const context = this.buildRequestContext(
+      [latest, ...(draftOnly ? [] : [...path].reverse())],
+      true,
+    );
     if (!context.messages.length && request.content)
       throw new Error('Draft exceeds model context');
     const messages = context.messages.map((m, index) =>
@@ -3052,6 +3074,10 @@ export class MessageService {
           instructions,
         );
     const payload: CompleteRequest = {
+      routeId: model.routeId,
+      parentMessageId: action
+        ? action.original.parentMessageId
+        : version.path.at(-1)?.record_id,
       messages,
       modelId: model.id,
       personaId: persona.id,
@@ -3063,6 +3089,22 @@ export class MessageService {
       attachmentIds: request.attachmentIds,
       attachmentContexts: request.attachmentContexts,
     };
+    if (!raw.imageGeneration && model.routeId) {
+      if (!id && !version.temporary) payload.reviewedNew = true;
+      else {
+        const prepared = await firstValueFrom(
+          this._api.previewCompletion(
+            id,
+            payload,
+            action?.kind === 'regenerate' && !version.temporary,
+          ),
+        );
+        if (!prepared.confirmation) throw new Error('Missing confirmation');
+        payload.confirmation = prepared.confirmation;
+        payload.previewText = prepared.text;
+        payload.expires = prepared.expires;
+      }
+    }
     return {
       ...request,
       redactionEntries: entries,
@@ -3183,7 +3225,10 @@ export class MessageService {
   // of the branch, those messages are dropped from the raw context and the
   // summary is returned as contextSummary for the backend to fold into the
   // system prompt (spec).
-  private buildRequestContext(messagesNewestFirst: ReadonlyArray<Message>): {
+  private buildRequestContext(
+    messagesNewestFirst: ReadonlyArray<Message>,
+    strict = false,
+  ): {
     messages: Array<CompletionMessageRequest>;
     contextSummary?: string;
   } {
@@ -3215,7 +3260,7 @@ export class MessageService {
       model.inputContextLength,
       (id) => this._personaService.getPersona(id)()?.name,
       (id) => this._modelService.getModel(id)?.name,
-      { charsPerToken: model.approxCharsPerToken, excludeMessageIds },
+      { charsPerToken: model.approxCharsPerToken, excludeMessageIds, strict },
     );
     return {
       messages,
@@ -3268,6 +3313,7 @@ export class MessageService {
   // threshold. Non-blocking, at most one in flight per conversation, and never
   // for temporary, disappearing-message or project conversations (spec,).
   private maybeTriggerCompaction(conversationId: string): void {
+    if (this.reviewEveryMessage()) return;
     const conversation = this._conversationService.conversation();
     if (!conversation || conversation.record.id !== conversationId) {
       return;

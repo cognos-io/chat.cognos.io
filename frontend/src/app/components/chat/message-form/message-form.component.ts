@@ -803,6 +803,15 @@ interface RedactionPreviewGroup {
               <app-composer-tools></app-composer-tools>
             </ng-template>
           </ng-template>
+          @if (
+            messageService.policyDenied?.() ||
+            (messageService.organisationPolicy?.() && !modelService.selectedModel().id)
+          ) {
+            <p role="alert">{{ t('business.blocked') }}</p>
+          }
+          @if (messageService.reviewLocked?.()) {
+            <small>{{ t('business.locked') }} · {{ t('business.limits') }}</small>
+          }
           <ng-template #preview>
             <app-request-preview
               [compact]="isMobile()"
@@ -991,14 +1000,24 @@ interface RedactionPreviewGroup {
                 [size]="isMobile() ? 'lg' : 'md'"
                 appearance="primary"
                 icon="send"
-                [title]="t('chat.composer.send')"
+                [title]="
+                  t(
+                    messageService.reviewEveryMessage?.()
+                      ? 'review.open'
+                      : 'chat.composer.send'
+                  )
+                "
                 type="submit"
                 [disabled]="
                   messageForm.disabled || !messageForm.valid || !canSendMessage()
                 "
               >
                 <span class="message-form__send-label">{{
-                  t('chat.composer.send')
+                  t(
+                    messageService.reviewEveryMessage?.()
+                      ? 'review.open'
+                      : 'chat.composer.send'
+                  )
                 }}</span>
               </cog-button>
             }
@@ -1730,6 +1749,11 @@ export class MessageFormComponent {
   public readonly messageService = inject(MessageService);
   public readonly personaService = inject(PersonaService);
   public readonly modelService = inject(ModelService);
+  private readonly scopePicker = effect(() =>
+    this.modelService.conversationProject?.set(
+      this._conversationService.conversation()?.record.project,
+    ),
+  );
   public readonly billing = inject(BillingService);
   public readonly auth = inject(AuthService);
   private readonly _toast = inject(CognosToastService);

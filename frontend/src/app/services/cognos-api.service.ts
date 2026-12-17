@@ -100,6 +100,11 @@ export interface CompleteAttachmentContext {
 }
 
 export interface CompleteRequest {
+  routeId?: string;
+  confirmation?: string;
+  reviewedNew?: boolean;
+  previewText?: string[];
+  expires?: number;
   messages: CompletionMessageRequest[];
   modelId: string;
   personaId: string;
@@ -314,6 +319,8 @@ interface ApiModelsCatalogueResponse {
 }
 
 interface ApiCompleteRequest {
+  route_id?: string;
+  confirmation?: string;
   messages: CompletionMessageRequest[];
   model_id: string;
   persona_id: string;
@@ -771,10 +778,12 @@ export interface VaultSession {
 }
 
 interface ApiUserPreferencesCreateRequest {
+  require_review?: boolean;
   data: string;
 }
 
 interface ApiUserPreferencesUpdateRequest {
+  require_review?: boolean;
   data: string;
 }
 
@@ -796,6 +805,8 @@ interface ApiPersonasListResponse {
 // silently surface as `undefined` in CompleteResponse and the UI would
 // degrade without a test failure to catch it.
 export const mapCompleteRequest = (request: CompleteRequest): ApiCompleteRequest => ({
+  route_id: request.routeId,
+  confirmation: request.confirmation,
   messages: request.messages,
   model_id: request.modelId,
   persona_id: request.personaId,
@@ -1874,6 +1885,21 @@ export class CognosApiService {
     );
   }
 
+  previewCompletion(
+    id: string | undefined,
+    request: CompleteRequest,
+    regenerate: boolean,
+  ) {
+    const path = id
+      ? 'conversations/' + id + '/' + (regenerate ? 'regenerate' : 'complete')
+      : 'completions';
+    return this._http.post<{ confirmation: string; text: string[]; expires: number }>(
+      this._baseUrl + '/api/v1/' + path + '?preview=1',
+      mapCompleteRequest(request),
+      { headers: this.authHeaders() },
+    );
+  }
+
   completeConversationStream(
     conversationId: string,
     request: CompleteRequest,
@@ -2338,6 +2364,22 @@ export class CognosApiService {
               return headers;
             }, {});
 
+          const body = this.mapCompleteRequest(request);
+          if (request.reviewedNew && !body.confirmation) {
+            const preview = await fetch(url + '?preview=1', {
+              method: 'POST',
+              headers: { ...requestHeaders, 'Content-Type': 'application/json' },
+              body: JSON.stringify(body),
+              signal: controller.signal,
+            });
+            if (!preview.ok)
+              throw new HttpErrorResponse({
+                status: preview.status,
+                error: await preview.json(),
+              });
+            body.confirmation = (await preview.json()).confirmation;
+            if (!body.confirmation) throw new Error('Missing confirmation');
+          }
           const response = await fetch(url, {
             method: 'POST',
             headers: {
@@ -2345,7 +2387,7 @@ export class CognosApiService {
               Accept: 'text/event-stream',
               'Content-Type': 'application/json',
             },
-            body: JSON.stringify(this.mapCompleteRequest(request)),
+            body: JSON.stringify(body),
             signal: controller.signal,
           });
 

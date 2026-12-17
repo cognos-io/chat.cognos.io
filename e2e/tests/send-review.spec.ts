@@ -85,7 +85,7 @@ for (const width of [390, 1280]) {
       ).toBeVisible();
       expect(calls[0].messages.at(-1)?.content).toBe(first);
       await box.fill('When can we arrange a meeting?');
-      await page.getByRole('button', { name: 'Send', exact: true }).click();
+      await page.getByRole('button', { name: 'Review', exact: true }).click();
       await expect(modal).toContainText('£420');
       await expect(modal).toContainText('Mocked assistant reply');
       await expect(modal).not.toContainText('lea@example.com');
@@ -144,7 +144,7 @@ for (const width of [390, 1280]) {
       );
       await page.keyboard.press('Escape');
       await box.fill('Keep this draft');
-      await page.getByRole('button', { name: 'Send', exact: true }).click();
+      await page.getByRole('button', { name: 'Review', exact: true }).click();
       await expect(modal).toBeVisible();
       await modal.getByLabel('Review every message').uncheck();
       await modal.getByRole('button', { name: 'Edit', exact: true }).click();
@@ -266,4 +266,21 @@ test('hide a visible price from the composer before opening Review', async ({
   await expect(page.getByRole('button', { name: 'Hide 15 %' })).toBeVisible();
   await box.fill('What is the total?');
   await expect(page.getByRole('button', { name: 'Hide 15 %' })).toHaveCount(0);
+});
+
+test('required review replaces Send and Enter opens review without dispatch', async ({
+  page,
+}) => {
+  await provisionUnlockedAccount(page);
+  const box = composer(page);
+  await box.fill('Synthetic draft');
+  await page.getByRole('button', { name: 'Review', exact: true }).click();
+  const modal = page.getByRole('dialog', { name: 'Review before sending' });
+  await modal.getByLabel('Review every message').check();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Send', exact: true })).toHaveCount(0);
+  await box.press('Enter');
+  await expect(modal).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(box).toHaveValue('Synthetic draft');
 });

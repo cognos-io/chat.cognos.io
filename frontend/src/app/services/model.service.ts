@@ -201,11 +201,9 @@ export class ModelService {
 
   readonly cataloguePending = this.state.cataloguePending;
   readonly selectedModel = this.state.selectedModel;
+  readonly conversationProject = signal<string | undefined>(undefined);
   private scoped(models: Model[]) {
-    return applyPolicy(
-      models,
-      this._projects.policyFor?.(this._projects.selectedProject()?.record?.id),
-    );
+    return applyPolicy(models, this._projects.policyFor?.(this.conversationProject()));
   }
   readonly modelList = computed(() => this.scoped(this.state.modelList()));
   // Models the user may actually use (eligible for their privacy tier). Shared

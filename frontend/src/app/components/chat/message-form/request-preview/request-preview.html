@@ -4,8 +4,8 @@
     <cog-icon [name]="redactionEnabled() ? 'shield-check' : 'eye'" [size]="15" />
     {{ t(redactionEnabled() ? 'chat.preview.on' : 'chat.preview.off') }}</span
   >
-  } @if (!compact() || !disabled()) { @let history = !disabled() &&
-  service.messages().length > 0;
+  } @if (!service.reviewEveryMessage() && (!compact() || !disabled())) { @let history =
+  !disabled() && service.messages().length > 0;
   <button
     type="button"
     aria-haspopup="dialog"
@@ -100,7 +100,7 @@
           }
         </div>
         @if (p.contextSummary) {
-        <details>
+        <details open>
           <summary>{{ t('review.memory') }}</summary>
           <pre>{{ p.contextSummary }}</pre>
         </details>
@@ -121,7 +121,7 @@
         } @if (!p.contextSummary && !p.attachmentContexts?.length) {
         <small>{{ t('review.noExtra') }}</small>
         }
-        <details>
+        <details open>
           <summary>{{ t('review.previewDetails') }}</summary>
           @for (turn of p.messages; track $index) {
           <pre [attr.data-testid]="$last ? 'draft-text' : null">
@@ -133,7 +133,10 @@
           <pre>{{ p.systemPrompt }}</pre>
           }
         </details>
-        @if (prepared()?.imageGeneration) {
+        @if(p.previewText){<b>{{t('review.previewDetails')}}</b>@for(text of
+        p.previewText;track $index){
+        <pre>{{text}}</pre>
+        }} @if (prepared()?.imageGeneration) {
         <p>{{ t('review.image') }}</p>
         }
         <div class="route">
@@ -171,6 +174,8 @@
       </div>
       } @else if (failed()) {
       <p role="alert">{{ t('chat.preview.failed') }}</p>
+      <p role="alert">{{t('business.blocked')}}</p>
+      <button type="button" (click)="refresh(true)">{{t('review.only')}}</button>
       } @else {
       <p role="status">{{ t('chat.composer.attachments.redaction.checking') }}</p>
       }
@@ -202,6 +207,7 @@
           ><input
             type="checkbox"
             #always
+            [disabled]="service.reviewLocked?.()"
             [checked]="service.reviewEveryMessage()"
             (change)="service.setReviewEveryMessage(always.checked)"
           />{{ t('review.always') }}</label
