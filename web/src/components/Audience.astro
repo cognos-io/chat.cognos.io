@@ -3,6 +3,7 @@ import '@cognos/ui/usage-estimate.css';
 import { exampleCents, taskCount } from '@cognos/ui/usage-estimate';
 import { sampleAverage, scenarios, workExample } from '../lib/work-value';
 import type { Workflow } from '../lib/workflows';
+import { businessPilot } from '../lib/business-pilot';
 import Icon from './Icon.astro';
 import { signUpUrl } from '../config';
 import { localizedPath, type Lang, type Translator } from '../i18n/ui';
@@ -18,6 +19,7 @@ import { bcp47 } from '../i18n/config';
 const { t, lang } = Astro.props;
 const workflow = Astro.props.workflow ?? 'quotes';
 const business = offers.find(offer => offer.plan === 'business')!;
+const pilot = businessPilot(t, lang);
 const initialSeats = scenarios[workflow].seats;
 const formatter = new Intl.NumberFormat(bcp47[lang], {
   style: 'currency',
@@ -84,10 +86,15 @@ const euros = (cents: number) => formatter.format(cents / 100);
                   <li><Icon name="Check" size={18} /><span>{item}</span></li>
                 ))}
               </ul>
+              {plan === 'business' && (
+                <a class="pilot-link" href={localizedPath(lang, '/business') + '#pilot'}>
+                  {pilot.short}
+                </a>
+              )}
               <a class:list={['btn btn-lg price-cta', featured ? 'price-cta--featured' : 'btn-outline']}
                 href={signUpUrl(ref) + '&plan=' + plan}
                 data-track="cta_click" data-track-location={ref} data-track-target="signup">
-                {t('audience.cta')}
+                {plan === 'business' ? pilot.setup : t('audience.cta')}
               </a>
             </div>
           </div>
@@ -104,6 +111,14 @@ const euros = (cents: number) => formatter.format(cents / 100);
 </section>
 
 <style>
+  .pilot-link {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: var(--cog-space-025);
+    margin-block-end: var(--cog-space-150);
+    font-size: var(--cog-fs-body-sm);
+    line-height: var(--cog-lh-body);
+  }
   .work-value, .usage-estimate {
     margin-inline: auto;
     width: min(100%, 58ch);

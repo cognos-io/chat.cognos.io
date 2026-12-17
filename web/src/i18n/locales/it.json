@@ -4673,5 +4673,15 @@
       ],
       "estimate": "Quanti passaggi di consegne copre il piano per due turni?"
     }
+  },
+  "pilot": {
+    "setup": "Crea il tuo team",
+    "short": "Su invito · {{ price }} per posto al mese per 3 mesi, IVA esclusa",
+    "title": "Prova Business con il tuo team",
+    "teaser": "Progetto pilota Business a pagamento su invito. Risparmia il {{ discount }}% per tre mesi a {{ price }} per posto al mese, IVA esclusa. Fino a tre persone, proprietario incluso.",
+    "request": "Richiedi un invito",
+    "team": "Lavorate insieme nei progetti condivisi. Ogni posto aggiunge {{ pool }} al credito mensile comune. Un progetto pilota per nuova azienda, con fatturazione mensile. La tariffa annuale è separata.",
+    "cap": "Il limite di spesa extra iniziale è di 0 €. Qualsiasi limite disattiva la ricerca sul web e la generazione di immagini. Se lo rimuovi, si applicano le tariffe normali.",
+    "end": "Il progetto pilota termina dopo tre mesi. Per continuare a {{ standard }} per posto al mese più IVA, il proprietario deve confermare nella fatturazione del team durante il terzo mese. Altrimenti puoi comunque leggere ed esportare il lavoro."
   }
 }

@@ -4676,5 +4676,15 @@
       ],
       "estimate": "Quantas passagens de turno cobre o plano para duas equipas?"
     }
+  },
+  "pilot": {
+    "setup": "Criar a tua equipa",
+    "short": "Por convite · {{ price }} por lugar por mês durante 3 meses mais IVA",
+    "title": "Experimenta o Business com a tua equipa",
+    "teaser": "Piloto pago do Business por convite. Poupa {{ discount }} % durante três meses a {{ price }} por lugar por mês, mais IVA. Até três pessoas, incluindo o proprietário.",
+    "request": "Pedir convite",
+    "team": "Trabalhem em projetos partilhados. Cada lugar acrescenta {{ pool }} ao saldo mensal comum. Um piloto por nova empresa, com faturação mensal. O preço anual é separado.",
+    "cap": "O limite de despesas adicionais começa em 0 €. Qualquer limite desativa a pesquisa na Web e a geração de imagens. Se o retirares, aplicam-se as tarifas habituais.",
+    "end": "O piloto termina após três meses. Para continuar por {{ standard }} por lugar por mês mais IVA, o proprietário tem de confirmar na faturação da equipa durante o terceiro mês. Caso contrário, podes continuar a ler e exportar o teu trabalho."
   }
 }

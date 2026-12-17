@@ -4680,5 +4680,15 @@
       ],
       "estimate": "¿Cuántos partes cubre mi plan para dos turnos?"
     }
+  },
+  "pilot": {
+    "setup": "Crear tu equipo",
+    "short": "Por invitación · {{ price }} por plaza al mes durante 3 meses más IVA",
+    "title": "Prueba Business con tu equipo",
+    "teaser": "Piloto de pago de Business por invitación. Ahorra un {{ discount }} % durante tres meses a {{ price }} por plaza al mes, más IVA. Hasta tres personas, incluido el propietario.",
+    "request": "Solicitar una invitación",
+    "team": "Trabajad en proyectos compartidos. Cada plaza añade {{ pool }} al saldo mensual común. Un piloto por empresa nueva, con facturación mensual. La tarifa anual se aplica por separado.",
+    "cap": "El límite de gasto adicional empieza en 0 €. Con cualquier límite se desactivan la búsqueda web y la generación de imágenes. Si lo quitas, se aplican las tarifas habituales.",
+    "end": "El piloto termina a los tres meses. Para continuar a {{ standard }} por plaza al mes más IVA, el propietario debe confirmarlo en la facturación del equipo durante el tercer mes. Si no, aún podrás leer y exportar tu trabajo."
   }
 }

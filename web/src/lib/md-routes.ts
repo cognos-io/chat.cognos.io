@@ -3,6 +3,7 @@ import { COMPANY, CONTACT_EMAILS } from '../config';
 import { type Lang, bcp47 } from '../i18n/config';
 import { type Translator, useTranslations } from '../i18n/ui';
 import { authors, formatDate, postBySlug, postsByDate } from './blog';
+import { businessPilot } from './business-pilot';
 import { type DocsSection, docGroups, docSlugs } from './docs';
 import type { LegalSection } from './legal';
 import {
@@ -283,6 +284,13 @@ function pricing(t: Translator, lang: Lang, workflow?: Workflow['key']): string 
       inline(t(`${base}.title`), lang),
       joinParts([
         price,
+        plan === 'business'
+          ? '[' +
+            businessPilot(t, lang).teaser +
+            '](' +
+            absoluteUrl('/business', lang) +
+            '#pilot)'
+          : '',
         maybe(t, `${base}.tagline`) && inline(t(`${base}.tagline`), lang),
         bullets(t.raw<string[]>(`${base}.items`) ?? [], lang),
       ]),
@@ -472,8 +480,20 @@ const businessRoute: MdRoute = {
   description: (t) => t('pages.business.metaDescription'),
   body: (t, lang) => {
     const base = 'pages.business';
+    const pilot = businessPilot(t, lang);
     return joinParts([
       inline(t(base + '.lead'), lang),
+      mdSection(
+        2,
+        pilot.title,
+        joinParts([
+          pilot.teaser,
+          pilot.team,
+          pilot.cap,
+          pilot.end,
+          '[' + pilot.request + '](mailto:' + CONTACT_EMAILS.support + ')',
+        ]),
+      ),
       mdSection(
         2,
         t('workflows.heading'),

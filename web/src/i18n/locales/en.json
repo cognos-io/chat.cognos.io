@@ -5196,5 +5196,15 @@
       ],
       "estimate": "How many handovers could two shifts write?"
     }
+  },
+  "pilot": {
+    "setup": "Set up your team",
+    "short": "By invitation · {{ price }} per seat per month for 3 months, plus VAT",
+    "title": "Try Business with your team",
+    "teaser": "Paid Business pilot by invitation. Save {{ discount }}% for three months at {{ price }} per seat per month, plus VAT. Up to three people including the Owner.",
+    "request": "Request a pilot",
+    "team": "Work together in shared Projects. Each seat adds {{ pool }} to your monthly pool. One pilot per new business, billed monthly. Annual pricing is separate.",
+    "cap": "The monthly limit on extra spending starts at €0. Web search and image generation stay off while a cap is set. If you remove it, standard usage rates apply.",
+    "end": "The pilot stops after three months. To continue at {{ standard }} per seat per month plus VAT, the Owner must confirm in Team billing during month three. Otherwise you can still read and export your work."
   }
 }

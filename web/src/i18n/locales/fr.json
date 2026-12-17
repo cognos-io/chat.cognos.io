@@ -4677,5 +4677,15 @@
       ],
       "estimate": "Combien de relèves mon forfait couvre-t-il pour deux équipes ?"
     }
+  },
+  "pilot": {
+    "setup": "Créer votre équipe",
+    "short": "Sur invitation · {{ price }} par place et par mois pendant 3 mois hors TVA",
+    "title": "Essayez Business en équipe",
+    "teaser": "Pilote Business payant sur invitation. Économisez {{ discount }} % pendant trois mois à {{ price }} par place et par mois hors TVA. Jusqu’à trois personnes, propriétaire compris.",
+    "request": "Demander une invitation",
+    "team": "Travaillez dans des projets partagés. Chaque place ajoute {{ pool }} au budget mensuel commun. Un pilote par nouvelle entreprise, facturé au mois. Le tarif annuel est distinct.",
+    "cap": "Le plafond des frais supplémentaires est fixé à 0 € au départ. Tout plafond désactive la recherche web et la génération d’images. Si vous le retirez, le tarif habituel s’applique.",
+    "end": "Le pilote s’arrête après trois mois. Pour continuer à {{ standard }} par place et par mois hors TVA, le propriétaire doit confirmer dans la facturation de l’équipe au troisième mois. Sinon, la lecture et l’export restent possibles."
   }
 }

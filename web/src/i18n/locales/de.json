@@ -4674,5 +4674,15 @@
       ],
       "estimate": "Für wie viele Übergaben in zwei Schichten reicht mein Guthaben?"
     }
+  },
+  "pilot": {
+    "setup": "Team einrichten",
+    "short": "Auf Einladung · 3 Monate für {{ price }} pro Platz und Monat zzgl. MwSt.",
+    "title": "Teste Business mit deinem Team",
+    "teaser": "Kostenpflichtiger Business-Pilot auf Einladung. Spare drei Monate lang {{ discount }} % und zahle {{ price }} pro Platz und Monat zzgl. MwSt. Für bis zu drei Personen einschliesslich Inhaber.",
+    "request": "Pilot anfragen",
+    "team": "Arbeitet in gemeinsamen Projekten. Jeder Platz erhöht das gemeinsame Monatsguthaben um {{ pool }}. Ein Pilot pro neuem Unternehmen, monatlich abgerechnet. Der Jahrespreis gilt separat.",
+    "cap": "Das Limit für Zusatzkosten beträgt anfangs 0 €. Mit einem Limit bleiben Websuche und Bilderstellung aus. Wenn du es entfernst, gelten die üblichen Nutzungspreise.",
+    "end": "Der Pilot endet nach drei Monaten. Um für {{ standard }} pro Platz und Monat zzgl. MwSt. weiterzumachen, muss der Inhaber im dritten Monat in der Teamabrechnung zustimmen. Lesen und Exportieren bleiben sonst möglich."
   }
 }
