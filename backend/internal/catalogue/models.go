@@ -41,6 +41,7 @@ type Verification struct {
 }
 
 type Model struct {
+	Destination      string        `json:"-"`
 	Processors       []Processor   `json:"processors,omitempty"`
 	ContractRequired bool          `json:"contract_required,omitempty"`
 	Verification     *Verification `json:"verification,omitempty"`

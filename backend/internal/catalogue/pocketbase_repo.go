@@ -33,7 +33,7 @@ type tagRecord struct {
 	Category string
 }
 
-func (r *PocketBaseRepo) ActiveModels(_ context.Context) ([]Model, error) {
+func (r *PocketBaseRepo) ActiveModels(ctx context.Context) ([]Model, error) {
 	if r == nil || r.app == nil {
 		return nil, nil
 	}
@@ -48,14 +48,15 @@ func (r *PocketBaseRepo) ActiveModels(_ context.Context) ([]Model, error) {
 		return nil, err
 	}
 
-	records, err := r.app.FindAllRecords(
-		"ai_models",
-		dbx.HashExp{
-			"enabled":            true,
-			"whitelisted":        true,
-			"provider_available": true,
-		},
-	)
+	where := dbx.HashExp{
+		"enabled":            true,
+		"whitelisted":        true,
+		"provider_available": true,
+	}
+	if id, ok := ctx.Value(freshModelKey{}).(string); ok {
+		where["model_id"] = id
+	}
+	records, err := r.app.FindAllRecords("ai_models", where)
 	if err != nil {
 		return nil, err
 	}

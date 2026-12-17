@@ -9,7 +9,7 @@ import (
 
 // Expose an opaque destination binding, never the internal routing identifier.
 func (m Model) RouteID() string {
-	b, _ := json.Marshal([]string{"v1", m.ID, m.ProviderID, m.ProviderModelID, m.ModelHost, m.HostingCountry, m.HostingRegion, m.ImageGenerationTransport})
+	b, _ := json.Marshal([]string{"v1", m.Destination, m.ID, m.ProviderID, m.ProviderModelID, m.ModelHost, m.HostingCountry, m.HostingRegion, m.ImageGenerationTransport})
 	return fmt.Sprintf("%x", sha256.Sum256(b))
 }
 

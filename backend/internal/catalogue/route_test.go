@@ -14,7 +14,7 @@ func TestBoundRoute(t *testing.T) {
 		t.Fatal("refresh or expiry")
 	}
 	for _, mutate := range []func(*Model){
-		func(v *Model) { v.ProviderModelID = "new" }, func(v *Model) { v.ProviderID = "gateway" }, func(v *Model) { v.ModelHost = "changed" }, func(v *Model) { v.HostingCountry = "DE" }, func(v *Model) { v.HostingRegion = "eu" },
+		func(v *Model) { v.ProviderModelID = "new" }, func(v *Model) { v.ProviderID = "gateway" }, func(v *Model) { v.Destination = "changed" }, func(v *Model) { v.ModelHost = "changed" }, func(v *Model) { v.HostingCountry = "DE" }, func(v *Model) { v.HostingRegion = "eu" },
 	} {
 		v := m
 		mutate(&v)

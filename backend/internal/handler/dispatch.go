@@ -1,7 +1,8 @@
 package handler
 
 import (
-	"context"
+	"time"
+
 	"ganigeorgiev.com/pocketbase/pocketbase/apis"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/catalogue"
@@ -80,9 +81,20 @@ func dispatchPolicy(app core.App, service catalogue.Service, account, conversati
 	}
 	if governed || p.Review || p.Rules {
 		// Do not accept a cached approval across catalogue changes on another API instance.
-		service.Invalidate()
-		live, ok, err := service.GetModelByID(context.Background(), m.ID)
+		if p.Routes != nil && len(p.Routes) == 0 {
+			return d, denied
+		}
+		live, ok, err := catalogue.FreshModel(service, m.ID)
 		if err != nil || !ok || !live.IsActive || live.RouteID() != d.Route || live.PrivacyTier != m.PrivacyTier || (!op.image && !live.SupportsTextCompletion) {
+			return d, denied
+		}
+		if (live.ContractRequired || p.Contract) && !live.ContractCurrent(time.Now()) {
+			return d, denied
+		}
+		if op.search && !live.SupportsWebSearch {
+			return d, denied
+		}
+		if live.SupportsFileInput != m.SupportsFileInput || live.SupportsVision != m.SupportsVision {
 			return d, denied
 		}
 		m = live
