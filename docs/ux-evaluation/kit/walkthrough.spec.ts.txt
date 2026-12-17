@@ -1,0 +1,95 @@
+import {test,expect,type Page} from '@playwright/test';
+import {provisionUnlockedAccount,composer} from './persona-helpers';
+import fs from 'node:fs';
+const dir='/tmp/c35', site='http://127.0.0.1:19135', app=process.env.E2E_POCKETBASE_URL!;
+const viewport=(mobile:boolean)=>({width:mobile?390:1366,height:mobile?844:880});
+const delay=(n:number)=>new Promise(r=>setTimeout(r,n));
+async function snap(page:Page,path:string) {
+ await page.evaluate(()=>document.fonts.ready);await delay(290);
+ await page.screenshot({path:dir+'/shots/'+path+'.png',animations:'disabled'});
+}
+test('local evaluation evidence',async({browser,request})=>{
+ test.setTimeout(3600000);
+ const catalogue=await (await request.get('/api/v1/public/models?view=trust')).json();
+ for (const mobile of [true,false]){
+ const prefix=mobile?'m':'d';
+ const page=await browser.newPage({viewport:viewport(mobile),baseURL:app,ignoreHTTPSErrors:true, reducedMotion:'reduce'});
+ const shot=(id:string)=>snap(page,prefix+'-'+id);
+ await page.goto('/auth/register');await page.getByLabel('Email').waitFor();await shot('register');
+ await provisionUnlockedAccount(page);
+ const box=composer(page);
+ const btn=(name:string)=>page.getByRole('button',{name,exact:true});
+ await box.waitFor();await expect(btn('Send')).toBeVisible();await delay(550);await shot('start');
+ await box.fill('Ask lea@example.com to call +44 7700 900123 about the £420 invoice.');
+ await expect(page.locator('form mark')).toHaveCount(2);
+ await shot('draft');
+ if(mobile){await btn('Message options').click();await shot('options');await page.keyboard.press('Escape');}
+ await btn('Review').click();
+ const dialog=page.getByRole('dialog',{name:'Review before sending'});
+ await expect(dialog.getByTestId('draft-text')).toBeAttached();await shot('review');
+ await dialog.locator('app-provider-checks summary').click();
+ await dialog.getByRole('button',{name:'Download processing statement'}).scrollIntoViewIfNeeded();await shot('evidence');
+ await dialog.getByRole('button',{name:'Send',exact:true}).click();
+ await expect(page.getByText('Mocked assistant reply',{exact:true}).first()).toBeVisible();await shot('reply');
+ await box.fill('When can we arrange a meeting?');
+ await btn('Review').click(); await expect(dialog).toContainText('£420'); await shot('follow');
+ await dialog.getByRole('button',{name:'Just this draft'}).click();
+ await expect(dialog).not.toContainText('£420'); await shot('only');
+ await page.keyboard.press('Escape');
+ const turn=page.locator('cog-user-message').first();
+ if(mobile)await turn.getByRole('button',{name:'Message actions'}).click();else await turn.hover();
+ await btn('Sent message info').first().click();
+ await expect(page.getByRole('dialog',{name:'Sent message info'})).toContainText('£420');await shot('info');
+ await page.keyboard.press('Escape');await page.goto('/pricing');await page.getByRole('heading',{name:'Pro',exact:true}).waitFor();await shot('plans');
+ await page.close();
+ }
+ const sessions=new Map<string,Page>();
+ const start=async(id:string)=>{
+ const p=await browser.newPage({viewport:viewport(id.endsWith('m')),reducedMotion:'reduce',ignoreHTTPSErrors:true,baseURL:site});
+ await p.route('**/*',async route=>{
+ const u=new URL(route.request().url());
+ if (u.pathname==='/api/v1/public/models' && u.searchParams.get('view')==='trust')return route.fulfill({json:catalogue,headers:{'access-control-allow-origin':'*'}});
+ if (u.origin==='https://app.cognos.io'&&u.pathname==='/auth/register')return route.fulfill({status:302,headers:{location:app+'/auth/register'}});
+ if(![app,site].includes(u.origin))return route.abort();
+ return route.continue();
+ });
+ await p.goto(site);sessions.set(id,p);return p;
+ };
+ const handle=async(file:string)=>{
+ const {id,action}=JSON.parse(fs.readFileSync(dir+'/in/'+file,'utf8'));
+ fs.unlinkSync(dir+'/in/'+file);
+ const done=(data:object)=>{fs.writeFileSync(dir+'/out/'+file+'.tmp',JSON.stringify(data));fs.renameSync(dir+'/out/'+file+'.tmp',dir+'/out/'+file)};
+ try{
+ if(!/^[a-z0-9]+[md]$/.test(id))throw Error('id');
+ const page=sessions.get(id)??await start(id);
+ const [op,x,y]=action.split(' ');
+ let label='';
+ if(op==='exit'){await page.close();sessions.delete(id);return done({closed:true})}
+ if(op==='click'){
+ label=await page.evaluate(([x,y])=>{
+ const el=document.elementFromPoint(x,y)?.closest('a,button,summary,label,input,select');
+ return (el?.getAttribute('aria-label')||el?.textContent||'').trim().replace(/\s+/g,' ').slice(0,65);
+ },[+x,+y]);
+ await page.mouse.click(+x,+y);
+ }else if(op==='back')await page.goBack({timeout:4500}).catch(()=>{});
+ else if(op==='esc')await page.keyboard.press('Escape');
+ else if(op==='down'||op==='up')await page.mouse.wheel(0,(op==='down'?1:-1)*Math.round(page.viewportSize()!.height*.8));
+ else if(op==='end')await page.keyboard.press('End');
+ else if(op==='home')await page.goto(site);
+ await delay(340);
+ const key=id+'-'+file.split('.')[0];
+ await snap(page,key);
+ const data={action,label,path:new URL(page.url()).pathname+new URL(page.url()).hash,scroll:Math.round(await page.evaluate(()=>scrollY)),screen:dir+'/shots/'+key+'.png'};
+ fs.appendFileSync(dir+'/log/'+id+'.jsonl',JSON.stringify(data)+'\n');done(data)
+ }catch{done({error:'Could not show that screen. Try back or home.'})}
+ };
+ fs.writeFileSync(dir+'/ready','yes');
+ const pending=new Set<string>();
+ while(!fs.existsSync(dir+'/stop')){
+ for(const f of fs.readdirSync(dir+'/in').filter(f=>f.endsWith('.json'))){
+ if(!pending.has(f)){pending.add(f);void handle(f).finally(()=>pending.delete(f));}
+ }
+ await delay(75);
+ }
+ await Promise.all([...sessions.values()].map(p=>p.close()));
+});

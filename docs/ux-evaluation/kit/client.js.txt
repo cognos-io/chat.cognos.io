@@ -1,0 +1,17 @@
+async (op,data)=>{
+const id=load('id'),dir='/tmp/c35/';
+if(!/^[A-Za-z0-9]+[dm]$/.test(id))throw Error('Set id');
+const view=async p=>image((await tools.view_image({path:p})).image_url);
+if(op==='report'||op==='save'||op==='first'||op==='found'){
+ const f=dir+'results/'+id+'-'+op+'.json';
+ const r=await tools.exec_command({cmd:"set -C; cat > "+f+" <<'ENTRY'\n"+JSON.stringify(data)+"\nENTRY"});
+ if(r.exit_code)text(r.output);else text('Stored '+op);
+ if(op==='first')text((await tools.exec_command({cmd:'cat '+dir+id+'.txt'})).output);
+}else if(op==='see'){
+ for(const name of data.split(' ')) {text(name);await view(dir+'shots/'+name+'.png')}
+}else{
+ if(!/^(click \d+ \d+|down|up|home|end|back|start|exit|esc)$/.test(op))throw Error('Action?');
+ let r=await tools.exec_command({cmd:'node '+dir+'run.cjs '+id+' '+op,yield_time_ms:25000});if(r.exit_code){text(r.output);return}
+ let item=JSON.parse(r.output);if(item.screen){text([item.path,item.scroll,item.label]);await view(item.screen)}else text(item)
+}
+}
