@@ -824,11 +824,8 @@ func TestOrgCompletionRecordsOrgAttributedUsage(t *testing.T) {
 	scenario.Test(t)
 }
 
-// Access is participant-based; billing is scope-based. A member whose org
-// membership was revoked but who is still a Project participant continues to
-// bill the Organisation — never their own Account — until offboarding also
-// removes their participation.
-func TestOrgCompletionRevokedMembershipStillBillsOrg(t *testing.T) {
+// Surviving Project participation must never override revoked Organisation access.
+func TestOrgCompletionRevokedMembershipDeniesDispatch(t *testing.T) {
 	t.Parallel()
 
 	conversationID := "orgrevokedcv001"
@@ -837,15 +834,13 @@ func TestOrgCompletionRevokedMembershipStillBillsOrg(t *testing.T) {
 
 	gatewayClient := &gateway.MockClient{
 		CompleteFunc: func(context.Context, gateway.CompleteRequest) (gateway.CompleteResponse, error) {
-			return gateway.CompleteResponse{
-				Message: gateway.Message{Role: "assistant", Content: "still org billed"},
-				Usage:   gateway.Usage{InputTokens: 7, OutputTokens: 3, TotalTokens: 10},
-			}, nil
+			t.Fatal("revoked dispatch")
+			return gateway.CompleteResponse{}, nil
 		},
 	}
 
 	scenario := tests.ApiScenario{
-		Name:   "revoked org membership with surviving participation still bills the org",
+		Name:   "revoked org membership with surviving participation denies dispatch",
 		Method: http.MethodPost,
 		URL:    "/api/v1/conversations/" + conversationID + "/complete",
 		Body: strings.NewReader(`{
@@ -854,8 +849,7 @@ func TestOrgCompletionRevokedMembershipStillBillsOrg(t *testing.T) {
 			"system_prompt":"test persona prompt",
 			"messages":[{"role":"user","content":"hello there"}]
 		}`),
-		ExpectedStatus:  http.StatusOK,
-		ExpectedContent: []string{`"content":"still org billed"`},
+		ExpectedStatus: http.StatusNotFound,
 		TestAppFactory: func(t testing.TB) *tests.TestApp {
 			return setupTestAppWithHookParams(t, appHookParams{
 				GatewayClient:  gatewayClient,
@@ -886,21 +880,8 @@ func TestOrgCompletionRevokedMembershipStillBillsOrg(t *testing.T) {
 			seedProjectParticipant(t, app, "orgrevokedpj001", member.Id, "Editor")
 		},
 		AfterTestFunc: func(t testing.TB, app *tests.TestApp, _ *http.Response) {
-			member, err := app.FindAuthRecordByEmail("users", "test2@example.com")
-			if err != nil {
-				t.Fatalf("FindAuthRecordByEmail error = %v", err)
-			}
-
-			row, err := app.FindFirstRecordByFilter(
-				"balance_transactions",
-				"organisation = {:org}",
-				dbx.Params{"org": "orgrevoked00001"},
-			)
-			if err != nil {
-				t.Fatalf("no org-attributed balance_transactions row: %v", err)
-			}
-			if got := row.GetString("user_id"); got != member.Id {
-				t.Errorf("ledger user_id = %q, want the typing (revoked) member %q for audit", got, member.Id)
+			if rows, err := app.FindRecordsByFilter("balance_transactions", "organisation = {:org}", "", 1, 0, dbx.Params{"org": "orgrevoked00001"}); err != nil || len(rows) != 0 {
+				t.Fatal("unexpected ledger entry or lookup error")
 			}
 			if got := personalBalanceMicroRappen(t, app, "test2@example.com"); got != seedBalanceRappen*billing.MicroRappenPerRappen {
 				t.Fatalf("personal balance_microrappen = %d, want untouched %d", got, seedBalanceRappen*billing.MicroRappenPerRappen)

@@ -24,6 +24,7 @@ import {
   CognosToggleComponent,
 } from '@cognos/ui-angular';
 
+import { Model } from '@app/interfaces/model';
 import {
   OrgPolicyUpdateRequest,
   OrgPrivacyTierCeiling,
@@ -31,6 +32,7 @@ import {
 } from '@app/interfaces/organisation';
 import { CognosApiService } from '@app/services/cognos-api.service';
 import { ErrorService } from '@app/services/error.service';
+import { applyPolicy } from '@app/utils/policy';
 
 /** The selectable ceilings, in strictness order; '' means no ceiling. */
 const TIER_VALUES: readonly OrgPrivacyTierCeiling[] = ['', 'ch_only', 'eu', 'global'];
@@ -60,6 +62,94 @@ let nextMfaToggleId = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ng-container *transloco="let t">
+      <cog-card [heading]="t('processing.chain')">
+        <div class="team-card__fields">
+          @for (item of options; track item.key) {
+            <label
+              ><input
+                type="checkbox"
+                [disabled]="!editable()"
+                [checked]="item.value()"
+                (change)="item.value.set(!item.value())"
+              />
+              {{ t('business.' + item.key) }}
+              @if (item.initial() !== item.value()) {
+                ·
+                {{
+                  item.initial()
+                    ? t('team.policies.mfaRequired')
+                    : t('team.policies.mfaNotRequired')
+                }}
+                →
+                {{
+                  item.value()
+                    ? t('team.policies.mfaRequired')
+                    : t('team.policies.mfaNotRequired')
+                }}
+              }
+            </label>
+          }
+          <p>{{ t('business.limits') }}</p>
+          <p>{{ t('business.help') }}</p>
+          <strong role="status"
+            >{{ t('business.count') }} · {{ before() }} → {{ remaining() }}</strong
+          >
+          @for (m of models(); track m.id) {
+            <label class="destination" [for]="mfaToggleId + m.id">
+              @if (allow()) {
+                <input
+                  [id]="mfaToggleId + m.id"
+                  type="checkbox"
+                  [disabled]="!editable() || !m.routeId"
+                  [checked]="routes().includes(m.routeId ?? '')"
+                  (change)="toggleRoute(m.routeId!)"
+                />
+              }
+              <b>{{ m.displayName || m.name }}</b> ·
+              {{ m.providerName || m.providerId }} →
+              {{ m.modelHost || m.providerName || t('processing.unknownHost') }}
+              <br />{{ m.hostingCountry }} · {{ m.hostingRegion }} ·
+              {{ t('review.' + m.privacyTier) }} ·
+              {{
+                t(
+                  m.contractCurrent
+                    ? 'processing.contract'
+                    : m.verification?.status === 'checked' ||
+                        m.processors?.[0]?.policy_expires_at
+                      ? 'checks.checked'
+                      : 'checks.unknown'
+                )
+              }}
+              @for (p of m.processors; track $index) {
+                {{ p.name }} {{ p.expires_at || p.policy_expires_at }}
+              }
+              {{ m.verification?.expires_at }}
+              @if (
+                allow() &&
+                !!org().policy_routes?.includes(m.routeId ?? '') !==
+                  routes().includes(m.routeId ?? '')
+              ) {
+                <strong>{{ routes().includes(m.routeId ?? '') ? '+' : '−' }}</strong>
+              }
+            </label>
+          }
+          @if (editable() && remaining() === 0 && models().length) {
+            <label
+              ><input
+                type="checkbox"
+                [checked]="confirmBlock()"
+                (change)="confirmBlock.set(!confirmBlock())"
+              />
+              {{ t('business.block') }}</label
+            >
+          }
+          @if (stale()) {
+            <cog-button type="button" (click)="reload()">{{
+              t('business.reload')
+            }}</cog-button>
+          }
+        </div></cog-card
+      >
       @if (editable()) {
         <cog-card
           [heading]="t('team.policies.heading')"
@@ -150,6 +240,22 @@ let nextMfaToggleId = 0;
     </ng-container>
   `,
   styles: `
+    .destination {
+      overflow-wrap: anywhere;
+      padding: var(--cog-space-100);
+      font-size: var(--cog-fs-body-sm);
+      background: var(--cog-surface);
+      border-radius: var(--cog-radius-md);
+    }
+    .team-card__fields label {
+      cursor: pointer;
+      min-width: 0;
+      padding-block: var(--cog-space-100);
+    }
+    .team-card__fields p {
+      margin: 0;
+      color: var(--cog-text-subtle);
+    }
     .team-card__fields {
       display: grid;
       gap: var(--cog-space-200);
@@ -239,6 +345,57 @@ export class OrgPoliciesComponent {
   );
   protected readonly mfa = linkedSignal(() => this.org().policy_mfa_required);
 
+  protected readonly models = signal<Model[]>([]);
+  protected readonly allow = linkedSignal(() => this.org().policy_routes != null);
+  protected readonly routes = linkedSignal(() => this.org().policy_routes ?? []);
+  protected readonly contract = linkedSignal(() => !!this.org().policy_contract);
+  protected readonly review = linkedSignal(() => !!this.org().policy_review);
+  protected readonly options = [
+    {
+      key: 'allow',
+      value: this.allow,
+      initial: () => this.org().policy_routes != null,
+    },
+    {
+      key: 'contract',
+      value: this.contract,
+      initial: () => !!this.org().policy_contract,
+    },
+    { key: 'review', value: this.review, initial: () => !!this.org().policy_review },
+  ];
+  protected readonly stale = signal(false);
+  protected readonly before = computed(
+    () => applyPolicy(this.models(), this.org()).filter((m) => m.isEligible).length,
+  );
+  protected readonly remaining = computed(
+    () =>
+      applyPolicy(this.models(), {
+        policy_routes: this.allow() ? this.routes() : null,
+        policy_contract: this.contract(),
+        policy_privacy_tier: this.tier(),
+      }).filter((m) => m.isEligible).length,
+  );
+  protected readonly confirmBlock = linkedSignal(() => {
+    this._changes();
+    return false;
+  });
+  constructor() {
+    this._api
+      .getModels?.()
+      .pipe(takeUntilDestroyed())
+      .subscribe({
+        next: (r) => this.models.set(r.models.filter((m) => m.supportsTextCompletion)),
+        error: () => this.stale.set(true),
+      });
+  }
+  protected reload() {
+    window.location.reload();
+  }
+  protected toggleRoute(id: string) {
+    this.routes.update((rows) =>
+      rows.includes(id) ? rows.filter((x) => x !== id) : [...rows, id],
+    );
+  }
   protected readonly savePending = signal(false);
 
   /** Retention must be a whole number of days, 0 (= none) or more. */
@@ -269,11 +426,21 @@ export class OrgPoliciesComponent {
     if (this.mfa() !== org.policy_mfa_required) {
       changes.policy_mfa_required = this.mfa();
     }
+    if (this.review() !== !!org.policy_review) changes.policy_review = this.review();
+    if (this.contract() !== !!org.policy_contract)
+      changes.policy_contract = this.contract();
+    const routes = this.allow() ? this.routes() : null;
+    if (JSON.stringify(routes) !== JSON.stringify(org.policy_routes ?? null))
+      changes.policy_routes = routes;
     return changes;
   });
 
   protected canSave(): boolean {
-    return this.retentionValid() && Object.keys(this._changes()).length > 0;
+    return (
+      (!this.models().length || this.remaining() > 0 || this.confirmBlock()) &&
+      this.retentionValid() &&
+      Object.keys(this._changes()).length > 0
+    );
   }
 
   protected tierOptions(): { value: string; label: string }[] {
@@ -318,7 +485,15 @@ export class OrgPoliciesComponent {
     }
     this.savePending.set(true);
     this._api
-      .updateOrgPolicies(this.org().id, this._changes())
+      .updateOrgPolicies(this.org().id, {
+        ...this._changes(),
+        ...(this.org().policy_revision != null
+          ? {
+              policy_revision: this.org().policy_revision,
+              confirm_block: this.confirmBlock(),
+            }
+          : {}),
+      })
       .pipe(takeUntilDestroyed(this._destroyRef))
       .subscribe({
         next: (record) => {
@@ -331,6 +506,7 @@ export class OrgPoliciesComponent {
           this.updated.emit(record);
         },
         error: () => {
+          this.stale.set(true);
           this.savePending.set(false);
           this._errors.alert(this._transloco.translate('team.policies.saveError'));
         },

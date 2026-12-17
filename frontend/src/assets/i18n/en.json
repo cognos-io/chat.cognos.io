@@ -2295,5 +2295,17 @@
     "seats": "Business seats",
     "result": "Estimated similar tasks per month within the allowance",
     "invalid": "Enter positive whole numbers for both fields."
+  },
+  "business": {
+    "allow": "Only approved routes",
+    "contract": "Require contractual protection for text",
+    "review": "Require review before sending",
+    "locked": "Required by your organisation",
+    "block": "Confirm blocking all routes",
+    "count": "Eligible text routes",
+    "blocked": "Choose an allowed model or contact your admin. Reload to check for policy changes.",
+    "limits": "Route restrictions disable search, images and automatic summaries. Contract protection also excludes file context. File storage is separate.",
+    "help": "Confirmation cannot prove someone read the request. Review stops automatic titles and summaries. You cannot recall text already sent.",
+    "reload": "Reload policies"
   }
 }

@@ -2295,5 +2295,17 @@
     "seats": "Business-Plätze",
     "result": "Geschätzte Anzahl ähnlicher Aufgaben pro Monat mit dem enthaltenen Guthaben",
     "invalid": "Gib in beiden Feldern ganze Zahlen über null ein."
+  },
+  "business": {
+    "allow": "Nur genehmigte Routen",
+    "contract": "Vertraglichen Schutz für Text verlangen",
+    "review": "Prüfung vor dem Senden verlangen",
+    "locked": "Von deiner Organisation verlangt",
+    "block": "Alle Routen sperren bestätigen",
+    "count": "Zulässige Textrouten",
+    "blocked": "Wähle ein erlaubtes Modell oder kontaktiere deinen Admin. Lade die Seite für neue Regeln neu.",
+    "limits": "Routenregeln deaktivieren Suche, Bilder und automatische Zusammenfassungen. Vertragsschutz schliesst auch Dateiinhalte aus. Dateien werden separat gespeichert.",
+    "help": "Eine Bestätigung belegt keine Lektüre. Die Prüfung stoppt automatische Titel und Zusammenfassungen. Gesendeter Text lässt sich nicht zurückholen.",
+    "reload": "Regeln neu laden"
   }
 }

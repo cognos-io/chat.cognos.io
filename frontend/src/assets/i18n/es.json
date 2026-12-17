@@ -2295,5 +2295,17 @@
     "seats": "Plazas Business",
     "result": "Estimación de tareas similares cubiertas por el saldo mensual",
     "invalid": "Introduce dos números enteros mayores que cero."
+  },
+  "business": {
+    "allow": "Solo rutas aprobadas",
+    "contract": "Exigir protección contractual del texto",
+    "review": "Exigir revisión antes de enviar",
+    "locked": "Lo exige tu organización",
+    "block": "Confirmar el bloqueo de todas las rutas",
+    "count": "Rutas de texto permitidas",
+    "blocked": "Elige un modelo permitido o contacta con tu administrador. Recarga para ver los cambios.",
+    "limits": "Las restricciones desactivan la búsqueda, las imágenes y los resúmenes automáticos. La protección contractual también excluye el contenido de archivos. Se almacenan por separado.",
+    "help": "La confirmación no demuestra que se haya leído la solicitud. La revisión desactiva títulos y resúmenes automáticos. No puedes retirar texto enviado.",
+    "reload": "Recargar políticas"
   }
 }

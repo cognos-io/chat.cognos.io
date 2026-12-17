@@ -2295,5 +2295,17 @@
     "seats": "Lugares Business",
     "result": "Estimativa de tarefas semelhantes cobertas pelo saldo mensal",
     "invalid": "Introduz dois números inteiros superiores a zero."
+  },
+  "business": {
+    "allow": "Apenas rotas aprovadas",
+    "contract": "Exigir protecção contratual do texto",
+    "review": "Exigir revisão antes de enviar",
+    "locked": "Exigido pela tua organização",
+    "block": "Confirmar bloqueio de todas as rotas",
+    "count": "Rotas de texto permitidas",
+    "blocked": "Escolhe um modelo permitido ou contacta o administrador. Recarrega para veres as alterações.",
+    "limits": "As restrições desactivam a pesquisa, as imagens e os resumos automáticos. A protecção contratual também exclui o conteúdo dos ficheiros. O armazenamento é separado.",
+    "help": "A confirmação não prova a leitura. A revisão desactiva títulos e resumos automáticos. Não podes retirar texto enviado.",
+    "reload": "Recarregar políticas"
   }
 }

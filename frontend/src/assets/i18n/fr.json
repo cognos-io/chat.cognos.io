@@ -2295,5 +2295,17 @@
     "seats": "Places Business",
     "result": "Estimation du nombre de tâches similaires couvertes par le crédit mensuel",
     "invalid": "Saisissez deux nombres entiers supérieurs à zéro."
+  },
+  "business": {
+    "allow": "Uniquement les routes approuvées",
+    "contract": "Exiger une protection contractuelle du texte",
+    "review": "Exiger une vérification avant envoi",
+    "locked": "Exigé par votre organisation",
+    "block": "Confirmer le blocage de toutes les routes",
+    "count": "Routes de texte autorisées",
+    "blocked": "Choisissez un modèle autorisé ou contactez votre administrateur. Rechargez pour vérifier les règles.",
+    "limits": "Les restrictions désactivent la recherche, les images et les résumés automatiques. La protection contractuelle exclut aussi le contenu des fichiers. Leur stockage est distinct.",
+    "help": "La confirmation ne prouve pas la lecture. La vérification désactive les titres et résumés automatiques. Un texte envoyé ne peut plus être rappelé.",
+    "reload": "Recharger les règles"
   }
 }

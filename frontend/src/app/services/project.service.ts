@@ -172,6 +172,11 @@ export class ProjectService {
   readonly orderedProjects = this.state.orderedProjects;
   readonly adminProjects = this.state.adminProjects;
   readonly selectedProject = this.state.selectedProject;
+  policyFor(projectId?: string) {
+    const id = this.projects().find((p) => p.record.id === projectId)?.record
+      .organisation;
+    return id ? this._workspaces.memberships().find((org) => org.id === id) : undefined;
+  }
   readonly selectedProjectId = this.state.selectedProjectId;
 
   canAdminProject(projectId: string): boolean {

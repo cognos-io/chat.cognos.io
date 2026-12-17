@@ -3407,9 +3407,18 @@ export class MessageService {
   }
 
   private generateAndSetConversationTitle(
-    conversation: { id: string; expiry_duration?: string },
+    conversation: { id: string; project?: string; expiry_duration?: string },
     startingMessage: string,
   ): Observable<{ id: string; expiry_duration?: string }> {
+    if (
+      this.reviewEveryMessage?.() ||
+      (conversation.project &&
+        this._projectService
+          .projects()
+          .find((p) => p.record.id === conversation.project)?.record.organisation !==
+          '')
+    )
+      return EMPTY;
     return this.generateConversationTitle(startingMessage).pipe(
       filterNil(),
       switchMap((title) => {

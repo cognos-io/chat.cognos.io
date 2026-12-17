@@ -282,6 +282,8 @@ interface ApiModel {
   processors?: Processor[];
   verification?: Verification;
   contract_required?: boolean;
+  route_id?: string;
+  contract_current?: boolean;
   model_host?: string;
   no_retention?: boolean;
   is_open_source?: boolean;
@@ -2491,6 +2493,8 @@ export class CognosApiService {
       },
       processors: model.processors,
       contractRequired: model.contract_required,
+      routeId: model.route_id,
+      contractCurrent: model.contract_current,
       verification: model.verification,
       modelHost: model.model_host,
       noRetention: model.no_retention,
