@@ -15,6 +15,7 @@ import {
 } from './markdown';
 import { resolveMedia } from './media';
 import { trustPage, trustPaths } from './trust-pages';
+import { workExample } from './work-value';
 import { type Workflow, workflowCopy, workflowPath, workflows } from './workflows';
 
 // The map of every markdown twin: one entry per page, rendered per locale by
@@ -265,7 +266,7 @@ const blogIndexRoute: MdRoute = {
 // names the keys it renders. Pure interface copy (buttons, form fields, the
 // animated redaction demo's labels) is left out: it is chrome, not content.
 
-function pricing(t: Translator, lang: Lang): string {
+function pricing(t: Translator, lang: Lang, workflow?: Workflow['key']): string {
   const plan = ({ plan, monthly_cents, annual_cents }: (typeof offers)[number]) => {
     const base = 'audience.offers.' + plan;
     const price =
@@ -294,6 +295,14 @@ function pricing(t: Translator, lang: Lang): string {
     joinParts([
       inline(t('audience.lead'), lang),
       inline(t('audience.cap'), lang),
+      t('estimate.exampleLabel') +
+        '\n\n' +
+        workExample(
+          t,
+          lang,
+          offers.find((o) => o.plan === 'business')!.monthly_cents,
+          workflow,
+        ),
       ...offers.map(plan),
       inline(t('audience.roadmap'), lang),
       inline(t('audience.vatNote'), lang),
@@ -324,7 +333,7 @@ function workflowRoute(flow: Workflow): MdRoute {
         ...page.questions.map(({ question, answer }) => mdSection(2, question, answer)),
         t('workflows.processing'),
         '[' + t('checks.title') + '](' + absoluteUrl('/trust', lang) + ')',
-        pricing(t, lang),
+        pricing(t, lang, flow.key),
       ]);
     },
   };

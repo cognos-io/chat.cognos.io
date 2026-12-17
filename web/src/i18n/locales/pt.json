@@ -4584,11 +4584,18 @@
   },
   "estimate": {
     "title": "Quantas tarefas estão incluídas?",
-    "help": "Experimenta cinco tarefas semelhantes com o mesmo modelo. Indica quanto gastaste do saldo de teste. Os 25 cêntimos são um exemplo. Conversas mais longas e outros modelos podem custar mais.",
+    "help": "Conclui cinco tarefas semelhantes com o mesmo modelo. Introduz o custo total de utilização indicado na faturação ou o crédito de teste gasto. Os 25 cêntimos são um exemplo. As conversas mais longas e outros modelos podem custar mais.",
     "cents": "Custo de cinco tarefas em cêntimos",
     "seats": "Lugares Business",
     "result": "Estimativa de tarefas semelhantes cobertas pelo saldo mensal",
-    "invalid": "Introduz dois números inteiros superiores a zero."
+    "invalid": "Introduz dois números inteiros superiores a zero.",
+    "exampleLabel": "Exemplo do plano Business · apenas a mensalidade",
+    "average": "Custo médio de utilização por tarefa",
+    "examples": {
+      "quotes": "A {{ hourly }} por hora, com {{ volume }} orçamentos por mês, poupar {{ time }} por orçamento cobre os {{ fee }} mensais dos {{ seats }} lugares.",
+      "translation": "A {{ hourly }} por hora, com {{ volume }} e-mails por mês, poupar {{ time }} por tradução cobre os {{ fee }} mensais dos {{ seats }} lugares.",
+      "handover": "A {{ hourly }} por hora, com {{ volume }} passagens de turno por mês, poupar {{ time }} por passagem cobre os {{ fee }} mensais dos {{ seats }} lugares."
+    }
   },
   "workflows": {
     "heading": "Cognos no trabalho",

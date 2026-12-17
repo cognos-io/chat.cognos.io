@@ -4588,11 +4588,18 @@
   },
   "estimate": {
     "title": "¿Cuántas tareas se incluyen?",
-    "help": "Prueba cinco tareas similares con el mismo modelo. Introduce lo que ha bajado tu saldo de prueba. Los 25 céntimos son un ejemplo. Los chats más largos y otros modelos pueden costar más.",
+    "help": "Completa cinco tareas similares con el mismo modelo. Introduce el coste total de uso que figura en Facturación o el crédito de prueba consumido. Los 25 céntimos son un ejemplo. Los chats más largos y otros modelos pueden costar más.",
     "cents": "Coste de cinco tareas en céntimos",
     "seats": "Plazas Business",
     "result": "Estimación de tareas similares cubiertas por el saldo mensual",
-    "invalid": "Introduce dos números enteros mayores que cero."
+    "invalid": "Introduce dos números enteros mayores que cero.",
+    "exampleLabel": "Ejemplo de Business · solo cuota mensual",
+    "average": "Coste medio de uso por tarea",
+    "examples": {
+      "quotes": "A {{ hourly }} por hora y con {{ volume }} presupuestos al mes, ahorrar {{ time }} por presupuesto cubre los {{ fee }} mensuales de las {{ seats }} plazas.",
+      "translation": "A {{ hourly }} por hora y con {{ volume }} correos al mes, ahorrar {{ time }} por traducción cubre los {{ fee }} mensuales de las {{ seats }} plazas.",
+      "handover": "A {{ hourly }} por hora y con {{ volume }} cambios de turno al mes, ahorrar {{ time }} por relevo cubre los {{ fee }} mensuales de las {{ seats }} plazas."
+    }
   },
   "workflows": {
     "heading": "Cognos en el trabajo",

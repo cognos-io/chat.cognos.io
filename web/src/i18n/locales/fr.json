@@ -4585,11 +4585,18 @@
   },
   "estimate": {
     "title": "Combien de tâches sont comprises ?",
-    "help": "Essayez cinq tâches similaires avec un même modèle. Indiquez la baisse de votre crédit d’essai. Les 25 centimes sont un exemple. Une conversation plus longue ou un autre modèle peut coûter plus cher.",
+    "help": "Effectuez cinq tâches comparables avec le même modèle. Saisissez le coût total d’utilisation indiqué dans la facturation ou la baisse du crédit d’essai. Les 25 centimes sont un exemple. Les échanges plus longs et les autres modèles peuvent coûter davantage.",
     "cents": "Coût de cinq tâches en centimes d’euro",
     "seats": "Places Business",
     "result": "Estimation du nombre de tâches similaires couvertes par le crédit mensuel",
-    "invalid": "Saisissez deux nombres entiers supérieurs à zéro."
+    "invalid": "Saisissez deux nombres entiers supérieurs à zéro.",
+    "exampleLabel": "Exemple Business · abonnement mensuel seul",
+    "average": "Coût moyen d’utilisation par tâche",
+    "examples": {
+      "quotes": "À {{ hourly }} de l’heure pour {{ volume }} devis par mois, gagner {{ time }} par devis suffit à couvrir les {{ fee }} par mois des {{ seats }} places.",
+      "translation": "À {{ hourly }} de l’heure pour {{ volume }} e-mails par mois, gagner {{ time }} par traduction suffit à couvrir les {{ fee }} par mois des {{ seats }} places.",
+      "handover": "À {{ hourly }} de l’heure pour {{ volume }} relèves par mois, gagner {{ time }} par relève suffit à couvrir les {{ fee }} par mois des {{ seats }} places."
+    }
   },
   "workflows": {
     "heading": "Cognos au travail",

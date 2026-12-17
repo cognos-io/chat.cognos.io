@@ -1,6 +1,8 @@
 ---
 import '@cognos/ui/usage-estimate.css';
 import { exampleCents, taskCount } from '@cognos/ui/usage-estimate';
+import { sampleAverage, scenarios, workExample } from '../lib/work-value';
+import type { Workflow } from '../lib/workflows';
 import Icon from './Icon.astro';
 import { signUpUrl } from '../config';
 import { localizedPath, type Lang, type Translator } from '../i18n/ui';
@@ -9,10 +11,14 @@ interface Props {
   t: Translator;
   lang: Lang;
   estimateTitle?: string;
+  workflow?: Workflow['key'];
 }
 import offers from '../../../backend/internal/billing/offers.json';
 import { bcp47 } from '../i18n/config';
 const { t, lang } = Astro.props;
+const workflow = Astro.props.workflow ?? 'quotes';
+const business = offers.find(offer => offer.plan === 'business')!;
+const initialSeats = scenarios[workflow].seats;
 const formatter = new Intl.NumberFormat(bcp47[lang], {
   style: 'currency',
   currency: 'EUR',
@@ -29,22 +35,27 @@ const euros = (cents: number) => formatter.format(cents / 100);
         {t('audience.titleLine1')}<br />{t('audience.titleLine2')}
       </h2>
       <p>{t('audience.lead')} {t('audience.cap')} <a class="roadmap-link" href={localizedPath(lang,'/trust')}>{t('checks.title')} <Icon name="ArrowUpRight" size={15}/></a></p>
-      <details class="usage-estimate">
+      <div class="work-value">
+        <strong>{t('estimate.exampleLabel')}</strong>
+        <div>{workExample(t, lang, business.monthly_cents, workflow)}</div>
+      </div>
+      <details class="usage-estimate" data-locale={bcp47[lang]}>
         <summary>{Astro.props.estimateTitle ?? t('estimate.title')}</summary>
         <p>{t('estimate.help')}</p>
         <label>{t('estimate.cents')}
           <input type="number" min="1" step="1" inputmode="numeric" value={exampleCents} autocomplete="off" disabled data-cents />
         </label>
         <label>{t('estimate.seats')}
-          <input type="number" min="1" step="1" inputmode="numeric" value="1" autocomplete="off" disabled data-seats />
+          <input type="number" min="1" step="1" inputmode="numeric" value={initialSeats} autocomplete="off" disabled data-seats />
         </label>
         <div role="status" aria-atomic="true">
           <div data-results>
+            <div>{t('estimate.average')} <strong data-average>{sampleAverage(exampleCents, bcp47[lang])}</strong></div>
             <p>{t('estimate.result')}</p>
             <dl>
               {offers.map(({plan, allowance_cents})=>(
                 <div><dt>{t('audience.offers.'+plan+'.title')}</dt>
-                <dd data-plan={plan} data-allowance={allowance_cents}>{taskCount(allowance_cents,exampleCents,1)}</dd></div>
+                <dd data-plan={plan} data-allowance={allowance_cents}>{taskCount(allowance_cents,exampleCents,plan === 'business' ? initialSeats : 1)}</dd></div>
               ))}
             </dl>
           </div>
@@ -92,15 +103,35 @@ const euros = (cents: number) => formatter.format(cents / 100);
   </div>
 </section>
 
+<style>
+  .work-value, .usage-estimate {
+    margin-inline: auto;
+    width: min(100%, 58ch);
+    font-size: var(--cog-fs-body);
+    line-height: var(--cog-lh-body-lg);
+    text-align: start;
+  }
+  .work-value {
+    margin-top: var(--cog-space-250);
+    padding-top: var(--cog-space-200);
+    border-top: var(--cog-border-width) solid var(--line);
+    text-wrap: pretty;
+  }
+  .work-value strong { background: var(--brand-bg); }
+</style>
+
 <script>
   import { taskCount } from '@cognos/ui/usage-estimate';
+  import { sampleAverage } from '../lib/work-value';
   for (const root of document.querySelectorAll<HTMLElement>('.usage-estimate')) {
     const cents = root.querySelector<HTMLInputElement>('[data-cents]')!;
     const seats = root.querySelector<HTMLInputElement>('[data-seats]')!;
     const results = root.querySelector<HTMLElement>('[data-results]')!;
     const error = root.querySelector<HTMLElement>('[data-error]')!;
     function update() {
-      let valid = true;
+      const average = sampleAverage(cents.valueAsNumber, root.dataset.locale!);
+      root.querySelector<HTMLElement>('[data-average]')!.textContent = average ?? '';
+      let valid = average !== null;
       for (const cell of root.querySelectorAll<HTMLElement>('[data-plan]')) {
         const count = taskCount(Number(cell.dataset.allowance), cents.valueAsNumber,
           cell.dataset.plan === 'business' ? seats.valueAsNumber : 1);

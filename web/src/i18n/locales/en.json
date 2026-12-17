@@ -5104,11 +5104,18 @@
   },
   "estimate": {
     "title": "How much work is included?",
-    "help": "Try five similar tasks on one model. Enter the drop in your trial balance. 25 cents is an example. Longer chats and other models can cost more.",
+    "help": "Complete five similar tasks on one model. Enter the total usage cost from Billing or the drop in trial credit. 25 cents is an example. Longer chats and other models can cost more.",
     "cents": "Cost of five tasks in cents",
     "seats": "Business seats",
     "result": "Estimated similar tasks per month within the allowance",
-    "invalid": "Enter positive whole numbers for both fields."
+    "invalid": "Enter positive whole numbers for both fields.",
+    "exampleLabel": "Business example · monthly fee only",
+    "average": "Average usage per task",
+    "examples": {
+      "quotes": "At {{ hourly }} an hour, a team handling {{ volume }} quotes a month needs to save {{ time }} per quote to cover {{ seats }} seats at {{ fee }} a month in total.",
+      "translation": "At {{ hourly }} an hour and {{ volume }} emails a month, saving {{ time }} per translation covers {{ seats }} seats at {{ fee }} a month in total.",
+      "handover": "At {{ hourly }} an hour and {{ volume }} handovers a month, saving {{ time }} per handover covers {{ seats }} seats at {{ fee }} a month in total."
+    }
   },
   "workflows": {
     "heading": "Cognos at work",

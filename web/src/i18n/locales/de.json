@@ -4582,11 +4582,18 @@
   },
   "estimate": {
     "title": "Wie viel Arbeit ist inbegriffen?",
-    "help": "Probiere fünf ähnliche Aufgaben mit demselben Modell aus. Gib ein, wie viel Testguthaben du dafür verbraucht hast. 25 Cent sind ein Beispiel. Längere Chats und andere Modelle können mehr kosten.",
+    "help": "Erledige fünf ähnliche Aufgaben mit einem Modell. Gib die gesamten Nutzungskosten aus der Abrechnung oder den Rückgang des Testguthabens ein. 25 Cent sind ein Beispiel. Längere Chats und andere Modelle können mehr kosten.",
     "cents": "Kosten für fünf Aufgaben in Cent",
     "seats": "Business-Plätze",
     "result": "Geschätzte Anzahl ähnlicher Aufgaben pro Monat mit dem enthaltenen Guthaben",
-    "invalid": "Gib in beiden Feldern ganze Zahlen über null ein."
+    "invalid": "Gib in beiden Feldern ganze Zahlen über null ein.",
+    "exampleLabel": "Beispiel für Business · nur die Monatsgebühr",
+    "average": "Durchschnittliche Nutzungskosten pro Aufgabe",
+    "examples": {
+      "quotes": "Bei {{ hourly }} pro Stunde und {{ volume }} Offerten pro Monat reichen {{ time }} Zeitersparnis pro Offerte, um {{ seats }} Plätze für insgesamt {{ fee }} im Monat zu decken.",
+      "translation": "Bei {{ hourly }} pro Stunde und {{ volume }} E-Mails pro Monat reichen {{ time }} Zeitersparnis pro Übersetzung, um {{ seats }} Plätze für insgesamt {{ fee }} im Monat zu decken.",
+      "handover": "Bei {{ hourly }} pro Stunde und {{ volume }} Schichtübergaben pro Monat reichen {{ time }} Zeitersparnis pro Übergabe, um {{ seats }} Plätze für insgesamt {{ fee }} im Monat zu decken."
+    }
   },
   "workflows": {
     "heading": "Cognos im Arbeitsalltag",

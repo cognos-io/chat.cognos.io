@@ -4581,11 +4581,18 @@
   },
   "estimate": {
     "title": "Quante attività sono incluse?",
-    "help": "Prova cinque attività simili con lo stesso modello. Inserisci il credito di prova consumato. I 25 centesimi sono un esempio. Le chat più lunghe e altri modelli possono costare di più.",
+    "help": "Completa cinque attività simili con lo stesso modello. Inserisci il costo di utilizzo totale indicato nella fatturazione o il credito di prova consumato. I 25 centesimi sono un esempio. Le chat più lunghe e altri modelli possono costare di più.",
     "cents": "Costo di cinque attività in centesimi",
     "seats": "Posti Business",
     "result": "Stima delle attività simili coperte dal credito mensile",
-    "invalid": "Inserisci due numeri interi maggiori di zero."
+    "invalid": "Inserisci due numeri interi maggiori di zero.",
+    "exampleLabel": "Esempio Business · solo canone mensile",
+    "average": "Costo medio di utilizzo per attività",
+    "examples": {
+      "quotes": "A {{ hourly }} l’ora con {{ volume }} preventivi al mese, basta risparmiare {{ time }} per preventivo per coprire i {{ fee }} mensili dei {{ seats }} posti.",
+      "translation": "A {{ hourly }} l’ora con {{ volume }} e-mail al mese, basta risparmiare {{ time }} per traduzione per coprire i {{ fee }} mensili dei {{ seats }} posti.",
+      "handover": "A {{ hourly }} l’ora con {{ volume }} cambi di turno al mese, basta risparmiare {{ time }} per passaggio di consegne per coprire i {{ fee }} mensili dei {{ seats }} posti."
+    }
   },
   "workflows": {
     "heading": "Cognos al lavoro",
