@@ -1,7 +1,9 @@
 package billing
 
 import (
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"net/mail"
 	"strconv"
 
@@ -65,7 +67,8 @@ func (p *Payments) monitor(now int64, operator string) error {
  OR EXISTS(SELECT 1 FROM billing_orders o JOIN billing_contracts c ON c.subject=o.subject WHERE mode={:m}
  AND (disputed>0 OR refund_requested=1 OR state='review' OR (state='creating' AND started<{:late})
  OR (state='open' AND started<{:old}) OR (state='paid' AND kind!='repair' AND paid<{:late} AND (documents='[]' OR reported_refund>refunded))))
- OR EXISTS(SELECT 1 FROM billing_notices WHERE attempts>=3 AND sent=0)`).Bind(dbx.Params{"m": p.mode, "late": now - 900, "old": now - 86400}).Row(&problems); err != nil {
+ OR EXISTS(SELECT 1 FROM billing_notices n LEFT JOIN billing_contracts c ON c.subject=n.subject
+ WHERE n.attempts>=3 AND n.sent=0 AND (c.mode={:m} OR n.subject='ops:'||{:m}))`).Bind(dbx.Params{"m": p.mode, "late": now - 900, "old": now - 86400}).Row(&problems); err != nil {
 		return err
 	}
 	if problems == 0 {
@@ -82,6 +85,15 @@ func (p *Payments) monitor(now int64, operator string) error {
 // a message and dropping the response can still result in a duplicate.
 func (p *Payments) Notify(operator string) error {
 	now := p.now().Unix()
+	// Retire closed payers before evaluating the backlog, even if the next
+	// delivery attempt is hours away. A query failure leaves all notices intact.
+	if _, err := p.app.DB().NewQuery(`DELETE FROM billing_notices
+ WHERE sent=0 AND EXISTS(SELECT 1 FROM billing_contracts c WHERE c.subject=billing_notices.subject AND c.mode={:m}) AND (
+ (subject GLOB 'account:*' AND NOT EXISTS(SELECT 1 FROM users WHERE id=substr(billing_notices.subject,length('account:')+1)))
+ OR (subject GLOB 'org:*' AND NOT EXISTS(SELECT 1 FROM organisations WHERE id=substr(billing_notices.subject,length('org:')+1) AND dissolved_at=''))
+ )`).Bind(dbx.Params{"m": p.mode}).Execute(); err != nil {
+		return ErrReview
+	}
 	if err := p.monitor(now, operator); err != nil {
 		return ErrReview
 	}
@@ -117,6 +129,9 @@ func (p *Payments) deliver(row notice, operator string, now int64) bool {
 		path := "/account/billing"
 		if isOrg(row.Subject) {
 			org, err := p.app.FindRecordById("organisations", id)
+			if errors.Is(err, sql.ErrNoRows) || (err == nil && org.GetString("dissolved_at") != "") {
+				return true
+			}
 			if err != nil {
 				return false
 			}
@@ -146,6 +161,9 @@ func (p *Payments) deliver(row notice, operator string, now int64) bool {
 			}
 		}
 		user, err := p.app.FindRecordById("users", id)
+		if errors.Is(err, sql.ErrNoRows) && !isOrg(row.Subject) {
+			return true
+		}
 		if err != nil || !user.Verified() {
 			return false
 		}

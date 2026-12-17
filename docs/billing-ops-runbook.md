@@ -185,6 +185,8 @@ links private because anyone with a GoodVat PDF link can open it.
   the included allowance. Check payment, decline, overdue and recovery notices separately.
   Delivery retries after five minutes with exponential backoff up to 320 minutes. SMTP can
   deliver twice if acknowledgement is lost. Stale Usage alerts expire at the next reset.
+  The worker retires unsent notices for deleted Accounts and dissolved Organisations
+  before checking the backlog. Temporary lookup and delivery failures remain retryable.
 - Inspect aggregate counts with restricted database access. Timestamps are Unix seconds.
   Set an independent uptime check for a missing heartbeat or one older than 15 minutes.
   An offline process cannot alert on itself.

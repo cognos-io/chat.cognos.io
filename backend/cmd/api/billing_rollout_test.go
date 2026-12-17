@@ -250,3 +250,63 @@ func TestPaidYearAfterTwelveCloses(t *testing.T) {
 		t.Fatal("renewal must charge once and retain both anchors", err)
 	}
 }
+
+func TestClosedPayerNotices(t *testing.T) {
+	app := setupTestApp(t)
+	defer app.Cleanup()
+	app.Settings().SMTP.Enabled = true
+	seedOrganisation(t, app, "orgnotice000001", "Closed", "test1@example.com")
+	user, err := app.FindRecordById("users", testUserID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	user.SetVerified(true)
+	if err := app.Save(user); err != nil {
+		t.Fatal(err)
+	}
+	for _, query := range []string{
+		"UPDATE organisations SET dissolved_at='2026-01-01 00:00:00.000Z' WHERE id='orgnotice000001'",
+		"INSERT INTO billing_contracts(subject,mode) VALUES ('account:deleted','test'),('org:removed','test'),('org:orgnotice000001','test')",
+		"INSERT INTO billing_notices(subject,kind,source,created,attempts,next) SELECT subject,'paid','final',1,3,4102444800 FROM billing_contracts",
+		"INSERT INTO billing_notices(subject,kind,source,created) SELECT subject,'recovered','due',2 FROM billing_contracts",
+	} {
+		if _, err := app.DB().NewQuery(query).Execute(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	p, err := billing.NewPayments(app, billing.PaymentConfig{Mode: "test", PublicURL: "https://app.example.org", MollieKey: "test_fixture", GoodVatKey: "gv_test_fixture"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		if err := p.Notify("ops@example.org"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var pending int
+	if err := app.DB().NewQuery("SELECT COUNT(*) FROM billing_notices WHERE sent=0 OR kind='attention'").Row(&pending); err != nil || pending != 0 || app.TestMailer.TotalSend() != 0 {
+		t.Fatalf("closed payers left %d pending notices or alerts, %d emails, err=%v", pending, app.TestMailer.TotalSend(), err)
+	}
+	// A delivery outage for an existing payer must remain retryable.
+	now := time.Now().UTC()
+	insertContract(t, app, "account:"+testUserID, billing.Terms{Plan: "pro", Interval: "monthly", Seats: 1}, now, now.AddDate(0, 1, 0), now.AddDate(0, 1, 0))
+	for _, q := range []string{
+		"INSERT INTO billing_notices(subject,kind,source,created) SELECT subject,'paid','retry',3 FROM billing_contracts WHERE mode='mock'",
+		"UPDATE billing_contracts SET mode='test'",
+	} {
+		if _, err := app.DB().NewQuery(q).Execute(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	app.Settings().SMTP.Enabled = false
+	if err := p.Notify(""); err == nil {
+		t.Fatal("delivery outage was silently discarded")
+	}
+	if _, err := app.DB().NewQuery("UPDATE billing_notices SET next=0 WHERE sent=0").Execute(); err != nil {
+		t.Fatal(err)
+	}
+	app.Settings().SMTP.Enabled = true
+	if err := p.Notify(""); err != nil || app.TestMailer.TotalSend() != 1 {
+		t.Fatalf("failed to retry after SMTP recovered: %v", err)
+	}
+}
