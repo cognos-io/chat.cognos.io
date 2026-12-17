@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 
 import {
   apiLogin,
@@ -64,6 +65,66 @@ test('publish rules locally and review protected Project text on a phone', async
     ).toBeVisible();
     expect(calls).toHaveLength(2);
     expect(calls.join('')).not.toMatch(/Orchard|987654/);
+  } finally {
+    await api.dispose();
+  }
+});
+
+test('policy editor works by keyboard on desktop and phone in every language', async ({
+  page,
+}, info) => {
+  test.setTimeout(300000);
+  const { account } = await provisionUnlockedAccount(page);
+  const { api } = await apiLogin(account);
+  try {
+    expect(
+      (await api.post('/api/v1/orgs', { data: { name: 'Sample workshop' } })).ok(),
+    ).toBe(true);
+    for (const [code, name] of Object.entries({
+      en: 'English',
+      de: 'Deutsch',
+      fr: 'Français',
+      es: 'Español',
+      pt: 'Português',
+      it: 'Italiano',
+    })) {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      if (code !== 'en') {
+        await page.goto('/account');
+        const switcher = page.locator('app-language-switcher');
+        await switcher.getByRole('button').first().click();
+        const response = page.waitForResponse(
+          (r) =>
+            r.request().method() === 'PATCH' && r.url().includes('/collections/users/'),
+        );
+        await switcher.getByText(name, { exact: true }).first().click();
+        expect((await (await response).json()).preferred_language).toBe(code);
+        await expect(page.locator('html')).toHaveAttribute('lang', code);
+        await page.locator('a[href="/account/team"]:visible').first().click();
+      } else await page.goto('/account/team');
+      await expect(page.locator('html')).toHaveAttribute('lang', code);
+      const strings = JSON.parse(
+        readFileSync('../frontend/src/assets/i18n/' + code + '.json', 'utf8'),
+      );
+      await page
+        .getByRole('button', { name: strings.team.tabs.policies, exact: true })
+        .click();
+      const panel = page.locator('app-org-policies');
+      for (const width of [1280, 320]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.emulateMedia({ colorScheme: width === 320 ? 'dark' : 'light' });
+        const review = panel.getByLabel(strings.business.review);
+        await review.focus();
+        await review.press('Space');
+        await expect(review).toBeChecked({ checked: width === 1280 });
+        await expect(panel.getByLabel(strings.business.phrase)).toBeVisible();
+        await expect(panel).not.toContainText('business.');
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth),
+        ).toBeLessThanOrEqual(width);
+        await page.screenshot({ path: info.outputPath(code + '-' + width + '.png') });
+      }
+    }
   } finally {
     await api.dispose();
   }
