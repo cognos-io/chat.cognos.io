@@ -28,3 +28,20 @@ test('try hiding an extra detail and see the limit before signup', async ({ page
   await expect(demo).not.toContainText('PII_CUSTOM_');
   await expect(demo).toContainText('PII_EMAIL_');
 });
+
+test('a visitor can check live processing and follow-up scope without signing in', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const demo = page.getByRole('group', { name: 'A pricing decision' });
+  await expect(demo.getByRole('button', { name: 'The AI’s view' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(demo.getByText(/Just this draft/)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Try Cognos' }).first()).toHaveAttribute(
+    'href',
+    /register/,
+  );
+  await expect(page.locator('.hero')).toContainText('No card');
+});

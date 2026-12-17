@@ -2179,6 +2179,7 @@
   },
   "review": {
     "open": "Revisar",
+    "history": "Revisar el chat",
     "title": "Revisar antes de enviar",
     "off": "Ocultación desactivada",
     "count": "Mensajes anteriores incluidos · {{ count }}",
@@ -2189,7 +2190,7 @@
     "hide": "Ocultar {{ value }}",
     "all": "Con contexto",
     "only": "Solo el borrador",
-    "excluded": "Solo para esta solicitud se omiten los mensajes anteriores, la memoria, los archivos y las instrucciones del proyecto. Se siguen aplicando las instrucciones del asistente que figuran abajo.",
+    "assistantApplies": "Se siguen aplicando las instrucciones del asistente que figuran abajo.",
     "draft": "Tu mensaje",
     "you": "Tú",
     "reply": "Asistente",
@@ -2225,7 +2226,7 @@
     "previewDetails": "Texto exacto de los mensajes",
     "reviewNote": "Revisa el texto visible. Los códigos sustituyen a los datos ocultos.",
     "info": "Info",
-    "limited": "Solo se excluyen los mensajes anteriores, la memoria, los archivos y las instrucciones del proyecto para esta respuesta."
+    "limited": "Solo para esta respuesta se omiten los mensajes anteriores, la memoria, los archivos y las instrucciones del proyecto."
   },
   "checks": {
     "title": "Confianza y privacidad",

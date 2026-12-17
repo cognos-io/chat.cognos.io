@@ -4,7 +4,8 @@
     <cog-icon [name]="redactionEnabled() ? 'shield-check' : 'eye'" [size]="15" />
     {{ t(redactionEnabled() ? 'chat.preview.on' : 'chat.preview.off') }}</span
   >
-  } @if (!compact() || !disabled()) {
+  } @if (!compact() || !disabled()) { @let history = !disabled() &&
+  service.messages().length > 0;
   <button
     type="button"
     aria-haspopup="dialog"
@@ -12,10 +13,12 @@
     [disabled]="disabled()"
     (click)="openPreview()"
   >
-    @if (compact()) {
+    @if (history) {
+    <cog-icon name="message-square" [size]="16" />
+    } @else if (compact()) {
     <cog-icon [name]="redactionEnabled() ? 'shield-check' : 'eye'" [size]="16" />
     }
-    <span>{{ t('review.open') }}</span>
+    <span>{{ t(history ? 'review.history' : 'review.open') }}</span>
   </button>
   }
   <dialog
@@ -44,7 +47,29 @@
             t('review.none') }}</span
           >
         </div>
-        @if (hasCodes()) {
+        @if (only() || p.messages.length > 1 || p.contextSummary ||
+        p.attachmentContexts?.length || service.reviewVersion().project) {
+        <div class="scope">
+          <button type="button" [attr.aria-pressed]="!only()" (click)="refresh(false)">
+            @if (!only()) { <cog-icon name="check" [size]="16" /> } {{ t('review.all')
+            }}
+          </button>
+          <button
+            type="button"
+            [attr.aria-pressed]="only()"
+            [disabled]="!prepared()?.content"
+            (click)="refresh(true)"
+          >
+            @if (only()) { <cog-icon name="check" [size]="16" /> } {{ t('review.only')
+            }}
+          </button>
+        </div>
+        @if (only()) {
+        <small class="codes" role="status">
+          {{ t('review.limited') }} @if (p.systemPrompt) { {{
+          t('review.assistantApplies') }} }
+        </small>
+        } } @if (hasCodes()) {
         <small class="codes">{{ t('review.reviewNote') }}</small>
         } @if (warnVisible()) {
         <p class="alert">{{ t('review.visible') }}</p>
@@ -58,24 +83,7 @@
           <cog-icon name="eye-off" [size]="16" />
           {{ t('review.hide', { value }) }}
         </button>
-        } @if ( only() || p.messages.length > 1 || p.contextSummary ||
-        p.attachmentContexts?.length || service.reviewVersion().project ) {
-        <div class="scope">
-          <button type="button" [attr.aria-pressed]="!only()" (click)="refresh(false)">
-            {{ t('review.all') }}
-          </button>
-          <button
-            type="button"
-            [attr.aria-pressed]="only()"
-            [disabled]="!prepared()?.content"
-            (click)="refresh(true)"
-          >
-            {{ t('review.only') }}
-          </button>
-        </div>
-        @if (only()) {
-        <small>{{ t(p.systemPrompt ? 'review.excluded' : 'review.limited') }}</small>
-        } }
+        }
         <div class="turns" data-testid="review-turns">
           @for (turn of turns(); track $index) {
           <article>

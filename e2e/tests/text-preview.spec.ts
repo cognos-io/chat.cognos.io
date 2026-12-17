@@ -10,8 +10,7 @@ for (const width of [390, 1280]) {
       await provisionUnlockedAccount(page);
       const box = composer(page);
       const preview = page.getByRole('button', {
-        name: 'Review',
-        exact: true,
+        name: /^Review( history)?$/,
       });
       await expect(page.getByText('Redaction on', { exact: true })).toBeVisible({
         timeout: 3000,
@@ -23,12 +22,31 @@ for (const width of [390, 1280]) {
         await box.fill(draft);
         await expect(page.locator('form mark')).toHaveText(email);
         await expect(preview).toBeInViewport();
+        await expect(preview).toHaveAccessibleName(i ? 'Review history' : 'Review');
+        if (width === 390) {
+          const send = page.getByRole('button', { name: 'Send', exact: true });
+          for (const phoneWidth of [320, 390]) {
+            await page.setViewportSize({ width: phoneWidth, height: 844 });
+            const left = (await preview.boundingBox())!;
+            const right = (await send.boundingBox())!;
+            expect(right.x - left.x - left.width).toBeGreaterThanOrEqual(8);
+          }
+        }
         await preview.press('Enter');
         const dialog = page.getByRole('dialog', { name: 'Review before sending' });
         await expect(dialog).toContainText(/Ask \[\[PII_EMAIL_/);
         await expect(dialog).toContainText('invoice A-17');
-        if (i) await expect(dialog).toContainText('Mocked assistant reply');
-        else await expect(dialog).toContainText('No earlier messages');
+        if (i) {
+          await expect(dialog).toContainText('Mocked assistant reply');
+          const draftOnly = dialog.getByRole('button', { name: 'Just this draft' });
+          await expect(draftOnly).toHaveAttribute('aria-pressed', 'false');
+          await draftOnly.click();
+          await expect(draftOnly).toHaveAttribute('aria-pressed', 'true');
+          await expect(dialog).toContainText('For this reply only');
+          await expect(dialog).not.toContainText('Mocked assistant reply');
+        } else {
+          await expect(dialog).toContainText('No earlier messages');
+        }
         await expect(dialog).not.toContainText(email);
         await page.keyboard.press('Escape');
         await expect(preview).toBeFocused();

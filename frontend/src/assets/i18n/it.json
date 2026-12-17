@@ -2179,6 +2179,7 @@
   },
   "review": {
     "open": "Verifica",
+    "history": "Verifica la chat",
     "title": "Verifica prima dell’invio",
     "off": "Mascheramento disattivato",
     "count": "Messaggi precedenti inclusi · {{ count }}",
@@ -2189,7 +2190,7 @@
     "hide": "Nascondi {{ value }}",
     "all": "Con contesto",
     "only": "Solo la bozza",
-    "excluded": "Solo per questa richiesta escludiamo i messaggi precedenti, la memoria, i file e le istruzioni del progetto. Restano valide le istruzioni dell’assistente qui sotto.",
+    "assistantApplies": "Restano valide le istruzioni dell’assistente qui sotto.",
     "draft": "Il tuo messaggio",
     "you": "Tu",
     "reply": "Assistente",

@@ -24,15 +24,17 @@
     "draft": "La tua bozza",
     "provider": "Cosa vede l’IA",
     "saved": "La tua chat salvata",
-    "masked": "L’email è nascosta, lo sconto è visibile. Nella chat seleziona il testo da nascondere.",
+    "masked": "L’email è nascosta. Nella chat seleziona il testo da nascondere.",
     "visible": "Cognos e il fornitore del modello ricevono la domanda completa. Le chat salvate restano cifrate.",
     "protect": "Nascondi l’e-mail all’IA",
     "amount": "L’IA può usare il 15%. Se preferisci, puoi togliere la cifra.",
     "example": "Esempio fittizio. Non viene inviato nulla.",
-    "ctaPrimary": "Crea il tuo account",
+    "ctaPrimary": "Prova Cognos",
     "hideRate": "Nascondi 15%",
     "showRate": "Mostra 15%",
-    "noRate": "Entrambi i dati sono nascosti. L’IA può suggerire domande, ma non calcolare lo sconto."
+    "noRate": "Entrambi i dati sono nascosti. L’IA può suggerire domande, ma non calcolare lo sconto.",
+    "trial": "Senza carta. Verifica la tua email per ricevere il credito di prova.",
+    "scope": "Cognos e il fornitore elaborano il testo visibile e possono ricevere messaggi precedenti. Durante la verifica scegli «Solo la bozza» per escluderli da questa risposta."
   },
   "how": {
     "title": "Come funziona",

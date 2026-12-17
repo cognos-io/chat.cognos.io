@@ -24,15 +24,17 @@
     "draft": "Your draft",
     "provider": "The AI’s view",
     "saved": "Your saved chat",
-    "masked": "The email is hidden. The discount is visible. In chat, select text to hide more.",
+    "masked": "The email is hidden. In chat, select text to hide more.",
     "visible": "The full question goes to Cognos and the model provider. Encryption for saved chats stays on.",
     "protect": "Hide the email from the AI",
     "amount": "The AI can use the 15% figure. You can remove it if you prefer.",
     "example": "Fictional example. Nothing is sent.",
-    "ctaPrimary": "Create your account",
+    "ctaPrimary": "Try Cognos",
     "hideRate": "Hide 15%",
     "showRate": "Show 15%",
-    "noRate": "Both details are hidden. The AI can suggest questions but cannot calculate the discount."
+    "noRate": "Both details are hidden. The AI can suggest questions but cannot calculate the discount.",
+    "trial": "No card needed. Verify your email for trial credit.",
+    "scope": "Cognos and the provider process visible text. Earlier messages can go too. In Review, choose “Just this draft” to leave them out of this reply."
   },
   "how": {
     "title": "How it works",

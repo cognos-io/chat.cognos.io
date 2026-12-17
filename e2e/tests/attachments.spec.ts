@@ -595,7 +595,7 @@ test.describe('composer attachments', () => {
     expect(JSON.stringify(sentContexts)).not.toContain('cognos_test.txt');
     expect(JSON.stringify(followUpRequests)).toContain('previous-file-1');
     await page.getByLabel(COMPOSER_LABEL).fill('Write a greeting.');
-    await page.getByRole('button', { name: 'Review', exact: true }).click();
+    await page.getByRole('button', { name: 'Review history', exact: true }).click();
     const review = page.getByRole('dialog', { name: 'Review before sending' });
     await expect(review).toContainText('previous-file-1');
     await expect(review).not.toContainText('DE75512108001245126199');

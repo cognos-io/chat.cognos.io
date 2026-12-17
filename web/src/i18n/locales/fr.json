@@ -24,15 +24,17 @@
     "draft": "Votre brouillon",
     "provider": "Ce que voit l’IA",
     "saved": "Votre conversation enregistrée",
-    "masked": "L’adresse e-mail est masquée. La remise reste visible. Dans le chat, sélectionnez du texte pour le masquer.",
+    "masked": "L’adresse e-mail est masquée. Dans le chat, sélectionnez tout autre texte à masquer.",
     "visible": "Cognos et le fournisseur du modèle reçoivent la question complète. Les conversations enregistrées restent chiffrées.",
     "protect": "Masquer l’adresse e-mail pour l’IA",
     "amount": "L’IA peut utiliser les 15 %. Vous pouvez retirer ce chiffre avant l’envoi.",
     "example": "Exemple fictif. Rien n’est envoyé.",
-    "ctaPrimary": "Créer votre compte",
+    "ctaPrimary": "Essayer Cognos",
     "hideRate": "Masquer 15 %",
     "showRate": "Afficher 15 %",
-    "noRate": "Les deux éléments sont masqués. L’IA peut suggérer des questions mais ne peut pas calculer la remise."
+    "noRate": "Les deux éléments sont masqués. L’IA peut suggérer des questions mais ne peut pas calculer la remise.",
+    "trial": "Sans carte bancaire. Confirmez votre e-mail pour obtenir le crédit d’essai.",
+    "scope": "Cognos et le prestataire traitent le texte visible, parfois aussi les messages précédents. Lors de la vérification, choisissez « Brouillon seul » pour les exclure de cette réponse."
   },
   "how": {
     "title": "Comment ça marche",

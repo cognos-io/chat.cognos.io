@@ -2179,6 +2179,7 @@
   },
   "review": {
     "open": "Rever",
+    "history": "Rever o chat",
     "title": "Rever antes de enviar",
     "off": "Ocultação desativada",
     "count": "Mensagens anteriores incluídas · {{ count }}",
@@ -2189,7 +2190,7 @@
     "hide": "Ocultar {{ value }}",
     "all": "Com contexto",
     "only": "Só o rascunho",
-    "excluded": "Só neste pedido ficam de fora as mensagens anteriores, a memória, os ficheiros e as instruções do projeto. As instruções do assistente abaixo continuam em vigor.",
+    "assistantApplies": "As instruções do assistente abaixo continuam em vigor.",
     "draft": "A tua mensagem",
     "you": "Tu",
     "reply": "Assistente",

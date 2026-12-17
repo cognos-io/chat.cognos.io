@@ -24,15 +24,17 @@
     "draft": "Dein Entwurf",
     "provider": "Was die KI sieht",
     "saved": "Dein gespeicherter Chat",
-    "masked": "Die E-Mail-Adresse ist verborgen, der Rabatt ist sichtbar. Markiere im Chat Text, um weitere Angaben zu verbergen.",
+    "masked": "Die E-Mail-Adresse ist verborgen. Markiere im Chat weitere Angaben zum Verbergen.",
     "visible": "Die ganze Frage geht an Cognos und den Modellanbieter. Gespeicherte Chats bleiben verschlüsselt.",
     "protect": "E-Mail-Adresse vor der KI verbergen",
     "amount": "Die KI kann die 15 % verwenden. Du kannst die Zahl vorher entfernen.",
     "example": "Fiktives Beispiel. Es wird nichts gesendet.",
-    "ctaPrimary": "Konto erstellen",
+    "ctaPrimary": "Cognos testen",
     "hideRate": "15 % verbergen",
     "showRate": "15 % zeigen",
-    "noRate": "Beides ist verborgen. Die KI kann Fragen vorschlagen, aber den Rabatt nicht berechnen."
+    "noRate": "Beides ist verborgen. Die KI kann Fragen vorschlagen, aber den Rabatt nicht berechnen.",
+    "trial": "Keine Karte nötig. Bestätige deine E-Mail für das Testguthaben.",
+    "scope": "Cognos und der Anbieter verarbeiten sichtbaren Text, auch frühere Nachrichten. Wähle bei der Prüfung «Nur dieser Entwurf», um sie für diese Antwort wegzulassen."
   },
   "how": {
     "title": "So funktioniert's",

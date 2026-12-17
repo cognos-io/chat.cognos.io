@@ -24,15 +24,17 @@
     "draft": "O teu rascunho",
     "provider": "O que a IA vê",
     "saved": "A tua conversa guardada",
-    "masked": "O e-mail está oculto e o desconto continua visível. No chat, seleciona texto para o ocultares.",
+    "masked": "O e-mail está oculto. No chat, seleciona mais texto para o ocultares.",
     "visible": "A Cognos e o fornecedor do modelo recebem a pergunta completa. As conversas guardadas continuam cifradas.",
     "protect": "Ocultar o email à IA",
     "amount": "A IA pode usar os 15 %. Se preferires, podes retirar o valor.",
     "example": "Exemplo fictício. Nada é enviado.",
-    "ctaPrimary": "Criar a tua conta",
+    "ctaPrimary": "Experimentar o Cognos",
     "hideRate": "Ocultar 15 %",
     "showRate": "Mostrar 15 %",
-    "noRate": "Ambos os dados estão ocultos. A IA pode sugerir perguntas, mas não calcular o desconto."
+    "noRate": "Ambos os dados estão ocultos. A IA pode sugerir perguntas, mas não calcular o desconto.",
+    "trial": "Sem cartão. Confirma o teu e-mail para receberes crédito de teste.",
+    "scope": "O Cognos e o fornecedor processam o texto visível e podem receber mensagens anteriores. Ao rever, escolhe «Só o rascunho» para as excluir desta resposta."
   },
   "how": {
     "title": "Como funciona",

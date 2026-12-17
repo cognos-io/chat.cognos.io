@@ -2179,6 +2179,7 @@
   },
   "review": {
     "open": "Review",
+    "history": "Review history",
     "title": "Review before sending",
     "off": "Redaction is off",
     "count": "Earlier messages included · {{ count }}",
@@ -2189,7 +2190,7 @@
     "hide": "Hide {{ value }}",
     "all": "With context",
     "only": "Just this draft",
-    "excluded": "Earlier messages, memory, files and project instructions are left out for this request only. The assistant instructions below still apply.",
+    "assistantApplies": "The assistant instructions below still apply.",
     "draft": "Your message",
     "you": "You",
     "reply": "Assistant",
@@ -2225,7 +2226,7 @@
     "previewDetails": "Exact message text",
     "reviewNote": "Check the visible text. Codes replace hidden details.",
     "info": "Info",
-    "limited": "Earlier messages, memory, files and project instructions are excluded for this reply only."
+    "limited": "For this reply only, we leave out earlier messages, memory, files and project instructions."
   },
   "checks": {
     "title": "Trust and privacy",

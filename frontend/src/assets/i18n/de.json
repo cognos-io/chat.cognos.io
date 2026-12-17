@@ -2179,6 +2179,7 @@
   },
   "review": {
     "open": "Prüfen",
+    "history": "Verlauf prüfen",
     "title": "Vor dem Senden prüfen",
     "off": "Automatisches Verbergen ist aus",
     "count": "Frühere Nachrichten dabei · {{ count }}",
@@ -2189,7 +2190,7 @@
     "hide": "{{ value }} verbergen",
     "all": "Mit Kontext",
     "only": "Nur dieser Entwurf",
-    "excluded": "Nur für diese Anfrage lassen wir frühere Nachrichten, Erinnerungen, Dateien und Projektanweisungen weg. Die folgenden Anweisungen für den Assistenten gelten weiterhin.",
+    "assistantApplies": "Die folgenden Anweisungen für den Assistenten gelten weiterhin.",
     "draft": "Deine Nachricht",
     "you": "Du",
     "reply": "Assistent",

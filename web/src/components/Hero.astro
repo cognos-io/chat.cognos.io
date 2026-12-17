@@ -31,6 +31,7 @@ const [between, rate, after] = rest.split(/(15\s*%)/);
         data-track-location="hero" data-track-target="signup">
         {t('hero.ctaPrimary')} <Icon name="ArrowRight" size={18} />
       </a>
+      <small>{t('hero.trial')}</small>
       <details>
         <summary>{t('trust.pq')}</summary>
         <p>{t('trust.pqBody')}</p>
@@ -63,7 +64,7 @@ const [between, rate, after] = rest.split(/(15\s*%)/);
           <p data-rate-note data-visible={t('hero.masked')} data-hidden={t('hero.noRate')}>{t('hero.masked')}</p>
         </div>
         <p data-only="off" hidden>{t('hero.visible')}</p>
-        <p data-only="provider" class="work__explain" hidden>{t('trust.processing')} <a href={localizedPath(lang,'/trust')}>{t('checks.title')}</a></p>
+        <p data-only="provider" class="work__explain" hidden>{t('hero.scope')} <a href={localizedPath(lang,'/trust')}>{t('checks.title')}</a></p>
       </div>
       <label hidden><input type="checkbox" checked autocomplete="off" />{t('hero.protect')}</label>
       <small>{t('hero.example')}</small>
@@ -104,6 +105,7 @@ const [between, rate, after] = rest.split(/(15\s*%)/);
       select('provider');
     };
     checkbox.onchange = () => select('provider');
+    select('provider');
     demo.querySelector('label')!.hidden = false;
     demo.querySelector<HTMLElement>('.work__choices')!.hidden = false;
   }
@@ -118,6 +120,7 @@ const [between, rate, after] = rest.split(/(15\s*%)/);
   }
   .origin { width: fit-content; margin-bottom: var(--cog-space-250); }
   .origin:hover, details a { text-decoration: underline; }
+  .hero__actions small { color: var(--ink-sub); }
   .hero__actions details { font-size: var(--cog-fs-body); }
   .hero__actions summary { cursor: pointer; font-weight: var(--cog-fw-semibold); }
   .hero__actions details p { margin-block: var(--cog-space-100); }

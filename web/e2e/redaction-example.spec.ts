@@ -28,7 +28,14 @@ for (const path of ['/', '/de/', '/fr/', '/es/', '/it/', '/pt/']) {
       .filter({ has: page.getByRole('button', { pressed: true }) })
       .first();
     await expect(example).toBeVisible();
-    for (const button of await example.getByRole('button').all()) {
+    // The fourth action only exists while the AI view is selected.
+    // Exercise both states before moving to another view.
+    const extra = example.getByRole('button').nth(3);
+    await extra.click();
+    await expect(example).toContainText('PII_CUSTOM_');
+    expect(await example.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await extra.click();
+    for (const button of (await example.getByRole('button').all()).slice(0, 3)) {
       await button.click();
       const rect = await button.boundingBox();
       expect(rect!.x).toBeGreaterThanOrEqual(0);
@@ -89,7 +96,7 @@ test('signup stays in the header and hero, leaving the steps to explain privacy'
     .soft(nav)
     .toHaveCSS('background-color', 'rgb(255, 207, 21)', { timeout: 1000 });
   await expect
-    .soft(page.locator('header').getByRole('link', { name: 'Create your account' }))
+    .soft(page.locator('header').getByRole('link', { name: 'Try Cognos' }))
     .toHaveAttribute('href', /\/auth\/register\?ref=hero$/, { timeout: 1000 });
   await expect
     .soft(page.locator('#how').getByRole('link'))
