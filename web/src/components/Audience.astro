@@ -41,10 +41,9 @@ const euros = (cents: number) => formatter.format(cents / 100);
       <p>{t('audience.lead')} {t('audience.cap')} <a class="roadmap-link" href={localizedPath(lang,'/trust')}>{t('checks.title')} <Icon name="ArrowUpRight" size={15}/></a></p>
       <div class="work-value" data-work-value data-price={business.monthly_cents} data-lang={lang}
         data-copy-templates={JSON.stringify(copy)} data-invalid={t('estimate.invalidWork')}>
-        <strong>{t('estimate.exampleLabel')}</strong>
-        <div role="status" aria-atomic="true">{workExample(lang, business.monthly_cents, initial, copy)}</div>
         <details class="usage-estimate">
-          <summary>{t('estimate.adjust')}</summary>
+          <summary>{t('estimate.exampleLabel')}</summary>
+          <div role="status" aria-atomic="true">{workExample(lang, business.monthly_cents, initial, copy)}</div>
           <fieldset hidden>
             <legend>{t('estimate.monthly')}</legend>
             {(['volume','minutes','hourly','seats'] as const).map(key => (
@@ -149,7 +148,6 @@ const euros = (cents: number) => formatter.format(cents / 100);
     border-top: var(--cog-border-width) solid var(--line);
     text-wrap: pretty;
   }
-  .work-value strong { background: var(--brand-bg); }
   .work-value fieldset { padding: 0; margin: 0; min-inline-size: 0; border: 0; }
   .work-value legend { font-weight: var(--cog-fw-semibold); padding: 0; }
   .work-value .usage-estimate { width: 100%; }

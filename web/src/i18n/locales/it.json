@@ -17,14 +17,14 @@
   },
   "hero": {
     "title": "L’IA per il lavoro che vuoi tenere riservato.",
-    "lead": "I clienti ti affidano i loro dati. Servono anche all’IA? Scegli un modello e verifica cosa vedrà. Le chat salvate sono cifrate e Cognos non può leggerle.",
+    "lead": "Scegli cosa vede l’IA. Le chat salvate sono cifrate e Cognos non può leggerle.",
     "case": "Una scelta di prezzo",
     "question": "Offriamo a lea@example.com uno sconto del 15% per un rinnovo di due anni?",
-    "answer": "Con il 15% di sconto, due anni rendono quanto 20,4 mesi a prezzo pieno. Il cliente resterebbe così a lungo anche senza sconto?",
+    "answer": "Con il 15 % di sconto, due anni equivalgono a 20,4 mesi a prezzo pieno. Resterebbe così a lungo?",
     "draft": "La tua bozza",
     "provider": "Cosa vede l’IA",
     "saved": "La tua chat salvata",
-    "masked": "Un codice sostituisce l’email. Seleziona altro testo nella chat per nasconderlo.",
+    "masked": "L’IA riceve un codice al posto dell’indirizzo e-mail.",
     "visible": "Cognos e il fornitore del modello ricevono la domanda completa. Le chat salvate restano cifrate.",
     "protect": "Nascondi l’e-mail all’IA",
     "amount": "L’IA può usare il 15%. Se preferisci, puoi togliere la cifra.",
@@ -4595,7 +4595,6 @@
       "handover": "Con {{ volume }} cambi di turno e {{ minutes }} di chiarimenti per cambio, dedichi {{ duration }} al mese a chiarire i dubbi. A {{ hourly }} l’ora, equivalgono a {{ cost }}.",
       "general": "Con {{ volume }} attività e {{ minutes }} di correzione ciascuna, dedichi {{ duration }} al mese alle correzioni. A {{ hourly }} l’ora, equivalgono a {{ cost }}."
     },
-    "adjust": "Usa le tue cifre",
     "monthly": "Esempio mensile per Business",
     "volume": "Attività al mese",
     "minutes": "Minuti di correzione per attività",
@@ -4696,5 +4695,25 @@
     "team": "Lavorate insieme nei progetti condivisi. Ogni posto aggiunge {{ pool }} al credito mensile comune. Un progetto pilota per nuova azienda, con fatturazione mensile. La tariffa annuale è separata.",
     "cap": "Il limite di spesa extra iniziale è di 0 €. Qualsiasi limite disattiva la ricerca sul web e la generazione di immagini. Se lo rimuovi, si applicano le tariffe normali.",
     "end": "Il progetto pilota termina dopo tre mesi. Per continuare a {{ standard }} per posto al mese più IVA, il proprietario deve confermare nella fatturazione del team durante il terzo mese. Altrimenti puoi comunque leggere ed esportare il lavoro."
+  },
+  "continuity": {
+    "label": "Conservare le decisioni quando qualcuno lascia il team",
+    "title": "Come mantenere le conoscenze in azienda quando qualcuno se ne va",
+    "description": "Dai continuità al lavoro con le chat IA condivise. Conserva gli accordi con i fornitori in un progetto Cognos senza condividere le tue chat personali.",
+    "heading": "Alex se ne va. Chi ricorda i termini dell’accordo?",
+    "lead": "Annota le condizioni e i motivi in un progetto condiviso della tua organizzazione. Quando Alex se ne va, un collega con accesso al progetto può proseguire nella stessa chat.",
+    "project": "Imballaggi · Progetto condiviso",
+    "originalLabel": "Alex · Venerdì",
+    "original": "Il fornitore ci offre 500 scatole a 2 € l’una, ma solo se le consegna tutte insieme.",
+    "nextLabel": "Sam · Lunedì",
+    "next": "Possiamo dividere la consegna? Prepara una risposta in base alle condizioni qui sopra.",
+    "replyLabel": "Cognos · Bozza",
+    "reply": "Abbiamo concordato 2 € per scatola per una consegna unica. Potete confermare il prezzo per due consegne?",
+    "test": "Prova il passaggio di consegne con un collega",
+    "exercise": "Crea un progetto con un ordine fittizio. Dai a un collega i permessi di modifica. Riesce a individuare la condizione e a preparare una risposta senza chiamarti?",
+    "access": "Chi può vedere la chat?",
+    "roles": "Un amministratore concede l’accesso al progetto. Chi ha i permessi di lettura può leggere le chat. Chi ha i permessi di modifica può anche rispondere. Entrare nel team non dà accesso alle tue chat personali.",
+    "leaving": "Chi viene rimosso dall’organizzazione perde l’accesso al progetto. Le copie già fatte restano in suo possesso.",
+    "cta": "Scopri il programma pilota Business"
   }
 }

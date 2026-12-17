@@ -17,14 +17,14 @@
   },
   "hero": {
     "title": "IA para o trabalho que preferes manter privado.",
-    "lead": "Os teus clientes confiam-te os seus dados. A IA precisa deles? Escolhe um modelo e verifica o que vai ver. As conversas guardadas são cifradas e a Cognos não as consegue ler.",
+    "lead": "Escolhe o que a IA vê. As tuas conversas guardadas estão cifradas e o Cognos não as consegue ler.",
     "case": "Uma decisão sobre preços",
     "question": "Devemos oferecer a lea@example.com um desconto de 15 % por uma renovação de dois anos?",
-    "answer": "Com 15 % de desconto, dois anos rendem tanto como 20,4 meses ao preço normal. O cliente ficaria esse tempo sem o desconto?",
+    "answer": "Com 15 % de desconto, dois anos equivalem a 20,4 meses ao preço normal. A cliente ficaria tanto tempo?",
     "draft": "O teu rascunho",
     "provider": "O que a IA vê",
     "saved": "A tua conversa guardada",
-    "masked": "Um código substitui o e-mail. Seleciona mais texto na conversa para o ocultares.",
+    "masked": "A IA recebe um código em vez do endereço de e-mail.",
     "visible": "A Cognos e o fornecedor do modelo recebem a pergunta completa. As conversas guardadas continuam cifradas.",
     "protect": "Ocultar o email à IA",
     "amount": "A IA pode usar os 15 %. Se preferires, podes retirar o valor.",
@@ -4598,7 +4598,6 @@
       "handover": "Com {{ volume }} passagens de turno e {{ minutes }} de esclarecimentos por passagem, gastas {{ duration }} por mês a tirar dúvidas. A {{ hourly }} por hora, isso equivale a {{ cost }}.",
       "general": "Com {{ volume }} tarefas e {{ minutes }} de correção por tarefa, gastas {{ duration }} por mês em correções. A {{ hourly }} por hora, isso equivale a {{ cost }}."
     },
-    "adjust": "Usar os teus valores",
     "monthly": "Exemplo mensal do Business",
     "volume": "Tarefas por mês",
     "minutes": "Minutos de correção por tarefa",
@@ -4699,5 +4698,25 @@
     "team": "Trabalhem em projetos partilhados. Cada lugar acrescenta {{ pool }} ao saldo mensal comum. Um piloto por nova empresa, com faturação mensal. O preço anual é separado.",
     "cap": "O limite de despesas adicionais começa em 0 €. Qualquer limite desativa a pesquisa na Web e a geração de imagens. Se o retirares, aplicam-se as tarifas habituais.",
     "end": "O piloto termina após três meses. Para continuar por {{ standard }} por lugar por mês mais IVA, o proprietário tem de confirmar na faturação da equipa durante o terceiro mês. Caso contrário, podes continuar a ler e exportar o teu trabalho."
+  },
+  "continuity": {
+    "label": "Preservar as decisões quando alguém sai",
+    "title": "Como manter o conhecimento na empresa quando alguém sai",
+    "description": "Assegura a continuidade do trabalho com conversas de IA partilhadas. Guarda os acordos com fornecedores num projeto do Cognos sem partilhar as tuas conversas pessoais.",
+    "heading": "O Alex sai. Quem sabe o que ficou combinado?",
+    "lead": "Regista as condições e os motivos num projeto partilhado da tua organização. Quando o Alex sair, um colega com acesso pode continuar a trabalhar na mesma conversa.",
+    "project": "Embalagens · Projeto partilhado",
+    "originalLabel": "Alex · Sexta-feira",
+    "original": "O fornecedor aceita vender-nos 500 caixas a 2 € cada, mas só se as entregar todas de uma vez.",
+    "nextLabel": "Sam · Segunda-feira",
+    "next": "Podemos dividir a entrega? Redige uma resposta com base nas condições acima.",
+    "replyLabel": "Cognos · Rascunho",
+    "reply": "Acordámos 2 € por caixa para uma única entrega. Podem confirmar o preço para duas entregas?",
+    "test": "Testa a passagem de trabalho com um colega",
+    "exercise": "Cria um projeto com uma encomenda fictícia. Dá acesso de edição a um colega. Consegue identificar a condição e redigir uma resposta sem te ligar?",
+    "access": "Quem pode ver a conversa?",
+    "roles": "Um administrador dá acesso ao projeto. Quem tem acesso de leitura pode ler as conversas. Quem tem acesso de edição também pode responder. Entrar na equipa não dá acesso às tuas conversas pessoais.",
+    "leaving": "Quando removes alguém da organização, essa pessoa perde o acesso ao projeto. As cópias que já fez mantêm-se.",
+    "cta": "Ver o piloto do Business"
   }
 }

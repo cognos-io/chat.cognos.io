@@ -38,6 +38,8 @@ test('a visitor can check live processing and follow-up scope without signing in
     'aria-pressed',
     'true',
   );
+  await expect(demo.getByText(/Just this draft/)).toBeHidden();
+  await demo.getByText('Exact message text').press('Enter');
   await expect(demo.getByText(/Just this draft/)).toBeVisible();
   await expect(page.getByRole('link', { name: 'Try Cognos' }).first()).toHaveAttribute(
     'href',

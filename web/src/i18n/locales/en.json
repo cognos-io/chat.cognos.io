@@ -17,14 +17,14 @@
   },
   "hero": {
     "title": "AI for work you’d rather keep private.",
-    "lead": "Your customer trusted you with their details. Does the AI need them? Choose a model and check what it will see. Your saved chats are encrypted, so Cognos can’t read them.",
+    "lead": "Choose what the AI sees. Your saved chats are encrypted, so Cognos can’t read them.",
     "case": "A pricing decision",
     "question": "Should we offer lea@example.com a 15% discount to renew for two years?",
-    "answer": "At 15% off, two years bring in the equivalent of 20.4 months at full price. Would they stay that long anyway?",
+    "answer": "At 15% off, two years are worth 20.4 months at full price. Would they stay that long?",
     "draft": "Your draft",
     "provider": "The AI’s view",
     "saved": "Your saved chat",
-    "masked": "The email becomes a code. Select text in chat to hide more.",
+    "masked": "The AI gets a code in place of the email.",
     "visible": "The full question goes to Cognos and the model provider. Encryption for saved chats stays on.",
     "protect": "Hide the email from the AI",
     "amount": "The AI can use the 15% figure. You can remove it if you prefer.",
@@ -5118,7 +5118,6 @@
       "handover": "If each of {{ volume }} handovers takes {{ minutes }} to clarify, that’s {{ duration }} a month, worth {{ cost }} at {{ hourly }} an hour.",
       "general": "If each of {{ volume }} tasks takes {{ minutes }} to redo, that’s {{ duration }} a month. At {{ hourly }} an hour, that’s {{ cost }} in staff time."
     },
-    "adjust": "Use your own figures",
     "monthly": "Monthly Business example",
     "volume": "Tasks per month",
     "minutes": "Minutes of rework per task",
@@ -5219,5 +5218,25 @@
     "team": "Work together in shared Projects. Each seat adds {{ pool }} to your monthly pool. One pilot per new business, billed monthly. Annual pricing is separate.",
     "cap": "The monthly limit on extra spending starts at €0. Web search and image generation stay off while a cap is set. If you remove it, standard usage rates apply.",
     "end": "The pilot stops after three months. To continue at {{ standard }} per seat per month plus VAT, the Owner must confirm in Team billing during month three. Otherwise you can still read and export your work."
+  },
+  "continuity": {
+    "label": "Keep decisions when staff leave",
+    "title": "Keep institutional knowledge when staff leave",
+    "description": "Plan for business continuity with shared AI chats. Keep supplier decisions in a Cognos Project so colleagues can pick up the work without access to personal chats.",
+    "heading": "When Alex leaves, who knows the deal?",
+    "lead": "Keep the terms and the reasons behind them in a shared Organisation Project. When Alex leaves, a colleague with access can open the same chat and carry on.",
+    "project": "Packaging · Shared Project",
+    "originalLabel": "Alex · Friday",
+    "original": "The supplier agreed €2 per box for 500 boxes, only if we take one delivery.",
+    "nextLabel": "Sam · Monday",
+    "next": "Can we split the delivery? Draft a reply using the terms above.",
+    "replyLabel": "Cognos · Draft",
+    "reply": "We agreed €2 per box for a single delivery. Could you confirm the price for two deliveries?",
+    "test": "Try a handover with a colleague",
+    "exercise": "Start a Project with a fictional order. Give a colleague Editor access. Can they spot the condition and draft a reply without calling you?",
+    "access": "Who can see the chat?",
+    "roles": "An Admin grants access to the Project. Viewers can read its chats. Editors can reply. Joining the team alone gives no access to your personal chats.",
+    "leaving": "Removing someone from the Organisation ends their Project access. It can’t recall copies they’ve already made.",
+    "cta": "See the Business pilot"
   }
 }

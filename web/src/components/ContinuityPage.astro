@@ -1,0 +1,116 @@
+---
+import bird from '@cognos/ui/bird.svg?raw';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { localizedPath, useTranslations, type Lang } from '../i18n/ui';
+import { businessPilot } from '../lib/business-pilot';
+import { continuityPath as path } from '../lib/workflows';
+import Footer from './Footer.astro';
+import Icon from './Icon.astro';
+import Navbar from './Navbar.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const pilot = businessPilot(t, lang);
+const business = localizedPath(lang, '/business');
+---
+
+<BaseLayout lang={lang} path={path} title={t('continuity.title') + ' | Cognos'} description={t('continuity.description')}>
+  <Navbar t={t} lang={lang} path={path} />
+  <main id="main-content">
+    <header class="text-page__hero">
+      <div class="wrap pair">
+        <div>
+          <a class="back" href={business}><Icon name="ArrowLeft" size={16} />{t('nav.business')}</a>
+          <h1 class="text-page__title">{t('continuity.heading')}</h1>
+          <p class="text-page__lead">{t('continuity.lead')}</p>
+        </div>
+        <figure>
+          <figcaption>
+            <Icon name="FolderOpen" />
+            {t('continuity.project')}
+            <span aria-hidden="true" set:html={bird} />
+          </figcaption>
+          <dl>
+            {['original', 'next', 'reply'].map(key => (
+              <div>
+                <dt>{t('continuity.' + key + 'Label')}</dt>
+                <dd>{t('continuity.' + key)}</dd>
+              </div>
+            ))}
+          </dl>
+        </figure>
+      </div>
+    </header>
+    <section class="wrap pair exercise" aria-labelledby="exercise">
+      <div>
+        <h2 id="exercise" class="about-h2">{t('continuity.test')}</h2>
+        <p>{t('continuity.exercise')}</p>
+        <details>
+          <summary>{t('continuity.access')}</summary>
+          <p>{t('continuity.roles')}</p>
+          <p>{t('continuity.leaving')}</p>
+          <a class="back" href={localizedPath(lang, '/trust')}>{t('checks.title')} <Icon name="ArrowRight" size={16} /></a>
+        </details>
+      </div>
+      <div class="pilot">
+        <a class="btn btn-primary btn-lg" href={business + '#pilot'}>
+          {t('continuity.cta')} <Icon name="ArrowRight" size={18} />
+        </a>
+        <p>{pilot.short}</p>
+      </div>
+    </section>
+  </main>
+  <Footer t={t} lang={lang} path={path} />
+</BaseLayout>
+
+<style>
+  .pair {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--cog-space-400);
+    overflow-wrap: anywhere;
+    line-height: var(--cog-lh-body-lg);
+  }
+  @media (min-width: 56rem) {
+    .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cog-space-800); }
+  }
+  .back, figcaption {
+    display: flex;
+    align-items: center;
+    gap: var(--cog-space-100);
+    font-weight: var(--cog-fw-semibold);
+  }
+  .back { width: fit-content; text-decoration: underline; text-underline-offset: var(--cog-space-050); }
+  .text-page__title { margin-top: var(--cog-space-200); text-wrap: balance; }
+  figure {
+    margin: 0;
+    background: var(--surface);
+    border: var(--cog-border-width) solid var(--line);
+    border-radius: var(--cog-radius-lg);
+    box-shadow: var(--shadow-ink);
+    padding: var(--cog-space-250);
+  }
+  figcaption { border-bottom: var(--cog-border-width) solid var(--line); padding-bottom: var(--cog-space-150); }
+  figcaption span { margin-inline-start: auto; flex: 0 0 var(--cog-space-500); }
+  figcaption :global(svg) { display: block; }
+  figcaption span :global(svg) { width: 100%; }
+  dl { margin: 0; }
+  dl div { margin-top: var(--cog-space-200); }
+  dt, .pilot p { color: var(--ink-sub); font-size: var(--cog-fs-body-sm); }
+  dt { font-weight: var(--cog-fw-semibold); }
+  dd { margin: 0; }
+  dl div:nth-child(2) {
+    background: var(--brand-bg);
+    padding: var(--cog-space-150) var(--cog-space-200);
+    border-radius: var(--cog-radius-md);
+    margin-inline-start: 8%;
+  }
+  .exercise { padding-block: clamp(var(--cog-space-400), 5vw, var(--cog-space-800)); }
+  .exercise p { margin: var(--cog-space-100) 0; }
+  summary { cursor: pointer; font-weight: var(--cog-fw-semibold); padding-block: var(--cog-space-100); }
+  .pilot { justify-self: center; text-align: center; }
+  .pilot a { white-space: normal; max-width: 100%; }
+  main :focus-visible { outline: var(--cog-space-025) solid var(--ink); outline-offset: var(--cog-space-050); }
+</style>

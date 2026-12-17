@@ -1,5 +1,7 @@
 import type { Translator } from '../i18n/ui';
 
+export const continuityPath = '/business/institutional-knowledge';
+
 export const workflows = [
   { key: 'quotes', slug: 'supplier-quote-negotiation', icon: 'ReceiptText' },
   { key: 'translation', slug: 'translate-customer-emails', icon: 'Languages' },

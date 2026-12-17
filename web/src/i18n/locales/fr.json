@@ -17,14 +17,14 @@
   },
   "hero": {
     "title": "L’IA pour vos dossiers confidentiels.",
-    "lead": "Vos clients vous confient leurs coordonnées. L’IA en a-t-elle besoin ? Choisissez un modèle et vérifiez ce qu’il verra. Vos conversations enregistrées sont chiffrées. Cognos ne peut pas les lire.",
+    "lead": "Choisissez ce que voit l’IA. Vos discussions enregistrées sont chiffrées. Cognos ne peut pas les lire.",
     "case": "Une décision tarifaire",
     "question": "Faut-il proposer à lea@example.com une remise de 15 % pour un renouvellement de deux ans ?",
-    "answer": "Avec 15 % de remise, deux ans rapportent autant que 20,4 mois au prix fort. Le client resterait-il aussi longtemps sans remise ?",
+    "answer": "Avec 15 % de remise, deux ans équivalent à 20,4 mois au plein tarif. La cliente resterait-elle aussi longtemps ?",
     "draft": "Votre brouillon",
     "provider": "Ce que voit l’IA",
     "saved": "Votre conversation enregistrée",
-    "masked": "Un code remplace l’adresse e-mail. Sélectionnez le texte à masquer dans la conversation.",
+    "masked": "L’IA reçoit un code à la place de l’adresse e-mail.",
     "visible": "Cognos et le fournisseur du modèle reçoivent la question complète. Les conversations enregistrées restent chiffrées.",
     "protect": "Masquer l’adresse e-mail pour l’IA",
     "amount": "L’IA peut utiliser les 15 %. Vous pouvez retirer ce chiffre avant l’envoi.",
@@ -4599,7 +4599,6 @@
       "handover": "Pour {{ volume }} passages de consignes, {{ minutes }} de précisions par passage représentent {{ duration }} par mois, soit {{ cost }} à {{ hourly }} de l’heure.",
       "general": "Pour {{ volume }} tâches, {{ minutes }} de correction par tâche représentent {{ duration }} par mois, soit {{ cost }} à {{ hourly }} de l’heure."
     },
-    "adjust": "Utiliser vos chiffres",
     "monthly": "Exemple mensuel Business",
     "volume": "Tâches par mois",
     "minutes": "Minutes de correction par tâche",
@@ -4700,5 +4699,25 @@
     "team": "Travaillez dans des projets partagés. Chaque place ajoute {{ pool }} au budget mensuel commun. Un pilote par nouvelle entreprise, facturé au mois. Le tarif annuel est distinct.",
     "cap": "Le plafond des frais supplémentaires est fixé à 0 € au départ. Tout plafond désactive la recherche web et la génération d’images. Si vous le retirez, le tarif habituel s’applique.",
     "end": "Le pilote s’arrête après trois mois. Pour continuer à {{ standard }} par place et par mois hors TVA, le propriétaire doit confirmer dans la facturation de l’équipe au troisième mois. Sinon, la lecture et l’export restent possibles."
+  },
+  "continuity": {
+    "label": "Garder la trace des décisions après un départ",
+    "title": "Préserver les connaissances de l’entreprise après un départ",
+    "description": "Assurez la continuité de votre activité avec des discussions IA partagées. Gardez les accords fournisseurs dans un projet Cognos. Vos discussions personnelles restent privées.",
+    "heading": "Alex s’en va. Qui connaît les conditions négociées ?",
+    "lead": "Consignez les conditions et leur raison dans un projet partagé de votre organisation. Après le départ d’Alex, un collègue ayant accès au projet peut reprendre la même discussion.",
+    "project": "Emballages · Projet partagé",
+    "originalLabel": "Alex · Vendredi",
+    "original": "Le fournisseur propose 500 cartons à 2 € pièce, à condition de tout livrer en une fois.",
+    "nextLabel": "Sam · Lundi",
+    "next": "Peut-on fractionner la livraison ? Rédige une réponse en tenant compte des conditions ci-dessus.",
+    "replyLabel": "Cognos · Brouillon",
+    "reply": "Nous avions convenu de 2 € par carton pour une livraison unique. Quel serait le prix pour deux livraisons ?",
+    "test": "Testez le relais avec un collègue",
+    "exercise": "Créez un projet avec une commande fictive. Donnez à un collègue le droit de modifier le projet. Peut-il repérer la condition et rédiger une réponse sans vous appeler ?",
+    "access": "Qui peut voir la discussion ?",
+    "roles": "Un administrateur accorde l’accès au projet. Les lecteurs peuvent consulter les discussions et les éditeurs peuvent y répondre. Rejoindre l’équipe ne donne pas accès à vos discussions personnelles.",
+    "leaving": "En retirant une personne de l’organisation, vous lui retirez l’accès au projet. Cela n’efface pas les copies déjà faites.",
+    "cta": "Voir l’offre pilote Business"
   }
 }

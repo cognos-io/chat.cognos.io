@@ -23,7 +23,13 @@ import {
   workExample,
   workloadStudy,
 } from './work-value';
-import { type Workflow, workflowCopy, workflowPath, workflows } from './workflows';
+import {
+  type Workflow,
+  continuityPath,
+  workflowCopy,
+  workflowPath,
+  workflows,
+} from './workflows';
 
 // The map of every markdown twin: one entry per page, rendered per locale by
 // `src/pages/[...mdpath].md.ts` and indexed by `/llms.txt`.
@@ -481,6 +487,37 @@ const aboutRoute: MdRoute = {
   },
 };
 
+const continuityRoute: MdRoute = {
+  path: continuityPath,
+  group: 'main',
+  title: (t) => t('continuity.heading'),
+  description: (t) => t('continuity.description'),
+  body: (t, lang) => {
+    const pilot = businessPilot(t, lang);
+    return joinParts([
+      t('continuity.lead'),
+      mdSection(
+        2,
+        t('continuity.project'),
+        joinParts(
+          ['original', 'next', 'reply'].map(
+            (key) =>
+              '**' + t('continuity.' + key + 'Label') + '** ' + t('continuity.' + key),
+          ),
+        ),
+      ),
+      mdSection(2, t('continuity.test'), t('continuity.exercise')),
+      mdSection(
+        2,
+        t('continuity.access'),
+        joinParts([t('continuity.roles'), t('continuity.leaving')]),
+      ),
+      pilot.short,
+      '[' + t('continuity.cta') + '](' + absoluteUrl('/business', lang) + '#pilot)',
+    ]);
+  },
+};
+
 const businessRoute: MdRoute = {
   path: '/business',
   group: 'main',
@@ -512,6 +549,13 @@ const businessRoute: MdRoute = {
               workflowCopy(t, flow).label +
               '](' +
               absoluteUrl(workflowPath(flow), lang) +
+              ')',
+          )
+          .concat(
+            '- [' +
+              t('continuity.label') +
+              '](' +
+              absoluteUrl(continuityPath, lang) +
               ')',
           )
           .join('\n'),
@@ -632,6 +676,7 @@ export const mdRoutes: MdRoute[] = [
   })),
   aboutRoute,
   businessRoute,
+  continuityRoute,
   ...workflows.map(workflowRoute),
   contactRoute,
   docsIndexRoute,

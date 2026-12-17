@@ -17,14 +17,14 @@
   },
   "hero": {
     "title": "KI für deine vertrauliche Arbeit.",
-    "lead": "Deine Kunden vertrauen dir ihre Daten an. Braucht die KI sie auch? Wähle ein Modell und prüfe, was es sieht. Deine gespeicherten Chats sind verschlüsselt. Cognos kann sie nicht lesen.",
+    "lead": "Du entscheidest, was die KI sieht. Deine gespeicherten Chats sind verschlüsselt. Cognos kann sie nicht lesen.",
     "case": "Eine Preisfrage",
     "question": "Sollen wir lea@example.com bei einer Verlängerung um zwei Jahre 15 % Rabatt anbieten?",
-    "answer": "Mit 15 % Rabatt bringen zwei Jahre so viel ein wie 20,4 Monate zum vollen Preis. Würde die Kundschaft ohnehin so lange bleiben?",
+    "answer": "Mit 15 % Rabatt entsprechen zwei Jahre 20,4 Monaten zum vollen Preis. Würde die Kundin so lange bleiben?",
     "draft": "Dein Entwurf",
     "provider": "Was die KI sieht",
     "saved": "Dein gespeicherter Chat",
-    "masked": "Ein Code ersetzt die E-Mail-Adresse. Markiere weiteren Text im Chat zum Verbergen.",
+    "masked": "Die KI erhält einen Code statt der E-Mail-Adresse.",
     "visible": "Die ganze Frage geht an Cognos und den Modellanbieter. Gespeicherte Chats bleiben verschlüsselt.",
     "protect": "E-Mail-Adresse vor der KI verbergen",
     "amount": "Die KI kann die 15 % verwenden. Du kannst die Zahl vorher entfernen.",
@@ -4596,7 +4596,6 @@
       "handover": "Bei {{ volume }} Schichtübergaben und je {{ minutes }} für Rückfragen fallen monatlich {{ duration }} an. Bei {{ hourly }} pro Stunde entspricht das {{ cost }}.",
       "general": "Bei {{ volume }} Aufgaben und je {{ minutes }} Nacharbeit fallen monatlich {{ duration }} an. Bei {{ hourly }} pro Stunde entspricht das {{ cost }}."
     },
-    "adjust": "Mit eigenen Zahlen rechnen",
     "monthly": "Monatsbeispiel für Business",
     "volume": "Aufgaben pro Monat",
     "minutes": "Minuten Nacharbeit pro Aufgabe",
@@ -4697,5 +4696,25 @@
     "team": "Arbeitet in gemeinsamen Projekten. Jeder Platz erhöht das gemeinsame Monatsguthaben um {{ pool }}. Ein Pilot pro neuem Unternehmen, monatlich abgerechnet. Der Jahrespreis gilt separat.",
     "cap": "Das Limit für Zusatzkosten beträgt anfangs 0 €. Mit einem Limit bleiben Websuche und Bilderstellung aus. Wenn du es entfernst, gelten die üblichen Nutzungspreise.",
     "end": "Der Pilot endet nach drei Monaten. Um für {{ standard }} pro Platz und Monat zzgl. MwSt. weiterzumachen, muss der Inhaber im dritten Monat in der Teamabrechnung zustimmen. Lesen und Exportieren bleiben sonst möglich."
+  },
+  "continuity": {
+    "label": "Entscheidungen bei Personalwechseln bewahren",
+    "title": "Wissen im Unternehmen behalten, wenn jemand geht",
+    "description": "Sichere die Arbeitsabläufe deines Teams mit gemeinsamen KI-Chats. Halte Lieferkonditionen in einem Cognos-Projekt fest. Persönliche Chats bleiben privat.",
+    "heading": "Alex geht. Wer kennt die Abmachung?",
+    "lead": "Halte die Konditionen und die Gründe dafür in einem gemeinsamen Projekt deiner Organisation fest. Wer Zugriff hat, kann im selben Chat weiterarbeiten, wenn Alex geht.",
+    "project": "Verpackung · Gemeinsames Projekt",
+    "originalLabel": "Alex · Freitag",
+    "original": "Der Lieferant bietet uns 500 Kartons für je 2 € an, aber nur bei einer einzigen Lieferung.",
+    "nextLabel": "Sam · Montag",
+    "next": "Können wir die Lieferung aufteilen? Formuliere eine Antwort anhand der Konditionen oben.",
+    "replyLabel": "Cognos · Entwurf",
+    "reply": "Wir haben 2 € pro Karton für eine einzige Lieferung vereinbart. Welcher Preis gilt bei zwei Lieferungen?",
+    "test": "Probiert die Übergabe zu zweit aus",
+    "exercise": "Lege ein Projekt mit einer fiktiven Bestellung an. Gib jemandem im Team Bearbeitungsrechte. Erkennt die Person die Bedingung und kann sie ohne Rückfrage eine Antwort entwerfen?",
+    "access": "Wer sieht den Chat?",
+    "roles": "Ein Admin erteilt Zugriff auf das Projekt. Mit Leserechten kannst du die Chats lesen, mit Bearbeitungsrechten auch antworten. Die Teammitgliedschaft allein gibt niemandem Zugriff auf deine persönlichen Chats.",
+    "leaving": "Wer aus der Organisation entfernt wird, verliert den Projektzugriff. Bereits erstellte Kopien lassen sich nicht zurückholen.",
+    "cta": "Zum Business-Pilotangebot"
   }
 }
