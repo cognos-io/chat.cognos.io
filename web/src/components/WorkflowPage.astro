@@ -1,11 +1,11 @@
 ---
 import bird from '@cognos/ui/bird.svg?raw';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { signUpUrl } from '../config';
 import { localizedPath, useTranslations, type Lang } from '../i18n/ui';
 import { absoluteUrl } from '../lib/markdown';
 import { workflowCopy, workflowPath, type Workflow } from '../lib/workflows';
-import Navbar from './Navbar.astro';
+import CampaignHeader from './CampaignHeader.astro';
+import EntryAction from './EntryAction.astro';
 import Footer from './Footer.astro';
 import Audience from './Audience.astro';
 import Icon from './Icon.astro';
@@ -32,24 +32,15 @@ const breadcrumbs = {
 ---
 <BaseLayout lang={lang} path={path} title={page.title + ' | Cognos'} description={page.description}>
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbs).replaceAll('<', '\\u003c')} />
-  <Navbar t={t} lang={lang} path={path} localPricing />
+  <CampaignHeader t={t} lang={lang} />
   <main id="main-content">
-    <header class="text-page__hero">
+    <header class="text-page__hero campaign-hero">
       <div class="wrap workflow">
         <div class="workflow__intro">
-          <a class="workflow__back" href={localizedPath(lang, '/business')}>
-            <Icon name="ArrowLeft" size={16} />{t('nav.business')}
-          </a>
+          <span class="eyebrow">{page.kicker}</span>
           <h1 class="text-page__title">{page.heading}</h1>
           <p class="text-page__lead">{page.lead}</p>
-          <div class="workflow__actions">
-            <a class="btn btn-primary btn-lg" href={signUpUrl('cta_business')}
-              data-track="cta_click" data-track-location="cta_business" data-track-target="signup">
-              {t('hero.ctaPrimary')} <Icon name="ArrowRight" size={18} />
-            </a>
-            <a class="btn btn-outline" href="#audience">{t('nav.pricing')}</a>
-          </div>
-          <small>{t('hero.trial')}</small>
+          <EntryAction t={t} />
         </div>
 
         <figure class:list={['sample', 'sample--' + flow.key]}>
@@ -79,26 +70,29 @@ const breadcrumbs = {
       </div>
     </header>
 
-    <section class="wrap workflow workflow--guide">
-      <div>
-        <h2 class="sec-h">{page.label}</h2>
+    <section class="wrap workflow--guide">
+      <h2 class="sec-h">{page.label}</h2>
+      {page.questions.map(({ question, answer }) => (
+        <details>
+          <summary>{question}</summary>
+          <p>{answer}</p>
+        </details>
+      ))}
+      <details>
+        <summary>{t('workflows.provider')}</summary>
         <p>{t('workflows.processing')}</p>
         <a class="workflow__trust" href={localizedPath(lang, '/trust')}>
           {t('checks.title')} <Icon name="ArrowRight" size={16} />
         </a>
-      </div>
-      <div>
-        {page.questions.map(({ question, answer }) => (
-          <div class="workflow__question">
-            <h3>{question}</h3>
-            <p>{answer}</p>
-          </div>
-        ))}
-      </div>
+      </details>
+      <details>
+        <summary>{t('workflows.cost')}</summary>
+        <Audience t={t} lang={lang} workflow={flow.key} estimateTitle={page.estimate} />
+      </details>
+      <EntryAction t={t} location="cta_business" />
     </section>
-    <Audience t={t} lang={lang} workflow={flow.key} estimateTitle={page.estimate} />
   </main>
-  <Footer t={t} lang={lang} path={path} localPricing />
+  <Footer t={t} lang={lang} path={path} compact />
 </BaseLayout>
 
 <script>
@@ -132,7 +126,7 @@ const breadcrumbs = {
       gap: var(--cog-space-800);
     }
   }
-  .workflow__back, .workflow__trust, .sample button:not([hidden]) {
+  .workflow__trust, .sample button:not([hidden]) {
     display: inline-flex;
     align-items: center;
     gap: var(--cog-space-075);
@@ -142,16 +136,13 @@ const breadcrumbs = {
     text-decoration: underline;
     text-underline-offset: var(--cog-space-050);
   }
-  .workflow__actions, .sample__copy, .sample figcaption {
+  .sample__copy, .sample figcaption {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: var(--cog-space-150);
   }
-  .workflow__actions {
-    margin-block: var(--cog-space-300) var(--cog-space-100);
-  }
-  .workflow small, .sample dt, .sample__copy { color: var(--ink-sub); }
+  .sample dt, .sample__copy { color: var(--ink-sub); }
   .sample {
     --inset: clamp(var(--cog-space-200), 3vw, var(--cog-space-400));
     margin: 0;
@@ -233,18 +224,18 @@ const breadcrumbs = {
     background: var(--surface);
   }
   .sample--handover .sample__result dt::before { background: var(--brand-bright); }
-  .workflow--guide {
-    align-items: start;
-    padding-block: var(--cog-space-800);
-    border-bottom: var(--cog-border-width) solid var(--line);
+  .workflow--guide { padding-block: var(--cog-space-600); }
+  .workflow--guide h2 { margin-bottom: var(--cog-space-250); }
+  details { border-top: var(--cog-border-width) solid var(--line); }
+  summary {
+    cursor: pointer;
+    font-weight: var(--cog-fw-semibold);
+    padding-block: var(--cog-space-200);
   }
-  .workflow--guide h2 { text-wrap: balance; }
-  .workflow--guide h3 { margin: 0; font-size: var(--cog-fs-h-md); }
-  .workflow--guide p {
-    margin: var(--cog-space-150) 0 0;
+  details > p {
+    margin: 0 0 var(--cog-space-150);
     color: var(--ink-sub);
     line-height: var(--cog-lh-body-lg);
-    max-width: 54ch;
+    max-width: 68ch;
   }
-  .workflow__question + .workflow__question { margin-top: var(--cog-space-400); }
 </style>

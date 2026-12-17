@@ -2,6 +2,7 @@
 
 [SME launch protocol and 50 variants](sme.md) · [SME results](runs/sme-01/README.md) ·
 [SME scores](runs/sme-01/scores.md) ·
+[Continuity and willingness to pay](runs/continuity-01/README.md) ·
 [Baseline 01](runs/2026-12-17/README.md) · [Five rounds](runs/2026-12-17/hill-climb/README.md) ·
 [Score history](runs/2026-12-17/hill-climb/scores.md) ·
 [Seven profiles and 35 variants](profiles.md) · [Scoring and ranking](scorecard.md) ·

@@ -67,7 +67,18 @@ func (p *Payments) Snapshot(subject string, a Amounts) (Amounts, error) {
 // Monthly close is independent of renewal. Always work from the original
 // anchor, so February does not move a 31st-of-the-month subscription.
 func nextStatement(c contract, t Terms, used, allowance, carried int64) StatementData {
+	pilot := t.Pilot
+	if c.Cancel == 0 && c.Due == c.Renewal {
+		var renew bool
+		t, renew = pilotRollover(c, t)
+		if !renew {
+			c.Cancel = 1
+		}
+	}
 	d := StatementData{Terms: t, From: previousBoundary(c.Anchor, c.Due, 1), Renewal: c.Renewal, Mandate: c.Mandate}
+	if pilot != nil && t.Pilot == nil {
+		d.Conversion = pilot
+	}
 	d.Next = previousBoundary(c.Anchor, c.Due, -1)
 	if c.Due == c.Renewal {
 		if c.Cancel == 1 {
@@ -205,6 +216,9 @@ func (p *Payments) Run() error {
 	// Never issue a new debit or retry an ambiguous write during an operational pause.
 	if p.paused {
 		return result
+	}
+	if p.app.Settings().SMTP.Enabled && p.remindPilots(ctx, now) != nil {
+		result = ErrReview
 	}
 	var due []contract
 	err = p.app.DB().NewQuery(`SELECT * FROM billing_contracts c WHERE mode={:m} AND due>0 AND due<={:now} AND NOT EXISTS(

@@ -32,6 +32,24 @@ Only the Owner manages payment methods, purchases Seats and reads invoices. An A
 can inspect pooled Usage. A new Member needs an available paid Seat on an active
 Business Plan. Adding Seats preserves the billing dates and prorates the fee and pool.
 
+## Paid Business pilot
+
+An [invitation](../billing-ops-runbook.md#issue-a-business-pilot) lets the Owner choose
+one to three Seats for three monthly periods at 30% off. The discount applies only to
+the subscription. Each Seat still adds €20 to the monthly pool. The first verified
+payment sets the monthly extra Usage cap to €0. The Owner can change or remove it.
+Any cap disables web search and image generation.
+
+The Owner can stop renewal early. Resuming does not approve standard pricing.
+During the third month, the Owner can approve a monthly subscription at the displayed
+standard fee per Seat. Additional Seats above three become available only after that
+payment settles. A scheduled reduction still reduces the renewal quantity. Approval
+can be withdrawn before the renewal starts. A changed unit price requires fresh approval.
+
+Without approval, the third close collects only outstanding Usage and makes the
+Organisation inactive. Existing read and export permissions remain in force. The
+[offer and examples](../product/team-pilot.md) cover the financial assumptions.
+
 ## Fail closed, never fall back
 
 If org billing is missing, `inactive`, or `past_due`, a Completion in that

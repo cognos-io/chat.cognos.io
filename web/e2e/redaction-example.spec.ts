@@ -96,7 +96,7 @@ test('signup stays in the header and hero, leaving the steps to explain privacy'
     .soft(nav)
     .toHaveCSS('background-color', 'rgb(255, 207, 21)', { timeout: 1000 });
   await expect
-    .soft(page.locator('header').getByRole('link', { name: 'Try Cognos' }))
+    .soft(page.locator('header').getByRole('link', { name: 'Create an account' }))
     .toHaveAttribute('href', /\/auth\/register\?ref=hero$/, { timeout: 1000 });
   await expect
     .soft(page.locator('#how').getByRole('link'))

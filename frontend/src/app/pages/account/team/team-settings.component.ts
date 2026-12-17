@@ -121,7 +121,7 @@ function parseAdminTab(value: string | null): AdminTab {
           "
         >
           @if (checkoutEnabled()) {
-            <app-payment-panel plan="business" [orgId]="created.id" />
+            <app-payment-panel plan="business" [orgId]="created.id" [manage]="true" />
           } @else {
             <cog-callout tone="info" icon="info">
               {{ t('team.create.checkoutNote') }}

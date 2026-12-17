@@ -19,7 +19,7 @@ import { TranslocoModule } from '@jsverse/transloco';
 
 import { CognosButtonComponent } from '@cognos/ui-angular';
 
-import { euros, offerFor } from '@app/billing/pricing';
+import { BUSINESS, euros, offerFor, pilotLink } from '@app/billing/pricing';
 import {
   PaymentAction,
   PaymentHistory,
@@ -68,6 +68,20 @@ export class PaymentPanelComponent implements OnChanges {
   protected readonly history = signal<PaymentHistory | null>(null);
   protected readonly sent = signal(false);
   protected readonly euros = euros;
+  protected readonly business = BUSINESS;
+  protected readonly pilotLink = pilotLink;
+  protected readonly usePilot = signal(false);
+  protected readonly renewalSeats = signal(1);
+  protected readonly renewalConsent = signal(false);
+  protected readonly pilotSelected = computed(() => {
+    const pilot = this.history()?.pilot;
+    return !!pilot && (pilot.month > 0 || this.usePilot());
+  });
+  protected readonly date = (epoch: number) =>
+    new Intl.DateTimeFormat(document.documentElement.lang || 'en', {
+      dateStyle: 'medium',
+      timeZone: 'UTC',
+    }).format(epoch * 1000);
   private readonly injector = inject(Injector);
   protected readonly groups = ['projects', 'personas'] as const;
   protected readonly cap = signal('');
@@ -107,7 +121,7 @@ export class PaymentPanelComponent implements OnChanges {
         : [...s[group], id],
     }));
   }
-  protected change(action: 'cap' | 'downgrade', data: object) {
+  protected change(action: 'cap' | 'downgrade' | 'pilot-renewal', data: object) {
     this.run(this.api.paymentAction(this.orgId(), action, { ...data }), () =>
       this.refresh(),
     );
@@ -124,6 +138,8 @@ export class PaymentPanelComponent implements OnChanges {
     this.sent.set(false);
     this.resetQuote();
     this.history.set(null);
+    this.usePilot.set(false);
+    this.renewalConsent.set(false);
     this.cap.set('');
     this.chosen.set({ projects: [], personas: [] });
     if (this.manage())
@@ -167,6 +183,9 @@ export class PaymentPanelComponent implements OnChanges {
     this.run(this.api.paymentHistory(this.orgId()), (h) => {
       const settled = this.history()?.pending && (!h.pending || h.review_required);
       this.history.set(h);
+      this.renewalSeats.set(h.seats || 1);
+      this.renewalConsent.set(false);
+      if (h.pilot?.month !== 0) this.usePilot.set(false);
       if (notify || remaining === 30 || settled) {
         this.cap.set(h.cap_cents == null ? '' : String(h.cap_cents / 100));
         const eligible = h.eligible;
@@ -197,13 +216,18 @@ export class PaymentPanelComponent implements OnChanges {
       this.api.paymentAction<PaymentQuote>(this.orgId(), 'quote', {
         ...Object.fromEntries(data.entries()),
         plan: this.plan(),
-        interval: data.get('interval') || this.interval(),
+        interval: this.pilotSelected()
+          ? 'monthly'
+          : data.get('interval') || this.interval(),
+        ...(this.pilotSelected() && !this.history()?.reset ? { pilot: true } : {}),
         seats: Number(data.get('seats') || 1),
       }),
       (q) => this.quote.set(q),
     );
   }
-  protected act(action: Exclude<PaymentAction, 'quote' | 'cap' | 'downgrade'>) {
+  protected act(
+    action: Exclude<PaymentAction, 'quote' | 'cap' | 'downgrade' | 'pilot-renewal'>,
+  ) {
     this.run(
       this.api.paymentAction<{ checkout_url?: string }>(this.orgId(), action, {
         ...(action === 'refund-request'

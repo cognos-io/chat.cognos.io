@@ -65,6 +65,12 @@ func Payments(app core.App, p *billing.Payments, action string) func(*core.Reque
 		var result any = map[string]bool{"ok": true}
 		var err error
 		switch action {
+		case "pilot-renewal":
+			var in billing.PilotRenewal
+			if !readPayment(e, &in) {
+				return apis.NewBadRequestError("Invalid renewal.", nil)
+			}
+			err = p.SetPilotRenewal(s, in)
 		case "cap":
 			var in struct {
 				Cap json.RawMessage `json:"cap_cents"`

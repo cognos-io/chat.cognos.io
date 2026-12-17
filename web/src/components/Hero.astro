@@ -62,17 +62,17 @@ const [between, rate, after] = rest.split(/(15\s*%)/);
           <p data-rate-note>{t('hero.masked')}</p>
         </div>
         <p data-only="off" hidden>{t('hero.visible')}</p>
-        <details data-only="provider" class="work__exact" hidden>
-          <summary>{t('hero.exact')}</summary>
-          <pre data-question={t('hero.question')}></pre>
-        </details>
-        <p data-only="provider" class="work__explain" hidden>{t('hero.scope')} <a href={localizedPath(lang,'/trust')}>{t('checks.title')}</a></p>
         <div data-only="answer">
           <strong>Cognos</strong>
           <p data-answer data-hidden={t('hero.noRate')}>{t('hero.answer')}</p>
         </div>
       </div>
       <label hidden><input type="checkbox" checked autocomplete="off" />{t('hero.protect')}</label>
+      <details data-only="provider" class="work__exact" hidden>
+        <summary>{t('hero.exact')}</summary>
+        <pre data-question={t('hero.question')}></pre>
+        <p class="work__explain">{t('hero.scope')} <a href={localizedPath(lang,'/trust')}>{t('checks.title')}</a></p>
+      </details>
       <small>{t('hero.example')}</small>
     </div>
   </div>

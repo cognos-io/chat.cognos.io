@@ -1,8 +1,9 @@
 # Three-month Business pilot
 
-Proposed commercial terms for review. No change to active subscriptions, public prices,
-the existing no-card Trial credit or checkout. See [launch prices](../launch-pricing.md)
-and [Organisation billing](../business_processes/org-billing.md).
+Available in hosted billing mock and test modes.
+[Issue an invitation](../billing-ops-runbook.md#issue-a-business-pilot). The standard
+[launch prices](../launch-pricing.md) and no-card Trial remain unchanged. See
+[Organisation billing](../business_processes/org-billing.md#paid-business-pilot).
 
 ## Offer
 
@@ -18,12 +19,12 @@ to let two colleagues complete real shared work before committing to list price.
   dates and UTC clamping. Prorate any added Seat's discounted fee and normal allowance
   to the same renewal. Removing a Member revokes access immediately. Apply the paid
   quantity reduction at renewal. Removing, replacing or rejoining never restarts the offer.
-- Recommended default for this pilot is a €0 excess cap. Explain upfront that this
+- The pilot starts with a €0 excess cap. Explain upfront that this
   disables web search and image generation. The Owner can explicitly accept metered
   extras instead. Bill excess usage at normal rates. Exclude annual plans and other
   discounts. Display tax, quantity, payment dates and the full month-four price before
   payment. Describe it as a paid pilot.
-- Recommend explicit continuation at full price. Remind the Owner 14 and 3 days
+- Require explicit continuation at full price during month three. Remind the Owner 14 and 3 days
   before expiry. Without acceptance, stop renewal, settle valid outstanding Usage
   and preserve authorised read and export access. To move to four Seats, have the
   Owner explicitly accept a normal Business quote at the next renewal.
@@ -55,19 +56,14 @@ FX, existing Trial credit and [GoodVat](https://goodvat.com/pricing/) plans and 
 A three-seat pilot loses money if all remaining costs exceed €182.49 over the three months
 under the first scenario. Three hours of onboarding at €65 per hour alone would exceed it.
 
-## Before taking payment
+## Before enabling live payments
 
 1. Verify the actual markup and provider invoice per eligible route. The Infomaniak
    seed migration supplies fallback rates for missing prices. Never infer actual cost
    from these defaults. Check retries, title and summary requests, reservation shortfalls,
    unpaid excess, tool costs and currency conversion. Reconcile against settled Mollie fees.
-2. Implement the discount on the server's base fee line only. Derive prices from the
-   [catalogue](../../backend/internal/billing/offers.json). Snapshot the offer, dates,
-   quantity and discounted price in the quote. Use the same amounts for tax, payment,
-   refunds and invoice documents. Never grant access from a browser redirect.
-3. Cover Seat changes, month boundaries, period three to four, decline, cancellation,
-   failed collection, retry, duplicate webhook, payment recovery and expired quotes
-   in isolated fixtures. Neither replay nor recovery can grant a second promotion.
-4. Check whether a pair can share one Project, complete five representative tasks,
+2. Rehearse the [billing runbook](../billing-ops-runbook.md) with provider test credentials.
+   Check invoice totals, credits and reminders against a settled test order.
+3. Check whether a pair can share one Project, complete five representative tasks,
    see the pooled cost and make a renewal decision. Track aggregate spend and consent,
    never Message content. Keep pilot revenue separate from full-price recurring revenue.

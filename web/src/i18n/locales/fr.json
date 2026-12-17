@@ -16,29 +16,29 @@
     "blog": "Blog"
   },
   "hero": {
-    "title": "L’IA pour vos dossiers confidentiels.",
-    "lead": "Examinez un contrat ou revoyez vos tarifs. Choisissez parmi plusieurs modèles d’IA. Vos conversations sont enregistrées sous forme chiffrée. Cognos ne peut pas ouvrir la copie enregistrée.",
+    "title": "L’IA pour vos dossiers sensibles",
+    "lead": "Vérifiez ce que reçoit l’IA. Votre navigateur rétablit les détails masqués dans la réponse. Cognos ne peut pas lire votre historique chiffré.",
     "case": "Une décision tarifaire",
     "question": "Faut-il proposer à lea@example.com une remise de 15 % pour un renouvellement de deux ans ?",
-    "answer": "Avec 15 % de remise, deux ans rapportent autant que 20,4 mois au prix fort. Le client resterait-il aussi longtemps sans remise ?",
+    "answer": "Avec 15 % de remise, deux ans équivalent à 20,4 mois au plein tarif. La cliente resterait-elle aussi longtemps ?",
     "draft": "Votre brouillon",
     "provider": "Ce que voit l’IA",
     "saved": "Votre conversation enregistrée",
-    "masked": "Un code remplace l’adresse e-mail. Sélectionnez le texte à masquer dans la conversation.",
+    "masked": "L’IA reçoit un code à la place de l’adresse e-mail.",
     "visible": "Cognos et le fournisseur du modèle reçoivent la question complète. Les conversations enregistrées restent chiffrées.",
     "protect": "Masquer l’adresse e-mail pour l’IA",
     "amount": "L’IA peut utiliser les 15 %. Vous pouvez retirer ce chiffre avant l’envoi.",
     "example": "Exemple fictif. Rien n’est envoyé.",
-    "ctaPrimary": "Essayer Cognos",
+    "ctaPrimary": "Créer un compte",
     "hideRate": "Masquer 15 %",
     "showRate": "Afficher 15 %",
     "noRate": "Les deux éléments sont masqués. L’IA peut suggérer des questions mais ne peut pas calculer la remise.",
-    "trial": "Sans carte bancaire. Confirmez votre e-mail pour obtenir le crédit d’essai.",
+    "trial": "Sans carte. Confirmez votre adresse e-mail pour le crédit d’essai.",
     "scope": "Cognos (Allemagne) et le prestataire traitent le texte visible, parfois aussi les messages précédents. Lors de la vérification, choisissez « Brouillon seul » pour les exclure de cette réponse.",
     "temporary": "Choisissez « Conversation temporaire » pour éviter l’enregistrement dans l’historique. Cognos et le fournisseur d’IA traitent toujours le texte visible.",
     "email": "Adresse e-mail",
     "discount": "Remise",
-    "exact": "Texte exact des messages"
+    "exact": "Quel texte est envoyé et à qui ?"
   },
   "how": {
     "title": "Comment ça marche",
@@ -49,7 +49,7 @@
       },
       {
         "title": "À l’envoi",
-        "body": "Choisissez « Vérifier » pour voir ce que reçoit l’IA. Les détails du message envoyé indiquent ensuite le texte et le prestataire enregistré."
+        "body": "Avant l’envoi, choisissez « Vérifier ». Si un client vous interroge ensuite, « Détails du message envoyé » indique le texte et le prestataire enregistrés. Les messages précédents et le contenu des fichiers n’y figurent pas."
       },
       {
         "title": "À l’enregistrement",
@@ -160,7 +160,7 @@
   "features": {
     "eyebrow": "Ce que vous obtenez",
     "title": "Gardez le contrôle de vos conversations.",
-    "lead": "Demandez un second avis sans repartir de zéro. Choisissez les régions où vos modèles peuvent fonctionner et gardez un historique chiffré.",
+    "lead": "Changer d’outil peut obliger à recopier des informations confidentielles. Essayez un second modèle ici et vérifiez quels messages précédents il recevra.",
     "items": [
       {
         "title": "Rien de lisible n'est gardé",
@@ -238,23 +238,23 @@
   },
   "security": {
     "eyebrow": "En résumé",
-    "title": "Vous gardez le contrôle.",
+    "title": "Qui peut lire vos discussions ?",
     "lead": "Lors d’une demande, Cognos en Allemagne et le prestataire choisi traitent le texte visible. Vous pouvez choisir un modèle hébergé en Suisse. Les chats enregistrés restent chiffrés en Europe.",
     "items": [
       {
-        "title": "Conversation enregistrée et chiffrée",
+        "title": "Cognos peut-il lire mes discussions enregistrées ?",
         "body": "Votre navigateur ouvre la conversation enregistrée. Même sans masquage, Cognos n’en conserve aucune copie lisible."
       },
       {
-        "title": "Fournisseurs de modèles et conservation",
+        "title": "Le prestataire d’IA peut-il garder mon message ?",
         "body": "Cognos n’utilise pas vos conversations pour entraîner l’IA. Consultez les conditions du fournisseur choisi pour l’entraînement et la conservation."
       },
       {
-        "title": "Où sont conservées vos discussions",
+        "title": "Où sont stockées mes discussions ?",
         "body": "Cognos héberge son service principal en Allemagne et conserve les discussions chiffrées en Europe. Le choix de la région de l’IA ne change pas leur lieu de stockage."
       },
       {
-        "title": "Protection post-quantique des conversations enregistrées",
+        "title": "Que couvre la protection post-quantique ?",
         "body": "Nous combinons deux méthodes pour protéger les clés de vos conversations enregistrées. L’une vise à résister aux attaques de futurs ordinateurs quantiques. Cette protection concerne le stockage. L’IA traite toujours le texte envoyé."
       }
     ]
@@ -1412,8 +1412,8 @@
       "metaTitle": "Cognos pour les entreprises - l'IA privée au travail",
       "metaDescription": "Examinez un contrat ou revoyez vos tarifs. Choisissez parmi plusieurs modèles d’IA. Vos conversations sont enregistrées sous forme chiffrée. Cognos ne peut pas ouvrir la copie enregistrée.",
       "eyebrow": "Cognos pour les entreprises",
-      "title": "Chat IA privé pour le travail",
-      "lead": "Invitez vos collègues dans un projet partagé. Les lecteurs peuvent lire, les éditeurs contribuer et les administrateurs gérer les accès. Vos chats personnels restent privés.",
+      "title": "Un espace IA partagé pour votre équipe",
+      "lead": "Consignez vos décisions dans des projets partagés. Les lecteurs consultent, les éditeurs répondent et les administrateurs gèrent les accès. Vos discussions personnelles restent privées.",
       "who": {
         "eyebrow": "Pour qui",
         "title": "Conçu pour les métiers fondés sur la confidentialité",
@@ -1449,7 +1449,8 @@
           "Si le masquage est activé, Cognos examine le brouillon dans votre navigateur. Relisez-le avant l’envoi. Certaines données peuvent passer inaperçues.",
           "Choisissez où le modèle fonctionne. Cela ne change ni le lieu de stockage des conversations ni celui où Cognos traite les requêtes.",
           "Cognos n’utilise pas vos conversations pour entraîner l’IA. Consultez les conditions du fournisseur choisi pour l’entraînement et la conservation."
-        ]
+        ],
+        "study": "Dans une étude auprès de 606 acheteurs professionnels, ceux qui se sentaient plus exposés après une fuite de données déclaraient avoir moins confiance et envisageaient davantage de changer de fournisseur."
       },
       "pricing": {
         "title": "Un prix simple par personne",
@@ -1477,7 +1478,7 @@
         "teamSize": "Taille de l'équipe",
         "sizes": ["1–5 personnes", "6–20 personnes", "21–50 personnes", "Plus de 50"],
         "message": "Que ferait votre équipe avec Cognos ?",
-        "submit": "Demander plus d'informations",
+        "submit": "Ouvrir le brouillon d’e-mail",
         "footnote": "De votre boîte mail à la nôtre · jamais utilisé pour entraîner quoi que ce soit"
       }
     },
@@ -4435,23 +4436,26 @@
       "title": "Avec un compte personnel ChatGPT, vous pouvez désactiver l’entraînement. Un code PIN peut masquer une conversation. Business et Enterprise excluent l’entraînement par défaut. Les organisations éligibles peuvent gérer leurs clés.",
       "body": "Dans ChatGPT, un navigateur peut agir pour vous sur des sites. Un avantage pour déléguer des tâches en ligne.",
       "task": "Négocier un renouvellement",
-      "example": "Un code PIN peut masquer une discussion sur un écran partagé. Qui peut ouvrir l’offre enregistrée ? Dans Cognos, vous pouvez masquer l’adresse e-mail de votre client et laisser la remise visible pour le calcul. Le fournisseur du modèle voit cette remise."
+      "example": "Un code PIN peut masquer une discussion sur un écran partagé. Qui peut ouvrir l’offre enregistrée ? Dans Cognos, vous pouvez masquer l’adresse e-mail de votre client et laisser la remise visible pour le calcul. Le fournisseur du modèle voit cette remise.",
+      "lead": "Comparez la protection des offres enregistrées. Avec Cognos, masquez l’adresse du client et gardez la remise visible pour les calculs."
     },
     "claude": {
       "title": "Claude vous laisse choisir de contribuer à l’amélioration des modèles. Les conversations privées en mode incognito en sont exclues. Les offres professionnelles excluent l’entraînement par défaut. Certains clients Enterprise peuvent gérer leurs clés.",
       "body": "Claude Cowork accède aux dossiers que vous connectez. Une option pour travailler sur de nombreux fichiers locaux.",
       "task": "Relire un contrat",
-      "example": "Pour vérifier un délai de préavis, copiez uniquement la clause concernée dans une nouvelle discussion Cognos. Supprimez les noms et les références si nécessaire. Le modèle peut lire la clause, même si la discussion enregistrée est chiffrée."
+      "example": "Pour vérifier un délai de préavis, copiez uniquement la clause concernée dans une nouvelle discussion Cognos. Supprimez les noms et les références si nécessaire. Le modèle peut lire la clause, même si la discussion enregistrée est chiffrée.",
+      "lead": "Comparez le traitement des contrats. Avec Cognos, vérifiez la clause envoyée et conservez une discussion chiffrée."
     },
     "gemini": {
       "title": "Gemini permet de gérer l’historique et l’amélioration des modèles. Les applications connectées ont leurs propres règles. Pour les offres Workspace éligibles, Google n’utilise pas vos contenus pour entraîner des modèles hors de votre domaine sans autorisation.",
       "body": "Gemini peut utiliser le contexte des applications Google connectées. Un atout pour travailler avec Gmail ou Drive.",
       "task": "Répondre à un client",
-      "example": "Pour garder le reste de votre boîte de réception à part, copiez la question dans Cognos. Vérifiez les noms et numéros de commande dans le brouillon. Le fournisseur peut lire ce que vous laissez visible. Vous pouvez rédiger la réponse sans connecter votre messagerie."
+      "example": "Pour garder le reste de votre boîte de réception à part, copiez la question dans Cognos. Vérifiez les noms et numéros de commande dans le brouillon. Le fournisseur peut lire ce que vous laissez visible. Vous pouvez rédiger la réponse sans connecter votre messagerie.",
+      "lead": "Comparez le traitement des e-mails clients. Avec Cognos, vous pouvez rédiger une réponse sans connecter votre messagerie."
     },
     "vault": {
       "heading": "Gardez la conversation et sa clé.",
-      "lead": "Reprenez votre travail là où vous l’avez laissé. Votre navigateur déchiffre vos conversations. Cognos n’en conserve aucune copie lisible.",
+      "lead": "Votre Clé de compte ouvre les discussions enregistrées dans votre navigateur. Une copie de la base de données ne suffirait pas pour les lire.",
       "sections": [
         {
           "title": "Qui peut ouvrir une conversation enregistrée ?",
@@ -4476,8 +4480,8 @@
       ]
     },
     "multimodel": {
-      "heading": "Changez de modèle. Gardez votre espace de travail.",
-      "lead": "Demandez un second avis sans repartir de zéro. Choisissez les régions où vos modèles peuvent fonctionner et gardez un historique chiffré.",
+      "heading": "Changez de modèle dans le même chat",
+      "lead": "Demandez un deuxième avis sur une offre dans la même discussion. Vérifiez quels messages précédents le nouveau prestataire recevra.",
       "sections": [
         {
           "title": "Comment changer de modèle sans repartir de zéro ?",
@@ -4590,13 +4594,24 @@
     "seats": "Places Business",
     "result": "Estimation du nombre de tâches similaires couvertes par le crédit mensuel",
     "invalid": "Saisissez deux nombres entiers supérieurs à zéro.",
-    "exampleLabel": "Exemple Business · abonnement mensuel seul",
+    "exampleLabel": "Combien de temps perdez-vous en corrections ?",
     "average": "Coût moyen d’utilisation par tâche",
     "examples": {
-      "quotes": "À {{ hourly }} de l’heure pour {{ volume }} devis par mois, gagner {{ time }} par devis suffit à couvrir les {{ fee }} par mois des {{ seats }} places.",
-      "translation": "À {{ hourly }} de l’heure pour {{ volume }} e-mails par mois, gagner {{ time }} par traduction suffit à couvrir les {{ fee }} par mois des {{ seats }} places.",
-      "handover": "À {{ hourly }} de l’heure pour {{ volume }} relèves par mois, gagner {{ time }} par relève suffit à couvrir les {{ fee }} par mois des {{ seats }} places."
-    }
+      "quotes": "Pour {{ volume }} devis, {{ minutes }} de reformulation par devis représentent {{ duration }} par mois, soit {{ cost }} à {{ hourly }} de l’heure.",
+      "translation": "Pour {{ volume }} e-mails, {{ minutes }} par message à ressaisir les coordonnées représentent {{ duration }} par mois, soit {{ cost }} à {{ hourly }} de l’heure.",
+      "handover": "Pour {{ volume }} passages de consignes, {{ minutes }} de précisions par passage représentent {{ duration }} par mois, soit {{ cost }} à {{ hourly }} de l’heure.",
+      "general": "Pour {{ volume }} tâches, {{ minutes }} de correction par tâche représentent {{ duration }} par mois, soit {{ cost }} à {{ hourly }} de l’heure."
+    },
+    "monthly": "Exemple mensuel Business",
+    "volume": "Tâches par mois",
+    "minutes": "Minutes de correction par tâche",
+    "hourly": "Coût horaire du personnel (€)",
+    "invalidWork": "Saisissez des entiers positifs. Les minutes de correction peuvent être à zéro.",
+    "measure": "Chronométrez cinq tâches similaires avec et sans Cognos, vérifications comprises. Comparez la différence au prix mensuel, hors TVA et dépassements.",
+    "study": "Dans une enquête de l’OCDE, 33 % des PME utilisant l’IA générative ont signalé une baisse de la charge de travail et 12 % une hausse.",
+    "cover": "Pour couvrir les {{ fee }} par mois de vos {{ seats }} places Business, il faudrait gagner {{ time }} par tâche.",
+    "single": "Pour une tâche, {{ minutes }} de correction à {{ hourly }} de l’heure représentent {{ cost }} de frais de personnel.",
+    "singleSeat": "Pour couvrir les {{ fee }} par mois d’une place Business, il faudrait gagner {{ time }} par tâche."
   },
   "workflows": {
     "heading": "Cognos au travail",
@@ -4609,8 +4624,8 @@
       "label": "Négocier un devis fournisseur",
       "title": "Négocier un devis avec l’IA sans révéler sa marge",
       "description": "Rédigez une contre-offre avec Cognos. Gardez votre marge en interne et vérifiez les prix visibles par l’IA avant l’envoi.",
-      "heading": "Obtenez un meilleur prix sans dévoiler votre marge",
-      "lead": "Votre fournisseur a besoin de connaître la quantité commandée. Votre marge cible peut rester dans votre tableur. Cognos rédige une contre-offre à partir du volume et des conditions de livraison.",
+      "heading": "Négociez sans dévoiler votre marge",
+      "lead": "Gardez votre marge dans votre tableur. Demandez à l’IA une contre-offre fondée sur les quantités et les conditions de livraison.",
       "contextLabel": "Note interne · exclue",
       "context": "Marge cible de 18 %",
       "promptLabel": "Votre demande",
@@ -4627,14 +4642,15 @@
           "answer": "Elle ne peut pas faire de calcul avec les chiffres masqués. Calculez la marge dans votre tableur et confiez la rédaction à Cognos. Avant de transférer la réponse, vérifiez les données que votre navigateur a rétablies."
         }
       ],
-      "estimate": "Combien de demandes de devis mon forfait couvre-t-il ?"
+      "estimate": "Combien de demandes de devis mon forfait couvre-t-il ?",
+      "kicker": "Pour les équipes achats"
     },
     "translation": {
       "label": "Traduire les e-mails des clients",
       "title": "Traduire un e-mail client avec l’IA en masquant ses coordonnées",
       "description": "Traduisez une demande d’enlèvement avec Cognos. Vérifiez le texte transmis à l’IA, puis les coordonnées rétablies dans la traduction.",
-      "heading": "Traduisez le message sans transmettre l’adresse e-mail",
-      "lead": "Le service logistique doit demander un enlèvement en anglais. Cognos peut remplacer l’adresse e-mail du client par un code avant la traduction. Votre navigateur rétablit ensuite l’adresse.",
+      "heading": "Traduisez les e-mails en masquant les adresses",
+      "lead": "Avant l’envoi, Cognos remplace l’adresse e-mail du client par un code. Votre navigateur la rétablit dans la traduction.",
       "contextLabel": "Texte pour l’IA · version simplifiée",
       "context": "Traduis en anglais. Merci de confirmer l’enlèvement du 14 mai à 9 h par e-mail à [adresse e-mail].",
       "promptLabel": "Votre demande",
@@ -4651,14 +4667,15 @@
           "answer": "Lorsque le modèle renvoie un code, votre navigateur rétablit la donnée d’origine. Comparez les dates, les références et les destinataires avec l’original. Si un code manque ou a changé, corrigez la réponse avant l’envoi."
         }
       ],
-      "estimate": "Combien d’e-mails puis-je traduire ?"
+      "estimate": "Combien d’e-mails puis-je traduire ?",
+      "kicker": "Pour le service client"
     },
     "handover": {
       "label": "Rédiger les consignes de relève",
       "title": "Relève d’équipe avec l’IA sans les commandes précédentes",
       "description": "Rédigez une consigne de relève avec Cognos. Vérifiez le contexte et sélectionnez « Brouillon seul » pour exclure les anciens échanges de cette réponse.",
-      "heading": "Signalez le retard sans reprendre la commande précédente",
-      "lead": "L’équipe du soir doit savoir ce qui manque et qui doit intervenir. Indiquez la situation à Cognos et vérifiez quels messages précédents accompagneraient votre demande.",
+      "heading": "Passez le relais sans les anciennes commandes",
+      "lead": "Dans « Vérifier », choisissez « Brouillon seul » pour exclure les commandes précédentes de cette réponse. Vérifiez l’échéance et qui doit appeler.",
       "contextLabel": "Commande précédente · exclue",
       "context": "07 h 00 · Client A, commande 741",
       "promptLabel": "Votre demande",
@@ -4675,7 +4692,42 @@
           "answer": "Les réponses suivantes peuvent reprendre l’historique. Activez « Vérifier chaque message ». Le modèle peut recevoir séparément le premier message pour créer un titre ou les messages précédents pour produire un résumé."
         }
       ],
-      "estimate": "Combien de relèves mon forfait couvre-t-il pour deux équipes ?"
-    }
+      "estimate": "Combien de relèves mon forfait couvre-t-il pour deux équipes ?",
+      "kicker": "Pour les responsables d’équipe"
+    },
+    "provider": "Qui traite ma demande ?",
+    "cost": "Combien ça coûte ?"
+  },
+  "pilot": {
+    "setup": "Créer votre équipe",
+    "short": "Sur invitation · {{ price }} par place et par mois pendant 3 mois hors TVA",
+    "title": "Essayez Business en équipe",
+    "teaser": "Pilote Business payant sur invitation. Économisez {{ discount }} % pendant trois mois à {{ price }} par place et par mois hors TVA. Jusqu’à trois personnes, propriétaire compris.",
+    "request": "Demander une invitation",
+    "team": "Travaillez dans des projets partagés. Chaque place ajoute {{ pool }} au budget mensuel commun. Un pilote par nouvelle entreprise, facturé au mois. Le tarif annuel est distinct.",
+    "cap": "Le plafond des frais supplémentaires est fixé à 0 € au départ. Tout plafond désactive la recherche web et la génération d’images. Si vous le retirez, le tarif habituel s’applique.",
+    "end": "Le pilote s’arrête après trois mois. Pour continuer à {{ standard }} par place et par mois hors TVA, le propriétaire doit confirmer dans la facturation de l’équipe au troisième mois. Sinon, la lecture et l’export restent possibles."
+  },
+  "continuity": {
+    "label": "Garder la trace des décisions après un départ",
+    "title": "Préserver les connaissances de l’entreprise après un départ",
+    "description": "Assurez la continuité de votre activité avec des discussions IA partagées. Gardez les accords fournisseurs dans un projet Cognos. Vos discussions personnelles restent privées.",
+    "heading": "Alex part. Qui connaît l’accord ?",
+    "lead": "Gardez les conditions négociées dans une discussion IA partagée. Après un départ, un collègue autorisé peut reprendre la négociation.",
+    "project": "Emballages · Projet partagé",
+    "originalLabel": "Alex · Vendredi",
+    "original": "Le fournisseur propose 500 cartons à 2 € pièce, à condition de tout livrer en une fois.",
+    "nextLabel": "Sam · Lundi",
+    "next": "Peut-on fractionner la livraison ? Rédige une réponse en tenant compte des conditions ci-dessus.",
+    "replyLabel": "Cognos · Brouillon",
+    "reply": "Nous avions convenu de 2 € par carton pour une livraison unique. Quel serait le prix pour deux livraisons ?",
+    "test": "Testez le relais avec un collègue",
+    "exercise": "Créez un projet avec une commande fictive. Donnez à un collègue le droit de modifier le projet. Peut-il repérer la condition et rédiger une réponse sans vous appeler ?",
+    "access": "Qui peut voir la discussion ?",
+    "roles": "Un administrateur accorde l’accès au projet. Les lecteurs peuvent consulter les discussions et les éditeurs peuvent y répondre. Rejoindre l’équipe ne donne pas accès à vos discussions personnelles.",
+    "leaving": "En retirant une personne de l’organisation, vous lui retirez l’accès au projet. Cela n’efface pas les copies déjà faites.",
+    "cta": "Voir l’offre pilote Business",
+    "provider": "La demande de Sam inclut le message d’Alex. Cognos et le prestataire d’IA choisi traitent le texte visible.",
+    "kicker": "Pour les équipes achats"
   }
 }

@@ -14,7 +14,7 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { CognosIconComponent, CognosLozengeComponent } from '@cognos/ui-angular';
 import { exampleCents, taskCount } from '@cognos/ui/usage-estimate';
 
-import { OFFERS, euros } from '@app/billing/pricing';
+import { BUSINESS, OFFERS, euros, pilotLink } from '@app/billing/pricing';
 import { PaymentPanelComponent } from '@app/components/billing/payment-panel/payment-panel.component';
 import { BillingService } from '@app/services/billing.service';
 
@@ -189,6 +189,17 @@ type BillingInterval = 'monthly' | 'yearly';
                 }
               </ul>
               @if (offer.plan === 'business') {
+                <p class="pricing__plan-blurb">
+                  {{
+                    t('pilot.teaser', {
+                      price: euros(business.pilotPrice),
+                      discount: business.pilotDiscount,
+                    })
+                  }}
+                  <a class="pricing__link" [href]="pilotLink(t('pilot.request'))">{{
+                    t('pilot.request')
+                  }}</a>
+                </p>
                 <a routerLink="/account/team" class="pricing__link">{{
                   t('team.billing.heading')
                 }}</a>
@@ -303,6 +314,8 @@ export class PricingComponent {
   readonly selected = signal('');
   readonly interval = signal<BillingInterval>('monthly');
   protected readonly offers = OFFERS;
+  protected readonly pilotLink = pilotLink;
+  protected readonly business = BUSINESS;
   protected readonly euros = euros;
 
   protected canChoose(plan: string) {

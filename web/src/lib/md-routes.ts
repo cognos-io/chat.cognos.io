@@ -3,6 +3,7 @@ import { COMPANY, CONTACT_EMAILS } from '../config';
 import { type Lang, bcp47 } from '../i18n/config';
 import { type Translator, useTranslations } from '../i18n/ui';
 import { authors, formatDate, postBySlug, postsByDate } from './blog';
+import { businessPilot } from './business-pilot';
 import { type DocsSection, docGroups, docSlugs } from './docs';
 import type { LegalSection } from './legal';
 import {
@@ -15,8 +16,20 @@ import {
 } from './markdown';
 import { resolveMedia } from './media';
 import { trustPage, trustPaths } from './trust-pages';
-import { workExample } from './work-value';
-import { type Workflow, workflowCopy, workflowPath, workflows } from './workflows';
+import {
+  buyerStudy,
+  scenario,
+  workCopy,
+  workExample,
+  workloadStudy,
+} from './work-value';
+import {
+  type Workflow,
+  continuityPath,
+  workflowCopy,
+  workflowPath,
+  workflows,
+} from './workflows';
 
 // The map of every markdown twin: one entry per page, rendered per locale by
 // `src/pages/[...mdpath].md.ts` and indexed by `/llms.txt`.
@@ -283,6 +296,13 @@ function pricing(t: Translator, lang: Lang, workflow?: Workflow['key']): string 
       inline(t(`${base}.title`), lang),
       joinParts([
         price,
+        plan === 'business'
+          ? '[' +
+            businessPilot(t, lang).teaser +
+            '](' +
+            absoluteUrl('/business', lang) +
+            '#pilot)'
+          : '',
         maybe(t, `${base}.tagline`) && inline(t(`${base}.tagline`), lang),
         bullets(t.raw<string[]>(`${base}.items`) ?? [], lang),
       ]),
@@ -298,11 +318,13 @@ function pricing(t: Translator, lang: Lang, workflow?: Workflow['key']): string 
       t('estimate.exampleLabel') +
         '\n\n' +
         workExample(
-          t,
           lang,
           offers.find((o) => o.plan === 'business')!.monthly_cents,
-          workflow,
+          scenario(workflow),
+          workCopy(t, workflow),
         ),
+      t('estimate.measure'),
+      '[' + t('estimate.study') + '](' + workloadStudy + ')',
       ...offers.map(plan),
       inline(t('audience.roadmap'), lang),
       inline(t('audience.vatNote'), lang),
@@ -331,7 +353,7 @@ function workflowRoute(flow: Workflow): MdRoute {
           ]),
         ),
         ...page.questions.map(({ question, answer }) => mdSection(2, question, answer)),
-        t('workflows.processing'),
+        mdSection(2, t('workflows.provider'), t('workflows.processing')),
         '[' + t('checks.title') + '](' + absoluteUrl('/trust', lang) + ')',
         pricing(t, lang, flow.key),
       ]);
@@ -465,6 +487,42 @@ const aboutRoute: MdRoute = {
   },
 };
 
+const continuityRoute: MdRoute = {
+  path: continuityPath,
+  group: 'main',
+  title: (t) => t('continuity.heading'),
+  description: (t) => t('continuity.description'),
+  body: (t, lang) => {
+    const pilot = businessPilot(t, lang);
+    return joinParts([
+      t('continuity.lead'),
+      mdSection(
+        2,
+        t('continuity.project'),
+        joinParts(
+          ['original', 'next', 'reply'].map(
+            (key) =>
+              '**' + t('continuity.' + key + 'Label') + '** ' + t('continuity.' + key),
+          ),
+        ),
+      ),
+      mdSection(2, t('continuity.test'), t('continuity.exercise')),
+      mdSection(
+        2,
+        t('continuity.access'),
+        joinParts([
+          t('continuity.roles'),
+          t('continuity.leaving'),
+          t('continuity.provider'),
+          '[' + t('checks.routes') + '](' + absoluteUrl('/trust', lang) + ')',
+        ]),
+      ),
+      pilot.short,
+      '[' + t('continuity.cta') + '](' + absoluteUrl('/business', lang) + '#pilot)',
+    ]);
+  },
+};
+
 const businessRoute: MdRoute = {
   path: '/business',
   group: 'main',
@@ -472,8 +530,20 @@ const businessRoute: MdRoute = {
   description: (t) => t('pages.business.metaDescription'),
   body: (t, lang) => {
     const base = 'pages.business';
+    const pilot = businessPilot(t, lang);
     return joinParts([
       inline(t(base + '.lead'), lang),
+      mdSection(
+        2,
+        pilot.title,
+        joinParts([
+          pilot.teaser,
+          pilot.team,
+          pilot.cap,
+          pilot.end,
+          '[' + pilot.request + '](mailto:' + CONTACT_EMAILS.support + ')',
+        ]),
+      ),
       mdSection(
         2,
         t('workflows.heading'),
@@ -484,6 +554,13 @@ const businessRoute: MdRoute = {
               workflowCopy(t, flow).label +
               '](' +
               absoluteUrl(workflowPath(flow), lang) +
+              ')',
+          )
+          .concat(
+            '- [' +
+              t('continuity.label') +
+              '](' +
+              absoluteUrl(continuityPath, lang) +
               ')',
           )
           .join('\n'),
@@ -505,6 +582,7 @@ const businessRoute: MdRoute = {
         2,
         inline(t(`${base}.why.title`), lang),
         joinParts([
+          '[' + t('pages.business.why.study') + '](' + buyerStudy + ')',
           ...(t.raw<string[]>(`${base}.why.body`) ?? []).map((p) => inline(p, lang)),
           bullets(t.raw<string[]>(`${base}.why.points`) ?? [], lang),
         ]),
@@ -603,6 +681,7 @@ export const mdRoutes: MdRoute[] = [
   })),
   aboutRoute,
   businessRoute,
+  continuityRoute,
   ...workflows.map(workflowRoute),
   contactRoute,
   docsIndexRoute,

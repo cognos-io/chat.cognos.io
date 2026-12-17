@@ -2296,6 +2296,27 @@
     "result": "Estimativa de tarefas semelhantes cobertas pelo saldo mensal",
     "invalid": "Introduz dois números inteiros superiores a zero."
   },
+  "pilot": {
+    "teaser": "Piloto pago do Business por convite. Poupa {{ discount }} % durante três meses a {{ price }} por lugar por mês, mais IVA. Até três pessoas, incluindo o proprietário.",
+    "request": "Pedir convite",
+    "cap": "O limite de despesas adicionais começa em 0 €. Qualquer limite desativa a pesquisa na Web e a geração de imagens. Se o retirares, aplicam-se as tarifas habituais.",
+    "choose": "Escolher o piloto pago do Business",
+    "active": "Piloto do Business · mês {{ month }} de 3",
+    "rate": "{{ price }} por lugar por mês mais IVA. Cada lugar acrescenta {{ pool }} ao saldo mensal.",
+    "schedule": "{{ seats }} lugares · {{ amount }} por mês mais IVA. Primeiro pagamento hoje, depois por volta de {{ second }} e {{ third }}. As datas dependem da confirmação do pagamento.",
+    "upgrade": "Os lugares adicionais são cobrados proporcionalmente até à próxima cobrança. O piloto termina na mesma data.",
+    "standard": "Termina a {{ end }} se não confirmares no terceiro mês. O preço mensal habitual destes lugares é {{ amount }} mais IVA.",
+    "consent": "Autorizo pagamentos mensais por cartão durante o resto do piloto, mais impostos e o consumo adicional que ativar. A renovação ao preço normal requer a minha aprovação em separado.",
+    "continue": "Continuar após o piloto",
+    "seats": "Lugares a partir do quarto mês",
+    "approve": "Aceito até {{ amount }} por mês mais IVA e consumo adicional a partir de {{ end }}. As reduções de lugares continuam a aplicar-se.",
+    "confirm": "Confirmar renovação mensal",
+    "approved": "Renovação mensal aprovada a partir de {{ end }} para um máximo de {{ seats }} lugares por {{ amount }} mais IVA.",
+    "undo": "Retirar aprovação",
+    "reminder": "O teu piloto termina dentro de {{ days }} dias ou menos. Poderás continuar a ler e exportar o teu trabalho.",
+    "stop": "O piloto termina a {{ end }}. A tua equipa mantém o acesso de leitura e exportação.",
+    "organisation": "Indica este identificador da organização ao pedir o convite"
+  },
   "business": {
     "allow": "Apenas rotas aprovadas",
     "contract": "Exigir protecção contratual do texto",

@@ -2296,6 +2296,27 @@
     "result": "Geschätzte Anzahl ähnlicher Aufgaben pro Monat mit dem enthaltenen Guthaben",
     "invalid": "Gib in beiden Feldern ganze Zahlen über null ein."
   },
+  "pilot": {
+    "teaser": "Kostenpflichtiger Business-Pilot auf Einladung. Spare drei Monate lang {{ discount }} % und zahle {{ price }} pro Platz und Monat zzgl. MwSt. Für bis zu drei Personen einschliesslich Inhaber.",
+    "request": "Pilot anfragen",
+    "cap": "Das Limit für Zusatzkosten beträgt anfangs 0 €. Mit einem Limit bleiben Websuche und Bilderstellung aus. Wenn du es entfernst, gelten die üblichen Nutzungspreise.",
+    "choose": "Kostenpflichtigen Business-Piloten nutzen",
+    "active": "Business-Pilot · Monat {{ month }} von 3",
+    "rate": "{{ price }} pro Platz und Monat zzgl. MwSt. Jeder Platz erhöht das Monatsguthaben um {{ pool }}.",
+    "schedule": "{{ seats }} Plätze · {{ amount }} pro Monat zzgl. MwSt. Erste Zahlung heute, dann etwa am {{ second }} und {{ third }}. Die Daten richten sich nach dem Zahlungseingang.",
+    "upgrade": "Zusätzliche Plätze werden bis zum nächsten Abrechnungstag anteilig berechnet. Der Pilot endet wie geplant.",
+    "standard": "Ende am {{ end }}, falls du im dritten Monat nicht zustimmst. Der reguläre Monatspreis für diese Plätze beträgt {{ amount }} zzgl. MwSt.",
+    "consent": "Ich erlaube monatliche Kartenzahlungen für die restliche Pilotdauer samt Steuern und freigeschalteter Zusatznutzung. Dem regulären Preis muss ich separat zustimmen.",
+    "continue": "Nach dem Piloten weitermachen",
+    "seats": "Plätze ab Monat vier",
+    "approve": "Ich stimme ab {{ end }} monatlich bis zu {{ amount }} zzgl. MwSt. und Zusatznutzung zu. Reduktionen der Plätze gelten weiterhin.",
+    "confirm": "Monatliche Verlängerung bestätigen",
+    "approved": "Ab {{ end }} ist die monatliche Verlängerung für bis zu {{ seats }} Plätze zu {{ amount }} zzgl. MwSt. bestätigt.",
+    "undo": "Zustimmung widerrufen",
+    "reminder": "Dein Pilot endet innerhalb von {{ days }} Tagen. Lesen und Exportieren bleiben möglich.",
+    "stop": "Der Pilot endet am {{ end }}. Dein Team kann weiterhin lesen und exportieren.",
+    "organisation": "Gib bei der Anfrage diese Organisations-ID an"
+  },
   "business": {
     "allow": "Nur genehmigte Routen",
     "contract": "Vertraglichen Schutz für Text verlangen",

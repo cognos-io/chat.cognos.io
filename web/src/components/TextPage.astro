@@ -68,6 +68,7 @@ const {
           <span class="eyebrow text-brand">{eyebrow}</span>
           <h1 class="text-page__title">{heading}</h1>
           <p class="text-page__lead">{lead}</p>
+          <slot name="hero-action" />
           {path === '/trust' && <Fragment>
             <FileGuidance t={t} />
             <a class="roadmap-link" href={localizedPath(lang, '/docs/web-search')}>{t('docs.pages.web-search.navTitle')}</a>

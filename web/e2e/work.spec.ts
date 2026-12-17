@@ -38,11 +38,12 @@ test('a visitor can check live processing and follow-up scope without signing in
     'aria-pressed',
     'true',
   );
+  await expect(demo.getByText(/Just this draft/)).toBeHidden();
+  await demo.getByText('What gets sent and to whom?').press('Enter');
   await expect(demo.getByText(/Just this draft/)).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Try Cognos' }).first()).toHaveAttribute(
-    'href',
-    /register/,
-  );
+  await expect(
+    page.getByRole('link', { name: 'Create an account' }).first(),
+  ).toHaveAttribute('href', /register/);
   await expect(page.locator('.hero')).toContainText('No card');
 });
 
@@ -54,10 +55,9 @@ test('find team access and overage controls before choosing a plan', async ({
   await expect(section).toContainText('€0 cap');
   await expect(section).toContainText('web search and image generation');
   await page.goto('/business');
-  await expect(page.getByRole('link', { name: 'Try Cognos' }).first()).toHaveAttribute(
-    'href',
-    /register/,
-  );
+  await expect(
+    page.getByRole('link', { name: 'Set up your team' }).first(),
+  ).toHaveAttribute('href', /register.*plan=business/);
   await expect(page.locator('main header')).toContainText('Editors');
   await expect(page.locator('main header')).toContainText('personal chats');
 });
@@ -133,7 +133,7 @@ test('match the app review labels and keep the exact codes available', async ({
     timeout: 1200,
   });
   await expect(demo.getByRole('button', { name: 'Hide 15%' })).toBeInViewport();
-  await demo.getByText('Exact message text').click();
+  await demo.getByText('What gets sent and to whom?').click();
   const exact = demo.locator('pre');
   await expect(exact).toContainText('PII_EMAIL_');
   await expect(exact).not.toContainText('lea@example.com');
@@ -176,4 +176,39 @@ test('compare monthly task estimates without changing a plan', async ({ page }) 
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(390);
+});
+
+test('measure rework separately from the time needed to cover Business', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 820 });
+  await page.goto('/#audience');
+  const panel = page.locator('[data-work-value]');
+  await expect(panel).toContainText('€200');
+  await expect(panel).toContainText('€220');
+  await panel.locator('summary').press('Enter');
+  await panel.getByLabel('Tasks per month').fill('60');
+  await panel.getByLabel('Minutes of rework per task').fill('5');
+  await panel.getByLabel('Staff cost per hour').fill('30');
+  await panel.getByLabel('Business seats').fill('2');
+  const result = panel.getByRole('status');
+  await expect(result).toContainText('€150');
+  await expect(result).toContainText('€110');
+  await expect(result).toContainText(/3 mins? 40 (secs?|s)/);
+  await expect(panel.getByRole('link', { name: /OECD/ })).toHaveAttribute(
+    'href',
+    /oecd.org/,
+  );
+  await panel.getByLabel('Tasks per month').fill('0');
+  await expect(result).not.toContainText('€150');
+  await expect(result).toContainText('positive whole numbers');
+  await panel.getByLabel('Tasks per month').fill('60');
+  await expect(result).toContainText('€150');
+  await panel.getByLabel('Tasks per month').fill('1');
+  await panel.getByLabel('Business seats').fill('1');
+  await expect(result).toContainText('one Business seat');
+  await expect(result).toContainText('€2.50');
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
 });

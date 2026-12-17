@@ -2296,6 +2296,27 @@
     "result": "Stima delle attività simili coperte dal credito mensile",
     "invalid": "Inserisci due numeri interi maggiori di zero."
   },
+  "pilot": {
+    "teaser": "Progetto pilota Business a pagamento su invito. Risparmia il {{ discount }}% per tre mesi a {{ price }} per posto al mese, IVA esclusa. Fino a tre persone, proprietario incluso.",
+    "request": "Richiedi un invito",
+    "cap": "Il limite di spesa extra iniziale è di 0 €. Qualsiasi limite disattiva la ricerca sul web e la generazione di immagini. Se lo rimuovi, si applicano le tariffe normali.",
+    "choose": "Scegli il progetto pilota Business a pagamento",
+    "active": "Progetto pilota Business · mese {{ month }} di 3",
+    "rate": "{{ price }} per posto al mese più IVA. Ogni posto aggiunge {{ pool }} al credito mensile.",
+    "schedule": "{{ seats }} posti · {{ amount }} al mese più IVA. Primo pagamento oggi, poi intorno al {{ second }} e al {{ third }}. Le date dipendono dalla conferma del pagamento.",
+    "upgrade": "I posti aggiunti sono fatturati in proporzione fino al prossimo addebito. La data di fine resta invariata.",
+    "standard": "Termina il {{ end }} senza conferma nel terzo mese. Il prezzo mensile ordinario di questi posti è di {{ amount }} più IVA.",
+    "consent": "Autorizzo gli addebiti mensili sulla carta per il periodo pilota restante, più imposte ed eventuali consumi extra che attivo. Il rinnovo a prezzo ordinario richiede la mia approvazione separata.",
+    "continue": "Continuare dopo il progetto pilota",
+    "seats": "Posti dal quarto mese",
+    "approve": "Accetto fino a {{ amount }} al mese più IVA e consumi extra dal {{ end }}. Eventuali riduzioni dei posti restano valide.",
+    "confirm": "Conferma il rinnovo mensile",
+    "approved": "Rinnovo mensile approvato dal {{ end }} per un massimo di {{ seats }} posti a {{ amount }} più IVA.",
+    "undo": "Revoca approvazione",
+    "reminder": "Il progetto pilota termina entro {{ days }} giorni. Potrai ancora leggere ed esportare il lavoro.",
+    "stop": "Il progetto pilota termina il {{ end }}. Il tuo team mantiene i diritti di lettura ed esportazione.",
+    "organisation": "Indica questo ID dell’organizzazione quando richiedi un invito"
+  },
   "business": {
     "allow": "Solo percorsi approvati",
     "contract": "Richiedi protezione contrattuale per il testo",

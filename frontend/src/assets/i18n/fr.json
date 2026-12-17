@@ -2296,6 +2296,27 @@
     "result": "Estimation du nombre de tâches similaires couvertes par le crédit mensuel",
     "invalid": "Saisissez deux nombres entiers supérieurs à zéro."
   },
+  "pilot": {
+    "teaser": "Pilote Business payant sur invitation. Économisez {{ discount }} % pendant trois mois à {{ price }} par place et par mois hors TVA. Jusqu’à trois personnes, propriétaire compris.",
+    "request": "Demander une invitation",
+    "cap": "Le plafond des frais supplémentaires est fixé à 0 € au départ. Tout plafond désactive la recherche web et la génération d’images. Si vous le retirez, le tarif habituel s’applique.",
+    "choose": "Choisir le pilote Business payant",
+    "active": "Pilote Business · mois {{ month }} sur 3",
+    "rate": "{{ price }} par place et par mois hors TVA. Chaque place ajoute {{ pool }} au budget mensuel.",
+    "schedule": "{{ seats }} places · {{ amount }} par mois hors TVA. Premier paiement aujourd’hui, puis vers le {{ second }} et le {{ third }}. Les dates dépendent de la confirmation du paiement.",
+    "upgrade": "Les places ajoutées sont facturées au prorata jusqu’à la prochaine échéance. La date de fin du pilote reste inchangée.",
+    "standard": "Fin le {{ end }} sans confirmation au troisième mois. Le tarif mensuel normal pour ces places est de {{ amount }} hors TVA.",
+    "consent": "J’autorise les débits mensuels par carte pour la durée restante du pilote, taxes et dépassements activés compris. Le renouvellement au tarif normal exige mon accord séparé.",
+    "continue": "Continuer après le pilote",
+    "seats": "Places à partir du quatrième mois",
+    "approve": "J’accepte de payer jusqu’à {{ amount }} par mois hors TVA et dépassements dès le {{ end }}. Les réductions de places restent applicables.",
+    "confirm": "Confirmer le renouvellement mensuel",
+    "approved": "Renouvellement mensuel confirmé dès le {{ end }} pour un maximum de {{ seats }} places à {{ amount }} hors TVA.",
+    "undo": "Retirer mon accord",
+    "reminder": "Votre pilote se termine dans {{ days }} jours au plus. Vous pourrez toujours lire et exporter votre travail.",
+    "stop": "Fin du pilote le {{ end }}. Votre équipe conserve les droits de lecture et d’export.",
+    "organisation": "Indiquez cet identifiant d’organisation dans votre demande"
+  },
   "business": {
     "allow": "Uniquement les routes approuvées",
     "contract": "Exiger une protection contractuelle du texte",

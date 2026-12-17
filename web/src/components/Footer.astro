@@ -15,7 +15,7 @@ interface Props {
   lang: Lang;
   /** Logical path of the current page, for building the language links. */
   path?: string;
-  localPricing?: boolean;
+  compact?: boolean;
 }
 const { t, lang, path = '/' } = Astro.props;
 const anchor = (hash: string) => homeAnchor(lang, path, hash);
@@ -25,43 +25,51 @@ const year = new Date().getFullYear();
 
 <footer>
   <div class="wrap">
-    <div class="footer-grid">
-      <div>
-        <a class="brand" href={anchor('#top')} aria-label="Cognos"><Logo class="brand-logo" /></a>
-        <p class="fdesc">{t('footer.desc')}</p>
+    {Astro.props.compact ? (
+      <div class="compact-links">
+        <a href={page('/privacy')}>{t('footer.company.privacy')}</a>
+        <a href={page('/terms')}>{t('footer.company.terms')}</a>
+        <a href={page('/impressum')}>{t('trust.legal')}</a>
       </div>
-      <div>
-        <h2 class="footer-heading">{t('footer.product.heading')}</h2>
-        <a class="flink" href={anchor('#features')}>{t('footer.product.features')}</a>
-        <a class="flink" href={anchor('#how')}>{t('footer.product.how')}</a>
-        <a class="flink" href={anchor('#compare')}>{t('footer.product.compare')}</a>
-        <a class="flink" href={Astro.props.localPricing ? '#audience' : anchor('#audience')}>{t('footer.product.pricing')}</a>
-        <a class="flink" href={page('/business')}>{t('footer.product.business')}</a>
-        <a class="flink" href={page('/blog')}>{t('footer.product.blog')}</a>
+    ) : (
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href={anchor('#top')} aria-label="Cognos"><Logo class="brand-logo" /></a>
+          <p class="fdesc">{t('footer.desc')}</p>
+        </div>
+        <div>
+          <h2 class="footer-heading">{t('footer.product.heading')}</h2>
+          <a class="flink" href={anchor('#features')}>{t('footer.product.features')}</a>
+          <a class="flink" href={anchor('#how')}>{t('footer.product.how')}</a>
+          <a class="flink" href={anchor('#compare')}>{t('footer.product.compare')}</a>
+          <a class="flink" href={anchor('#audience')}>{t('footer.product.pricing')}</a>
+          <a class="flink" href={page('/business')}>{t('footer.product.business')}</a>
+          <a class="flink" href={page('/blog')}>{t('footer.product.blog')}</a>
+        </div>
+        <div>
+          <h2 class="footer-heading">{t('footer.security.heading')}</h2>
+          <a class="flink" href={page('/encrypted-ai-chat')}>{t('trust.keys')}</a>
+          <a class="flink" href={page('/multiple-ai-models')}>{t('trust.models')}</a>
+          <a class="flink" href={page('/trust')}>{t('checks.title')}</a>
+          <a class="flink" href={page('/data-processing')}>{t('trust.policy')}</a>
+          {['ChatGPT', 'Claude', 'Gemini'].map(name => (
+            <a class="flink" href={page('/compare/' + name.toLowerCase())}>{t('trust.with')} {name}</a>
+          ))}
+        </div>
+        <div>
+          <h2 class="footer-heading">{t('footer.company.heading')}</h2>
+          <a class="flink" href={page('/about')}>{t('footer.company.about')}</a>
+          <a class="flink" href={page('/security')}>{t('footer.company.security')}</a>
+          <a class="flink" href={page('/privacy')}>{t('footer.company.privacy')}</a>
+          <a class="flink" href={page('/subprocessors')}>{t('footer.company.subprocessors')}</a>
+          <a class="flink" href={page('/terms')}>{t('footer.company.terms')}</a>
+          <a class="flink" href={page('/refund')}>{t('footer.company.refunds')}</a>
+          <a class="flink" href={page('/impressum')}>{t('trust.legal')}</a>
+          <a class="flink" href={page('/contact')}>{t('footer.company.contact')}</a>
+        </div>
       </div>
-      <div>
-        <h2 class="footer-heading">{t('footer.security.heading')}</h2>
-        <a class="flink" href={page('/encrypted-ai-chat')}>{t('trust.keys')}</a>
-        <a class="flink" href={page('/multiple-ai-models')}>{t('trust.models')}</a>
-        <a class="flink" href={page('/trust')}>{t('checks.title')}</a>
-        <a class="flink" href={page('/data-processing')}>{t('trust.policy')}</a>
-        {['ChatGPT', 'Claude', 'Gemini'].map(name => (
-          <a class="flink" href={page('/compare/' + name.toLowerCase())}>{t('trust.with')} {name}</a>
-        ))}
-      </div>
-      <div>
-        <h2 class="footer-heading">{t('footer.company.heading')}</h2>
-        <a class="flink" href={page('/about')}>{t('footer.company.about')}</a>
-        <a class="flink" href={page('/security')}>{t('footer.company.security')}</a>
-        <a class="flink" href={page('/privacy')}>{t('footer.company.privacy')}</a>
-        <a class="flink" href={page('/subprocessors')}>{t('footer.company.subprocessors')}</a>
-        <a class="flink" href={page('/terms')}>{t('footer.company.terms')}</a>
-        <a class="flink" href={page('/refund')}>{t('footer.company.refunds')}</a>
-        <a class="flink" href={page('/impressum')}>{t('trust.legal')}</a>
-        <a class="flink" href={page('/contact')}>{t('footer.company.contact')}</a>
-      </div>
-    </div>
 
+    )}
     <nav class="lang-switch" aria-label={t('footer.language')}>
       <Icon name="Languages" size={14} />
       {
@@ -86,3 +94,7 @@ const year = new Date().getFullYear();
     </div>
   </div>
 </footer>
+<style>
+  .compact-links { display: flex; gap: var(--cog-space-200); flex-wrap: wrap; font-size: var(--cog-fs-body-sm); }
+  .compact-links a:hover { text-decoration: underline; }
+</style>
