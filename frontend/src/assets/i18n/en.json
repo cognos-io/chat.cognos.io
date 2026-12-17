@@ -2295,5 +2295,26 @@
     "seats": "Business seats",
     "result": "Estimated similar tasks per month within the allowance",
     "invalid": "Enter positive whole numbers for both fields."
+  },
+  "pilot": {
+    "teaser": "Paid Business pilot by invitation. Save {{ discount }}% for three months at {{ price }} per seat per month, plus VAT. Up to three people including the Owner.",
+    "request": "Request a pilot",
+    "cap": "The monthly limit on extra spending starts at €0. Web search and image generation stay off while a cap is set. If you remove it, standard usage rates apply.",
+    "choose": "Use the paid Business pilot",
+    "active": "Business pilot · month {{ month }} of 3",
+    "rate": "{{ price }} per seat per month, plus VAT. Each seat adds {{ pool }} to the monthly pool.",
+    "schedule": "Seats × {{ seats }} · {{ amount }} per month before VAT. First payment today, then around {{ second }} and {{ third }}. Dates follow payment confirmation.",
+    "upgrade": "Added seats are charged pro rata until the next billing date. The pilot end date stays the same.",
+    "standard": "Ends {{ end }} unless you confirm in month three. The standard monthly price for these seats is {{ amount }} plus VAT.",
+    "consent": "I authorise monthly card payments for the rest of this pilot, plus tax and any extra usage I enable. Full-price renewal requires my separate approval.",
+    "continue": "Continue after the pilot",
+    "seats": "Seats from month four",
+    "approve": "I approve up to {{ amount }} per month plus VAT and any extra usage from {{ end }}. Seat reductions still apply.",
+    "confirm": "Confirm monthly renewal",
+    "approved": "Monthly renewal approved for up to {{ seats }} seats at {{ amount }} plus VAT from {{ end }}.",
+    "undo": "Withdraw approval",
+    "reminder": "Your pilot ends within {{ days }} days. You can still read and export your work afterwards.",
+    "stop": "The pilot ends on {{ end }}. Your team keeps read and export access.",
+    "organisation": "Use this Organisation ID when requesting an invitation"
   }
 }
