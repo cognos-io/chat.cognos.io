@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 
 import {
@@ -24,6 +24,7 @@ import {
   switchMap,
   take,
   tap,
+  throwError,
 } from 'rxjs';
 
 import { TranslocoService } from '@jsverse/transloco';
@@ -1062,7 +1063,56 @@ export class MessageService {
   readonly reviewEveryMessage = computed(
     () => this.reviewLocked() || !!this._userPreferences.reviewEveryMessage?.(),
   );
-  readonly policyDenied = signal(false);
+  readonly policyDenied = linkedSignal({
+    source: () => this._conversationService.conversation()?.record.id,
+    computation: () => false,
+  });
+
+  // Check without transferring the draft first. Only subscribe to the cold
+  // completion request if the Project still has the revision we prepared.
+  private guardProject<T>(
+    projectId: string | undefined,
+    send: Observable<T>,
+    reviewed?: MessageRequest,
+  ): Observable<T> {
+    if (!projectId) return send;
+    const project = this._projectService
+      .projects()
+      .find((p) => p.record.id === projectId);
+    const deny = () =>
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 403,
+            error: { message: 'ORG_POLICY_STALE' },
+          }),
+      );
+    if (!project) return deny();
+    const orgId = project.record.organisation;
+    if (!orgId) return send;
+    const expected = this._projectService.policyFor(projectId);
+    if (!expected || expected.policy_revision == null) return deny();
+    return this._api.getOrg(orgId).pipe(
+      catchError(deny),
+      switchMap((current) => {
+        if (
+          current.id !== orgId ||
+          current.policy_revision !== expected.policy_revision ||
+          (current.policy_rules &&
+            (!this._vaultService.keyPair() ||
+              reviewed?.reviewed?.payload.rulesRevision !== current.policy_revision ||
+              !current.rule_envelope)) ||
+          ((current.policy_rules ||
+            current.policy_review ||
+            current.policy_contract ||
+            current.policy_routes != null) &&
+            !reviewed?.reviewed?.payload.confirmation)
+        )
+          return deny();
+        return send;
+      }),
+    );
+  }
   setReviewEveryMessage(value: boolean) {
     if (!this.reviewLocked()) this._userPreferences.setReviewEveryMessage(value);
   }
@@ -1185,6 +1235,7 @@ export class MessageService {
           this._failedRequest = null;
           this._sendFailed.set(false);
           this.usageNotice.set(null);
+          this.policyDenied.set(false);
           const conversation = this._conversationService.conversation();
           if (!conversation) {
             return;
@@ -1853,10 +1904,14 @@ export class MessageService {
 
     const response$ = isTemporaryConversation
       ? this._api.completeStream(request, abortController.signal)
-      : this._api.completeConversationStream(
-          originConversationId!,
-          request,
-          abortController.signal,
+      : this.guardProject(
+          conversation?.record.project,
+          this._api.completeConversationStream(
+            originConversationId!,
+            request,
+            abortController.signal,
+          ),
+          messageRequest,
         );
 
     const shouldApplyCompletionUpdate = (): boolean => {
@@ -2066,31 +2121,33 @@ export class MessageService {
       messageRequest.reviewed?.payload ??
       this.buildRequestContext([...this.state.activeBranch().path].reverse());
 
-    return this._api
-      .generateConversationImage(conversation.record.id, {
+    return this.guardProject(
+      conversation.record.project,
+      this._api.generateConversationImage(conversation.record.id, {
         prompt: messageRequest.content,
         modelId,
         messages,
         promptParentMessageId: messageRequest.parentMessageId,
         requestId: messageRequest.requestId,
-      })
-      .pipe(
-        // Image generations count as sent messages for activation/model mix.
-        // They carry no user uploads and take no reasoning parameter.
-        tap(() =>
-          this.trackSuccessfulMessage({
-            model: modelProp(modelId),
-            attachments: false,
-            reasoning: 'none',
-          }),
-        ),
-        switchMap((response) =>
-          this.renderImageResponse(response, conversation, messageRequest.requestId),
-        ),
-        catchError((err: unknown) =>
-          this.handleImageError(err, messageRequest.requestId),
-        ),
-      );
+      }),
+      messageRequest,
+    ).pipe(
+      // Image generations count as sent messages for activation/model mix.
+      // They carry no user uploads and take no reasoning parameter.
+      tap(() =>
+        this.trackSuccessfulMessage({
+          model: modelProp(modelId),
+          attachments: false,
+          reasoning: 'none',
+        }),
+      ),
+      switchMap((response) =>
+        this.renderImageResponse(response, conversation, messageRequest.requestId),
+      ),
+      catchError((err: unknown) =>
+        this.handleImageError(err, messageRequest.requestId),
+      ),
+    );
   }
 
   // sendTemporaryImageGeneration runs an image request in a temporary chat. It
@@ -2163,18 +2220,20 @@ export class MessageService {
       reviewed?.reviewed?.payload ??
       this.buildRequestContext([...contextPath].reverse());
 
-    return this._api
-      .generateConversationImage(conversation.record.id, {
+    return this.guardProject(
+      conversation.record.project,
+      this._api.generateConversationImage(conversation.record.id, {
         prompt,
         modelId,
         messages,
         parentMessageId: parentId,
         requestId: self.crypto.randomUUID(),
-      })
-      .pipe(
-        switchMap((response) => this.renderImageResponse(response, conversation, '')),
-        catchError((err: unknown) => this.handleImageError(err, '')),
-      );
+      }),
+      reviewed,
+    ).pipe(
+      switchMap((response) => this.renderImageResponse(response, conversation, '')),
+      catchError((err: unknown) => this.handleImageError(err, '')),
+    );
   }
 
   // renderImageResponse folds the new assistant message into state. Shared by
@@ -2575,10 +2634,14 @@ export class MessageService {
 
     const response$ = isTemporaryConversation
       ? this._api.completeStream(request, abortController.signal)
-      : this._api.regenerateConversationStream(
-          originConversationId!,
-          request,
-          abortController.signal,
+      : this.guardProject(
+          conversation?.record.project,
+          this._api.regenerateConversationStream(
+            originConversationId!,
+            request,
+            abortController.signal,
+          ),
+          reviewed,
         );
 
     const shouldApplyCompletionUpdate = (): boolean => {
@@ -2945,6 +3008,10 @@ export class MessageService {
       return {
         id,
         project,
+        policyRevision: this.organisationPolicy()?.policy_revision,
+        unlocked: this.organisationPolicy()?.policy_rules
+          ? !!this._vaultService.keyPair()
+          : undefined,
         path,
         temporary: this._conversationService.isTemporaryConversation(),
         model: this._modelService.selectedModel(),
@@ -3503,11 +3570,15 @@ export class MessageService {
   private generateConversationTitle(
     startingMessage: string,
     projectConversationId?: string,
+    projectId?: string,
   ): Observable<string | null> {
     const model = this._modelService.selectedModel();
     const complete = (request: CompleteRequest) =>
       projectConversationId
-        ? this._api.completeConversation(projectConversationId, request)
+        ? this.guardProject(
+            projectId,
+            this._api.completeConversation(projectConversationId, request),
+          )
         : this._api.complete(request);
     return complete({
       maxOutputTokens: TITLE_MAX_OUTPUT_TOKENS,
@@ -3548,6 +3619,7 @@ export class MessageService {
     return this.generateConversationTitle(
       startingMessage,
       conversation.project ? conversation.id : undefined,
+      conversation.project,
     ).pipe(
       filterNil(),
       switchMap((title) => {

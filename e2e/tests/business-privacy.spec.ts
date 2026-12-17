@@ -129,3 +129,50 @@ test('policy editor works by keyboard on desktop and phone in every language', a
     await api.dispose();
   }
 });
+
+test('an already open Project stops before transferring a draft after publication', async ({
+  page,
+}) => {
+  test.setTimeout(180000);
+  const { account } = await provisionUnlockedAccount(page);
+  const { api, userId } = await apiLogin(account);
+  try {
+    const org = await (
+      await api.post('/api/v1/orgs', { data: { name: 'Synthetic policy refresh' } })
+    ).json();
+    await upsertOrgBilling(org.id, { planType: 'business', seats: 1 });
+    const project = await createOrgProjectViaApi(
+      api,
+      org.id,
+      await userPublicKeyB64(userId),
+      'Workshop',
+    );
+    await page.goto('/account/projects/' + project);
+    await page.getByRole('button', { name: 'New chat' }).click();
+    await expect(page).toHaveURL(/\/c\/[^/]+$/);
+    const draft = 'Synthetic order 871943';
+    await composer(page).fill(draft);
+    expect(
+      (
+        await api.patch('/api/v1/orgs/' + org.id + '/policies', {
+          data: { policy_revision: 0, policy_review: true },
+        })
+      ).status(),
+    ).toBe(200);
+    let transfers = 0;
+    page.on('request', (r) => {
+      if (r.postData()?.includes(draft)) transfers++;
+    });
+    await expect(page.getByText(/Reload to check for policy changes/)).toHaveCount(0);
+    const check = page.waitForRequest(
+      (r) => r.method() === 'GET' && r.url().endsWith('/orgs/' + org.id),
+    );
+    await composer(page).press('Enter');
+    await check;
+    await expect(page.getByText(/Reload to check for policy changes/)).toBeVisible();
+    await expect(composer(page)).toHaveValue(draft);
+    expect(transfers).toBe(0);
+  } finally {
+    await api.dispose();
+  }
+});
