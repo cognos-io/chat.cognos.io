@@ -4593,5 +4593,85 @@
     "seats": "Plazas Business",
     "result": "Estimación de tareas similares cubiertas por el saldo mensual",
     "invalid": "Introduce dos números enteros mayores que cero."
+  },
+  "workflows": {
+    "heading": "Cognos en el trabajo",
+    "example": "Ejemplo ficticio",
+    "copy": "Copiar solicitud",
+    "copied": "Solicitud copiada",
+    "manual": "Selecciona el texto y cópialo manualmente.",
+    "processing": "Cognos procesa el texto visible en Alemania y lo envía al proveedor de IA que elijas. Los chats guardados están cifrados. Antes de usar datos de clientes, comprueba cuánto tiempo los conserva el proveedor.",
+    "quotes": {
+      "label": "Negociar presupuestos con proveedores",
+      "title": "Negocia presupuestos con IA sin revelar tu margen",
+      "description": "Redacta una contraoferta con Cognos. Deja fuera el margen interno y comprueba qué precios verá la IA antes de enviar el mensaje.",
+      "heading": "Pide un precio mejor sin revelar tu margen",
+      "lead": "El proveedor necesita saber cuántas unidades vas a pedir. Tu margen objetivo puede quedarse en la hoja de cálculo. Con Cognos puedes redactar una contraoferta a partir de la cantidad y las condiciones de entrega.",
+      "contextLabel": "Nota interna · excluida",
+      "context": "Margen objetivo del 18 %",
+      "promptLabel": "Tu solicitud",
+      "prompt": "Pide amablemente un precio unitario más bajo para 500 cajas si aceptamos recibirlas en una sola entrega.",
+      "resultLabel": "Posible respuesta",
+      "result": "¿Podrían ofrecernos un precio unitario mejor para 500 cajas si aceptamos recibir todo el pedido en una sola entrega?",
+      "questions": [
+        {
+          "question": "¿Cómo evito enviar precios confidenciales a la IA?",
+          "answer": "Abre un chat nuevo con las condiciones que puedas compartir. Si pegas un presupuesto, elimina los nombres y selecciona los importes que quieras ocultar. Pulsa «Revisar» y comprueba cada línea. Algunos precios pueden pasar inadvertidos."
+        },
+        {
+          "question": "¿Puede la IA calcular mi margen si oculto los costes?",
+          "answer": "La IA no puede hacer cálculos con cifras ocultas. Calcula el margen en tu hoja de cálculo y pide a Cognos que redacte el correo. Antes de reenviarlo, comprueba qué datos ha repuesto el navegador."
+        }
+      ],
+      "estimate": "¿Cuántas solicitudes de presupuesto cubre mi plan?"
+    },
+    "translation": {
+      "label": "Traducir correos de clientes",
+      "title": "Traduce correos de clientes con IA y oculta sus datos de contacto",
+      "description": "Traduce una solicitud de recogida con Cognos. Comprueba qué recibe la IA y revisa los datos de contacto que el navegador repone en la traducción.",
+      "heading": "Traduce el correo sin compartir la dirección",
+      "lead": "El equipo de logística necesita una solicitud de recogida en inglés. Cognos puede sustituir el correo del cliente por un código antes de traducir. El navegador vuelve a colocar la dirección en la respuesta.",
+      "contextLabel": "Texto para la IA · versión simplificada",
+      "context": "Traduce al inglés. Confirme la recogida del 14 de mayo a las 09:00 por correo a [correo electrónico].",
+      "promptLabel": "Tu solicitud",
+      "prompt": "Traduce al inglés. Confirme la recogida del 14 de mayo a las 09:00 por correo a lea@example.com.",
+      "resultLabel": "Respuesta en inglés en tu navegador",
+      "result": "Please confirm collection on 14 May at 09:00 by email to lea@example.com.",
+      "questions": [
+        {
+          "question": "¿Qué datos del cliente recibe la IA?",
+          "answer": "Activa la ocultación y pega solo el párrafo necesario. Pulsa «Revisar» y comprueba que haya un código en lugar de la dirección. Oculta los nombres y las referencias de pedido que sigan visibles. En este ejemplo se ven la fecha y la hora."
+        },
+        {
+          "question": "¿Qué debo revisar antes de reenviar el correo?",
+          "answer": "Cuando el modelo devuelve un código, el navegador repone el dato original. Compara las fechas, las referencias y los destinatarios con el original. Si un código ha cambiado o falta, corrige el mensaje antes de enviarlo."
+        }
+      ],
+      "estimate": "¿Cuántos correos puedo traducir?"
+    },
+    "handover": {
+      "label": "Preparar el cambio de turno",
+      "title": "Partes de cambio de turno con IA sin pedidos anteriores",
+      "description": "Prepara un parte de relevo en Cognos. Revisa el contexto y elige «Solo el borrador» para excluir los pedidos anteriores de esta respuesta.",
+      "heading": "Comunica el retraso sin incluir el pedido anterior",
+      "lead": "El turno de tarde necesita saber qué falta y quién debe actuar. Indica a Cognos la situación actual y comprueba qué mensajes anteriores se enviarían con la solicitud.",
+      "contextLabel": "Pedido anterior · excluido",
+      "context": "07:00 · Cliente A, pedido 741",
+      "promptLabel": "Tu solicitud",
+      "prompt": "Redacta un parte de relevo. Los palés se han retrasado. Si a las 16:00 no han llegado, el responsable del turno debe llamar a expediciones.",
+      "resultLabel": "Parte para el siguiente turno",
+      "result": "Palés pendientes. A las 16:00 el responsable del turno comprobará la recepción y llamará a expediciones si siguen sin llegar.",
+      "questions": [
+        {
+          "question": "¿Cómo excluyo el pedido anterior de la respuesta?",
+          "answer": "Abre un chat nuevo al cambiar de cliente. Pulsa «Revisar». Si aparece contexto anterior, elige «Solo el borrador». Se excluyen de esta respuesta el historial, la memoria, los archivos y las instrucciones del proyecto. Las instrucciones del asistente siguen vigentes. Elimina las referencias antiguas del borrador."
+        },
+        {
+          "question": "¿Se mantiene la selección en el siguiente turno?",
+          "answer": "Las respuestas posteriores pueden volver a incluir el historial. Activa «Revisar cada mensaje». El modelo puede recibir por separado el primer mensaje para generar un título o los mensajes anteriores para hacer un resumen."
+        }
+      ],
+      "estimate": "¿Cuántos partes cubre mi plan para dos turnos?"
+    }
   }
 }

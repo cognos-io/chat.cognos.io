@@ -5109,5 +5109,85 @@
     "seats": "Business seats",
     "result": "Estimated similar tasks per month within the allowance",
     "invalid": "Enter positive whole numbers for both fields."
+  },
+  "workflows": {
+    "heading": "Cognos at work",
+    "example": "Worked example",
+    "copy": "Copy request",
+    "copied": "Copied",
+    "manual": "Select the text and copy it manually.",
+    "processing": "Cognos processes visible text in Germany and passes it to the selected AI provider. Saved chats are encrypted. Check the provider’s retention terms before using customer data.",
+    "quotes": {
+      "label": "Negotiating supplier quotes",
+      "title": "Negotiate supplier quotes with AI and keep margins private",
+      "description": "Draft a supplier counteroffer in Cognos. Keep internal margins out of the request and check the prices the AI will see before you send.",
+      "heading": "Ask for a better price. Keep your margin to yourself.",
+      "lead": "A supplier needs to know your order size. Your target margin can stay in your spreadsheet. Use Cognos to turn the quantity and delivery terms into a counteroffer.",
+      "contextLabel": "Internal note · left out",
+      "context": "Target margin 18%",
+      "promptLabel": "Your request",
+      "prompt": "Ask for a lower unit price on 500 boxes if we commit to a single delivery. Keep it friendly.",
+      "resultLabel": "Possible reply",
+      "result": "Could you offer a better unit price for 500 boxes if we take the whole order in one delivery?",
+      "questions": [
+        {
+          "question": "How do I keep prices out of an AI negotiation email?",
+          "answer": "Start a new chat with just the terms you can share. If you paste a quote, remove names and select any private figures to hide them. Open Review and check every line. Redaction can miss prices."
+        },
+        {
+          "question": "Can the AI work out my margin if I hide the costs?",
+          "answer": "It cannot calculate with hidden figures. Do the maths in your spreadsheet and ask Cognos for wording. Before forwarding the reply, check for any details your browser has put back."
+        }
+      ],
+      "estimate": "How many quote requests would my plan cover?"
+    },
+    "translation": {
+      "label": "Translating customer emails",
+      "title": "Translate customer emails with AI and hide contact details",
+      "description": "Translate a delivery email in Cognos. Preview the text the AI receives and check the restored contact details before forwarding the translation.",
+      "heading": "Translate the email without sharing the contact address.",
+      "lead": "Dispatch needs a collection request in French. Cognos can replace the customer’s email address with a code before translation and put it back in your browser.",
+      "contextLabel": "Text for the AI · simplified",
+      "context": "Translate into French. Please confirm collection on 14 May at 09:00 by email to [email].",
+      "promptLabel": "Your request",
+      "prompt": "Translate into French. Please confirm collection on 14 May at 09:00 by email to lea@example.com.",
+      "resultLabel": "French reply in your browser",
+      "result": "Merci de confirmer l’enlèvement du 14 mai à 9 h par e-mail à lea@example.com.",
+      "questions": [
+        {
+          "question": "Which customer details does the AI receive?",
+          "answer": "With redaction on, paste only the paragraph you need. Open Review. Check that the email has become a code. Hide names and order references yourself if they are still visible. The date and time remain visible in this example."
+        },
+        {
+          "question": "What should I check before forwarding?",
+          "answer": "When the model returns a code, your browser restores the original detail. Compare the translation with the source, especially dates, references and recipients. If a code is missing or altered, correct the reply first."
+        }
+      ],
+      "estimate": "How many emails could I translate?"
+    },
+    "handover": {
+      "label": "Writing shift handovers",
+      "title": "AI shift handover notes without previous customer orders",
+      "description": "Turn a delay into a shift handover with Cognos. Check the context and use Just this draft to exclude earlier orders from the current reply.",
+      "heading": "Brief the next shift without sharing the last customer’s order.",
+      "lead": "The evening team needs to know what is late and who should act. Give Cognos the latest update and check which earlier messages would go with it.",
+      "contextLabel": "Previous order · excluded",
+      "context": "07:00 · Customer A, order 741",
+      "promptLabel": "Your request",
+      "prompt": "Write a shift handover. The pallets are late. If they have not arrived by 16:00, the shift lead should call dispatch.",
+      "resultLabel": "Handover for the next shift",
+      "result": "Pallets overdue. At 16:00 the shift lead should check for delivery and call dispatch if the pallets are still missing.",
+      "questions": [
+        {
+          "question": "How do I keep an old order out of the next reply?",
+          "answer": "Start a new chat for a different customer. In Review, check what is included. If earlier context appears, choose “Just this draft” to exclude history, memory, files and project instructions for this reply. Assistant instructions still apply. Remove old references from the draft itself."
+        },
+        {
+          "question": "Does that choice carry over to the next shift?",
+          "answer": "Later replies can include history again. Turn on “Review every message” to check each request. The model may separately receive the first message for a title or earlier messages for a summary."
+        }
+      ],
+      "estimate": "How many handovers could two shifts write?"
+    }
   }
 }

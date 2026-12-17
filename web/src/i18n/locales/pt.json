@@ -4589,5 +4589,85 @@
     "seats": "Lugares Business",
     "result": "Estimativa de tarefas semelhantes cobertas pelo saldo mensal",
     "invalid": "Introduz dois números inteiros superiores a zero."
+  },
+  "workflows": {
+    "heading": "Cognos no trabalho",
+    "example": "Exemplo fictício",
+    "copy": "Copiar pedido",
+    "copied": "Pedido copiado",
+    "manual": "Seleciona o texto e copia-o manualmente.",
+    "processing": "A Cognos trata o texto visível na Alemanha e envia-o ao fornecedor de IA escolhido. As conversas guardadas são cifradas. Antes de usares dados de clientes, verifica durante quanto tempo o fornecedor os conserva.",
+    "quotes": {
+      "label": "Negociar orçamentos com fornecedores",
+      "title": "Negocia orçamentos com IA sem revelar a tua margem",
+      "description": "Redige uma contraproposta com a Cognos. Deixa a margem interna de fora e confirma que preços a IA vai receber antes do envio.",
+      "heading": "Pede um preço melhor sem revelar a tua margem",
+      "lead": "O fornecedor precisa de saber quantas unidades vais encomendar. A margem pretendida pode ficar na folha de cálculo. Usa a Cognos para redigir uma contraproposta com base na quantidade e nas condições de entrega.",
+      "contextLabel": "Nota interna · excluída",
+      "context": "Margem pretendida de 18 %",
+      "promptLabel": "O teu pedido",
+      "prompt": "Pede, de forma cordial, um preço unitário mais baixo para 500 caixas se aceitarmos recebê-las numa única entrega.",
+      "resultLabel": "Resposta possível",
+      "result": "Seria possível oferecerem um preço unitário mais baixo para 500 caixas se aceitarmos receber toda a encomenda numa única entrega?",
+      "questions": [
+        {
+          "question": "Como evito enviar preços confidenciais à IA?",
+          "answer": "Abre uma nova conversa apenas com as condições que podes partilhar. Se colares um orçamento, retira os nomes e seleciona os valores a ocultar. Escolhe «Rever» e verifica cada linha. A deteção pode falhar alguns preços."
+        },
+        {
+          "question": "A IA pode calcular a margem se eu ocultar os custos?",
+          "answer": "A IA não consegue fazer cálculos com valores ocultos. Calcula a margem na folha de cálculo e pede à Cognos que redija o texto. Antes de reencaminhares a resposta, confirma os dados que o navegador repôs."
+        }
+      ],
+      "estimate": "Quantos pedidos de orçamento cobre o meu plano?"
+    },
+    "translation": {
+      "label": "Traduzir e-mails de clientes",
+      "title": "Traduz e-mails de clientes com IA e protege os contactos",
+      "description": "Traduz um pedido de recolha com a Cognos. Confirma o texto enviado à IA e verifica os contactos que o navegador repõe na tradução.",
+      "heading": "Traduz o e-mail sem partilhar o endereço",
+      "lead": "A equipa de logística precisa de um pedido de recolha em inglês. A Cognos pode substituir o endereço de e-mail do cliente por um código antes da tradução. O teu navegador repõe o endereço na resposta.",
+      "contextLabel": "Texto para a IA · versão simplificada",
+      "context": "Traduz para inglês. Confirme a recolha de 14 de maio às 09:00 por e-mail para [endereço de e-mail].",
+      "promptLabel": "O teu pedido",
+      "prompt": "Traduz para inglês. Confirme a recolha de 14 de maio às 09:00 por e-mail para lea@example.com.",
+      "resultLabel": "Resposta em inglês no teu navegador",
+      "result": "Please confirm collection on 14 May at 09:00 by email to lea@example.com.",
+      "questions": [
+        {
+          "question": "Que dados do cliente recebe a IA?",
+          "answer": "Ativa a ocultação e cola apenas o parágrafo necessário. Escolhe «Rever» e confirma que o endereço foi substituído por um código. Oculta os nomes e as referências de encomenda que ainda estejam visíveis. Aqui, a data e a hora continuam visíveis."
+        },
+        {
+          "question": "O que devo verificar antes de reencaminhar a mensagem?",
+          "answer": "Quando o modelo devolve um código, o navegador repõe o dado original. Compara as datas, as referências e os destinatários com o original. Se faltar um código ou se tiver sido alterado, corrige a resposta antes do envio."
+        }
+      ],
+      "estimate": "Quantos e-mails posso traduzir?"
+    },
+    "handover": {
+      "label": "Preparar a passagem de turno",
+      "title": "Passagem de turno com IA sem encomendas anteriores",
+      "description": "Redige uma nota de passagem de turno com a Cognos. Confirma o contexto e escolhe «Só o rascunho» para excluir encomendas anteriores desta resposta.",
+      "heading": "Comunica o atraso sem incluir a encomenda anterior",
+      "lead": "A equipa da tarde precisa de saber o que está em atraso e quem deve agir. Indica à Cognos o ponto da situação e confirma que mensagens anteriores seguiriam com o pedido.",
+      "contextLabel": "Encomenda anterior · excluída",
+      "context": "07:00 · Cliente A, encomenda 741",
+      "promptLabel": "O teu pedido",
+      "prompt": "Redige uma nota de passagem de turno. As paletes estão atrasadas. Se não chegarem até às 16:00, o responsável de turno deve ligar para a expedição.",
+      "resultLabel": "Nota para o turno seguinte",
+      "result": "Paletes em atraso. Às 16:00, o responsável de turno verifica se as paletes chegaram e liga para a expedição se ainda estiverem em falta.",
+      "questions": [
+        {
+          "question": "Como excluo a encomenda anterior da resposta?",
+          "answer": "Abre uma nova conversa quando mudares de cliente. Seleciona «Rever». Se aparecer contexto anterior, escolhe «Só o rascunho». Esta resposta exclui o histórico, a memória, os ficheiros e as instruções do projeto. As instruções do assistente mantêm-se. Retira as referências antigas do próprio rascunho."
+        },
+        {
+          "question": "A escolha mantém-se no turno seguinte?",
+          "answer": "As respostas seguintes podem voltar a incluir o histórico. Ativa «Rever cada mensagem». O modelo pode receber em separado a primeira mensagem para criar um título ou mensagens anteriores para fazer um resumo."
+        }
+      ],
+      "estimate": "Quantas passagens de turno cobre o plano para duas equipas?"
+    }
   }
 }

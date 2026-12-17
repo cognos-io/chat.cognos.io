@@ -4590,5 +4590,85 @@
     "seats": "Places Business",
     "result": "Estimation du nombre de tâches similaires couvertes par le crédit mensuel",
     "invalid": "Saisissez deux nombres entiers supérieurs à zéro."
+  },
+  "workflows": {
+    "heading": "Cognos au travail",
+    "example": "Exemple fictif",
+    "copy": "Copier la demande",
+    "copied": "Demande copiée",
+    "manual": "Sélectionnez le texte et copiez-le manuellement.",
+    "processing": "Cognos traite le texte visible en Allemagne et le transmet au fournisseur d’IA choisi. Les conversations enregistrées sont chiffrées. Vérifiez les règles de conservation du fournisseur avant d’utiliser des données clients.",
+    "quotes": {
+      "label": "Négocier un devis fournisseur",
+      "title": "Négocier un devis avec l’IA sans révéler sa marge",
+      "description": "Rédigez une contre-offre avec Cognos. Gardez votre marge en interne et vérifiez les prix visibles par l’IA avant l’envoi.",
+      "heading": "Obtenez un meilleur prix sans dévoiler votre marge",
+      "lead": "Votre fournisseur a besoin de connaître la quantité commandée. Votre marge cible peut rester dans votre tableur. Cognos rédige une contre-offre à partir du volume et des conditions de livraison.",
+      "contextLabel": "Note interne · exclue",
+      "context": "Marge cible de 18 %",
+      "promptLabel": "Votre demande",
+      "prompt": "Demande poliment un meilleur prix unitaire pour 500 cartons si nous acceptons une livraison unique.",
+      "resultLabel": "Réponse possible",
+      "result": "Pourriez-vous nous proposer un meilleur prix unitaire pour 500 cartons si nous acceptons de recevoir la commande en une seule livraison ?",
+      "questions": [
+        {
+          "question": "Comment éviter de communiquer des tarifs confidentiels à l’IA ?",
+          "answer": "Ouvrez une nouvelle conversation avec les seules conditions que vous pouvez communiquer. Si vous collez un devis, supprimez les noms et sélectionnez les montants à masquer. Cliquez sur « Vérifier » et relisez chaque ligne. Certains prix peuvent échapper à la détection."
+        },
+        {
+          "question": "L’IA peut-elle calculer une marge si les coûts sont masqués ?",
+          "answer": "Elle ne peut pas faire de calcul avec les chiffres masqués. Calculez la marge dans votre tableur et confiez la rédaction à Cognos. Avant de transférer la réponse, vérifiez les données que votre navigateur a rétablies."
+        }
+      ],
+      "estimate": "Combien de demandes de devis mon forfait couvre-t-il ?"
+    },
+    "translation": {
+      "label": "Traduire les e-mails des clients",
+      "title": "Traduire un e-mail client avec l’IA en masquant ses coordonnées",
+      "description": "Traduisez une demande d’enlèvement avec Cognos. Vérifiez le texte transmis à l’IA, puis les coordonnées rétablies dans la traduction.",
+      "heading": "Traduisez le message sans transmettre l’adresse e-mail",
+      "lead": "Le service logistique doit demander un enlèvement en anglais. Cognos peut remplacer l’adresse e-mail du client par un code avant la traduction. Votre navigateur rétablit ensuite l’adresse.",
+      "contextLabel": "Texte pour l’IA · version simplifiée",
+      "context": "Traduis en anglais. Merci de confirmer l’enlèvement du 14 mai à 9 h par e-mail à [adresse e-mail].",
+      "promptLabel": "Votre demande",
+      "prompt": "Traduis en anglais. Merci de confirmer l’enlèvement du 14 mai à 9 h par e-mail à lea@example.com.",
+      "resultLabel": "Réponse en anglais dans votre navigateur",
+      "result": "Please confirm collection on 14 May at 09:00 by email to lea@example.com.",
+      "questions": [
+        {
+          "question": "Quelles données du client l’IA reçoit-elle ?",
+          "answer": "Activez le masquage et collez uniquement le passage utile. Cliquez sur « Vérifier ». Assurez-vous qu’un code remplace l’adresse. Masquez les noms et les références de commande encore visibles. Ici, la date et l’heure restent visibles."
+        },
+        {
+          "question": "Que vérifier avant de transférer la traduction ?",
+          "answer": "Lorsque le modèle renvoie un code, votre navigateur rétablit la donnée d’origine. Comparez les dates, les références et les destinataires avec l’original. Si un code manque ou a changé, corrigez la réponse avant l’envoi."
+        }
+      ],
+      "estimate": "Combien d’e-mails puis-je traduire ?"
+    },
+    "handover": {
+      "label": "Rédiger les consignes de relève",
+      "title": "Relève d’équipe avec l’IA sans les commandes précédentes",
+      "description": "Rédigez une consigne de relève avec Cognos. Vérifiez le contexte et sélectionnez « Brouillon seul » pour exclure les anciens échanges de cette réponse.",
+      "heading": "Signalez le retard sans reprendre la commande précédente",
+      "lead": "L’équipe du soir doit savoir ce qui manque et qui doit intervenir. Indiquez la situation à Cognos et vérifiez quels messages précédents accompagneraient votre demande.",
+      "contextLabel": "Commande précédente · exclue",
+      "context": "07 h 00 · Client A, commande 741",
+      "promptLabel": "Votre demande",
+      "prompt": "Rédige une note de relève. Les palettes ont du retard. Si elles ne sont pas arrivées à 16 h, le responsable d’équipe doit appeler la logistique.",
+      "resultLabel": "Consigne pour la relève",
+      "result": "Palettes en attente. À 16 h, le responsable d’équipe vérifie la réception et appelle la logistique si les palettes manquent toujours.",
+      "questions": [
+        {
+          "question": "Comment exclure la commande précédente ?",
+          "answer": "Ouvrez une nouvelle conversation pour chaque client. Cliquez sur « Vérifier ». Si du contexte antérieur apparaît, choisissez « Brouillon seul ». Cette réponse exclut alors l’historique, la mémoire, les fichiers et les consignes du projet. Les instructions de l’assistant restent actives. Retirez les anciennes références du brouillon."
+        },
+        {
+          "question": "Ce choix reste-t-il actif à la prochaine relève ?",
+          "answer": "Les réponses suivantes peuvent reprendre l’historique. Activez « Vérifier chaque message ». Le modèle peut recevoir séparément le premier message pour créer un titre ou les messages précédents pour produire un résumé."
+        }
+      ],
+      "estimate": "Combien de relèves mon forfait couvre-t-il pour deux équipes ?"
+    }
   }
 }

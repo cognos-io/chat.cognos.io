@@ -4587,5 +4587,85 @@
     "seats": "Business-Plätze",
     "result": "Geschätzte Anzahl ähnlicher Aufgaben pro Monat mit dem enthaltenen Guthaben",
     "invalid": "Gib in beiden Feldern ganze Zahlen über null ein."
+  },
+  "workflows": {
+    "heading": "Cognos im Arbeitsalltag",
+    "example": "Beispiel",
+    "copy": "Anfrage kopieren",
+    "copied": "Kopiert",
+    "manual": "Markiere den Text und kopiere ihn von Hand.",
+    "processing": "Cognos verarbeitet den sichtbaren Text in Deutschland und leitet ihn an den gewählten KI-Anbieter weiter. Gespeicherte Chats sind verschlüsselt. Prüfe vor dem Einsatz von Kundendaten, wie lange der Anbieter Inhalte aufbewahrt.",
+    "quotes": {
+      "label": "Lieferantenofferten nachverhandeln",
+      "title": "Mit KI Offerten nachverhandeln und Margen schützen",
+      "description": "Formuliere mit Cognos eine Gegenofferte. Lass interne Margen weg und prüfe vor dem Senden, welche Preise die KI sieht.",
+      "heading": "Bessere Preise aushandeln, ohne die Marge zu verraten",
+      "lead": "Dein Lieferant muss die Bestellmenge kennen. Die Zielmarge bleibt in deiner Kalkulation. Mit Cognos formulierst du aus Menge und Lieferbedingungen eine Gegenofferte.",
+      "contextLabel": "Interne Notiz · weggelassen",
+      "context": "Zielmarge 18 %",
+      "promptLabel": "Deine Anfrage",
+      "prompt": "Bitte freundlich um einen tieferen Stückpreis für 500 Kartons, wenn wir alles in einer Lieferung abnehmen.",
+      "resultLabel": "Mögliche Antwort",
+      "result": "Können Sie uns für 500 Kartons einen besseren Stückpreis anbieten, wenn wir die gesamte Bestellung in einer Lieferung abnehmen?",
+      "questions": [
+        {
+          "question": "Wie halte ich interne Preise aus der Anfrage heraus?",
+          "answer": "Starte einen neuen Chat mit den Konditionen, die du teilen darfst. Wenn du eine Offerte einfügst, entferne Namen und markiere vertrauliche Beträge zum Schwärzen. Kontrolliere unter «Prüfen» jede Zeile. Die Erkennung kann Preise übersehen."
+        },
+        {
+          "question": "Kann die KI meine Marge mit geschwärzten Kosten berechnen?",
+          "answer": "Mit verborgenen Zahlen kann die KI nicht rechnen. Berechne die Marge in deiner Tabelle und nutze Cognos für den Text. Prüfe vor dem Weiterleiten, welche Angaben dein Browser wieder eingesetzt hat."
+        }
+      ],
+      "estimate": "Für wie viele Offertanfragen reicht mein Guthaben?"
+    },
+    "translation": {
+      "label": "Kundenmails übersetzen",
+      "title": "Kundenmails mit KI übersetzen und Kontaktdaten schützen",
+      "description": "Übersetze mit Cognos eine Abholanfrage. Prüfe den Text für die KI und kontrolliere vor dem Versand die wieder eingesetzten Kontaktdaten.",
+      "heading": "Die E-Mail übersetzen, ohne die Adresse weiterzugeben",
+      "lead": "Die Disposition braucht eine Abholanfrage auf Englisch. Cognos kann die E-Mail-Adresse vor der Übersetzung durch einen Code ersetzen. Dein Browser setzt die Adresse wieder ein.",
+      "contextLabel": "Text für die KI · vereinfacht",
+      "context": "Übersetze ins Englische. Bitte bestätigen Sie die Abholung am 14. Mai um 09:00 Uhr per E-Mail an [E-Mail-Adresse].",
+      "promptLabel": "Deine Anfrage",
+      "prompt": "Übersetze ins Englische. Bitte bestätigen Sie die Abholung am 14. Mai um 09:00 Uhr per E-Mail an lea@example.com.",
+      "resultLabel": "Englische Antwort in deinem Browser",
+      "result": "Please confirm collection on 14 May at 09:00 by email to lea@example.com.",
+      "questions": [
+        {
+          "question": "Welche Kundendaten sieht die KI?",
+          "answer": "Aktiviere die Schwärzung und füge nur den nötigen Absatz ein. Sieh unter «Prüfen» nach, ob ein Code die Adresse ersetzt. Schwärze Namen und Auftragsnummern selbst, falls sie noch sichtbar sind. Datum und Uhrzeit bleiben hier sichtbar."
+        },
+        {
+          "question": "Was prüfe ich vor dem Weiterleiten?",
+          "answer": "Wenn das Modell einen Code zurückgibt, setzt dein Browser die Originalangabe ein. Vergleiche vor allem Termine, Referenzen und Empfänger mit dem Original. Fehlt ein Code oder wurde er verändert, korrigiere die Antwort zuerst."
+        }
+      ],
+      "estimate": "Wie viele E-Mails kann ich übersetzen?"
+    },
+    "handover": {
+      "label": "Schichtübergaben schreiben",
+      "title": "Schichtübergabe mit KI ohne frühere Kundenaufträge",
+      "description": "Erstelle mit Cognos eine Schichtübergabe. Prüfe den Kontext und schliesse frühere Aufträge mit «Nur dieser Entwurf» für die aktuelle Antwort aus.",
+      "heading": "Die Verspätung weitergeben, den letzten Auftrag weglassen",
+      "lead": "Die Spätschicht muss wissen, was sich verzögert und wer handeln soll. Gib Cognos den aktuellen Stand und prüfe, welche früheren Nachrichten mitgehen würden.",
+      "contextLabel": "Letzter Auftrag · ausgeschlossen",
+      "context": "07:00 · Kunde A, Auftrag 741",
+      "promptLabel": "Deine Anfrage",
+      "prompt": "Schreibe eine Schichtübergabe. Die Paletten sind verspätet. Sind sie um 16:00 Uhr noch nicht da, soll die Schichtleitung die Disposition anrufen.",
+      "resultLabel": "Für die nächste Schicht",
+      "result": "Paletten ausstehend. Die Schichtleitung prüft um 16:00 Uhr den Wareneingang und ruft die Disposition an, falls die Paletten noch fehlen.",
+      "questions": [
+        {
+          "question": "Wie lasse ich den letzten Auftrag weg?",
+          "answer": "Starte für einen anderen Kunden einen neuen Chat. Sieh unter «Prüfen» nach, was mitgeht. Falls früherer Kontext erscheint, wähle «Nur dieser Entwurf». Verlauf, Erinnerungen, Dateien und Projektanweisungen entfallen für diese Antwort. Anweisungen des Assistenten gelten weiterhin. Entferne alte Referenzen im Entwurf selbst."
+        },
+        {
+          "question": "Gilt das auch bei der nächsten Übergabe?",
+          "answer": "Spätere Antworten können den Verlauf wieder einbeziehen. Aktiviere «Jede Nachricht prüfen». Für Titel oder Zusammenfassungen kann das Modell die erste Nachricht beziehungsweise frühere Nachrichten separat erhalten."
+        }
+      ],
+      "estimate": "Für wie viele Übergaben in zwei Schichten reicht mein Guthaben?"
+    }
   }
 }

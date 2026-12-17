@@ -8,6 +8,7 @@ import { localizedPath, type Lang, type Translator } from '../i18n/ui';
 interface Props {
   t: Translator;
   lang: Lang;
+  estimateTitle?: string;
 }
 import offers from '../../../backend/internal/billing/offers.json';
 import { bcp47 } from '../i18n/config';
@@ -29,7 +30,7 @@ const euros = (cents: number) => formatter.format(cents / 100);
       </h2>
       <p>{t('audience.lead')} {t('audience.cap')} <a class="roadmap-link" href={localizedPath(lang,'/trust')}>{t('checks.title')} <Icon name="ArrowUpRight" size={15}/></a></p>
       <details class="usage-estimate">
-        <summary>{t('estimate.title')}</summary>
+        <summary>{Astro.props.estimateTitle ?? t('estimate.title')}</summary>
         <p>{t('estimate.help')}</p>
         <label>{t('estimate.cents')}
           <input type="number" min="1" step="1" inputmode="numeric" value={exampleCents} autocomplete="off" disabled data-cents />

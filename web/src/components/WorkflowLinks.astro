@@ -1,0 +1,45 @@
+---
+import { localizedPath, type Lang, type Translator } from '../i18n/ui';
+import { workflowCopy, workflowPath, workflows } from '../lib/workflows';
+import Icon from './Icon.astro';
+
+interface Props { lang: Lang; t: Translator }
+const { lang, t } = Astro.props;
+---
+<nav class="wrap cases" aria-label={t('workflows.heading')}>
+  <h2>{t('workflows.heading')}</h2>
+  <ul>
+    {workflows.map(flow => (
+      <li>
+        <a href={localizedPath(lang, workflowPath(flow))}>
+          <Icon name={flow.icon} />
+          <span>{workflowCopy(t, flow).label}</span>
+          <Icon name="ArrowRight" size={16} />
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .cases { padding-block: var(--cog-space-500); }
+  .cases h2 { margin: 0 0 var(--cog-space-200); font-size: var(--cog-fs-h-md); }
+  .cases ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    column-gap: var(--cog-space-400);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .cases a {
+    display: flex;
+    align-items: center;
+    gap: var(--cog-space-150);
+    padding-block: var(--cog-space-200);
+    border-top: 1px solid var(--line);
+    font-weight: var(--cog-fw-semibold);
+  }
+  .cases span { flex: 1; }
+  .cases a:is(:hover, :focus-visible) span { text-decoration: underline; }
+</style>

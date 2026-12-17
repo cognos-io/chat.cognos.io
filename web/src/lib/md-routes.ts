@@ -15,6 +15,7 @@ import {
 } from './markdown';
 import { resolveMedia } from './media';
 import { trustPage, trustPaths } from './trust-pages';
+import { type Workflow, workflowCopy, workflowPath, workflows } from './workflows';
 
 // The map of every markdown twin: one entry per page, rendered per locale by
 // `src/pages/[...mdpath].md.ts` and indexed by `/llms.txt`.
@@ -264,34 +265,77 @@ const blogIndexRoute: MdRoute = {
 // names the keys it renders. Pure interface copy (buttons, form fields, the
 // animated redaction demo's labels) is left out: it is chrome, not content.
 
+function pricing(t: Translator, lang: Lang): string {
+  const plan = ({ plan, monthly_cents, annual_cents }: (typeof offers)[number]) => {
+    const base = 'audience.offers.' + plan;
+    const price =
+      '**€' +
+      monthly_cents / 100 +
+      '** ' +
+      t(base + '.period') +
+      ' · **€' +
+      annual_cents / 100 +
+      '** ' +
+      t(base + '.annual');
+    return mdSection(
+      3,
+      inline(t(`${base}.title`), lang),
+      joinParts([
+        price,
+        maybe(t, `${base}.tagline`) && inline(t(`${base}.tagline`), lang),
+        bullets(t.raw<string[]>(`${base}.items`) ?? [], lang),
+      ]),
+    );
+  };
+
+  return mdSection(
+    2,
+    `${inline(t('audience.titleLine1'), lang)} ${inline(t('audience.titleLine2'), lang)}`,
+    joinParts([
+      inline(t('audience.lead'), lang),
+      inline(t('audience.cap'), lang),
+      ...offers.map(plan),
+      inline(t('audience.roadmap'), lang),
+      inline(t('audience.vatNote'), lang),
+    ]),
+  );
+}
+
+function workflowRoute(flow: Workflow): MdRoute {
+  return {
+    path: workflowPath(flow),
+    group: 'main',
+    title: (t) => workflowCopy(t, flow).heading,
+    description: (t) => workflowCopy(t, flow).description,
+    body: (t, lang) => {
+      const page = workflowCopy(t, flow);
+      const note = mdSection(3, page.contextLabel, page.context);
+      const prompt = mdSection(3, page.promptLabel, page.prompt);
+      return joinParts([
+        page.lead,
+        mdSection(
+          2,
+          t('workflows.example'),
+          joinParts([
+            ...(flow.key === 'translation' ? [prompt, note] : [note, prompt]),
+            mdSection(3, page.resultLabel, page.result),
+          ]),
+        ),
+        ...page.questions.map(({ question, answer }) => mdSection(2, question, answer)),
+        t('workflows.processing'),
+        '[' + t('checks.title') + '](' + absoluteUrl('/trust', lang) + ')',
+        pricing(t, lang),
+      ]);
+    },
+  };
+}
+
 const homeRoute: MdRoute = {
   path: '/',
   group: 'main',
   title: (t) => t('hero.title'),
   description: (t) => t('meta.description'),
   body: (t, lang) => {
-    const plan = ({ plan, monthly_cents, annual_cents }: (typeof offers)[number]) => {
-      const base = 'audience.offers.' + plan;
-      const price =
-        '**€' +
-        monthly_cents / 100 +
-        '** ' +
-        t(base + '.period') +
-        ' · **€' +
-        annual_cents / 100 +
-        '** ' +
-        t(base + '.annual');
-      return mdSection(
-        3,
-        inline(t(`${base}.title`), lang),
-        joinParts([
-          price,
-          maybe(t, `${base}.tagline`) && inline(t(`${base}.tagline`), lang),
-          bullets(t.raw<string[]>(`${base}.items`) ?? [], lang),
-        ]),
-      );
-    };
-
     return joinParts([
       inline(t('hero.lead'), lang),
       mdSection(2, t('trust.pq'), t('trust.pqBody')),
@@ -328,16 +372,7 @@ const homeRoute: MdRoute = {
         ]),
       ),
 
-      mdSection(
-        2,
-        `${inline(t('audience.titleLine1'), lang)} ${inline(t('audience.titleLine2'), lang)}`,
-        joinParts([
-          inline(t('audience.lead'), lang),
-          ...offers.map(plan),
-          inline(t('audience.roadmap'), lang),
-          inline(t('audience.vatNote'), lang),
-        ]),
-      ),
+      pricing(t, lang),
 
       mdSection(
         2,
@@ -429,11 +464,25 @@ const businessRoute: MdRoute = {
   body: (t, lang) => {
     const base = 'pages.business';
     return joinParts([
-      inline(t(`${base}.lead`), lang),
+      inline(t(base + '.lead'), lang),
+      mdSection(
+        2,
+        t('workflows.heading'),
+        workflows
+          .map(
+            (flow) =>
+              '- [' +
+              workflowCopy(t, flow).label +
+              '](' +
+              absoluteUrl(workflowPath(flow), lang) +
+              ')',
+          )
+          .join('\n'),
+      ),
 
       mdSection(
         2,
-        inline(t(`${base}.who.title`), lang),
+        inline(t(base + '.who.title'), lang),
         joinParts([
           inline(t(`${base}.who.lead`), lang),
           titledBullets(
@@ -545,6 +594,7 @@ export const mdRoutes: MdRoute[] = [
   })),
   aboutRoute,
   businessRoute,
+  ...workflows.map(workflowRoute),
   contactRoute,
   docsIndexRoute,
   ...docSlugs.map(docRoute),

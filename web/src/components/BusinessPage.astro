@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Navbar from './Navbar.astro';
+import WorkflowLinks from './WorkflowLinks.astro';
 import Footer from './Footer.astro';
 import Icon from './Icon.astro';
 import { CONTACT_EMAILS, signUpUrl } from '../config';
@@ -52,6 +53,7 @@ const sizes = t.raw<string[]>(`${base}.form.sizes`);
       </div>
     </header>
 
+    <WorkflowLinks lang={lang} t={t} />
     <section class="sec-pad band">
       <div class="wrap">
         <div class="sec-head reveal">

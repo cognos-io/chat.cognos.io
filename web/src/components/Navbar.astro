@@ -9,6 +9,7 @@ interface Props {
   lang: Lang;
   /** Logical path of the current page, so section links can point back home. */
   path?: string;
+  localPricing?: boolean;
 }
 const { t, lang, path = '/' } = Astro.props;
 const anchor = (hash: string) => homeAnchor(lang, path, hash);
@@ -34,7 +35,7 @@ const anchor = (hash: string) => homeAnchor(lang, path, hash);
           <a class="nav-link" href={localizedPath(lang, '/docs')}>{t('docs.meta.navLabel')}</a>
         </li>
         <li><a class="nav-link" href={localizedPath(lang, '/blog')}>{t('nav.blog')}</a></li>
-        <li><a class="nav-link" href={anchor('#audience')}>{t('nav.pricing')}</a></li>
+        <li><a class="nav-link" href={Astro.props.localPricing ? '#audience' : anchor('#audience')}>{t('nav.pricing')}</a></li>
         <li><a class="nav-link" href={anchor('#security')}>{t('nav.security')}</a></li>
         <li><a class="nav-link" href={localizedPath(lang, '/business')}>{t('nav.business')}</a></li>
       </ul>

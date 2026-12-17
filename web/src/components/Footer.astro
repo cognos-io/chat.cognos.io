@@ -15,6 +15,7 @@ interface Props {
   lang: Lang;
   /** Logical path of the current page, for building the language links. */
   path?: string;
+  localPricing?: boolean;
 }
 const { t, lang, path = '/' } = Astro.props;
 const anchor = (hash: string) => homeAnchor(lang, path, hash);
@@ -34,7 +35,7 @@ const year = new Date().getFullYear();
         <a class="flink" href={anchor('#features')}>{t('footer.product.features')}</a>
         <a class="flink" href={anchor('#how')}>{t('footer.product.how')}</a>
         <a class="flink" href={anchor('#compare')}>{t('footer.product.compare')}</a>
-        <a class="flink" href={anchor('#audience')}>{t('footer.product.pricing')}</a>
+        <a class="flink" href={Astro.props.localPricing ? '#audience' : anchor('#audience')}>{t('footer.product.pricing')}</a>
         <a class="flink" href={page('/business')}>{t('footer.product.business')}</a>
         <a class="flink" href={page('/blog')}>{t('footer.product.blog')}</a>
       </div>
