@@ -59,6 +59,7 @@ test('publish rules locally and review protected Project text on a phone', async
     const modal = page.getByRole('dialog', { name: 'Review before sending' });
     await expect(modal.getByTestId('draft-text')).toContainText('[[PII_');
     await expect(modal.getByLabel('Review every message')).toBeDisabled();
+    expect(calls).toHaveLength(0);
     await modal.getByRole('button', { name: 'Send', exact: true }).click();
     await expect(
       page.getByText('Mocked assistant reply', { exact: true }),

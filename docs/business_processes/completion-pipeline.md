@@ -7,11 +7,12 @@ name: completion-pipeline
 
 ## Review and dispatch
 
-The same POST with `?preview=1` runs the access and cost checks and prepares
-the gateway request. It returns the assembled text and a confirmation valid
-for 120 seconds. It releases any reservation and creates no Message or Usage.
-Changing the scope, route or draft requires a fresh preview. Confirmation
-consumes the matching database row once, including across API instances.
+Opening Review prepares the request locally. After the Account holder confirms, the app asks the
+server to bind that exact request. The same POST with `?preview=1` runs the access and cost checks
+and prepares the gateway request. It returns the assembled text and a confirmation valid for 120
+seconds. It releases any reservation and creates no Message or Usage. Changing the scope, route or
+draft requires a fresh preview. Confirmation consumes the matching database row once, including
+across API instances.
 
 The Account or Organisation can require Review. The app also reviews approved
 route lists, contract restrictions and protected values. The API requires

@@ -539,7 +539,7 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 
 		binary := false
 		for _, file := range req.AttachmentContexts {
-			if file.TextContext == "" || file.ImageBase64 != "" || file.FileBase64 != "" || file.ContextTruncated {
+			if file.TextContext == "" || file.ImageBase64 != "" || file.FileBase64 != "" || file.ContextTruncated || len(file.TextContext) > maxAttachmentContextCharsPerFile {
 				binary = true
 			}
 		}

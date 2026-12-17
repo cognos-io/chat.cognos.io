@@ -70,7 +70,7 @@ func reviewRequest(e *core.RequestEvent, d decision, req completeRequest, g gate
 			text = append(text, msg.Content)
 		}
 		e.Response.Header().Set("Cache-Control", "no-store")
-		return e.JSON(200, map[string]any{"confirmation": base64.RawURLEncoding.EncodeToString(key), "text": text, "expires": now + 120})
+		return e.JSON(200, map[string]any{"confirmation": base64.RawURLEncoding.EncodeToString(key), "text": text, "revision": d.Revision, "expires": now + 120})
 	}
 	key, err := base64.RawURLEncoding.DecodeString(req.Confirmation)
 	if err != nil || len(key) != 32 {

@@ -678,11 +678,11 @@ This model is designed to protect against:
 
 ## Business privacy policies
 
-A Provider processes the outgoing request in readable form. Encryption of
-saved Messages protects a different boundary. The API can also see the text
-submitted for Review. Do not capture request bodies, confirmations or rule
-envelopes in logs or analytics. Audit exports identify the actor, action,
-time and Organisation with its revision. They contain no matches.
+A Provider processes the outgoing request in readable form. Encryption of saved Messages protects a
+different boundary. The app keeps Review local until confirmation. The API then sees the outgoing
+text for the binding and dispatch. Do not capture request bodies, confirmations or rule envelopes in
+logs or analytics. Audit exports identify the actor, action, time and Organisation with its
+revision. They contain no matches.
 
 Each preview uses a random key returned to the authenticated client over TLS.
 The database holds a keyed tag over the request, final gateway input and

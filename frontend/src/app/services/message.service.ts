@@ -87,6 +87,7 @@ import {
   GenerateImageResponse,
   MessageListResponse,
   MessageRecord,
+  reviewedText,
 } from './cognos-api.service';
 import {
   CompactionPlanMessage,
@@ -1106,7 +1107,7 @@ export class MessageService {
             current.policy_review ||
             current.policy_contract ||
             current.policy_routes != null) &&
-            !reviewed?.reviewed?.payload.confirmation)
+            !reviewed?.reviewed?.payload.previewText)
         )
           return deny();
         return send;
@@ -3247,22 +3248,11 @@ export class MessageService {
         throw new Error('Policy unavailable');
     }
     if (request.content && !raw.imageGeneration && model.routeId) {
-      if (!id && !version.temporary) payload.reviewedNew = true;
-      else {
-        const prepared = await firstValueFrom(
-          this._api.previewCompletion(
-            id,
-            payload,
-            action?.kind === 'regenerate' && !version.temporary,
-          ),
-        );
-        if (rules && prepared.text.some((t) => businessMatches(t, rules).length))
-          throw new Error('Policy unresolved');
-        if (!prepared.confirmation) throw new Error('Missing confirmation');
-        payload.confirmation = prepared.confirmation;
-        payload.previewText = prepared.text;
-        payload.expires = prepared.expires;
-      }
+      payload.previewText = reviewedText(payload);
+      payload.policyRevision = version.policyRevision;
+      payload.expires = Math.floor(Date.now() / 1000) + 120;
+      if (rules && payload.previewText.some((t) => businessMatches(t, rules).length))
+        throw new Error('Policy unresolved');
     }
     return {
       ...request,

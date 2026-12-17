@@ -115,9 +115,10 @@ Redaction off, the preview shows the full text and warns the Account holder.
 
 When files are attached, **Preview message and files** also shows the extracted
 text and the names sent in the request.
-Filenames are not redacted. New placeholder codes can differ at send time. The
-preview excludes earlier messages, system instructions and the server's wrapping
-and size limits. Images and original binary files have no text preview.
+Business rules also protect display names. The Review dialog shows the
+outgoing turns, instructions and delimiters. Images and original binary
+files have no text preview. After approval, the app compares its local
+rendering with the API's prepared text and stops if they differ.
 
 The Library and picker show the original byte count from the encrypted manifest.
 The storage record also counts encrypted derived files.
