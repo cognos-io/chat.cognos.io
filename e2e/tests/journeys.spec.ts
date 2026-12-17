@@ -223,7 +223,9 @@ test.describe('high-level user journeys', () => {
     ).toBeHidden();
 
     await page.getByRole('button', { name: /new chat/i }).click();
-    await page.getByRole('link', { name: 'Mocked conversation title' }).click();
+    // Locking can interrupt best-effort title generation. Reopen the exact
+    // persisted conversation even when the sidebar still shows its initial title.
+    await page.locator(`a[href="${new URL(conversationUrl).pathname}"]`).click();
     await expect(page).toHaveURL(conversationUrl);
 
     await expect(page.locator('li[data-owner-id]')).toHaveCount(1);

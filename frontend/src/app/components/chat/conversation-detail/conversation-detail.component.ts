@@ -5,13 +5,14 @@ import {
   Injector,
   Input,
   afterNextRender,
+  afterRenderEffect,
   computed,
   effect,
   inject,
   signal,
   viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
@@ -65,7 +66,7 @@ import {
         <div class="conversation-detail__messages">
           <app-message-list
             class="conversation-detail__message-list"
-            [messages]="(messages | async) ?? []"
+            [messages]="messageService.messages()"
             [messageSending]="isSending()"
             [loadingMessages]="isLoadingMoreMessages()"
             (nextPage)="messageService.nextPage()"
@@ -76,7 +77,7 @@ import {
             (jumpTo)="messageListEl()?.scrollToMessage($event)"
           ></app-conversation-minimap>
 
-          @if (!messagesAtBottom() && ((messages | async) ?? []).length !== 0) {
+          @if (!messagesAtBottom() && messageService.messages().length !== 0) {
             <div class="conversation-detail__jump">
               <cog-icon-button
                 name="chevron-down"
@@ -409,10 +410,6 @@ export class ConversationDetailComponent {
     this._conversationService.selectConversation$.next(conversationId ?? '');
   }
 
-  get messages() {
-    return this.messageService.messages$;
-  }
-
   constructor() {
     const injector = inject(Injector);
     this.messageService.messages$.pipe(takeUntilDestroyed()).subscribe(() => {
@@ -463,26 +460,17 @@ export class ConversationDetailComponent {
       });
     });
 
-    // Arriving from the bookmarks settings page with ?m=<messageId> jumps to
-    // that message once it's rendered. It may be paginated out, so retry a few
-    // times before giving up quietly, then clear the param.
-    this._route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
-      const messageId = params.get('m');
-      if (messageId) {
-        this.scrollToBookmarkedMessage(messageId, 5);
-      }
+    // Wait for history and decryption instead of racing a fixed jump timeout.
+    // Use the same signal as the list so the target is in the committed DOM.
+    const params = toSignal(this._route.queryParamMap);
+    afterRenderEffect(() => {
+      const id = params()?.get('m');
+      if (!id) return;
+      const list = this.messageListEl();
+      if (!list || !this.messageService.messages().length) return;
+      list.scrollToMessage(id, false);
+      this.clearJumpParam();
     });
-  }
-
-  private scrollToBookmarkedMessage(messageId: string, retries: number): void {
-    setTimeout(() => {
-      const found = this.messageListEl()?.scrollToMessage(messageId) ?? false;
-      if (found || retries <= 0) {
-        this.clearJumpParam();
-        return;
-      }
-      this.scrollToBookmarkedMessage(messageId, retries - 1);
-    }, 150);
   }
 
   private clearJumpParam(): void {
