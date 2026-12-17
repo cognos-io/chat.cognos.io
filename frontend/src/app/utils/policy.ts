@@ -15,7 +15,11 @@ export function applyPolicy(
       (!policy.policy_privacy_tier ||
         rank.indexOf(m.privacyTier) <= rank.indexOf(policy.policy_privacy_tier)) &&
       (!policy.policy_contract || !!m.contractCurrent) &&
-      (policy.policy_routes == null || policy.policy_routes.includes(m.routeId ?? ''));
+      (policy.policy_routes == null ||
+        (!!m.hostingRegion &&
+          !!m.processors?.length &&
+          m.processors.every((p) => p.policy !== 'unknown') &&
+          policy.policy_routes.includes(m.routeId ?? '')));
     return {
       ...m,
       isEligible: allowed,

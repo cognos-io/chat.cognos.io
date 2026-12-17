@@ -13,6 +13,19 @@ func (m Model) RouteID() string {
 	return fmt.Sprintf("%x", sha256.Sum256(b))
 }
 
+// ResolvedRoute rejects broker entries without an identified upstream host.
+func (m Model) ResolvedRoute() bool {
+	if m.ProviderModelID == "" || m.HostingRegion == "" {
+		return false
+	}
+	for _, p := range processors(m) {
+		if p.Policy == "unknown" {
+			return false
+		}
+	}
+	return true
+}
+
 func (m Model) ContractCurrent(now time.Time) bool {
 	parties := processors(m)
 	if m.ProviderID == "requesty" && (m.Verification == nil || m.Verification.Status != "checked" || !future(m.Verification.ExpiresAt, now)) {

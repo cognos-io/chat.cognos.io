@@ -38,7 +38,7 @@ func (p *countingProvider) CompleteStream(_ context.Context, req gateway.Complet
 	return ch, nil
 }
 
-// Two independently constructed API handlers with distinct catalogue caches
+// Two API instances with separate database connections and catalogue caches
 // over a shared database. Excludes network, authentication and settlement time.
 func TestConcurrentPolicyDispatch(t *testing.T) {
 	app := setupTestApp(t)
@@ -49,7 +49,12 @@ func TestConcurrentPolicyDispatch(t *testing.T) {
 		t.Fatal(err)
 	}
 	upstream := new(countingProvider)
-	instance := func() http.Handler {
+	second := core.NewBaseApp(core.BaseAppConfig{DataDir: app.DataDir()})
+	if err := second.Bootstrap(); err != nil {
+		t.Fatal(err)
+	}
+	defer second.ResetBootstrapState()
+	instance := func(app core.App) http.Handler {
 		router, err := apis.NewRouter(app)
 		if err != nil {
 			t.Fatal(err)
@@ -66,7 +71,7 @@ func TestConcurrentPolicyDispatch(t *testing.T) {
 		}
 		return mux
 	}
-	clients := []http.Handler{instance(), instance()}
+	clients := []http.Handler{instance(app), instance(second)}
 	var chats [20]string
 	for i := range chats {
 		org := fmt.Sprintf("scaleorg%07d", i)
@@ -86,12 +91,13 @@ func TestConcurrentPolicyDispatch(t *testing.T) {
 			}
 		}
 	}
+	const body = `{"model_id":"llama-3-3-infomaniak","persist":false,"persona_id":"cognos:simple-assistant","system_prompt":"test","messages":[{"role":"user","content":"sample"}]}`
 	var times [100]time.Duration
 	var wg sync.WaitGroup
 	start := make(chan struct{})
 	for i := range times {
 		wg.Go(func() {
-			req := httptest.NewRequest("POST", "/chat/"+chats[i%20], strings.NewReader(`{"model_id":"llama-3-3-infomaniak","persist":false,"persona_id":"cognos:simple-assistant","system_prompt":"test","messages":[{"role":"user","content":"sample"}]}`))
+			req := httptest.NewRequest("POST", "/chat/"+chats[i%20], strings.NewReader(body))
 			req.Header.Set("Content-Type", "application/json")
 			rec := httptest.NewRecorder()
 			<-start
@@ -114,4 +120,31 @@ func TestConcurrentPolicyDispatch(t *testing.T) {
 	if got := upstream.calls.Load(); got != 50 {
 		t.Errorf("got %d calls, want 50", got)
 	}
+	record, err := app.FindRecordById("organisations", "scaleorg0000001")
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, _ := json.Marshal(organisations.Policy{Revision: 1, Routes: []string{}})
+	record.Set("dispatch_policy", string(raw))
+	record.Set("policy_revision", 1)
+	if err := app.Save(record); err != nil {
+		t.Fatal(err)
+	}
+	for i := range times {
+		req := httptest.NewRequest("POST", "/chat/"+chats[1], strings.NewReader(body))
+		req.Header.Set("Content-Type", "application/json")
+		rec := httptest.NewRecorder()
+		begin := time.Now()
+		clients[i%2].ServeHTTP(rec, req)
+		times[i] = time.Since(begin)
+		if rec.Code != 403 {
+			t.Fatalf("stale decision %d", rec.Code)
+		}
+	}
+	slices.Sort(times[:])
+	t.Logf("serial denial handler p95 %v", times[94])
+	if upstream.calls.Load() != 50 {
+		t.Error("stale approval")
+	}
+
 }

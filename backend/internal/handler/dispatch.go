@@ -88,6 +88,10 @@ func dispatchPolicy(app core.App, service catalogue.Service, account, conversati
 		if err != nil || !ok || !live.IsActive || live.RouteID() != d.Route || live.PrivacyTier != m.PrivacyTier || (!op.image && !live.SupportsTextCompletion) {
 			return d, denied
 		}
+		accountRecord, lookupErr := app.FindRecordById("users", account)
+		if lookupErr != nil || !catalogue.IsEligibleForTier(catalogue.NormalizePrivacyTier(accountRecord.GetString("privacy_tier")), live.PrivacyTier) {
+			return d, denied
+		}
 		if (live.ContractRequired || p.Contract) && !live.ContractCurrent(time.Now()) {
 			return d, denied
 		}

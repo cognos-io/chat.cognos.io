@@ -27,3 +27,33 @@ func TestBoundRoute(t *testing.T) {
 		t.Fatal("missing review")
 	}
 }
+
+func TestContractRequiresEveryCurrentRecipient(t *testing.T) {
+	now := time.Now().UTC()
+	expiry := now.Add(time.Hour).Format(time.RFC3339)
+	m := Model{ProviderID: "requesty", ProviderModelID: "vertex/model@eu", ModelHost: "Google Vertex AI", HostingRegion: "eu", SupportsTextCompletion: true, Verification: &Verification{Status: "checked", ExpiresAt: expiry}}
+	m.Processors = processors(m)
+	for i := range m.Processors {
+		m.Processors[i].ReviewedAt = now.Format(time.RFC3339)
+		m.Processors[i].ExpiresAt = expiry
+	}
+	if !m.ContractCurrent(now) {
+		t.Fatal("current pair rejected")
+	}
+	for i := range m.Processors {
+		m.Processors[i].ExpiresAt = now.Format(time.RFC3339)
+		if m.ContractCurrent(now) {
+			t.Fatal("expired evidence")
+		}
+		m.Processors[i].ExpiresAt = expiry
+	}
+	m.Verification.Status = "unknown"
+	if m.ContractCurrent(now) {
+		t.Fatal("unverified")
+	}
+	m.Verification.Status = "checked"
+	m.ModelHost = ""
+	if m.ContractCurrent(now) || m.ResolvedRoute() {
+		t.Fatal("unresolved destination")
+	}
+}

@@ -92,7 +92,7 @@ func OrganisationPoliciesUpdate(app core.App, service catalogue.Service) func(e 
 				}
 				eligible := false
 				for _, m := range models {
-					if m.IsActive && m.SupportsTextCompletion && allowsRoute(p, record.GetString("policy_privacy_tier"), m) {
+					if m.IsActive && m.SupportsTextCompletion && catalogue.IsEligibleForTier(catalogue.NormalizePrivacyTier(e.Auth.GetString("privacy_tier")), m.PrivacyTier) && allowsRoute(p, record.GetString("policy_privacy_tier"), m) {
 						eligible = true
 					}
 				}
@@ -139,12 +139,13 @@ func OrganisationPoliciesUpdate(app core.App, service catalogue.Service) func(e 
 // organisationFromRecord builds an Organisation from a PocketBase record.
 func organisationFromRecord(record *core.Record) organisations.Organisation {
 	return organisations.Organisation{
-		ID:      record.Id,
-		Name:    record.GetString("name"),
-		OwnerID: record.GetString("owner"),
-		Created: record.GetString("created"),
-		Updated: record.GetString("updated"),
-		Policy:  organisations.ReadPolicy(record), PolicyPrivacyTier: record.GetString("policy_privacy_tier"),
+		ID:                  record.Id,
+		Name:                record.GetString("name"),
+		OwnerID:             record.GetString("owner"),
+		Created:             record.GetString("created"),
+		Updated:             record.GetString("updated"),
+		Policy:              organisations.ReadPolicy(record),
+		PolicyPrivacyTier:   record.GetString("policy_privacy_tier"),
 		PolicyRetentionDays: record.GetInt("policy_retention_days"),
 		PolicyMFARequired:   record.GetBool("policy_mfa_required"),
 	}
@@ -176,5 +177,5 @@ func requireOrgMFA(app core.App, orgID, userID string) error {
 
 func allowsRoute(p organisations.Policy, tier string, m catalogue.Model) bool {
 	return p.Valid() && (tier == "" || catalogue.IsEligibleForTier(catalogue.NormalizePrivacyTier(tier), m.PrivacyTier)) &&
-		(p.Routes == nil || slices.Contains(p.Routes, m.RouteID())) && (!p.Contract || m.ContractCurrent(time.Now()))
+		(p.Routes == nil || (m.ResolvedRoute() && slices.Contains(p.Routes, m.RouteID()))) && (!p.Contract || m.ContractCurrent(time.Now()))
 }
