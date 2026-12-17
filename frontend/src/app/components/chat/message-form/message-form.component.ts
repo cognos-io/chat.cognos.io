@@ -810,7 +810,18 @@ interface RedactionPreviewGroup {
             <p role="alert">{{ t('business.blocked') }}</p>
           }
           @if (messageService.reviewLocked?.()) {
-            <small>{{ t('business.locked') }} · {{ t('business.limits') }}</small>
+            <small
+              >{{ t('business.locked') }}
+              @if (
+                messageService.organisationPolicy()?.policy_contract ||
+                messageService.organisationPolicy()?.policy_routes
+              ) {
+                · {{ t('business.limits') }}
+              }
+              @if (messageService.organisationPolicy()?.policy_rules) {
+                · {{ t('business.rules') }}
+              }
+            </small>
           }
           <ng-template #preview>
             <app-request-preview
@@ -1782,7 +1793,8 @@ export class MessageFormComponent {
   readonly canAttach = computed(
     () =>
       !this.auth.needsEmailVerification() &&
-      !this._conversationService.isTemporaryConversation(),
+      !this._conversationService.isTemporaryConversation() &&
+      !this.messageService.organisationPolicy?.()?.policy_contract,
   );
 
   readonly canSendMessage = computed(

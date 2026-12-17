@@ -849,7 +849,8 @@ func TestOrgCompletionRevokedMembershipDeniesDispatch(t *testing.T) {
 			"system_prompt":"test persona prompt",
 			"messages":[{"role":"user","content":"hello there"}]
 		}`),
-		ExpectedStatus: http.StatusNotFound,
+		ExpectedStatus:  http.StatusNotFound,
+		ExpectedContent: []string{"Conversation unavailable"},
 		TestAppFactory: func(t testing.TB) *tests.TestApp {
 			return setupTestAppWithHookParams(t, appHookParams{
 				GatewayClient:  gatewayClient,

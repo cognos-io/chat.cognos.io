@@ -3173,7 +3173,7 @@ export class MessageService {
       if (this._vaultService.keyPair() == null || version !== this.reviewVersion())
         throw new Error('Policy unavailable');
     }
-    if (!raw.imageGeneration && model.routeId) {
+    if (request.content && !raw.imageGeneration && model.routeId) {
       if (!id && !version.temporary) payload.reviewedNew = true;
       else {
         const prepared = await firstValueFrom(
@@ -3502,56 +3502,53 @@ export class MessageService {
 
   private generateConversationTitle(
     startingMessage: string,
+    projectConversationId?: string,
   ): Observable<string | null> {
     const model = this._modelService.selectedModel();
-    return this._api
-      .complete({
-        maxOutputTokens: TITLE_MAX_OUTPUT_TOKENS,
-        webSearch: false,
-        persist: false,
-        messages: [
-          {
-            role: 'user',
-            content: buildTitleGenerationUserMessage(startingMessage),
-          },
-        ],
-        modelId: model.id,
-        personaId: generateConversationPersonaId,
-        systemPrompt: generateConversationSystemPrompt,
-        // Pick a reasoning effort that leaves room for the title text: the off
-        // tier only when the model defaults to no reasoning, otherwise the
-        // lowest tier so the backend sizes a thinking budget and raises
-        // max_tokens above it. A reasoning-native model reasons regardless of an
-        // omitted param, so a bare off tier would burn the tiny budget on hidden
-        // reasoning and return an empty/truncated title.
-        reasoningEffort: titleReasoningEffort(
-          model.reasoningEfforts,
-          model.defaultReasoningEffort,
-        ),
-      })
-      .pipe(
-        catchError((err) => {
-          console.error('Error generating conversation title', err);
-          return EMPTY;
-        }),
-        map((resp) => resp.assistantMessage.content || null),
-      );
+    const complete = (request: CompleteRequest) =>
+      projectConversationId
+        ? this._api.completeConversation(projectConversationId, request)
+        : this._api.complete(request);
+    return complete({
+      maxOutputTokens: TITLE_MAX_OUTPUT_TOKENS,
+      webSearch: false,
+      persist: false,
+      messages: [
+        {
+          role: 'user',
+          content: buildTitleGenerationUserMessage(startingMessage),
+        },
+      ],
+      modelId: model.id,
+      personaId: generateConversationPersonaId,
+      systemPrompt: generateConversationSystemPrompt,
+      // Pick a reasoning effort that leaves room for the title text: the off
+      // tier only when the model defaults to no reasoning, otherwise the
+      // lowest tier so the backend sizes a thinking budget and raises
+      // max_tokens above it. A reasoning-native model reasons regardless of an
+      // omitted param, so a bare off tier would burn the tiny budget on hidden
+      // reasoning and return an empty/truncated title.
+      reasoningEffort: titleReasoningEffort(
+        model.reasoningEfforts,
+        model.defaultReasoningEffort,
+      ),
+    }).pipe(
+      catchError(() => {
+        return EMPTY;
+      }),
+      map((resp) => resp.assistantMessage.content || null),
+    );
   }
 
   private generateAndSetConversationTitle(
     conversation: { id: string; project?: string; expiry_duration?: string },
     startingMessage: string,
   ): Observable<{ id: string; expiry_duration?: string }> {
-    if (
-      this.reviewEveryMessage?.() ||
-      (conversation.project &&
-        this._projectService
-          .projects()
-          .find((p) => p.record.id === conversation.project)?.record.organisation !==
-          '')
-    )
-      return EMPTY;
-    return this.generateConversationTitle(startingMessage).pipe(
+    if (this.reviewEveryMessage()) return EMPTY;
+    return this.generateConversationTitle(
+      startingMessage,
+      conversation.project ? conversation.id : undefined,
+    ).pipe(
       filterNil(),
       switchMap((title) => {
         // Use max the first 10 words

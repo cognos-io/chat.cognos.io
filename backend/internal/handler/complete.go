@@ -543,7 +543,7 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 				binary = true
 			}
 		}
-		op := operation{binary: binary, rulesRevision: req.RulesRevision, search: req.WebSearch != nil && *req.WebSearch, files: len(req.AttachmentContexts)+len(req.AttachmentIDs) > 0, history: len(req.Messages) > 1 || req.ContextSummary != "" || regenerate}
+		op := operation{background: conversationID != "" && !shouldPersist, binary: binary, rulesRevision: req.RulesRevision, search: req.WebSearch != nil && *req.WebSearch, files: len(req.AttachmentContexts)+len(req.AttachmentIDs) > 0, history: len(req.Messages) > 1 || req.ContextSummary != "" || regenerate}
 		policy, err := dispatchPolicy(params.App, params.CatalogueService, owner.ID, conversationID, model, op)
 		if err != nil {
 			return err
