@@ -24,7 +24,7 @@
     "draft": "La tua bozza",
     "provider": "Cosa vede l’IA",
     "saved": "La tua chat salvata",
-    "masked": "L’IA può calcolare il prezzo. Equivale a 20,4 mesi a prezzo pieno. Nella chat seleziona il testo da nascondere.",
+    "masked": "L’email è nascosta. Nella chat seleziona il testo da nascondere.",
     "visible": "Cognos e il fornitore del modello ricevono la domanda completa. Le chat salvate restano cifrate.",
     "protect": "Nascondi l’e-mail all’IA",
     "amount": "L’IA può usare il 15%. Se preferisci, puoi togliere la cifra.",
@@ -34,8 +34,7 @@
     "showRate": "Mostra 15%",
     "noRate": "Entrambi i dati sono nascosti. L’IA può suggerire domande, ma non calcolare lo sconto.",
     "trial": "Senza carta. Verifica la tua email per ricevere il credito di prova.",
-    "scope": "Cognos e il fornitore elaborano il testo visibile e possono ricevere messaggi precedenti. Durante la verifica scegli «Solo la bozza» per escluderli da questa risposta.",
-    "temporary": "La chat temporanea non compare nella cronologia. Le regole di trattamento restano le stesse."
+    "scope": "Cognos e il fornitore elaborano il testo visibile e possono ricevere messaggi precedenti. Durante la verifica scegli «Solo la bozza» per escluderli da questa risposta."
   },
   "how": {
     "title": "Come funziona",
@@ -4520,9 +4519,9 @@
     "limit": "Questi controlli riguardano solo le impostazioni del testo e non provano la cancellazione. Strumenti, file e immagini seguono regole diverse.",
     "caution": "Per lavori riservati, rimuovi i dati sensibili o scegli un modello con verifiche complete.",
     "direct": "Fornitore diretto · vedi le condizioni sotto",
-    "lead": "Le chat salvate sono cifrate. Cognos elabora le richieste in Germania anche se scegli un modello ospitato in Svizzera. Verifica chi altro riceve il testo visibile.",
+    "lead": "Le chat salvate sono cifrate. Per rispondere, Cognos e i servizi scelti elaborano il testo visibile. Verifica chi lo riceve e cosa dichiara di conservare.",
     "routes": "Verifica un modello",
-    "guide": "Scegli un modello per verificare le condizioni di conservazione del testo e delle risposte.",
+    "guide": "Scegli un modello per vedere chi elabora il testo. Stiamo raccogliendo le conferme dei fornitori e mostriamo ciò che possiamo verificare in ogni caso.",
     "fail": "Controlli non disponibili. Le impostazioni sono da confermare.",
     "loading": "Verifica delle impostazioni…",
     "method": "Come verifichiamo",
@@ -4535,10 +4534,7 @@
     "loggingOn": "Attivata",
     "retentionOn": "Contenuti conservati",
     "trainingOn": "Consentito",
-    "scope": "Per il titolo, il modello può ricevere di nuovo il primo messaggio. Per un riepilogo, può ricevere messaggi precedenti. Si usa il modello selezionato in quel momento.",
-    "fileHeading": "File e ricerca web",
-    "fileScope": "Con l’oscuramento attivo, verifica il testo estratto inviato al posto del PDF. Per le scansioni senza testo il browser tenta di riconoscere il testo inglese. Controlla il risultato. Senza oscuramento il modello può ricevere il PDF originale. Ritaglia le foto per eliminare i dati sensibili.",
-    "queryScope": "La ricerca web è disattivata in partenza. Se la attivi, un motore di ricerca può conservare una richiesta basata sulla conversazione. Apri una nuova chat solo con dati pubblici."
+    "scope": "Per il titolo, il modello può ricevere di nuovo il primo messaggio. Per un riepilogo, può ricevere messaggi precedenti. Si usa il modello selezionato in quel momento."
   },
   "processing": {
     "chain": "Chi tratta il tuo testo",

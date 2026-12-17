@@ -16,20 +16,13 @@
 }
 :host(.compact) .request-preview-action {
   max-width: 100%;
-  overflow-wrap: anywhere;
   text-wrap: balance;
   padding: var(--cog-space-025);
   line-height: var(--cog-lh-caption);
   min-height: 44px;
 }
-:host(.compact) .request-preview-status {
-  min-width: 0;
-  hyphens: auto;
-  overflow-wrap: anywhere;
-}
 @media (max-width: 360px) {
-  :host(.compact) .request-preview-action cog-icon,
-  :host(.compact) .request-preview-status cog-icon {
+  :host(.compact) .request-preview-action cog-icon {
     display: none;
   }
 }

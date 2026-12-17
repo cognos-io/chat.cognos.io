@@ -61,21 +61,3 @@ test('find team access and overage controls before choosing a plan', async ({
   await expect(page.locator('main header')).toContainText('Editors');
   await expect(page.locator('main header')).toContainText('personal chats');
 });
-
-test('check file limits, search and history before giving the service a draft', async ({
-  page,
-}) => {
-  await page.goto('/');
-  const demo = page.getByRole('group', { name: 'A pricing decision' });
-  await expect(demo.getByText(/20.4 months/).filter({ visible: true })).toHaveCount(1);
-  await demo.getByRole('button', { name: 'Hide 15%' }).click();
-  await expect(demo.getByText(/20.4 months/).filter({ visible: true })).toHaveCount(0);
-  await demo.getByRole('button', { name: 'Your saved chat' }).click();
-  await expect(demo).toContainText('Temporary chat');
-  await page.goto('/trust');
-  const scope = page.locator('details').filter({ hasText: 'Files and web search' });
-  await scope.locator('summary').press('Enter');
-  await expect(scope).toContainText('extracted text');
-  await expect(scope).toContainText('scans');
-  await expect(scope).toContainText('search provider');
-});

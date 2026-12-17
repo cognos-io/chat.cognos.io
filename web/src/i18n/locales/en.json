@@ -24,7 +24,7 @@
     "draft": "Your draft",
     "provider": "The AI’s view",
     "saved": "Your saved chat",
-    "masked": "The AI can still calculate the price. That’s 20.4 months at full price. Select text in chat to hide more.",
+    "masked": "The email is hidden. In chat, select text to hide more.",
     "visible": "The full question goes to Cognos and the model provider. Encryption for saved chats stays on.",
     "protect": "Hide the email from the AI",
     "amount": "The AI can use the 15% figure. You can remove it if you prefer.",
@@ -34,8 +34,7 @@
     "showRate": "Show 15%",
     "noRate": "Both details are hidden. The AI can suggest questions but cannot calculate the discount.",
     "trial": "No card needed. Verify your email for trial credit.",
-    "scope": "Cognos and the provider process visible text. Earlier messages can go too. In Review, choose “Just this draft” to leave them out of this reply.",
-    "temporary": "Use Temporary chat to keep a conversation out of history. The same processing rules apply."
+    "scope": "Cognos and the provider process visible text. Earlier messages can go too. In Review, choose “Just this draft” to leave them out of this reply."
   },
   "how": {
     "title": "How it works",
@@ -5043,9 +5042,9 @@
     "limit": "These checks cover text settings only. They cannot prove deletion. Tools, files and images have separate rules.",
     "caution": "For confidential work, remove sensitive details or choose a model with complete checks.",
     "direct": "Direct provider · see its terms below",
-    "lead": "Saved chats are encrypted. Cognos processes requests in Germany, even if you choose a model hosted in Switzerland. Check who else receives the visible text.",
+    "lead": "Saved chats are encrypted. When you ask a question, Cognos and the selected services process the visible text to answer. Check who receives it and what they say they keep.",
     "routes": "Check a model",
-    "guide": "Select a model to check retention terms for text and replies.",
+    "guide": "Choose a model to see who processes your text. We’re collecting confirmation from providers and show what we can verify for each route.",
     "fail": "Current checks are unavailable. Treat these settings as unconfirmed.",
     "loading": "Checking model settings…",
     "method": "How we check",
@@ -5058,10 +5057,7 @@
     "loggingOn": "On",
     "retentionOn": "Content retained",
     "trainingOn": "Permitted",
-    "scope": "For a title, the selected model can receive the first message again. For a summary, it can receive earlier messages. Both use the model selected at that time.",
-    "fileHeading": "Files and web search",
-    "fileScope": "With redaction on, Review shows the extracted text sent in place of a PDF. For scans without text, your browser tries English text recognition. Check for errors. With redaction off, the original PDF may go to the model. Crop sensitive details out of photos first.",
-    "queryScope": "Web search starts off. If you enable it, a search provider may keep a query based on your conversation. Start a new chat with public facts only."
+    "scope": "For a title, the selected model can receive the first message again. For a summary, it can receive earlier messages. Both use the model selected at that time."
   },
   "processing": {
     "chain": "Who processes your text",

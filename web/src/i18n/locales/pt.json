@@ -24,7 +24,7 @@
     "draft": "O teu rascunho",
     "provider": "O que a IA vê",
     "saved": "A tua conversa guardada",
-    "masked": "A IA pode calcular o preço. Equivale a 20,4 meses sem desconto. No chat, seleciona o texto a ocultar.",
+    "masked": "O e-mail está oculto. No chat, seleciona mais texto para o ocultares.",
     "visible": "A Cognos e o fornecedor do modelo recebem a pergunta completa. As conversas guardadas continuam cifradas.",
     "protect": "Ocultar o email à IA",
     "amount": "A IA pode usar os 15 %. Se preferires, podes retirar o valor.",
@@ -34,8 +34,7 @@
     "showRate": "Mostrar 15 %",
     "noRate": "Ambos os dados estão ocultos. A IA pode sugerir perguntas, mas não calcular o desconto.",
     "trial": "Sem cartão. Confirma o teu e-mail para receberes crédito de teste.",
-    "scope": "O Cognos e o fornecedor processam o texto visível e podem receber mensagens anteriores. Ao rever, escolhe «Só o rascunho» para as excluir desta resposta.",
-    "temporary": "A conversa temporária fica fora do histórico. As regras de tratamento são as mesmas."
+    "scope": "O Cognos e o fornecedor processam o texto visível e podem receber mensagens anteriores. Ao rever, escolhe «Só o rascunho» para as excluir desta resposta."
   },
   "how": {
     "title": "Como funciona",
@@ -4523,9 +4522,9 @@
     "limit": "Estas verificações só abrangem as definições de texto e não comprovam a eliminação. As ferramentas, os ficheiros e as imagens têm regras próprias.",
     "caution": "Para trabalho confidencial, remove os dados sensíveis ou escolhe um modelo com todas as verificações concluídas.",
     "direct": "Fornecedor direto · consulta as condições abaixo",
-    "lead": "As conversas guardadas são cifradas. O Cognos processa os pedidos na Alemanha, mesmo que escolhas um modelo alojado na Suíça. Verifica quem mais recebe o texto visível.",
+    "lead": "As conversas guardadas são cifradas. Para responder, a Cognos e os serviços escolhidos processam o texto visível. Vê quem o recebe e o que declara guardar.",
     "routes": "Verificar um modelo",
-    "guide": "Escolhe um modelo para consultares as condições de conservação do texto e das respostas.",
+    "guide": "Escolhe um modelo para veres quem trata o teu texto. Estamos a recolher confirmações dos fornecedores e mostramos o que podemos verificar em cada caso.",
     "fail": "Verificações indisponíveis. As definições estão por confirmar.",
     "loading": "A verificar definições…",
     "method": "Como verificamos",
@@ -4538,10 +4537,7 @@
     "loggingOn": "Ativado",
     "retentionOn": "Conteúdo guardado",
     "trainingOn": "Permitido",
-    "scope": "Para o título, o modelo pode voltar a receber a primeira mensagem. Para um resumo, pode receber mensagens anteriores. É usado o modelo escolhido nesse momento.",
-    "fileHeading": "Ficheiros e pesquisa na Internet",
-    "fileScope": "Com a ocultação ativa, revê o texto extraído que substitui o PDF. Em digitalizações sem texto, o navegador tenta reconhecer texto em inglês. Confirma o resultado. Sem ocultação, o modelo pode receber o PDF original. Recorta as fotos para retirar dados sensíveis.",
-    "queryScope": "A pesquisa na Internet começa desativada. Se a ativares, um motor de pesquisa pode guardar uma consulta baseada na conversa. Abre uma nova conversa só com dados públicos."
+    "scope": "Para o título, o modelo pode voltar a receber a primeira mensagem. Para um resumo, pode receber mensagens anteriores. É usado o modelo escolhido nesse momento."
   },
   "processing": {
     "chain": "Quem processa o teu texto",

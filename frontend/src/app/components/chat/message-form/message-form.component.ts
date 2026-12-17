@@ -896,28 +896,10 @@ interface RedactionPreviewGroup {
                 (backdropClick)="attachMenuOpen.set(false)"
                 (detach)="attachMenuOpen.set(false)"
               >
-                <div
-                  class="message-form__attach-menu"
-                  role="dialog"
-                  aria-modal="true"
-                  [attr.aria-label]="t('chat.composer.attachments.add')"
-                  aria-describedby="attachment-provider-notice"
-                  cdkTrapFocus
-                  [cdkTrapFocusAutoCapture]="true"
-                  (keydown.escape)="$event.stopPropagation(); attachMenuOpen.set(false)"
-                >
-                  <p id="attachment-provider-notice">
-                    {{
-                      t(
-                        redactionEnabled()
-                          ? 'chat.composer.attachments.providerNotice'
-                          : 'chat.composer.attachments.providerNoticeOff'
-                      )
-                    }}
-                    {{ t('chat.composer.attachments.imageNotice') }}
-                  </p>
+                <div class="message-form__attach-menu" role="menu">
                   <button
                     type="button"
+                    role="menuitem"
                     class="message-form__attach-menu-item"
                     data-testid="attach-upload"
                     (click)="attachMenuOpen.set(false); openAttachmentPicker()"
@@ -927,6 +909,7 @@ interface RedactionPreviewGroup {
                   </button>
                   <button
                     type="button"
+                    role="menuitem"
                     class="message-form__attach-menu-item"
                     data-testid="attach-from-library"
                     (click)="attachMenuOpen.set(false); openLibraryPicker()"
@@ -934,12 +917,6 @@ interface RedactionPreviewGroup {
                     <cog-icon name="folder" [size]="16" tone="text-subtle" />
                     {{ t('chat.composer.attachments.menu.fromLibrary') }}
                   </button>
-                  <cog-icon-button
-                    name="x"
-                    [size]="isMobile() ? 'lg' : 'md'"
-                    [title]="t('common.close')"
-                    (click)="attachMenuOpen.set(false)"
-                  />
                 </div>
               </ng-template>
             }
@@ -1071,7 +1048,6 @@ interface RedactionPreviewGroup {
       </ng-container>
     }
   `,
-  styleUrl: './attachments.scss',
   styles: `
     .message-form {
       display: grid;
@@ -1082,6 +1058,109 @@ interface RedactionPreviewGroup {
     .message-form--drag-over .message-form__panel {
       outline: var(--cog-border-width-strong) dashed var(--cog-brand);
       outline-offset: var(--cog-border-width-strong);
+    }
+
+    .message-form__file-input {
+      display: none;
+    }
+
+    .message-form__attachments {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--cog-space-100);
+    }
+
+    .message-form__attach-menu,
+    .message-form__reasoning-menu {
+      border: var(--cog-border-width) solid var(--cog-border);
+      border-radius: var(--cog-radius-md);
+      background: var(--cog-surface);
+      box-shadow: var(--cog-shadow-overlay);
+    }
+
+    .message-form__attach-menu {
+      display: grid;
+      gap: var(--cog-space-050);
+      width: min(220px, calc(100vw - var(--cog-space-200)));
+      padding: var(--cog-space-050);
+    }
+
+    .message-form__attach-menu-item {
+      display: flex;
+      align-items: center;
+      gap: var(--cog-space-100);
+      width: 100%;
+      padding: var(--cog-space-100);
+      font-size: var(--cog-fs-body);
+      border: none;
+      border-radius: var(--cog-radius-sm);
+      background: transparent;
+      color: var(--cog-text);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .message-form__attach-menu-item:hover {
+      background: var(--cog-surface-hover);
+    }
+
+    .message-form__chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--cog-space-075);
+      flex-wrap: wrap;
+      max-width: min(100%, 22rem);
+      padding: var(--cog-space-050) var(--cog-space-100);
+      border: var(--cog-border-width) solid var(--cog-border);
+      border-radius: var(--cog-radius-md);
+      background: var(--cog-surface-sunken);
+      font-size: var(--cog-fs-body-sm);
+    }
+
+    .message-form__file-check {
+      flex-basis: 100%;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      color: var(--cog-text);
+    }
+
+    .message-form__file-check summary {
+      cursor: pointer;
+      color: var(--cog-text);
+    }
+
+    .message-form__file-check p {
+      margin: var(--cog-space-050) 0;
+      color: var(--cog-text-subtle);
+    }
+
+    .message-form__file-check ul {
+      max-height: 8rem;
+      overflow-y: auto;
+      padding-inline-start: var(--cog-space-200);
+    }
+
+    .message-form__chip--failed {
+      border-color: var(--cog-danger);
+    }
+
+    .message-form__chip-size,
+    .message-form__chip-status {
+      color: var(--cog-text-subtle);
+      flex-shrink: 0;
+    }
+
+    .message-form__chip-truncated {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--cog-space-050);
+      color: var(--cog-text-subtle);
+      font-size: var(--cog-fs-caption);
+      flex-shrink: 0;
+      cursor: help;
     }
 
     .message-form__chip-remove,
@@ -1105,6 +1184,12 @@ interface RedactionPreviewGroup {
     .message-form__redaction-remove:hover,
     .message-form__redaction-summary:hover {
       color: var(--cog-text);
+    }
+
+    .message-form__attachment-notice {
+      margin: 0;
+      font-size: var(--cog-fs-caption);
+      color: var(--cog-text-subtle);
     }
 
     .message-form__model-switch {

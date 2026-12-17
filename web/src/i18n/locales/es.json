@@ -24,7 +24,7 @@
     "draft": "Tu borrador",
     "provider": "Lo que ve la IA",
     "saved": "Tu chat guardado",
-    "masked": "La IA puede calcular el precio. Equivale a 20,4 meses sin descuento. En el chat, selecciona el texto que quieras ocultar.",
+    "masked": "El correo está oculto. En el chat, selecciona más texto para ocultarlo.",
     "visible": "Cognos y el proveedor del modelo reciben la pregunta completa. Los chats guardados siguen cifrados.",
     "protect": "Ocultar el correo a la IA",
     "amount": "La IA puede usar el 15 %. Si lo prefieres, puedes quitar la cifra.",
@@ -34,8 +34,7 @@
     "showRate": "Mostrar 15 %",
     "noRate": "Ambos datos quedan ocultos. La IA puede sugerir preguntas, pero no calcular el descuento.",
     "trial": "Sin tarjeta. Verifica tu correo para recibir crédito de prueba.",
-    "scope": "Cognos y el proveedor procesan el texto visible y pueden recibir mensajes anteriores. Al revisar, elige «Solo el borrador» para excluirlos de esta respuesta.",
-    "temporary": "El chat temporal no aparece en el historial. Se aplican las mismas reglas de tratamiento."
+    "scope": "Cognos y el proveedor procesan el texto visible y pueden recibir mensajes anteriores. Al revisar, elige «Solo el borrador» para excluirlos de esta respuesta."
   },
   "how": {
     "title": "Cómo funciona",
@@ -4527,9 +4526,9 @@
     "limit": "Estos controles solo cubren los ajustes de texto y no demuestran el borrado. Las herramientas, los archivos y las imágenes tienen otras reglas.",
     "caution": "Para trabajos confidenciales, elimina los datos sensibles o elige un modelo con todos los controles superados.",
     "direct": "Proveedor directo · consulta sus condiciones más abajo",
-    "lead": "Los chats guardados están cifrados. Cognos procesa las solicitudes en Alemania, incluso si eliges un modelo alojado en Suiza. Comprueba quién más recibe el texto visible.",
+    "lead": "Los chats guardados están cifrados. Para responder, Cognos y los servicios elegidos procesan el texto visible. Comprueba quién lo recibe y qué declara conservar.",
     "routes": "Comprobar un modelo",
-    "guide": "Elige un modelo para consultar las condiciones de conservación del texto y las respuestas.",
+    "guide": "Elige un modelo para ver quién procesa tu texto. Estamos recabando confirmaciones de los proveedores y mostramos lo que podemos verificar en cada caso.",
     "fail": "Controles no disponibles. Los ajustes están sin confirmar.",
     "loading": "Comprobando ajustes…",
     "method": "Cómo lo comprobamos",
@@ -4542,10 +4541,7 @@
     "loggingOn": "Activado",
     "retentionOn": "Contenido conservado",
     "trainingOn": "Permitido",
-    "scope": "Para el título, el modelo puede volver a recibir el primer mensaje. Para un resumen, puede recibir mensajes anteriores. Se usa el modelo elegido en ese momento.",
-    "fileHeading": "Archivos y búsqueda web",
-    "fileScope": "Con la ocultación activada, revisa el texto extraído que sustituye al PDF. En los documentos escaneados sin texto, el navegador intenta reconocer texto en inglés. Comprueba el resultado. Sin ocultación, el modelo puede recibir el PDF original. Recorta las fotos para quitar datos sensibles.",
-    "queryScope": "La búsqueda web está desactivada de inicio. Si la activas, un buscador puede guardar una consulta basada en la conversación. Abre un chat nuevo solo con datos públicos."
+    "scope": "Para el título, el modelo puede volver a recibir el primer mensaje. Para un resumen, puede recibir mensajes anteriores. Se usa el modelo elegido en ese momento."
   },
   "processing": {
     "chain": "Quién procesa tu texto",
