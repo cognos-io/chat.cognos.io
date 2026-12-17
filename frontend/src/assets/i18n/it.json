@@ -2316,5 +2316,29 @@
     "reminder": "Il progetto pilota termina entro {{ days }} giorni. Potrai ancora leggere ed esportare il lavoro.",
     "stop": "Il progetto pilota termina il {{ end }}. Il tuo team mantiene i diritti di lettura ed esportazione.",
     "organisation": "Indica questo ID dell’organizzazione quando richiedi un invito"
+  },
+  "business": {
+    "allow": "Solo percorsi approvati",
+    "contract": "Richiedi protezione contrattuale per il testo",
+    "review": "Richiedi verifica prima di inviare",
+    "locked": "Richiesto dalla tua organizzazione",
+    "block": "Conferma il blocco di tutti i percorsi",
+    "count": "Percorsi di testo consentiti",
+    "blocked": "Scegli un modello consentito o contatta il tuo amministratore. Ricarica per verificare le regole.",
+    "limits": "Le restrizioni disattivano ricerca, immagini e riepiloghi automatici. La protezione contrattuale esclude anche i contenuti dei file. I file sono archiviati separatamente.",
+    "help": "La conferma non prova la lettura. La verifica disattiva titoli e riepiloghi automatici. Non puoi ritirare il testo inviato.",
+    "reload": "Ricarica regole",
+    "rules": "Valori sensibili",
+    "phrase": "Frasi esatte, una per riga",
+    "prefix": "Prefisso e numero di cifre per riga, ad es. WO- 6",
+    "amount": "Importi monetari",
+    "percent": "Percentuali",
+    "sample": "Solo prova locale",
+    "syntax": "Distingue maiuscole e minuscole, Unicode NFC. Fino a 100 regole di 128 caratteri e 1–16 cifre. A capo con \\\\n.",
+    "warning": "I membri possono consultare questa lista. Evita i segreti. Le cifre nascoste impediscono i calcoli. Una app modificata può evitare il controllo del browser. Si accetta solo testo estratto integralmente.",
+    "open": "Apri regole cifrate",
+    "invalid": "Verifica le regole vuote, ripetute o non valide.",
+    "renew": "Salva di nuovo per dare accesso ai nuovi membri. Tutti devono avere una coppia di chiavi dell’account.",
+    "unavailable": "Sblocca la cassaforte e verifica che ogni membro abbia una coppia di chiavi dell’account. Se necessario, chiedi a un amministratore di ripubblicare le regole."
   }
 }

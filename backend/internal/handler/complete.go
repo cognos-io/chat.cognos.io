@@ -30,6 +30,9 @@ type completionMessage struct {
 }
 
 type completeRequest struct {
+	RulesRevision   int                 `json:"rules_revision,omitempty"`
+	Confirmation    string              `json:"confirmation,omitempty"`
+	Route           string              `json:"route_id,omitempty"`
 	Messages        []completionMessage `json:"messages"`
 	ModelID         string              `json:"model_id"`
 	PersonaID       string              `json:"persona_id"`
@@ -493,7 +496,7 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 		billingConversationID := ""
 
 		var conversation chat.Conversation
-		if shouldPersist {
+		if conversationID != "" {
 			if params.App != nil {
 				// Authorise the caller against the conversation BEFORE we
 				// reveal whether the conversation exists. A non-participant
@@ -534,6 +537,21 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 			}
 		}
 
+		binary := false
+		for _, file := range req.AttachmentContexts {
+			if file.TextContext == "" || file.ImageBase64 != "" || file.FileBase64 != "" || file.ContextTruncated || len(file.TextContext) > maxAttachmentContextCharsPerFile {
+				binary = true
+			}
+		}
+		op := operation{background: conversationID != "" && !shouldPersist, binary: binary, rulesRevision: req.RulesRevision, search: req.WebSearch != nil && *req.WebSearch, files: len(req.AttachmentContexts)+len(req.AttachmentIDs) > 0, history: len(req.Messages) > 1 || req.ContextSummary != "" || regenerate}
+		policy, err := dispatchPolicy(params.App, params.CatalogueService, owner.ID, conversationID, model, op)
+		if err != nil {
+			return err
+		}
+		preview := e.Request.URL.Query().Get("preview") == "1"
+		if policy.Review && !preview && req.Confirmation == "" {
+			return apis.NewForbiddenError("ORG_POLICY_REVIEW", nil)
+		}
 		var billingState *billing.State
 		// billingSubject is who the request settles against: the caller
 		// personally, or — when the conversation lives in an org-owned
@@ -605,37 +623,6 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 			}
 		}
 
-		// Org-project policy gates: MFA and privacy-tier ceiling. They run
-		// after conversation access is confirmed (no existence leak) and only
-		// on org-billed paths; personal conversations are untouched.
-		if billingConversationID != "" && params.App != nil {
-			projectID := ""
-			if convRecord, convErr := params.App.FindRecordById("conversations", billingConversationID); convErr == nil {
-				projectID = convRecord.GetString("project")
-			}
-			project, projErr := (*core.Record)(nil), error(nil)
-			if projectID != "" {
-				project, projErr = params.App.FindRecordById("projects", projectID)
-			}
-			if projErr == nil && project != nil {
-				if orgID := project.GetString("organisation"); orgID != "" {
-					if err := requireOrgMFA(params.App, orgID, owner.ID); err != nil {
-						return err
-					}
-					if orgTier, ok := orgPrivacyCeiling(params.App, orgID); ok {
-						userTier := catalogue.NormalizePrivacyTier(e.Auth.GetString("privacy_tier"))
-						effectiveTier := mostRestrictiveTier(userTier, orgTier)
-						if !catalogue.IsEligibleForTier(effectiveTier, model.PrivacyTier) {
-							return e.JSON(http.StatusForbidden, CompleteBillingRestriction{
-								Error:   "ORG_PRIVACY_TIER",
-								Message: "This model is not available under the organisation's privacy tier ceiling.",
-							})
-						}
-					}
-				}
-			}
-		}
-
 		if params.GatewayClient == nil {
 			params.Logger.Error("gateway client unavailable")
 			return apis.NewApiError(http.StatusServiceUnavailable, "Provider is unavailable", nil)
@@ -672,6 +659,20 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 			}
 		}
 
+		gatewayReq := gateway.CompleteRequest{
+			ProviderID:         model.ProviderID,
+			ProviderModelID:    model.ProviderModelID,
+			Messages:           messages,
+			MaxOutputTokens:    effectiveMaxOutput,
+			ReasoningEffort:    req.ReasoningEffort,
+			ReasoningMaxTokens: reasoningBudget,
+			WebSearch:          enableWebSearch,
+		}
+		if preview || req.Confirmation != "" || policy.Review {
+			if err := reviewRequest(e, policy, req, gatewayReq, regenerate, preview); err != nil || preview {
+				return err
+			}
+		}
 		// The assistant response is parented to the freshly persisted user
 		// message in the normal flow, or to the existing message being
 		// regenerated.
@@ -732,16 +733,13 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 
 		// enableWebSearch was computed above, before the billing gate.
 		gatewayStartedAt := time.Now()
-		gatewayReq := gateway.CompleteRequest{
-			ProviderID:         model.ProviderID,
-			ProviderModelID:    model.ProviderModelID,
-			Messages:           messages,
-			MaxOutputTokens:    effectiveMaxOutput,
-			ReasoningEffort:    req.ReasoningEffort,
-			ReasoningMaxTokens: reasoningBudget,
-			WebSearch:          enableWebSearch,
-		}
 
+		if err := policy.recheck(params.App, params.CatalogueService, model, op); err != nil {
+			if userMessageRecord != nil {
+				_ = params.MessageRepo.DeleteMessage(userMessageRecord.Id)
+			}
+			return err
+		}
 		gatewayResp, clientDisconnected, _, err := streamGatewayCompletion(e, params, gatewayReq, owner.ID, req.RequestID)
 		if err != nil {
 			if userMessageRecord != nil {

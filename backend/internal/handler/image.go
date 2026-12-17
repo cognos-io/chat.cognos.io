@@ -420,6 +420,11 @@ func GenerateConversationImage(params CompleteHandlerParams) func(e *core.Reques
 		// Billing gate: block before any paid provider request. The
 		// conversation's access was verified above, so it may resolve the
 		// billing subject (an org-owned Project bills the Organisation).
+		op := operation{image: true}
+		policy, err := dispatchPolicy(params.App, params.CatalogueService, owner.ID, conversationID, model, op)
+		if err != nil {
+			return err
+		}
 		billingResolved, restriction, err := imageBillingGate(params, owner.ID, conversationID, model, usdToEURRate)
 		if err != nil {
 			return err
@@ -483,6 +488,10 @@ func GenerateConversationImage(params CompleteHandlerParams) func(e *core.Reques
 		}
 
 		gatewayStartedAt := time.Now()
+		if err := policy.recheck(params.App, params.CatalogueService, model, op); err != nil {
+			cleanupPromptMessage()
+			return err
+		}
 		imageResp, err := callImageGateway(e.Request.Context(), params, model, req)
 		if err != nil {
 			cleanupPromptMessage()
@@ -619,6 +628,9 @@ func GenerateImage(params CompleteHandlerParams) func(e *core.RequestEvent) erro
 		// independent of persistence — a temporary chat persists nothing but is
 		// still billed for the provider call. There is no conversation, so the
 		// subject is always the caller personally.
+		if _, err := dispatchPolicy(params.App, params.CatalogueService, owner.ID, "", model, operation{image: true}); err != nil {
+			return err
+		}
 		billingResolved, restriction, err := imageBillingGate(params, owner.ID, "", model, usdToEURRate)
 		if err != nil {
 			return err

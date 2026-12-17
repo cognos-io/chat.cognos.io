@@ -69,6 +69,14 @@ func (s *CachedService) GetModelByID(ctx context.Context, modelID string) (Model
 	return model, true, nil
 }
 
+type freshModelKey struct{}
+
+// FreshModel reuses each decorator (approval, verification, contract) but
+// reads the requested destination directly, without evicting other tenants.
+func FreshModel(service Service, id string) (Model, bool, error) {
+	return service.GetModelByID(context.WithValue(context.Background(), freshModelKey{}, id), id)
+}
+
 func (s *CachedService) Invalidate() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -85,6 +93,18 @@ type serviceSnapshot struct {
 
 func (s *CachedService) snapshot(ctx context.Context) (serviceSnapshot, error) {
 	if s == nil || s.repo == nil {
+		return serviceSnapshot{}, nil
+	}
+	if id, ok := ctx.Value(freshModelKey{}).(string); ok {
+		rows, err := s.repo.ActiveModels(ctx)
+		if err != nil {
+			return serviceSnapshot{}, err
+		}
+		for _, m := range rows {
+			if m.ID == id {
+				return serviceSnapshot{modelsBy: map[string]Model{id: m}}, nil
+			}
+		}
 		return serviceSnapshot{}, nil
 	}
 

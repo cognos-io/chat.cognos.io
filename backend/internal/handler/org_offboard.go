@@ -74,6 +74,10 @@ func applyOffboardInTx(
 	if err != nil || membership == nil {
 		return errors.New("membership not found")
 	}
+	// A reactivated Membership must receive a new envelope from an editor.
+	if _, err := privateQuery(txApp, "DELETE FROM business_rules WHERE org={:org} AND recipient={:user}").Bind(dbx.Params{"org": orgID, "user": targetUserID}).Execute(); err != nil {
+		return errors.New("failed to revoke business rules")
+	}
 	membership.Set("removed_at", time.Now().UTC())
 	if err := txApp.Save(membership); err != nil {
 		return err

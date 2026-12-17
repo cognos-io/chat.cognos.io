@@ -3,6 +3,7 @@ package handler
 import (
 	"context"
 	"net/http"
+	"time"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/apis"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -11,6 +12,8 @@ import (
 )
 
 type modelResponse struct {
+	RouteID         string `json:"route_id"`
+	ContractCurrent bool   `json:"contract_current"`
 	catalogue.Model
 	IsEligible          bool   `json:"is_eligible"`
 	IneligibilityReason string `json:"ineligibility_reason,omitempty"`
@@ -82,7 +85,7 @@ func ModelsGet(catalogueService catalogue.Service) func(e *core.RequestEvent) er
 		for _, model := range models {
 			isEligible := catalogue.IsEligibleForTier(userTier, model.PrivacyTier)
 			responseModel := modelResponse{
-				Model:      model,
+				Model: model, RouteID: model.RouteID(), ContractCurrent: model.ContractCurrent(time.Now()),
 				IsEligible: isEligible,
 			}
 			if model.ContractRequired && !model.IsActive {

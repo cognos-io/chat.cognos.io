@@ -2316,5 +2316,29 @@
     "reminder": "Votre pilote se termine dans {{ days }} jours au plus. Vous pourrez toujours lire et exporter votre travail.",
     "stop": "Fin du pilote le {{ end }}. Votre équipe conserve les droits de lecture et d’export.",
     "organisation": "Indiquez cet identifiant d’organisation dans votre demande"
+  },
+  "business": {
+    "allow": "Uniquement les routes approuvées",
+    "contract": "Exiger une protection contractuelle du texte",
+    "review": "Exiger une vérification avant envoi",
+    "locked": "Exigé par votre organisation",
+    "block": "Confirmer le blocage de toutes les routes",
+    "count": "Routes de texte autorisées",
+    "blocked": "Choisissez un modèle autorisé ou contactez votre administrateur. Rechargez pour vérifier les règles.",
+    "limits": "Les restrictions désactivent la recherche, les images et les résumés automatiques. La protection contractuelle exclut aussi le contenu des fichiers. Leur stockage est distinct.",
+    "help": "La confirmation ne prouve pas la lecture. La vérification désactive les titres et résumés automatiques. Un texte envoyé ne peut plus être rappelé.",
+    "reload": "Recharger les règles",
+    "rules": "Valeurs sensibles",
+    "phrase": "Expressions exactes, une par ligne",
+    "prefix": "Préfixe et nombre de chiffres par ligne, par ex. WO- 6",
+    "amount": "Montants",
+    "percent": "Pourcentages",
+    "sample": "Test local uniquement",
+    "syntax": "Casse respectée, Unicode NFC. Jusqu’à 100 règles de 128 caractères et 1 à 16 chiffres. Saut de ligne avec \\\\n.",
+    "warning": "Les membres peuvent consulter cette liste. Évitez les secrets. Les chiffres masqués empêchent les calculs. Une application modifiée peut contourner la détection dans le navigateur. Seul le texte extrait intégralement est accepté.",
+    "open": "Ouvrir les règles chiffrées",
+    "invalid": "Vérifiez les règles vides, en double ou incorrectes.",
+    "renew": "Enregistrez à nouveau pour les nouveaux membres. Chaque membre doit disposer de sa paire de clés de compte.",
+    "unavailable": "Déverrouillez votre coffre et vérifiez que chaque membre a une paire de clés de compte. Si nécessaire, demandez à un administrateur de publier à nouveau les règles."
   }
 }

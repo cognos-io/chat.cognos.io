@@ -55,14 +55,18 @@ restriction. Do not implement P1 until P0 is complete. No deployments, pushes or
 
 ## Done criteria
 
+See the
+[verification matrix, timing results and remaining checks](business-privacy-verification.md). Open
+boxes include manual release checks.
+
 - [ ] All P0 criteria have a corresponding automated case or documented manual observation.
-- [ ] Cover Owner, Admin, Member, non-member, offboarding, two Organisations, personal
+- [x] Cover Owner, Admin, Member, non-member, offboarding, two Organisations, personal
   scope, a locked vault, expired evidence, concurrent edits, billing lapse and old clients.
 - [ ] Assert no upstream request, charge or leaked sensitive value on denial. Verify
   allowed traffic has exactly the reviewed scope. Check phone and desktop in six locales.
-- [ ] Run just go-test, just e2e-api, just e2e, pnpm --dir frontend test --watch=false,
+- [x] Run just go-test, just e2e-api, just e2e, pnpm --dir frontend test --watch=false,
   pnpm --dir frontend lint and pnpm --dir frontend build. Report any unavailable checks.
-- [ ] Commit small conventional changes. Keep pilot measurements distinct from test results.
+- [x] Commit small conventional changes. Keep pilot measurements distinct from test results.
 
 ## Guardrails
 

@@ -803,6 +803,27 @@ interface RedactionPreviewGroup {
               <app-composer-tools></app-composer-tools>
             </ng-template>
           </ng-template>
+          @if (
+            messageService.policyDenied?.() ||
+            (messageService.organisationPolicy?.() &&
+              !modelService.selectedModel().isEligible)
+          ) {
+            <p role="alert">{{ t('business.blocked') }}</p>
+          }
+          @if (messageService.reviewLocked?.()) {
+            <small
+              >{{ t('business.locked') }}
+              @if (
+                messageService.organisationPolicy()?.policy_contract ||
+                messageService.organisationPolicy()?.policy_routes
+              ) {
+                · {{ t('business.limits') }}
+              }
+              @if (messageService.organisationPolicy()?.policy_rules) {
+                · {{ t('business.rules') }}
+              }
+            </small>
+          }
           <ng-template #preview>
             <app-request-preview
               [compact]="isMobile()"
@@ -991,14 +1012,24 @@ interface RedactionPreviewGroup {
                 [size]="isMobile() ? 'lg' : 'md'"
                 appearance="primary"
                 icon="send"
-                [title]="t('chat.composer.send')"
+                [title]="
+                  t(
+                    messageService.reviewEveryMessage?.()
+                      ? 'review.open'
+                      : 'chat.composer.send'
+                  )
+                "
                 type="submit"
                 [disabled]="
                   messageForm.disabled || !messageForm.valid || !canSendMessage()
                 "
               >
                 <span class="message-form__send-label">{{
-                  t('chat.composer.send')
+                  t(
+                    messageService.reviewEveryMessage?.()
+                      ? 'review.open'
+                      : 'chat.composer.send'
+                  )
                 }}</span>
               </cog-button>
             }
@@ -1730,6 +1761,11 @@ export class MessageFormComponent {
   public readonly messageService = inject(MessageService);
   public readonly personaService = inject(PersonaService);
   public readonly modelService = inject(ModelService);
+  private readonly scopePicker = effect(() =>
+    this.modelService.conversationProject?.set(
+      this._conversationService.conversation()?.record.project,
+    ),
+  );
   public readonly billing = inject(BillingService);
   public readonly auth = inject(AuthService);
   private readonly _toast = inject(CognosToastService);
@@ -1758,7 +1794,8 @@ export class MessageFormComponent {
   readonly canAttach = computed(
     () =>
       !this.auth.needsEmailVerification() &&
-      !this._conversationService.isTemporaryConversation(),
+      !this._conversationService.isTemporaryConversation() &&
+      !this.messageService.organisationPolicy?.()?.policy_contract,
   );
 
   readonly canSendMessage = computed(

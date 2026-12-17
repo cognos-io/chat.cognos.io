@@ -962,3 +962,176 @@ test('Business checkout respects active members at quote, checkout and invitatio
     await Promise.all([owner, member, extra].map((u) => u.api.dispose()));
   }
 });
+
+test('policy publication is revision checked and blocks even non-persisting sends', async () => {
+  const owner = await provisionApiUser();
+  const outsider = await provisionApiUser();
+  try {
+    const { id } = await (
+      await owner.api.post('/api/v1/orgs', { data: { name: 'Synthetic policy' } })
+    ).json();
+    await upsertOrgBilling(id, { planType: 'business', seats: 1 });
+    const path = '/api/v1/orgs/' + id + '/policies';
+    const data = { policy_revision: 0, policy_routes: [], confirm_block: true };
+    expect((await outsider.api.patch(path, { data })).status()).toBe(404);
+    expect(
+      (
+        await owner.api.patch(path, { data: { ...data, confirm_block: false } })
+      ).status(),
+    ).toBe(400);
+    const writes = await Promise.all([
+      owner.api.patch(path, { data }),
+      owner.api.patch(path, { data }),
+    ]);
+    expect(writes.map((r) => r.status()).sort()).toEqual([200, 409]);
+    expect(await (await owner.api.get('/api/v1/orgs/' + id)).json()).toMatchObject({
+      policy_revision: 1,
+      policy_routes: [],
+    });
+    const project = await (
+      await owner.api.post('/api/v1/projects', {
+        data: {
+          data: randomBase64(48),
+          wrapped_project_key: sealedFixture('key'),
+          organisation: id,
+        },
+      })
+    ).json();
+    const chat = await (
+      await owner.api.post('/api/v1/projects/' + project.id + '/conversations', {
+        data: {
+          data: conversationDataFixture('Test'),
+          public_key: generateKeyPair().publicKey,
+          wrapped_conversation_secret_key: randomBase64(48),
+        },
+      })
+    ).json();
+    for (const persist of [true, false]) {
+      const res = await owner.api.post(
+        '/api/v1/conversations/' + chat.id + '/complete',
+        {
+          data: {
+            model_id: 'llama-3-3-infomaniak',
+            persona_id: 'cognos:simple-assistant',
+            system_prompt: 'Test',
+            messages: [{ role: 'user', content: 'Test' }],
+            persist,
+          },
+        },
+      );
+      expect(res.status()).toBe(403);
+      expect(await res.text()).toContain('ORG_POLICY');
+    }
+    const published = await owner.api.patch(path, {
+      data: { policy_revision: 1, policy_routes: null, policy_review: true },
+    });
+    expect(published.status()).toBe(200);
+    const url = '/api/v1/conversations/' + chat.id + '/complete';
+    const draft = {
+      model_id: 'llama-3-3-infomaniak',
+      persona_id: 'cognos:simple-assistant',
+      system_prompt: 'Test',
+      messages: [{ role: 'user', content: 'Test' }],
+    };
+    expect((await owner.api.post(url, { data: draft })).status()).toBe(403);
+    const preview = await owner.api.post(url + '?preview=1', { data: draft });
+    expect(preview.status()).toBe(200);
+    const { confirmation } = await preview.json();
+    expect(confirmation).toBeTruthy();
+    expect(
+      (
+        await owner.api.post(url, {
+          data: { ...draft, confirmation, context_summary: 'changed' },
+        })
+      ).status(),
+    ).toBe(403);
+    const dispatch = () => owner.api.post(url, { data: { ...draft, confirmation } });
+    expect((await dispatch()).status()).toBe(200);
+    expect((await dispatch()).status()).toBe(403);
+  } finally {
+    await owner.api.dispose();
+    await outsider.api.dispose();
+  }
+});
+
+test('rule access is limited to the active roster and ends on removal, including reinvites', async () => {
+  test.setTimeout(180000);
+  const a = await provisionApiUser(),
+    b = await provisionApiUser();
+  try {
+    const create = async (name: string) =>
+      (await (await a.api.post('/api/v1/orgs', { data: { name } })).json()).id;
+    const id = await create('Workshop A');
+    const other = await create('Workshop B');
+    const path = '/api/v1/orgs/' + id;
+    const join = async (role: string) => {
+      const { token } = await (
+        await a.api.post(path + '/invites', { data: { role } })
+      ).json();
+      expect(
+        (await b.api.post('/api/v1/org-invites/accept', { data: { token } })).status(),
+      ).toBe(200);
+    };
+    await upsertOrgBilling(id, { planType: 'business', seats: 3 });
+    await join('member');
+    const mine = sealedFixture('key'),
+      theirs = sealedFixture('key');
+    const data = {
+      policy_revision: 0,
+      policy_rules: true,
+      rule_boxes: { [a.userId]: mine, [b.userId]: theirs },
+    };
+    const publish = path + '/policies';
+    expect((await b.api.patch(publish, { data })).status()).toBe(403);
+    expect(
+      (
+        await a.api.patch(publish, {
+          data: { ...data, rule_boxes: { [a.userId]: mine } },
+        })
+      ).status(),
+    ).toBe(400);
+    expect((await a.api.patch(publish, { data })).status()).toBe(200);
+    expect(
+      (await a.api.patch(publish, { data: { policy_review: false } })).status(),
+    ).toBe(409);
+    expect(
+      (
+        await a.api.patch('/api/collections/organisations/records/' + id, {
+          data: { policy_revision: 0, dispatch_policy: '' },
+        })
+      ).ok(),
+    ).toBe(false);
+    expect(await (await a.api.get(path)).json()).toMatchObject({
+      rule_envelope: mine,
+      policy_revision: 1,
+    });
+    expect(await (await b.api.get(path)).json()).toMatchObject({
+      rule_envelope: theirs,
+      policy_revision: 1,
+    });
+    expect(await (await b.api.get('/api/v1/orgs')).text()).not.toContain(theirs);
+    expect((await b.api.get('/api/v1/orgs/' + other)).status()).toBe(404);
+    expect((await a.api.delete(path + '/members/' + b.userId)).status()).toBe(200);
+    expect((await b.api.get(path)).status()).toBe(404);
+    await join('member');
+    expect((await (await b.api.get(path)).json()).rule_envelope).toBeFalsy();
+    expect(
+      (
+        await a.api.patch(publish, {
+          data: {
+            ...data,
+            policy_revision: 1,
+            rule_boxes: {
+              [a.userId]: sealedFixture('key'),
+              [b.userId]: sealedFixture('key'),
+            },
+          },
+        })
+      ).status(),
+    ).toBe(200);
+    expect((await (await b.api.get(path)).json()).policy_revision).toBe(2);
+  } finally {
+    await a.api.dispose();
+    await b.api.dispose();
+  }
+});

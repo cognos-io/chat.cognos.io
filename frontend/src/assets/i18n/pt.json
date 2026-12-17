@@ -2316,5 +2316,29 @@
     "reminder": "O teu piloto termina dentro de {{ days }} dias ou menos. Poderás continuar a ler e exportar o teu trabalho.",
     "stop": "O piloto termina a {{ end }}. A tua equipa mantém o acesso de leitura e exportação.",
     "organisation": "Indica este identificador da organização ao pedir o convite"
+  },
+  "business": {
+    "allow": "Apenas rotas aprovadas",
+    "contract": "Exigir protecção contratual do texto",
+    "review": "Exigir revisão antes de enviar",
+    "locked": "Exigido pela tua organização",
+    "block": "Confirmar bloqueio de todas as rotas",
+    "count": "Rotas de texto permitidas",
+    "blocked": "Escolhe um modelo permitido ou contacta o administrador. Recarrega para veres as alterações.",
+    "limits": "As restrições desactivam a pesquisa, as imagens e os resumos automáticos. A protecção contratual também exclui o conteúdo dos ficheiros. O armazenamento é separado.",
+    "help": "A confirmação não prova a leitura. A revisão desactiva títulos e resumos automáticos. Não podes retirar texto enviado.",
+    "reload": "Recarregar políticas",
+    "rules": "Valores sensíveis",
+    "phrase": "Frases exactas, uma por linha",
+    "prefix": "Prefixo e número de dígitos por linha, por exemplo WO- 6",
+    "amount": "Montantes monetários",
+    "percent": "Percentagens",
+    "sample": "Apenas teste local",
+    "syntax": "Distingue maiúsculas, Unicode NFC. Até 100 regras de 128 caracteres e 1 a 16 dígitos. Muda de linha com \\\\n.",
+    "warning": "Os membros podem consultar a lista. Não incluas segredos. Não podes fazer cálculos com valores ocultos. Uma aplicação modificada pode ignorar a detecção do navegador. Só se aceita texto extraído na íntegra.",
+    "open": "Abrir regras cifradas",
+    "invalid": "Verifica se há regras vazias, repetidas ou inválidas.",
+    "renew": "Guarda de novo para dar acesso aos novos membros. Todos precisam de um par de chaves da conta.",
+    "unavailable": "Desbloqueia o cofre e confirma que cada membro tem um par de chaves da conta. Se necessário, pede a um administrador que volte a publicar as regras."
   }
 }

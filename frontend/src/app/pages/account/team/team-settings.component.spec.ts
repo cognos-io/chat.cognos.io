@@ -16,6 +16,7 @@ import { CognosApiService } from '@app/services/cognos-api.service';
 import { ErrorService } from '@app/services/error.service';
 import { ModelService } from '@app/services/model.service';
 import { OrganisationService } from '@app/services/organisation.service';
+import { VaultService } from '@app/services/vault.service';
 
 import { TeamSettingsComponent } from './team-settings.component';
 
@@ -47,6 +48,7 @@ describe('TeamSettingsComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TeamSettingsComponent],
       providers: [
+        { provide: VaultService, useValue: { isUnlocked: () => true } },
         {
           provide: BillingService,
           useValue: { refresh: vi.fn(), clearOrgSendingBlocked: vi.fn() },
@@ -188,6 +190,7 @@ describe('TeamSettingsComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TeamSettingsComponent],
       providers: [
+        { provide: VaultService, useValue: { isUnlocked: () => true } },
         {
           provide: BillingService,
           useValue: { refresh: vi.fn(), clearOrgSendingBlocked: vi.fn() },

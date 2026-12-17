@@ -5,10 +5,26 @@ name: pii-redaction
 
 # Redaction
 
+## Mandatory business matches
+
+Team > Policies accepts up to 100 literal phrases and prefix rules combined.
+Matching is case sensitive after Unicode NFC normalisation. A phrase can
+contain 128 code points. Type a literal `\n` for a line break. A prefix takes
+an ASCII digit count from 1 to 16. There are separate switches for marked
+currency amounts and percentages. Unmarked numbers can be dates or references.
+No regular expression is accepted.
+
+The browser protects the union of overlapping ranges with random placeholders.
+It checks the outgoing draft, earlier turns, instructions, memory, summaries
+and complete file text before Review. The sample stays in the editor.
+Personal opt-outs cannot remove a required match. Hidden figures cannot be
+used for arithmetic. Usual encrypted mapping access controls restoration.
+The server cannot prove that a modified client ran this detector.
+
 Before a prompt ever leaves the browser, Cognos scans the text for common
-high-confidence sensitive values — IBANs, emails, phone numbers, credit cards,
+high-confidence sensitive values - IBANs, emails, phone numbers, credit cards,
 API/private keys, and national IDs (Swiss AHV, UK NINo, German Steuer-IdNr, and
-friends) — and replaces each one with a **placeholder token** like
+friends) - and replaces each one with a **placeholder token** like
 `[[PII_IBAN_Q7K9M2]]`. The backend and the AI provider only ever see the
 placeholder; the original value is stored in a **separate encrypted mapping** the
 server cannot read. See the [security model](../security-model.md) for the trust boundary and
@@ -22,7 +38,7 @@ every sensitive value is caught.
 ## The rule
 
 - **Redact before send.** Detection and token substitution happen in the browser
-  before the completion request is built — for normal send, title generation,
+  before the completion request is built - for normal send, title generation,
   edited-message forks, regeneration context, Temporary conversations, and the text
   extracted from Attachments.
 - **Tokens are model-safe and non-reversible.** Format `[[PII_<TYPE>_<RANDOM>]]`;
@@ -30,7 +46,7 @@ every sensitive value is caught.
   original value (no reversible encoding, no deterministic hash). The same
   normalised value maps to one token within a conversation.
 - **Originals live only in the sealed mapping.** A token→original entry is sealed
-  to a **redaction key that is independent of the conversation key** — so handing
+  to a **redaction key that is independent of the conversation key** - so handing
   out the conversation key (a normal share) never grants the ability to
   un-redact. The server stores only the plaintext token string plus the sealed
   original; it can associate a token with a conversation/user/project but cannot
@@ -82,7 +98,7 @@ flowchart LR
 | ------------ | ------------------------------------------------------- | ----------------------------------------------------------------------- |
 | AI provider  | placeholder tokens in the prompt                        | the original sensitive value                                            |
 | Backend      | redacted message content, the plaintext token string    | the original value (sealed under redaction key)                         |
-| Public share | redacted content by default (placeholders stay as bars) | originals — unless it is an explicit **include-sensitive-values** share |
+| Public share | redacted content by default (placeholders stay as bars) | originals - unless it is an explicit **include-sensitive-values** share |
 
 ## Quality checks
 
@@ -121,7 +137,7 @@ Public sharing reuses the fragment-gated link model. **Redacted-only** (the
 default) carries the conversation key only, so sensitive values stay as
 censorship bars and the public redaction endpoint returns `404`.
 **Include-sensitive-values** (explicit opt-in) additionally gates the redaction
-secret through the URL fragment — the server never holds anything that can
+secret through the URL fragment - the server never holds anything that can
 un-redact on its own. Switching modes mints a new token and URL; revoking a
 share `404`s both.
 

@@ -20,6 +20,7 @@ import {
   capabilityContextKey,
   resolveDefaultModel,
 } from '@app/utils/model-discovery';
+import { applyPolicy } from '@app/utils/policy';
 
 import { Analytics, modelProp } from './analytics/analytics';
 import { AuthService } from './auth.service';
@@ -122,7 +123,15 @@ export class ModelService {
     ],
     selectors: (state) => ({
       selectedModel: () => {
-        const modelList = state.modelList();
+        const modelList = this.scoped(state.modelList());
+        // A policy change must not substitute a new recipient for an explicit pick.
+        const chosen = modelList.find((m) => m.id === state.selectedModelId());
+        if (
+          chosen &&
+          !chosen.isEligible &&
+          this._projects.policyFor?.(this.conversationProject())
+        )
+          return chosen;
         // Resolution is per the active capability context (tool-aware-model-
         // selection.md). Every candidate must be eligible AND capable of the
         // context: session pick → project default → per-context default →
@@ -152,20 +161,25 @@ export class ModelService {
         );
       },
       groupedModels: () => {
-        return state.modelList().reduce<Record<string, Array<Model>>>((acc, model) => {
-          if (!acc[model.providerId]) {
-            acc[model.providerId] = [];
-          }
-          acc[model.providerId].push(model);
-          return acc;
-        }, {});
+        return this.scoped(state.modelList()).reduce<Record<string, Array<Model>>>(
+          (acc, model) => {
+            if (!acc[model.providerId]) {
+              acc[model.providerId] = [];
+            }
+            acc[model.providerId].push(model);
+            return acc;
+          },
+          {},
+        );
       },
     }),
     actionSources: {
       selectModel: (state, $action: Observable<string>) => {
         return $action.pipe(
           map((id) => {
-            const model = state().modelList.find((candidate) => candidate.id === id);
+            const model = this.scoped(state().modelList).find(
+              (candidate) => candidate.id === id,
+            );
             if (!model || !model.isEligible) {
               return {};
             }
@@ -195,11 +209,15 @@ export class ModelService {
 
   readonly cataloguePending = this.state.cataloguePending;
   readonly selectedModel = this.state.selectedModel;
-  readonly modelList = this.state.modelList;
+  readonly conversationProject = signal<string | undefined>(undefined);
+  private scoped(models: Model[]) {
+    return applyPolicy(models, this._projects.policyFor?.(this.conversationProject()));
+  }
+  readonly modelList = computed(() => this.scoped(this.state.modelList()));
   // Models the user may actually use (eligible for their privacy tier). Shared
   // so "eligible" is defined in one place across the pickers and settings.
   readonly eligibleModels = computed(() =>
-    this.state.modelList().filter((model) => model.isEligible),
+    this.modelList().filter((model) => model.isEligible),
   );
   readonly visibleTextModels = computed(() =>
     this.eligibleModels().filter(
