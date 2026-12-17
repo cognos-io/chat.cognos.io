@@ -3,10 +3,12 @@ package organisations
 import (
 	"encoding/hex"
 	"encoding/json"
+
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// nil routes inherit eligibility. A present empty list denies every route.
+// Policy controls dispatch in an Organisation. Nil routes inherit eligibility.
+// A present empty list denies every route.
 type Policy struct {
 	Rules    bool     `json:"policy_rules,omitempty"`
 	Revision int      `json:"policy_revision"`

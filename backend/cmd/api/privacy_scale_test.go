@@ -53,7 +53,7 @@ func TestConcurrentPolicyDispatch(t *testing.T) {
 	if err := second.Bootstrap(); err != nil {
 		t.Fatal(err)
 	}
-	defer second.ResetBootstrapState()
+	defer second.ClearBootstrap()
 	instance := func(app core.App) http.Handler {
 		router, err := apis.NewRouter(app)
 		if err != nil {
