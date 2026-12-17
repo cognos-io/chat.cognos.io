@@ -1826,7 +1826,7 @@
     "welcome": {
       "eyebrow": "Nova conversa",
       "title": "O que queres escrever?",
-      "body": "As conversas guardadas continuam cifradas mesmo sem ocultação.",
+      "body": "Escreve um rascunho e escolhe «Rever» para veres o que a IA recebe.",
       "import": "Trazer conversas existentes",
       "privacy": "Rever os controlos de privacidade",
       "skip": "Ignorar por agora",
@@ -2212,7 +2212,7 @@
     "noSearch": "Pesquisa na Web desativada",
     "retention": "O que o fornecedor guarda",
     "terms": "O fornecedor que aloja o modelo e as ferramentas têm regras próprias de conservação.",
-    "scope": "Para o título, o modelo pode voltar a receber a primeira mensagem. Para um resumo, pode receber mensagens anteriores. É usado o modelo escolhido nesse momento.",
+    "scope": "O modelo escolhido nesse momento pode receber a primeira mensagem para o título ou as anteriores para um resumo.",
     "always": "Rever cada mensagem",
     "edit": "Editar",
     "sent": "Informações da mensagem enviada",

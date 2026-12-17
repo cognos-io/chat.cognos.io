@@ -38,7 +38,7 @@ const [between, rate, after] = rest.split(/(15\s*%)/);
         <a href={localizedPath(lang, '/encrypted-ai-chat')}>{t('trust.keys')}</a>
       </details>
     </div>
-    <div class="exchange exchange__chat work" role="group" aria-label={t('hero.case')} data-preview data-revealed>
+    <div class="exchange exchange__chat work" role="group" aria-label={t('hero.case')} data-preview data-revealed data-email={t('hero.email')} data-discount={t('hero.discount')}>
       <div class="exchange__header">
         <strong>{t('hero.case')}</strong>
         <span class="work__bird" aria-hidden="true" set:html={bird} />
@@ -52,10 +52,6 @@ const [between, rate, after] = rest.split(/(15\s*%)/);
         <div class="exchange__message exchange__message--user">
           {before}<mark>lea@example.com</mark>{between}<span data-rate>{rate}</span>{after}
         </div>
-        <div data-only="answer">
-          <strong>Cognos</strong>
-          <p data-answer data-hidden={t('hero.noRate')}>{t('hero.answer')}</p>
-        </div>
         <div data-only="saved">
           <strong class="work__status"><Icon name="Lock" size={15} /> {t('trust.encrypted')}</strong>
           <p class="work__explain">{t('trust.storage')} {t('hero.temporary')}</p>
@@ -66,7 +62,15 @@ const [between, rate, after] = rest.split(/(15\s*%)/);
           <p data-rate-note>{t('hero.masked')}</p>
         </div>
         <p data-only="off" hidden>{t('hero.visible')}</p>
+        <details data-only="provider" class="work__exact" hidden>
+          <summary>{t('hero.exact')}</summary>
+          <pre data-question={t('hero.question')}></pre>
+        </details>
         <p data-only="provider" class="work__explain" hidden>{t('hero.scope')} <a href={localizedPath(lang,'/trust')}>{t('checks.title')}</a></p>
+        <div data-only="answer">
+          <strong>Cognos</strong>
+          <p data-answer data-hidden={t('hero.noRate')}>{t('hero.answer')}</p>
+        </div>
       </div>
       <label hidden><input type="checkbox" checked autocomplete="off" />{t('hero.protect')}</label>
       <small>{t('hero.example')}</small>
@@ -79,6 +83,7 @@ const [between, rate, after] = rest.split(/(15\s*%)/);
     const checkbox = demo.querySelector('input')!;
     const value = demo.querySelector('mark')!;
     const original = value.textContent;
+    const exact = demo.querySelector('pre')!;
     const rate = demo.querySelector<HTMLElement>('[data-rate]')!;
     const rateText = rate.textContent;
     const toggle = demo.querySelector<HTMLButtonElement>('.work__rate')!;
@@ -90,14 +95,17 @@ const [between, rate, after] = rest.split(/(15\s*%)/);
     function select(view: string) {
       const masked = checkbox.checked && view === 'provider';
       if (!checkbox.checked) hideRate = false;
-      rate.textContent = masked && hideRate ? '[[PII_CUSTOM_4MZ7P2]]' : rateText;
+      rate.textContent = masked && hideRate ? demo.dataset.discount! : rateText;
+      exact.textContent = view !== 'provider' ? '' : exact.dataset.question!
+        .replace(original, masked ? '[[PII_EMAIL_A8F2KD]]' : original)
+        .replace(rateText, masked && hideRate ? '[[PII_CUSTOM_4MZ7P2]]' : rateText);
       rate.classList.toggle('is-hidden', masked && hideRate);
       toggle.textContent = (hideRate ? toggle.dataset.show : toggle.dataset.hide)!;
       note.hidden = hideRate;
       answer.textContent = hideRate ? answer.dataset.hidden! : calculation;
       demo.toggleAttribute('data-codes', masked);
       demo.toggleAttribute('data-revealed', !masked);
-      value.textContent = masked ? '[[PII_EMAIL_A8F2KD]]' : original;
+      value.textContent = masked ? demo.dataset.email! : original;
       for (const button of choices) button.ariaPressed = String(button.dataset.view === view);
       for (const part of demo.querySelectorAll<HTMLElement>('[data-only]')) {
         const show = part.dataset.only;
@@ -161,7 +169,23 @@ const [between, rate, after] = rest.split(/(15\s*%)/);
     min-height: var(--cog-space-500);
   }
   .work__rate:hover { background: var(--cog-shell-yellow); color: var(--cog-shell-ink); }
-  .is-hidden { font-family: var(--cog-font-mono); background: var(--cog-shell-yellow); color: var(--cog-shell-ink); }
+  .work[data-codes] mark, .work .is-hidden {
+    background: var(--cog-shell-highlight);
+    color: var(--cog-shell-ink);
+    font: inherit;
+    font-weight: var(--cog-fw-semibold);
+    padding-inline: var(--cog-space-050);
+  }
+  .work__exact { font-size: var(--cog-fs-body); }
+  .work__exact summary { cursor: pointer; font-weight: var(--cog-fw-semibold); }
+  .work__exact pre { white-space: pre-wrap; margin-bottom: 0; font-family: var(--cog-font-mono); }
+  .work [data-only="on"]:not([hidden]) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--cog-space-100);
+  }
+  .work [data-rate-note] { font-size: var(--cog-fs-body); flex: 1 1 14ch; }
   .work__choices button {
     font: inherit;
     font-size: var(--cog-fs-body);

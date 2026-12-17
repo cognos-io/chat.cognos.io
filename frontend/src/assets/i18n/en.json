@@ -1826,7 +1826,7 @@
     "welcome": {
       "eyebrow": "New chat",
       "title": "What would you like to write?",
-      "body": "Saved chats stay encrypted even with redaction off.",
+      "body": "Write a draft, then choose Review to see what the AI gets.",
       "import": "Bring existing Conversations",
       "privacy": "Review privacy controls",
       "skip": "Skip for now",
@@ -2212,7 +2212,7 @@
     "noSearch": "Web search off",
     "retention": "What the provider keeps",
     "terms": "The model host and any tools have their own retention rules.",
-    "scope": "For a title, the selected model can receive the first message again. For a summary, it can receive earlier messages. Both use the model selected at that time.",
+    "scope": "The model selected at the time can receive the first message for a title or earlier messages for a summary.",
     "always": "Review every message",
     "edit": "Edit",
     "sent": "Sent message info",

@@ -1826,7 +1826,7 @@
     "welcome": {
       "eyebrow": "Neuer Chat",
       "title": "Was möchtest du schreiben?",
-      "body": "Gespeicherte Chats bleiben auch ohne Schwärzung verschlüsselt.",
+      "body": "Schreib einen Entwurf. Unter «Prüfen» siehst du, was die KI erhält.",
       "import": "Bestehende Chats importieren",
       "privacy": "Datenschutz-Einstellungen prüfen",
       "skip": "Vorerst überspringen",
@@ -2212,7 +2212,7 @@
     "noSearch": "Websuche aus",
     "retention": "Was der Anbieter speichert",
     "terms": "Für den Modellbetreiber und die Werkzeuge gelten eigene Speicherregeln.",
-    "scope": "Für einen Titel kann das gewählte Modell die erste Nachricht erneut erhalten, für eine Zusammenfassung frühere Nachrichten. Es gilt jeweils die aktuelle Modellwahl.",
+    "scope": "Das jeweils gewählte Modell kann die erste Nachricht für einen Titel oder frühere Nachrichten für eine Zusammenfassung erhalten.",
     "always": "Jede Nachricht prüfen",
     "edit": "Bearbeiten",
     "sent": "Infos zur gesendeten Nachricht",

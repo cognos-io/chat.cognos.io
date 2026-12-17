@@ -1826,7 +1826,7 @@
     "welcome": {
       "eyebrow": "Nouvelle discussion",
       "title": "Que souhaitez-vous écrire ?",
-      "body": "Les conversations enregistrées restent chiffrées même sans masquage.",
+      "body": "Rédigez un brouillon, puis choisissez « Vérifier » pour voir ce que reçoit l’IA.",
       "import": "Importer des Conversations existantes",
       "privacy": "Vérifier les réglages de confidentialité",
       "skip": "Passer pour le moment",
@@ -2212,7 +2212,7 @@
     "noSearch": "Recherche web désactivée",
     "retention": "Ce que conserve le fournisseur",
     "terms": "L’hébergeur du modèle et les outils ont leurs propres règles de conservation.",
-    "scope": "Pour le titre, le modèle peut recevoir à nouveau le premier message. Pour un résumé, il peut recevoir des messages précédents. Le modèle choisi à ce moment-là traite ces demandes.",
+    "scope": "Le modèle choisi à ce moment-là peut recevoir le premier message pour le titre ou les messages précédents pour un résumé.",
     "always": "Vérifier chaque message",
     "edit": "Modifier",
     "sent": "Détails du message envoyé",

@@ -123,6 +123,9 @@ for (const width of [390, 1280]) {
       await provisionUnlockedAccount(page);
       const example = page.getByRole('button', { name: 'Try the pricing example' });
       const box = composer(page);
+      await expect(
+        page.getByRole('region', { name: /What would you like/ }),
+      ).toContainText('Review', { timeout: 1500 });
       await example.click({ timeout: 3000 });
       await expect(box).toHaveValue(/lea@example.com.*15%/);
       await expect(box).toBeFocused();

@@ -24,7 +24,7 @@
     "draft": "Tu borrador",
     "provider": "Lo que ve la IA",
     "saved": "Tu chat guardado",
-    "masked": "El correo está oculto. En el chat, selecciona más texto para ocultarlo.",
+    "masked": "Un código sustituye al correo. Selecciona más texto en el chat para ocultarlo.",
     "visible": "Cognos y el proveedor del modelo reciben la pregunta completa. Los chats guardados siguen cifrados.",
     "protect": "Ocultar el correo a la IA",
     "amount": "La IA puede usar el 15 %. Si lo prefieres, puedes quitar la cifra.",
@@ -34,8 +34,11 @@
     "showRate": "Mostrar 15 %",
     "noRate": "Ambos datos quedan ocultos. La IA puede sugerir preguntas, pero no calcular el descuento.",
     "trial": "Sin tarjeta. Verifica tu correo para recibir crédito de prueba.",
-    "scope": "Cognos y el proveedor procesan el texto visible y pueden recibir mensajes anteriores. Al revisar, elige «Solo el borrador» para excluirlos de esta respuesta.",
-    "temporary": "Elige «Chat temporal» para que no aparezca en el historial. Cognos y el proveedor de IA siguen procesando el texto visible."
+    "scope": "Cognos (Alemania) y el proveedor procesan el texto visible y pueden recibir mensajes anteriores. Al revisar, elige «Solo el borrador» para excluirlos de esta respuesta.",
+    "temporary": "Elige «Chat temporal» para que no aparezca en el historial. Cognos y el proveedor de IA siguen procesando el texto visible.",
+    "email": "Correo electrónico",
+    "discount": "Descuento",
+    "exact": "Texto exacto de los mensajes"
   },
   "how": {
     "title": "Cómo funciona",
@@ -46,7 +49,7 @@
       },
       {
         "title": "Al enviar",
-        "body": "Cognos y el proveedor procesan el texto visible para responder. También se pueden enviar mensajes y respuestas anteriores."
+        "body": "Pulsa «Revisar» para ver qué recibe la IA. La información del mensaje enviado muestra después el texto y el proveedor registrado."
       },
       {
         "title": "Al guardar",
@@ -4530,7 +4533,7 @@
     "limit": "Estos controles solo cubren los ajustes de texto y no demuestran el borrado. Las herramientas, los archivos y las imágenes tienen otras reglas.",
     "caution": "Para trabajos confidenciales, elimina los datos sensibles o elige un modelo con todos los controles superados.",
     "direct": "Proveedor directo · consulta sus condiciones más abajo",
-    "lead": "Los chats guardados están cifrados. Para responder, Cognos y los servicios elegidos procesan el texto visible. Comprueba quién lo recibe y qué declara conservar.",
+    "lead": "Los chats guardados están cifrados. Cognos procesa las solicitudes en Alemania, incluso si eliges un modelo alojado en Suiza. Comprueba quién más recibe el texto visible.",
     "routes": "Comprobar un modelo",
     "guide": "Elige un modelo para ver quién procesa tu texto. Estamos recabando confirmaciones de los proveedores y mostramos lo que podemos verificar en cada caso.",
     "fail": "Controles no disponibles. Los ajustes están sin confirmar.",

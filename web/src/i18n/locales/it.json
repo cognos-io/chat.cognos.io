@@ -24,7 +24,7 @@
     "draft": "La tua bozza",
     "provider": "Cosa vede l’IA",
     "saved": "La tua chat salvata",
-    "masked": "L’email è nascosta. Nella chat seleziona il testo da nascondere.",
+    "masked": "Un codice sostituisce l’email. Seleziona altro testo nella chat per nasconderlo.",
     "visible": "Cognos e il fornitore del modello ricevono la domanda completa. Le chat salvate restano cifrate.",
     "protect": "Nascondi l’e-mail all’IA",
     "amount": "L’IA può usare il 15%. Se preferisci, puoi togliere la cifra.",
@@ -34,8 +34,11 @@
     "showRate": "Mostra 15%",
     "noRate": "Entrambi i dati sono nascosti. L’IA può suggerire domande, ma non calcolare lo sconto.",
     "trial": "Senza carta. Verifica la tua email per ricevere il credito di prova.",
-    "scope": "Cognos e il fornitore elaborano il testo visibile e possono ricevere messaggi precedenti. Durante la verifica scegli «Solo la bozza» per escluderli da questa risposta.",
-    "temporary": "Scegli «Chat temporanea» per escludere la chat dalla cronologia. Cognos e il fornitore di IA elaborano comunque il testo visibile."
+    "scope": "Cognos (Germania) e il fornitore elaborano il testo visibile e possono ricevere messaggi precedenti. Durante la verifica scegli «Solo la bozza» per escluderli da questa risposta.",
+    "temporary": "Scegli «Chat temporanea» per escludere la chat dalla cronologia. Cognos e il fornitore di IA elaborano comunque il testo visibile.",
+    "email": "Indirizzo email",
+    "discount": "Sconto",
+    "exact": "Testo esatto dei messaggi"
   },
   "how": {
     "title": "Come funziona",
@@ -46,7 +49,7 @@
       },
       {
         "title": "Quando invii",
-        "body": "Cognos e il fornitore elaborano il testo visibile per rispondere. Possono ricevere anche i messaggi e le risposte precedenti."
+        "body": "Seleziona «Verifica» per vedere cosa riceve l’IA. Le informazioni sul messaggio inviato mostrano poi il testo e il fornitore registrato."
       },
       {
         "title": "Quando salvi",
@@ -4523,7 +4526,7 @@
     "limit": "Questi controlli riguardano solo le impostazioni del testo e non provano la cancellazione. Strumenti, file e immagini seguono regole diverse.",
     "caution": "Per lavori riservati, rimuovi i dati sensibili o scegli un modello con verifiche complete.",
     "direct": "Fornitore diretto · vedi le condizioni sotto",
-    "lead": "Le chat salvate sono cifrate. Per rispondere, Cognos e i servizi scelti elaborano il testo visibile. Verifica chi lo riceve e cosa dichiara di conservare.",
+    "lead": "Le chat salvate sono cifrate. Cognos elabora le richieste in Germania anche se scegli un modello ospitato in Svizzera. Verifica chi altro riceve il testo visibile.",
     "routes": "Verifica un modello",
     "guide": "Scegli un modello per vedere chi elabora il testo. Stiamo raccogliendo le conferme dei fornitori e mostriamo ciò che possiamo verificare in ogni caso.",
     "fail": "Controlli non disponibili. Le impostazioni sono da confermare.",

@@ -24,7 +24,7 @@
     "draft": "O teu rascunho",
     "provider": "O que a IA vê",
     "saved": "A tua conversa guardada",
-    "masked": "O e-mail está oculto. No chat, seleciona mais texto para o ocultares.",
+    "masked": "Um código substitui o e-mail. Seleciona mais texto na conversa para o ocultares.",
     "visible": "A Cognos e o fornecedor do modelo recebem a pergunta completa. As conversas guardadas continuam cifradas.",
     "protect": "Ocultar o email à IA",
     "amount": "A IA pode usar os 15 %. Se preferires, podes retirar o valor.",
@@ -34,8 +34,11 @@
     "showRate": "Mostrar 15 %",
     "noRate": "Ambos os dados estão ocultos. A IA pode sugerir perguntas, mas não calcular o desconto.",
     "trial": "Sem cartão. Confirma o teu e-mail para receberes crédito de teste.",
-    "scope": "O Cognos e o fornecedor processam o texto visível e podem receber mensagens anteriores. Ao rever, escolhe «Só o rascunho» para as excluir desta resposta.",
-    "temporary": "Escolhe «Conversa temporária» para que não fique no histórico. A Cognos e o fornecedor de IA continuam a processar o texto visível."
+    "scope": "A Cognos (Alemanha) e o fornecedor processam o texto visível e podem receber mensagens anteriores. Ao rever, escolhe «Só o rascunho» para as excluir desta resposta.",
+    "temporary": "Escolhe «Conversa temporária» para que não fique no histórico. A Cognos e o fornecedor de IA continuam a processar o texto visível.",
+    "email": "Endereço de e-mail",
+    "discount": "Desconto",
+    "exact": "Texto exato das mensagens"
   },
   "how": {
     "title": "Como funciona",
@@ -46,7 +49,7 @@
       },
       {
         "title": "Ao enviar",
-        "body": "A Cognos e o fornecedor processam o texto visível para responder. As mensagens e respostas anteriores também podem ser enviadas."
+        "body": "Escolhe «Rever» para veres o que a IA recebe. As informações da mensagem enviada mostram depois o texto e o fornecedor registado."
       },
       {
         "title": "Ao guardar",
@@ -4526,7 +4529,7 @@
     "limit": "Estas verificações só abrangem as definições de texto e não comprovam a eliminação. As ferramentas, os ficheiros e as imagens têm regras próprias.",
     "caution": "Para trabalho confidencial, remove os dados sensíveis ou escolhe um modelo com todas as verificações concluídas.",
     "direct": "Fornecedor direto · consulta as condições abaixo",
-    "lead": "As conversas guardadas são cifradas. Para responder, a Cognos e os serviços escolhidos processam o texto visível. Vê quem o recebe e o que declara guardar.",
+    "lead": "As conversas guardadas são cifradas. O Cognos processa os pedidos na Alemanha, mesmo que escolhas um modelo alojado na Suíça. Verifica quem mais recebe o texto visível.",
     "routes": "Verificar um modelo",
     "guide": "Escolhe um modelo para veres quem trata o teu texto. Estamos a recolher confirmações dos fornecedores e mostramos o que podemos verificar em cada caso.",
     "fail": "Verificações indisponíveis. As definições estão por confirmar.",

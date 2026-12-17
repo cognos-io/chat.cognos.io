@@ -122,3 +122,30 @@ test('find the no-history option where saved chats are explained', async ({ page
     '/docs/web-search',
   );
 });
+
+test('match the app review labels and keep the exact codes available', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const demo = page.getByRole('group', { name: 'A pricing decision' });
+  await expect(demo.getByText('Email address', { exact: true })).toBeInViewport({
+    timeout: 1200,
+  });
+  await expect(demo.getByRole('button', { name: 'Hide 15%' })).toBeInViewport();
+  await demo.getByText('Exact message text').click();
+  const exact = demo.locator('pre');
+  await expect(exact).toContainText('PII_EMAIL_');
+  await expect(exact).not.toContainText('lea@example.com');
+  await demo.getByRole('button', { name: 'Hide 15%' }).click();
+  await expect(exact).toContainText('PII_CUSTOM_');
+  await expect(exact).not.toContainText('15%');
+  await demo.getByRole('checkbox').uncheck();
+  await expect(exact).toContainText('lea@example.com');
+  await expect(exact).not.toContainText('PII_');
+  await page.goto('/trust');
+  await expect(page.locator('main > header .text-page__lead')).toContainText('Germany');
+  await expect(page.locator('main > header .text-page__lead')).toContainText(
+    'Switzerland',
+  );
+});

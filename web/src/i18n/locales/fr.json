@@ -24,7 +24,7 @@
     "draft": "Votre brouillon",
     "provider": "Ce que voit l’IA",
     "saved": "Votre conversation enregistrée",
-    "masked": "L’adresse e-mail est masquée. Dans le chat, sélectionnez tout autre texte à masquer.",
+    "masked": "Un code remplace l’adresse e-mail. Sélectionnez le texte à masquer dans la conversation.",
     "visible": "Cognos et le fournisseur du modèle reçoivent la question complète. Les conversations enregistrées restent chiffrées.",
     "protect": "Masquer l’adresse e-mail pour l’IA",
     "amount": "L’IA peut utiliser les 15 %. Vous pouvez retirer ce chiffre avant l’envoi.",
@@ -34,8 +34,11 @@
     "showRate": "Afficher 15 %",
     "noRate": "Les deux éléments sont masqués. L’IA peut suggérer des questions mais ne peut pas calculer la remise.",
     "trial": "Sans carte bancaire. Confirmez votre e-mail pour obtenir le crédit d’essai.",
-    "scope": "Cognos et le prestataire traitent le texte visible, parfois aussi les messages précédents. Lors de la vérification, choisissez « Brouillon seul » pour les exclure de cette réponse.",
-    "temporary": "Choisissez « Conversation temporaire » pour éviter l’enregistrement dans l’historique. Cognos et le fournisseur d’IA traitent toujours le texte visible."
+    "scope": "Cognos (Allemagne) et le prestataire traitent le texte visible, parfois aussi les messages précédents. Lors de la vérification, choisissez « Brouillon seul » pour les exclure de cette réponse.",
+    "temporary": "Choisissez « Conversation temporaire » pour éviter l’enregistrement dans l’historique. Cognos et le fournisseur d’IA traitent toujours le texte visible.",
+    "email": "Adresse e-mail",
+    "discount": "Remise",
+    "exact": "Texte exact des messages"
   },
   "how": {
     "title": "Comment ça marche",
@@ -46,7 +49,7 @@
       },
       {
         "title": "À l’envoi",
-        "body": "Cognos et le fournisseur traitent le texte visible pour répondre. Des messages et réponses antérieurs peuvent aussi être transmis."
+        "body": "Choisissez « Vérifier » pour voir ce que reçoit l’IA. Les détails du message envoyé indiquent ensuite le texte et le prestataire enregistré."
       },
       {
         "title": "À l’enregistrement",
@@ -4527,7 +4530,7 @@
     "limit": "Ces contrôles portent sur les réglages du texte et ne prouvent pas la suppression. Les outils, fichiers et images ont leurs propres règles.",
     "caution": "Pour un travail confidentiel, retirez les informations sensibles ou choisissez un modèle dont les vérifications sont complètes.",
     "direct": "Fournisseur direct · voir ses conditions ci-dessous",
-    "lead": "Les discussions enregistrées sont chiffrées. Pour répondre, Cognos et les services choisis traitent le texte visible. Vérifiez qui le reçoit et ce que ces services déclarent conserver.",
+    "lead": "Les chats enregistrés sont chiffrés. Cognos traite les demandes en Allemagne, même pour un modèle hébergé en Suisse. Vérifiez qui d’autre reçoit le texte visible.",
     "routes": "Vérifier un modèle",
     "guide": "Choisissez un modèle pour savoir qui traite vos textes. Nous recueillons les confirmations des fournisseurs et indiquons ce que nous pouvons vérifier pour chacun.",
     "fail": "Contrôles indisponibles. Ces réglages restent à confirmer.",

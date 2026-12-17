@@ -1826,7 +1826,7 @@
     "welcome": {
       "eyebrow": "Nuova chat",
       "title": "Cosa vuoi scrivere?",
-      "body": "Le chat salvate restano cifrate anche senza oscuramento.",
+      "body": "Scrivi una bozza e seleziona «Verifica» per vedere cosa riceve l’IA.",
       "import": "Importa conversazioni esistenti",
       "privacy": "Controlla le impostazioni sulla privacy",
       "skip": "Salta per ora",
@@ -2212,7 +2212,7 @@
     "noSearch": "Ricerca web disattivata",
     "retention": "Cosa conserva il fornitore",
     "terms": "Chi ospita il modello e gli strumenti applicano regole di conservazione proprie.",
-    "scope": "Per il titolo, il modello può ricevere di nuovo il primo messaggio. Per un riepilogo, può ricevere messaggi precedenti. Si usa il modello selezionato in quel momento.",
+    "scope": "Il modello scelto in quel momento può ricevere il primo messaggio per il titolo o quelli precedenti per un riepilogo.",
     "always": "Verifica ogni messaggio",
     "edit": "Modifica",
     "sent": "Informazioni sul messaggio inviato",

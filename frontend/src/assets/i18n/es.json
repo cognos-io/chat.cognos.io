@@ -1826,7 +1826,7 @@
     "welcome": {
       "eyebrow": "Nuevo chat",
       "title": "¿Qué quieres escribir?",
-      "body": "Los chats guardados siguen cifrados aunque no ocultes datos.",
+      "body": "Escribe un borrador y pulsa «Revisar» para ver qué recibe la IA.",
       "import": "Traer conversaciones existentes",
       "privacy": "Revisar los controles de privacidad",
       "skip": "Omitir por ahora",
@@ -2212,7 +2212,7 @@
     "noSearch": "Búsqueda web desactivada",
     "retention": "Qué conserva el proveedor",
     "terms": "El proveedor que aloja el modelo y las herramientas tienen sus propias normas de conservación.",
-    "scope": "Para el título, el modelo puede volver a recibir el primer mensaje. Para un resumen, puede recibir mensajes anteriores. Se usa el modelo elegido en ese momento.",
+    "scope": "El modelo elegido en ese momento puede recibir el primer mensaje para el título o los mensajes anteriores para un resumen.",
     "always": "Revisar cada mensaje",
     "edit": "Editar",
     "sent": "Información del mensaje enviado",

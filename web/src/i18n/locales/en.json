@@ -24,7 +24,7 @@
     "draft": "Your draft",
     "provider": "The AI’s view",
     "saved": "Your saved chat",
-    "masked": "The email is hidden. In chat, select text to hide more.",
+    "masked": "The email becomes a code. Select text in chat to hide more.",
     "visible": "The full question goes to Cognos and the model provider. Encryption for saved chats stays on.",
     "protect": "Hide the email from the AI",
     "amount": "The AI can use the 15% figure. You can remove it if you prefer.",
@@ -34,8 +34,11 @@
     "showRate": "Show 15%",
     "noRate": "Both details are hidden. The AI can suggest questions but cannot calculate the discount.",
     "trial": "No card needed. Verify your email for trial credit.",
-    "scope": "Cognos and the provider process visible text. Earlier messages can go too. In Review, choose “Just this draft” to leave them out of this reply.",
-    "temporary": "Choose Temporary chat to stay out of history. Cognos and the AI provider still process the visible text."
+    "scope": "Cognos (Germany) and the provider process visible text. Earlier messages can go too. In Review, choose “Just this draft” to leave them out of this reply.",
+    "temporary": "Choose Temporary chat to stay out of history. Cognos and the AI provider still process the visible text.",
+    "email": "Email address",
+    "discount": "Discount",
+    "exact": "Exact message text"
   },
   "how": {
     "title": "How it works",
@@ -46,7 +49,7 @@
       },
       {
         "title": "When you ask",
-        "body": "Cognos and the provider process the visible text to answer. Earlier messages and replies can go with it."
+        "body": "Open Review to check what goes to the AI. Afterwards, Sent message info shows the message and the provider recorded for it."
       },
       {
         "title": "When you save",
@@ -5046,7 +5049,7 @@
     "limit": "These checks cover text settings only. They cannot prove deletion. Tools, files and images have separate rules.",
     "caution": "For confidential work, remove sensitive details or choose a model with complete checks.",
     "direct": "Direct provider · see its terms below",
-    "lead": "Saved chats are encrypted. When you ask a question, Cognos and the selected services process the visible text to answer. Check who receives it and what they say they keep.",
+    "lead": "Saved chats are encrypted. Cognos processes requests in Germany, even if you choose a model hosted in Switzerland. Check who else receives the visible text.",
     "routes": "Check a model",
     "guide": "Choose a model to see who processes your text. We’re collecting confirmation from providers and show what we can verify for each route.",
     "fail": "Current checks are unavailable. Treat these settings as unconfirmed.",
