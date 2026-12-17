@@ -226,6 +226,16 @@ func TestReviewExpiryReplayAndSettlement(t *testing.T) {
 			}
 		}
 	}
+	// This is a conservative upper bound for one serial policy evaluation.
+	// Include catalogue lookup and the real reservation and release path.
+	var previewTimes [100]time.Duration
+	for i := range previewTimes {
+		begin := time.Now()
+		preview()
+		previewTimes[i] = time.Since(begin)
+	}
+	slices.Sort(previewTimes[:])
+	t.Logf("serial governed preview handler p95 %v", previewTimes[94])
 	stale := preview()
 	change(2)
 	if post(false, stale).Code != 403 {
