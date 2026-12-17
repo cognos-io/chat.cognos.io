@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Navbar from './Navbar.astro';
 import Footer from './Footer.astro';
 import Icon from './Icon.astro';
-import { CONTACT_EMAILS } from '../config';
+import { CONTACT_EMAILS, signUpUrl } from '../config';
 import { localizedPath, useTranslations, type Lang } from '../i18n/ui';
 
 interface Props {
@@ -45,7 +45,7 @@ const sizes = t.raw<string[]>(`${base}.form.sizes`);
           <h1 class="text-page__title">{t(`${base}.title`)}</h1>
           <p class="text-page__lead">{t(`${base}.lead`)}</p>
           <div class="business-actions">
-            <a href="#contact" class="btn btn-primary">{t(`${base}.form.heading`)}</a>
+            <a href={signUpUrl('cta_business')} class="btn btn-primary">{t('hero.ctaPrimary')}</a>
             <a href={localizedPath(lang, '/trust')} class="btn">{t('checks.routes')} <Icon name="ArrowRight" size={16} /></a>
           </div>
         </div>
@@ -95,6 +95,7 @@ const sizes = t.raw<string[]>(`${base}.form.sizes`);
             }
           </ul>
           <p class="price-vat">{t(`${base}.team.footnote`)}</p>
+          <a href="#contact" class="btn btn-outline">{t(`${base}.form.heading`)}</a>
         </div>
       </div>
     </section>

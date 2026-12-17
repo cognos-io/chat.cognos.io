@@ -187,7 +187,7 @@
     "titleLine1": "Bezahl für die KI.",
     "titleLine2": "Die Privatsphäre gibt's gratis.",
     "lead": "Gespeicherte Chats sind in jedem Abo verschlüsselt. Beim Jahresabo zahlst du für zehn Monate.",
-    "vatNote": "Dein Guthaben gilt jeweils für einen Monat. Mehrverbrauch rechnen wir monatlich ab. Im Jahresabo ziehen wir Monatsbeträge unter 2 € erst bei Verlängerung oder Vertragsende ein. Unter Abrechnung kannst du ein Ausgabenlimit setzen. Preise ohne MwSt.",
+    "vatNote": "Dein Guthaben gilt jeweils für einen Monat. Mehrverbrauch rechnen wir monatlich ab. Im Jahresabo ziehen wir Monatsbeträge unter 2 € erst bei Verlängerung oder Vertragsende ein. Preise ohne MwSt.",
     "roadmap": "Zwei Plätze teilen sich 40 €. Bei 47 € Nutzung beträgt die Monatsrechnung 117 € vor MwSt. ",
     "roadmapLink": "Eine Organisation, eine Rechnung",
     "roadmapAfter": "",
@@ -226,7 +226,8 @@
         "annual": "pro Jahr · pro Platz"
       }
     },
-    "cta": "Gratis testen"
+    "cta": "Gratis testen",
+    "cap": "Setze das Limit unter Abrechnung auf 0 €, um Mehrkosten zu vermeiden. Jedes Limit deaktiviert die Websuche und die Bilderstellung."
   },
   "security": {
     "eyebrow": "Die Kurzfassung",
@@ -1405,7 +1406,7 @@
       "metaDescription": "Prüfe einen Vertrag oder überdenke deine Preise. Wähle aus mehreren KI-Modellen. Deine gespeicherten Chats sind verschlüsselt. Cognos kann sie nicht öffnen.",
       "eyebrow": "Cognos für Unternehmen",
       "title": "Privater KI-Chat für die Arbeit",
-      "lead": "Prüfe einen Vertrag oder überdenke deine Preise. Wähle aus mehreren KI-Modellen. Deine gespeicherten Chats sind verschlüsselt. Cognos kann sie nicht öffnen.",
+      "lead": "Lade Mitarbeitende in ein gemeinsames Projekt ein. Viewer lesen mit, Editoren schreiben und Admins verwalten den Zugriff. Deine persönlichen Chats bleiben privat.",
       "who": {
         "eyebrow": "Für wen es ist",
         "title": "Gebaut für Arbeit, die von Vertraulichkeit lebt",
@@ -1453,8 +1454,8 @@
         "lead": "Business kostet 55 € pro Platz und Monat oder 550 € pro Jahr, ab einem Platz. Jeder Platz bringt monatlich 20 € gemeinsames Guthaben.",
         "points": [
           "Zwei Plätze teilen sich 40 €. Bei 47 € Nutzung beträgt die Monatsrechnung 117 € vor MwSt.",
-          "<b>Lade Leute selbst ein oder entferne sie</b> - ganz ohne IT-Projekt",
-          "<b>Admins sehen Nutzung und Kosten</b> - nie die Chats von irgendjemandem",
+          "<b>Jede Person wählt selbst</b> das Modell und ob sie jede Nachricht prüft. Projektrollen erzwingen diese Einstellungen nicht.",
+          "<b>Die Admin-Übersicht zeigt Nutzung und Kosten</b> ohne Nachrichteninhalte.",
           "<b>Die Arbeit bleibt bei der Firma</b> - Projekte gehören der Organisation, private Chats bleiben privat",
           "<b>Sauberer Austritt</b> - der Zugriff endet sofort, das eigene Konto bleibt unangetastet"
         ],

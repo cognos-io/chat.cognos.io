@@ -2,6 +2,23 @@ import { expect, test } from '@playwright/test';
 
 import { provisionUnlockedAccount } from './persona-helpers';
 
+test('the cap and its effect on tools are visible before choosing a plan', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await provisionUnlockedAccount(page);
+  await page.goto('/pricing');
+  const cap = page.getByText('Set a €0 cap in Billing to avoid extra usage charges.');
+  const tools = page.getByText('Any cap disables web search and image generation.');
+  for (const interval of ['Monthly', 'Yearly']) {
+    if (interval === 'Yearly') {
+      await page.getByRole('button', { name: /Yearly/ }).click();
+    }
+    await expect(cap).toBeInViewport({ ratio: 1 });
+    await expect(tools).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test('return from hosted checkout waits for verified payment and shows the invoice', async ({
   page,
 }) => {

@@ -187,7 +187,7 @@
     "titleLine1": "Paga por la IA.",
     "titleLine2": "La privacidad es gratis.",
     "lead": "Tus chats guardados se cifran con todos los planes. Paga el año al precio de diez meses.",
-    "vatNote": "Tu saldo se renueva cada mes. Cobramos el uso adicional mensualmente. En los planes anuales, cobramos los importes mensuales inferiores a 2 € cuando el plan se renueva o termina. Puedes fijar un límite en Facturación. Precios sin IVA.",
+    "vatNote": "Tu saldo se renueva cada mes. Cobramos el uso adicional mensualmente. En los planes anuales, cobramos los importes mensuales inferiores a 2 € cuando el plan se renueva o termina. Precios sin IVA.",
     "roadmap": "Dos plazas comparten 40 €. Con 47 € de uso, la factura mensual es de 117 € antes del IVA. ",
     "roadmapLink": "Una organización, una factura",
     "roadmapAfter": "",
@@ -226,7 +226,8 @@
         "annual": "al año · por plaza"
       }
     },
-    "cta": "Probar gratis"
+    "cta": "Probar gratis",
+    "cap": "Fija un límite de 0 € en Facturación para evitar cargos por uso adicional. Cualquier límite desactiva la búsqueda web y la creación de imágenes."
   },
   "security": {
     "eyebrow": "En pocas palabras",
@@ -1411,7 +1412,7 @@
       "metaDescription": "Revisa un contrato o replantea tus precios. Elige entre varios modelos de IA. Tus chats se guardan cifrados y Cognos no puede abrir la copia guardada.",
       "eyebrow": "Cognos para empresas",
       "title": "Chat privado de IA para el trabajo",
-      "lead": "Revisa un contrato o replantea tus precios. Elige entre varios modelos de IA. Tus chats se guardan cifrados y Cognos no puede abrir la copia guardada.",
+      "lead": "Invita a tus compañeros a un proyecto compartido. Los lectores pueden leer, los editores escribir y los administradores gestionar el acceso. Tus chats personales siguen siendo privados.",
       "who": {
         "eyebrow": "Para quién es",
         "title": "Hecho para trabajos que viven de la confidencialidad",
@@ -1459,8 +1460,8 @@
         "lead": "Business cuesta 55 € por plaza al mes o 550 € al año, desde una plaza. Cada plaza añade 20 € al crédito mensual compartido.",
         "points": [
           "Dos plazas comparten 40 €. Con 47 € de uso, la factura mensual es de 117 € antes del IVA.",
-          "<b>Invita y elimina personas cuando quieras</b> - sin necesidad de un proyecto de IT",
-          "<b>Los administradores ven el uso y el coste</b> - nunca las conversaciones de nadie",
+          "<b>Cada persona elige</b> el modelo y si revisa cada mensaje. Los roles del proyecto no imponen estos ajustes.",
+          "<b>El panel de administración muestra uso y costes</b>, sin el contenido de los mensajes.",
           "<b>El trabajo se queda en la empresa</b> - los proyectos pertenecen a la organización, los chats personales siguen siendo personales",
           "<b>Una salida limpia</b> - el acceso termina al instante, y la cuenta personal de esa persona queda intacta"
         ],

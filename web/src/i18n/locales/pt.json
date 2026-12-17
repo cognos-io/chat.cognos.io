@@ -187,7 +187,7 @@
     "titleLine1": "Paga pela IA.",
     "titleLine2": "A privacidade é grátis.",
     "lead": "As conversas guardadas são cifradas em todos os planos. Paga um ano pelo preço de dez meses.",
-    "vatNote": "O saldo renova-se todos os meses. Cobramos a utilização adicional todos os meses. Nos planos anuais, cobramos os valores mensais inferiores a 2 € quando o plano se renova ou termina. Podes definir um limite em Faturação. Preços sem IVA.",
+    "vatNote": "O saldo renova-se todos os meses. Cobramos a utilização adicional todos os meses. Nos planos anuais, cobramos os valores mensais inferiores a 2 € quando o plano se renova ou termina. Preços sem IVA.",
     "roadmap": "Dois lugares partilham 40 €. Com 47 € de utilização, a fatura mensal é de 117 € antes de IVA. ",
     "roadmapLink": "Uma organização, uma fatura",
     "roadmapAfter": "",
@@ -226,7 +226,8 @@
         "annual": "por ano · por lugar"
       }
     },
-    "cta": "Experimentar grátis"
+    "cta": "Experimentar grátis",
+    "cap": "Define um limite de 0 € em Faturação para evitar custos de utilização adicional. Qualquer limite desativa a pesquisa na Internet e a criação de imagens."
   },
   "security": {
     "eyebrow": "A versão curta",
@@ -1411,7 +1412,7 @@
       "metaDescription": "Revê um contrato ou repensa os teus preços. Escolhe entre vários modelos de IA. As tuas conversas ficam guardadas com cifragem e a Cognos não consegue abrir a cópia guardada.",
       "eyebrow": "Cognos para empresas",
       "title": "Chat de IA privado para o trabalho",
-      "lead": "Revê um contrato ou repensa os teus preços. Escolhe entre vários modelos de IA. As tuas conversas ficam guardadas com cifragem e a Cognos não consegue abrir a cópia guardada.",
+      "lead": "Convida colegas para um projeto partilhado. Os leitores podem ler, os editores escrever e os administradores gerir o acesso. As tuas conversas pessoais continuam privadas.",
       "who": {
         "eyebrow": "Para quem é",
         "title": "Feito para trabalho que vive da confidencialidade",
@@ -1459,8 +1460,8 @@
         "lead": "O Business custa 55 € por lugar por mês ou 550 € por ano, a partir de um lugar. Cada lugar acrescenta 20 € ao crédito mensal partilhado.",
         "points": [
           "Dois lugares partilham 40 €. Com 47 € de utilização, a fatura mensal é de 117 € antes de IVA.",
-          "<b>Convida e remove pessoas quando quiseres</b> - sem precisares de um projeto de TI",
-          "<b>Os administradores veem o uso e os custos</b> - nunca as conversas de ninguém",
+          "<b>Cada pessoa escolhe</b> o modelo e se revê cada mensagem. As funções no projeto não impõem estas definições.",
+          "<b>O painel de administração mostra utilização e custos</b>, sem o conteúdo das mensagens.",
           "<b>O trabalho fica na empresa</b> - os projetos pertencem à organização, as conversas pessoais continuam pessoais",
           "<b>Uma saída limpa</b> - o acesso termina de imediato, e a conta pessoal dessa pessoa fica intacta"
         ],

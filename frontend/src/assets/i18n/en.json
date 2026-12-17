@@ -492,8 +492,8 @@
           "beforeLaunch": "When checkout opens, Mollie will handle card payments and GoodVat will calculate tax and issue invoices."
         },
         "cap": {
-          "body": "Set a €0 cap to stay within your allowance. A cap also disables web search and image generation.",
-          "title": "Limit extra charges"
+          "body": "Any cap disables web search and image generation.",
+          "title": "Set a €0 cap in Billing to avoid extra usage charges."
         },
         "readable": {
           "body": "Even if your subscription stops, you can still read and download your past chats - you just can't send new messages.",
@@ -554,7 +554,7 @@
           "annual": "per year · per seat"
         }
       },
-      "rules": "Your allowance resets monthly. We bill extra usage each month. On annual plans, we collect monthly extras under €2 when the plan renews or ends. Set a spending cap in Billing to limit extras. Prices exclude VAT.",
+      "rules": "Your allowance resets monthly. We bill extra usage each month. On annual plans, we collect monthly extras under €2 when the plan renews or ends. Prices exclude VAT.",
       "paused": "Paid checkout is not open yet.",
       "limit": "Plan limit reached. Compare plans to see what is included.",
       "premium": "This feature is included in Pro and Business.",

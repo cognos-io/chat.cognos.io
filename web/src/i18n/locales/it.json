@@ -187,7 +187,7 @@
     "titleLine1": "Paghi per l'IA.",
     "titleLine2": "La privacy è inclusa.",
     "lead": "Le chat salvate sono cifrate con ogni piano. Con il pagamento annuale hai un anno al prezzo di dieci mesi.",
-    "vatNote": "Il credito si rinnova ogni mese. Addebitiamo l’utilizzo extra ogni mese. Per i piani annuali, addebitiamo gli importi mensili inferiori a 2 € al rinnovo o alla fine del piano. Puoi impostare un limite in Fatturazione. Prezzi IVA esclusa.",
+    "vatNote": "Il credito si rinnova ogni mese. Addebitiamo l’utilizzo extra ogni mese. Per i piani annuali, addebitiamo gli importi mensili inferiori a 2 € al rinnovo o alla fine del piano. Prezzi IVA esclusa.",
     "roadmap": "Due posti condividono 40 €. Con 47 € di utilizzo, la fattura mensile è di 117 € prima dell’IVA. ",
     "roadmapLink": "Una sola organizzazione, una sola fattura",
     "roadmapAfter": "",
@@ -226,7 +226,8 @@
         "annual": "all’anno · per posto"
       }
     },
-    "cta": "Prova gratis"
+    "cta": "Prova gratis",
+    "cap": "Imposta un limite di 0 € in Fatturazione per evitare costi di utilizzo extra. Qualsiasi limite disattiva la ricerca sul web e la creazione di immagini."
   },
   "security": {
     "eyebrow": "In breve",
@@ -1405,7 +1406,7 @@
       "metaDescription": "Esamina un contratto o rivedi i prezzi. Scegli tra diversi modelli di IA. Le chat vengono salvate in forma cifrata e Cognos non può aprire la copia salvata.",
       "eyebrow": "Cognos per le aziende",
       "title": "Chat IA privata per il lavoro",
-      "lead": "Esamina un contratto o rivedi i prezzi. Scegli tra diversi modelli di IA. Le chat vengono salvate in forma cifrata e Cognos non può aprire la copia salvata.",
+      "lead": "Invita i colleghi in un progetto condiviso. I lettori possono leggere, gli editor scrivere e gli amministratori gestire gli accessi. Le tue chat personali restano private.",
       "who": {
         "eyebrow": "Per chi è",
         "title": "Pensato per il lavoro che vive di riservatezza",
@@ -1453,8 +1454,8 @@
         "lead": "Business costa 55 € per posto al mese o 550 € all’anno, a partire da un posto. Ogni posto aggiunge 20 € al credito mensile condiviso.",
         "points": [
           "Due posti condividono 40 €. Con 47 € di utilizzo, la fattura mensile è di 117 € prima dell’IVA.",
-          "<b>Invita e rimuovi le persone quando vuoi</b> - senza bisogno di un progetto IT",
-          "<b>Gli amministratori vedono l'uso e i costi</b> - mai le chat di nessuno",
+          "<b>Ogni persona sceglie</b> il modello e se verificare ogni messaggio. I ruoli del progetto non impongono queste impostazioni.",
+          "<b>Il pannello di amministrazione mostra utilizzo e costi</b>, senza il contenuto dei messaggi.",
           "<b>Il lavoro resta all'azienda</b> - i progetti appartengono all'organizzazione, le chat personali restano personali",
           "<b>Un'uscita pulita</b> - l'accesso termina subito, e l'account personale di quella persona resta intatto"
         ],

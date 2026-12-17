@@ -187,7 +187,7 @@
     "titleLine1": "Pay for the AI.",
     "titleLine2": "The privacy comes free.",
     "lead": "Your saved chats are encrypted on every plan. Pay yearly for the price of ten months.",
-    "vatNote": "Your allowance resets monthly. We bill extra usage each month. On annual plans, we collect monthly extras under €2 when the plan renews or ends. Set a spending cap in Billing to limit extras. Prices exclude VAT.",
+    "vatNote": "Your allowance resets monthly. We bill extra usage each month. On annual plans, we collect monthly extras under €2 when the plan renews or ends. Prices exclude VAT.",
     "roadmap": "Two seats share €40. At €47 of usage the monthly bill is €117 before VAT. ",
     "roadmapLink": "One Organisation, one invoice",
     "roadmapAfter": "",
@@ -226,7 +226,8 @@
         "annual": "per year · per seat"
       }
     },
-    "cta": "Try for free"
+    "cta": "Try for free",
+    "cap": "Set a €0 cap in Billing to avoid extra usage charges. Any cap disables web search and image generation."
   },
   "security": {
     "eyebrow": "The short version",
@@ -1931,7 +1932,7 @@
       "metaDescription": "Review a contract or rethink your pricing. Choose from multiple AI models. Your saved chats are encrypted, and Cognos can’t open the stored copy.",
       "eyebrow": "Cognos for business",
       "title": "Private AI chat for work",
-      "lead": "Review a contract or rethink your pricing. Choose from multiple AI models. Your saved chats are encrypted, and Cognos can’t open the stored copy.",
+      "lead": "Invite colleagues to a shared Project. Viewers can read, Editors can contribute and Admins manage access. Your personal chats stay private.",
       "who": {
         "eyebrow": "Who it's for",
         "title": "Built for work that runs on confidentiality",
@@ -1979,8 +1980,8 @@
         "lead": "Business costs €55 per seat per month or €550 per year, from one seat. Each seat adds €20 to the shared monthly allowance.",
         "points": [
           "Two seats share €40. At €47 of usage the monthly bill is €117 before VAT.",
-          "<b>Invite and remove people yourself</b> - no IT project needed",
-          "<b>Admins see usage and costs</b> - never anyone's conversations",
+          "<b>Each person chooses</b> the model and whether to review every message. Project roles do not enforce these settings.",
+          "<b>The admin dashboard shows usage and costs</b>, without message content.",
           "<b>Work stays with the firm</b> - projects belong to the organisation, personal chats stay personal",
           "<b>Leaving is clean</b> - access ends straight away, and the person's own account is untouched"
         ],

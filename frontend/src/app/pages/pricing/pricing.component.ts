@@ -104,6 +104,10 @@ type BillingInterval = 'monthly' | 'yearly';
               }}</cog-lozenge>
             </button>
           </div>
+          <p class="pricing__cap">
+            <strong>{{ t('billing.pricing.assurances.cap.title') }}</strong>
+            <span>{{ t('billing.pricing.assurances.cap.body') }}</span>
+          </p>
         </header>
 
         <div class="pricing__plans" aria-live="polite">
@@ -205,15 +209,6 @@ type BillingInterval = 'monthly' | 'yearly';
                   )
                 }}
               </p>
-            </div>
-          </div>
-          <div class="pricing__assurance">
-            <cog-icon name="gauge" [size]="18" tone="text-subtle" />
-            <div>
-              <div class="pricing__assurance-title">
-                {{ t('billing.pricing.assurances.cap.title') }}
-              </div>
-              <p>{{ t('billing.pricing.assurances.cap.body') }}</p>
             </div>
           </div>
         </div>

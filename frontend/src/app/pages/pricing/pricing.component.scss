@@ -114,6 +114,20 @@
   box-shadow: var(--cog-shadow-raised);
 }
 
+.pricing__cap {
+  display: grid;
+  margin: 0;
+  color: var(--cog-text-subtle);
+  font-size: var(--cog-fs-body-sm);
+  line-height: var(--cog-lh-body-sm);
+  text-wrap: balance;
+}
+
+.pricing__cap strong {
+  color: var(--cog-text);
+  font-weight: var(--cog-fw-semibold);
+}
+
 /* Plans */
 .pricing__plans {
   display: grid;
@@ -264,7 +278,7 @@
 
 @media (min-width: 760px) {
   .pricing__assurances {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 

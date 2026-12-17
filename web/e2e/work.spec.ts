@@ -45,3 +45,19 @@ test('a visitor can check live processing and follow-up scope without signing in
   );
   await expect(page.locator('.hero')).toContainText('No card');
 });
+
+test('find team access and overage controls before choosing a plan', async ({
+  page,
+}) => {
+  await page.goto('/#audience');
+  const section = page.locator('#audience');
+  await expect(section).toContainText('€0 cap');
+  await expect(section).toContainText('web search and image generation');
+  await page.goto('/business');
+  await expect(page.getByRole('link', { name: 'Try Cognos' }).first()).toHaveAttribute(
+    'href',
+    /register/,
+  );
+  await expect(page.locator('main header')).toContainText('Editors');
+  await expect(page.locator('main header')).toContainText('personal chats');
+});

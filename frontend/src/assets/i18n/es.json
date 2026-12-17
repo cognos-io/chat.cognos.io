@@ -492,8 +492,8 @@
           "beforeLaunch": "Cuando se habiliten los pagos, Mollie gestionará los pagos con tarjeta y GoodVat calculará los impuestos y emitirá las facturas."
         },
         "cap": {
-          "body": "Fija un límite de 0 € para usar solo el saldo incluido. Cualquier límite desactiva también la búsqueda web y la creación de imágenes.",
-          "title": "Limita los gastos adicionales"
+          "body": "Cualquier límite desactiva la búsqueda web y la creación de imágenes.",
+          "title": "Fija un límite de 0 € en Facturación para evitar cargos por uso adicional."
         },
         "readable": {
           "body": "Aunque tu suscripción termine, siempre puedes leer y descargar tus chats anteriores; solo no puedes enviar mensajes nuevos.",
@@ -554,7 +554,7 @@
           "annual": "al año · por plaza"
         }
       },
-      "rules": "Tu saldo se renueva cada mes. Cobramos el uso adicional mensualmente. En los planes anuales, cobramos los importes mensuales inferiores a 2 € cuando el plan se renueva o termina. Puedes fijar un límite en Facturación. Precios sin IVA.",
+      "rules": "Tu saldo se renueva cada mes. Cobramos el uso adicional mensualmente. En los planes anuales, cobramos los importes mensuales inferiores a 2 € cuando el plan se renueva o termina. Precios sin IVA.",
       "paused": "Las compras aún no están disponibles.",
       "limit": "Has alcanzado el límite. Compara las funciones de cada plan.",
       "premium": "Esta función está incluida en Pro y Business.",

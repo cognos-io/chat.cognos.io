@@ -492,8 +492,8 @@
           "beforeLaunch": "Sobald du bezahlen kannst, wickelt Mollie Kartenzahlungen ab. GoodVat berechnet die Steuer und stellt Rechnungen aus."
         },
         "cap": {
-          "body": "Mit einem Limit von 0 € bleibst du im enthaltenen Guthaben. Jedes Limit deaktiviert auch die Websuche und die Bilderstellung.",
-          "title": "Zusatzkosten begrenzen"
+          "body": "Jedes Limit deaktiviert die Websuche und die Bilderstellung.",
+          "title": "Setze das Limit unter Abrechnung auf 0 €, um Mehrkosten zu vermeiden."
         },
         "readable": {
           "body": "Auch wenn dein Abo endet, kannst du deine früheren Chats weiterhin lesen und herunterladen – du kannst nur keine neuen Nachrichten mehr senden.",
@@ -554,7 +554,7 @@
           "annual": "pro Jahr · pro Platz"
         }
       },
-      "rules": "Dein Guthaben gilt jeweils für einen Monat. Mehrverbrauch rechnen wir monatlich ab. Im Jahresabo ziehen wir Monatsbeträge unter 2 € erst bei Verlängerung oder Vertragsende ein. Unter Abrechnung kannst du ein Ausgabenlimit setzen. Preise ohne MwSt.",
+      "rules": "Dein Guthaben gilt jeweils für einen Monat. Mehrverbrauch rechnen wir monatlich ab. Im Jahresabo ziehen wir Monatsbeträge unter 2 € erst bei Verlängerung oder Vertragsende ein. Preise ohne MwSt.",
       "paused": "Der Kauf ist noch nicht möglich.",
       "limit": "Abolimit erreicht. Vergleiche die enthaltenen Leistungen.",
       "premium": "Diese Funktion ist in Pro und Business enthalten.",

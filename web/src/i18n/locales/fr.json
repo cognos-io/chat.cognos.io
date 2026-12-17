@@ -187,7 +187,7 @@
     "titleLine1": "Payez pour l'IA.",
     "titleLine2": "La confidentialité est offerte.",
     "lead": "Vos conversations enregistrées sont chiffrées avec chaque offre. Payez douze mois au prix de dix avec la formule annuelle.",
-    "vatNote": "Votre crédit est renouvelé chaque mois. Nous facturons les dépassements chaque mois. Pour les abonnements annuels, nous prélevons les dépassements mensuels inférieurs à 2 € au renouvellement ou à la fin de l’abonnement. Fixez un plafond dans Facturation. Prix hors TVA.",
+    "vatNote": "Votre crédit est renouvelé chaque mois. Nous facturons les dépassements chaque mois. Pour les abonnements annuels, nous prélevons les dépassements mensuels inférieurs à 2 € au renouvellement ou à la fin de l’abonnement. Prix hors TVA.",
     "roadmap": "Deux places partagent 40 €. Pour 47 € d’utilisation, la facture mensuelle est de 117 € hors TVA. ",
     "roadmapLink": "Une organisation, une facture",
     "roadmapAfter": "",
@@ -226,7 +226,8 @@
         "annual": "par an · par place"
       }
     },
-    "cta": "Essayer gratuitement"
+    "cta": "Essayer gratuitement",
+    "cap": "Dans Facturation, fixez un plafond de 0 € pour éviter les frais de dépassement. Tout plafond désactive la recherche web et la création d’images."
   },
   "security": {
     "eyebrow": "En résumé",
@@ -1405,7 +1406,7 @@
       "metaDescription": "Examinez un contrat ou revoyez vos tarifs. Choisissez parmi plusieurs modèles d’IA. Vos conversations sont enregistrées sous forme chiffrée. Cognos ne peut pas ouvrir la copie enregistrée.",
       "eyebrow": "Cognos pour les entreprises",
       "title": "Chat IA privé pour le travail",
-      "lead": "Examinez un contrat ou revoyez vos tarifs. Choisissez parmi plusieurs modèles d’IA. Vos conversations sont enregistrées sous forme chiffrée. Cognos ne peut pas ouvrir la copie enregistrée.",
+      "lead": "Invitez vos collègues dans un projet partagé. Les lecteurs peuvent lire, les éditeurs contribuer et les administrateurs gérer les accès. Vos chats personnels restent privés.",
       "who": {
         "eyebrow": "Pour qui",
         "title": "Conçu pour les métiers fondés sur la confidentialité",
@@ -1453,8 +1454,8 @@
         "lead": "Business coûte 55 € par place et par mois ou 550 € par an, dès une place. Chaque place ajoute 20 € au crédit mensuel partagé.",
         "points": [
           "Deux places partagent 40 €. Pour 47 € d’utilisation, la facture mensuelle est de 117 € hors TVA.",
-          "<b>Invitez et retirez des personnes vous-même</b> - sans projet informatique",
-          "<b>Les administrateurs voient l'usage et les coûts</b> - jamais les conversations de qui que ce soit",
+          "<b>Chacun choisit</b> le modèle et la vérification de chaque message. Les rôles du projet n’imposent pas ces réglages.",
+          "<b>Le tableau de bord affiche l’utilisation et les coûts</b>, sans le contenu des messages.",
           "<b>Le travail reste à l'entreprise</b> - les projets appartiennent à l'organisation, les conversations personnelles restent personnelles",
           "<b>Un départ propre</b> - l'accès est coupé immédiatement, et le compte personnel de la personne reste intact"
         ],
