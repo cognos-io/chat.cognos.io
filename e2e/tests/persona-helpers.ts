@@ -347,3 +347,19 @@ export function makeShooter(
 export function composer(page: Page) {
   return page.getByRole('textbox', { name: /^Message Cognos/ });
 }
+
+export async function inviteBusinessPilot(org: string) {
+  const su = await superuserApi();
+  try {
+    const response = await su.post('/api/collections/business_pilots/records', {
+      data: {
+        organisation: org,
+        entity_ref: 'test-' + org,
+        expires_at: new Date(Date.now() + 86400000).toISOString(),
+      },
+    });
+    expect(response.status()).toBe(200);
+  } finally {
+    await su.dispose();
+  }
+}

@@ -16,6 +16,7 @@ const (
 )
 
 type Offer struct {
+	PilotDiscount  int64    `json:"pilot_discount_percent,omitempty"`
 	Plan           PlanType `json:"plan"`
 	MonthlyCents   int64    `json:"monthly_cents"`
 	AnnualCents    int64    `json:"annual_cents"`
