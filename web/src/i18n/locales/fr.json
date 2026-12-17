@@ -24,12 +24,15 @@
     "draft": "Votre brouillon",
     "provider": "Ce que voit l’IA",
     "saved": "Votre conversation enregistrée",
-    "masked": "Votre navigateur remplace l’adresse e-mail par un code. La remise et la durée restent visibles. Vérifiez si d’autres éléments vous semblent sensibles.",
+    "masked": "L’adresse e-mail est masquée. La remise reste visible. Dans le chat, sélectionnez du texte pour le masquer.",
     "visible": "Cognos et le fournisseur du modèle reçoivent la question complète. Les conversations enregistrées restent chiffrées.",
     "protect": "Masquer l’adresse e-mail pour l’IA",
     "amount": "L’IA peut utiliser les 15 %. Vous pouvez retirer ce chiffre avant l’envoi.",
     "example": "Exemple fictif. Rien n’est envoyé.",
-    "ctaPrimary": "Créer votre compte"
+    "ctaPrimary": "Créer votre compte",
+    "hideRate": "Masquer 15 %",
+    "showRate": "Afficher 15 %",
+    "noRate": "Les deux éléments sont masqués. L’IA peut suggérer des questions mais ne peut pas calculer la remise."
   },
   "how": {
     "title": "Comment ça marche",
@@ -226,7 +229,7 @@
   "security": {
     "eyebrow": "En résumé",
     "title": "Vous gardez le contrôle.",
-    "lead": "Votre travail est conservé sous forme chiffrée.",
+    "lead": "Lors d’une demande, Cognos en Allemagne et le prestataire choisi traitent le texte visible. Vous pouvez choisir un modèle hébergé en Suisse. Les chats enregistrés restent chiffrés en Europe.",
     "items": [
       {
         "title": "Conversation enregistrée et chiffrée",

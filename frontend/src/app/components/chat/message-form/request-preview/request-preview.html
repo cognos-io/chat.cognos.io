@@ -50,10 +50,12 @@
         <p class="alert">{{ t('review.visible') }}</p>
         } @if (suggestion().contacts.length) {
         <button type="button" class="hide" (click)="hide(suggestion().contacts)">
+          <cog-icon name="eye-off" [size]="16" />
           {{ t('review.contacts') }}
         </button>
         } @for (value of suggestion().amounts; track value) {
         <button type="button" class="hide" (click)="hide([value])">
+          <cog-icon name="eye-off" [size]="16" />
           {{ t('review.hide', { value }) }}
         </button>
         } @if ( only() || p.messages.length > 1 || p.contextSummary ||

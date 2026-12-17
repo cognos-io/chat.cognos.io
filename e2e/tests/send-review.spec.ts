@@ -35,6 +35,11 @@ for (const width of [390, 1280]) {
         'Ask lea@example.com to call +44 7700 900123 about the £420 invoice.',
       );
       await expect(review).toBeEnabled({ timeout: 15000 });
+      if (width === 390) {
+        await expect(page.getByRole('button', { name: 'Message options' })).toHaveText(
+          'Gemini 3.5 Flash · EU',
+        );
+      }
       await review.click();
       await expect(modal).toBeVisible();
       await expect(modal.getByText('Zero retention unconfirmed')).toBeVisible();

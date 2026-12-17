@@ -22,6 +22,11 @@
 :host(.compact) .is-off + button {
   padding-inline: var(--cog-space-100);
 }
+@media (max-width: 360px) {
+  :host(.compact) .request-preview-action cog-icon {
+    display: none;
+  }
+}
 
 .request-preview-status {
   display: inline-flex;
@@ -132,11 +137,16 @@ summary:focus-visible {
   outline-offset: calc(-1 * var(--cog-space-025));
 }
 .hide {
-  background: var(--cog-selected-bg);
-  color: var(--cog-selected-text);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cog-space-075);
+  border: var(--cog-border-width) solid var(--cog-text-subtle);
   border-radius: var(--cog-radius-md);
   padding: var(--cog-space-075) var(--cog-space-100);
   margin: 0 var(--cog-space-075) var(--cog-space-100) 0;
+}
+.hide:hover {
+  background: var(--cog-surface-hover);
 }
 .scope,
 .route {

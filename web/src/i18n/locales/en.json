@@ -24,12 +24,15 @@
     "draft": "Your draft",
     "provider": "The AI’s view",
     "saved": "Your saved chat",
-    "masked": "Your browser replaces the email with a code. The discount and contract length stay visible. Check for anything it missed.",
+    "masked": "The email is hidden. The discount is visible. In chat, select text to hide more.",
     "visible": "The full question goes to Cognos and the model provider. Encryption for saved chats stays on.",
     "protect": "Hide the email from the AI",
     "amount": "The AI can use the 15% figure. You can remove it if you prefer.",
     "example": "Fictional example. Nothing is sent.",
-    "ctaPrimary": "Create your account"
+    "ctaPrimary": "Create your account",
+    "hideRate": "Hide 15%",
+    "showRate": "Show 15%",
+    "noRate": "Both details are hidden. The AI can suggest questions but cannot calculate the discount."
   },
   "how": {
     "title": "How it works",
@@ -226,7 +229,7 @@
   "security": {
     "eyebrow": "The short version",
     "title": "You stay in control.",
-    "lead": "Your work stays encrypted in storage.",
+    "lead": "When you ask, Cognos in Germany and the selected provider process the visible text. You can choose a model hosted in Switzerland. Saved chats stay encrypted in Europe.",
     "items": [
       {
         "title": "Saved encrypted",

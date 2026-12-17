@@ -24,12 +24,15 @@
     "draft": "Dein Entwurf",
     "provider": "Was die KI sieht",
     "saved": "Dein gespeicherter Chat",
-    "masked": "Dein Browser ersetzt die E-Mail-Adresse durch einen Code. Rabatt und Laufzeit bleiben sichtbar. Prüfe, ob etwas übersehen wurde.",
+    "masked": "Die E-Mail-Adresse ist verborgen, der Rabatt ist sichtbar. Markiere im Chat Text, um weitere Angaben zu verbergen.",
     "visible": "Die ganze Frage geht an Cognos und den Modellanbieter. Gespeicherte Chats bleiben verschlüsselt.",
     "protect": "E-Mail-Adresse vor der KI verbergen",
     "amount": "Die KI kann die 15 % verwenden. Du kannst die Zahl vorher entfernen.",
     "example": "Fiktives Beispiel. Es wird nichts gesendet.",
-    "ctaPrimary": "Konto erstellen"
+    "ctaPrimary": "Konto erstellen",
+    "hideRate": "15 % verbergen",
+    "showRate": "15 % zeigen",
+    "noRate": "Beides ist verborgen. Die KI kann Fragen vorschlagen, aber den Rabatt nicht berechnen."
   },
   "how": {
     "title": "So funktioniert's",
@@ -226,7 +229,7 @@
   "security": {
     "eyebrow": "Die Kurzfassung",
     "title": "Du behältst die Kontrolle.",
-    "lead": "Deine Arbeit bleibt verschlüsselt gespeichert.",
+    "lead": "Bei einer Anfrage verarbeiten Cognos in Deutschland und der gewählte Anbieter den sichtbaren Text. Du kannst ein Modell mit Standort Schweiz wählen. Gespeicherte Chats bleiben verschlüsselt in Europa.",
     "items": [
       {
         "title": "Verschlüsselt gespeichert",

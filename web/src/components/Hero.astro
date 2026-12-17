@@ -9,7 +9,8 @@ interface Props {
   lang: Lang;
 }
 const { t, lang } = Astro.props;
-const [before, after] = t('hero.question').split('lea@example.com');
+const [before, rest] = t('hero.question').split('lea@example.com');
+const [between, rate, after] = rest.split(/(15\s*%)/);
 ---
 
 <header class="hero" id="top">
@@ -48,7 +49,7 @@ const [before, after] = t('hero.question').split('lea@example.com');
       </div>
       <div class="work__body" aria-live="polite" aria-atomic="true">
         <div class="exchange__message exchange__message--user">
-          {before}<mark>lea@example.com</mark>{after}
+          {before}<mark>lea@example.com</mark>{between}<span data-rate>{rate}</span>{after}
         </div>
         <div data-only="saved">
           <strong>Cognos</strong>
@@ -57,7 +58,10 @@ const [before, after] = t('hero.question').split('lea@example.com');
           <p class="work__explain">{t('trust.storage')}</p>
         </div>
         <p data-only="draft" hidden>{t('hero.amount')}</p>
-        <p data-only="on" hidden>{t('hero.masked')}</p>
+        <div data-only="on" hidden>
+          <button class="work__rate" type="button" data-hide={t('hero.hideRate')} data-show={t('hero.showRate')}>{t('hero.hideRate')}</button>
+          <p data-rate-note data-visible={t('hero.masked')} data-hidden={t('hero.noRate')}>{t('hero.masked')}</p>
+        </div>
         <p data-only="off" hidden>{t('hero.visible')}</p>
         <p data-only="provider" class="work__explain" hidden>{t('trust.processing')} <a href={localizedPath(lang,'/trust')}>{t('checks.title')}</a></p>
       </div>
@@ -72,9 +76,19 @@ const [before, after] = t('hero.question').split('lea@example.com');
     const checkbox = demo.querySelector('input')!;
     const value = demo.querySelector('mark')!;
     const original = value.textContent;
+    const rate = demo.querySelector<HTMLElement>('[data-rate]')!;
+    const rateText = rate.textContent;
+    const toggle = demo.querySelector<HTMLButtonElement>('.work__rate')!;
+    const note = demo.querySelector<HTMLElement>('[data-rate-note]')!;
+    let hideRate = false;
     const choices = demo.querySelectorAll<HTMLButtonElement>('[data-view]');
     function select(view: string) {
       const masked = checkbox.checked && view === 'provider';
+      if (!checkbox.checked) hideRate = false;
+      rate.textContent = masked && hideRate ? '[[PII_CUSTOM_4MZ7P2]]' : rateText;
+      rate.classList.toggle('is-hidden', masked && hideRate);
+      toggle.textContent = (hideRate ? toggle.dataset.show : toggle.dataset.hide)!;
+      note.textContent = (hideRate ? note.dataset.hidden : note.dataset.visible)!;
       demo.toggleAttribute('data-codes', masked);
       demo.toggleAttribute('data-revealed', !masked);
       value.textContent = masked ? '[[PII_EMAIL_A8F2KD]]' : original;
@@ -85,6 +99,10 @@ const [before, after] = t('hero.question').split('lea@example.com');
       }
     }
     for (const button of choices) button.onclick = () => select(button.dataset.view!);
+    toggle.onclick = () => {
+      hideRate = !hideRate;
+      select('provider');
+    };
     checkbox.onchange = () => select('provider');
     demo.querySelector('label')!.hidden = false;
     demo.querySelector<HTMLElement>('.work__choices')!.hidden = false;
@@ -121,6 +139,20 @@ const [before, after] = t('hero.question').split('lea@example.com');
     .work__bird :global(.wing) { transition: transform var(--cog-dur-sheet) var(--ease); }
   }
   .work__choices:not([hidden]) { display: flex; flex-wrap: wrap; gap: var(--cog-space-050); }
+  .work__rate {
+    cursor: pointer;
+    color: var(--ink);
+    background: transparent;
+    font: inherit;
+    font-size: var(--cog-fs-body);
+    font-weight: var(--cog-fw-semibold);
+    border: var(--cog-border-width) solid currentColor;
+    border-radius: var(--cog-radius-sm);
+    padding: var(--cog-space-075) var(--cog-space-150);
+    min-height: var(--cog-space-500);
+  }
+  .work__rate:hover { background: var(--cog-shell-yellow); color: var(--cog-shell-ink); }
+  .is-hidden { font-family: var(--cog-font-mono); background: var(--cog-shell-yellow); color: var(--cog-shell-ink); }
   .work__choices button {
     font: inherit;
     font-size: var(--cog-fs-body);

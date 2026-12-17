@@ -78,21 +78,27 @@ test('phone options preserve the draft and leave attachments and preview in reac
   await box.fill(draft);
   const options = page.getByRole('button', { name: 'Message options' });
   await expect(options).toBeVisible({ timeout: 2500 });
-  await expect(options).toHaveText(/\S/);
+  await expect(options).toHaveText(/\S+.* · \S+/);
   await expect(page.getByText(/(Ctrl|⌘) \+ Enter to send/)).toBeHidden();
-  const selectedModel = (await options.innerText()).trim();
-  const row = await Promise.all(
-    [
+  const selectedModel = (await options.innerText()).split(' · ')[0].trim();
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    const row = [];
+    let right = 0;
+    for (const button of [
       options,
       page.getByTestId('attach-button').locator('button'),
       page.getByRole('button', { name: 'Review' }),
       page.getByRole('button', { name: 'Send', exact: true }),
-    ].map(async (button) => {
+    ]) {
       const rect = (await button.boundingBox())!;
-      return rect.y + rect.height / 2;
-    }),
-  );
-  expect(Math.max(...row) - Math.min(...row)).toBeLessThan(3);
+      expect(rect.x).toBeGreaterThanOrEqual(right);
+      right = rect.x + rect.width;
+      row.push(rect.y + rect.height / 2);
+    }
+    expect(right).toBeLessThanOrEqual(width);
+    expect(Math.max(...row) - Math.min(...row)).toBeLessThan(3);
+  }
   await options.click();
   const sheet = page.getByRole('dialog', { name: 'Message options' });
   await expect(

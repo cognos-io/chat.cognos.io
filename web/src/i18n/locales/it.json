@@ -24,12 +24,15 @@
     "draft": "La tua bozza",
     "provider": "Cosa vede l’IA",
     "saved": "La tua chat salvata",
-    "masked": "Il browser sostituisce l’indirizzo e-mail con un codice. Lo sconto e la durata restano visibili. Controlla se è sfuggito qualcosa.",
+    "masked": "L’email è nascosta, lo sconto è visibile. Nella chat seleziona il testo da nascondere.",
     "visible": "Cognos e il fornitore del modello ricevono la domanda completa. Le chat salvate restano cifrate.",
     "protect": "Nascondi l’e-mail all’IA",
     "amount": "L’IA può usare il 15%. Se preferisci, puoi togliere la cifra.",
     "example": "Esempio fittizio. Non viene inviato nulla.",
-    "ctaPrimary": "Crea il tuo account"
+    "ctaPrimary": "Crea il tuo account",
+    "hideRate": "Nascondi 15%",
+    "showRate": "Mostra 15%",
+    "noRate": "Entrambi i dati sono nascosti. L’IA può suggerire domande, ma non calcolare lo sconto."
   },
   "how": {
     "title": "Come funziona",
@@ -226,7 +229,7 @@
   "security": {
     "eyebrow": "In breve",
     "title": "Il controllo resta a te.",
-    "lead": "Il tuo lavoro viene salvato in forma cifrata.",
+    "lead": "Quando fai una domanda, Cognos in Germania e il fornitore scelto elaborano il testo visibile. Puoi scegliere un modello ospitato in Svizzera. Le chat salvate restano cifrate in Europa.",
     "items": [
       {
         "title": "Chat salvata e cifrata",
