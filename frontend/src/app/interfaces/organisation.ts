@@ -30,8 +30,10 @@ export interface DispatchPolicy {
   policy_routes?: string[] | null;
   policy_contract?: boolean;
   policy_review?: boolean;
+  policy_rules?: boolean;
 }
 export interface OrganisationRecord extends DispatchPolicy {
+  rule_envelope?: string;
   id: string;
   name: string;
   role: OrgRole;
@@ -50,6 +52,7 @@ export interface OrganisationRecord extends DispatchPolicy {
  */
 export interface OrgPolicyUpdateRequest extends DispatchPolicy {
   confirm_block?: boolean;
+  rule_boxes?: Record<string, string>;
   policy_privacy_tier?: OrgPrivacyTierCeiling;
   policy_retention_days?: number;
   policy_mfa_required?: boolean;

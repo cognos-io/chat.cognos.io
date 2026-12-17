@@ -7,7 +7,8 @@ export function applyPolicy(
 ): Model[] {
   if (!policy) return models;
   const rank = ['ch_only', 'eu', 'global'];
-  const governed = !!policy.policy_contract || policy.policy_routes != null;
+  const governed =
+    !!policy.policy_rules || !!policy.policy_contract || policy.policy_routes != null;
   return models.map((m) => {
     const allowed =
       m.isEligible &&
@@ -21,8 +22,10 @@ export function applyPolicy(
       supportsImageGeneration:
         m.supportsImageGeneration && !governed && !policy.policy_review,
       supportsWebSearch: m.supportsWebSearch && !governed,
-      supportsVision: m.supportsVision && !policy.policy_contract,
-      supportsFileInput: m.supportsFileInput && !policy.policy_contract,
+      supportsVision:
+        m.supportsVision && !policy.policy_contract && !policy.policy_rules,
+      supportsFileInput:
+        m.supportsFileInput && !policy.policy_contract && !policy.policy_rules,
     };
   });
 }

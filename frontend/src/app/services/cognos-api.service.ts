@@ -100,6 +100,7 @@ export interface CompleteAttachmentContext {
 }
 
 export interface CompleteRequest {
+  rulesRevision?: number;
   routeId?: string;
   confirmation?: string;
   reviewedNew?: boolean;
@@ -319,6 +320,7 @@ interface ApiModelsCatalogueResponse {
 }
 
 interface ApiCompleteRequest {
+  rules_revision?: number;
   route_id?: string;
   confirmation?: string;
   messages: CompletionMessageRequest[];
@@ -805,6 +807,7 @@ interface ApiPersonasListResponse {
 // silently surface as `undefined` in CompleteResponse and the UI would
 // degrade without a test failure to catch it.
 export const mapCompleteRequest = (request: CompleteRequest): ApiCompleteRequest => ({
+  rules_revision: request.rulesRevision,
   route_id: request.routeId,
   confirmation: request.confirmation,
   messages: request.messages,

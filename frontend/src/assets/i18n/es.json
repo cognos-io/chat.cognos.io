@@ -2306,6 +2306,17 @@
     "blocked": "Elige un modelo permitido o contacta con tu administrador. Recarga para ver los cambios.",
     "limits": "Las restricciones desactivan la búsqueda, las imágenes y los resúmenes automáticos. La protección contractual también excluye el contenido de archivos. Se almacenan por separado.",
     "help": "La confirmación no demuestra que se haya leído la solicitud. La revisión desactiva títulos y resúmenes automáticos. No puedes retirar texto enviado.",
-    "reload": "Recargar políticas"
+    "reload": "Recargar políticas",
+    "rules": "Valores sensibles",
+    "phrase": "Frases exactas, una por línea",
+    "prefix": "Prefijo y número de dígitos por línea, p. ej. WO- 6",
+    "amount": "Importes monetarios",
+    "percent": "Porcentajes",
+    "sample": "Solo prueba local",
+    "syntax": "Distingue mayúsculas, Unicode NFC. Hasta 100 reglas de 128 caracteres y de 1 a 16 dígitos. Salto de línea con \\\\n.",
+    "warning": "Los miembros pueden ver la lista. No incluyas secretos. Las cifras ocultas impiden los cálculos. Una aplicación modificada puede omitir la detección del navegador. Solo se admite texto extraído completo.",
+    "open": "Abrir reglas cifradas",
+    "invalid": "Comprueba si hay reglas vacías, repetidas o incorrectas.",
+    "renew": "Vuelve a guardar para dar acceso a los nuevos miembros. Todos necesitan un par de claves de cuenta."
   }
 }

@@ -235,12 +235,16 @@ describe('OrgPoliciesComponent', () => {
   it('warns before enabling the MFA requirement — it applies immediately', async () => {
     await render(makeOrg({ policy_mfa_required: false }));
 
-    expect(fixture.nativeElement.querySelector('cog-callout')).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('.org-policies__mfa cog-callout'),
+    ).toBeNull();
 
     component['mfa'].set(true);
     fixture.detectChanges();
 
-    const callout = fixture.nativeElement.querySelector('cog-callout');
+    const callout = fixture.nativeElement.querySelector(
+      '.org-policies__mfa cog-callout',
+    );
     expect(callout).not.toBeNull();
     expect(callout.textContent).toContain('as soon as you save');
   });
@@ -248,12 +252,16 @@ describe('OrgPoliciesComponent', () => {
   it('shows no warning when MFA is already required or being disabled', async () => {
     await render(makeOrg({ policy_mfa_required: true }));
 
-    expect(fixture.nativeElement.querySelector('cog-callout')).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('.org-policies__mfa cog-callout'),
+    ).toBeNull();
 
     component['mfa'].set(false);
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelector('cog-callout')).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('.org-policies__mfa cog-callout'),
+    ).toBeNull();
   });
 
   // ---- A11y ---------------------------------------------------------------------

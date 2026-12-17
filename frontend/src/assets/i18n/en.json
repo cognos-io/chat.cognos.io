@@ -2306,6 +2306,17 @@
     "blocked": "Choose an allowed model or contact your admin. Reload to check for policy changes.",
     "limits": "Route restrictions disable search, images and automatic summaries. Contract protection also excludes file context. File storage is separate.",
     "help": "Confirmation cannot prove someone read the request. Review stops automatic titles and summaries. You cannot recall text already sent.",
-    "reload": "Reload policies"
+    "reload": "Reload policies",
+    "rules": "Sensitive values",
+    "phrase": "Exact phrases, one per line",
+    "prefix": "Prefix and digit count per line, e.g. WO- 6",
+    "amount": "Currency amounts",
+    "percent": "Percentages",
+    "sample": "Local test only",
+    "syntax": "Case sensitive, Unicode NFC. Up to 100 rules, 128 characters each and 1–16 digits. Use \\\\n for a line break.",
+    "warning": "Members can inspect this list. Keep secrets out. Hidden figures cannot be used for calculations. Matching runs in the browser and a modified app can skip it. Only complete extracted text is supported.",
+    "open": "Open encrypted rules",
+    "invalid": "Check for empty, repeated or invalid rules.",
+    "renew": "Save again to give new members access. All members need an Account key pair."
   }
 }

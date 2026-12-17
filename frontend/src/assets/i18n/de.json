@@ -2306,6 +2306,17 @@
     "blocked": "Wähle ein erlaubtes Modell oder kontaktiere deinen Admin. Lade die Seite für neue Regeln neu.",
     "limits": "Routenregeln deaktivieren Suche, Bilder und automatische Zusammenfassungen. Vertragsschutz schliesst auch Dateiinhalte aus. Dateien werden separat gespeichert.",
     "help": "Eine Bestätigung belegt keine Lektüre. Die Prüfung stoppt automatische Titel und Zusammenfassungen. Gesendeter Text lässt sich nicht zurückholen.",
-    "reload": "Regeln neu laden"
+    "reload": "Regeln neu laden",
+    "rules": "Vertrauliche Werte",
+    "phrase": "Exakte Ausdrücke, einer pro Zeile",
+    "prefix": "Präfix und Ziffernzahl pro Zeile, z. B. WO- 6",
+    "amount": "Geldbeträge",
+    "percent": "Prozentwerte",
+    "sample": "Nur lokaler Test",
+    "syntax": "Gross- und Kleinschreibung beachten, Unicode NFC. Bis zu 100 Regeln mit je 128 Zeichen und 1–16 Ziffern. Zeilenumbruch mit \\\\n.",
+    "warning": "Mitglieder können die Liste lesen. Keine Geheimnisse eintragen. Mit verborgenen Zahlen sind keine Berechnungen möglich. Eine veränderte App kann die Browserprüfung umgehen. Nur vollständig extrahierter Text ist möglich.",
+    "open": "Verschlüsselte Regeln öffnen",
+    "invalid": "Prüfe leere, doppelte oder ungültige Regeln.",
+    "renew": "Erneut speichern, um neuen Mitgliedern Zugriff zu geben. Alle brauchen ein Kontoschlüsselpaar."
   }
 }

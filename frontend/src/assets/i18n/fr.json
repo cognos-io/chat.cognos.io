@@ -2306,6 +2306,17 @@
     "blocked": "Choisissez un modèle autorisé ou contactez votre administrateur. Rechargez pour vérifier les règles.",
     "limits": "Les restrictions désactivent la recherche, les images et les résumés automatiques. La protection contractuelle exclut aussi le contenu des fichiers. Leur stockage est distinct.",
     "help": "La confirmation ne prouve pas la lecture. La vérification désactive les titres et résumés automatiques. Un texte envoyé ne peut plus être rappelé.",
-    "reload": "Recharger les règles"
+    "reload": "Recharger les règles",
+    "rules": "Valeurs sensibles",
+    "phrase": "Expressions exactes, une par ligne",
+    "prefix": "Préfixe et nombre de chiffres par ligne, par ex. WO- 6",
+    "amount": "Montants",
+    "percent": "Pourcentages",
+    "sample": "Test local uniquement",
+    "syntax": "Casse respectée, Unicode NFC. Jusqu’à 100 règles de 128 caractères et 1 à 16 chiffres. Saut de ligne avec \\\\n.",
+    "warning": "Les membres peuvent consulter cette liste. Évitez les secrets. Les chiffres masqués empêchent les calculs. Une application modifiée peut contourner la détection dans le navigateur. Seul le texte extrait intégralement est accepté.",
+    "open": "Ouvrir les règles chiffrées",
+    "invalid": "Vérifiez les règles vides, en double ou incorrectes.",
+    "renew": "Enregistrez à nouveau pour les nouveaux membres. Chaque membre doit disposer de sa paire de clés de compte."
   }
 }

@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  Injector,
   computed,
   inject,
   input,
@@ -11,7 +12,10 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
+import { firstValueFrom } from 'rxjs';
+
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { Base64 } from 'js-base64';
 
 import {
   CognosButtonComponent,
@@ -30,8 +34,17 @@ import {
   OrgPrivacyTierCeiling,
   OrganisationRecord,
 } from '@app/interfaces/organisation';
+import {
+  Rules,
+  businessMatches,
+  openRules,
+  parseRules,
+  sealRules,
+} from '@app/redaction/business';
+import { AuthService } from '@app/services/auth.service';
 import { CognosApiService } from '@app/services/cognos-api.service';
 import { ErrorService } from '@app/services/error.service';
+import { VaultService } from '@app/services/vault.service';
 import { applyPolicy } from '@app/utils/policy';
 
 /** The selectable ceilings, in strictness order; '' means no ceiling. */
@@ -150,6 +163,85 @@ let nextMfaToggleId = 0;
           }
         </div></cog-card
       >
+      <cog-card [heading]="t('business.rules')">
+        <div class="team-card__fields">
+          @if (org().policy_rules && !opened()) {
+            <p>{{ t('business.locked') }}</p>
+            <cog-button type="button" (click)="openRules()">{{
+              t('business.open')
+            }}</cog-button>
+          } @else if (editable() || opened()) {
+            <p>{{ t('business.syntax') }}</p>
+            <cog-callout tone="warning">{{ t('business.warning') }}</cog-callout>
+            <label
+              >{{ t('business.phrase')
+              }}<textarea
+                #phrases
+                rows="3"
+                spellcheck="false"
+                autocomplete="off"
+                [disabled]="!editable()"
+                [value]="draft().phrases"
+                (input)="patch({ phrases: phrases.value })"
+              ></textarea>
+            </label>
+            <label
+              >{{ t('business.prefix')
+              }}<textarea
+                #prefixes
+                rows="2"
+                spellcheck="false"
+                autocomplete="off"
+                [disabled]="!editable()"
+                [value]="draft().prefixes"
+                (input)="patch({ prefixes: prefixes.value })"
+              ></textarea>
+            </label>
+            <label
+              ><input
+                type="checkbox"
+                [disabled]="!editable()"
+                [checked]="draft().amounts"
+                (change)="patch({ amounts: !draft().amounts })"
+              />
+              {{ t('business.amount') }}</label
+            >
+            <label
+              ><input
+                type="checkbox"
+                [disabled]="!editable()"
+                [checked]="draft().percentages"
+                (change)="patch({ percentages: !draft().percentages })"
+              />
+              {{ t('business.percent') }}</label
+            >
+            <label
+              >{{ t('business.sample')
+              }}<textarea
+                #example
+                rows="2"
+                spellcheck="false"
+                autocomplete="off"
+                [value]="sample()"
+                (input)="sample.set(example.value)"
+              ></textarea>
+            </label>
+            @if (parsed()) {
+              <output>{{ preview() }}</output>
+            } @else {
+              <p role="alert">{{ t('business.invalid') }}</p>
+            }
+            @if (editable() && org().policy_rules) {
+              <p>{{ t('business.renew') }}</p>
+            }
+          } @else {
+            <p>{{ t('team.policies.mfaNotRequired') }}</p>
+          }
+          @if (ruleError()) {
+            <p role="alert">{{ t('business.blocked') }}</p>
+          }
+        </div></cog-card
+      >
       @if (editable()) {
         <cog-card
           [heading]="t('team.policies.heading')"
@@ -240,6 +332,23 @@ let nextMfaToggleId = 0;
     </ng-container>
   `,
   styles: `
+    textarea,
+    output {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 100%;
+      background: var(--cog-surface);
+      color: var(--cog-text);
+      padding: var(--cog-space-100);
+      border-radius: var(--cog-radius-md);
+      font: inherit;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+    textarea:focus-visible {
+      outline: solid var(--cog-text);
+    }
     .destination {
       overflow-wrap: anywhere;
       padding: var(--cog-space-100);
@@ -396,6 +505,94 @@ export class OrgPoliciesComponent {
       rows.includes(id) ? rows.filter((x) => x !== id) : [...rows, id],
     );
   }
+  private readonly injector = inject(Injector);
+  protected readonly opened = linkedSignal(() => {
+    this.org();
+    return false;
+  });
+  protected readonly ruleError = linkedSignal(() => {
+    this.org();
+    return false;
+  });
+  protected readonly draft = linkedSignal(() => {
+    this.org();
+    return parseRules('', '', false, false);
+  });
+  protected readonly sample = linkedSignal(() => {
+    this.org();
+    return 'WO-123456 · CHF 420 · 15%';
+  });
+  protected patch(changes: Partial<Rules>) {
+    this.draft.update((d) => ({ ...d, ...changes }));
+  }
+  protected readonly parsed = computed(() => {
+    const r = this.draft();
+    try {
+      return parseRules(r.phrases, r.prefixes, r.amounts, r.percentages);
+    } catch {
+      return null;
+    }
+  });
+  protected readonly preview = computed(() => {
+    const r = this.parsed();
+    let text = this.sample().normalize('NFC');
+    if (r)
+      for (const m of businessMatches(text, r).reverse())
+        text = text.slice(0, m.start) + '[…]' + text.slice(m.end);
+    return text;
+  });
+  protected async openRules() {
+    const current = this.org();
+    try {
+      const org = await firstValueFrom(this._api.getOrg(current.id));
+      const user = this.injector.get(AuthService).user()?.['id'];
+      const pair = this.injector.get(VaultService).keyPair();
+      if (
+        !pair ||
+        !user ||
+        !org.rule_envelope ||
+        !org.policy_revision ||
+        org.policy_revision !== current.policy_revision ||
+        current !== this.org()
+      )
+        throw new Error();
+      this.draft.set(
+        openRules(
+          org.rule_envelope,
+          pair,
+          current.id,
+          String(user),
+          org.policy_revision,
+        ),
+      );
+      this.opened.set(true);
+      this.ruleError.set(false);
+    } catch {
+      this.ruleError.set(true);
+    }
+  }
+  private async boxes(org: OrganisationRecord, r: Rules) {
+    const pair = this.injector.get(VaultService).keyPair();
+    if (!pair) throw new Error();
+    const members = await firstValueFrom(this._api.listOrgMembers(org.id));
+    const boxes: Record<string, string> = {};
+    for (const member of members) {
+      const { public_key } = await firstValueFrom(
+        this._api.getUserPublicKey(member.user_id),
+      );
+      boxes[member.user_id] = sealRules(
+        r,
+        Base64.toUint8Array(public_key),
+        org.id,
+        member.user_id,
+        (org.policy_revision ?? 0) + 1,
+      );
+    }
+    const user = String(this.injector.get(AuthService).user()?.['id']);
+    openRules(boxes[user], pair, org.id, user, (org.policy_revision ?? 0) + 1);
+    if (this.injector.get(VaultService).keyPair() !== pair) throw new Error();
+    return boxes;
+  }
   protected readonly savePending = signal(false);
 
   /** Retention must be a whole number of days, 0 (= none) or more. */
@@ -432,12 +629,17 @@ export class OrgPoliciesComponent {
     const routes = this.allow() ? this.routes() : null;
     if (JSON.stringify(routes) !== JSON.stringify(org.policy_routes ?? null))
       changes.policy_routes = routes;
+    const r = this.parsed();
+    if (r && (this.opened() || r.phrases || r.prefixes || r.amounts || r.percentages))
+      changes.policy_rules = !!(r.phrases || r.prefixes || r.amounts || r.percentages);
     return changes;
   });
 
   protected canSave(): boolean {
     return (
       (!this.models().length || this.remaining() > 0 || this.confirmBlock()) &&
+      !!this.parsed() &&
+      (!this.org().policy_rules || this.opened()) &&
       this.retentionValid() &&
       Object.keys(this._changes()).length > 0
     );
@@ -478,15 +680,29 @@ export class OrgPoliciesComponent {
     }
   }
 
-  protected save(event?: Event): void {
+  protected async save(event?: Event) {
     event?.preventDefault();
     if (this.savePending() || !this.canSave()) {
       return;
     }
     this.savePending.set(true);
+    const org = this.org(),
+      changes = this._changes();
+    let boxes: Record<string, string> | undefined;
+    if (changes.policy_rules) {
+      try {
+        boxes = await this.boxes(org, this.parsed()!);
+        if (this.org() !== org || changes !== this._changes()) throw new Error();
+      } catch {
+        this.ruleError.set(true);
+        this.savePending.set(false);
+        return;
+      }
+    }
     this._api
       .updateOrgPolicies(this.org().id, {
-        ...this._changes(),
+        ...changes,
+        ...(boxes ? { rule_boxes: boxes } : {}),
         ...(this.org().policy_revision != null
           ? {
               policy_revision: this.org().policy_revision,

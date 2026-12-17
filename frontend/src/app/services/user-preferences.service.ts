@@ -309,10 +309,14 @@ export class UserPreferencesService {
       (state) =>
         this._setReviewEveryMessage.pipe(
           concatMap((reviewEveryMessage) =>
-            this.upsertUserPreferences(state().recordId, {
-              ...state(),
+            this.upsertUserPreferences(
+              state().recordId,
+              {
+                ...state(),
+                reviewEveryMessage,
+              },
               reviewEveryMessage,
-            }),
+            ),
           ),
         ),
       // Toggle personal memory (opt-in), local then remote
@@ -630,10 +634,11 @@ export class UserPreferencesService {
   private upsertUserPreferences(
     recordId: string | undefined,
     preferences: UserPreferencesData,
+    reviewChange?: boolean,
   ): Observable<Partial<UserPreferencesState>> {
     let request: Observable<UserPreferencesResponse>;
     if (recordId) {
-      request = this.updateUserPreferences(recordId, preferences);
+      request = this.updateUserPreferences(recordId, preferences, reviewChange);
     } else {
       request = this.saveUserPreferences(preferences);
     }
@@ -670,13 +675,14 @@ export class UserPreferencesService {
   private updateUserPreferences(
     recordId: string,
     preferences: UserPreferencesData,
+    reviewChange?: boolean,
   ): Observable<UserPreferencesResponse> {
     const encryptedData = this.encryptUserPreferencesData(preferences);
 
     return this._api
       .updateUserPreferences(recordId, {
         data: Base64.fromUint8Array(encryptedData),
-        require_review: preferences.reviewEveryMessage,
+        ...(reviewChange == null ? {} : { require_review: reviewChange }),
       })
       .pipe(
         catchError((error) => {

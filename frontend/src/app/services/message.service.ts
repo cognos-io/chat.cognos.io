@@ -71,6 +71,7 @@ import { parseOrgCompletionBillingRestriction } from '@app/utils/org-billing-res
 import { saveBlob } from '@app/utils/save-blob';
 import { parseBackendDate } from '@app/utils/timestamp';
 
+import { Rules, businessMatches, openRules } from '../redaction/business';
 import { Analytics, modelProp } from './analytics/analytics';
 import { AuthService } from './auth.service';
 import { BillingService } from './billing.service';
@@ -1051,7 +1052,12 @@ export class MessageService {
   );
   readonly reviewLocked = computed(() => {
     const p = this.organisationPolicy();
-    return !!p?.policy_review || !!p?.policy_contract || p?.policy_routes != null;
+    return (
+      !!p?.policy_rules ||
+      !!p?.policy_review ||
+      !!p?.policy_contract ||
+      p?.policy_routes != null
+    );
   });
   readonly reviewEveryMessage = computed(
     () => this.reviewLocked() || !!this._userPreferences.reviewEveryMessage?.(),
@@ -2991,8 +2997,61 @@ export class MessageService {
         : version.model;
     if (!model || !owner || (!raw.content.trim() && !raw.attachmentContexts?.length))
       throw new Error('Unavailable review');
+    let rules: Rules | undefined;
+    let rulesRevision: number | undefined;
+    const project = version.project
+      ? this._projectService.projects().find((p) => p.record.id === version.project)
+      : undefined;
+    if (version.project && !project) throw new Error('Project unavailable');
+    if (project?.record.organisation) {
+      const org = await firstValueFrom(this._api.getOrg(project.record.organisation));
+      if (
+        org.policy_revision !== this.organisationPolicy()?.policy_revision ||
+        org.id !== project.record.organisation
+      )
+        throw new Error('Policy changed');
+      if (org.policy_rules) {
+        const pair = this._vaultService.keyPair();
+        rulesRevision = org.policy_revision;
+        if (
+          !pair ||
+          !org.rule_envelope ||
+          !rulesRevision ||
+          !model.routeId ||
+          raw.imageGeneration ||
+          raw.webSearch
+        )
+          throw new Error('Policy unavailable');
+        rules = openRules(
+          org.rule_envelope,
+          pair,
+          org.id,
+          String(owner),
+          rulesRevision,
+        );
+      }
+    }
     const source = { kind: 'message' as const, id: raw.requestId };
     const input = { ...raw, content: raw.content.trim(), reviewed: undefined };
+    const mandatoryEntries: RedactionEntry[] = [];
+    const mask = (text: string) => {
+      if (!rules || !text) return text;
+      const normalized = text.normalize('NFC');
+      const matches = businessMatches(normalized, rules);
+      if (!matches.length) return text;
+      const result = this._redactionService.prepareRedaction(
+        id ?? null,
+        normalized,
+        matches,
+        source,
+        mandatoryEntries,
+      );
+      mandatoryEntries.push(...result.newEntries);
+      if (businessMatches(result.redactedText, rules).length)
+        throw new Error('Policy unresolved');
+      return result.redactedText;
+    };
+    input.content = mask(input.content);
     const request =
       action && action.kind !== 'edit' ? input : await this.redactRequest(input);
     if (draftOnly) {
@@ -3000,10 +3059,11 @@ export class MessageService {
       request.attachmentContexts = undefined;
       request.attachmentRedactionEntries = undefined;
     }
-    const entries = [...(request.redactionEntries ?? [])].filter(
+    const entries = [...mandatoryEntries, ...(request.redactionEntries ?? [])].filter(
       (e) => !draftOnly || !raw.attachmentRedactionEntries?.includes(e),
     );
     const protect = (text: string) => {
+      text = mask(text);
       if (!hidden.length || !text) return text;
       const candidates = resolveOverlaps(buildCustomCandidates(text, hidden));
       if (!candidates.length) return text;
@@ -3055,9 +3115,22 @@ export class MessageService {
             this.gatherHistoricalAttachmentContexts(request.attachmentIds ?? []),
           )
         : [];
-    const files = [...(request.attachmentContexts ?? []), ...historical].map((file) =>
-      file.textContext ? { ...file, textContext: protect(file.textContext) } : file,
-    );
+    const files = [...(request.attachmentContexts ?? []), ...historical].map((file) => {
+      if (
+        rules &&
+        (!file.textContext ||
+          file.contextTruncated ||
+          file.imageBase64 ||
+          file.fileBase64)
+      )
+        throw new Error('File unavailable');
+      return {
+        ...file,
+        displayName: mask(file.displayName),
+        fileName: file.fileName ? mask(file.fileName) : undefined,
+        textContext: file.textContext ? protect(file.textContext) : undefined,
+      };
+    });
     request.attachmentContexts = files.length ? files : undefined;
     const instructions =
       draftOnly || raw.imageGeneration
@@ -3074,6 +3147,7 @@ export class MessageService {
           instructions,
         );
     const payload: CompleteRequest = {
+      rulesRevision,
       routeId: model.routeId,
       parentMessageId: action
         ? action.original.parentMessageId
@@ -3089,6 +3163,16 @@ export class MessageService {
       attachmentIds: request.attachmentIds,
       attachmentContexts: request.attachmentContexts,
     };
+    if (rules) {
+      payload.systemPrompt = mask(payload.systemPrompt);
+      payload.messages = messages.map((m) => ({
+        ...m,
+        name: undefined,
+        content: mask(m.content),
+      }));
+      if (this._vaultService.keyPair() == null || version !== this.reviewVersion())
+        throw new Error('Policy unavailable');
+    }
     if (!raw.imageGeneration && model.routeId) {
       if (!id && !version.temporary) payload.reviewedNew = true;
       else {
@@ -3099,6 +3183,8 @@ export class MessageService {
             action?.kind === 'regenerate' && !version.temporary,
           ),
         );
+        if (rules && prepared.text.some((t) => businessMatches(t, rules).length))
+          throw new Error('Policy unresolved');
         if (!prepared.confirmation) throw new Error('Missing confirmation');
         payload.confirmation = prepared.confirmation;
         payload.previewText = prepared.text;
