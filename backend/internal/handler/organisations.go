@@ -125,26 +125,31 @@ func OrganisationsGet(app core.App) func(e *core.RequestEvent) error {
 
 func OrganisationsUpdate(app core.App) func(e *core.RequestEvent) error {
 	return func(e *core.RequestEvent) error {
-		org, role, err := memberOrganisationOr404(app, e)
+		var response organisationResponse
+		// Saving a record loaded before a concurrent policy edit can restore the old policy.
+		err := app.RunInTransaction(func(tx core.App) error {
+			org, role, err := memberOrganisationOr404(tx, e)
+			if err != nil {
+				return err
+			}
+			if !role.CanManage() {
+				return apis.NewForbiddenError("Only organisation owners and admins can update the organisation", nil)
+			}
+			name, err := organisationNameFromBody(e)
+			if err != nil {
+				return err
+			}
+			renamed, err := organisations.NewPocketBaseRepo(tx).Rename(org.ID, name)
+			if err != nil {
+				return organisationWriteError("Failed to update organisation", err)
+			}
+			response = organisationToResponse(renamed, role)
+			return nil
+		})
 		if err != nil {
 			return err
 		}
-		if !role.CanManage() {
-			return apis.NewForbiddenError("Only organisation owners and admins can update the organisation", nil)
-		}
-
-		name, err := organisationNameFromBody(e)
-		if err != nil {
-			return err
-		}
-
-		repo := organisations.NewPocketBaseRepo(app)
-		renamed, err := repo.Rename(org.ID, name)
-		if err != nil {
-			return organisationWriteError("Failed to update organisation", err)
-		}
-
-		return e.JSON(http.StatusOK, organisationToResponse(renamed, role))
+		return e.JSON(http.StatusOK, response)
 	}
 }
 

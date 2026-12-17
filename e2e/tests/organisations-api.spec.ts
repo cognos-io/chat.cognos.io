@@ -1053,3 +1053,85 @@ test('policy publication is revision checked and blocks even non-persisting send
     await outsider.api.dispose();
   }
 });
+
+test('rule access is limited to the active roster and ends on removal, including reinvites', async () => {
+  test.setTimeout(180000);
+  const a = await provisionApiUser(),
+    b = await provisionApiUser();
+  try {
+    const create = async (name: string) =>
+      (await (await a.api.post('/api/v1/orgs', { data: { name } })).json()).id;
+    const id = await create('Workshop A');
+    const other = await create('Workshop B');
+    const path = '/api/v1/orgs/' + id;
+    const join = async (role: string) => {
+      const { token } = await (
+        await a.api.post(path + '/invites', { data: { role } })
+      ).json();
+      expect(
+        (await b.api.post('/api/v1/org-invites/accept', { data: { token } })).status(),
+      ).toBe(200);
+    };
+    await upsertOrgBilling(id, { planType: 'business', seats: 3 });
+    await join('member');
+    const mine = sealedFixture('key'),
+      theirs = sealedFixture('key');
+    const data = {
+      policy_revision: 0,
+      policy_rules: true,
+      rule_boxes: { [a.userId]: mine, [b.userId]: theirs },
+    };
+    const publish = path + '/policies';
+    expect((await b.api.patch(publish, { data })).status()).toBe(403);
+    expect(
+      (
+        await a.api.patch(publish, {
+          data: { ...data, rule_boxes: { [a.userId]: mine } },
+        })
+      ).status(),
+    ).toBe(400);
+    expect((await a.api.patch(publish, { data })).status()).toBe(200);
+    expect(
+      (await a.api.patch(publish, { data: { policy_review: false } })).status(),
+    ).toBe(409);
+    expect(
+      (
+        await a.api.patch('/api/collections/organisations/records/' + id, {
+          data: { policy_revision: 0, dispatch_policy: '' },
+        })
+      ).ok(),
+    ).toBe(false);
+    expect(await (await a.api.get(path)).json()).toMatchObject({
+      rule_envelope: mine,
+      policy_revision: 1,
+    });
+    expect(await (await b.api.get(path)).json()).toMatchObject({
+      rule_envelope: theirs,
+      policy_revision: 1,
+    });
+    expect(await (await b.api.get('/api/v1/orgs')).text()).not.toContain(theirs);
+    expect((await b.api.get('/api/v1/orgs/' + other)).status()).toBe(404);
+    expect((await a.api.delete(path + '/members/' + b.userId)).status()).toBe(200);
+    expect((await b.api.get(path)).status()).toBe(404);
+    await join('member');
+    expect((await (await b.api.get(path)).json()).rule_envelope).toBeFalsy();
+    expect(
+      (
+        await a.api.patch(publish, {
+          data: {
+            ...data,
+            policy_revision: 1,
+            rule_boxes: {
+              [a.userId]: sealedFixture('key'),
+              [b.userId]: sealedFixture('key'),
+            },
+          },
+        })
+      ).status(),
+    ).toBe(200);
+    expect((await (await b.api.get(path)).json()).policy_revision).toBe(2);
+  } finally {
+    await a.api.dispose();
+    await b.api.dispose();
+  }
+});
