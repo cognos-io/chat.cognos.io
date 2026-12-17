@@ -5,6 +5,15 @@ name: account-preferences
 
 # Account Preferences
 
+## Review before sending
+
+The encrypted preference includes the Account's choice. The API also keeps
+a server-readable `require_review` flag so that an old client cannot bypass
+the gate once enabled. On unlock the app synchronises an earlier encrypted
+opt-in if the stored bytes still match. Until that first successful sync the
+server cannot infer an old encrypted preference. Turning off the Account
+setting never releases an Organisation requirement.
+
 Account preferences are the cross-device defaults that make Cognos feel like the
 same workspace after sign-in on another device.
 

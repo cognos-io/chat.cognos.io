@@ -5,6 +5,15 @@ name: attachment-processing
 
 # Attachment Processing & Library
 
+## Organisation restrictions
+
+File storage is separate from using a file in a request. Contract-only text
+excludes both attachment references and file context. When sensitive rules
+apply, the browser needs complete extracted text. It checks that text and
+the display name before preview. Raw files, photos and truncated extracts
+cannot replace a complete extraction. Remove an unsupported file or choose
+Just this draft. A personal detection opt-out cannot disable mandatory rules.
+
 Account holders can attach supported files to a Conversation. The browser processes,
 redacts and encrypts those files **before upload**, then stores them in the Account
 holder's **Library** - an Account-scoped collection of files that can be reused

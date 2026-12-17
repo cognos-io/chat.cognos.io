@@ -676,6 +676,31 @@ This model is designed to protect against:
 - accidental internal access to stored chat history
 - server-side compromise that does not also obtain the user's Account Key
 
+## Business privacy policies
+
+A Provider processes the outgoing request in readable form. Encryption of
+saved Messages protects a different boundary. The API can also see the text
+submitted for Review. Do not capture request bodies, confirmations or rule
+envelopes in logs or analytics. Audit exports identify the actor, action,
+time and Organisation with its revision. They contain no matches.
+
+Each preview uses a random key returned to the authenticated client over TLS.
+The database holds a keyed tag over the request, final gateway input and
+authorisation scope with a two-minute expiry. An atomic delete consumes it.
+A fresh key makes repeated previews unlinkable by tag. Possession of the
+key and access to the same scope can authorise that one request. This cannot
+establish that a human saw or understood the screen.
+
+The app seals rules separately to current Members. It trusts the Account key
+directory, the served app and server authorisation. The server validates the
+roster and envelope format. The recipient authenticates the bound purpose
+and contents. The server cannot compare encrypted copies for equality or
+verify that every match was hidden. A Member can inspect their list. Never
+store secrets in it. Removal cannot erase information already received.
+Manual copying, exports, public links and previously sent Messages remain
+outside the detector. Administrative permissions grant no decryption rights
+over colleagues' work. See the [key lifecycle](product/business-privacy-verification.md).
+
 ## 19. Related implementation areas
 
 Primary implementation areas:

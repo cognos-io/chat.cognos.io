@@ -5,6 +5,15 @@ name: message-encryption
 
 # Message Encryption
 
+## Business rule envelopes
+
+Each publication encrypts a fresh copy for every active Account public key
+using the existing CGH1 sealed box. The authenticated purpose includes the
+Organisation, recipient Account and next revision. Only a current Member
+can retrieve their copy. A new device uses the recovered Account key pair.
+Missing or unauthenticated rules block the app from sending. No Conversation
+key is included. See the [trust boundaries](../security-model.md#business-privacy-policies).
+
 When an Account holder sends a Message in a saved Conversation, the backend
 encrypts each Message with **hybrid HPKE** for the Conversation's current public key.
 An authorised reader opens it in the browser with the corresponding Conversation key.

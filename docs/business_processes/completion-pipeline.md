@@ -1,9 +1,29 @@
 ---
-description: End-to-end shape of a chat completion — auth, access, billing gate, persist, gateway, persist, ledger, analytics
+description: End-to-end shape of a chat completion - auth, access, billing gate, persist, gateway, persist, ledger, analytics
 name: completion-pipeline
 ---
 
 # Completion Pipeline
+
+## Review and dispatch
+
+The same POST with `?preview=1` runs the access and cost checks and prepares
+the gateway request. It returns the assembled text and a confirmation valid
+for 120 seconds. It releases any reservation and creates no Message or Usage.
+Changing the scope, route or draft requires a fresh preview. Confirmation
+consumes the matching database row once, including across API instances.
+
+The Account or Organisation can require Review. The app also reviews approved
+route lists, contract restrictions and protected values. The API requires
+Review when sending history under a route restriction. Just this draft omits
+history, memory, Project instructions and files for this reply. Assistant
+instructions still apply. Closing Review leaves the draft in the composer.
+
+Before handing off a request the API checks the scope and revision again.
+This covers streaming, retries, edits and regeneration. A Project title uses
+its own Conversation route even without persistence. Mandatory Review suppresses
+automatic titles and summaries. A stale tab must reload and review again.
+See [verification and limitations](../product/business-privacy-verification.md).
 
 `POST /api/v1/completions` (free) and
 `POST /api/v1/conversations/{id}/complete` (persisting) run the same
@@ -59,7 +79,7 @@ Three invariants the handler holds across that flow:
    returning `503` so the Conversation never carries an unanswered prompt.
 3. **Best-effort billing + analytics.** Ledger and analytics writes happen
    after the success response is computed; failures are logged but do not
-   fail the request — the Account holder has already received the answer they
+   fail the request - the Account holder has already received the answer they
    paid for, and re-running cost arithmetic from existing artefacts is possible.
 
 ## Attachments
@@ -68,13 +88,13 @@ When a completion references library files (`attachment_ids` /
 `attachment_contexts`), the handler:
 
 - **verifies the caller _owns_ each referenced file** (`user_attachments.owner ==
-  caller`) before the gateway call — a pre-provider authorisation gate alongside
+  caller`) before the gateway call - a pre-provider authorisation gate alongside
   the participant and billing checks; a foreign id is `400` with zero provider cost;
 - wraps the (already client-redacted) attachment text as **untrusted** content,
   appends it to the user turn, and counts it in the billing-gate token estimate so
   large attachments can't bypass the gate;
 - on the persisting path, embeds `user_upload` references inside the **encrypted**
-  user message and records an `attachment_usages` row per `(file, message)` — it
+  user message and records an `attachment_usages` row per `(file, message)` - it
   never persists the plaintext attachment context;
 - re-sends context for attachments referenced earlier in the thread (excluding any
   folded into a compaction summary) so a stateless model keeps seeing them.
