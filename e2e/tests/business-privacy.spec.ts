@@ -28,6 +28,7 @@ test('publish rules locally and review protected Project text on a phone', async
     );
     await page.goto('/account/team');
     await page.getByRole('button', { name: 'Policies', exact: true }).click();
+    await expect(page.getByLabel('Only approved routes')).not.toBeChecked();
     await page.getByLabel('Exact phrases, one per line').fill('Fictional Orchard');
     await page.getByLabel(/Prefix and digit count/).fill('WO- 6');
     await page
@@ -36,6 +37,7 @@ test('publish rules locally and review protected Project text on a phone', async
     await expect(page.locator('app-org-policies output')).toHaveText(
       '[…] […] PreviewSentinel',
     );
+    await expect(page.getByRole('button', { name: 'Save policies' })).toBeEnabled();
     const patch = page.waitForRequest(
       (r) => r.url().endsWith('/policies') && r.method() === 'PATCH',
     );

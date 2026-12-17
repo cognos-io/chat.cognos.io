@@ -31,14 +31,18 @@ import (
 // roles) - never message content, titles, or memory.
 
 type organisationResponse struct {
-	RuleEnvelope string `json:"rule_envelope,omitempty"`
-	organisations.Policy
-	ID         string `json:"id"`
-	Name       string `json:"name"`
-	Owner      string `json:"owner"`
-	CallerRole string `json:"caller_role,omitempty"`
-	Created    string `json:"created"`
-	Updated    string `json:"updated"`
+	RuleEnvelope string    `json:"rule_envelope,omitempty"`
+	Revision     int       `json:"policy_revision"`
+	Routes       *[]string `json:"policy_routes"`
+	Contract     bool      `json:"policy_contract"`
+	Review       bool      `json:"policy_review"`
+	Rules        bool      `json:"policy_rules"`
+	ID           string    `json:"id"`
+	Name         string    `json:"name"`
+	Owner        string    `json:"owner"`
+	CallerRole   string    `json:"caller_role,omitempty"`
+	Created      string    `json:"created"`
+	Updated      string    `json:"updated"`
 	// Policy fields are readable by every member; writable via
 	// PATCH /orgs/{id}/policies by owners/admins only.
 	PolicyPrivacyTier   string `json:"policy_privacy_tier"`
@@ -602,6 +606,12 @@ func organisationToResponse(
 	org organisations.Organisation,
 	callerRole organisations.Role,
 ) organisationResponse {
+	// PocketBase encodes nil slices as []. A nil pointer keeps inherited
+	// eligibility distinct from an explicit empty allowlist.
+	var routes *[]string
+	if org.Routes != nil {
+		routes = &org.Routes
+	}
 	return organisationResponse{
 		ID:         org.ID,
 		Name:       org.Name,
@@ -609,7 +619,8 @@ func organisationToResponse(
 		CallerRole: string(callerRole),
 		Created:    org.Created,
 		Updated:    org.Updated,
-		Policy:     org.Policy, PolicyPrivacyTier: org.PolicyPrivacyTier,
+		Revision:   org.Revision, Routes: routes, Contract: org.Contract, Review: org.Review, Rules: org.Rules,
+		PolicyPrivacyTier:   org.PolicyPrivacyTier,
 		PolicyRetentionDays: org.PolicyRetentionDays,
 		PolicyMFARequired:   org.PolicyMFARequired,
 	}
