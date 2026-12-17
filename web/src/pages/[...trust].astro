@@ -36,7 +36,14 @@ const tabs=comparison?Object.entries(comparisons).map(([id,label])=>({
       {levels && <dl class="evidence">
         {levels.map(({label,description})=><div><dt>{label}</dt><dd>{description}</dd></div>)}
       </dl>}
-      {path==='/trust' && i===0 && <ProviderChecks t={t} lang={lang} />}
+      {path==='/trust' && i===0 && <>
+        <details class="file-scope">
+          <summary>{t('checks.fileHeading')}</summary>
+          <p>{t('checks.fileScope')}</p>
+          <p>{t('checks.queryScope')}</p>
+        </details>
+        <ProviderChecks t={t} lang={lang} />
+      </>}
       {links && <p class="sources">{Object.entries(links).map(([label,href])=>(
         <a href={href}>{label} <Icon name="ArrowUpRight" size={15}/></a>
       ))}</p>}
@@ -52,6 +59,9 @@ const tabs=comparison?Object.entries(comparisons).map(([id,label])=>({
   {!notice && <a class="btn btn-primary" href={signUpUrl('cta_individuals')} data-track="cta_click" data-track-location="cta_individuals" data-track-target="signup">{t('hero.ctaPrimary')} <Icon name="ArrowRight" size={16}/></a>}
 </TextPage>
 <style>
+  .file-scope { margin-block: var(--cog-space-150); }
+  .file-scope summary { cursor: pointer; font-weight: var(--cog-fw-semibold); padding-block: var(--cog-space-100); }
+  .file-scope summary:focus-visible { outline: var(--cog-space-025) solid currentColor; outline-offset: var(--cog-space-025); }
   section {scroll-margin-block-start:var(--cog-space-1000, 6rem)}
   .evidence div { border-top:var(--cog-border-width) solid var(--cog-border); padding-block:var(--cog-space-150); }
   .evidence dt { font-weight:var(--cog-fw-semibold); }

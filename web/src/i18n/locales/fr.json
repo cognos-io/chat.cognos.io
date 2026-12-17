@@ -24,7 +24,7 @@
     "draft": "Votre brouillon",
     "provider": "Ce que voit l’IA",
     "saved": "Votre conversation enregistrée",
-    "masked": "L’adresse e-mail est masquée. Dans le chat, sélectionnez tout autre texte à masquer.",
+    "masked": "L’IA peut calculer le prix, soit 20,4 mois au tarif plein. Dans le chat, sélectionnez le texte à masquer.",
     "visible": "Cognos et le fournisseur du modèle reçoivent la question complète. Les conversations enregistrées restent chiffrées.",
     "protect": "Masquer l’adresse e-mail pour l’IA",
     "amount": "L’IA peut utiliser les 15 %. Vous pouvez retirer ce chiffre avant l’envoi.",
@@ -34,7 +34,8 @@
     "showRate": "Afficher 15 %",
     "noRate": "Les deux éléments sont masqués. L’IA peut suggérer des questions mais ne peut pas calculer la remise.",
     "trial": "Sans carte bancaire. Confirmez votre e-mail pour obtenir le crédit d’essai.",
-    "scope": "Cognos et le prestataire traitent le texte visible, parfois aussi les messages précédents. Lors de la vérification, choisissez « Brouillon seul » pour les exclure de cette réponse."
+    "scope": "Cognos et le prestataire traitent le texte visible, parfois aussi les messages précédents. Lors de la vérification, choisissez « Brouillon seul » pour les exclure de cette réponse.",
+    "temporary": "Le chat temporaire ne figure pas dans l’historique. Les règles de traitement restent les mêmes."
   },
   "how": {
     "title": "Comment ça marche",
@@ -4523,9 +4524,9 @@
     "limit": "Ces contrôles portent sur les réglages du texte et ne prouvent pas la suppression. Les outils, fichiers et images ont leurs propres règles.",
     "caution": "Pour un travail confidentiel, retirez les informations sensibles ou choisissez un modèle dont les vérifications sont complètes.",
     "direct": "Fournisseur direct · voir ses conditions ci-dessous",
-    "lead": "Les discussions enregistrées sont chiffrées. Pour répondre, Cognos et les services choisis traitent le texte visible. Vérifiez qui le reçoit et ce que ces services déclarent conserver.",
+    "lead": "Les chats enregistrés sont chiffrés. Cognos traite les demandes en Allemagne, même pour un modèle hébergé en Suisse. Vérifiez qui d’autre reçoit le texte visible.",
     "routes": "Vérifier un modèle",
-    "guide": "Choisissez un modèle pour savoir qui traite vos textes. Nous recueillons les confirmations des fournisseurs et indiquons ce que nous pouvons vérifier pour chacun.",
+    "guide": "Choisissez un modèle pour vérifier les conditions de conservation du texte et des réponses.",
     "fail": "Contrôles indisponibles. Ces réglages restent à confirmer.",
     "loading": "Vérification des réglages…",
     "method": "Nos vérifications",
@@ -4538,7 +4539,10 @@
     "loggingOn": "Activée",
     "retentionOn": "Contenu conservé",
     "trainingOn": "Autorisé",
-    "scope": "Pour le titre, le modèle peut recevoir à nouveau le premier message. Pour un résumé, il peut recevoir des messages précédents. Le modèle choisi à ce moment-là traite ces demandes."
+    "scope": "Pour le titre, le modèle peut recevoir à nouveau le premier message. Pour un résumé, il peut recevoir des messages précédents. Le modèle choisi à ce moment-là traite ces demandes.",
+    "fileHeading": "Fichiers et recherche web",
+    "fileScope": "Si le masquage est activé, vérifiez le texte extrait qui remplace le PDF. Pour les scans sans texte, votre navigateur tente une reconnaissance en anglais. Vérifiez le résultat. Sans masquage, le modèle peut recevoir le PDF original. Recadrez les photos pour retirer les données sensibles.",
+    "queryScope": "La recherche web est désactivée par défaut. Si vous l’activez, un moteur de recherche peut conserver une requête tirée de la conversation. Ouvrez un nouveau chat avec des informations publiques uniquement."
   },
   "processing": {
     "chain": "Qui traite votre texte",

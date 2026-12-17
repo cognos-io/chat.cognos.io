@@ -24,7 +24,7 @@
     "draft": "Dein Entwurf",
     "provider": "Was die KI sieht",
     "saved": "Dein gespeicherter Chat",
-    "masked": "Die E-Mail-Adresse ist verborgen. Markiere im Chat weitere Angaben zum Verbergen.",
+    "masked": "Die KI kann den Preis berechnen. Das entspricht 20,4 Monaten zum vollen Preis. Markiere im Chat weiteren Text zum Verbergen.",
     "visible": "Die ganze Frage geht an Cognos und den Modellanbieter. Gespeicherte Chats bleiben verschlüsselt.",
     "protect": "E-Mail-Adresse vor der KI verbergen",
     "amount": "Die KI kann die 15 % verwenden. Du kannst die Zahl vorher entfernen.",
@@ -34,7 +34,8 @@
     "showRate": "15 % zeigen",
     "noRate": "Beides ist verborgen. Die KI kann Fragen vorschlagen, aber den Rabatt nicht berechnen.",
     "trial": "Keine Karte nötig. Bestätige deine E-Mail für das Testguthaben.",
-    "scope": "Cognos und der Anbieter verarbeiten sichtbaren Text, auch frühere Nachrichten. Wähle bei der Prüfung «Nur dieser Entwurf», um sie für diese Antwort wegzulassen."
+    "scope": "Cognos und der Anbieter verarbeiten sichtbaren Text, auch frühere Nachrichten. Wähle bei der Prüfung «Nur dieser Entwurf», um sie für diese Antwort wegzulassen.",
+    "temporary": "Im temporären Chat bleibt die Unterhaltung aus dem Verlauf. Die Verarbeitung bleibt gleich."
   },
   "how": {
     "title": "So funktioniert's",
@@ -4520,9 +4521,9 @@
     "limit": "Wir prüfen nur die Einstellungen für Text. Eine Löschung lässt sich so nicht belegen. Für Tools, Dateien und Bilder gelten eigene Regeln.",
     "caution": "Entferne für vertrauliche Aufgaben sensible Angaben oder wähle ein vollständig geprüftes Modell.",
     "direct": "Direkter Anbieter · siehe Bedingungen unten",
-    "lead": "Gespeicherte Chats sind verschlüsselt. Für die Antwort verarbeiten Cognos und die gewählten Dienste den sichtbaren Text. Prüfe, wer ihn erhält und was laut Anbieter gespeichert wird.",
+    "lead": "Gespeicherte Chats sind verschlüsselt. Cognos verarbeitet Anfragen in Deutschland, auch wenn du ein Modell mit Standort Schweiz wählst. Prüfe, wer den sichtbaren Text sonst noch erhält.",
     "routes": "Modell prüfen",
-    "guide": "Wähle ein Modell und sieh nach, wer deine Texte verarbeitet. Wir holen Bestätigungen ein und zeigen dir, was wir für die beteiligten Anbieter belegen können.",
+    "guide": "Wähle ein Modell und prüfe die Aufbewahrung von Text und Antworten.",
     "fail": "Aktuelle Prüfung nicht verfügbar. Die Einstellungen sind unbestätigt.",
     "loading": "Modelleinstellungen werden geprüft…",
     "method": "So prüfen wir",
@@ -4535,7 +4536,10 @@
     "loggingOn": "Ein",
     "retentionOn": "Inhalte gespeichert",
     "trainingOn": "Zulässig",
-    "scope": "Für einen Titel kann das gewählte Modell die erste Nachricht erneut erhalten, für eine Zusammenfassung frühere Nachrichten. Es gilt jeweils die aktuelle Modellwahl."
+    "scope": "Für einen Titel kann das gewählte Modell die erste Nachricht erneut erhalten, für eine Zusammenfassung frühere Nachrichten. Es gilt jeweils die aktuelle Modellwahl.",
+    "fileHeading": "Dateien und Websuche",
+    "fileScope": "Bei aktiver Schwärzung zeigt die Vorschau den extrahierten Text, der statt der PDF-Datei gesendet wird. Bei Scans ohne Text versucht dein Browser eine englische Texterkennung. Prüfe das Ergebnis. Ohne Schwärzung kann das Original-PDF ans Modell gehen. Schneide sensible Details vorab aus Fotos aus.",
+    "queryScope": "Die Websuche ist zuerst aus. Aktivierst du sie, kann ein Suchanbieter eine Anfrage aus dem Gespräch speichern. Beginne dafür einen neuen Chat nur mit öffentlichen Fakten."
   },
   "processing": {
     "chain": "Wer deinen Text verarbeitet",
