@@ -1,6 +1,7 @@
 # Cognos UX evaluation
 
-[SME launch protocol and 50 variants](sme.md) ·
+[SME launch protocol and 50 variants](sme.md) · [SME results](runs/sme-01/README.md) ·
+[SME scores](runs/sme-01/scores.md) ·
 [Baseline 01](runs/2026-12-17/README.md) · [Five rounds](runs/2026-12-17/hill-climb/README.md) ·
 [Score history](runs/2026-12-17/hill-climb/scores.md) ·
 [Seven profiles and 35 variants](profiles.md) · [Scoring and ranking](scorecard.md) ·
@@ -9,7 +10,34 @@
 Use this directory to compare like for like. Never feed the previous findings into a new
 participant. Run from the repository root. The report is local and makes no network requests.
 
-## Read or rebuild a report
+## Rebuild the SME comparison
+
+Run the following commands from the repository root. Omit the HTML path to print only the
+tables. Replace 5 with an earlier round to stop there.
+
+```sh
+node --test docs/ux-evaluation/kit/score.test.mjs
+node docs/ux-evaluation/kit/sme.mjs 5 /tmp/Cognos-SME-review.html
+```
+
+Use the same setup below, adding `sme` after `"$UX"` in **both** calls to `session.mjs`.
+Expect 50 participant records and five panel reports. For the screenshot gallery, copy
+the fixed desktop and phone PNG files to `Cognos-SME/<round>/` beside the HTML. Keep
+the screenshots out of source control. The scores and quotes work without them. Follow
+the [SME method](sme.md) when choosing a candidate.
+
+To reproduce supplementary screens, set `UX_EXTRAS=1` in the Playwright environment for
+rounds 1 to 5. Add `UX_ESTIMATE=1` for round 5. These capture the attachment chooser
+and expanded estimate for the gallery. The app diagnostic uses the same screens every
+round. Participants may explore the public plans page during their unaided task.
+
+Each round file contains one line of metadata followed by 50 participant records and
+five panel reports from the collected responses. Keep each record on a separate JSON
+line. Record the revision, title, note and any answer reviews in the metadata. Record
+harness faults by participant ID and zero-based trail index. Never remove genuine wrong
+turns. The builder checks profile identity and recomputes selection from the raw ratings.
+
+## Read or rebuild the original report
 
 ```sh
 node --test docs/ux-evaluation/kit/score.test.mjs

@@ -20,6 +20,12 @@ test('local evaluation evidence',async({browser,request})=>{
  const box=composer(page);
  const btn=(name:string)=>page.getByRole('button',{name,exact:true});
  await box.waitFor();await expect(btn('Send')).toBeVisible();await delay(550);await shot('start');
+ if(process.env.UX_EXTRAS==='1'){
+  await btn('Attach file').click();
+  await page.getByRole('dialog',{name:'Attach file'}).waitFor();
+  await shot('attach');
+  await page.keyboard.press('Escape');
+ }
  await box.fill('Ask lea@example.com to call +44 7700 900123 about the £420 invoice.');
  await expect(page.locator('form mark')).toHaveCount(2);
  await shot('draft');
@@ -42,6 +48,13 @@ test('local evaluation evidence',async({browser,request})=>{
  await btn('Sent message info').first().click();
  await expect(page.getByRole('dialog',{name:'Sent message info'})).toContainText('£420');await shot('info');
  await page.keyboard.press('Escape');await page.goto('/pricing');await page.getByRole('heading',{name:'Pro',exact:true}).waitFor();await shot('plans');
+ if(process.env.UX_ESTIMATE==='1'){
+  const estimate=page.getByText('How much work is included?',{exact:true});
+  await estimate.click();
+  await page.getByLabel('Business seats').fill('4');
+  await estimate.evaluate(el=>el.scrollIntoView({block:'center'}));
+  await shot('estimate');
+ }
  await page.close();
  }
  const sessions=new Map<string,Page>();

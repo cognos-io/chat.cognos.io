@@ -154,6 +154,11 @@
     thead {
       font-size: 0.87rem;
     }
+    #conditions td:last-child {
+      white-space: normal;
+      min-width: 16rem;
+      text-align: left;
+    }
     .hit {
       background: #d9efd9;
       color: #133f2a;
@@ -192,13 +197,17 @@
       gap: 14px;
       margin: 16px 0;
     }
+    .gallery a:only-child {
+      grid-column: 1 / -1;
+      max-width: 390px;
+    }
     img {
       display: block;
       width: 100%;
       border: 1px solid var(--line);
       border-radius: 7px;
     }
-    label {
+    label:not([hidden]) {
       font-weight: 600;
       display: grid;
       gap: 4px;
@@ -247,7 +256,7 @@
       ><a href="#records">Evidence</a>
     </nav>
   </header>
-  <h1>Five iterations. <br />What changed for real work?</h1>
+  <h1 id="study">Five iterations. <br />What changed for real work?</h1>
   <p>
     175 fresh simulated journeys, plus 25 independent design critiques. Matched to the
     original 35 variants. English, local build and synthetic work.
@@ -258,11 +267,18 @@
     preserved here for comparison.
   </p>
   <section>
+    <label id="weighting" hidden
+      >Audience<select id="audience">
+        <option value="launch">SME launch weights</option>
+        <option value="all">All 50 equally</option>
+        <option value="original">Original 35 equally</option>
+      </select></label
+    >
     <div id="overview"></div>
     <div id="history" class="scroll" tabindex="0"></div>
     <small
-      >Experience is weighted. Trust, registration motivation and purchase or advocacy
-      are separate ratings. No percentage estimates conversion.</small
+      >Experience includes registration motivation. Trust and purchase or advocacy are
+      separate ratings. No percentage estimates conversion.</small
     >
   </section>
   <section id="profiles">
@@ -276,7 +292,7 @@
     <div class="scroll" id="ranges" tabindex="0"></div>
     <p>
       Each profile has five variants. Thresholds use unrounded inputs. The range is a
-      decision rule, not a statistical confidence interval.
+      prioritisation rule. Five ratings cannot establish statistical significance.
     </p>
   </section>
   <section id="screens">
@@ -299,13 +315,25 @@
       ><label
         >Show<select id="filter">
           <option value="all">All journeys</option>
-          <option value="lost">Missing or partial answer</option>
+          <option value="willing">Would register</option>
+          <option value="paying">Would buy</option>
+          <option value="maybe">Might buy</option>
+          <option value="refer">Would refer</option>
+          <option value="lost">Incomplete or incorrect answer</option>
           <option value="slow">Exceeded rapid budget</option>
           <option value="exit">Stopped exploring</option>
           <option value="down">Experience dropped from baseline</option>
         </select></label
       >
     </div>
+    <details id="decisions" hidden>
+      <summary>What would change their minds?</summary>
+      <p>
+        These are the conditions given by the filtered participants. A referral can mean
+        passing a decision to someone else.
+      </p>
+      <div id="conditions" class="scroll" tabindex="0"></div>
+    </details>
     <div id="evidence"></div>
   </section>
   <p>
@@ -319,27 +347,34 @@
   </script>
   <script>
     const $ = (id) => document.getElementById(id),
-      runs = JSON.parse($('data').textContent),
+      data = JSON.parse($('data').textContent),
+      sme = !!data.runs,
+      runs = data.runs || data,
+      winner = data.best ?? 4,
       start = runs[0],
-      end = runs[4];
-    let n = 4;
+      end = runs[winner];
+    let n = winner;
     const pct = (x) => (Math.round((x + 1e-9) * 10) / 10).toFixed(1) + '%';
-    const names = [
-      'Baseline',
-      'Clearer checks',
-      'Interactive discount',
-      'History and trial',
-      'Teams and costs',
-      'Files and context',
-    ];
-    const notes = [
-      'Saved chat opens first. Model choice is inside settings on a phone.',
-      'Direct links to model checks. The shortened model name on phones caused confusion.',
-      'The full model and region fit over two lines. Hide the price to see what the model can still do.',
-      'The AI’s view opens first. The homepage explains trial credit and how to omit earlier messages. The app labels follow-up reviews.',
-      'Plan choices show the effect of a zero cap. Project roles are visible before signup.',
-      'The Trust page explains files and search. The example shows the value of an unmasked figure. The attachment chooser explains what happens before upload.',
-    ];
+    const names = sme
+      ? runs.map((r) => r.meta.title)
+      : [
+          'Baseline',
+          'Clearer checks',
+          'Interactive discount',
+          'History and trial',
+          'Teams and costs',
+          'Files and context',
+        ];
+    const notes = sme
+      ? runs.map((r) => r.meta.note)
+      : [
+          'Saved chat opens first. Model choice is inside settings on a phone.',
+          'Direct links to model checks. The shortened model name on phones caused confusion.',
+          'The full model and region fit over two lines. Hide the price to see what the model can still do.',
+          'The AI’s view opens first. The homepage explains trial credit and how to omit earlier messages. The app labels follow-up reviews.',
+          'Plan choices show the effect of a zero cap. Project roles are visible before signup.',
+          'The Trust page explains files and search. The example shows the value of an unmasked figure. The attachment chooser explains what happens before upload.',
+        ];
     const keys = {
       total: 'Experience',
       clarity: 'First impression',
@@ -387,56 +422,89 @@
         .join(' → ') || 'Stayed on first screen';
     $('metric').innerHTML = options(keys);
     $('role').innerHTML = options({
-      all: 'All 35',
+      all: 'All ' + start.rows.length,
       ...Object.fromEntries(start.groups.map((g) => [g.code, g.role])),
     });
-    $('overview').innerHTML =
-      '<b>Baseline to selected Round 4</b><div class="tiles">' +
-      join(
-        ['total', 'value', 'trust', 'motivation', 'pay'],
-        (k) =>
-          '<div>' +
-          keys[k] +
-          '<strong>' +
-          pct(end.all[k]) +
-          '</strong><small>From ' +
-          pct(start.all[k]) +
-          '</small></div>',
-      ) +
-      '</div>';
-    $('history').innerHTML = table(
-      [
-        'Round',
-        'Experience',
-        'Clarity',
-        'Understanding',
-        'First value',
-        'Trust',
-        'Register',
-        'Buy / refer',
-        'Rapid',
-        'Above range',
-      ],
-      runs.map((r, i) => [
-        i ? i + ' · ' + names[i] : names[0],
-        ...['total', 'clarity', 'privacy', 'value', 'trust', 'motivation', 'pay'].map(
-          (k) => cell(pct(r.all[k])),
-        ),
-        cell(r.all.rapid + '/35'),
-        cell(i ? crossed(r) + '/7' : ''),
-      ]),
-    );
+    if (sme) {
+      document.title = 'Cognos | SME launch review';
+      $('study').textContent = 'Which teams are ready for Cognos?';
+      $('study').nextElementSibling.textContent =
+        runs.length * 50 +
+        ' simulated journeys across ten profiles. ' +
+        runs.length * 5 +
+        ' independent design critiques. All in English. Launch weights represent a targeting choice. Domain counts cannot establish market share.';
+      document.querySelector('.note').textContent =
+        'Selected ' +
+        (winner ? 'Round ' + winner : 'baseline') +
+        '. ' +
+        end.above.length +
+        ' of 10 groups beat their original maximum. ' +
+        end.floors.length +
+        ' reached 65% for trust, registration and purchase or recommendation together. Counts always cover all 50.';
+      $('weighting').hidden = false;
+    }
+    function overview() {
+      const mode = sme ? $('audience').value : 'all';
+      $('overview').innerHTML =
+        '<b>Baseline to selected round ' +
+        winner +
+        '</b><div class="tiles">' +
+        join(
+          ['total', 'value', 'trust', 'motivation', 'pay'],
+          (k) =>
+            '<div>' +
+            keys[k] +
+            '<strong>' +
+            pct(end[mode][k]) +
+            '</strong><small>From ' +
+            pct(start[mode][k]) +
+            '</small></div>',
+        ) +
+        '</div>';
+      $('history').innerHTML = table(
+        [
+          'Round',
+          'Experience',
+          'Clarity',
+          'Understanding',
+          'First value',
+          'Trust',
+          'Register',
+          'Buy / refer',
+          'Rapid',
+          'Above range',
+          ...(sme ? ['Groups at all three floors'] : []),
+        ],
+        runs.map((r, i) => [
+          i ? i + ' · ' + str(names[i]) : names[0],
+          ...['total', 'clarity', 'privacy', 'value', 'trust', 'motivation', 'pay'].map(
+            (k) => cell(pct(r[mode][k])),
+          ),
+          cell(r.all.rapid + '/' + r.rows.length),
+          cell(i ? crossed(r) + '/' + r.groups.length : ''),
+          ...(sme ? [cell(r.floors.length + '/10')] : []),
+        ]),
+      );
+    }
+    $('audience').onchange = overview;
+    overview();
     function ranges() {
       const k = $('metric').value;
       $('ranges').innerHTML = table(
-        ['Profile', 'Baseline range', 'Mean', 'Median', 'R1', 'R2', 'R3', 'R4', 'R5'],
+        [
+          'Profile',
+          'Baseline range',
+          'Mean',
+          'Median',
+          ...runs.slice(1).map((_, i) => 'R' + (i + 1)),
+        ],
         start.groups.map((g) => {
           const vs = start.rows
             .filter((p) => p.id[0] === g.code)
             .map((p) => individual(p, k))
             .sort((a, b) => a - b);
           return [
-            g.role,
+            g.role + (sme ? ' · ' + data.launchWeights[g.code] + '%' : ''),
             cell(pct(vs[0]) + ' to ' + pct(vs[4])),
             cell(pct(g[k])),
             cell(pct(vs[2])),
@@ -454,10 +522,13 @@
     }
     const shots = {
       home: 'Homepage',
-      provider: 'AI view',
+      ...(sme
+        ? { reply: 'First reply', only: 'Just this draft' }
+        : { provider: 'AI view' }),
       register: 'Registration',
       start: 'Start a chat',
       draft: 'Draft',
+      ...(sme ? { options: 'Phone options' } : {}),
       review: 'Review',
       evidence: 'Processing details',
       follow: 'Follow-up',
@@ -467,8 +538,9 @@
     function screens() {
       const r = runs[n],
         s = $('shot').value;
-      $('gallery').innerHTML = join(['d', 'm'], (d) => {
-        const src = 'Cognos-iterations/' + n + '/' + d + '-' + s + '.png';
+      $('gallery').innerHTML = join(s === 'options' ? ['m'] : ['d', 'm'], (d) => {
+        const src =
+          (sme ? 'Cognos-SME/' : 'Cognos-iterations/') + n + '/' + d + '-' + s + '.png';
         return (
           '<a href="' +
           src +
@@ -479,15 +551,18 @@
           ' · ' +
           str(s) +
           ' · ' +
-          names[n] +
+          str(names[n]) +
           '"></a>'
         );
       });
       $('brief').innerHTML =
         '<p><b>' +
-        names[n] +
+        str(names[n]) +
         '.</b> ' +
-        notes[n] +
+        str(notes[n]) +
+        (sme && ['attach', 'estimate'].includes(s)
+          ? ' Supplementary screenshot, outside the scored sequence.'
+          : '') +
         '</p><small>' +
         r.all.answers.full +
         ' complete · ' +
@@ -496,7 +571,9 @@
         r.all.exits +
         ' stopped · ' +
         crossed(r) +
-        '/7 above baseline range</small>';
+        '/' +
+        r.groups.length +
+        ' above baseline range</small>';
       $('panel').innerHTML = join(
         r.panel,
         (t) =>
@@ -523,12 +600,28 @@
           (c === 'all' || p.id[0] === c) &&
           {
             all: true,
+            willing: p.found.register === 'yes',
+            paying: p.report.buy === 'yes',
+            maybe: p.report.buy === 'maybe',
+            refer: p.report.buy === 'refer',
             lost: p.outcome !== 'full',
             slow: p.choices > 2 || p.scrolls > 1,
             exit: p.found.exit !== 'continue',
             down: p.total < start.rows.find((q) => q.id === p.id).total,
           }[f],
       );
+      if (sme) {
+        $('decisions').hidden = false;
+        $('conditions').innerHTML = table(
+          ['ID', 'Register', 'Buy or refer', 'Condition'],
+          people.map((p) => [
+            p.id,
+            cell(p.found.register),
+            cell(p.report.buy),
+            cell(p.report.condition),
+          ]),
+        );
+      }
       $('evidence').innerHTML =
         '<p>Round ' +
         n +
@@ -610,8 +703,9 @@
       const last = $('shot').value;
       $('shot').innerHTML = options({
         ...shots,
-        ...(n >= 3 ? { 'follow-draft': 'Before follow-up' } : {}),
-        ...(n === 5 ? { attach: 'File chooser' } : {}),
+        ...(sme || n >= 3 ? { 'follow-draft': 'Before follow-up' } : {}),
+        ...((sme && n > 0) || n === 5 ? { attach: 'File chooser' } : {}),
+        ...(sme && n === 5 ? { estimate: 'Usage estimate' } : {}),
       });
       if ([...$('shot').options].some((o) => o.value === last)) $('shot').value = last;
       screens();
