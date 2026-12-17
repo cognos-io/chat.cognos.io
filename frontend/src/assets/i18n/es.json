@@ -2317,6 +2317,7 @@
     "warning": "Los miembros pueden ver la lista. No incluyas secretos. Las cifras ocultas impiden los cálculos. Una aplicación modificada puede omitir la detección del navegador. Solo se admite texto extraído completo.",
     "open": "Abrir reglas cifradas",
     "invalid": "Comprueba si hay reglas vacías, repetidas o incorrectas.",
-    "renew": "Vuelve a guardar para dar acceso a los nuevos miembros. Todos necesitan un par de claves de cuenta."
+    "renew": "Vuelve a guardar para dar acceso a los nuevos miembros. Todos necesitan un par de claves de cuenta.",
+    "unavailable": "Desbloquea tu caja fuerte y comprueba que cada miembro tiene un par de claves de cuenta. Si hace falta, pide a un administrador que vuelva a publicar las reglas."
   }
 }

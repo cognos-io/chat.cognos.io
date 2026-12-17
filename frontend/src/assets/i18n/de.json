@@ -2317,6 +2317,7 @@
     "warning": "Mitglieder können die Liste lesen. Keine Geheimnisse eintragen. Mit verborgenen Zahlen sind keine Berechnungen möglich. Eine veränderte App kann die Browserprüfung umgehen. Nur vollständig extrahierter Text ist möglich.",
     "open": "Verschlüsselte Regeln öffnen",
     "invalid": "Prüfe leere, doppelte oder ungültige Regeln.",
-    "renew": "Erneut speichern, um neuen Mitgliedern Zugriff zu geben. Alle brauchen ein Kontoschlüsselpaar."
+    "renew": "Erneut speichern, um neuen Mitgliedern Zugriff zu geben. Alle brauchen ein Kontoschlüsselpaar.",
+    "unavailable": "Entsperre deinen Tresor und prüfe, ob alle Mitglieder ein Kontoschlüsselpaar haben. Bitte bei Bedarf einen Admin, die Regeln erneut zu veröffentlichen."
   }
 }

@@ -228,6 +228,16 @@ let nextMfaToggleId = 0;
             </label>
             @if (parsed()) {
               <output>{{ preview() }}</output>
+              @if (editable() && ruleChanges().length) {
+                <div role="status">
+                  @for (change of ruleChanges(); track change.key) {
+                    <p>
+                      {{ t('business.' + change.key) }} · {{ change.before }} →
+                      {{ change.after }}
+                    </p>
+                  }
+                </div>
+              }
             } @else {
               <p role="alert">{{ t('business.invalid') }}</p>
             }
@@ -238,7 +248,7 @@ let nextMfaToggleId = 0;
             <p>{{ t('team.policies.mfaNotRequired') }}</p>
           }
           @if (ruleError()) {
-            <p role="alert">{{ t('business.blocked') }}</p>
+            <p role="alert">{{ t('business.unavailable') }}</p>
           }
         </div></cog-card
       >
@@ -293,6 +303,36 @@ let nextMfaToggleId = 0;
                 </cog-callout>
               }
             </div>
+            @if (tier() !== org().policy_privacy_tier) {
+              <p>
+                {{ t('team.policies.summaryPrivacy') }} ·
+                {{ tierName(org().policy_privacy_tier) }} → {{ tierName(tier()) }}
+              </p>
+            }
+            @if (
+              retentionValid() && retention() !== org().policy_retention_days.toString()
+            ) {
+              <p>
+                {{ t('team.policies.retentionLabel') }} ·
+                {{ org().policy_retention_days }} → {{ retention() }}
+              </p>
+            }
+            @if (mfa() !== org().policy_mfa_required) {
+              <p>
+                {{ t('team.policies.summaryMfa') }} ·
+                {{
+                  t(
+                    mfa() ? 'team.policies.mfaNotRequired' : 'team.policies.mfaRequired'
+                  )
+                }}
+                →
+                {{
+                  t(
+                    mfa() ? 'team.policies.mfaRequired' : 'team.policies.mfaNotRequired'
+                  )
+                }}
+              </p>
+            }
           </form>
           <cog-button
             card-actions
@@ -355,6 +395,10 @@ let nextMfaToggleId = 0;
       font-size: var(--cog-fs-body-sm);
       background: var(--cog-surface);
       border-radius: var(--cog-radius-md);
+    }
+    .team-card__fields {
+      grid-template-columns: minmax(0, 1fr);
+      overflow-wrap: anywhere;
     }
     .team-card__fields label {
       cursor: pointer;
@@ -448,7 +492,9 @@ export class OrgPoliciesComponent {
 
   // Editable copies of the three policies; reset whenever the org changes
   // (including after a successful save round-trips the server record).
-  protected readonly tier = linkedSignal<string>(() => this.org().policy_privacy_tier);
+  protected readonly tier = linkedSignal<OrgPrivacyTierCeiling>(
+    () => this.org().policy_privacy_tier,
+  );
   protected readonly retention = linkedSignal(() =>
     String(this.org().policy_retention_days),
   );
@@ -506,7 +552,14 @@ export class OrgPoliciesComponent {
     );
   }
   private readonly injector = inject(Injector);
+  protected readonly vault = inject(VaultService);
+  protected readonly original = linkedSignal(() => {
+    this.org();
+    this.vault.isUnlocked();
+    return parseRules('', '', false, false);
+  });
   protected readonly opened = linkedSignal(() => {
+    this.vault.isUnlocked();
     this.org();
     return false;
   });
@@ -514,11 +567,9 @@ export class OrgPoliciesComponent {
     this.org();
     return false;
   });
-  protected readonly draft = linkedSignal(() => {
-    this.org();
-    return parseRules('', '', false, false);
-  });
+  protected readonly draft = linkedSignal(() => this.original());
   protected readonly sample = linkedSignal(() => {
+    this.vault.isUnlocked();
     this.org();
     return 'WO-123456 · CHF 420 · 15%';
   });
@@ -533,6 +584,30 @@ export class OrgPoliciesComponent {
       return null;
     }
   });
+  protected readonly ruleChanges = computed(() => {
+    const values = (r: Rules) => [
+      r.phrases ? r.phrases.split('\n').length : 0,
+      r.prefixes ? r.prefixes.split('\n').length : 0,
+      Number(r.amounts),
+      Number(r.percentages),
+    ];
+    const old = this.original(),
+      next = this.draft(),
+      before = values(old),
+      after = values(next);
+    return (['phrases', 'prefixes', 'amounts', 'percentages'] as const).flatMap(
+      (k, i) =>
+        old[k] === next[k]
+          ? []
+          : [
+              {
+                key: ['phrase', 'prefix', 'amount', 'percent'][i],
+                before: before[i],
+                after: after[i],
+              },
+            ],
+    );
+  });
   protected readonly preview = computed(() => {
     const r = this.parsed();
     let text = this.sample().normalize('NFC');
@@ -546,7 +621,7 @@ export class OrgPoliciesComponent {
     try {
       const org = await firstValueFrom(this._api.getOrg(current.id));
       const user = this.injector.get(AuthService).user()?.['id'];
-      const pair = this.injector.get(VaultService).keyPair();
+      const pair = this.vault.keyPair();
       if (
         !pair ||
         !user ||
@@ -556,7 +631,7 @@ export class OrgPoliciesComponent {
         current !== this.org()
       )
         throw new Error();
-      this.draft.set(
+      this.original.set(
         openRules(
           org.rule_envelope,
           pair,
@@ -572,7 +647,7 @@ export class OrgPoliciesComponent {
     }
   }
   private async boxes(org: OrganisationRecord, r: Rules) {
-    const pair = this.injector.get(VaultService).keyPair();
+    const pair = this.vault.keyPair();
     if (!pair) throw new Error();
     const members = await firstValueFrom(this._api.listOrgMembers(org.id));
     const boxes: Record<string, string> = {};
@@ -590,7 +665,7 @@ export class OrgPoliciesComponent {
     }
     const user = String(this.injector.get(AuthService).user()?.['id']);
     openRules(boxes[user], pair, org.id, user, (org.policy_revision ?? 0) + 1);
-    if (this.injector.get(VaultService).keyPair() !== pair) throw new Error();
+    if (this.vault.keyPair() !== pair) throw new Error();
     return boxes;
   }
   protected readonly savePending = signal(false);
@@ -676,7 +751,7 @@ export class OrgPoliciesComponent {
 
   protected setTier(value: string | null): void {
     if (value !== null && TIER_VALUES.includes(value as OrgPrivacyTierCeiling)) {
-      this.tier.set(value);
+      this.tier.set(value as OrgPrivacyTierCeiling);
     }
   }
 

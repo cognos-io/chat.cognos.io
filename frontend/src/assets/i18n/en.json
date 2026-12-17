@@ -2317,6 +2317,7 @@
     "warning": "Members can inspect this list. Keep secrets out. Hidden figures cannot be used for calculations. Matching runs in the browser and a modified app can skip it. Only complete extracted text is supported.",
     "open": "Open encrypted rules",
     "invalid": "Check for empty, repeated or invalid rules.",
-    "renew": "Save again to give new members access. All members need an Account key pair."
+    "renew": "Save again to give new members access. All members need an Account key pair.",
+    "unavailable": "Unlock your vault and check that every member has an Account key pair. Ask an admin to publish the rules again if needed."
   }
 }

@@ -2317,6 +2317,7 @@
     "warning": "I membri possono consultare questa lista. Evita i segreti. Le cifre nascoste impediscono i calcoli. Una app modificata può evitare il controllo del browser. Si accetta solo testo estratto integralmente.",
     "open": "Apri regole cifrate",
     "invalid": "Verifica le regole vuote, ripetute o non valide.",
-    "renew": "Salva di nuovo per dare accesso ai nuovi membri. Tutti devono avere una coppia di chiavi dell’account."
+    "renew": "Salva di nuovo per dare accesso ai nuovi membri. Tutti devono avere una coppia di chiavi dell’account.",
+    "unavailable": "Sblocca la cassaforte e verifica che ogni membro abbia una coppia di chiavi dell’account. Se necessario, chiedi a un amministratore di ripubblicare le regole."
   }
 }

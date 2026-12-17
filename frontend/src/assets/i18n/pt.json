@@ -2317,6 +2317,7 @@
     "warning": "Os membros podem consultar a lista. Não incluas segredos. Não podes fazer cálculos com valores ocultos. Uma aplicação modificada pode ignorar a detecção do navegador. Só se aceita texto extraído na íntegra.",
     "open": "Abrir regras cifradas",
     "invalid": "Verifica se há regras vazias, repetidas ou inválidas.",
-    "renew": "Guarda de novo para dar acesso aos novos membros. Todos precisam de um par de chaves da conta."
+    "renew": "Guarda de novo para dar acesso aos novos membros. Todos precisam de um par de chaves da conta.",
+    "unavailable": "Desbloqueia o cofre e confirma que cada membro tem um par de chaves da conta. Se necessário, pede a um administrador que volte a publicar as regras."
   }
 }
