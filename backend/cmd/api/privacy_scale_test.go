@@ -148,3 +148,107 @@ func TestConcurrentPolicyDispatch(t *testing.T) {
 	}
 
 }
+
+func TestReviewExpiryReplayAndSettlement(t *testing.T) {
+	app := setupTestApp(t)
+	defer app.Cleanup()
+	const email = "test1@example.com"
+	const org = "revieworg000001"
+	const chatID = "reviewcon000001"
+	user, err := app.FindAuthRecordByEmail("users", email)
+	if err != nil {
+		t.Fatal(err)
+	}
+	seedOrgConversationFixture(t, app, org, "Synthetic", "reviewprj000001", chatID, email)
+	seedOrgBilling(t, app, org, "business", false, 3)
+	service := catalogue.NewCachedService(catalogue.NewPocketBaseRepo(app), time.Minute, nil)
+	upstream := new(countingProvider)
+	repo := billing.NewPocketBaseRepo(app)
+	router, err := apis.NewRouter(app)
+	if err != nil {
+		t.Fatal(err)
+	}
+	router.BindFunc(func(e *core.RequestEvent) error { e.Auth = user; return e.Next() })
+	router.POST("/chat/{conversationID}", handler.CompleteConversation(handler.CompleteHandlerParams{
+		App: app, Logger: app.Logger(), CatalogueService: service, GatewayClient: upstream, BillingService: billing.NewService(),
+		BillingStateRepo: repo, BillingLedgerRepo: repo, MessageRepo: chat.NewPocketBaseMessageRepo(app),
+		ConversationRepo: chat.NewPocketBaseConversationRepo(app, auth.NewPocketBaseKeyPairRepo(app)),
+	}))
+	mux, err := router.BuildMux()
+	if err != nil {
+		t.Fatal(err)
+	}
+	change := func(rev int) {
+		record, err := app.FindRecordById("organisations", org)
+		if err != nil {
+			t.Fatal(err)
+		}
+		raw, _ := json.Marshal(organisations.Policy{Revision: rev, Review: true})
+		record.Set("dispatch_policy", string(raw))
+		record.Set("policy_revision", rev)
+		if err := app.Save(record); err != nil {
+			t.Fatal(err)
+		}
+	}
+	change(1)
+	post := func(preview bool, token string) *httptest.ResponseRecorder {
+		url := "/chat/" + chatID
+		if preview {
+			url += "?preview=1"
+		}
+		body := fmt.Sprintf(`{"model_id":"llama-3-3-infomaniak","persona_id":"cognos:simple-assistant","system_prompt":"Synthetic","messages":[{"role":"user","content":"Test"}],"confirmation":%q}`, token)
+		req := httptest.NewRequest("POST", url, strings.NewReader(body))
+		req.Header.Set("Content-Type", "application/json")
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, req)
+		return rec
+	}
+	preview := func() string {
+		res := post(true, "")
+		var result struct {
+			Confirmation string
+			Text         []string
+		}
+		if res.Code != 200 || json.Unmarshal(res.Body.Bytes(), &result) != nil || result.Confirmation == "" || !slices.Equal(result.Text, []string{"Synthetic", "Test"}) {
+			t.Fatalf("preview failed %d", res.Code)
+		}
+		return result.Confirmation
+	}
+	assertCounts := func(calls int64) {
+		t.Helper()
+		if upstream.calls.Load() != calls {
+			t.Fatal("unexpected gateway call count")
+		}
+		for query, expected := range map[string]int64{"SELECT COUNT(*) FROM billing_holds": 0, "SELECT COUNT(*) FROM messages WHERE conversation='reviewcon000001'": 2 * calls, "SELECT COUNT(*) FROM balance_transactions WHERE organisation='revieworg000001'": calls} {
+			var got int64
+			if err := app.DB().NewQuery(query).Row(&got); err != nil || got != expected {
+				t.Errorf("%s got %d want %d err %v", query, got, expected, err)
+			}
+		}
+	}
+	stale := preview()
+	change(2)
+	if post(false, stale).Code != 403 {
+		t.Fatal("stale revision accepted")
+	}
+	expired := preview()
+	if _, err := app.DB().NewQuery("UPDATE request_reviews SET expires=0").Execute(); err != nil {
+		t.Fatal(err)
+	}
+	if post(false, expired).Code != 403 {
+		t.Fatal("expired confirmation accepted")
+	}
+	token := preview()
+	assertCounts(0)
+	var codes [2]int
+	var wg sync.WaitGroup
+	for i := range codes {
+		wg.Go(func() { codes[i] = post(false, token).Code })
+	}
+	wg.Wait()
+	slices.Sort(codes[:])
+	if codes != [2]int{200, 403} {
+		t.Fatalf("replay statuses %v", codes)
+	}
+	assertCounts(1)
+}
