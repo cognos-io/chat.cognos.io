@@ -4,10 +4,11 @@ import {fileURLToPath} from 'node:url'
 
 const here = fileURLToPath(new URL('.', import.meta.url))
 const read = file => readFileSync(file, 'utf8')
-const [mode, dir] = process.argv.slice(2)
+const [mode, dir, version='original'] = process.argv.slice(2)
+if(!['sme','original'].includes(version))throw Error('Invalid cohort')
 if (!/^\/tmp\/c35(?:\.[a-zA-Z0-9]+)?$/.test(dir)) throw Error('Expected a private /tmp/c35.XXXXXX directory')
 const write = (name, data) => writeFileSync(join(dir, name), data.replaceAll('/tmp/c35', dir), {flag:'wx'})
-const profiles = read(join(here, '../profiles.md')).split(/^## /m).slice(1)
+const profiles = (read(join(here, '../profiles.md'))+(version==='sme'?read(join(here,'../sme.md')):'')).split(/^## /m).slice(1)
 const roles = profiles.flatMap(s => {
   const role = s.split('\n')[0].split(' · ')[1]
   return [...s.matchAll(/^\| +(\w\d[dm]) +\| +\*\*(.*?)\*\*\. (.*?) +\| +(.*?) +\|$/gm)]
@@ -16,7 +17,7 @@ const roles = profiles.flatMap(s => {
 const prompts = read(join(here, '../meta-prompt.md'))
 const [intro, work, diagnostic, panel] = [...prompts.matchAll(/```text\n([\s\S]*?)\n```/g)].map(x=>x[1])
 const lenses = [...prompts.split('## Separate design panel')[1].matchAll(/^\d\. (.+?), (.*)$/gm)].map(m=>m[1]+' | '+m[2])
-if (roles.length!==35 || lenses.length!==5 || !panel) throw Error('Check protocol format')
+if (roles.length!==(version==='sme'?50:35) || new Set(roles.map(x=>x.id)).size!==roles.length || lenses.length!==5 || !panel) throw Error('Check protocol format')
 
 if (mode==='prepare') {
   for (const sub of ['in','out','log','shots','results']) mkdirSync(join(dir,sub), {mode:0o700})
@@ -25,7 +26,7 @@ if (mode==='prepare') {
     write(id+'.brief','You are '+name+', '+role+'. '+description+'\n'+intro.replaceAll('SESSION',id))
     write(id+'.txt',work.replace('TASK',task))
   }
-  write('diagnostic.txt',diagnostic)
+  write('diagnostic.txt',version==='sme'?diagnostic.replaceAll('reply m-follow','reply m-follow-draft m-follow').replaceAll('reply d-follow','reply d-follow-draft d-follow'):diagnostic)
   lenses.forEach((lens,i)=>{
     const id='Panel'+(i+1)+'d'
     write(id+'.brief',panel.replace('LENS',lens).replace('SESSION',id))

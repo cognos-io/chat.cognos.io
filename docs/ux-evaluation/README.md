@@ -1,5 +1,6 @@
 # Cognos UX evaluation
 
+[SME launch protocol and 50 variants](sme.md) ·
 [Baseline 01](runs/2026-12-17/README.md) · [Five rounds](runs/2026-12-17/hill-climb/README.md) ·
 [Score history](runs/2026-12-17/hill-climb/scores.md) ·
 [Seven profiles and 35 variants](profiles.md) · [Scoring and ranking](scorecard.md) ·

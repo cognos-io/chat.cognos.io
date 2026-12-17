@@ -1,4 +1,6 @@
-export function score({people,design},audit={}) {
+export const launchWeights=Object.freeze({O:20,I:20,E:15,A:10,P:8,F:8,G:7,H:6,U:4,J:2})
+export function score({people,design},audit={},version='original') {
+  const codes=version==='sme'?Object.keys(launchWeights):[...'PFEGOAJ']
   const weights={clarity:12,difference:8,fit:6,find:14,proof:10,ease:6,motivation:6,privacy:12,value:10,desktop:8,mobile:8}
   const check=(x,msg)=>{if(!x) throw Error(msg)}
   const valid=n=>Number.isInteger(n)&&n>=0&&n<=100
@@ -6,13 +8,14 @@ export function score({people,design},audit={}) {
   const mean=a=>sum(a)/a.length
   const freq=a=>Object.fromEntries([...new Set(a)].map(k=>[k,a.filter(v=>v===k).length]))
   const ids=new Set(people.map(x=>x.id))
-  check(sum(Object.values(weights))===100 && ids.size===35 && people.length===35 && design.length===5,'Incomplete run')
+  check(['sme','original'].includes(version)&&sum(Object.values(launchWeights))===100,'Invalid cohort')
+  check(sum(Object.values(weights))===100 && ids.size===codes.length*5 && people.length===ids.size && design.length===5,'Incomplete run')
   for(const id of Object.keys(audit))check(ids.has(id)&&audit[id].reason,'Invalid adjudication')
   const rows=people.map(p=>{
     const {id,trail,report:r,first,found}=p
     const outcome=audit[id]?.outcome??found.outcome
     const points={full:100,partial:50,missing:0,wrong:0}[outcome]
-    check(/^[PFEGOAJ][1-5][dm]$/.test(id)&&trail[0].action==='start'&&trail.length<=6&&points!==undefined,id)
+    check(codes.includes(id[0])&&/^[A-Z][1-5][dm]$/.test(id)&&trail[0].action==='start'&&trail.length<=6&&points!==undefined,id)
     check(['yes','maybe','no','refer'].includes(r.buy)&&['yes','maybe','no'].includes(found.register)&&['continue','explore','first'].includes(found.exit),id)
     check(typeof first.stay==='boolean'&&first.stay===(found.exit!=='first'),id)
     for(const [obj,keys] of [[first,'recall difference fit question next'],[found,'answer source reason demo proof'],[p,'prediction'],[r,'understanding desktopNote mobileNote use withhold condition commercial biggest change risk']])
@@ -38,12 +41,19 @@ export function score({people,design},audit={}) {
       exits:a.filter(p=>p.found.exit!=='continue').length,register:freq(a.map(p=>p.found.register)),
       buy:freq(a.map(p=>p.report.buy)),answers:freq(a.map(p=>p.outcome)),clicks:freq(a.map(p=>p.click))}
   }
-  const groups=[...'PFEGOAJ'].map(code=>{
+  const groups=codes.map(code=>{
     const a=rows.filter(p=>p.id.startsWith(code))
     check(new Set(a.map(p=>p.id[1])).size===5,code)
     return {code,role:a[0].role,...stats(a)}
   }).sort((a,b)=>a.total-b.total||a.find-b.find||a.code.localeCompare(b.code))
   const split=['d','m'].map(d=>stats(rows.filter(p=>p.id.endsWith(d))))
   for(const p of design)check(valid(p.desktop)&&valid(p.mobile)&&p.evidence&&p.change&&p.keep&&p.distraction,'Incomplete panel')
-  return {weights,rows,groups,split,all:stats(rows),panel:design,design:['desktop','mobile'].map(k=>mean(design.map(p=>p[k])))}
+  const result={weights,rows,groups,split,all:stats(rows),panel:design,design:['desktop','mobile'].map(k=>mean(design.map(p=>p[k])))}
+  if(version==='sme'){
+    result.original=stats(rows.filter(p=>'PFEGOAJ'.includes(p.id[0])))
+    result.launch=Object.fromEntries([...Object.keys(weights),'total','trust','pay'].map(k=>[
+      k,sum(groups.map(g=>launchWeights[g.code]*g[k]))/100
+    ]))
+  }
+  return result
 }

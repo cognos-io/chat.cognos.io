@@ -54,3 +54,20 @@ test('incomplete, duplicate, invalid and out-of-budget records fail closed',()=>
     assert.throws(()=>score(d))
   }
 })
+
+test('SME launch weights change only the aggregate and require all ten complete groups',()=>{
+  const d=structuredClone(data)
+  for (const code of 'IHU') for(const row of data.people.slice(0,5))
+    d.people.push({...row,id:code+row.id.slice(1),report:{...row.report,trust:code==='I'?100:0}})
+  for(const row of d.people.slice(0,35))row.report.trust=0
+  assert.throws(()=>score(d))
+  const s=score(d,{},'sme')
+  assert.equal(s.launch.trust,20)
+  assert.equal(s.all.trust,10)
+  assert.equal(s.groups.length,10)
+  assert.equal(s.rows[0].total,score(data).rows[0].total)
+  assert.equal(s.original.n,35)
+  d.people.pop()
+  assert.throws(()=>score(d,{},'sme'))
+  assert.throws(()=>score(data,{},'unknown'))
+})
