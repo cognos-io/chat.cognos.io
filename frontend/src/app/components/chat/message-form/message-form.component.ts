@@ -2048,7 +2048,14 @@ export class MessageFormComponent {
   private readonly _starterHintEffect = effect(() => {
     const starter = this._firstValueJourney.takeStarter();
     if (!starter) return;
-    this._firstValueJourney.activeStarter.set(starter);
+    if (starter === 'example') {
+      const content = this.messageForm.controls.content;
+      if (content.value || content.disabled || this.attachments.attachments().length)
+        return;
+      content.setValue(this._transloco.translate('adoption.welcome.sample'));
+    } else {
+      this._firstValueJourney.activeStarter.set(starter);
+    }
     this._firstValueJourney.writing.set(true);
     this._firstValueJourney.changingStarter.set(false);
     queueMicrotask(() => this._composerInput()?.nativeElement.focus());

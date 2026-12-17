@@ -4,6 +4,7 @@ import { TranslocoModule } from '@jsverse/transloco';
 
 import { CognosIconComponent } from '@cognos/ui-angular';
 
+import { AttachmentProcessingService } from '@app/attachments/attachment-processing.service';
 import { Model } from '@app/interfaces/model';
 import {
   FirstValueJourney,
@@ -19,6 +20,7 @@ import {
 export class FirstValue {
   readonly model = input<Model>();
   readonly journey = inject(FirstValueJourney);
+  protected readonly files = inject(AttachmentProcessingService).attachments;
   readonly icons = { think: 'message-square', draft: 'pencil', plan: 'list' } as const;
   readonly starters: readonly FirstValueStarter[] = ['think', 'draft', 'plan'];
 

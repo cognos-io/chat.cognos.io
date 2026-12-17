@@ -149,7 +149,7 @@ export class RequestPreview implements OnDestroy {
       for (const c of detectSensitiveText(text))
         if (c.type === 'email' || c.type === 'phone') contacts.add(c.value);
       for (const [value] of text.matchAll(
-        /(?:[£€$]|\b(?:CHF|EUR|USD|GBP))\s?\d(?:[\d'’.,\u00a0 ]*\d)?|\b\d{1,16}(?:['’.,\u00a0 ]\d{3})*(?:[.,]\d{1,2})?\s?(?:[€£$]|CHF\b|EUR\b|USD\b|GBP\b)/gu,
+        /(?:[£€$]|\b(?:CHF|EUR|USD|GBP))\s?\d(?:[\d'’.,\u00a0 ]*\d)?|\b\d{1,16}(?:['’.,\u00a0 ]\d{3})*(?:[.,]\d{1,2})?\s?(?:[€£$%]|CHF\b|EUR\b|USD\b|GBP\b)/gu,
       ))
         amounts.add(value);
     }

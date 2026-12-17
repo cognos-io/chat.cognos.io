@@ -32,5 +32,14 @@
     </button>
     }
   </div>
+  @if (!journey.changingStarter() && !files().length) {
+  <button
+    type="button"
+    class="first-value__example"
+    (click)="journey.selectStarter('example')"
+  >
+    {{ t('adoption.welcome.example') }}
+  </button>
+  }
 </section>
 }

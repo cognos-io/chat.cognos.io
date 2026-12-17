@@ -1830,7 +1830,9 @@
       "import": "Bring existing Conversations",
       "privacy": "Review privacy controls",
       "skip": "Skip for now",
-      "change": "Change suggestion"
+      "change": "Change suggestion",
+      "example": "Try the pricing example",
+      "sample": "Should we offer lea@example.com a 15% discount to renew for two years?"
     },
     "starters": {
       "think": {

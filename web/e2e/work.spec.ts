@@ -90,3 +90,22 @@ test('search help matches the per-message setting and distinguishes provider ter
     article.getByRole('link', { name: 'Trust and privacy' }),
   ).toHaveAttribute('href', '/trust');
 });
+
+test('the example result uses only visible numbers, even in the saved view', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const demo = page.getByRole('group', { name: 'A pricing decision' });
+  const answer = demo.getByText(/20\.4 months/).filter({ visible: true });
+  await expect(answer).toBeVisible({ timeout: 1200 });
+  await demo.getByRole('button', { name: 'Hide 15%' }).click();
+  await expect(answer).toHaveCount(0);
+  await demo.getByRole('button', { name: 'Your saved chat' }).click();
+  await expect(answer).toHaveCount(0);
+  await expect(
+    demo.getByText(/cannot calculate/).filter({ visible: true }),
+  ).toBeVisible();
+  await demo.getByRole('button', { name: 'The AI’s view' }).click();
+  await demo.getByRole('button', { name: 'Show 15%' }).click();
+  await expect(answer).toBeVisible();
+});

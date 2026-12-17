@@ -13,6 +13,7 @@ import { Analytics } from './analytics/analytics';
 import { AuthService } from './auth.service';
 
 export type FirstValueStarter = 'think' | 'draft' | 'plan';
+type FirstValueChoice = FirstValueStarter | 'example';
 
 @Injectable({
   providedIn: 'root',
@@ -31,7 +32,7 @@ export class FirstValueJourney {
     this.changingStarter.set(false);
     this.writing.set(false);
   }
-  private readonly _starter = signal<FirstValueStarter | null>(null);
+  private readonly _starter = signal<FirstValueChoice | null>(null);
   private readonly _adoptionState = signal<AdoptionState | null>(null);
   private _accountId: string | null = null;
 
@@ -90,17 +91,17 @@ export class FirstValueJourney {
     }
   }
 
-  selectStarter(starter: FirstValueStarter): void {
+  selectStarter(starter: FirstValueChoice): void {
     this._starter.set(starter);
   }
 
-  takeStarter(): FirstValueStarter | null {
+  takeStarter(): FirstValueChoice | null {
     const starter = this._starter();
     this._starter.set(null);
     return starter;
   }
 
-  starterRevision(): FirstValueStarter | null {
+  starterRevision(): FirstValueChoice | null {
     return this._starter();
   }
 

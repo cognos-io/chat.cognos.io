@@ -1830,7 +1830,9 @@
       "import": "Bestehende Chats importieren",
       "privacy": "Datenschutz-Einstellungen prüfen",
       "skip": "Vorerst überspringen",
-      "change": "Vorschlag ändern"
+      "change": "Vorschlag ändern",
+      "example": "Preisbeispiel ausprobieren",
+      "sample": "Sollen wir lea@example.com bei einer Verlängerung um zwei Jahre 15 % Rabatt anbieten?"
     },
     "starters": {
       "think": {

@@ -52,16 +52,18 @@ const [between, rate, after] = rest.split(/(15\s*%)/);
         <div class="exchange__message exchange__message--user">
           {before}<mark>lea@example.com</mark>{between}<span data-rate>{rate}</span>{after}
         </div>
-        <div data-only="saved">
+        <div data-only="answer">
           <strong>Cognos</strong>
-          <p>{t('hero.answer')}</p>
+          <p data-answer data-hidden={t('hero.noRate')}>{t('hero.answer')}</p>
+        </div>
+        <div data-only="saved">
           <strong class="work__status"><Icon name="Lock" size={15} /> {t('trust.encrypted')}</strong>
           <p class="work__explain">{t('trust.storage')}</p>
         </div>
         <p data-only="draft" hidden>{t('hero.amount')}</p>
         <div data-only="on" hidden>
           <button class="work__rate" type="button" data-hide={t('hero.hideRate')} data-show={t('hero.showRate')}>{t('hero.hideRate')}</button>
-          <p data-rate-note data-visible={t('hero.masked')} data-hidden={t('hero.noRate')}>{t('hero.masked')}</p>
+          <p data-rate-note>{t('hero.masked')}</p>
         </div>
         <p data-only="off" hidden>{t('hero.visible')}</p>
         <p data-only="provider" class="work__explain" hidden>{t('hero.scope')} <a href={localizedPath(lang,'/trust')}>{t('checks.title')}</a></p>
@@ -81,6 +83,8 @@ const [between, rate, after] = rest.split(/(15\s*%)/);
     const rateText = rate.textContent;
     const toggle = demo.querySelector<HTMLButtonElement>('.work__rate')!;
     const note = demo.querySelector<HTMLElement>('[data-rate-note]')!;
+    const answer = demo.querySelector<HTMLElement>('[data-answer]')!;
+    const calculation = answer.textContent;
     let hideRate = false;
     const choices = demo.querySelectorAll<HTMLButtonElement>('[data-view]');
     function select(view: string) {
@@ -89,14 +93,16 @@ const [between, rate, after] = rest.split(/(15\s*%)/);
       rate.textContent = masked && hideRate ? '[[PII_CUSTOM_4MZ7P2]]' : rateText;
       rate.classList.toggle('is-hidden', masked && hideRate);
       toggle.textContent = (hideRate ? toggle.dataset.show : toggle.dataset.hide)!;
-      note.textContent = (hideRate ? note.dataset.hidden : note.dataset.visible)!;
+      note.hidden = hideRate;
+      answer.textContent = hideRate ? answer.dataset.hidden! : calculation;
       demo.toggleAttribute('data-codes', masked);
       demo.toggleAttribute('data-revealed', !masked);
       value.textContent = masked ? '[[PII_EMAIL_A8F2KD]]' : original;
       for (const button of choices) button.ariaPressed = String(button.dataset.view === view);
       for (const part of demo.querySelectorAll<HTMLElement>('[data-only]')) {
         const show = part.dataset.only;
-        part.hidden = show !== view && !(view === 'provider' && show === (masked ? 'on' : 'off'));
+        part.hidden = show === 'answer' ? view === 'draft' :
+          show !== view && !(view === 'provider' && show === (masked ? 'on' : 'off'));
       }
     }
     for (const button of choices) button.onclick = () => select(button.dataset.view!);
