@@ -12,3 +12,24 @@
 
 Bifrost config sets MaxRetries to zero. No scheduled Model worker was found.
 Catalogue refresh carries no Message. A client can always copy text to a new personal request.
+
+## Rule key lifecycle and threat model before storage
+
+Each publication uses a fresh CGH1 hybrid HPKE envelope for each active Membership.
+Use the existing Account public key directory and sealed-box implementation.
+Bind the Organisation, revision and recipient Account in the authenticated purpose.
+No shared long-lived rule key exists. No Project or Message key changes hands.
+The authenticated publication API establishes the publisher's role. Base-mode
+HPKE alone does not authenticate a publisher against a malicious server.
+As for Project sharing, trust the delivered app, server authorisation and public key directory.
+
+A newly unlocked device uses the same Account key pair. A missing envelope,
+a locked vault or a failed open blocks sending. Adding a Member or replacing
+an Account key needs republication by an authorised editor. Block that Account
+until provisioned. Check current Membership on each fetch. Never include a
+revoked Account in future publications. Revocation cannot erase prior knowledge.
+
+Members can inspect everything the matcher can use. Never put passwords in
+these rules. A modified client can omit detection or copy work outside Cognos.
+The server checks revision and permitted operations. It cannot attest to matching
+or human attention. Exports, public links and earlier Messages remain unchanged.
