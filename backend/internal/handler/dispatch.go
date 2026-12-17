@@ -19,6 +19,14 @@ type decision struct {
 
 func dispatchPolicy(app core.App, service catalogue.Service, account, conversation string, m catalogue.Model, op operation) (decision, error) {
 	d := decision{Account: account, Conversation: conversation, Route: m.RouteID()}
+	required, err := accountReview(app, account)
+	if err != nil {
+		return d, err
+	}
+	if required && (op.background || op.image) {
+		return d, apis.NewForbiddenError("ORG_POLICY_REVIEW", nil)
+	}
+	d.Review = required
 	if app == nil || conversation == "" {
 		return d, nil
 	}
@@ -77,7 +85,7 @@ func dispatchPolicy(app core.App, service catalogue.Service, account, conversati
 	if !allowsRoute(p, tier, m) || (governed && (op.search || op.image)) || (p.Contract && op.files) {
 		return d, denied
 	}
-	d.Review = p.Review || (governed && op.history)
+	d.Review = required || p.Review || (governed && op.history)
 	if d.Review && (op.background || op.image) {
 		return d, denied
 	}

@@ -1022,6 +1022,32 @@ test('policy publication is revision checked and blocks even non-persisting send
       expect(res.status()).toBe(403);
       expect(await res.text()).toContain('ORG_POLICY');
     }
+    const published = await owner.api.patch(path, {
+      data: { policy_revision: 1, policy_routes: null, policy_review: true },
+    });
+    expect(published.status()).toBe(200);
+    const url = '/api/v1/conversations/' + chat.id + '/complete';
+    const draft = {
+      model_id: 'llama-3-3-infomaniak',
+      persona_id: 'cognos:simple-assistant',
+      system_prompt: 'Test',
+      messages: [{ role: 'user', content: 'Test' }],
+    };
+    expect((await owner.api.post(url, { data: draft })).status()).toBe(403);
+    const preview = await owner.api.post(url + '?preview=1', { data: draft });
+    expect(preview.status()).toBe(200);
+    const { confirmation } = await preview.json();
+    expect(confirmation).toBeTruthy();
+    expect(
+      (
+        await owner.api.post(url, {
+          data: { ...draft, confirmation, context_summary: 'changed' },
+        })
+      ).status(),
+    ).toBe(403);
+    const dispatch = () => owner.api.post(url, { data: { ...draft, confirmation } });
+    expect((await dispatch()).status()).toBe(200);
+    expect((await dispatch()).status()).toBe(403);
   } finally {
     await owner.api.dispose();
     await outsider.api.dispose();

@@ -628,6 +628,9 @@ func GenerateImage(params CompleteHandlerParams) func(e *core.RequestEvent) erro
 		// independent of persistence — a temporary chat persists nothing but is
 		// still billed for the provider call. There is no conversation, so the
 		// subject is always the caller personally.
+		if _, err := dispatchPolicy(params.App, params.CatalogueService, owner.ID, "", model, operation{image: true}); err != nil {
+			return err
+		}
 		billingResolved, restriction, err := imageBillingGate(params, owner.ID, "", model, usdToEURRate)
 		if err != nil {
 			return err

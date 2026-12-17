@@ -119,11 +119,13 @@ type updatePersonaRequest struct {
 }
 
 type createUserPreferencesRequest struct {
-	Data string `json:"data"`
+	RequireReview *bool  `json:"require_review"`
+	Data          string `json:"data"`
 }
 
 type updateUserPreferencesRequest struct {
-	Data string `json:"data"`
+	RequireReview *bool  `json:"require_review"`
+	Data          string `json:"data"`
 }
 
 type vaultSessionRecordResponse struct {
@@ -405,6 +407,9 @@ func UserPreferencesCreate(app core.App) func(e *core.RequestEvent) error {
 		}
 
 		record := core.NewRecord(collection)
+		if req.RequireReview != nil {
+			record.Set("require_review", *req.RequireReview)
+		}
 		form := forms.NewRecordUpsert(app, record)
 		form.Load(map[string]any{
 			"data": req.Data,
@@ -433,6 +438,9 @@ func UserPreferencesUpdate(app core.App) func(e *core.RequestEvent) error {
 			return apis.NewBadRequestError("data is required", nil)
 		}
 
+		if req.RequireReview != nil {
+			record.Set("require_review", *req.RequireReview)
+		}
 		form := forms.NewRecordUpsert(app, record)
 		form.Load(map[string]any{"data": req.Data})
 		if err := form.Submit(); err != nil {

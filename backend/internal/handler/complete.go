@@ -30,6 +30,8 @@ type completionMessage struct {
 }
 
 type completeRequest struct {
+	Confirmation    string              `json:"confirmation,omitempty"`
+	Route           string              `json:"route_id,omitempty"`
 	Messages        []completionMessage `json:"messages"`
 	ModelID         string              `json:"model_id"`
 	PersonaID       string              `json:"persona_id"`
@@ -539,7 +541,8 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 		if err != nil {
 			return err
 		}
-		if policy.Review {
+		preview := e.Request.URL.Query().Get("preview") == "1"
+		if policy.Review && !preview && req.Confirmation == "" {
 			return apis.NewForbiddenError("ORG_POLICY_REVIEW", nil)
 		}
 		var billingState *billing.State
@@ -649,6 +652,20 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 			}
 		}
 
+		gatewayReq := gateway.CompleteRequest{
+			ProviderID:         model.ProviderID,
+			ProviderModelID:    model.ProviderModelID,
+			Messages:           messages,
+			MaxOutputTokens:    effectiveMaxOutput,
+			ReasoningEffort:    req.ReasoningEffort,
+			ReasoningMaxTokens: reasoningBudget,
+			WebSearch:          enableWebSearch,
+		}
+		if preview || req.Confirmation != "" || policy.Review {
+			if err := reviewRequest(e, policy, req, gatewayReq, regenerate, preview); err != nil || preview {
+				return err
+			}
+		}
 		// The assistant response is parented to the freshly persisted user
 		// message in the normal flow, or to the existing message being
 		// regenerated.
@@ -709,15 +726,6 @@ func complete(params CompleteHandlerParams, useConversationPath bool, regenerate
 
 		// enableWebSearch was computed above, before the billing gate.
 		gatewayStartedAt := time.Now()
-		gatewayReq := gateway.CompleteRequest{
-			ProviderID:         model.ProviderID,
-			ProviderModelID:    model.ProviderModelID,
-			Messages:           messages,
-			MaxOutputTokens:    effectiveMaxOutput,
-			ReasoningEffort:    req.ReasoningEffort,
-			ReasoningMaxTokens: reasoningBudget,
-			WebSearch:          enableWebSearch,
-		}
 
 		if err := policy.recheck(params.App, params.CatalogueService, model, op); err != nil {
 			if userMessageRecord != nil {
