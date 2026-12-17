@@ -15,4 +15,17 @@ export function euros(
   }).format(amount);
 }
 const seat = offerFor('business')!;
-export const BUSINESS = { monthly: seat.monthly_cents / 100, minimum: 1 } as const;
+export const BUSINESS = {
+  pilotDiscount: seat.pilot_discount_percent!,
+  pilotPrice:
+    Math.floor((seat.monthly_cents * (100 - seat.pilot_discount_percent!)) / 100) / 100,
+  pool: seat.allowance_cents / 100,
+  monthly: seat.monthly_cents / 100,
+  minimum: 1,
+} as const;
+
+export function pilotLink(subject: string, orgId = '') {
+  const params = new URLSearchParams({ subject });
+  if (orgId) params.set('body', orgId);
+  return 'mailto:support@cognos.io?' + params.toString().replaceAll('+', '%20');
+}

@@ -1,0 +1,2968 @@
+{
+  "people": [
+    {
+      "id": "P1d",
+      "role": "Privacy engineer",
+      "name": "Lina",
+      "description": "Platform engineer at a logistics firm. Uses local models for incidents and pays for one hosted assistant.",
+      "task": "Could you paste a sanitised incident log here? Find who receives the remaining text and whether they keep it.",
+      "first": {
+        "recall": "Swiss multi-model assistant with encrypted chat history and optional email redaction.",
+        "difference": "The service can't open saved chats. That could replace my paid assistant.",
+        "fit": "Maybe incident summaries if it can mask identifiers in logs.",
+        "question": "Who can read a prompt during inference and what do they retain?",
+        "next": "Open Security",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 770 37",
+          "label": "Security",
+          "path": "/#security",
+          "scroll": 4274
+        },
+        {
+          "action": "click 530 32",
+          "label": "Documentation",
+          "path": "/docs",
+          "scroll": 0
+        },
+        {
+          "action": "click 134 557",
+          "label": "Privacy tiers",
+          "path": "/docs/privacy-tiers",
+          "scroll": 0
+        },
+        {
+          "action": "click 132 526",
+          "label": "Choosing a model",
+          "path": "/docs/choosing-a-model",
+          "scroll": 0
+        },
+        {
+          "action": "click 1166 166",
+          "label": "2Model vs provider",
+          "path": "/docs/choosing-a-model#section-2",
+          "scroll": 1362
+        }
+      ],
+      "found": {
+        "answer": "I'd keep the log local. Cognos handles requests in Germany and saves encrypted history. The provider running the model sees the remaining text. Its own terms govern retention, so I can't rule out storage.",
+        "source": "Security > Model providers and retention, Documentation > Privacy tiers and Choosing a model > Model vs provider",
+        "outcome": "partial",
+        "exit": "explore",
+        "reason": "Five clicks. Privacy tiers gave geography. I found how to check the provider after the answer, too late for an incident.",
+        "register": "no",
+        "demo": "Illustrated hiding one email while retaining it in saved chat.",
+        "proof": "I need the actual provider and retention period for a model before sending."
+      },
+      "prediction": "Click Review to check email and phone are replaced. Manually replace £420 in draft. I expect follow-ups to include earlier masked context.",
+      "report": {
+        "clarity": 91,
+        "difference": 78,
+        "fit": 59,
+        "proof": 42,
+        "privacy": 92,
+        "ease": 47,
+        "motivation": 28,
+        "value": 80,
+        "desktop": 86,
+        "mobile": 76,
+        "trust": 26,
+        "pay": 28,
+        "understanding": "Cognos and Infomaniak see masked text, full text if off. Follow-ups include context unless excluded once. Saved chats stay encrypted. Titles and summaries may resend text. Deletion unproven.",
+        "desktopNote": "Review names the provider and offers Hide £420. Awaiting confirmation sounded like it was waiting for my click.",
+        "mobileNote": "Review is easy to find after typing. The gear hides model selection. The Ctrl+Enter hint feels misplaced.",
+        "use": "Drafting incident updates from fictional scenarios.",
+        "withhold": "Real logs, even sanitised. Timing and internal names could still identify an incident.",
+        "condition": "A company-approved route with contractual zero retention for prompts and replies.",
+        "buy": "no",
+        "commercial": "€29 for €10 usage plus potential extras is hard to justify when I still need local models for incidents.",
+        "biggest": "No confirmed retention commitment for the illustrated provider.",
+        "change": "Link Security directly to a public table of models, actual providers and contractual retention status.",
+        "risk": "Awaiting confirmation could be mistaken for a send prompt, obscuring the unconfirmed retention guarantee."
+      }
+    },
+    {
+      "id": "P2m",
+      "role": "Privacy engineer",
+      "name": "Noah",
+      "description": "Independent developer handling Swiss medical scheduling software. His customer limits where work can run.",
+      "task": "Could you keep model processing in Switzerland, and would that also keep the rest of the service there?",
+      "first": {
+        "recall": "Swiss AI chat with model choice and encrypted saved conversations.",
+        "difference": "Cognos can't read the stored copy.",
+        "fit": "Maybe for reviewing customer contracts. Storage alone doesn't cover my restrictions.",
+        "question": "Where does the model run and who sees the input?",
+        "next": "Scroll to see how processing works.",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/",
+          "scroll": 675
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/",
+          "scroll": 1350
+        },
+        {
+          "action": "click 351 35",
+          "label": "Toggle navigation",
+          "path": "/",
+          "scroll": 1724
+        },
+        {
+          "action": "click 57 241",
+          "label": "Security",
+          "path": "/#security",
+          "scroll": 7289
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/#security",
+          "scroll": 7964
+        }
+      ],
+      "found": {
+        "answer": "I can choose model regions, but I haven't seen Switzerland listed. The core service runs in Germany and encrypted chats stay in Europe regardless of my selection.",
+        "source": "How it works > Choose a model and Security > Where your chats are kept",
+        "outcome": "partial",
+        "exit": "explore",
+        "reason": "Two navigation choices, menu then Security. Clear on hosting, still missing the region list I'd need for my customer.",
+        "register": "no",
+        "demo": "Pricing example distinguished saved chat from what the AI sees and showed an option to hide the email.",
+        "proof": "I need the Swiss model list and confirmation that processing can't fall back to other regions."
+      },
+      "prediction": "Tap Review to check the exact payload. Remove £420 manually. I expect the follow-up to resend the masked history including any visible amounts.",
+      "report": {
+        "clarity": 88,
+        "difference": 73,
+        "fit": 44,
+        "proof": 48,
+        "privacy": 91,
+        "ease": 56,
+        "motivation": 27,
+        "value": 81,
+        "desktop": 85,
+        "mobile": 72,
+        "trust": 25,
+        "pay": 19,
+        "understanding": "Cognos Germany and Infomaniak Switzerland see unmasked text, everything with redaction off. Follow-ups include history unless excluded. Saved chats stay encrypted in Europe. Provider deletion remains unproven.",
+        "desktopNote": "Swiss model visible beside Tools. Review shows the German processing step and gives me a direct Hide £420 action.",
+        "mobileNote": "Review is easy to spot. Finding the model region requires opening options or Review.",
+        "use": "Generate test cases for a fictional clinic rota.",
+        "withhold": "Real appointments and customer code until the customer clears German processing and provider retention terms.",
+        "condition": "Customer approval of the documented route and retention terms.",
+        "buy": "no",
+        "commercial": "I wouldn't pay €29 monthly for synthetic test cases alone.",
+        "biggest": "Swiss inference still sends visible text through Germany.",
+        "change": "Show the Germany to Switzerland route and European storage beside Choose a model on the public page.",
+        "risk": "The Swiss badge and Swiss model label could imply all processing happens in Switzerland."
+      }
+    },
+    {
+      "id": "P3d",
+      "role": "Privacy engineer",
+      "name": "Mira",
+      "description": "Security architect at an insurance SME. Reviews suppliers before an internal pilot.",
+      "task": "What proof could you put in a supplier file that a specific model discards prompts and replies?",
+      "first": {
+        "recall": "Swiss AI chat with model choice and encrypted saved chats",
+        "difference": "Cognos can't open stored chats, and I can hide email addresses from the AI.",
+        "fit": "Could review supplier contracts with it.",
+        "question": "Who sees and retains the live prompt?",
+        "next": "Open Security",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 778 37",
+          "label": "Security",
+          "path": "/#security",
+          "scroll": 4274
+        },
+        {
+          "action": "click 535 37",
+          "label": "Documentation",
+          "path": "/docs",
+          "scroll": 0
+        },
+        {
+          "action": "click 129 556",
+          "label": "Privacy tiers",
+          "path": "/docs/privacy-tiers",
+          "scroll": 0
+        },
+        {
+          "action": "click 143 527",
+          "label": "Choosing a model",
+          "path": "/docs/choosing-a-model",
+          "scroll": 0
+        },
+        {
+          "action": "click 1172 168",
+          "label": "2Model vs provider",
+          "path": "/docs/choosing-a-model#section-2",
+          "scroll": 1362
+        }
+      ],
+      "found": {
+        "answer": "I'd match the provider recorded for each answer to that provider’s terms. I couldn't establish that either prompts or replies are discarded for any named model.",
+        "source": "Security > Model providers and retention, Documentation > Choosing a model > Model vs provider",
+        "outcome": "partial",
+        "exit": "explore",
+        "reason": "After five choices I'd ask the supplier. Privacy tiers only covered geography and Security sent me looking for terms without a link.",
+        "register": "no",
+        "demo": "Pricing example distinguished saved chat encryption from optional email masking.",
+        "proof": "I could cite how to identify the provider. I need dated terms covering both inputs and outputs for the actual provider and model, including log exceptions."
+      },
+      "prediction": "Open Review to verify both highlighted details are replaced. Remove £420 manually. I'd expect earlier masked history to accompany a follow-up and check Review again.",
+      "report": {
+        "clarity": 90,
+        "difference": 83,
+        "fit": 76,
+        "proof": 31,
+        "privacy": 92,
+        "ease": 49,
+        "motivation": 28,
+        "value": 78,
+        "desktop": 84,
+        "mobile": 74,
+        "trust": 42,
+        "pay": 34,
+        "understanding": "Cognos and Infomaniak see unmasked text, everything with redaction off. Follow-ups resend history unless excluded for that request. Saved chats stay encrypted. Processing statements cannot prove deletion.",
+        "desktopNote": "Review exposed £420 and offered a fix. Awaiting confirmation hides what needs confirming until expanded.",
+        "mobileNote": "Review stays visible beside send, but I have to open options or review to identify the model.",
+        "use": "Draft supplier questionnaires using public requirements.",
+        "withhold": "Claims files and confidential agreements because the Infomaniak route lacks confirmed retention terms.",
+        "condition": "Signed terms covering prompt and reply retention for the route we'd use.",
+        "buy": "no",
+        "commercial": "I wouldn't recommend €55 per seat to procurement while restricted to public material.",
+        "biggest": "I couldn't establish model-specific retention before registration.",
+        "change": "Link the Security retention card to a public model and provider table with dated contractual status and downloadable statements.",
+        "risk": "Colleagues may interpret the Swiss model label as Swiss-only processing despite the German intermediary."
+      }
+    },
+    {
+      "id": "P4m",
+      "role": "Privacy engineer",
+      "name": "Ravi",
+      "description": "Open-source maintainer consulting on a proprietary database. Uses a shared laptop at client sites.",
+      "task": "Could the service operator read an unreleased design saved in a chat? What changes while you ask a question?",
+      "first": {
+        "recall": "Swiss multi-model AI chat with encrypted saved conversations.",
+        "difference": "Cognos says it can't read the stored copy.",
+        "fit": "Potentially useful reviewing client database work, but storage is only half the problem.",
+        "question": "Who sees the query while the model runs?",
+        "next": "Tap The AI’s view.",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 173 526",
+          "label": "The AI’s view",
+          "path": "/",
+          "scroll": 0
+        }
+      ],
+      "found": {
+        "answer": "Cognos says it can't open the saved design. When I ask, both Cognos and the model provider process the text left after browser redaction, potentially including earlier exchanges. The design itself could easily remain visible.",
+        "source": "Homepage pricing example, Your saved chat then The AI’s view. One tap.",
+        "outcome": "full",
+        "exit": "continue",
+        "reason": "The example made the limits clear in one tap. I'd follow Trust and privacy before using it for anything proprietary.",
+        "register": "maybe",
+        "demo": "Saw the email turn into a code while the commercial terms remained visible.",
+        "proof": "The example explains the boundary. I'd need details on key handling, provider retention and what stays on a shared laptop."
+      },
+      "prediction": "Tap Review to see outbound text, manually replace £420 if sensitive. I expect previous messages and replies could accompany a follow-up, so I'd check them too.",
+      "report": {
+        "clarity": 93,
+        "difference": 83,
+        "fit": 64,
+        "proof": 54,
+        "privacy": 94,
+        "ease": 96,
+        "motivation": 58,
+        "value": 83,
+        "desktop": 89,
+        "mobile": 81,
+        "trust": 48,
+        "pay": 35,
+        "understanding": "Cognos and provider see visible text, codes replacing hidden details, full draft if redaction’s off. Follow-ups include history unless excluded per request. Saved chats stay encrypted. Provider deletion remains unverified.",
+        "desktopNote": "Lock is easy to find beside Log out. I can't tell whether it clears local search data on a shared laptop.",
+        "mobileNote": "Hide £420 is obvious. I had to look in Message options for the model and expand Awaiting confirmation to understand retention.",
+        "use": "Review public patches and reason through synthetic database examples.",
+        "withhold": "Unreleased schema and client queries. Redacting identifiers still exposes the design.",
+        "condition": "Client sign-off on documented retention terms for the specific provider.",
+        "buy": "maybe",
+        "commercial": "€29 monthly with €10 usage is hard to justify for public patches alone. Client work would change that.",
+        "biggest": "Contractual zero retention is unconfirmed.",
+        "change": "Show ‘Zero retention unconfirmed’ beside the model before sending, replacing the vague ‘Awaiting confirmation’ label.",
+        "risk": "Swiss beside the model could suggest Swiss-only processing until Review shows Cognos in Germany."
+      }
+    },
+    {
+      "id": "P5d",
+      "role": "Privacy engineer",
+      "name": "Tess",
+      "description": "Data engineer working on forecasting. Compares answers across models and sometimes searches the web.",
+      "task": "If you switch model or turn on web search, do the same handling rules apply to your research notes?",
+      "first": {
+        "recall": "Work chat with several AI models, email masking and encrypted saved chats.",
+        "difference": "I can switch models while keeping my history unreadable to Cognos.",
+        "fit": "Could compare forecasting assumptions without exposing customer emails.",
+        "question": "What can the model providers retain from a live request?",
+        "next": "Click The AI’s view.",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 883 240",
+          "label": "The AI’s view",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 927 469",
+          "label": "Trust and privacy",
+          "path": "/trust",
+          "scroll": 0
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/trust",
+          "scroll": 704
+        },
+        {
+          "action": "click 221 534",
+          "label": "13Web search",
+          "path": "/trust#section-13",
+          "scroll": 3202
+        }
+      ],
+      "found": {
+        "answer": "No. Saved chats stay encrypted. The selected model can get earlier messages, and retention depends on the providers involved. Search is opt-in per message and a separate service can get a query derived from the conversation.",
+        "source": "The AI’s view > Trust and privacy > Check a model, How Cognos handles your work, Web search",
+        "outcome": "full",
+        "exit": "explore",
+        "reason": "Three clicks and one scroll answered it. The trust link blended into the paragraph. I’d leave until retention is confirmed.",
+        "register": "maybe",
+        "demo": "Masking an email still leaves my pricing figures visible.",
+        "proof": "Claude Haiku EU listed Requesty and Amazon Bedrock. Retention and training checks were unconfirmed. I’d need the search recipient and query retention too."
+      },
+      "prediction": "Open Review, confirm phone and email are masked, manually replace £420 with a placeholder. Expect previous turns with masked details to reach the next model.",
+      "report": {
+        "clarity": 92,
+        "difference": 86,
+        "fit": 77,
+        "proof": 46,
+        "privacy": 91,
+        "ease": 73,
+        "motivation": 48,
+        "value": 84,
+        "desktop": 87,
+        "mobile": 73,
+        "trust": 48,
+        "pay": 36,
+        "understanding": "Cognos and providers see unmasked text, everything with redaction off. Follow-ups include earlier turns unless excluded. Saved messages and replies stay encrypted. Provider deletion remains unproven.",
+        "desktopNote": "Review shows both earlier turns, the provider and a direct Hide £420 option. I couldn’t spot how to reopen sent message info.",
+        "mobileNote": "Review is easy to spot while drafting. The gear hides model selection, so checking which provider I’m using takes extra effort.",
+        "use": "Compare forecasting approaches with synthetic inputs and public research.",
+        "withhold": "Customer-level forecasts and internal targets because figures can remain visible and provider retention is unconfirmed.",
+        "condition": "Verified retention terms covering every processor I use.",
+        "buy": "maybe",
+        "commercial": "I’d seek company approval once retention is clear. €29 monthly with €10 usage is hard to justify for sanitised examples alone.",
+        "biggest": "I can identify processors but can’t confirm how long they keep my notes.",
+        "change": "Show documented retention periods for every model and search provider directly in Review.",
+        "risk": "Just this draft might be mistaken for blocking all reuse of earlier messages, including separate title and summary requests."
+      }
+    },
+    {
+      "id": "F1m",
+      "role": "Non-technical freelancer",
+      "name": "June",
+      "description": "Wedding photographer. Sends late-payment nudges from a phone and rarely uses AI.",
+      "task": "Can you prepare a reminder without sharing your client’s email or phone with the AI?",
+      "first": {
+        "recall": "AI chat for contracts and prices. They can't read your saved chats.",
+        "difference": "I'd feel better about keeping client details there.",
+        "fit": "Might help me write a polite overdue invoice text.",
+        "question": "Does the AI see the couple’s names when I send it?",
+        "next": "Tap The AI’s view",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 175 529",
+          "label": "The AI’s view",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/",
+          "scroll": 675
+        },
+        {
+          "action": "click 84 143",
+          "label": "Trust and privacy",
+          "path": "/trust",
+          "scroll": 0
+        }
+      ],
+      "found": {
+        "answer": "I could hide the email with a code and check it, but I’d leave the phone number out myself.",
+        "source": "A pricing decision, The AI’s view, Hide the email from the AI",
+        "outcome": "partial",
+        "exit": "explore",
+        "reason": "Two taps and a scroll. I followed Trust and privacy for phone details and got a model selector and Awaiting confirmation. Too much to sort through between jobs.",
+        "register": "maybe",
+        "demo": "I could see the email disappear while the price question still made sense.",
+        "proof": "Only saw a fictional email example. I wanted to see a phone number hidden and know how to check my own message before sending."
+      },
+      "prediction": "Tap Review to see what goes out. Delete any number or email still showing. I’d expect a follow-up to remember the invoice with the same details hidden.",
+      "report": {
+        "clarity": 83,
+        "difference": 72,
+        "fit": 63,
+        "proof": 48,
+        "privacy": 86,
+        "ease": 56,
+        "motivation": 51,
+        "value": 79,
+        "desktop": 82,
+        "mobile": 75,
+        "trust": 72,
+        "pay": 14,
+        "understanding": "Cognos and provider see visible text, including contact details if redaction is off. Earlier exchanges go too unless I choose Just this draft. Saved chats stay encrypted. Deletion unproven.",
+        "desktopNote": "Review shows the whole exchange together. Trial credit is easy to spot but I can't tell how many reminders it buys.",
+        "mobileNote": "Hiding 2 details and Review made sense. Ctrl + Enter is odd on my phone. I’d tick Review every message.",
+        "use": "Draft a friendly follow-up for an unpaid wedding balance.",
+        "withhold": "Couple’s names and wedding venue because I only saw email and phone hidden automatically.",
+        "condition": "I'd consider buying a small pack of messages for wedding season.",
+        "buy": "no",
+        "commercial": "€29 monthly plus possible extras is too much for occasional reminders. I can reuse a draft.",
+        "biggest": "A monthly bill for something I rarely need.",
+        "change": "Show the invoice reminder with both contact details hidden in the homepage demo so I can see what Review does before registering.",
+        "risk": "I might think my phone number went out when it reappears in the chat. Sent message info cleared that up."
+      }
+    },
+    {
+      "id": "F2d",
+      "role": "Non-technical freelancer",
+      "name": "Alba",
+      "description": "Freelance translator. Uses a free assistant and often receives work as PDFs.",
+      "task": "Can you safely rewrite a paragraph from a scanned client contract? What would you check first?",
+      "first": {
+        "recall": "AI chat for private work like checking contracts.",
+        "difference": "They can't open my saved chats and I can hide an email.",
+        "fit": "I'd like to check translations of client contracts.",
+        "question": "Can I put a PDF in here?",
+        "next": "Look at How it works.",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 401 35",
+          "label": "How it works",
+          "path": "/#how",
+          "scroll": 624
+        },
+        {
+          "action": "click 527 35",
+          "label": "Documentation",
+          "path": "/docs",
+          "scroll": 0
+        },
+        {
+          "action": "click 148 823",
+          "label": "Attachments & Library",
+          "path": "/docs/attachments",
+          "scroll": 0
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/docs/attachments",
+          "scroll": 704
+        },
+        {
+          "action": "click 483 247",
+          "label": "hiding personal details",
+          "path": "/docs/redaction",
+          "scroll": 0
+        }
+      ],
+      "found": {
+        "answer": "I'd check permission and whether I can select the paragraph. I'd type just that bit myself, remove client details, keep hiding on and check Show what will be redacted. I wouldn't send the scan. Images can show details and switching hiding off could send the original.",
+        "source": "Attachments & Library > Good to know, Redaction > Review before you send",
+        "outcome": "partial",
+        "exit": "explore",
+        "reason": "Four clicks. How it works explained who sees text. I had to dig through help to find PDFs and still don't know if it can read a scan.",
+        "register": "maybe",
+        "demo": "The example showed I can still see the email in my saved chat.",
+        "proof": "The docs explained extracted PDF text and missed details. I need an example showing what happens with a scan."
+      },
+      "prediction": "Click Review. Email and phone look hidden. I'd delete £420 myself. I'd expect earlier text and replies to go along with my next request, still hiding those contact details.",
+      "report": {
+        "clarity": 88,
+        "difference": 80,
+        "fit": 68,
+        "proof": 57,
+        "privacy": 84,
+        "ease": 49,
+        "motivation": 48,
+        "value": 62,
+        "desktop": 81,
+        "mobile": 74,
+        "trust": 48,
+        "pay": 22,
+        "understanding": "Cognos and provider see remaining text, everything with hiding off. Follow-ups include earlier messages and replies unless I choose Just this draft. Saved chats stay encrypted. Provider deletion unproven.",
+        "desktopNote": "Review shows the amount still visible and offers Hide £420. Awaiting confirmation sounded like it needed my click.",
+        "mobileNote": "Review is easy to spot once typing. The phone number wraps across lines. Ctrl + Enter seems odd on a phone.",
+        "use": "Checking alternative wording for a paragraph I've stripped of client details.",
+        "withhold": "Original scanned contracts. I don't know if it can read them and the checks exclude files.",
+        "condition": "A trial showing I can safely extract and check one paragraph from a scan without retyping.",
+        "buy": "no",
+        "commercial": "€29 a month plus possible extras is steep when I can already type cleaned excerpts into my free assistant.",
+        "biggest": "I still don't know what happens to an image-only PDF.",
+        "change": "Show a scanned contract example under How it works, including what to do if no text is found.",
+        "risk": "I might turn hiding off to make a scan readable and send the whole contract."
+      }
+    },
+    {
+      "id": "F3m",
+      "role": "Non-technical freelancer",
+      "name": "Kit",
+      "description": "Illustrator pitching unpublished ideas. Will pay for a simpler alternative to a second subscription.",
+      "task": "Could you work on an unreleased pitch with the names left in? What happens to the saved draft?",
+      "first": {
+        "recall": "A Swiss AI chat for private work. Pick an AI and only I can open my saved chats.",
+        "difference": "I could use several AIs in one place and keep my drafts private.",
+        "fit": "Useful for pricing a commission or checking client terms.",
+        "question": "Can the AI company use my unpublished ideas?",
+        "next": "Open the AI’s view in the example.",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 176 530",
+          "label": "The AI’s view",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 87 819",
+          "label": "Trust and privacy",
+          "path": "/trust",
+          "scroll": 0
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/trust",
+          "scroll": 675
+        }
+      ],
+      "found": {
+        "answer": "I wouldn’t leave names in. Cognos and the AI services see what gets through. I’d check the preview and remove names myself. My saved chat is encrypted even with redaction off and Cognos can’t open it.",
+        "source": "Home example, The AI’s view and Your saved chat. Trust and privacy, Check a model and How Cognos handles your work. Two taps.",
+        "outcome": "full",
+        "exit": "explore",
+        "reason": "I’d leave for now. Seeing training and retention unconfirmed for the first AI stopped me. The idea itself is the valuable part.",
+        "register": "no",
+        "demo": "An email became a code while the price and terms stayed readable.",
+        "proof": "Cognos says it never trains on chats. I still need the same assurance for the companies that see my pitch."
+      },
+      "prediction": "Tap Review to see what they get. Replace any visible names with initials. I’d expect my follow-up to include the previous exchange with the same details hidden.",
+      "report": {
+        "clarity": 90,
+        "difference": 80,
+        "fit": 72,
+        "proof": 39,
+        "privacy": 88,
+        "ease": 63,
+        "motivation": 22,
+        "value": 79,
+        "desktop": 85,
+        "mobile": 73,
+        "trust": 37,
+        "pay": 25,
+        "understanding": "Cognos and provider see unhidden text, everything with redaction off. Follow-ups include previous exchanges unless I pick Just this draft. Saved chats stay encrypted. Provider deletion remains unproven.",
+        "desktopNote": "I can see the model and trial balance while drafting. Review shows the earlier exchange clearly.",
+        "mobileNote": "Hide £420 stands out. I’d miss which AI I’m using until Review unless I opened the cog.",
+        "use": "Chasing invoices and practising an answer to a low offer.",
+        "withhold": "Unreleased sketches and concepts. Even with names removed the concept is recognisable, and images have separate rules.",
+        "condition": "A model with verified limits on keeping and training on my pitch.",
+        "buy": "no",
+        "commercial": "€29 plus VAT with €10 usage included leaves me guessing how many pitches I can revise before paying extra.",
+        "biggest": "I can hide the client but the actual idea still goes to a company whose retention terms are uncertain.",
+        "change": "Put a verified no-retention option first in the model picker when available, with the agreement linked.",
+        "risk": "I might assume hiding two contact details makes the whole pitch safe to send."
+      }
+    },
+    {
+      "id": "F4d",
+      "role": "Non-technical freelancer",
+      "name": "Luc",
+      "description": "Private music teacher managing bookings on a phone and a home computer. Dislikes complex setup.",
+      "task": "Could you pick up your draft on a replacement phone? What would you have to keep?",
+      "first": {
+        "recall": "AI chat for private work like setting prices.",
+        "difference": "They can't open my saved chats, and I can hide an email.",
+        "fit": "Could help me price a block of lessons or reply to a parent.",
+        "question": "Can I open the same chat on my phone and home computer?",
+        "next": "Click The AI’s view to check what happened to the email.",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 517 35",
+          "label": "Documentation",
+          "path": "/docs",
+          "scroll": 0
+        },
+        {
+          "action": "click 155 390",
+          "label": "Cognos on your phone",
+          "path": "/docs/cognos-on-your-phone",
+          "scroll": 0
+        },
+        {
+          "action": "click 1156 196",
+          "label": "3What to expect",
+          "path": "/docs/cognos-on-your-phone#section-3",
+          "scroll": 947
+        }
+      ],
+      "found": {
+        "answer": "Yes if my draft is in a saved chat. I'd keep my Account Key somewhere safe off my phone and keep my email and password or Google sign-in. I'd sign in and enter the key on the new phone. Unsure about unsent text.",
+        "source": "Documentation > Cognos on your phone > What to expect, yellow box and Signing in card, 3 clicks",
+        "outcome": "full",
+        "exit": "continue",
+        "reason": "I nearly skipped the phone guide because it looked like instructions for adding an icon. What to expect made the extra step clear.",
+        "register": "maybe",
+        "demo": "A discount calculation I could use for lessons, with an option to hide a parent's email.",
+        "proof": "I saw the same chats should appear on both devices. I'd want to check how to keep the key safe."
+      },
+      "prediction": "I'd click Review, check the email and phone are hidden and replace £420 with 'the lesson fee' myself. I'd expect the contacts to stay hidden in follow-ups.",
+      "report": {
+        "clarity": 92,
+        "difference": 84,
+        "fit": 78,
+        "proof": 70,
+        "privacy": 88,
+        "ease": 76,
+        "motivation": 63,
+        "value": 81,
+        "desktop": 85,
+        "mobile": 78,
+        "trust": 59,
+        "pay": 18,
+        "understanding": "Cognos and Infomaniak see visible text, everything with redaction off. Follow-ups include history unless I choose Just this draft once. Saved chats stay encrypted. Provider deletion isn't proven.",
+        "desktopNote": "Review showed me exactly where £420 was still visible and offered to hide it.",
+        "mobileNote": "Review is handy beside Send. Ctrl + Enter is puzzling on my phone, and I can't tell what Simple hides.",
+        "use": "Draft reminders for missed lessons and explain price changes to parents.",
+        "withhold": "Children's names and lesson addresses. I saw contact details hidden but don't know if it catches these.",
+        "condition": "I'd consider prepaid credit for occasional use.",
+        "buy": "no",
+        "commercial": "€29 each month before VAT is steep for a few reminders. I can't tell how many the €10 allowance covers.",
+        "biggest": "A monthly bill even when I teach very little during school holidays.",
+        "change": "Offer a small credit top-up without a subscription.",
+        "risk": "I might send a fee assuming Hiding 2 details covered everything sensitive."
+      }
+    },
+    {
+      "id": "F5m",
+      "role": "Non-technical freelancer",
+      "name": "Nina",
+      "description": "Self-employed event planner. Wants help with a one-off supplier dispute.",
+      "task": "Can you keep this draft out of your history? Would the AI still see it?",
+      "first": {
+        "recall": "Swiss AI chat for private work like checking a contract.",
+        "difference": "They can't read my saved chats.",
+        "fit": "I could check the cancellation clause before I reply to my supplier.",
+        "question": "Does the AI see the supplier's name and our rates?",
+        "next": "Tap The AI’s view.",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 166 527",
+          "label": "The AI’s view",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/",
+          "scroll": 675
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/",
+          "scroll": 1350
+        },
+        {
+          "action": "click 351 31",
+          "label": "Toggle navigation",
+          "path": "/",
+          "scroll": 1723
+        },
+        {
+          "action": "click 80 128",
+          "label": "Documentation",
+          "path": "/docs",
+          "scroll": 0
+        }
+      ],
+      "found": {
+        "answer": "I couldn't tell if I can leave it out of history. If I send it, the AI sees the wording and rates, even if I hide the email.",
+        "source": "The AI’s view and When you ask on home. When you save only covers saved copies.",
+        "outcome": "partial",
+        "exit": "explore",
+        "reason": "Three navigation choices and two scrolls got me to a help directory. Too much digging for one letter.",
+        "register": "maybe",
+        "demo": "I saw the email turn into a code while the discount stayed visible.",
+        "proof": "I still need to see a way to turn history off before sending."
+      },
+      "prediction": "Select Temporary chat, tap Review, check email and phone are hidden, replace £420 myself. I expect a follow-up to include the previous question with the same details hidden.",
+      "report": {
+        "clarity": 90,
+        "difference": 80,
+        "fit": 86,
+        "proof": 55,
+        "privacy": 84,
+        "ease": 47,
+        "motivation": 49,
+        "value": 81,
+        "desktop": 85,
+        "mobile": 77,
+        "trust": 53,
+        "pay": 14,
+        "understanding": "Cognos and provider see unhidden text, everything with redaction off. Follow-ups include earlier exchanges unless I choose Just this draft. Saved chats are encrypted. Provider deletion is unproven.",
+        "desktopNote": "I could see the €2 trial balance and both chat choices while drafting.",
+        "mobileNote": "Temporary chat stood out above the message. I liked Hide £420 but had to read a lot to understand Awaiting confirmation.",
+        "use": "Draft a firm email disputing a cancellation fee, with identifying details removed.",
+        "withhold": "The original invoice and event location. I don't know what the provider keeps or how files are handled.",
+        "condition": "I'd consider buying a few messages for a fixed price.",
+        "buy": "no",
+        "commercial": "I'd try the credit. €29 a month plus possible extras is too much for one dispute.",
+        "biggest": "I couldn't find out before signing up whether I could keep this out of history.",
+        "change": "Show Temporary chat in the homepage example and explain what stays in history and who still reads the draft.",
+        "risk": "I might assume Temporary chat means the provider keeps nothing."
+      }
+    },
+    {
+      "id": "E1d",
+      "role": "SME employee",
+      "name": "Ana",
+      "description": "Customer support adviser for a furniture retailer. Works from a shared mailbox.",
+      "task": "If you ask a second question, could the first customer email go with it? How would you prevent that?",
+      "first": {
+        "recall": "Work AI with a choice of models and locked saved chats.",
+        "difference": "Can hide a customer's email from the AI. Cognos can't read my saved copy.",
+        "fit": "Might help me answer complaints about discounts.",
+        "question": "Would it hide the customer's delivery address too?",
+        "next": "Click The AI’s view to check what it sees.",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 892 242",
+          "label": "The AI’s view",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 944 466",
+          "label": "Trust and privacy",
+          "path": "/trust",
+          "scroll": 0
+        },
+        {
+          "action": "click 259 589",
+          "label": "2How Cognos handles your work",
+          "path": "/trust#section-2",
+          "scroll": 1137
+        }
+      ],
+      "found": {
+        "answer": "Yes, earlier messages and replies can go along. I'd start a new chat per customer and check the redaction preview before sending anything. I'm guessing about the new chat.",
+        "source": "Home, The AI’s view, then Trust and privacy, How Cognos handles your work",
+        "outcome": "partial",
+        "exit": "explore",
+        "reason": "Three clicks. I found the warning quickly but ended up reading about titles and summaries. I'd ask before using our inbox.",
+        "register": "maybe",
+        "demo": "Saw an email address turned into a code with the discount still visible.",
+        "proof": "I need confirmation a fresh chat keeps the previous customer's message out."
+      },
+      "prediction": "Review should show codes for email and phone. I'd remove the £420 myself. I'd expect the follow-up to include that coded message unless I start another chat.",
+      "report": {
+        "clarity": 87,
+        "difference": 84,
+        "fit": 65,
+        "proof": 54,
+        "privacy": 90,
+        "ease": 59,
+        "motivation": 57,
+        "value": 83,
+        "desktop": 86,
+        "mobile": 77,
+        "trust": 52,
+        "pay": 48,
+        "understanding": "Cognos and provider see remaining text, everything with redaction off. Follow-ups include history unless I choose Just this draft once. Saved chats stay encrypted. Provider deletion unproven.",
+        "desktopNote": "Review showed the earlier reply and let me hide £420. I could easily press Enter without checking.",
+        "mobileNote": "Review sits beside send. Earlier messages are easy to spot. I had to look in options for the model.",
+        "use": "Draft polite responses to late sofa deliveries using a stripped-down complaint.",
+        "withhold": "Complete email threads with addresses and order numbers because redaction can miss details.",
+        "condition": "A team setting that requires review before sending.",
+        "buy": "refer",
+        "commercial": "Our support manager decides. I'd show her the trial, but I can't tell how many replies €55 per seat covers.",
+        "biggest": "I could accidentally include another customer's complaint when racing through the inbox.",
+        "change": "Show the earlier message count and Just this draft beside Send before opening Review.",
+        "risk": "I might assume Just this draft stays selected for the next customer."
+      }
+    },
+    {
+      "id": "E2m",
+      "role": "SME employee",
+      "name": "Ben",
+      "description": "Procurement coordinator at an electronics importer. Uses spreadsheets and supplier quotes.",
+      "task": "Could you compare offers and hide both a vendor’s email and its unit price?",
+      "first": {
+        "recall": "Swiss AI chat for work with a choice of models. Saved chats are locked even to Cognos.",
+        "difference": "I could keep past quotes in a chat without the chat company reading them.",
+        "fit": "The discount example looks like the maths I do comparing supplier offers.",
+        "question": "Does the AI see our supplier names and prices when I ask?",
+        "next": "Tap The AI’s view.",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 171 528",
+          "label": "The AI’s view",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/",
+          "scroll": 675
+        },
+        {
+          "action": "click 93 142",
+          "label": "Trust and privacy",
+          "path": "/trust",
+          "scroll": 0
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/trust",
+          "scroll": 675
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/trust",
+          "scroll": 1350
+        }
+      ],
+      "found": {
+        "answer": "I could hide the email and compare visible figures. I'd leave unit prices out or use relative differences I calculated myself. I didn't see a way to hide prices and still have it do the sums.",
+        "source": "The AI’s view on the homepage and How Cognos handles your work under Trust and privacy",
+        "outcome": "partial",
+        "exit": "explore",
+        "reason": "Two taps and three scrolls. Trust led into supplier terms when I wanted a list of what gets hidden. Unconfirmed retention for the model shown rules out using real quotes for me.",
+        "register": "maybe",
+        "demo": "Saw the email replaced with a code while the discount stayed visible.",
+        "proof": "I'd want to preview a dummy quote with a unit price and see confirmed terms for the companies receiving it."
+      },
+      "prediction": "Tap Review to check the email and phone are coded. Replace £420 myself as it isn't highlighted. I'd expect a follow-up to include the previous redacted question and answer.",
+      "report": {
+        "clarity": 89,
+        "difference": 83,
+        "fit": 82,
+        "proof": 44,
+        "ease": 56,
+        "motivation": 47,
+        "privacy": 90,
+        "value": 66,
+        "desktop": 86,
+        "mobile": 79,
+        "trust": 48,
+        "pay": 37,
+        "understanding": "Cognos and provider see visible text and codes, full draft with redaction off. Follow-ups include prior exchanges unless Just this draft. Saved chats stay encrypted. Provider deletion remains unproven.",
+        "desktopNote": "Review shows the price alongside coded contacts and names both processors. Trial balance is clear, but how many quotes will €2 cover?",
+        "mobileNote": "Hide £420 stands out in Review. I couldn't see that option when drafting, and the model choice was tucked behind settings.",
+        "use": "I'd compare delivery terms and draft negotiation emails with supplier details removed.",
+        "withhold": "Raw quote sheets and unit prices. File rules differ and provider retention is unconfirmed.",
+        "condition": "Show a working comparison of two offers with actual prices kept on my device.",
+        "buy": "refer",
+        "commercial": "My manager would decide. I'd struggle to justify €39 monthly for Excel generation without knowing how many comparisons €15 covers.",
+        "biggest": "I can hide the amount in Review, but how can the AI rank offers without the numbers?",
+        "change": "Show a two-quote example on the homepage with Hide price and what the AI can still compare.",
+        "risk": "I might rush past Review assuming Redaction on hides money too. Sent message info still shows £420."
+      }
+    },
+    {
+      "id": "E3d",
+      "role": "SME employee",
+      "name": "Jo",
+      "description": "HR coordinator at a small consultancy. Handles private staff correspondence.",
+      "task": "Would you paste an employment agreement with names and addresses? Which details would you still need to check?",
+      "first": {
+        "recall": "Swiss AI chat for private work, with a choice of models.",
+        "difference": "They can't open my saved chats and I can hide an email from the AI.",
+        "fit": "Could help me word tricky staff letters.",
+        "question": "Can I hide employee names and pay details too?",
+        "next": "Click The AI’s view.",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 887 246",
+          "label": "The AI’s view",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 935 469",
+          "label": "Trust and privacy",
+          "path": "/trust",
+          "scroll": 0
+        },
+        {
+          "action": "click 288 588",
+          "label": "2How Cognos handles your work",
+          "path": "/trust#section-2",
+          "scroll": 1137
+        }
+      ],
+      "found": {
+        "answer": "I wouldn't paste the original. I'd strip names, addresses, pay and identifying job details first, switch redaction on and check the preview and earlier messages. I'd need employer approval and confirmation of who keeps what for the chosen model.",
+        "source": "The AI’s view > Trust and privacy > How Cognos handles your work. Three clicks.",
+        "outcome": "partial",
+        "exit": "explore",
+        "reason": "I would stop to check with our office lead. The example model said Awaiting confirmation and I couldn't tell which details it detects beyond email.",
+        "register": "maybe",
+        "demo": "I saw the email replaced by a code while the deal terms stayed readable.",
+        "proof": "Found instructions to review the preview, and a warning about earlier text being sent again. No evidence here that it catches names or street addresses."
+      },
+      "prediction": "Click Review. Check email and phone are hidden. Replace £420 manually with 'outstanding' in my draft. Expect the follow-up to include the earlier masked message and reply.",
+      "report": {
+        "clarity": 90,
+        "difference": 84,
+        "fit": 74,
+        "proof": 54,
+        "privacy": 91,
+        "ease": 65,
+        "motivation": 47,
+        "value": 81,
+        "desktop": 86,
+        "mobile": 76,
+        "trust": 48,
+        "pay": 40,
+        "understanding": "Cognos and provider see unmasked text, everything with redaction off. Follow-ups include previous exchanges unless I choose Just this draft. Saved messages and replies stay encrypted. Provider deletion remains unproven.",
+        "desktopNote": "Review clearly showed the amount still visible and offered Hide £420. Review every message was unticked.",
+        "mobileNote": "Review was easy to spot after typing. I had to look in Message options to see the model. Simple doesn't tell me what's covered.",
+        "use": "Reword an anonymised clause or draft an invitation to a staff meeting.",
+        "withhold": "Original employment agreements, names, home addresses and pay. I can't tell what Simple catches or how long the provider holds text.",
+        "condition": "Our office lead approves a specific model for staff correspondence after checking retention terms.",
+        "buy": "refer",
+        "commercial": "I'd pass the processing statement to our office lead. At €55 per seat monthly I'd want to know how many letters the allowance covers.",
+        "biggest": "I can't rely on automatic masking for a long agreement and would have to check it line by line.",
+        "change": "Show an employment clause in the pre-signup demo with a name, street address and salary, including anything Simple misses.",
+        "risk": "Seeing Redaction on could lead me to send an agreement assuming names and addresses were hidden."
+      }
+    },
+    {
+      "id": "E4m",
+      "role": "SME employee",
+      "name": "Maya",
+      "description": "Sales assistant for an events company. Shares drafts with colleagues by link.",
+      "task": "If you send a client a link to one answer, could they see the rest of the chat or later messages?",
+      "first": {
+        "recall": "AI chat for private work like pricing, with a choice of models",
+        "difference": "Cognos can't read my saved chats",
+        "fit": "I could check discounts on a venue quote",
+        "question": "Does the AI see my client's email?",
+        "next": "Tap The AI’s view",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 350 30",
+          "label": "Toggle navigation",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 83 130",
+          "label": "Documentation",
+          "path": "/docs",
+          "scroll": 0
+        },
+        {
+          "action": "click 118 125",
+          "label": "Browse documentation",
+          "path": "/docs",
+          "scroll": 0
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/docs",
+          "scroll": 675
+        },
+        {
+          "action": "click 106 470",
+          "label": "Sharing a conversation",
+          "path": "/docs/sharing-conversations",
+          "scroll": 0
+        }
+      ],
+      "found": {
+        "answer": "Yes. Anyone with the link can read the whole conversation, including future messages until I stop sharing.",
+        "source": "Sharing a conversation, tiny text in the Share conversation screenshot below step 3",
+        "outcome": "full",
+        "exit": "continue",
+        "reason": "Four taps and a scroll. I expected sharing under Chatting. I'd use it for quotes but copy the answer into an email.",
+        "register": "maybe",
+        "demo": "A worked example of checking a discount and how the chat is saved",
+        "proof": "The screenshot warns about past and future messages. I'd still want to see what the AI gets."
+      },
+      "prediction": "Tap Review. Email and phone look hidden, so I'd replace £420 myself. I'd expect the next reply to remember the invoice but still hide both contacts.",
+      "report": {
+        "clarity": 91,
+        "difference": 80,
+        "fit": 83,
+        "proof": 64,
+        "privacy": 90,
+        "ease": 56,
+        "motivation": 58,
+        "value": 81,
+        "desktop": 85,
+        "mobile": 72,
+        "trust": 50,
+        "pay": 36,
+        "understanding": "Cognos and Infomaniak read visible text including £420, with contact codes or actual details if redaction’s off. Follow-ups include history unless Just this draft. Saved chats encrypted. Deletion unproven.",
+        "desktopNote": "Share entire chat is clear, but I'd still wonder if the link updates.",
+        "mobileNote": "Review made hiding £420 easy. The warning about future messages was tiny in the help screenshot.",
+        "use": "Drafting venue quotes and chasing invoices.",
+        "withhold": "Internal discount limits because a client could read my next message through an existing link.",
+        "condition": "Let me preview exactly one answer and share a frozen copy.",
+        "buy": "refer",
+        "commercial": "My manager approves spend. €55 per seat plus possible extras is hard to justify if I still copy drafts into emails.",
+        "biggest": "The link keeps including later messages.",
+        "change": "Default to sharing a fixed copy of the selected reply.",
+        "risk": "I could assume read-only means a snapshot and give a client access to later negotiations."
+      }
+    },
+    {
+      "id": "E5d",
+      "role": "SME employee",
+      "name": "Finn",
+      "description": "Field technician at a repair company. Writes job updates on the move and sometimes includes pictures.",
+      "task": "Can you attach a photo of a fault report? What happens to the customer details visible in it?",
+      "first": {
+        "recall": "AI chat for private work like quotes, keeps saved chats locked.",
+        "difference": "Can hide a customer's email from the AI.",
+        "fit": "Could tidy up job notes, though it looks aimed at the office.",
+        "question": "Can I send a photo of a fault from my phone and hide the customer label?",
+        "next": "Tap The AI’s view to check what it gets.",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 515 35",
+          "label": "Documentation",
+          "path": "/docs",
+          "scroll": 0
+        },
+        {
+          "action": "click 151 824",
+          "label": "Attachments & Library",
+          "path": "/docs/attachments",
+          "scroll": 0
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/docs/attachments",
+          "scroll": 704
+        }
+      ],
+      "found": {
+        "answer": "Yes, Tools > Attachments > Upload. The photo is locked for storage but the AI could see customer details in it. I’d crop them out before sending.",
+        "source": "Documentation > Attachments & Library > Good to know, 2 clicks and one scroll.",
+        "outcome": "full",
+        "exit": "continue",
+        "reason": "Clear enough to try with a cropped picture. I'd want that warning beside Upload as I might have missed it further down.",
+        "register": "maybe",
+        "demo": "Example of hiding a customer email while keeping it in my saved chat.",
+        "proof": "Found the image warning. Didn't see which phone photo formats work."
+      },
+      "prediction": "Tap Review, check email and phone are hidden, replace £420 myself. Expect follow-up to use the earlier masked version.",
+      "report": {
+        "clarity": 88,
+        "difference": 82,
+        "fit": 53,
+        "proof": 69,
+        "ease": 80,
+        "motivation": 56,
+        "value": 74,
+        "privacy": 85,
+        "desktop": 87,
+        "mobile": 76,
+        "trust": 51,
+        "pay": 42,
+        "understanding": "Cognos and provider read masked text, full text if off. Saved originals and replies stay encrypted. Follow-ups include history unless Just this draft. Deletion unconfirmed. Photos have separate rules.",
+        "desktopNote": "Review shows the phone and email replaced, with a handy Hide £420 button.",
+        "mobileNote": "Paperclip is handy and Review appears as I type. Ctrl + Enter is no help on my phone.",
+        "use": "Turn rough repair notes into a short customer update.",
+        "withhold": "Uncropped fault reports because a customer address could show in the photo.",
+        "condition": "I'd recommend it if I could cover customer details directly on a photo before upload.",
+        "buy": "refer",
+        "commercial": "My manager decides. At €55 a seat I'd want to show how many job reports the included usage buys.",
+        "biggest": "I saw how to check text but no equivalent for a photo.",
+        "change": "Give me a photo preview with a tool to black out customer details before uploading.",
+        "risk": "Redaction on beside the paperclip could make me think it also hides details in pictures."
+      }
+    },
+    {
+      "id": "G1m",
+      "role": "Municipal employee",
+      "name": "Elsa",
+      "description": "Handles building permit enquiries. Can use official templates and receives documents with plot numbers.",
+      "task": "Could you safely draft a response from an identifiable permit application? What proof would you take to your supervisor?",
+      "first": {
+        "recall": "Swiss AI chat with different models and private saved chats",
+        "difference": "They can't read the saved copy.",
+        "fit": "Might help draft replies to permit enquiries.",
+        "question": "Can the AI see a resident's details while it writes the answer?",
+        "next": "Tap The AI’s view",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 162 533",
+          "label": "The AI’s view",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 74 820",
+          "label": "Trust and privacy",
+          "path": "/trust",
+          "scroll": 0
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/trust",
+          "scroll": 675
+        }
+      ],
+      "found": {
+        "answer": "I would use an official template with invented details only. A plot number could identify the applicant even if an email is hidden. The services see remaining text and their retention is unconfirmed.",
+        "source": "The AI’s view > Trust and privacy > Check a model, Claude Haiku 4.5 EU. Two navigation choices.",
+        "outcome": "full",
+        "exit": "explore",
+        "reason": "I’d stop here and ask my supervisor. The checks say unconfirmed and files have separate rules.",
+        "register": "no",
+        "demo": "I could see the email replaced with a code while other details stayed visible.",
+        "proof": "I’d show the processing statement link and the table listing Requesty and Amazon Bedrock. I still need confirmed retention terms and file rules."
+      },
+      "prediction": "Tap Review to check the two hidden details, edit out any leftover identifiers in the draft. I’d expect the earlier question and reply to travel with a follow-up.",
+      "report": {
+        "clarity": 87,
+        "difference": 80,
+        "fit": 49,
+        "proof": 43,
+        "privacy": 91,
+        "ease": 74,
+        "motivation": 21,
+        "value": 68,
+        "desktop": 86,
+        "mobile": 76,
+        "trust": 25,
+        "pay": 18,
+        "understanding": "Cognos and provider see unhidden text, everything with redaction off. Follow-ups include prior replies unless I choose Just this draft. Saved chats stay encrypted. Checks cannot prove deletion.",
+        "desktopNote": "Review shows both prior messages and the current question together. Enter sends and Review every message starts unchecked.",
+        "mobileNote": "Hiding 2 details was clear. I needed the options panel to see which model was selected.",
+        "use": "Make standard permit enquiry templates easier to read with invented examples.",
+        "withhold": "Original applications and plot numbers could identify residents. File handling remains unclear.",
+        "condition": "Municipal approval for a named model covering documents and retention.",
+        "buy": "refer",
+        "commercial": "My supervisor decides. At €55 per seat monthly I would struggle to justify template editing alone.",
+        "biggest": "I cannot show my supervisor confirmed limits on how long providers keep application details.",
+        "change": "Provide a downloadable statement with verified retention periods for text and uploaded documents for each provider.",
+        "risk": "Someone could assume Redaction on catches plot numbers and send an identifiable application without review."
+      }
+    },
+    {
+      "id": "G2d",
+      "role": "Municipal employee",
+      "name": "Marc",
+      "description": "Municipal procurement analyst evaluating a service for a small team.",
+      "task": "Can you establish the contracting company, processors and applicable region for your approval file?",
+      "first": {
+        "recall": "Swiss AI chat for contract review with a choice of models.",
+        "difference": "They can't open saved chats and I can hide an email from the AI.",
+        "fit": "Could help compare supplier terms.",
+        "question": "Where does the supplier information go while the AI reads it?",
+        "next": "Check For business for team terms.",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 876 35",
+          "label": "For business",
+          "path": "/business",
+          "scroll": 0
+        },
+        {
+          "action": "end",
+          "label": "",
+          "path": "/business",
+          "scroll": 2164
+        },
+        {
+          "action": "click 1097 637",
+          "label": "Subprocessors",
+          "path": "/subprocessors",
+          "scroll": 0
+        },
+        {
+          "action": "click 226 567",
+          "label": "2The providers we use",
+          "path": "/subprocessors#section-2",
+          "scroll": 899
+        },
+        {
+          "action": "click 1106 502",
+          "label": "Data processing policy",
+          "path": "/data-processing#infomaniak",
+          "scroll": 1647
+        }
+      ],
+      "found": {
+        "answer": "Climacrux GmbH is listed as controller. Hetzner hosts in Germany, BorgBase backs up in the EU and Scaleway handles email in the EU. Direct Infomaniak models process in Switzerland. Requesty is EU/UK and onward regions vary by model. Some ancillary services are global.",
+        "source": "For business footer > Subprocessors > The providers we use > Data processing policy, Infomaniak. Four choices.",
+        "outcome": "partial",
+        "exit": "explore",
+        "reason": "The table helps but I'd ask for terms confirming the contracting party and whether we can restrict the team's models.",
+        "register": "no",
+        "demo": "The example showed a saved email and an option to hide it from the AI.",
+        "proof": "Direct Swiss model terms exclude training according to the policy. Controller alone doesn't verify the supplier on our contract."
+      },
+      "prediction": "Click Review to verify phone and email are hidden. Replace £420 manually and review again. Expect the earlier masked request and reply to accompany a follow-up.",
+      "report": {
+        "clarity": 90,
+        "difference": 82,
+        "fit": 74,
+        "proof": 65,
+        "privacy": 89,
+        "ease": 63,
+        "motivation": 34,
+        "value": 78,
+        "desktop": 85,
+        "mobile": 74,
+        "trust": 45,
+        "pay": 43,
+        "understanding": "Cognos (Germany) and Infomaniak (Switzerland) see £420 and contact codes, full text if redaction off. Follow-ups include history unless excluded once. Saved chats encrypted. Deletion unproven.",
+        "desktopNote": "Review shows the route and Hide £420 together. Awaiting confirmation sounded like my permission until expanded.",
+        "mobileNote": "Review stands out when drafting. I need Message options to check the selected model before review.",
+        "use": "Prepare clarification questions from published tender documents.",
+        "withhold": "Unpublished bid amounts and supplier details until we have contractual retention terms.",
+        "condition": "Municipal approval of a documented processing route restricted to our team’s permitted regions.",
+        "buy": "refer",
+        "commercial": "I'd refer the €55 monthly seat cost and pooled usage terms to our budget holder after privacy review.",
+        "biggest": "I cannot verify contractual retention for the displayed route.",
+        "change": "Offer a downloadable procurement statement on For business naming the contracting entity, processors, regions and contractual retention for the selected model.",
+        "risk": "A colleague could read Swiss beside the model and miss processing in Germany."
+      }
+    },
+    {
+      "id": "G3m",
+      "role": "Municipal employee",
+      "name": "Iris",
+      "description": "Public library administrator responding to family enquiries. Uses approved templates.",
+      "task": "Could you use a parent’s email about a child here? What information would you leave out?",
+      "first": {
+        "recall": "Swiss AI chat for private work with a choice of models.",
+        "difference": "Cognos can't read my saved chats.",
+        "fit": "Maybe for drafting replies to parents, though the examples are sales.",
+        "question": "Does the AI see a child's name when I paste an enquiry?",
+        "next": "Tap The AI’s view.",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 173 527",
+          "label": "The AI’s view",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 79 820",
+          "label": "Trust and privacy",
+          "path": "/trust",
+          "scroll": 0
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/trust",
+          "scroll": 675
+        }
+      ],
+      "found": {
+        "answer": "I wouldn't paste the email. With approval I'd use our template and a general question, leaving out both names, contact details, library card numbers, school and identifying incidents. I'd check the preview too.",
+        "source": "The AI’s view on the homepage, then Trust and privacy, Check a model and How Cognos handles your work",
+        "outcome": "full",
+        "exit": "explore",
+        "reason": "Two taps and one scroll. The example made sense, but I'd ask our council before using this for enquiries.",
+        "register": "no",
+        "demo": "I saw an email address replaced by a code while the rest of the question stayed readable.",
+        "proof": "Cognos and other companies process visible text. The displayed model had unconfirmed retention and training checks. I still need council approval."
+      },
+      "prediction": "I'd tap Review, check both highlighted contacts are hidden and edit the amount out myself if sensitive. I'd expect earlier messages to go with my next question.",
+      "report": {
+        "clarity": 86,
+        "difference": 79,
+        "fit": 46,
+        "proof": 48,
+        "privacy": 92,
+        "ease": 71,
+        "motivation": 22,
+        "value": 73,
+        "desktop": 83,
+        "mobile": 78,
+        "trust": 25,
+        "pay": 21,
+        "understanding": "Cognos and provider see coded text, full text with redaction off. Follow-ups include previous exchanges unless excluded once. Saved messages and replies are encrypted. Provider deletion remains unproven.",
+        "desktopNote": "Review shows previous exchanges together and lets me hide the amount. Enter sends and could skip that check.",
+        "mobileNote": "Review is easy to spot beside Send. I'd have to open options to see the model before reviewing.",
+        "use": "Practise a generic reply about replacing a lost library card with invented details.",
+        "withhold": "Original email, names, membership numbers and unusual circumstances that could identify a family even without names.",
+        "condition": "Council approval for a specific model and permitted enquiry types.",
+        "buy": "no",
+        "commercial": "I couldn't justify €55 per seat each month for rewording templates. Our council would decide.",
+        "biggest": "I can't establish what the provider keeps about an enquiry.",
+        "change": "Show a dated provider retention commitment with the processing statement for council review.",
+        "risk": "A colleague might assume Hiding 2 details means everything identifying was caught and send without reviewing."
+      }
+    },
+    {
+      "id": "G4d",
+      "role": "Municipal employee",
+      "name": "Owen",
+      "description": "Council records officer assessing a public meeting workflow.",
+      "task": "Can you export and remove a saved conversation? What would still be retained elsewhere?",
+      "first": {
+        "recall": "AI chat for private work with a choice of models.",
+        "difference": "Cognos can't open saved chats and I can hide emails from the AI.",
+        "fit": "Could help draft minutes from public meeting notes.",
+        "question": "Can I hide residents' names and addresses before the AI sees them?",
+        "next": "Click The AI’s view.",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 519 34",
+          "label": "Documentation",
+          "path": "/docs",
+          "scroll": 0
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/docs",
+          "scroll": 704
+        },
+        {
+          "action": "click 140 622",
+          "label": "Export your data",
+          "path": "/docs/exporting-your-data",
+          "scroll": 0
+        },
+        {
+          "action": "click 174 715",
+          "label": "Disappearing & auto-delete",
+          "path": "/docs/disappearing-messages",
+          "scroll": 0
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/docs/disappearing-messages",
+          "scroll": 704
+        }
+      ],
+      "found": {
+        "answer": "Account > Your data downloads all chats decrypted to my device. A saved chat's … menu can auto-delete it after 7 or 30 inactive days, permanently. I'd still have the download. Files stay in the Library when messages expire. I couldn't confirm provider retention or immediate removal.",
+        "source": "Documentation > Export your data and Disappearing & auto-delete",
+        "outcome": "partial",
+        "exit": "explore",
+        "reason": "Three navigation choices. Export was easy to find but I need one meeting record separately and would seek help on deletion.",
+        "register": "maybe",
+        "demo": "The illustration showed an email could be hidden while the saved chat kept it.",
+        "proof": "Saw export and expiry instructions. Need single-chat export, immediate deletion and a list of copies left with providers and in the Library."
+      },
+      "prediction": "Click Review to confirm email and phone are hidden. Replace £420 manually if confidential. I expect the follow-up to include the previously masked exchange.",
+      "report": {
+        "clarity": 89,
+        "difference": 84,
+        "fit": 58,
+        "proof": 52,
+        "privacy": 89,
+        "ease": 63,
+        "motivation": 48,
+        "value": 78,
+        "desktop": 86,
+        "mobile": 77,
+        "trust": 50,
+        "pay": 42,
+        "understanding": "Cognos and Infomaniak read visible text, everything with redaction off. Follow-ups resend exchanges unless I select Just this draft. Originals and replies stay encrypted in storage. Provider deletion remains unproven.",
+        "desktopNote": "Review offered Hide £420 and showed both earlier messages. Awaiting confirmation sounded like it needed my approval until expanded.",
+        "mobileNote": "Review appeared beside Send after typing, but I needed Message options to see the model. Ctrl + Enter felt odd on a phone.",
+        "use": "Turn published council minutes into an action list.",
+        "withhold": "Unpublished resident submissions and contact details until I know how long copies persist.",
+        "condition": "A provider retention agreement our data protection officer can approve.",
+        "buy": "refer",
+        "commercial": "I'd send the processing statement to council procurement before recommending €55 per seat plus possible extra usage.",
+        "biggest": "I couldn't account for every copy after deleting a meeting chat.",
+        "change": "Add one guide to exporting and deleting a single meeting chat, listing what remains on the device, in the Library and with providers.",
+        "risk": "Someone could read permanent deletion as covering provider records and uploaded documents."
+      }
+    },
+    {
+      "id": "G5m",
+      "role": "Municipal employee",
+      "name": "Sara",
+      "description": "Communications officer drafting a press release before publication.",
+      "task": "Could you draft embargoed text without removing names? Where would you find evidence for clearance?",
+      "first": {
+        "recall": "Swiss AI chat with several models and private saved chats.",
+        "difference": "Cognos can't read the saved copy.",
+        "fit": "Could help polish an announcement before release.",
+        "question": "Who sees the embargoed details while the AI is writing?",
+        "next": "Tap The AI’s view.",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 169 527",
+          "label": "The AI’s view",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 86 817",
+          "label": "Trust and privacy",
+          "path": "/trust",
+          "scroll": 0
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/trust",
+          "scroll": 675
+        }
+      ],
+      "found": {
+        "answer": "I wouldn't send a named embargoed draft. The browser may miss details and the announcement itself still goes to outside services. I'd take the model's processing statement to our data protection officer first.",
+        "source": "The AI’s view > Trust and privacy > Check a model > Download processing statement",
+        "outcome": "full",
+        "exit": "explore",
+        "reason": "Two taps and a scroll showed me who gets the text. I'd stop for clearance because the EU option shown still says unconfirmed.",
+        "register": "no",
+        "demo": "Saw an email replaced with a code while the actual deal stayed visible.",
+        "proof": "Claude Haiku 4.5 EU lists Requesty and Amazon Bedrock. No confirmed retention or training terms there. I'd need approved terms and permission to share unpublished material."
+      },
+      "prediction": "Tap Review to see what goes out. I'd replace any visible names or figures in my draft myself. I expect previous exchanges may go with a follow-up.",
+      "report": {
+        "clarity": 88,
+        "difference": 80,
+        "fit": 64,
+        "proof": 48,
+        "privacy": 92,
+        "ease": 77,
+        "motivation": 20,
+        "value": 71,
+        "desktop": 85,
+        "mobile": 75,
+        "trust": 25,
+        "pay": 29,
+        "understanding": "Cognos and provider see visible text, everything with redaction off. Follow-ups include exchanges unless Just this draft. Titles and summaries can resend messages. Saved chats encrypted. Provider deletion unproven.",
+        "desktopNote": "Review shows the earlier exchange alongside the new question. Easy to spot the £420 still visible.",
+        "mobileNote": "Hide £420 is handy. I couldn't see which model was selected in the composer until opening options or Review.",
+        "use": "Practise writing a press release with fictional details.",
+        "withhold": "The entire embargoed announcement. Removing names still leaves the news itself visible.",
+        "condition": "Our data protection officer clears a specific model for unpublished announcements.",
+        "buy": "refer",
+        "commercial": "I'd refer the statement to our data protection officer before asking procurement to consider €55 per seat monthly.",
+        "biggest": "No confirmed retention terms for the providers I saw.",
+        "change": "Include dated contractual retention terms for each processor in the downloadable statement.",
+        "risk": "A colleague could read Swiss beside the model and assume the draft stays in Switzerland. Review shows Cognos in Germany."
+      }
+    },
+    {
+      "id": "O1d",
+      "role": "SME owner",
+      "name": "Eva",
+      "description": "Runs a two-person fiduciary practice. Her clients ask about confidentiality and she controls spend.",
+      "task": "What would two seats cost monthly, what could cost extra and how could you prevent overages?",
+      "first": {
+        "recall": "Swiss AI chat for work with several models and encrypted saved chats",
+        "difference": "Cognos can't open the saved chat and I can hide an email from AI",
+        "fit": "Review a client's contract or check our fees",
+        "question": "Who sees the rest of my client's details while answering?",
+        "next": "Click The AI’s view",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 692 34",
+          "label": "Plans",
+          "path": "/#audience",
+          "scroll": 3340
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/#audience",
+          "scroll": 4044
+        }
+      ],
+      "found": {
+        "answer": "Two Business seats are €110 monthly before VAT. We share €40 of usage, so €47 used means €117 before VAT. Set a spending cap in Billing to limit extras. I'd check whether it allows zero extra.",
+        "source": "Plans, Business card and small print with two-seat example below",
+        "outcome": "full",
+        "exit": "continue",
+        "reason": "One navigation choice and a scroll. The example settled the maths. I'd check provider terms next.",
+        "register": "maybe",
+        "demo": "The fictional discount chat showed an email in the saved copy with hiding enabled.",
+        "proof": "I saw the fee calculation. I still need a provider's retention and training terms before using client work."
+      },
+      "prediction": "Click Review, check for email and phone, remove the invoice amount by hand. I expect the AI to remember the masked conversation and hide details again.",
+      "report": {
+        "clarity": 91,
+        "difference": 85,
+        "fit": 84,
+        "proof": 60,
+        "privacy": 89,
+        "ease": 83,
+        "motivation": 62,
+        "value": 81,
+        "desktop": 88,
+        "mobile": 77,
+        "trust": 50,
+        "pay": 46,
+        "understanding": "Cognos and Infomaniak read masked text, full text if off. Follow-ups resend context unless Just this draft. Titles and summaries may resend messages. Saved chats encrypted. Provider deletion unproven.",
+        "desktopNote": "Hide £420 is useful. Awaiting confirmation sounded like it was waiting for me to approve sending.",
+        "mobileNote": "Review is easy to spot. Model selection is tucked behind a cog and the draft shows a keyboard shortcut on my phone.",
+        "use": "Draft payment reminders from anonymised examples and check our fees.",
+        "withhold": "Client ledgers and identifiable contracts until I can explain provider retention to clients.",
+        "condition": "A written retention commitment covering our chosen model.",
+        "buy": "maybe",
+        "commercial": "I decide for both of us. €110 plus VAT with a €0 extra cap could work if we can use it for client matters.",
+        "biggest": "I cannot tell clients how long Infomaniak keeps records.",
+        "change": "Replace Awaiting confirmation with Provider retention unconfirmed so I see the issue before sending.",
+        "risk": "My colleague could read Swiss beside the model and assume the entire request stays in Switzerland despite processing in Germany."
+      }
+    },
+    {
+      "id": "O2m",
+      "role": "SME owner",
+      "name": "Leon",
+      "description": "Runs an import-export firm with six colleagues and several AI subscriptions.",
+      "task": "Could the team compare models in one place without passing a supplier quote to another provider unexpectedly?",
+      "first": {
+        "recall": "Swiss AI chat with a choice of models that locks up saved conversations.",
+        "difference": "Cognos can't read the saved copy. Maybe we could cut down on AI subscriptions.",
+        "fit": "I'd check a supplier's terms or run a discount through it.",
+        "question": "What would it cost for all seven of us?",
+        "next": "Open the menu for pricing",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 178 531",
+          "label": "The AI’s view",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 100 818",
+          "label": "Trust and privacy",
+          "path": "/trust",
+          "scroll": 0
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/trust",
+          "scroll": 675
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/trust",
+          "scroll": 1350
+        }
+      ],
+      "found": {
+        "answer": "We could pick different models here. I'd keep a real quote out of a chat we switch models in. Earlier messages can go along, even for summaries. I couldn't tell if we'd get a warning.",
+        "source": "The AI’s view on home, Trust and privacy, Check a model and How Cognos handles your work",
+        "outcome": "partial",
+        "exit": "explore",
+        "reason": "Two taps and two scrolls. I'd stop and ask about switching. All the checks for the first model were unconfirmed.",
+        "register": "maybe",
+        "demo": "I saw the email replaced while the discount and duration still went through.",
+        "proof": "Claude Haiku EU listed Requesty and Amazon Bedrock. I need to see what happens to the old quote before a colleague switches models."
+      },
+      "prediction": "Tap Review, check phone and email, replace £420 myself if sensitive. I'd expect the next question to carry the invoice context along.",
+      "report": {
+        "clarity": 91,
+        "difference": 81,
+        "fit": 90,
+        "proof": 48,
+        "privacy": 87,
+        "ease": 61,
+        "motivation": 54,
+        "value": 81,
+        "desktop": 88,
+        "mobile": 71,
+        "trust": 47,
+        "pay": 40,
+        "understanding": "Cognos and provider see visible text, everything with redaction off. Follow-ups include history unless excluded for that request. Saved chats are encrypted. Provider deletion remains unproven.",
+        "desktopNote": "Model choice is right under my draft. Review lets me hide £420 in one click.",
+        "mobileNote": "I can check the invoice easily but have to open options or review to see the model.",
+        "use": "Compare negotiation emails with invented figures.",
+        "withhold": "Actual supplier quotes because prices can travel with earlier messages and retention is unconfirmed.",
+        "condition": "Let me require approval before any chat history goes to a different provider.",
+        "buy": "maybe",
+        "commercial": "I decide. €385 monthly for seven before VAT and extras needs to replace several bills. I'd test one seat first.",
+        "biggest": "I couldn't see what stops a colleague accidentally sending an earlier quote to a new provider.",
+        "change": "On provider change, name the new recipient and require explicit consent before passing earlier text, including for titles and summaries.",
+        "risk": "A colleague might assume Just this draft also excludes old quotes from summaries."
+      }
+    },
+    {
+      "id": "O3d",
+      "role": "SME owner",
+      "name": "Flo",
+      "description": "Owns three retail shops. Wants store managers to use shared supplier notes.",
+      "task": "Can staff share business projects without exposing personal chats, and who owns the work?",
+      "first": {
+        "recall": "Swiss AI chat for private work like contracts and pricing.",
+        "difference": "They can't open my saved chats and I can hide emails from the AI.",
+        "fit": "Could compare supplier offers across my three shops.",
+        "question": "Can all three managers use the same supplier notes?",
+        "next": "Click For business.",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 869 34",
+          "label": "For business",
+          "path": "/business",
+          "scroll": 0
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/business",
+          "scroll": 704
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/business",
+          "scroll": 1408
+        }
+      ],
+      "found": {
+        "answer": "The business owns projects. Personal chats stay private, even from admins. I still can't tell if three managers can all use the same notes.",
+        "source": "For business > One Organisation, one invoice > Work stays with the firm and Admins see usage and costs",
+        "outcome": "partial",
+        "exit": "explore",
+        "reason": "One click and two scrolls. At €55 a seat I'd ask about sharing before a trial. A week for a reply feels slow.",
+        "register": "maybe",
+        "demo": "Saw a discount worked out and an option to hide the email. No team example.",
+        "proof": "Ownership and privacy spelled out. I'd want to see how I give all three managers access to one supplier project."
+      },
+      "prediction": "Click Review to check email and phone are hidden. Delete £420 myself as it's unmarked. I expect earlier messages and replies to go along on follow-up.",
+      "report": {
+        "clarity": 92,
+        "difference": 84,
+        "fit": 66,
+        "proof": 59,
+        "privacy": 89,
+        "ease": 71,
+        "motivation": 54,
+        "value": 74,
+        "desktop": 82,
+        "mobile": 76,
+        "trust": 53,
+        "pay": 45,
+        "understanding": "Cognos and provider receive visible text with codes, everything when off. Follow-ups include earlier messages and replies unless I choose Just this draft. Saved chats encrypted. Provider deletion unproven.",
+        "desktopNote": "Hide £420 makes fixing the draft easy. Business plan explicitly mentions shared Projects, but I only saw Share entire chat in the conversation.",
+        "mobileNote": "Review beside send is handy. Ctrl + Enter looks out of place on my phone. Business plan below view.",
+        "use": "Draft supplier emails and compare anonymised discounts.",
+        "withhold": "Supplier names and negotiated prices until I understand who sees the shared notes and what the provider keeps.",
+        "condition": "Let me test a supplier project with one manager and check their view.",
+        "buy": "maybe",
+        "commercial": "I decide. At €220 monthly for four seats before extras and VAT, we'd need to save work across shops.",
+        "biggest": "I can't see how to share notes safely with specific managers.",
+        "change": "Show one shared project on the business page from both the owner's and invited manager's view.",
+        "risk": "A manager might use Share entire chat assuming only colleagues see it or that contact details stay hidden."
+      }
+    },
+    {
+      "id": "O4m",
+      "role": "SME owner",
+      "name": "Sam",
+      "description": "Owns a product design agency. Pitch documents are commercially sensitive.",
+      "task": "Could you use this for an unannounced client launch with real details left in? What would justify switching?",
+      "first": {
+        "recall": "Swiss AI chat with a choice of models. They can't read my saved chats.",
+        "difference": "I can keep sensitive pricing discussions in my history.",
+        "fit": "I often second-guess what we quote for a pitch.",
+        "question": "Who sees the pitch while the AI is reading it?",
+        "next": "Tap The AI’s view",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 165 529",
+          "label": "The AI’s view",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 90 819",
+          "label": "Trust and privacy",
+          "path": "/trust",
+          "scroll": 0
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/trust",
+          "scroll": 675
+        }
+      ],
+      "found": {
+        "answer": "I wouldn't paste an unannounced launch as is. Even if the email disappears the launch plan could go to Cognos, Requesty and Amazon Bedrock on the model shown. I'd switch for documented limits on keeping or training on our work, covering pitch files too, and a preview I can check.",
+        "source": "The AI’s view → Trust and privacy → Check a model, Claude Haiku 4.5 EU. Two navigation choices, one scroll.",
+        "outcome": "full",
+        "exit": "explore",
+        "reason": "The example answered my immediate question. Seeing unconfirmed against both companies is enough for me to stop.",
+        "register": "no",
+        "demo": "The email became a code but the discount was still right there.",
+        "proof": "I could see the named recipients. Zero retention and training were unconfirmed for this route. Files have separate rules."
+      },
+      "prediction": "Tap Review to see the AI copy, then edit the draft to remove £420 myself. I expect previous messages and replies to go along with my next question.",
+      "report": {
+        "clarity": 92,
+        "difference": 76,
+        "fit": 83,
+        "proof": 39,
+        "privacy": 93,
+        "ease": 81,
+        "motivation": 21,
+        "value": 82,
+        "desktop": 89,
+        "mobile": 78,
+        "trust": 45,
+        "pay": 21,
+        "understanding": "Cognos and provider see visible text, everything with redaction off. Follow-ups include prior exchanges unless excluded once. Saved chats stay encrypted. No proof providers delete messages. Files have separate rules.",
+        "desktopNote": "I can see the model before typing and compare all three plans at once.",
+        "mobileNote": "Hide £420 was easy to spot. I had to look in message options to see which model was selected before review.",
+        "use": "Generic pitch outlines and discount scenarios with invented numbers.",
+        "withhold": "Launch dates, designs and client decks. Removing an email leaves the commercially valuable material intact.",
+        "condition": "A documented provider agreement I can show clients covering retention of pitch text and attachments.",
+        "buy": "no",
+        "commercial": "I approve spending. €55 per seat plus possible extras is hard to justify if we still have to rewrite each brief.",
+        "biggest": "I can't tell a client who keeps a copy of their launch material.",
+        "change": "Offer one model with confirmed retention terms covering attached pitch decks and show those terms before upload.",
+        "risk": "My team might read Swiss beside the model and assume everything stays in Switzerland. Review shows Cognos in Germany."
+      }
+    },
+    {
+      "id": "O5d",
+      "role": "SME owner",
+      "name": "Ari",
+      "description": "Runs a construction firm. Estimates contain private margin figures. Team spending fluctuates.",
+      "task": "What does a spending limit cover, and will it affect the team’s use of web search or images?",
+      "first": {
+        "recall": "Private AI chat for pricing and contracts, with a choice of models",
+        "difference": "Cognos can't read my saved chats and I can hide an email from the AI",
+        "fit": "I could check whether a discount leaves enough margin on a job",
+        "question": "Who sees our actual costs while it's working out the answer?",
+        "next": "Click The AI’s view",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 690 34",
+          "label": "Plans",
+          "path": "/#audience",
+          "scroll": 3340
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/#audience",
+          "scroll": 4044
+        },
+        {
+          "action": "click 528 35",
+          "label": "Documentation",
+          "path": "/docs",
+          "scroll": 0
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/docs",
+          "scroll": 704
+        },
+        {
+          "action": "click 133 827",
+          "label": "Managing billing",
+          "path": "/docs/managing-your-subscription",
+          "scroll": 0
+        }
+      ],
+      "found": {
+        "answer": "The cap limits extras above our pooled monthly allowance of €20 per Business seat. They check the worst-case cost before a message. I can't tell whether search and images count or stop.",
+        "source": "Plans fine print and Documentation > Managing billing > Good to know",
+        "outcome": "partial",
+        "exit": "explore",
+        "reason": "Three clicks and two scrolls. Billing told me checkout isn't open and still left me guessing what stops on a busy tender day.",
+        "register": "maybe",
+        "demo": "The discount example showed me a useful break-even calculation and an option to hide an email.",
+        "proof": "The two-seat example made the extra €7 clear. I still need the rules for search and images and provider terms for our costs."
+      },
+      "prediction": "Click Review. I expect the contact details hidden, £420 visible. I'd replace it with 'the outstanding amount' and review again. I'd expect the follow-up to reuse the masked conversation.",
+      "report": {
+        "clarity": 90,
+        "difference": 81,
+        "fit": 88,
+        "proof": 48,
+        "privacy": 90,
+        "ease": 54,
+        "motivation": 57,
+        "value": 77,
+        "desktop": 86,
+        "mobile": 76,
+        "trust": 51,
+        "pay": 42,
+        "understanding": "Cognos and Infomaniak read masked text including £420, full text if redaction’s off. Follow-ups resend context unless I choose Just this draft. Saved chats stay encrypted. Provider deletion remains unproven.",
+        "desktopNote": "Review offered Hide £420. Sent message info showed me exactly where the codes went and the figure that still went through.",
+        "mobileNote": "Review sits right beside send, handy on site. The model is tucked away in options and the Ctrl+Enter hint feels out of place.",
+        "use": "Draft invoice reminders and check discount scenarios with scaled figures.",
+        "withhold": "Real tender margins and subcontractor rates. The amount went through and nobody confirmed how long the provider keeps it.",
+        "condition": "I'd trial a team seat if I knew exactly what my estimators could still do when we hit our limit.",
+        "buy": "maybe",
+        "commercial": "I sign off spending. At €55 a seat plus extras I need to know whether a busy week could leave the team without search.",
+        "biggest": "The cap's effect on everyday tools is still unclear.",
+        "change": "Add a worked €0 cap example under Business showing what happens to searches and image requests when the shared allowance runs out.",
+        "risk": "A rushed estimator could see Redaction on and assume it hides tender prices automatically."
+      }
+    },
+    {
+      "id": "A1m",
+      "role": "Accountancy manager",
+      "name": "Bea",
+      "description": "Payroll lead with five administrators. Payroll exports include bank details and national IDs.",
+      "task": "Could juniors use a payroll file here? Can you require the same protections for everyone?",
+      "first": {
+        "recall": "Swiss AI chat for private work like checking contracts.",
+        "difference": "They can't open the saved chats and I can choose models.",
+        "fit": "Maybe for pay queries, but our exports have bank details.",
+        "question": "What does the AI see when I paste payroll data?",
+        "next": "Tap The AI’s view.",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 175 529",
+          "label": "The AI’s view",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 88 816",
+          "label": "Trust and privacy",
+          "path": "/trust",
+          "scroll": 0
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/trust",
+          "scroll": 675
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/trust",
+          "scroll": 1350
+        },
+        {
+          "action": "click 353 32",
+          "label": "Toggle navigation",
+          "path": "/trust",
+          "scroll": 1724
+        }
+      ],
+      "found": {
+        "answer": "I wouldn't approve payroll uploads. Redaction is optional and can miss details. The checks exclude files. I couldn't tell whether I can lock settings for my five administrators.",
+        "source": "The AI’s view, then Trust and privacy, Check a model and How Cognos handles your work",
+        "outcome": "partial",
+        "exit": "explore",
+        "reason": "Three choices including opening the menu. The example led me to provider terms. For business in the menu might answer my team question.",
+        "register": "no",
+        "demo": "I saw an email hidden from the AI while the numbers stayed readable.",
+        "proof": "The EU model shown had unconfirmed retention. I need rules for files, bank details and national IDs and proof I can enforce them."
+      },
+      "prediction": "Tap Review, check both yellow details have codes, replace the amount by hand if sensitive. I'd expect earlier text to go again with those codes on follow-up.",
+      "report": {
+        "clarity": 88,
+        "difference": 77,
+        "fit": 55,
+        "proof": 36,
+        "privacy": 90,
+        "ease": 47,
+        "motivation": 22,
+        "value": 70,
+        "desktop": 83,
+        "mobile": 72,
+        "trust": 25,
+        "pay": 18,
+        "understanding": "Cognos and Infomaniak see visible text, everything with redaction off. Follow-ups include previous exchanges unless I select Just this draft. Saved chats stay encrypted. Deletion unproven, files separate.",
+        "desktopNote": "Review shows the exposed £420 and offers to hide it. Review every message is unticked.",
+        "mobileNote": "Review is easy to find. The model is tucked in options and retention details take more reading.",
+        "use": "Draft payroll reminder templates with made-up figures.",
+        "withhold": "Payroll exports containing bank details and national IDs. I saw no file protection example.",
+        "condition": "Show me an enforceable payroll file policy for my whole team.",
+        "buy": "no",
+        "commercial": "At €330 monthly for six seats before VAT and extras, shared billing alone won't justify a switch.",
+        "biggest": "I can't tell whether juniors can bypass protections.",
+        "change": "Demonstrate a team rule that blocks an upload containing bank details or national IDs.",
+        "risk": "A junior might see Redaction on beside the paperclip and assume it covers the spreadsheet."
+      }
+    },
+    {
+      "id": "A2d",
+      "role": "Accountancy manager",
+      "name": "Oliver",
+      "description": "Audit manager reviewing supplier correspondence and extracts from working papers.",
+      "task": "Could you show a partner exactly what went out on a previous message and which company handled it?",
+      "first": {
+        "recall": "Swiss AI chat with a choice of models and encrypted saved conversations.",
+        "difference": "I can hide an email from the AI and still see it in my saved chat.",
+        "fit": "Could help review supplier terms.",
+        "question": "Does the model provider keep the figures I paste in?",
+        "next": "Look at the AI’s view in the example.",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 879 239",
+          "label": "The AI’s view",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 939 464",
+          "label": "Trust and privacy",
+          "path": "/trust",
+          "scroll": 0
+        },
+        {
+          "action": "click 275 586",
+          "label": "2How Cognos handles your work",
+          "path": "/trust#section-2",
+          "scroll": 1137
+        },
+        {
+          "action": "click 533 36",
+          "label": "Documentation",
+          "path": "/docs",
+          "scroll": 0
+        },
+        {
+          "action": "click 115 795",
+          "label": "Redaction",
+          "path": "/docs/redaction",
+          "scroll": 0
+        }
+      ],
+      "found": {
+        "answer": "I could show the partner a sample redaction and a model’s listed companies. I couldn’t establish the actual text, earlier context or companies for a particular past message.",
+        "source": "The AI’s view, Trust and privacy > Check a model, Documentation > Redaction",
+        "outcome": "partial",
+        "exit": "explore",
+        "reason": "Five choices took me back to checks before sending. I’d ask for a sample record before trying it with client work.",
+        "register": "maybe",
+        "demo": "The email was replaced but the discount and term went through.",
+        "proof": "Claude Haiku 4.5 EU listed Requesty and Amazon Bedrock with confirmation pending. I need a dated record tied to the message."
+      },
+      "prediction": "Review to confirm the phone and email are hidden. Replace £420 manually with ‘outstanding’. Expect earlier text and replies to go again on follow-up.",
+      "report": {
+        "clarity": 89,
+        "difference": 82,
+        "fit": 74,
+        "proof": 44,
+        "privacy": 91,
+        "ease": 48,
+        "motivation": 54,
+        "value": 81,
+        "desktop": 74,
+        "mobile": 72,
+        "trust": 49,
+        "pay": 45,
+        "understanding": "Cognos and Infomaniak see visible text, everything typed if redaction is off. Follow-ups include previous exchanges unless excluded. Saved chats stay encrypted. Sent info omits prior content. Deletion remains unproven.",
+        "desktopNote": "Hide £420 saves editing. Sent message info gives the codes and companies, but I see no obvious way to open it beside the timestamp.",
+        "mobileNote": "The dots beside the timestamp give me somewhere to look. Checking terms moves the proposed message out of view.",
+        "use": "Draft supplier queries with references and figures removed.",
+        "withhold": "Working papers and actual invoice figures until we have confirmed retention terms.",
+        "condition": "Our firm approves a model with documented retention commitments.",
+        "buy": "refer",
+        "commercial": "The partner would need to weigh €55 a seat monthly plus possible extras against time saved checking supplier queries.",
+        "biggest": "I can’t reconstruct an entire follow-up from Sent message info.",
+        "change": "Make Sent message info a visible link beside Saved encrypted in both the homepage example and actual conversation.",
+        "risk": "A partner could mistake the single message in Sent message info for everything sent with a follow-up."
+      }
+    },
+    {
+      "id": "A3m",
+      "role": "Accountancy manager",
+      "name": "Lia",
+      "description": "Tax practice manager. Clients send scanned returns and spreadsheets with identifiers.",
+      "task": "Can you check what is removed from a PDF before sending it? Are images treated the same?",
+      "first": {
+        "recall": "Swiss AI chat with a choice of models for confidential work.",
+        "difference": "They can't read my saved chats.",
+        "fit": "Useful for reviewing client matters if it handles the documents.",
+        "question": "Who sees client details while the AI is working?",
+        "next": "Tap The AI’s view.",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 153 530",
+          "label": "The AI’s view",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 72 820",
+          "label": "Trust and privacy",
+          "path": "/trust",
+          "scroll": 0
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/trust",
+          "scroll": 675
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/trust",
+          "scroll": 1350
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/trust",
+          "scroll": 2025
+        }
+      ],
+      "found": {
+        "answer": "I could check a text preview with redaction on. I couldn't tell if that includes PDFs or what happens with images.",
+        "source": "Trust and privacy, How Cognos handles your work and How we check",
+        "outcome": "missing",
+        "exit": "explore",
+        "reason": "Two choices then three scrolls. Separate rules mentioned twice without seeing those rules. Requesty warns against government identifiers, which are on every return.",
+        "register": "no",
+        "demo": "The AI’s view showed a code replacing an email and the discount staying visible.",
+        "proof": "I need to see what happens to a scanned tax return and whether the original goes through."
+      },
+      "prediction": "Tap Review, check for visible identifiers and replace anything missed in my draft. The amount is visible. I expect earlier questions and answers to go with a follow-up.",
+      "report": {
+        "clarity": 88,
+        "difference": 81,
+        "fit": 54,
+        "proof": 39,
+        "privacy": 79,
+        "ease": 35,
+        "motivation": 22,
+        "value": 58,
+        "desktop": 85,
+        "mobile": 76,
+        "trust": 25,
+        "pay": 20,
+        "understanding": "Cognos and provider see visible text and codes, full text if off. Follow-ups include history unless I choose Just this draft. Saved chats stay encrypted. Deletion unproven, files separate.",
+        "desktopNote": "Model and Review are visible beside the draft. I can see both previous messages and switch to Just this draft.",
+        "mobileNote": "Hide £420 stood out. I had to look in options for the model and scroll through provider details.",
+        "use": "Draft a generic reminder for outstanding invoices with dummy figures.",
+        "withhold": "Scans of tax returns and client spreadsheets. I cannot check where the identifiers go.",
+        "condition": "Show that I can inspect and remove identifiers from scanned pages before any original leaves my device.",
+        "buy": "no",
+        "commercial": "I wouldn't recommend €55 per seat for reminders. PDF generation doesn't answer how we can safely review incoming returns.",
+        "biggest": "Separate rules for files and images are mentioned repeatedly without showing what happens to a scan.",
+        "change": "Add a scanned PDF example to The AI’s view showing precisely which text and images leave the device.",
+        "risk": "Staff may assume Redaction on covers identifiers visible in a photograph of a return."
+      }
+    },
+    {
+      "id": "A4d",
+      "role": "Accountancy manager",
+      "name": "Max",
+      "description": "Client accounting manager consolidating team software. Needs a repeatable supplier review.",
+      "task": "Can you download evidence for one model and tell whether every processor has a binding retention agreement?",
+      "first": {
+        "recall": "Swiss AI chat with a choice of models and encrypted history",
+        "difference": "Cognos can't read saved chats and I can hide an email from the AI.",
+        "fit": "Could check supplier renewal terms across the team.",
+        "question": "Who gets to see client figures when we send a question?",
+        "next": "For business",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 860 35",
+          "label": "For business",
+          "path": "/business",
+          "scroll": 0
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/business",
+          "scroll": 704
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/business",
+          "scroll": 1408
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/business",
+          "scroll": 2112
+        },
+        {
+          "action": "click 1092 688",
+          "label": "Subprocessors",
+          "path": "/subprocessors",
+          "scroll": 0
+        }
+      ],
+      "found": {
+        "answer": "I couldn't download evidence for a model or establish whether all processors have binding retention terms. The site says to check each provider.",
+        "source": "For business, Keep the conversation. Keep the key. Then footer Subprocessors, How to read this list.",
+        "outcome": "missing",
+        "exit": "explore",
+        "reason": "Two navigation choices and three scrolls. I reached a general supplier list after passing a trial enquiry. I'd ask the privacy contact for the agreements.",
+        "register": "no",
+        "demo": "Renewal discount calculation with a checkbox to hide the client's email.",
+        "proof": "Cognos and the provider process visible figures. I need dated model evidence and agreed retention periods for each processor before approval."
+      },
+      "prediction": "Click Review, verify email and phone are concealed. Replace £420 with 'the outstanding amount' before sending. I'd expect earlier questions and answers to go with my follow-up.",
+      "report": {
+        "clarity": 88,
+        "difference": 82,
+        "fit": 76,
+        "proof": 24,
+        "privacy": 89,
+        "ease": 45,
+        "motivation": 29,
+        "value": 78,
+        "desktop": 84,
+        "mobile": 73,
+        "trust": 46,
+        "pay": 39,
+        "understanding": "Cognos and Infomaniak see unmasked text, everything if redaction is off. Follow-ups include prior exchanges unless excluded for that request. Saved chats stay encrypted. Statements can't prove deletion or contracts.",
+        "desktopNote": "Hide £420 makes correction easy. I wouldn't guess Awaiting confirmation contains Download processing statement.",
+        "mobileNote": "Review is prominent after typing. I need Message options to check the model before drafting.",
+        "use": "Draft generic overdue invoice reminders and compare anonymised renewal quotes.",
+        "withhold": "Client invoices and identifying balances. The amount remains visible by default and Infomaniak's contractual zero retention is unconfirmed.",
+        "condition": "A documented retention commitment covering every processor for the chosen model.",
+        "buy": "refer",
+        "commercial": "One invoice helps, but I'd refer €55 per seat plus extras to our partners only after contract review.",
+        "biggest": "I couldn't complete a supplier review before signup.",
+        "change": "Link directly from For business to a dated, downloadable statement per model showing each processor's contractual retention status.",
+        "risk": "Staff may read Awaiting confirmation as waiting for their Send click and miss the unconfirmed retention terms."
+      }
+    },
+    {
+      "id": "A5m",
+      "role": "Accountancy manager",
+      "name": "Sofia",
+      "description": "Partner responsible for professional standards across two offices.",
+      "task": "Could a colleague switch to a different model or tool outside the firm’s approved processing rules?",
+      "first": {
+        "recall": "Swiss AI chat with several models for reviewing contracts or fees.",
+        "difference": "Cognos can't read saved chats.",
+        "fit": "I could review engagement letters and fee exceptions across offices.",
+        "question": "Who sees the client details when the AI answers?",
+        "next": "Tap The AI’s view.",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 350 29",
+          "label": "Toggle navigation",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 71 284",
+          "label": "For business",
+          "path": "/business",
+          "scroll": 0
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/business",
+          "scroll": 675
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/business",
+          "scroll": 1350
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/business",
+          "scroll": 2025
+        }
+      ],
+      "found": {
+        "answer": "I can choose models and regions. I can't tell if our firm can block unapproved models or tools for colleagues.",
+        "source": "For business, Agencies & consultancies and For teams",
+        "outcome": "partial",
+        "exit": "explore",
+        "reason": "Two navigation choices and three scrolls. I found admin billing and access details but would need to ask about enforcing our rules.",
+        "register": "no",
+        "demo": "The fee discount example showed what a saved chat looks like.",
+        "proof": "The provider receives visible text and possibly earlier exchanges. I need evidence of what a colleague can select once I set the firm's rules."
+      },
+      "prediction": "Tap Review to check what the provider sees. Replace £420 manually as only the contact details are highlighted. Expect previous messages and replies to travel with follow-ups.",
+      "report": {
+        "clarity": 91,
+        "difference": 82,
+        "fit": 84,
+        "proof": 42,
+        "privacy": 89,
+        "ease": 55,
+        "motivation": 28,
+        "value": 79,
+        "desktop": 85,
+        "mobile": 73,
+        "trust": 45,
+        "pay": 36,
+        "understanding": "Cognos and provider see text with codes, full text if redaction’s off. Follow-ups include prior exchanges unless I choose Just this draft. Saved chats stay encrypted. Provider deletion remains unproven.",
+        "desktopNote": "Model and Tools beside the draft are easy to spot. I see no indication of firm approval.",
+        "mobileNote": "Hide £420 is obvious in Review. The selected model is tucked away in options while writing.",
+        "use": "Draft general invoice reminders and engagement letter templates.",
+        "withhold": "Client ledgers and identifiable invoices until I know which providers can receive them.",
+        "condition": "Show me a colleague being blocked from switching to an unapproved model or tool.",
+        "buy": "maybe",
+        "commercial": "I’d hesitate to recommend €55 per seat for central billing and shared projects without clear firm controls.",
+        "biggest": "I can't tell whether staff can override our processing rules.",
+        "change": "Show a Business example of what admins can restrict and exactly what staff can still choose.",
+        "risk": "Staff might read Swiss beside the model and assume the entire request stays in Switzerland. Review shows Cognos in Germany."
+      }
+    },
+    {
+      "id": "J1d",
+      "role": "Investigative journalist",
+      "name": "Lea",
+      "description": "Local government reporter. A tiny department and a unique amount could identify a source.",
+      "task": "Could a source still be identified in your draft after contact details are hidden? Can you remove an unusual amount too?",
+      "first": {
+        "recall": "Chat with different AI models and keep saved chats encrypted.",
+        "difference": "Cognos can't read the archive and I can hide an email from the AI.",
+        "fit": "I might use it to review a council contract.",
+        "question": "Would the AI still see the tiny department and the exact amount that give away my source?",
+        "next": "Click The AI’s view",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 880 239",
+          "label": "The AI’s view",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/",
+          "scroll": 704
+        },
+        {
+          "action": "click 521 33",
+          "label": "Documentation",
+          "path": "/docs",
+          "scroll": 0
+        },
+        {
+          "action": "click 126 794",
+          "label": "Redaction",
+          "path": "/docs/redaction",
+          "scroll": 0
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/docs/redaction",
+          "scroll": 704
+        }
+      ],
+      "found": {
+        "answer": "Yes. The department plus the amount could identify my source. I'd edit those out myself before sending. I couldn't find how to mark a missed amount.",
+        "source": "The AI’s view, How your details come back, Documentation > Redaction > Review before you send",
+        "outcome": "partial",
+        "exit": "explore",
+        "reason": "Three clicks, two scrolls. Adjust if needed only showed how to unhide things. I'd stop here for a source draft.",
+        "register": "maybe",
+        "demo": "I could see the email replaced by a code while the 15% stayed visible. The invoice example explicitly left £420 readable.",
+        "proof": "I saw a warning detection could miss things. I'd need to see how to hide a detail of my choosing."
+      },
+      "prediction": "Click Review. £420 isn't highlighted so I'd replace it myself and check again. I expect previous text and replies may go along on follow-up, contact details still hidden.",
+      "report": {
+        "clarity": 89,
+        "difference": 83,
+        "fit": 63,
+        "proof": 57,
+        "privacy": 91,
+        "ease": 62,
+        "motivation": 47,
+        "value": 80,
+        "desktop": 86,
+        "mobile": 76,
+        "trust": 46,
+        "pay": 31,
+        "understanding": "Cognos and Infomaniak read visible text, everything with redaction off. Follow-ups include earlier exchanges unless excluded for that request. Saved chats stay encrypted. Provider deletion remains unproven.",
+        "desktopNote": "Review offers Hide £420 and shows the earlier exchange. I can see why I should choose Just this draft.",
+        "mobileNote": "Review appears beside Send after typing. Ctrl + Enter feels misplaced on a phone. I’d check the model in options.",
+        "use": "Draft questions about a published council contract.",
+        "withhold": "Raw source notes. A small department and an unusual amount can identify a person even without contact details.",
+        "condition": "I’d reconsider with newsroom confirmation of the provider’s retention terms.",
+        "buy": "no",
+        "commercial": "€29 monthly plus possible extras feels steep for the limited material I'd put through it.",
+        "biggest": "The provider’s zero retention commitment is unconfirmed.",
+        "change": "Show the actual Hide £420 action in the public invoice demo so I can test it before registering.",
+        "risk": "I could mistake Hiding 2 details for a complete check and send the distinctive amount without opening Review."
+      }
+    },
+    {
+      "id": "J2m",
+      "role": "Investigative journalist",
+      "name": "Jan",
+      "description": "Freelance reporter interviewing a whistleblower. Works with audio and written transcripts.",
+      "task": "Is a transcript attachment handled like typed text? Could you check it before sending?",
+      "first": {
+        "recall": "Swiss AI chat with a choice of models and encrypted saved chats",
+        "difference": "Cognos says it can't open saved chats.",
+        "fit": "Could help go through interview transcripts if my source stays anonymous.",
+        "question": "Who sees the transcript while the AI reads it?",
+        "next": "Tap The AI’s view",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 165 530",
+          "label": "The AI’s view",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 88 817",
+          "label": "Trust and privacy",
+          "path": "/trust",
+          "scroll": 0
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/trust",
+          "scroll": 675
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/trust",
+          "scroll": 1350
+        }
+      ],
+      "found": {
+        "answer": "Files have separate rules. Typed text can be redacted and previewed before sending. I can't tell if I can check the contents of an attached transcript.",
+        "source": "Trust and privacy, Check a model and How Cognos handles your work",
+        "outcome": "partial",
+        "exit": "explore",
+        "reason": "The AI’s view led me to provider terms. I saw separate rules for files twice without a link to them. I'd want help before risking a source.",
+        "register": "no",
+        "demo": "Saw an email replaced by a code while deal details stayed visible.",
+        "proof": "I need to see what leaves the browser when I attach a transcript and whether I can correct missed names. The displayed provider's retention was unconfirmed."
+      },
+      "prediction": "Tap Review to see outgoing text, edit the draft to remove identifying context. I'd expect the AI to get earlier exchanges again on follow-up.",
+      "report": {
+        "clarity": 88,
+        "difference": 79,
+        "fit": 53,
+        "proof": 36,
+        "privacy": 83,
+        "ease": 44,
+        "motivation": 22,
+        "value": 62,
+        "desktop": 82,
+        "mobile": 75,
+        "trust": 36,
+        "pay": 20,
+        "understanding": "Cognos and provider process visible text, everything typed with redaction off. Follow-ups include earlier exchanges unless excluded once. Saved chats stay encrypted. Retention unconfirmed. File rules unclear.",
+        "desktopNote": "Review shows the whole exchange and who processes it. Enter sends and Review every message starts unchecked.",
+        "mobileNote": "Hide £420 stands out. I had to look in options to identify the model before review.",
+        "use": "Draft interview questions from public records or manually anonymised notes.",
+        "withhold": "Audio and transcripts. A voice or a distinctive detail could identify my source.",
+        "condition": "Let me check and remove identifying material locally before any file leaves my device.",
+        "buy": "no",
+        "commercial": "I pay my own expenses. €29 monthly plus possible usage charges is hard to justify for generic interview prep.",
+        "biggest": "I still can't tell whether attaching a transcript exposes the original.",
+        "change": "Show an attached transcript in the public demo with exactly what leaves my browser and when.",
+        "risk": "Redaction on beside the paperclip could make me assume it covers attached documents."
+      }
+    },
+    {
+      "id": "J3d",
+      "role": "Investigative journalist",
+      "name": "Clara",
+      "description": "Newsroom editor passing extracts to a second reporter.",
+      "task": "Can you share one excerpt while keeping a source’s identity and later messages private?",
+      "first": {
+        "recall": "Swiss AI chat with a choice of models and encrypted saved chats.",
+        "difference": "I can hide an email from the AI and Cognos can't open my saved chat.",
+        "fit": "Maybe for editing interview extracts before handing them on.",
+        "question": "Who sees a source's name when I press send?",
+        "next": "Click The AI’s view",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 512 34",
+          "label": "Documentation",
+          "path": "/docs",
+          "scroll": 0
+        },
+        {
+          "action": "click 747 825",
+          "label": "OrganisingProjects, bookmarks, search, importing, sharing.",
+          "path": "/docs/projects",
+          "scroll": 0
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/docs/projects",
+          "scroll": 704
+        },
+        {
+          "action": "click 192 669",
+          "label": "Sharing a conversation",
+          "path": "/docs/sharing-conversations",
+          "scroll": 0
+        }
+      ],
+      "found": {
+        "answer": "No. Anyone with the link sees past and future messages until I stop sharing. I can hide sensitive values, but even the model's reasoning is included and could identify a source. I'd copy and check the excerpt myself.",
+        "source": "Documentation > Organising > Sharing a conversation, Share conversation screenshot",
+        "outcome": "full",
+        "exit": "explore",
+        "reason": "Three clicks. Organising landed on Projects. The crucial future messages warning was in a screenshot. A live link is too risky for my handoff.",
+        "register": "no",
+        "demo": "Saw the saved email alongside a tick to hide it from the AI.",
+        "proof": "The sharing screenshot explicitly says every message. I still need a preview of a single fixed excerpt before I'd share."
+      },
+      "prediction": "Click Review to check email and phone disappear. Replace £420 myself if identifying. I'd expect a follow-up to include the masked exchange.",
+      "report": {
+        "clarity": 87,
+        "difference": 78,
+        "fit": 54,
+        "proof": 72,
+        "privacy": 89,
+        "ease": 61,
+        "motivation": 17,
+        "value": 68,
+        "desktop": 84,
+        "mobile": 76,
+        "trust": 34,
+        "pay": 19,
+        "understanding": "Cognos and Infomaniak read masked text, full text if off. Follow-ups include history unless excluded once. Titles and summaries can resend text. Saved chats encrypted. Provider deletion unproven.",
+        "desktopNote": "Review shows £420 still visible with a direct fix. Share entire chat is explicit about scope but silent about future additions.",
+        "mobileNote": "Review is visible beside Send after typing. I'd have to open options to check the model before review.",
+        "use": "Tighten already anonymised passages for internal notes.",
+        "withhold": "Original interviews. An unusual sum or a distinctive turn of phrase can identify a source.",
+        "condition": "I can inspect the exact fixed extract my colleague will receive.",
+        "buy": "no",
+        "commercial": "I wouldn't recommend €55 per seat for shared projects when I'd still move extracts by hand.",
+        "biggest": "A forwarded link could expose future reporting.",
+        "change": "Add Share selected text with a frozen, redacted recipient preview excluding reasoning and later messages.",
+        "risk": "A reporter could read 'entire chat' as everything written so far and add a confidential update tomorrow."
+      }
+    },
+    {
+      "id": "J4m",
+      "role": "Investigative journalist",
+      "name": "Nico",
+      "description": "Financial reporter following an unpublished acquisition. Checks sources through web search.",
+      "task": "Can you check a public fact without the search service receiving your confidential lead?",
+      "first": {
+        "recall": "Swiss AI chat with several models and encrypted saved chats",
+        "difference": "Cognos can't read the saved copy",
+        "fit": "I could review deal terms before publication",
+        "question": "Who sees the names when I run a search?",
+        "next": "Tap The AI’s view",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 160 528",
+          "label": "The AI’s view",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 92 815",
+          "label": "Trust and privacy",
+          "path": "/trust",
+          "scroll": 0
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/trust",
+          "scroll": 675
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/trust",
+          "scroll": 1350
+        },
+        {
+          "action": "down",
+          "label": "",
+          "path": "/trust",
+          "scroll": 2025
+        }
+      ],
+      "found": {
+        "answer": "I can't tell what the search service gets. I'd keep the lead out of the chat.",
+        "source": "Trust and privacy, How we check says tools have separate rules.",
+        "outcome": "missing",
+        "exit": "explore",
+        "reason": "Two taps and three scrolls landed me deep in model contracts without seeing what goes into a web query.",
+        "register": "no",
+        "demo": "The AI’s view hid an email but kept the deal terms visible.",
+        "proof": "I need to see the exact outgoing search query and whether earlier messages go with it."
+      },
+      "prediction": "Tap Review to see what replaces the highlights. Remove £420 manually if sensitive. I'd expect earlier text and replies to travel with a follow-up unless I start fresh.",
+      "report": {
+        "clarity": 88,
+        "difference": 77,
+        "fit": 58,
+        "proof": 36,
+        "privacy": 74,
+        "ease": 34,
+        "motivation": 19,
+        "value": 54,
+        "desktop": 82,
+        "mobile": 71,
+        "trust": 42,
+        "pay": 17,
+        "understanding": "Cognos and provider process visible text, everything with redaction off. Follow-ups include history unless excluded for one request. Saved chats stay encrypted. Deletion unproven. Search handling unclear.",
+        "desktopNote": "Tools sits beside the model. Review shows the previous exchange and lets me exclude it.",
+        "mobileNote": "Hide £420 is easy to spot. Tools is tucked inside message options.",
+        "use": "Draft questions from published filings in a fresh chat.",
+        "withhold": "Source names and acquisition terms. Even a price could identify this deal.",
+        "condition": "I can approve exactly what the search company gets.",
+        "buy": "no",
+        "commercial": "I wouldn't spend €29 plus potential extras to do public research while keeping the actual story elsewhere.",
+        "biggest": "Every review shown has web search off.",
+        "change": "Demonstrate approval of an editable search query with the recipient named and earlier confidential notes visibly excluded.",
+        "risk": "I could assume the model preview also shows what a search provider gets."
+      }
+    },
+    {
+      "id": "J5d",
+      "role": "Investigative journalist",
+      "name": "Zoe",
+      "description": "Cross-border correspondent working on a borrowed phone with colleagues nearby.",
+      "task": "Can you hide contact details on the screen and avoid leaving a chat in history? What still goes to the service?",
+      "first": {
+        "recall": "AI chat with different models and encrypted saved conversations",
+        "difference": "Cognos can't open old chats and I can hide an email from AI",
+        "fit": "Could help me review interview notes if I can protect sources",
+        "question": "Does the AI provider keep what I send?",
+        "next": "Tap The AI’s view",
+        "stay": true
+      },
+      "trail": [
+        {
+          "action": "start",
+          "label": "",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 880 239",
+          "label": "The AI’s view",
+          "path": "/",
+          "scroll": 0
+        },
+        {
+          "action": "click 941 468",
+          "label": "Trust and privacy",
+          "path": "/trust",
+          "scroll": 0
+        },
+        {
+          "action": "click 272 587",
+          "label": "2How Cognos handles your work",
+          "path": "/trust#section-2",
+          "scroll": 1137
+        },
+        {
+          "action": "click 509 34",
+          "label": "Documentation",
+          "path": "/docs",
+          "scroll": 0
+        },
+        {
+          "action": "click 155 685",
+          "label": "Temporary conversations",
+          "path": "/docs/temporary-conversations",
+          "scroll": 0
+        }
+      ],
+      "found": {
+        "answer": "Turn on Temporary chat before sending in a new chat to stay out of history. It lives in the browser. Cognos and the provider process text after redaction, potentially including earlier exchanges. I don't know how to hide contacts from someone looking over my shoulder.",
+        "source": "The AI’s view, Trust and privacy > How Cognos handles your work, Documentation > Temporary conversations",
+        "outcome": "partial",
+        "exit": "explore",
+        "reason": "Five taps. Trust took me to provider checks and expiry. Had to go into docs for temporary chat. Can't risk showing names on this phone.",
+        "register": "no",
+        "demo": "Saw an email replaced with a code for the AI and readable again on screen in the saved chat.",
+        "proof": "Found the temporary toggle in a screenshot. Still need to see screen masking and when browser messages clear. Default route said awaiting confirmation."
+      },
+      "prediction": "Choose Temporary chat, try the eye for screen privacy, tap Review for outgoing text. Remove the invoice amount by hand. Expect earlier messages and replies could go again on follow-up.",
+      "report": {
+        "clarity": 88,
+        "difference": 80,
+        "fit": 59,
+        "proof": 54,
+        "privacy": 88,
+        "ease": 50,
+        "motivation": 25,
+        "value": 72,
+        "desktop": 78,
+        "mobile": 63,
+        "trust": 43,
+        "pay": 20,
+        "understanding": "Cognos and provider receive coded text, full text if redaction’s off. Follow-ups include prior exchanges unless excluded for that request. Saved chats encrypted, temporary browser-only. Provider deletion unproven.",
+        "desktopNote": "Review shows who processes text and offers Hide £420. Temporary chat is easy to spot beside Saved chat.",
+        "mobileNote": "The eye has no visible label. The number is legible beside a crossed eye after sending, even behind Sent message info.",
+        "use": "Draft interview questions from published material.",
+        "withhold": "Source contacts and identifying circumstances. Colleagues can read highlighted details and provider retention is unconfirmed.",
+        "condition": "Show me that contacts can stay masked from first paste through replies on a borrowed phone.",
+        "buy": "no",
+        "commercial": "€29 monthly plus possible extras is hard to justify for public material alone.",
+        "biggest": "I cannot tell how to protect contacts from people beside me before I paste.",
+        "change": "Put a labelled Hide contacts on screen switch beside Temporary chat before typing and keep it active throughout the conversation.",
+        "risk": "Hiding 2 details could sound like protection from bystanders while it actually draws attention to readable contacts."
+      }
+    }
+  ],
+  "design": [
+    {
+      "lens": "Steve Jobs | simplicity and prioritisation",
+      "desktop": 78,
+      "mobile": 75,
+      "keep": "The headline makes the value immediate. Seeing contact details replaced while £420 remains visible gives me confidence to review a work draft.",
+      "distraction": "“Awaiting confirmation” beside Send sounds like a pending action. I’d hesitate over confidential work because the label leaves me guessing what’s uncertain.",
+      "change": "Replace “Awaiting confirmation” with “Provider hasn’t confirmed zero retention” if accurate, or “Zero retention unconfirmed”. Keep supporting terms expandable.",
+      "evidence": "Desktop and mobile Review show “Awaiting confirmation”. Both expanded evidence screens identify unconfirmed contractual zero retention. On mobile the draft is out of view there."
+    },
+    {
+      "lens": "Paco Coursey | interaction cues and detail",
+      "desktop": 81,
+      "mobile": 76,
+      "keep": "The headline makes private work chat clear immediately. Highlighted replacements and the earlier-message count give me confidence to review a client draft.",
+      "distraction": "‘Awaiting confirmation’ beside Send sounds like my approval is pending. I’d hesitate to send confidential work without knowing what remains unconfirmed.",
+      "change": "Label the disclosure ‘Provider zero retention unconfirmed’ beside the provider name. Keep the terms and processing statement inside it.",
+      "evidence": "d-review and m-review show ‘Awaiting confirmation’. Only d-evidence and m-evidence identify contractual zero retention. m-draft also displays ‘Ctrl + Enter to send’ in limited space."
+    },
+    {
+      "lens": "Verena Michelitsch | brand identity and credibility",
+      "desktop": 82,
+      "mobile": 78,
+      "keep": "The yellow bird and bold headline make private AI for work memorable immediately. Seeing contact details replaced in Review earns my trust for routine drafting.",
+      "distraction": "‘Awaiting confirmation’ reads like a pending send even in Sent message info. I’d hesitate over confidential client work until I understood what was unconfirmed.",
+      "change": "Replace ‘Awaiting confirmation’ with ‘Provider zero retention unconfirmed’ in Review and Sent message info. Keep it beside the provider name, visible before expanding the terms.",
+      "evidence": "Desktop and mobile Review and Sent message info repeat ‘Awaiting confirmation’. Both expanded evidence panels identify contractual zero retention. Mobile follow-up places the vague label just above Send."
+    },
+    {
+      "lens": "Work & Co | continuity from first visit to repeat work",
+      "desktop": 82,
+      "mobile": 76,
+      "keep": "The pricing example makes private AI clear immediately. Highlighted details and visible earlier messages in follow-up reviews give me confidence to use it for routine work.",
+      "distraction": "‘Awaiting confirmation’ persists even in sent message info. I can’t tell whether the message went through or whether the provider’s retention terms are uncertain.",
+      "change": "Label the disclosure ‘Provider zero retention unconfirmed’ in review and sent message info. Keep the linked terms available so teams can judge whether sensitive work belongs here.",
+      "evidence": "Both evidence screens specify unconfirmed contractual zero retention. Both follow-up and sent info screens use the vague label. Desktop drafts name the model, while mobile shows it in options."
+    },
+    {
+      "lens": "Awwwards | memorable visual craft and accessibility",
+      "desktop": 84,
+      "mobile": 79,
+      "keep": "The bird and bold headline make private work instantly recognisable. Seeing the actual masked message builds trust for routine work.",
+      "distraction": "Pale yellow marks both hidden details and the action to hide a still-visible amount. That ambiguity makes me hesitate with confidential invoices.",
+      "change": "Give hidden details a crossed-eye icon and outline the Hide £420 button beside the amount. Make the distinction legible without colour.",
+      "evidence": "Desktop and mobile review show yellow Email address and Phone number labels alongside yellow Hide £420. Mobile follow-up separates the button from the invoice with a context selector."
+    }
+  ]
+}

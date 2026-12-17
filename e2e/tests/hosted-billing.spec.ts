@@ -2,6 +2,23 @@ import { expect, test } from '@playwright/test';
 
 import { provisionUnlockedAccount } from './persona-helpers';
 
+test('the cap and its effect on tools are visible before choosing a plan', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await provisionUnlockedAccount(page);
+  await page.goto('/pricing');
+  const cap = page.getByText('Set a €0 cap in Billing to avoid extra usage charges.');
+  const tools = page.getByText('Any cap disables web search and image generation.');
+  for (const interval of ['Monthly', 'Yearly']) {
+    if (interval === 'Yearly') {
+      await page.getByRole('button', { name: /Yearly/ }).click();
+    }
+    await expect(cap).toBeInViewport({ ratio: 1 });
+    await expect(tools).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test('return from hosted checkout waits for verified payment and shows the invoice', async ({
   page,
 }) => {
@@ -69,4 +86,33 @@ test('carried usage is separate from payment recovery and the monthly cap', asyn
   await page.goto('/account/billing');
   await expect(page.getByText(/€1.37 in earlier extra usage/)).toBeVisible();
   await expect(page.getByLabel('Monthly cap on extra usage (EUR)')).toHaveValue('0');
+});
+
+test('compare monthly task estimates without changing a plan', async ({ page }) => {
+  await provisionUnlockedAccount(page);
+  await page.goto('/pricing');
+  await page.setViewportSize({ width: 390, height: 844 });
+  const guide = page
+    .locator('details')
+    .filter({ hasText: 'How much work is included?' });
+  await guide.locator('summary').press('Enter', { timeout: 2500 });
+  const cents = guide.getByLabel('Cost of five tasks in cents');
+  const seats = guide.getByLabel('Business seats');
+  const result = guide.getByRole('status');
+  await expect(result).toContainText(/Personal\s*200/);
+  await seats.fill('4');
+  await cents.fill('50');
+  await expect(result).toContainText(/Personal\s*100/);
+  await expect(result).toContainText(/Business\s*800/);
+  await cents.fill('0');
+  await expect(result).toContainText('positive whole numbers');
+  await expect(result).not.toContainText('800');
+  await cents.fill('50');
+  await seats.fill('2.5');
+  await expect(result).toContainText('positive whole numbers');
+  await seats.fill('2');
+  await expect(result).toContainText(/Business\s*400/);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
 });

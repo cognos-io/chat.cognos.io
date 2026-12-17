@@ -104,10 +104,15 @@ import { OverageDisplay, overageDisplay } from './org-overage';
                 <dd>
                   {{ b.seat_quantity }}
                   <span class="org-billing__stat-hint">{{
-                    t('team.billing.seatsHint', {
-                      price: seatPrice,
-                      minSeats: minSeats,
-                    })
+                    b.monthly_cents && b.monthly_cents < b.seat_quantity * standardCents
+                      ? t('pilot.rate', {
+                          price: eur(b.monthly_cents / b.seat_quantity),
+                          pool: eur(b.allowance_cents / b.seat_quantity),
+                        })
+                      : t('team.billing.seatsHint', {
+                          price: seatPrice,
+                          minSeats: minSeats,
+                        })
                   }}</span>
                   <span class="org-billing__stat-note">{{
                     t('team.billing.seatsMinimum', { minSeats: minSeats })
@@ -403,6 +408,7 @@ export class OrgBillingComponent {
   protected readonly usageLoading = signal(true);
   protected readonly usageError = signal(false);
 
+  protected readonly standardCents = BUSINESS.monthly * 100;
   protected readonly seatPrice = euros(BUSINESS.monthly, 0);
   protected readonly minSeats = BUSINESS.minimum;
 

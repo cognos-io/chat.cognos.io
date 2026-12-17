@@ -51,6 +51,47 @@ function setComposerFile(page: Page, name: string, mimeType: string, body: strin
 }
 
 test.describe('composer attachments', () => {
+  test('the chooser explains PDFs and images before selecting a file', async ({
+    page,
+  }) => {
+    await provisionUnlockedAccount(page);
+    const trigger = page.getByRole('button', { name: 'Attach file', exact: true });
+    const chooser = page.getByRole('dialog', { name: 'Attach file' });
+    const upload = chooser.getByRole('button', { name: 'Upload file' });
+    const library = chooser.getByRole('button', { name: 'From library' });
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 680 });
+      // Wait for the responsive toolbar to replace its desktop trigger.
+      await expect(page.getByRole('button', { name: 'Message options' })).toHaveCount(
+        width === 320 ? 1 : 0,
+      );
+      await trigger.press('Enter');
+      await expect(chooser).toBeInViewport({ ratio: 1 });
+      await expect(chooser).toHaveAccessibleDescription(
+        /only the text extracted from PDFs.*Crop.*photos and scans first/,
+      );
+      await expect(upload).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(library).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(chooser.getByRole('button', { name: 'Close' })).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(upload).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(chooser).toBeHidden();
+      await expect(trigger).toBeFocused();
+    }
+    await page.setViewportSize({ width: 1280, height: 844 });
+    await page.goto('/account');
+    await page.getByLabel('Detection').selectOption('off');
+    await expect(page.getByText(/Redaction is off. New messages/)).toBeVisible();
+    await page.goto('/');
+    await trigger.click();
+    await expect(chooser).toHaveAccessibleDescription(
+      /Redaction is off.*original PDF.*Crop.*photos and scans first/,
+    );
+  });
+
   test('attach a text file on a fresh chat, send, and see the assistant reply', async ({
     page,
   }) => {
@@ -161,7 +202,7 @@ test.describe('composer attachments', () => {
     await expect(chip).toContainText('Text checked');
 
     // A ready file can be inspected before a message has been typed.
-    await page.getByRole('button', { name: 'Review', exact: true }).click();
+    await page.getByRole('button', { name: 'Review history', exact: true }).click();
     const fileOnly = page.getByRole('dialog', { name: 'Review before sending' });
     await expect(fileOnly.getByTestId('file-text')).toContainText('[[PII_');
     await expect(
@@ -595,7 +636,7 @@ test.describe('composer attachments', () => {
     expect(JSON.stringify(sentContexts)).not.toContain('cognos_test.txt');
     expect(JSON.stringify(followUpRequests)).toContain('previous-file-1');
     await page.getByLabel(COMPOSER_LABEL).fill('Write a greeting.');
-    await page.getByRole('button', { name: 'Review', exact: true }).click();
+    await page.getByRole('button', { name: 'Review history', exact: true }).click();
     const review = page.getByRole('dialog', { name: 'Review before sending' });
     await expect(review).toContainText('previous-file-1');
     await expect(review).not.toContainText('DE75512108001245126199');

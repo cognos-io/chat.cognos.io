@@ -492,8 +492,8 @@
           "beforeLaunch": "Sobald du bezahlen kannst, wickelt Mollie Kartenzahlungen ab. GoodVat berechnet die Steuer und stellt Rechnungen aus."
         },
         "cap": {
-          "body": "Mit einem Limit von 0 € bleibst du im enthaltenen Guthaben. Jedes Limit deaktiviert auch die Websuche und die Bilderstellung.",
-          "title": "Zusatzkosten begrenzen"
+          "body": "Jedes Limit deaktiviert die Websuche und die Bilderstellung.",
+          "title": "Setze das Limit unter Abrechnung auf 0 €, um Mehrkosten zu vermeiden."
         },
         "readable": {
           "body": "Auch wenn dein Abo endet, kannst du deine früheren Chats weiterhin lesen und herunterladen – du kannst nur keine neuen Nachrichten mehr senden.",
@@ -554,7 +554,7 @@
           "annual": "pro Jahr · pro Platz"
         }
       },
-      "rules": "Dein Guthaben gilt jeweils für einen Monat. Mehrverbrauch rechnen wir monatlich ab. Im Jahresabo ziehen wir Monatsbeträge unter 2 € erst bei Verlängerung oder Vertragsende ein. Unter Abrechnung kannst du ein Ausgabenlimit setzen. Preise ohne MwSt.",
+      "rules": "Dein Guthaben gilt jeweils für einen Monat. Mehrverbrauch rechnen wir monatlich ab. Im Jahresabo ziehen wir Monatsbeträge unter 2 € erst bei Verlängerung oder Vertragsende ein. Preise ohne MwSt.",
       "paused": "Der Kauf ist noch nicht möglich.",
       "limit": "Abolimit erreicht. Vergleiche die enthaltenen Leistungen.",
       "premium": "Diese Funktion ist in Pro und Business enthalten.",
@@ -764,7 +764,9 @@
         "remove": "{{ name }} entfernen",
         "unavailable": "Entsperre deinen Tresor, bevor du Dateien anhängst",
         "tooMany": "Du kannst bis zu {{ max }} Dateien anhängen",
-        "providerNotice": "Wenn du Angaben ausblendest, erhält die KI den aus PDFs gelesenen Text. Auf Bildern und in Originaldateien können Angaben sichtbar sein.",
+        "providerNotice": "Bei aktiver Schwärzung erhält die KI aus PDFs nur den erkannten Text.",
+        "providerNoticeOff": "Die Schwärzung ist aus. Die KI kann das Original-PDF erhalten.",
+        "imageNotice": "Die KI kann private Angaben in Bildern sehen. Schneide sie vorher aus Fotos und Scans heraus.",
         "truncated": "Gekürzt",
         "truncatedHint": "Nur der erste Teil dieser Datei wurde an die KI gesendet.",
         "dropHint": "Dateien zum Anhängen ablegen",
@@ -1824,11 +1826,13 @@
     "welcome": {
       "eyebrow": "Neuer Chat",
       "title": "Was möchtest du schreiben?",
-      "body": "Gespeicherte Chats bleiben auch ohne Schwärzung verschlüsselt.",
+      "body": "Schreib einen Entwurf. Unter «Prüfen» siehst du, was die KI erhält.",
       "import": "Bestehende Chats importieren",
       "privacy": "Datenschutz-Einstellungen prüfen",
       "skip": "Vorerst überspringen",
-      "change": "Vorschlag ändern"
+      "change": "Vorschlag ändern",
+      "example": "Preisbeispiel ausprobieren",
+      "sample": "Sollen wir lea@example.com bei einer Verlängerung um zwei Jahre 15 % Rabatt anbieten?"
     },
     "starters": {
       "think": {
@@ -2179,6 +2183,7 @@
   },
   "review": {
     "open": "Prüfen",
+    "history": "Verlauf prüfen",
     "title": "Vor dem Senden prüfen",
     "off": "Automatisches Verbergen ist aus",
     "count": "Frühere Nachrichten dabei · {{ count }}",
@@ -2189,7 +2194,7 @@
     "hide": "{{ value }} verbergen",
     "all": "Mit Kontext",
     "only": "Nur dieser Entwurf",
-    "excluded": "Nur für diese Anfrage lassen wir frühere Nachrichten, Erinnerungen, Dateien und Projektanweisungen weg. Die folgenden Anweisungen für den Assistenten gelten weiterhin.",
+    "assistantApplies": "Die folgenden Anweisungen für den Assistenten gelten weiterhin.",
     "draft": "Deine Nachricht",
     "you": "Du",
     "reply": "Assistent",
@@ -2207,7 +2212,7 @@
     "noSearch": "Websuche aus",
     "retention": "Was der Anbieter speichert",
     "terms": "Für den Modellbetreiber und die Werkzeuge gelten eigene Speicherregeln.",
-    "scope": "Für einen Titel kann das gewählte Modell die erste Nachricht erneut erhalten, für eine Zusammenfassung frühere Nachrichten. Es gilt jeweils die aktuelle Modellwahl.",
+    "scope": "Das jeweils gewählte Modell kann die erste Nachricht für einen Titel oder frühere Nachrichten für eine Zusammenfassung erhalten.",
     "always": "Jede Nachricht prüfen",
     "edit": "Bearbeiten",
     "sent": "Infos zur gesendeten Nachricht",
@@ -2267,7 +2272,7 @@
   "evidence": {
     "contractual": "Vertraglich abgesichert",
     "policy": "Anbieterrichtlinie bestätigt",
-    "pending": "Bestätigung ausstehend",
+    "pending": "Löschung nach der Verarbeitung unbestätigt",
     "contractualDetail": "Wir haben die Einstellungen und Verträge aller beteiligten Anbieter geprüft. Sie schliessen die Aufbewahrung der Texte nach der Verarbeitung und die Nutzung fürs Training aus.",
     "policyDetail": "Die geprüften Richtlinien und Einstellungen sehen weder Aufbewahrung noch Training vor. Wir klären noch die vertragliche Abdeckung.",
     "pendingDetail": "Wir sammeln Nachweise für diese Anbieter. Unten findest du die verfügbaren Bedingungen.",
@@ -2282,5 +2287,34 @@
     "region": "Modellregion",
     "until": "Prüfung gültig bis",
     "policyReview": "Richtlinie geprüft"
+  },
+  "estimate": {
+    "title": "Wie viel Arbeit ist inbegriffen?",
+    "help": "Probiere fünf ähnliche Aufgaben mit demselben Modell aus. Gib ein, wie viel Testguthaben du dafür verbraucht hast. 25 Cent sind ein Beispiel. Längere Chats und andere Modelle können mehr kosten.",
+    "cents": "Kosten für fünf Aufgaben in Cent",
+    "seats": "Business-Plätze",
+    "result": "Geschätzte Anzahl ähnlicher Aufgaben pro Monat mit dem enthaltenen Guthaben",
+    "invalid": "Gib in beiden Feldern ganze Zahlen über null ein."
+  },
+  "pilot": {
+    "teaser": "Kostenpflichtiger Business-Pilot auf Einladung. Spare drei Monate lang {{ discount }} % und zahle {{ price }} pro Platz und Monat zzgl. MwSt. Für bis zu drei Personen einschliesslich Inhaber.",
+    "request": "Pilot anfragen",
+    "cap": "Das Limit für Zusatzkosten beträgt anfangs 0 €. Mit einem Limit bleiben Websuche und Bilderstellung aus. Wenn du es entfernst, gelten die üblichen Nutzungspreise.",
+    "choose": "Kostenpflichtigen Business-Piloten nutzen",
+    "active": "Business-Pilot · Monat {{ month }} von 3",
+    "rate": "{{ price }} pro Platz und Monat zzgl. MwSt. Jeder Platz erhöht das Monatsguthaben um {{ pool }}.",
+    "schedule": "{{ seats }} Plätze · {{ amount }} pro Monat zzgl. MwSt. Erste Zahlung heute, dann etwa am {{ second }} und {{ third }}. Die Daten richten sich nach dem Zahlungseingang.",
+    "upgrade": "Zusätzliche Plätze werden bis zum nächsten Abrechnungstag anteilig berechnet. Der Pilot endet wie geplant.",
+    "standard": "Ende am {{ end }}, falls du im dritten Monat nicht zustimmst. Der reguläre Monatspreis für diese Plätze beträgt {{ amount }} zzgl. MwSt.",
+    "consent": "Ich erlaube monatliche Kartenzahlungen für die restliche Pilotdauer samt Steuern und freigeschalteter Zusatznutzung. Dem regulären Preis muss ich separat zustimmen.",
+    "continue": "Nach dem Piloten weitermachen",
+    "seats": "Plätze ab Monat vier",
+    "approve": "Ich stimme ab {{ end }} monatlich bis zu {{ amount }} zzgl. MwSt. und Zusatznutzung zu. Reduktionen der Plätze gelten weiterhin.",
+    "confirm": "Monatliche Verlängerung bestätigen",
+    "approved": "Ab {{ end }} ist die monatliche Verlängerung für bis zu {{ seats }} Plätze zu {{ amount }} zzgl. MwSt. bestätigt.",
+    "undo": "Zustimmung widerrufen",
+    "reminder": "Dein Pilot endet innerhalb von {{ days }} Tagen. Lesen und Exportieren bleiben möglich.",
+    "stop": "Der Pilot endet am {{ end }}. Dein Team kann weiterhin lesen und exportieren.",
+    "organisation": "Gib bei der Anfrage diese Organisations-ID an"
   }
 }

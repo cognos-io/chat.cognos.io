@@ -492,8 +492,8 @@
           "beforeLaunch": "Dès l’ouverture des paiements, Mollie traitera les paiements par carte. GoodVat calculera les taxes et établira les factures."
         },
         "cap": {
-          "body": "Fixez un plafond de 0 € pour rester dans votre forfait. Tout plafond désactive aussi la recherche web et la création d’images.",
-          "title": "Limiter les frais supplémentaires"
+          "body": "Tout plafond désactive la recherche web et la création d’images.",
+          "title": "Dans Facturation, fixez un plafond de 0 € pour éviter les frais de dépassement."
         },
         "readable": {
           "body": "Même si votre abonnement s'arrête, vous pouvez toujours consulter et télécharger vos anciennes discussions — vous ne pouvez simplement plus envoyer de nouveaux messages.",
@@ -554,7 +554,7 @@
           "annual": "par an · par place"
         }
       },
-      "rules": "Votre crédit est renouvelé chaque mois. Nous facturons les dépassements chaque mois. Pour les abonnements annuels, nous prélevons les dépassements mensuels inférieurs à 2 € au renouvellement ou à la fin de l’abonnement. Fixez un plafond dans Facturation. Prix hors TVA.",
+      "rules": "Votre crédit est renouvelé chaque mois. Nous facturons les dépassements chaque mois. Pour les abonnements annuels, nous prélevons les dépassements mensuels inférieurs à 2 € au renouvellement ou à la fin de l’abonnement. Prix hors TVA.",
       "paused": "Les achats ne sont pas encore ouverts.",
       "limit": "Limite atteinte. Comparez les offres pour voir les fonctions incluses.",
       "premium": "Cette fonction est incluse dans Pro et Business.",
@@ -764,7 +764,9 @@
         "remove": "Supprimer {{ name }}",
         "unavailable": "Déverrouillez votre coffre avant de joindre des fichiers",
         "tooMany": "Vous pouvez joindre jusqu’à {{ max }} fichiers",
-        "providerNotice": "Si le masquage est activé, l’IA reçoit le texte extrait des PDF. Les images et les fichiers originaux peuvent contenir des données visibles.",
+        "providerNotice": "Avec le masquage activé, l’IA ne reçoit que le texte extrait des PDF.",
+        "providerNoticeOff": "Le masquage est désactivé. L’IA peut recevoir le PDF original.",
+        "imageNotice": "L’IA peut voir les données privées dans les images. Recadrez les photos et les documents numérisés pour les retirer avant l’envoi.",
         "truncated": "Tronqué",
         "truncatedHint": "Seule la première partie de ce fichier a été envoyée à l’IA.",
         "dropHint": "Déposez des fichiers à joindre",
@@ -1824,11 +1826,13 @@
     "welcome": {
       "eyebrow": "Nouvelle discussion",
       "title": "Que souhaitez-vous écrire ?",
-      "body": "Les conversations enregistrées restent chiffrées même sans masquage.",
+      "body": "Rédigez un brouillon, puis choisissez « Vérifier » pour voir ce que reçoit l’IA.",
       "import": "Importer des Conversations existantes",
       "privacy": "Vérifier les réglages de confidentialité",
       "skip": "Passer pour le moment",
-      "change": "Changer de suggestion"
+      "change": "Changer de suggestion",
+      "example": "Essayer l’exemple de remise",
+      "sample": "Faut-il proposer à lea@example.com une remise de 15 % pour un renouvellement de deux ans ?"
     },
     "starters": {
       "think": {
@@ -2179,6 +2183,7 @@
   },
   "review": {
     "open": "Vérifier",
+    "history": "Vérifier le fil",
     "title": "Vérifier avant l’envoi",
     "off": "Masquage désactivé",
     "count": "Messages précédents inclus · {{ count }}",
@@ -2189,7 +2194,7 @@
     "hide": "Masquer {{ value }}",
     "all": "Avec contexte",
     "only": "Brouillon seul",
-    "excluded": "Pour cette demande uniquement, les messages précédents, la mémoire, les fichiers et les consignes du projet sont exclus. Les consignes de l’assistant ci-dessous restent actives.",
+    "assistantApplies": "Les consignes de l’assistant ci-dessous restent actives.",
     "draft": "Votre message",
     "you": "Vous",
     "reply": "Assistant",
@@ -2207,7 +2212,7 @@
     "noSearch": "Recherche web désactivée",
     "retention": "Ce que conserve le fournisseur",
     "terms": "L’hébergeur du modèle et les outils ont leurs propres règles de conservation.",
-    "scope": "Pour le titre, le modèle peut recevoir à nouveau le premier message. Pour un résumé, il peut recevoir des messages précédents. Le modèle choisi à ce moment-là traite ces demandes.",
+    "scope": "Le modèle choisi à ce moment-là peut recevoir le premier message pour le titre ou les messages précédents pour un résumé.",
     "always": "Vérifier chaque message",
     "edit": "Modifier",
     "sent": "Détails du message envoyé",
@@ -2225,7 +2230,7 @@
     "previewDetails": "Texte exact des messages",
     "reviewNote": "Vérifiez le texte visible. Des codes remplacent les données masquées.",
     "info": "Infos",
-    "limited": "Les messages précédents, la mémoire, les fichiers et les consignes du projet sont exclus pour cette réponse uniquement."
+    "limited": "Pour cette réponse uniquement, les messages précédents, la mémoire, les fichiers et les consignes du projet sont exclus."
   },
   "checks": {
     "title": "Confiance et confidentialité",
@@ -2267,7 +2272,7 @@
   "evidence": {
     "contractual": "Protection contractuelle",
     "policy": "Politique du fournisseur confirmée",
-    "pending": "En attente de confirmation",
+    "pending": "Non-conservation des textes à confirmer",
     "contractualDetail": "Nous avons vérifié les réglages et les contrats de chaque prestataire. Ils excluent la conservation des textes après traitement et leur utilisation pour l’entraînement.",
     "policyDetail": "Les politiques et réglages vérifiés excluent la conservation des textes et leur utilisation pour l’entraînement. Nous vérifions encore la couverture contractuelle.",
     "pendingDetail": "Nous réunissons les justificatifs pour ces prestataires. Vous pouvez consulter les conditions disponibles ci-dessous.",
@@ -2282,5 +2287,34 @@
     "region": "Région du modèle",
     "until": "Vérification valable jusqu’au",
     "policyReview": "Politique vérifiée"
+  },
+  "estimate": {
+    "title": "Combien de tâches sont comprises ?",
+    "help": "Essayez cinq tâches similaires avec un même modèle. Indiquez la baisse de votre crédit d’essai. Les 25 centimes sont un exemple. Une conversation plus longue ou un autre modèle peut coûter plus cher.",
+    "cents": "Coût de cinq tâches en centimes d’euro",
+    "seats": "Places Business",
+    "result": "Estimation du nombre de tâches similaires couvertes par le crédit mensuel",
+    "invalid": "Saisissez deux nombres entiers supérieurs à zéro."
+  },
+  "pilot": {
+    "teaser": "Pilote Business payant sur invitation. Économisez {{ discount }} % pendant trois mois à {{ price }} par place et par mois hors TVA. Jusqu’à trois personnes, propriétaire compris.",
+    "request": "Demander une invitation",
+    "cap": "Le plafond des frais supplémentaires est fixé à 0 € au départ. Tout plafond désactive la recherche web et la génération d’images. Si vous le retirez, le tarif habituel s’applique.",
+    "choose": "Choisir le pilote Business payant",
+    "active": "Pilote Business · mois {{ month }} sur 3",
+    "rate": "{{ price }} par place et par mois hors TVA. Chaque place ajoute {{ pool }} au budget mensuel.",
+    "schedule": "{{ seats }} places · {{ amount }} par mois hors TVA. Premier paiement aujourd’hui, puis vers le {{ second }} et le {{ third }}. Les dates dépendent de la confirmation du paiement.",
+    "upgrade": "Les places ajoutées sont facturées au prorata jusqu’à la prochaine échéance. La date de fin du pilote reste inchangée.",
+    "standard": "Fin le {{ end }} sans confirmation au troisième mois. Le tarif mensuel normal pour ces places est de {{ amount }} hors TVA.",
+    "consent": "J’autorise les débits mensuels par carte pour la durée restante du pilote, taxes et dépassements activés compris. Le renouvellement au tarif normal exige mon accord séparé.",
+    "continue": "Continuer après le pilote",
+    "seats": "Places à partir du quatrième mois",
+    "approve": "J’accepte de payer jusqu’à {{ amount }} par mois hors TVA et dépassements dès le {{ end }}. Les réductions de places restent applicables.",
+    "confirm": "Confirmer le renouvellement mensuel",
+    "approved": "Renouvellement mensuel confirmé dès le {{ end }} pour un maximum de {{ seats }} places à {{ amount }} hors TVA.",
+    "undo": "Retirer mon accord",
+    "reminder": "Votre pilote se termine dans {{ days }} jours au plus. Vous pourrez toujours lire et exporter votre travail.",
+    "stop": "Fin du pilote le {{ end }}. Votre équipe conserve les droits de lecture et d’export.",
+    "organisation": "Indiquez cet identifiant d’organisation dans votre demande"
   }
 }

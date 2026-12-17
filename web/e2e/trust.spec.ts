@@ -102,7 +102,7 @@ test('trust distinguishes a checked text route, an unknown route and network fai
   await panel.locator('select').selectOption('1');
   await expect(panel).toContainText('Unconfirmed');
   await expect(panel).not.toContainText('Zero days');
-  await expect(panel).toContainText('Awaiting confirmation');
+  await expect(panel).toContainText('Zero retention unconfirmed');
   await page.route(url, (r) => r.abort());
   await page.reload();
   await expect(panel).toContainText('Current checks are unavailable');
@@ -212,7 +212,7 @@ test('statement reflects the selected route, expires and stays free of private f
   expect(text).toContain('welcome.infomaniak.com');
   expect(text).not.toMatch(/PRIVATE|<script>/);
   await page.clock.fastForward(61000);
-  await expect(panel).toContainText('Awaiting confirmation');
+  await expect(panel).toContainText('Zero retention unconfirmed');
   await panel.locator('select').selectOption('1');
   await expect(panel).not.toContainText('Contractually protected');
 });

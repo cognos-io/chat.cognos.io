@@ -37,6 +37,7 @@ import {
 import { ModelService } from '@app/services/model.service';
 
 import { ProviderChecks } from '../../provider-checks';
+import { visibleAmounts } from '../amounts';
 
 const tokenLabels = new Map(REDACTION_TYPES.map((type) => [tokenTypeCode(type), type]));
 const splitTokens = new RegExp('(' + TOKEN_RE.source + ')', 'g');
@@ -148,10 +149,7 @@ export class RequestPreview implements OnDestroy {
     for (const text of texts) {
       for (const c of detectSensitiveText(text))
         if (c.type === 'email' || c.type === 'phone') contacts.add(c.value);
-      for (const [value] of text.matchAll(
-        /(?:[£€$]|\b(?:CHF|EUR|USD|GBP))\s?\d(?:[\d'’.,\u00a0 ]*\d)?|\b\d{1,16}(?:['’.,\u00a0 ]\d{3})*(?:[.,]\d{1,2})?\s?(?:[€£$]|CHF\b|EUR\b|USD\b|GBP\b)/gu,
-      ))
-        amounts.add(value);
+      for (const value of visibleAmounts(text)) amounts.add(value);
     }
     return { contacts: [...contacts], amounts: [...amounts].slice(0, 5) };
   });

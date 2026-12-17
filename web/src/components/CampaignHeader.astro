@@ -1,0 +1,25 @@
+---
+import { localizedPath, type Translator, type Lang } from '../i18n/ui';
+import Logo from './Logo.astro';
+
+interface Props { lang: Lang; t: Translator }
+const {lang, t} = Astro.props;
+---
+
+<div class="wrap campaign-header">
+  <a class="brand" href={localizedPath(lang, '/')} aria-label="Cognos"><Logo class="brand-logo" /></a>
+  <a href={localizedPath(lang, '/impressum')}>{t('trust.swiss')}</a>
+</div>
+
+<style>
+  .campaign-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--cog-space-100);
+    padding-block: var(--cog-space-200);
+    font-size: var(--cog-fs-body-sm);
+    text-align: end;
+  }
+  .campaign-header a:is(:hover, :focus-visible) { text-decoration: underline; }
+</style>

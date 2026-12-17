@@ -21,6 +21,10 @@ expires each month. Business starts at **one Seat**, including the Owner. A sole
 in the Organisation without a paid personal Subscription. Keep the existing VAT treatment in
 price displays and show the total payable before purchase.
 
+The [paid Business pilot](product/team-pilot.md) is by invitation. The first three monthly
+periods cost €38.50 per Seat before VAT for up to three Seats including the Owner. Each Seat
+still adds €20 monthly. Only the Owner can opt into full-price continuation.
+
 Keep the one-time, no-card Trial credit. There is no recurring free Plan or flat-rate Unlimited
 Plan. The allowance is included in the subscription fee. Charge only the excess at the same
 published rates used to draw down the allowance.

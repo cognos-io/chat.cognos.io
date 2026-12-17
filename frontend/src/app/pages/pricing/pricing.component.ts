@@ -3,6 +3,7 @@ import {
   Component,
   Injector,
   afterNextRender,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -11,8 +12,9 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 
 import { CognosIconComponent, CognosLozengeComponent } from '@cognos/ui-angular';
+import { exampleCents, taskCount } from '@cognos/ui/usage-estimate';
 
-import { OFFERS, euros } from '@app/billing/pricing';
+import { BUSINESS, OFFERS, euros, pilotLink } from '@app/billing/pricing';
 import { PaymentPanelComponent } from '@app/components/billing/payment-panel/payment-panel.component';
 import { BillingService } from '@app/services/billing.service';
 
@@ -104,6 +106,53 @@ type BillingInterval = 'monthly' | 'yearly';
               }}</cog-lozenge>
             </button>
           </div>
+          <p class="pricing__cap">
+            <strong>{{ t('billing.pricing.assurances.cap.title') }}</strong>
+            <span>{{ t('billing.pricing.assurances.cap.body') }}</span>
+          </p>
+          <details class="usage-estimate">
+            <summary>{{ t('estimate.title') }}</summary>
+            <p>{{ t('estimate.help') }}</p>
+            <label
+              >{{ t('estimate.cents') }}
+              <input
+                type="number"
+                min="1"
+                step="1"
+                inputmode="numeric"
+                #cents
+                [value]="example"
+                (input)="sampleCents.set(cents.valueAsNumber)"
+              />
+            </label>
+            <label
+              >{{ t('estimate.seats') }}
+              <input
+                type="number"
+                min="1"
+                step="1"
+                inputmode="numeric"
+                #seats
+                value="1"
+                (input)="seatCount.set(seats.valueAsNumber)"
+              />
+            </label>
+            <div role="status" aria-atomic="true">
+              @if (estimates(); as rows) {
+                <p>{{ t('estimate.result') }}</p>
+                <dl>
+                  @for (row of rows; track row.plan) {
+                    <div>
+                      <dt>{{ t('billing.pricing.offers.' + row.plan + '.title') }}</dt>
+                      <dd>{{ row.tasks }}</dd>
+                    </div>
+                  }
+                </dl>
+              } @else {
+                <p>{{ t('estimate.invalid') }}</p>
+              }
+            </div>
+          </details>
         </header>
 
         <div class="pricing__plans" aria-live="polite">
@@ -140,6 +189,17 @@ type BillingInterval = 'monthly' | 'yearly';
                 }
               </ul>
               @if (offer.plan === 'business') {
+                <p class="pricing__plan-blurb">
+                  {{
+                    t('pilot.teaser', {
+                      price: euros(business.pilotPrice),
+                      discount: business.pilotDiscount,
+                    })
+                  }}
+                  <a class="pricing__link" [href]="pilotLink(t('pilot.request'))">{{
+                    t('pilot.request')
+                  }}</a>
+                </p>
                 <a routerLink="/account/team" class="pricing__link">{{
                   t('team.billing.heading')
                 }}</a>
@@ -207,15 +267,6 @@ type BillingInterval = 'monthly' | 'yearly';
               </p>
             </div>
           </div>
-          <div class="pricing__assurance">
-            <cog-icon name="gauge" [size]="18" tone="text-subtle" />
-            <div>
-              <div class="pricing__assurance-title">
-                {{ t('billing.pricing.assurances.cap.title') }}
-              </div>
-              <p>{{ t('billing.pricing.assurances.cap.body') }}</p>
-            </div>
-          </div>
         </div>
 
         <p class="pricing__footer">
@@ -245,9 +296,26 @@ export class PricingComponent {
       injector: this.injector,
     });
   }
+  protected readonly example = exampleCents;
+  protected readonly sampleCents = signal(exampleCents);
+  protected readonly seatCount = signal(1);
+  protected readonly estimates = computed(() => {
+    const rows = OFFERS.map(({ plan, allowance_cents }) => ({
+      plan,
+      tasks: taskCount(
+        allowance_cents,
+        this.sampleCents(),
+        plan === 'business' ? this.seatCount() : 1,
+      ),
+    }));
+    return rows.some((row) => row.tasks === null) ? null : rows;
+  });
+
   readonly selected = signal('');
   readonly interval = signal<BillingInterval>('monthly');
   protected readonly offers = OFFERS;
+  protected readonly pilotLink = pilotLink;
+  protected readonly business = BUSINESS;
   protected readonly euros = euros;
 
   protected canChoose(plan: string) {

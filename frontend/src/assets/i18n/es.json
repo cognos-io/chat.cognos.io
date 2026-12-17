@@ -492,8 +492,8 @@
           "beforeLaunch": "Cuando se habiliten los pagos, Mollie gestionará los pagos con tarjeta y GoodVat calculará los impuestos y emitirá las facturas."
         },
         "cap": {
-          "body": "Fija un límite de 0 € para usar solo el saldo incluido. Cualquier límite desactiva también la búsqueda web y la creación de imágenes.",
-          "title": "Limita los gastos adicionales"
+          "body": "Cualquier límite desactiva la búsqueda web y la creación de imágenes.",
+          "title": "Fija un límite de 0 € en Facturación para evitar cargos por uso adicional."
         },
         "readable": {
           "body": "Aunque tu suscripción termine, siempre puedes leer y descargar tus chats anteriores; solo no puedes enviar mensajes nuevos.",
@@ -554,7 +554,7 @@
           "annual": "al año · por plaza"
         }
       },
-      "rules": "Tu saldo se renueva cada mes. Cobramos el uso adicional mensualmente. En los planes anuales, cobramos los importes mensuales inferiores a 2 € cuando el plan se renueva o termina. Puedes fijar un límite en Facturación. Precios sin IVA.",
+      "rules": "Tu saldo se renueva cada mes. Cobramos el uso adicional mensualmente. En los planes anuales, cobramos los importes mensuales inferiores a 2 € cuando el plan se renueva o termina. Precios sin IVA.",
       "paused": "Las compras aún no están disponibles.",
       "limit": "Has alcanzado el límite. Compara las funciones de cada plan.",
       "premium": "Esta función está incluida en Pro y Business.",
@@ -764,7 +764,9 @@
         "remove": "Quitar {{ name }}",
         "unavailable": "Desbloquea tu bóveda antes de adjuntar archivos",
         "tooMany": "Puedes adjuntar hasta {{ max }} archivos",
-        "providerNotice": "Si activas la ocultación, la IA recibe el texto extraído de los PDF. Las imágenes y los archivos originales pueden mostrar datos personales.",
+        "providerNotice": "Con la ocultación activada, la IA solo recibe el texto extraído de los PDF.",
+        "providerNoticeOff": "La ocultación está desactivada. La IA puede recibir el PDF original.",
+        "imageNotice": "La IA puede ver datos privados en las imágenes. Recorta las fotos y los documentos escaneados para quitarlos antes de subirlos.",
         "truncated": "Truncado",
         "truncatedHint": "Solo se ha enviado a la IA la primera parte de este archivo.",
         "dropHint": "Suelta archivos para adjuntar",
@@ -1824,11 +1826,13 @@
     "welcome": {
       "eyebrow": "Nuevo chat",
       "title": "¿Qué quieres escribir?",
-      "body": "Los chats guardados siguen cifrados aunque no ocultes datos.",
+      "body": "Escribe un borrador y pulsa «Revisar» para ver qué recibe la IA.",
       "import": "Traer conversaciones existentes",
       "privacy": "Revisar los controles de privacidad",
       "skip": "Omitir por ahora",
-      "change": "Cambiar sugerencia"
+      "change": "Cambiar sugerencia",
+      "example": "Probar el ejemplo de descuento",
+      "sample": "¿Ofrecemos a lea@example.com un 15 % de descuento por renovar dos años?"
     },
     "starters": {
       "think": {
@@ -2179,6 +2183,7 @@
   },
   "review": {
     "open": "Revisar",
+    "history": "Revisar el chat",
     "title": "Revisar antes de enviar",
     "off": "Ocultación desactivada",
     "count": "Mensajes anteriores incluidos · {{ count }}",
@@ -2189,7 +2194,7 @@
     "hide": "Ocultar {{ value }}",
     "all": "Con contexto",
     "only": "Solo el borrador",
-    "excluded": "Solo para esta solicitud se omiten los mensajes anteriores, la memoria, los archivos y las instrucciones del proyecto. Se siguen aplicando las instrucciones del asistente que figuran abajo.",
+    "assistantApplies": "Se siguen aplicando las instrucciones del asistente que figuran abajo.",
     "draft": "Tu mensaje",
     "you": "Tú",
     "reply": "Asistente",
@@ -2207,7 +2212,7 @@
     "noSearch": "Búsqueda web desactivada",
     "retention": "Qué conserva el proveedor",
     "terms": "El proveedor que aloja el modelo y las herramientas tienen sus propias normas de conservación.",
-    "scope": "Para el título, el modelo puede volver a recibir el primer mensaje. Para un resumen, puede recibir mensajes anteriores. Se usa el modelo elegido en ese momento.",
+    "scope": "El modelo elegido en ese momento puede recibir el primer mensaje para el título o los mensajes anteriores para un resumen.",
     "always": "Revisar cada mensaje",
     "edit": "Editar",
     "sent": "Información del mensaje enviado",
@@ -2225,7 +2230,7 @@
     "previewDetails": "Texto exacto de los mensajes",
     "reviewNote": "Revisa el texto visible. Los códigos sustituyen a los datos ocultos.",
     "info": "Info",
-    "limited": "Solo se excluyen los mensajes anteriores, la memoria, los archivos y las instrucciones del proyecto para esta respuesta."
+    "limited": "Solo para esta respuesta se omiten los mensajes anteriores, la memoria, los archivos y las instrucciones del proyecto."
   },
   "checks": {
     "title": "Confianza y privacidad",
@@ -2267,7 +2272,7 @@
   "evidence": {
     "contractual": "Protección contractual",
     "policy": "Política del proveedor confirmada",
-    "pending": "Pendiente de confirmación",
+    "pending": "Sin confirmar si se conservan los textos",
     "contractualDetail": "Hemos revisado la configuración y los contratos de cada proveedor. Excluyen conservar los textos tras procesarlos y usarlos para entrenamiento.",
     "policyDetail": "Las políticas y la configuración revisadas indican que los textos no se conservan ni se usan para entrenamiento. Estamos verificando la cobertura contractual.",
     "pendingDetail": "Estamos reuniendo la documentación de estos proveedores. Puedes consultar las condiciones disponibles a continuación.",
@@ -2282,5 +2287,34 @@
     "region": "Región del modelo",
     "until": "Revisión válida hasta",
     "policyReview": "Política revisada"
+  },
+  "estimate": {
+    "title": "¿Cuántas tareas se incluyen?",
+    "help": "Prueba cinco tareas similares con el mismo modelo. Introduce lo que ha bajado tu saldo de prueba. Los 25 céntimos son un ejemplo. Los chats más largos y otros modelos pueden costar más.",
+    "cents": "Coste de cinco tareas en céntimos",
+    "seats": "Plazas Business",
+    "result": "Estimación de tareas similares cubiertas por el saldo mensual",
+    "invalid": "Introduce dos números enteros mayores que cero."
+  },
+  "pilot": {
+    "teaser": "Piloto de pago de Business por invitación. Ahorra un {{ discount }} % durante tres meses a {{ price }} por plaza al mes, más IVA. Hasta tres personas, incluido el propietario.",
+    "request": "Solicitar una invitación",
+    "cap": "El límite de gasto adicional empieza en 0 €. Con cualquier límite se desactivan la búsqueda web y la generación de imágenes. Si lo quitas, se aplican las tarifas habituales.",
+    "choose": "Elegir el piloto de pago de Business",
+    "active": "Piloto de Business · mes {{ month }} de 3",
+    "rate": "{{ price }} por plaza al mes más IVA. Cada plaza añade {{ pool }} al saldo mensual.",
+    "schedule": "{{ seats }} plazas · {{ amount }} al mes más IVA. Primer pago hoy, luego hacia el {{ second }} y el {{ third }}. Las fechas dependen de la confirmación del pago.",
+    "upgrade": "Las plazas añadidas se prorratean hasta el próximo cobro. La fecha de fin del piloto se mantiene.",
+    "standard": "Termina el {{ end }} si no confirmas en el tercer mes. El precio mensual habitual de estas plazas es de {{ amount }} más IVA.",
+    "consent": "Autorizo cobros mensuales en mi tarjeta durante el resto del piloto, más impuestos y el consumo adicional que active. La renovación al precio habitual requiere mi aprobación por separado.",
+    "continue": "Continuar tras el piloto",
+    "seats": "Plazas desde el cuarto mes",
+    "approve": "Acepto hasta {{ amount }} al mes más IVA y consumo adicional a partir del {{ end }}. Se aplicarán las reducciones de plazas.",
+    "confirm": "Confirmar la renovación mensual",
+    "approved": "Renovación mensual aprobada a partir del {{ end }} para un máximo de {{ seats }} plazas por {{ amount }} más IVA.",
+    "undo": "Retirar la aprobación",
+    "reminder": "Tu piloto termina en {{ days }} días o menos. Podrás seguir leyendo y exportando tu trabajo.",
+    "stop": "El piloto termina el {{ end }}. Tu equipo conservará el acceso de lectura y exportación.",
+    "organisation": "Incluye este identificador de organización al solicitar la invitación"
   }
 }

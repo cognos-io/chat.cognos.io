@@ -81,6 +81,7 @@ import { VaultService } from '@app/services/vault.service';
 import { QuickFilter } from '@app/utils/model-discovery';
 
 import { redactionKindFor, redactionModalLabels } from '../redaction-ui';
+import { visibleAmounts } from './amounts';
 import { ComposerToolsComponent } from './composer-tools/composer-tools.component';
 import { MessageOptions } from './message-options/message-options';
 import { ModelSelectorComponent } from './model-selector/model-selector.component';
@@ -441,52 +442,66 @@ interface RedactionPreviewGroup {
             </button>
           }
 
-          @if (hasRedactionPreview()) {
+          @if (hasRedactionPreview() || suggestedAmount()) {
             <div class="message-form__redaction">
               <div class="message-form__redaction-head">
-                <button
-                  type="button"
-                  class="message-form__redaction-summary"
-                  [attr.aria-expanded]="redactionPreviewOpen()"
-                  (click)="toggleRedactionPreview()"
-                >
-                  <cog-icon name="shield-check" [size]="14" tone="text-subtle" />
-                  <span>
-                    @if (redactionActiveCount() > 0) {
-                      {{
-                        t(
-                          redactionActiveCount() === 1
-                            ? 'chat.composer.redaction.one'
-                            : 'chat.composer.redaction.summary',
-                          {
-                            count: redactionActiveCount(),
-                          }
-                        )
-                      }}
-                    } @else {
-                      {{ t('chat.composer.redaction.none') }}
-                    }
-                  </span>
-                  <cog-icon
-                    [name]="redactionPreviewOpen() ? 'chevron-down' : 'chevron-right'"
-                    [size]="14"
-                    tone="text-subtle"
-                  />
-                </button>
+                @if (hasRedactionPreview()) {
+                  <button
+                    type="button"
+                    class="message-form__redaction-summary"
+                    [attr.aria-expanded]="redactionPreviewOpen()"
+                    (click)="toggleRedactionPreview()"
+                  >
+                    <cog-icon name="shield-check" [size]="14" tone="text-subtle" />
+                    <span>
+                      @if (redactionActiveCount() > 0) {
+                        {{
+                          t(
+                            redactionActiveCount() === 1
+                              ? 'chat.composer.redaction.one'
+                              : 'chat.composer.redaction.summary',
+                            {
+                              count: redactionActiveCount(),
+                            }
+                          )
+                        }}
+                      } @else {
+                        {{ t('chat.composer.redaction.none') }}
+                      }
+                    </span>
+                    <cog-icon
+                      [name]="redactionPreviewOpen() ? 'chevron-down' : 'chevron-right'"
+                      [size]="14"
+                      tone="text-subtle"
+                    />
+                  </button>
 
-                <cog-icon-button
-                  [name]="highlightRedactions() ? 'eye' : 'eye-off'"
-                  [title]="
-                    highlightRedactions()
-                      ? t('chat.composer.redaction.hideHighlight')
-                      : t('chat.composer.redaction.showHighlight')
-                  "
-                  [selected]="highlightRedactions()"
-                  (click)="highlightRedactions.set(!highlightRedactions())"
-                />
+                  @if (redactionPreviewOpen()) {
+                    <cog-icon-button
+                      [name]="highlightRedactions() ? 'eye' : 'eye-off'"
+                      [title]="
+                        highlightRedactions()
+                          ? t('chat.composer.redaction.hideHighlight')
+                          : t('chat.composer.redaction.showHighlight')
+                      "
+                      [selected]="highlightRedactions()"
+                      (click)="highlightRedactions.set(!highlightRedactions())"
+                    />
+                  }
+                }
+                @if (suggestedAmount(); as value) {
+                  <button
+                    type="button"
+                    class="message-form__redaction-summary message-form__amount"
+                    (click)="addCustomRedaction(value); composerInput.focus()"
+                  >
+                    <cog-icon name="eye-off" [size]="14" />
+                    {{ t('review.hide', { value }) }}
+                  </button>
+                }
               </div>
 
-              @if (redactionPreviewOpen()) {
+              @if (hasRedactionPreview() && redactionPreviewOpen()) {
                 <ul class="message-form__redaction-list">
                   @for (group of redactionPreviewGroups(); track group.severity) {
                     <li class="message-form__redaction-group">
@@ -807,13 +822,29 @@ interface RedactionPreviewGroup {
           }
           <div class="message-form__controls">
             @if (isMobile()) {
-              <cog-icon-button
-                [name]="composerTools.webSearchEnabled() ? 'search' : 'settings'"
+              @let model = modelService.selectedModel();
+              @let region =
+                model.hostingCountry ||
+                model.hostingRegion ||
+                t('review.' + model.privacyTier);
+              @let label = model.displayName + ' · ' + region;
+              <cog-button
+                class="message-form__options"
                 size="lg"
-                [title]="t('chat.composer.options')"
-                [selected]="optionsOpen() || anyToolActive()"
+                [appearance]="optionsOpen() || anyToolActive() ? 'default' : 'subtle'"
+                [ariaLabel]="t('chat.composer.options')"
+                [title]="model.id ? label : t('chat.composer.options')"
                 (click)="optionsOpen.set(true)"
-              />
+              >
+                <cog-icon
+                  [class.message-form__settings]="model.id && !anyToolActive()"
+                  [name]="composerTools.webSearchEnabled() ? 'search' : 'settings'"
+                  [size]="16"
+                />
+                @if (model.id) {
+                  <span class="message-form__model-label">{{ label }}</span>
+                }
+              </cog-button>
               @if (optionsOpen()) {
                 <cog-sheet
                   [open]="true"
@@ -880,10 +911,28 @@ interface RedactionPreviewGroup {
                 (backdropClick)="attachMenuOpen.set(false)"
                 (detach)="attachMenuOpen.set(false)"
               >
-                <div class="message-form__attach-menu" role="menu">
+                <div
+                  class="message-form__attach-menu"
+                  role="dialog"
+                  aria-modal="true"
+                  [attr.aria-label]="t('chat.composer.attachments.add')"
+                  aria-describedby="attachment-provider-notice"
+                  cdkTrapFocus
+                  [cdkTrapFocusAutoCapture]="true"
+                  (keydown.escape)="$event.stopPropagation(); attachMenuOpen.set(false)"
+                >
+                  <p id="attachment-provider-notice">
+                    {{
+                      t(
+                        redactionEnabled()
+                          ? 'chat.composer.attachments.providerNotice'
+                          : 'chat.composer.attachments.providerNoticeOff'
+                      )
+                    }}
+                    {{ t('chat.composer.attachments.imageNotice') }}
+                  </p>
                   <button
                     type="button"
-                    role="menuitem"
                     class="message-form__attach-menu-item"
                     data-testid="attach-upload"
                     (click)="attachMenuOpen.set(false); openAttachmentPicker()"
@@ -893,7 +942,6 @@ interface RedactionPreviewGroup {
                   </button>
                   <button
                     type="button"
-                    role="menuitem"
                     class="message-form__attach-menu-item"
                     data-testid="attach-from-library"
                     (click)="attachMenuOpen.set(false); openLibraryPicker()"
@@ -901,6 +949,12 @@ interface RedactionPreviewGroup {
                     <cog-icon name="folder" [size]="16" tone="text-subtle" />
                     {{ t('chat.composer.attachments.menu.fromLibrary') }}
                   </button>
+                  <cog-icon-button
+                    name="x"
+                    [size]="isMobile() ? 'lg' : 'md'"
+                    [title]="t('common.close')"
+                    (click)="attachMenuOpen.set(false)"
+                  />
                 </div>
               </ng-template>
             }
@@ -1032,6 +1086,7 @@ interface RedactionPreviewGroup {
       </ng-container>
     }
   `,
+  styleUrl: './attachments.scss',
   styles: `
     .message-form {
       display: grid;
@@ -1042,109 +1097,6 @@ interface RedactionPreviewGroup {
     .message-form--drag-over .message-form__panel {
       outline: var(--cog-border-width-strong) dashed var(--cog-brand);
       outline-offset: var(--cog-border-width-strong);
-    }
-
-    .message-form__file-input {
-      display: none;
-    }
-
-    .message-form__attachments {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--cog-space-100);
-    }
-
-    .message-form__attach-menu,
-    .message-form__reasoning-menu {
-      border: var(--cog-border-width) solid var(--cog-border);
-      border-radius: var(--cog-radius-md);
-      background: var(--cog-surface);
-      box-shadow: var(--cog-shadow-overlay);
-    }
-
-    .message-form__attach-menu {
-      display: grid;
-      gap: var(--cog-space-050);
-      width: min(220px, calc(100vw - var(--cog-space-200)));
-      padding: var(--cog-space-050);
-    }
-
-    .message-form__attach-menu-item {
-      display: flex;
-      align-items: center;
-      gap: var(--cog-space-100);
-      width: 100%;
-      padding: var(--cog-space-100);
-      font-size: var(--cog-fs-body);
-      border: none;
-      border-radius: var(--cog-radius-sm);
-      background: transparent;
-      color: var(--cog-text);
-      text-align: left;
-      cursor: pointer;
-    }
-
-    .message-form__attach-menu-item:hover {
-      background: var(--cog-surface-hover);
-    }
-
-    .message-form__chip {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--cog-space-075);
-      flex-wrap: wrap;
-      max-width: min(100%, 22rem);
-      padding: var(--cog-space-050) var(--cog-space-100);
-      border: var(--cog-border-width) solid var(--cog-border);
-      border-radius: var(--cog-radius-md);
-      background: var(--cog-surface-sunken);
-      font-size: var(--cog-fs-body-sm);
-    }
-
-    .message-form__file-check {
-      flex-basis: 100%;
-      min-width: 0;
-      overflow-wrap: anywhere;
-      color: var(--cog-text);
-    }
-
-    .message-form__file-check summary {
-      cursor: pointer;
-      color: var(--cog-text);
-    }
-
-    .message-form__file-check p {
-      margin: var(--cog-space-050) 0;
-      color: var(--cog-text-subtle);
-    }
-
-    .message-form__file-check ul {
-      max-height: 8rem;
-      overflow-y: auto;
-      padding-inline-start: var(--cog-space-200);
-    }
-
-    .message-form__chip--failed {
-      border-color: var(--cog-danger);
-    }
-
-    .message-form__chip-size,
-    .message-form__chip-status {
-      color: var(--cog-text-subtle);
-      flex-shrink: 0;
-    }
-
-    .message-form__chip-truncated {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--cog-space-050);
-      color: var(--cog-text-subtle);
-      font-size: var(--cog-fs-caption);
-      flex-shrink: 0;
-      cursor: help;
     }
 
     .message-form__chip-remove,
@@ -1168,12 +1120,6 @@ interface RedactionPreviewGroup {
     .message-form__redaction-remove:hover,
     .message-form__redaction-summary:hover {
       color: var(--cog-text);
-    }
-
-    .message-form__attachment-notice {
-      margin: 0;
-      font-size: var(--cog-fs-caption);
-      color: var(--cog-text-subtle);
     }
 
     .message-form__model-switch {
@@ -1323,7 +1269,7 @@ interface RedactionPreviewGroup {
       font-size: var(--cog-fs-caption);
       color: var(--cog-text-subtle);
     }
-    @media (hover: none) and (pointer: coarse) {
+    @media (max-width: 600px), (hover: none) and (pointer: coarse) {
       .message-form__hints span,
       .message-form__hints:not(:has(button)) {
         display: none;
@@ -1455,6 +1401,7 @@ interface RedactionPreviewGroup {
     }
 
     .message-form__redaction-summary {
+      min-height: var(--cog-space-400);
       display: inline-flex;
       align-items: center;
       gap: var(--cog-space-075);
@@ -1462,6 +1409,18 @@ interface RedactionPreviewGroup {
       padding: 0;
       font: inherit;
       font-size: var(--cog-fs-caption);
+    }
+
+    .message-form__redaction-head {
+      flex-wrap: wrap;
+    }
+
+    .message-form__amount {
+      color: var(--cog-text);
+      font-weight: var(--cog-fw-semibold);
+      text-decoration: underline;
+      text-underline-offset: var(--cog-space-050);
+      overflow-wrap: anywhere;
     }
 
     .message-form__redaction-list {
@@ -1598,6 +1557,22 @@ interface RedactionPreviewGroup {
     .message-form__controls:has(app-request-preview) {
       flex-wrap: nowrap;
       gap: var(--cog-space-025);
+    }
+    .message-form__options {
+      min-width: 0;
+      max-width: 42%;
+    }
+    .message-form__model-label {
+      text-align: start;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+      font-size: var(--cog-fs-caption);
+      line-height: var(--cog-lh-h-md);
+    }
+    @media (max-width: 360px) {
+      .message-form__settings {
+        display: none;
+      }
     }
 
     .message-form__locked-wrap {
@@ -2101,7 +2076,14 @@ export class MessageFormComponent {
   private readonly _starterHintEffect = effect(() => {
     const starter = this._firstValueJourney.takeStarter();
     if (!starter) return;
-    this._firstValueJourney.activeStarter.set(starter);
+    if (starter === 'example') {
+      const content = this.messageForm.controls.content;
+      if (content.value || content.disabled || this.attachments.attachments().length)
+        return;
+      content.setValue(this._transloco.translate('adoption.welcome.sample'));
+    } else {
+      this._firstValueJourney.activeStarter.set(starter);
+    }
     this._firstValueJourney.writing.set(true);
     this._firstValueJourney.changingStarter.set(false);
     queueMicrotask(() => this._composerInput()?.nativeElement.focus());
@@ -2239,6 +2221,20 @@ export class MessageFormComponent {
     return this._rememberedCustomValues().filter(
       (value) => draft.includes(value) && !session.has(value),
     );
+  });
+
+  protected readonly suggestedAmount = computed(() => {
+    if (!this.redactionEnabled() || this.isStreaming()) return;
+    const text = this._liveDraft();
+    if (text !== this._redactionDraft()) return;
+    const hidden = new Set([
+      ...this.activeCustomRedactions(),
+      ...this.rememberedCustomRedactions(),
+    ]);
+    for (const amount of visibleAmounts(text)) {
+      if (!hidden.has(amount)) return amount;
+    }
+    return;
   });
 
   readonly hasRedactionPreview = computed(
@@ -2583,7 +2579,7 @@ export class MessageFormComponent {
     () => this.isMobile() && this.inputFocused() && !this.auth.needsEmailVerification(),
   );
   protected readonly showChange = computed(
-    () => this.canSuggest() && this._firstValueJourney.writing(),
+    () => this.canSuggest() && !!this._firstValueJourney.activeStarter(),
   );
   protected readonly canSuggest = computed(
     () =>

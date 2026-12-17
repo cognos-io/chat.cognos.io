@@ -28,10 +28,10 @@ test.describe('blog index', () => {
     );
   });
 
-  test('is reachable from the navbar', async ({ page }) => {
+  test('is reachable from the homepage footer', async ({ page }) => {
     await page.goto('/');
     await page
-      .locator('nav.navbar')
+      .locator('footer')
       .getByRole('link', { name: 'Blog', exact: true })
       .click();
     await expect(page).toHaveURL(/\/blog\/?$/);

@@ -10,7 +10,120 @@
         {{ t(key + 'deferred', { amount: euros(h.deferred_cents / 100) }) }}
       </p>
     }
-    @if (h?.renewal) {
+    @if (h?.pilot; as p) {
+      @if (p.month > 0 && h) {
+        <div class="pilot">
+          <h3>{{ t('pilot.active', { month: p.month }) }}</h3>
+          <p>
+            {{
+              t('pilot.rate', {
+                price: euros(p.unit_cents / 100),
+                pool: euros(business.pool),
+              })
+            }}
+          </p>
+          @if (!h.cancelled) {
+            @if (p.reminder) {
+              <p role="status">
+                <strong>{{ t('pilot.reminder', { days: p.reminder }) }}</strong>
+              </p>
+            }
+            @if (p.renewal_seats) {
+              <p role="status">
+                {{
+                  t('pilot.approved', {
+                    seats: p.renewal_seats,
+                    amount: euros((p.standard_cents * p.renewal_seats) / 100),
+                    end: date(p.end),
+                  })
+                }}
+              </p>
+              <cog-button
+                [disabled]="busy() || h.pending || !!h.outstanding"
+                (click)="change('pilot-renewal', { undo: true, end: p.end })"
+                >{{ t('pilot.undo') }}</cog-button
+              >
+            } @else {
+              <p>
+                {{
+                  t('pilot.standard', {
+                    end: date(p.end),
+                    amount: euros((p.standard_cents * p.seats) / 100),
+                  })
+                }}
+              </p>
+              @if (
+                p.month === 3 && !h.collection_paused && !h.pending && !h.outstanding
+              ) {
+                <details>
+                  <summary>{{ t('pilot.continue') }}</summary>
+                  <form
+                    (submit)="
+                      $event.preventDefault();
+                      renewalConsent() &&
+                        change('pilot-renewal', {
+                          seats: renewalSeats(),
+                          standard_cents: p.standard_cents,
+                          end: p.end,
+                          consent: true,
+                        })
+                    "
+                  >
+                    <label
+                      >{{ t('pilot.seats')
+                      }}<input
+                        type="number"
+                        #quantity
+                        [min]="p.seats"
+                        max="10000"
+                        required
+                        [value]="renewalSeats()"
+                        (input)="
+                          approval.checked = false;
+                          renewalSeats.set(quantity.valueAsNumber);
+                          renewalConsent.set(false)
+                        "
+                        [disabled]="busy()"
+                    /></label>
+                    <div
+                      [hidden]="
+                        !(
+                          renewalSeats() >= p.seats &&
+                          renewalSeats() <= 10000 &&
+                          quantity.validity.valid
+                        )
+                      "
+                    >
+                      <label
+                        ><input
+                          #approval
+                          type="checkbox"
+                          required
+                          [checked]="renewalConsent()"
+                          (change)="renewalConsent.set(approval.checked)"
+                          [disabled]="busy()"
+                        />{{
+                          t('pilot.approve', {
+                            amount: euros((renewalSeats() * p.standard_cents) / 100),
+                            end: date(p.end),
+                          })
+                        }}</label
+                      >
+                      <button type="submit" [disabled]="busy() || !renewalConsent()">
+                        {{ t('pilot.confirm') }}
+                      </button>
+                    </div>
+                  </form>
+                </details>
+              }
+            }
+          }
+        </div>
+      }
+    }
+    @if (
+      h?.renewal && (h?.pilot?.month !== 3 || h?.cancelled || h?.pilot?.renewal_seats)
+    ) {
       <p>
         {{ t(key + (h?.cancelled ? 'ends' : 'renew')) }}
         {{ (h?.renewal ?? 0) * 1000 | date: 'mediumDate' }} · {{ t(key + 'reset') }}
@@ -142,7 +255,7 @@
           [checked]="accepted()"
           (change)="accepted.set(!accepted())"
         />
-        {{ t(key + 'consent') }}</label
+        {{ t(h?.pilot ? 'pilot.consent' : key + 'consent') }}</label
       >
       @if (h?.outstanding) {
         <cog-button [disabled]="busy() || !accepted()" (click)="act('retry')"
@@ -176,12 +289,57 @@
   }
   @if (
     plan() &&
+    (!h?.pilot || (!h.pilot.renewal_seats && (!h.pilot.month || h.pilot.seats < 3))) &&
     (!manage() ||
       (h && !h.collection_paused && !h.cancelled && !h.pending && !h.outstanding))
   ) {
     <h2 id="checkout-plan" tabindex="-1">
       {{ t('billing.pricing.offers.' + plan() + '.title') }}
     </h2>
+    @if (h?.pilot; as offer) {
+      @if (!offer.month) {
+        <div class="pilot">
+          <label
+            ><input
+              type="checkbox"
+              [checked]="usePilot()"
+              [disabled]="busy()"
+              (change)="usePilot.set(!usePilot()); resetQuote()"
+            /><strong>{{ t('pilot.choose') }}</strong></label
+          >
+          <p>
+            {{
+              t('pilot.teaser', {
+                price: euros(offer.unit_cents / 100),
+                discount: business.pilotDiscount,
+              })
+            }}
+          </p>
+          @if (usePilot()) {
+            <p>{{ t('pilot.cap') }}</p>
+            <p>{{ t('pilot.stop', { end: date(offer.end) }) }}</p>
+          }
+        </div>
+      } @else {
+        <p>{{ t('pilot.upgrade') }}</p>
+      }
+    } @else if (orgId() && h && !h.reset && !h.seats && (h.minimum_seats ?? 1) <= 3) {
+      <details>
+        <summary>{{ t('pilot.request') }}</summary>
+        <p>
+          {{
+            t('pilot.teaser', {
+              price: euros(business.pilotPrice),
+              discount: business.pilotDiscount,
+            })
+          }}
+        </p>
+        <p>
+          {{ t('pilot.organisation') }} · <code>{{ orgId() }}</code>
+        </p>
+        <a [href]="pilotLink(t('pilot.request'), orgId())">{{ t('pilot.request') }}</a>
+      </details>
+    }
     <p class="payment-note">{{ t(key + 'preview') }}</p>
     <form (submit)="preview($event)" (input)="resetQuote()">
       <fieldset [disabled]="busy()">
@@ -194,15 +352,15 @@
               [min]="h?.reset ? (h?.seats ?? 0) + 1 : (h?.minimum_seats ?? 1)"
               [value]="h?.reset ? (h?.seats ?? 0) + 1 : (h?.minimum_seats ?? 1)"
               required
-              max="10000"
+              [max]="pilotSelected() ? 3 : 10000"
           /></label>
           <label
             >{{ t('billing.pricing.intervalAria')
-            }}<select name="interval">
+            }}<select name="interval" [disabled]="pilotSelected()">
               @if (!h?.reset || h?.interval === 'monthly') {
                 <option value="monthly">{{ t('billing.pricing.monthly') }}</option>
               }
-              @if (!h?.reset || h?.interval === 'annual') {
+              @if (!pilotSelected() && (!h?.reset || h?.interval === 'annual')) {
                 <option value="annual">{{ t('billing.pricing.yearly') }}</option>
               }
             </select></label
@@ -223,6 +381,28 @@
       <button type="submit" [disabled]="busy()">{{ t(key + 'calculate') }}</button>
     </form>
     @if (quote(); as q) {
+      @if (q.pilot; as p) {
+        @if (!p.month) {
+          <p>
+            {{
+              t('pilot.schedule', {
+                seats: p.seats,
+                amount: euros(q.net / 100),
+                second: date(p.second),
+                third: date(p.third),
+              })
+            }}
+          </p>
+        }
+        <p>
+          {{
+            t('pilot.standard', {
+              end: date(p.end),
+              amount: euros((p.standard_cents * p.seats) / 100),
+            })
+          }}
+        </p>
+      }
       <p role="status" class="total">
         {{ t(key + 'net') }} {{ euros(q.net / 100) }} + {{ t(key + 'tax') }}
         {{ euros(q.tax / 100) }} = <strong>{{ euros(q.gross / 100) }}</strong>
@@ -233,7 +413,7 @@
           [checked]="accepted()"
           (change)="accepted.set(!accepted())"
         />
-        {{ t(key + 'consent') }}</label
+        {{ t(q.pilot ? 'pilot.consent' : key + 'consent') }}</label
       >
       <cog-button
         appearance="primary"

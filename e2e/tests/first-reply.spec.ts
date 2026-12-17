@@ -114,3 +114,35 @@ for (const width of [390, 1280]) {
     },
   );
 }
+
+for (const width of [390, 1280]) {
+  test(
+    'try the pricing example without sending or replacing real work at ' + width,
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await provisionUnlockedAccount(page);
+      const example = page.getByRole('button', { name: 'Try the pricing example' });
+      const box = composer(page);
+      await expect(
+        page.getByRole('region', { name: /What would you like/ }),
+      ).toContainText('Review', { timeout: 1500 });
+      await example.click({ timeout: 3000 });
+      await expect(box).toHaveValue(/lea@example.com.*15%/);
+      await expect(box).toBeFocused();
+      await page.getByRole('button', { name: 'Review', exact: true }).click();
+      const dialog = page.getByRole('dialog', { name: 'Review before sending' });
+      await dialog.getByRole('button', { name: 'Hide 15%' }).click();
+      await expect(dialog.getByTestId('draft-text')).not.toContainText('15%');
+      await expect(dialog.getByTestId('draft-text')).toContainText('PII_CUSTOM_');
+      await page.keyboard.press('Escape');
+      await expect(box).toHaveValue(/15%/);
+      await box.fill('');
+      await page.getByRole('button', { name: 'Draft an email' }).click();
+      await box.fill('My own draft');
+      await page.getByRole('button', { name: 'Change suggestion' }).click();
+      await expect(example).toHaveCount(0);
+      await expect(box).toHaveValue('My own draft');
+      await expect(page.locator('cog-user-message')).toHaveCount(0);
+    },
+  );
+}

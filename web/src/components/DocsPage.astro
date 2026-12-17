@@ -1,4 +1,5 @@
 ---
+import FileGuidance from './FileGuidance.astro';
 import '../styles/content-blocks.css';
 import '../styles/docs.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -79,6 +80,7 @@ const relatedCards = relatedSlugs.map((rel) => ({
           </nav>
           <h1 class="docs-article__title">{t(`${base}.title`)}</h1>
           <p class="docs-article__lead">{t(`${base}.lead`)}</p>
+          {(isHome || slug === 'attachments' || slug === 'redaction') && <FileGuidance t={t} />}
 
           {
             (hasTime || hasUpdated) && (

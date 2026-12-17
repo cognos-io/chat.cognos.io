@@ -368,6 +368,12 @@ func OrganisationBillingGet(params OrganisationBillingGetParams) func(e *core.Re
 			seatQty = billing.ClampOrgSeatQuantity(seatQty)
 		}
 		offer := planType.Offer()
+		if planType == billing.PlanTypeBusiness {
+			offer.MonthlyCents, err = params.Payments.BusinessUnit("org:"+org.ID, offer.MonthlyCents)
+			if err != nil {
+				return apis.NewApiError(http.StatusInternalServerError, "Invalid Business statement", nil)
+			}
+		}
 		var pooledUsageRappen int64
 		if !cycleStart.IsZero() && !cycleEnd.IsZero() {
 			usageMicro, err := sumOrgPAYGUsageMicro(params.App, org.ID, cycleStart, cycleEnd)

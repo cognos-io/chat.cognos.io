@@ -1,0 +1,26 @@
+---
+import { signUpUrl, type CtaLocation } from '../config';
+import type { Translator } from '../i18n/ui';
+import Icon from './Icon.astro';
+
+interface Props {
+  t: Translator;
+  location?: CtaLocation;
+  pilot?: { href: string; short: string };
+}
+const { t, location = 'hero', pilot } = Astro.props;
+---
+<div class="entry-action">
+  <a class="btn btn-primary btn-lg" href={pilot?.href ?? signUpUrl(location)}
+    data-track={pilot ? undefined : 'cta_click'}
+    data-track-location={pilot ? undefined : location}
+    data-track-target={pilot ? undefined : 'signup'}>
+    {t(pilot ? 'continuity.cta' : 'hero.ctaPrimary')} <Icon name="ArrowRight" size={18} />
+  </a>
+  <small>{pilot?.short ?? t('hero.trial')}</small>
+</div>
+<style>
+  .entry-action { display: grid; justify-items: start; gap: var(--cog-space-100); margin-top: var(--cog-space-250); }
+  a { max-width: 100%; white-space: normal; }
+  small { color: var(--ink-sub); line-height: var(--cog-lh-body); }
+</style>
