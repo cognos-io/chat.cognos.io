@@ -161,7 +161,7 @@ test.describe('composer attachments', () => {
     await expect(chip).toContainText('Text checked');
 
     // A ready file can be inspected before a message has been typed.
-    await page.getByRole('button', { name: 'Review', exact: true }).click();
+    await page.getByRole('button', { name: 'Review history', exact: true }).click();
     const fileOnly = page.getByRole('dialog', { name: 'Review before sending' });
     await expect(fileOnly.getByTestId('file-text')).toContainText('[[PII_');
     await expect(

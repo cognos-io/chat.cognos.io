@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en-GB">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Cognos | Five iterations</title>
+  <style>
+    :root {
+      --ink: #1b1d21;
+      --muted: #505254;
+      --yellow: #ffcf15;
+      --paper: #fafaf7;
+      --line: #d8d9d4;
+      --soft: #fff2ae;
+      color: var(--ink);
+      font:
+        16px/1.48 system-ui,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+      background: var(--paper);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0 auto;
+      padding: 0 4% 64px;
+      max-width: 1260px;
+    }
+    header,
+    .split,
+    .seg {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding: 18px 0;
+      border-bottom: 1px solid var(--ink);
+    }
+    header b {
+      letter-spacing: 0.04em;
+      font-size: 1.2rem;
+    }
+    nav {
+      display: flex;
+      gap: 1em;
+    }
+    a {
+      color: inherit;
+      text-underline-offset: 0.2em;
+    }
+    h1,
+    h2,
+    h3 {
+      line-height: 1.1;
+      letter-spacing: -0.04em;
+      text-wrap: balance;
+    }
+    h1 {
+      font-size: clamp(2.4rem, 5vw, 4.1rem);
+      margin: 0.75em 0 0.35em;
+      max-width: 960px;
+    }
+    h2 {
+      font-size: clamp(1.7rem, 3.2vw, 2.4rem);
+      margin: 0 0 16px;
+    }
+    h3 {
+      font-size: 1.4rem;
+    }
+    p {
+      max-width: 76ch;
+    }
+    section {
+      padding: 34px 0;
+      border-bottom: 1px solid;
+    }
+    select,
+    button {
+      font: inherit;
+      background: white;
+      color: inherit;
+      border: 1px solid var(--line);
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      max-width: 100%;
+    }
+    button[aria-pressed='true'],
+    mark {
+      background: var(--yellow);
+      color: var(--ink);
+      border-color: var(--ink);
+      font-weight: 650;
+    }
+    mark {
+      padding: 1px 6px;
+    }
+    button:hover,
+    summary:hover,
+    a:hover {
+      background: var(--soft);
+    }
+    :focus-visible {
+      outline: 3px solid #2463ab;
+      outline-offset: 2px;
+    }
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+      margin-top: 30px;
+    }
+    .tiles div {
+      border-top: 2px solid;
+      padding-top: 10px;
+    }
+    .tiles strong {
+      display: block;
+      font-size: clamp(1.7rem, 3vw, 2.5rem);
+      letter-spacing: -0.045em;
+    }
+    small,
+    .sub {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .scroll {
+      overflow-x: auto;
+      margin: 15px 0;
+      max-width: 100%;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      white-space: nowrap;
+    }
+    th,
+    td {
+      padding: 11px 8px;
+      text-align: right;
+      border-bottom: 1px solid var(--line);
+    }
+    th:first-child {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      background: var(--paper);
+    }
+    thead {
+      font-size: 0.87rem;
+    }
+    .hit {
+      background: #d9efd9;
+      color: #133f2a;
+      font-weight: 700;
+    }
+    .low {
+      background: #fce1da;
+    }
+    .selected {
+      border-bottom: 3px solid var(--ink);
+    }
+    summary {
+      cursor: pointer;
+      min-height: 44px;
+      padding: 10px 0;
+      font-weight: 600;
+    }
+    details {
+      border-top: 1px solid var(--line);
+      overflow-wrap: anywhere;
+    }
+    details p {
+      margin: 0.4em 0 1em;
+    }
+    details[open] {
+      padding-bottom: 14px;
+    }
+    .seg {
+      justify-content: start;
+      gap: 6px;
+    }
+    .gallery {
+      display: grid;
+      align-items: start;
+      grid-template-columns: 3.49fr 1fr;
+      gap: 14px;
+      margin: 16px 0;
+    }
+    img {
+      display: block;
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+    }
+    label {
+      font-weight: 600;
+      display: grid;
+      gap: 4px;
+      max-width: 100%;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    select {
+      min-width: 0;
+    }
+    .note {
+      padding: 14px;
+      background: var(--soft);
+      margin: 20px 0;
+    }
+    @media (max-width: 760px) {
+      .tiles {
+        grid-template-columns: 1fr 1fr;
+      }
+      .gallery {
+        grid-template-columns: 1fr;
+      }
+      .gallery a:nth-child(2) {
+        max-width: 390px;
+      }
+      header,
+      nav {
+        font-size: 0.9rem;
+      }
+      th:first-child {
+        white-space: normal;
+        min-width: 112px;
+      }
+      td,
+      th {
+        padding: 10px 5px;
+      }
+      .seg button {
+        padding: 8px 12px;
+      }
+    }
+  </style>
+  <header>
+    <b>cognos / research</b>
+    <nav>
+      <a href="#profiles">Profiles</a><a href="#screens">Screens</a
+      ><a href="#records">Evidence</a>
+    </nav>
+  </header>
+  <h1>Five iterations. <br />What changed for real work?</h1>
+  <p>
+    175 fresh simulated journeys, plus 25 independent design critiques. Matched to the
+    original 35 variants. English, local build and synthetic work.
+  </p>
+  <p class="note">
+    <b>Selected Round 4.</b> Four profiles beat their original range. Only one did in
+    Round 5. No profile reached 65% on all three decision scores. The fifth version is
+    preserved here for comparison.
+  </p>
+  <section>
+    <div id="overview"></div>
+    <div id="history" class="scroll" tabindex="0"></div>
+    <small
+      >Experience is weighted. Trust, registration motivation and purchase or advocacy
+      are separate ratings. No percentage estimates conversion.</small
+    >
+  </section>
+  <section id="profiles">
+    <h2>Did the mean clear its original range?</h2>
+    <div class="split">
+      <label>Measure<select id="metric"></select></label
+      ><span class="sub"
+        >Green beats the original maximum. Rose falls below the original minimum.</span
+      >
+    </div>
+    <div class="scroll" id="ranges" tabindex="0"></div>
+    <p>
+      Each profile has five variants. Thresholds use unrounded inputs. The range is a
+      decision rule, not a statistical confidence interval.
+    </p>
+  </section>
+  <section id="screens">
+    <h2>Inspect an iteration</h2>
+    <div class="split">
+      <div class="seg" id="rounds"></div>
+      <label>Screen<select id="shot"></select></label>
+    </div>
+    <div id="brief"></div>
+    <div class="gallery" id="gallery"></div>
+    <details>
+      <summary>Five design critiques</summary>
+      <div id="panel"></div>
+    </details>
+  </section>
+  <section id="records">
+    <h2>Trace each decision</h2>
+    <div class="split">
+      <label>Profile<select id="role"></select></label
+      ><label
+        >Show<select id="filter">
+          <option value="all">All journeys</option>
+          <option value="lost">Missing or partial answer</option>
+          <option value="slow">Exceeded rapid budget</option>
+          <option value="exit">Stopped exploring</option>
+          <option value="down">Experience dropped from baseline</option>
+        </select></label
+      >
+    </div>
+    <div id="evidence"></div>
+  </section>
+  <p>
+    Each participant saw one viewport, chose up to five actions, then saw fixed desktop
+    and phone app captures. The panel used separate simulated design lenses. Tasks and
+    test conditions limit comparisons. No human timing, native keyboard test or live
+    provider verification. A correct refusal can score well for understanding.
+  </p>
+  <script id="data" type="application/json">
+    /* DATA */
+  </script>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      runs = JSON.parse($('data').textContent),
+      start = runs[0],
+      end = runs[4];
+    let n = 4;
+    const pct = (x) => (Math.round((x + 1e-9) * 10) / 10).toFixed(1) + '%';
+    const names = [
+      'Baseline',
+      'Clearer checks',
+      'Interactive discount',
+      'History and trial',
+      'Teams and costs',
+      'Files and context',
+    ];
+    const notes = [
+      'Saved chat opens first. Model choice is inside settings on a phone.',
+      'Direct links to model checks. The shortened model name on phones caused confusion.',
+      'The full model and region fit over two lines. Hide the price to see what the model can still do.',
+      'The AI’s view opens first. The homepage explains trial credit and how to omit earlier messages. The app labels follow-up reviews.',
+      'Plan choices show the effect of a zero cap. Project roles are visible before signup.',
+      'The Trust page explains files and search. The example shows the value of an unmasked figure. The attachment chooser explains what happens before upload.',
+    ];
+    const keys = {
+      total: 'Experience',
+      clarity: 'First impression',
+      privacy: 'Understanding',
+      value: 'First value',
+      trust: 'Work trust',
+      motivation: 'Register',
+      pay: 'Buy or refer',
+      find: 'Findability',
+      proof: 'Proof',
+      ease: 'Ease',
+      desktop: 'Desktop',
+      mobile: 'Mobile',
+    };
+    const str = (t) =>
+      String(t)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;');
+    const join = (a, fn) => a.map(fn).join('');
+    const options = (o) =>
+      join(
+        Object.entries(o),
+        ([k, v]) => '<option value="' + k + '">' + str(v) + '</option>',
+      );
+    const cell = (s, cl = '') => '<td class="' + cl + '">' + str(s) + '</td>';
+    const table = (head, rows) =>
+      '<table><thead><tr>' +
+      join(head, (t) => '<th scope="col">' + str(t) + '</th>') +
+      '</tr></thead><tbody>' +
+      join(
+        rows,
+        ([name, ...cells]) =>
+          '<tr><th scope="row">' + str(name) + '</th>' + cells.join('') + '</tr>',
+      ) +
+      '</tbody></table>';
+    const individual = (p, k) => p[k] ?? p.report[k];
+    const group = (r, c) => r.groups.find((g) => g.code === c);
+    const crossed = (r) =>
+      r.groups.filter((g) => g.total > group(start, g.code).max).length;
+    const path = (p) =>
+      p.trail
+        .slice(1)
+        .map((t) => t.label || t.action)
+        .join(' → ') || 'Stayed on first screen';
+    $('metric').innerHTML = options(keys);
+    $('role').innerHTML = options({
+      all: 'All 35',
+      ...Object.fromEntries(start.groups.map((g) => [g.code, g.role])),
+    });
+    $('overview').innerHTML =
+      '<b>Baseline to selected Round 4</b><div class="tiles">' +
+      join(
+        ['total', 'value', 'trust', 'motivation', 'pay'],
+        (k) =>
+          '<div>' +
+          keys[k] +
+          '<strong>' +
+          pct(end.all[k]) +
+          '</strong><small>From ' +
+          pct(start.all[k]) +
+          '</small></div>',
+      ) +
+      '</div>';
+    $('history').innerHTML = table(
+      [
+        'Round',
+        'Experience',
+        'Clarity',
+        'Understanding',
+        'First value',
+        'Trust',
+        'Register',
+        'Buy / refer',
+        'Rapid',
+        'Above range',
+      ],
+      runs.map((r, i) => [
+        i ? i + ' · ' + names[i] : names[0],
+        ...['total', 'clarity', 'privacy', 'value', 'trust', 'motivation', 'pay'].map(
+          (k) => cell(pct(r.all[k])),
+        ),
+        cell(r.all.rapid + '/35'),
+        cell(i ? crossed(r) + '/7' : ''),
+      ]),
+    );
+    function ranges() {
+      const k = $('metric').value;
+      $('ranges').innerHTML = table(
+        ['Profile', 'Baseline range', 'Mean', 'Median', 'R1', 'R2', 'R3', 'R4', 'R5'],
+        start.groups.map((g) => {
+          const vs = start.rows
+            .filter((p) => p.id[0] === g.code)
+            .map((p) => individual(p, k))
+            .sort((a, b) => a - b);
+          return [
+            g.role,
+            cell(pct(vs[0]) + ' to ' + pct(vs[4])),
+            cell(pct(g[k])),
+            cell(pct(vs[2])),
+            ...runs.slice(1).map((r, i) => {
+              const a = group(r, g.code)[k];
+              return cell(
+                (a > vs[4] ? '↑ ' : a < vs[0] ? '↓ ' : '') + pct(a),
+                (a > vs[4] ? 'hit' : a < vs[0] ? 'low' : '') +
+                  (i + 1 === n ? ' selected' : ''),
+              );
+            }),
+          ];
+        }),
+      );
+    }
+    const shots = {
+      home: 'Homepage',
+      provider: 'AI view',
+      register: 'Registration',
+      start: 'Start a chat',
+      draft: 'Draft',
+      review: 'Review',
+      evidence: 'Processing details',
+      follow: 'Follow-up',
+      info: 'Sent message',
+      plans: 'Plan choices',
+    };
+    function screens() {
+      const r = runs[n],
+        s = $('shot').value;
+      $('gallery').innerHTML = join(['d', 'm'], (d) => {
+        const src = 'Cognos-iterations/' + n + '/' + d + '-' + s + '.png';
+        return (
+          '<a href="' +
+          src +
+          '" target="_blank" rel="noopener"><img src="' +
+          src +
+          '" alt="' +
+          (d === 'm' ? 'Phone' : 'Desktop') +
+          ' · ' +
+          str(s) +
+          ' · ' +
+          names[n] +
+          '"></a>'
+        );
+      });
+      $('brief').innerHTML =
+        '<p><b>' +
+        names[n] +
+        '.</b> ' +
+        notes[n] +
+        '</p><small>' +
+        r.all.answers.full +
+        ' complete · ' +
+        r.all.rapid +
+        ' rapid · ' +
+        r.all.exits +
+        ' stopped · ' +
+        crossed(r) +
+        '/7 above baseline range</small>';
+      $('panel').innerHTML = join(
+        r.panel,
+        (t) =>
+          '<p><b>' +
+          str(t.lens) +
+          ' · ' +
+          t.desktop +
+          '% / ' +
+          t.mobile +
+          '%</b><br>' +
+          str(t.keep) +
+          ' ' +
+          str(t.distraction) +
+          ' ' +
+          str(t.change) +
+          '</p>',
+      );
+    }
+    function evidence() {
+      const f = $('filter').value,
+        c = $('role').value;
+      const people = runs[n].rows.filter(
+        (p) =>
+          (c === 'all' || p.id[0] === c) &&
+          {
+            all: true,
+            lost: p.outcome !== 'full',
+            slow: p.choices > 2 || p.scrolls > 1,
+            exit: p.found.exit !== 'continue',
+            down: p.total < start.rows.find((q) => q.id === p.id).total,
+          }[f],
+      );
+      $('evidence').innerHTML =
+        '<p>Round ' +
+        n +
+        ' · ' +
+        people.length +
+        ' journeys. Choose an ID to inspect all rounds.</p>' +
+        join(people, (p) => {
+          const r = p.report;
+          const trail = runs.map((a, i) => {
+            const q = a.rows.find((b) => b.id === p.id);
+            return [
+              i === 0 ? 'Baseline' : 'R' + i,
+              cell(pct(q.total)),
+              cell(q.rapid ? 'rapid' : q.outcome),
+              cell(q.choices + ' + ' + q.scrolls),
+              ...['value', 'trust', 'motivation', 'pay'].map((k) =>
+                cell(pct(q.report[k])),
+              ),
+              cell(q.report.buy),
+            ];
+          });
+          const fields = {
+            Task: p.task,
+            'First question': p.first.question,
+            'First impression': p.first.recall,
+            Steps: path(p),
+            Answer: p.found.answer,
+            Evidence: p.found.source,
+            Decision: p.found.exit + ' · ' + p.found.reason,
+            Register: p.found.register,
+            'Scoring note': p.adjustment,
+            Desktop: r.desktopNote,
+            Mobile: r.mobileNote,
+            Risk: r.risk,
+            'Would use': r.use,
+            'Would withhold': r.withhold,
+            Condition: r.condition,
+            Purchase: r.commercial,
+            Change: r.change,
+          };
+          return (
+            '<details><summary>' +
+            p.id +
+            ' · ' +
+            str(p.name) +
+            ' · ' +
+            pct(p.total) +
+            ' · ' +
+            (p.rapid ? 'rapid' : p.outcome) +
+            '</summary><p>' +
+            str(p.description) +
+            '</p><div class="scroll" tabindex="0">' +
+            table(
+              [
+                'Round',
+                'Experience',
+                'Answer',
+                'Choices + scrolls',
+                'First value',
+                'Trust',
+                'Register',
+                'Buy / refer',
+                'Decision',
+              ],
+              trail,
+            ) +
+            '</div>' +
+            join(Object.entries(fields), ([k, v]) =>
+              v ? '<p><b>' + k + '</b> &nbsp;' + str(v) + '</p>' : '',
+            ) +
+            '</details>'
+          );
+        });
+    }
+    function change() {
+      document
+        .querySelectorAll('#rounds button')
+        .forEach((b, i) => b.setAttribute('aria-pressed', String(i === n)));
+      const last = $('shot').value;
+      $('shot').innerHTML = options({
+        ...shots,
+        ...(n >= 3 ? { 'follow-draft': 'Before follow-up' } : {}),
+        ...(n === 5 ? { attach: 'File chooser' } : {}),
+      });
+      if ([...$('shot').options].some((o) => o.value === last)) $('shot').value = last;
+      screens();
+      ranges();
+      evidence();
+    }
+    $('rounds').innerHTML = join(
+      runs,
+      (_, i) => '<button type="button">' + (i ? 'R' + i : 'Baseline') + '</button>',
+    );
+    document.querySelectorAll('#rounds button').forEach(
+      (b, i) =>
+        (b.onclick = () => {
+          n = i;
+          change();
+        }),
+    );
+    $('metric').onchange = ranges;
+    $('role').onchange = $('filter').onchange = evidence;
+    $('shot').onchange = screens;
+    change();
+  </script>
+</html>

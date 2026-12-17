@@ -1,7 +1,9 @@
 # Cognos UX evaluation
 
-[Baseline 01](runs/2026-12-17/README.md) · [Seven profiles and 35 variants](profiles.md) ·
-[Scoring and ranking](scorecard.md) · [Facilitator prompt](meta-prompt.md)
+[Baseline 01](runs/2026-12-17/README.md) · [Five rounds](runs/2026-12-17/hill-climb/README.md) ·
+[Score history](runs/2026-12-17/hill-climb/scores.md) ·
+[Seven profiles and 35 variants](profiles.md) · [Scoring and ranking](scorecard.md) ·
+[Facilitator prompt](meta-prompt.md)
 
 Use this directory to compare like for like. Never feed the previous findings into a new
 participant. Run from the repository root. The report is local and makes no network requests.
