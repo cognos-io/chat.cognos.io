@@ -94,12 +94,21 @@ export function openRules(
 
 // Input and output offsets are in NFC. The range difference array covers
 // overlapping phrases without allocating a candidate per occurrence.
-export function businessMatches(input: string, r: Rules): RedactionCandidate[] {
+export function businessMatches(
+  input: string,
+  r: Rules,
+  personal: readonly RedactionCandidate[] = [],
+): RedactionCandidate[] {
   const text = input.normalize('NFC');
   const marks = new Int32Array(text.length + 1);
   function mark(start: number, end: number) {
     marks[start]++;
     marks[end]--;
+  }
+  for (const match of personal) {
+    if (text.slice(match.start, match.end) !== match.value)
+      throw new Error('Stale redaction');
+    mark(match.start, match.end);
   }
   for (const { value, digits } of compile(r)) {
     for (let i = text.indexOf(value); i >= 0; i = text.indexOf(value, i + 1)) {

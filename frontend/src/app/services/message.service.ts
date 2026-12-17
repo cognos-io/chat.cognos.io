@@ -1722,7 +1722,10 @@ export class MessageService {
   // persisted once the conversation exists. Better mode awaits the same
   // NLP-inclusive worker detection used by the preview before any provider
   // payload is built.
-  private async redactRequest(req: MessageRequest): Promise<MessageRequest> {
+  private async redactRequest(
+    req: MessageRequest,
+    rules?: Rules,
+  ): Promise<MessageRequest> {
     // Redaction is opt-out: when the user has disabled it, send as typed.
     if (!this._redactionService.enabled()) {
       return { ...req, redactionEntries: [] };
@@ -1744,7 +1747,8 @@ export class MessageService {
     // Resolve overlaps so a manual selection touching a detected value doesn't
     // double-splice.
     const custom = buildCustomCandidates(req.content, customValues);
-    const candidates = resolveOverlaps([...auto, ...custom]);
+    const personal = resolveOverlaps([...auto, ...custom]);
+    const candidates = rules ? businessMatches(req.content, rules, personal) : personal;
     const { redactedText, newEntries } = this._redactionService.prepareRedaction(
       conversationId,
       req.content,
@@ -3118,9 +3122,11 @@ export class MessageService {
         throw new Error('Policy unresolved');
       return result.redactedText;
     };
-    input.content = mask(input.content);
+    if (rules) input.content = input.content.normalize('NFC');
     const request =
-      action && action.kind !== 'edit' ? input : await this.redactRequest(input);
+      action && action.kind !== 'edit' ? input : await this.redactRequest(input, rules);
+    // Retries and personal opt-outs still need the mandatory pass.
+    request.content = mask(request.content);
     if (draftOnly) {
       request.attachmentIds = undefined;
       request.attachmentContexts = undefined;

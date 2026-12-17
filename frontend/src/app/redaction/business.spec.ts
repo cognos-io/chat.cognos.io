@@ -28,6 +28,19 @@ describe('Business rules', () => {
       '7%',
     ]);
   });
+  it('protects the union with an overlapping personal detection', () => {
+    const personal = businessMatches(
+      'Jane@example.test',
+      parseRules('Jane@example.test', '', false, false),
+    );
+    expect(
+      businessMatches(
+        'Jane@example.test',
+        parseRules('Jane', '', false, false),
+        personal,
+      ).map((x) => x.value),
+    ).toEqual(['Jane@example.test']);
+  });
   it.each([
     ['foo\nfoo', ''],
     ['', 'WO- 0'],
