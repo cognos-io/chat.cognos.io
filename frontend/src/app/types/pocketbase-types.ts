@@ -92,10 +92,10 @@ export type MessagesRecord = {
 
 export enum ModelsGroupOptions {
   'Open AI' = 'Open AI',
-  'Google' = 'Google',
-  'Anthropic' = 'Anthropic',
-  'Mistral' = 'Mistral',
-  'Other' = 'Other',
+  Google = 'Google',
+  Anthropic = 'Anthropic',
+  Mistral = 'Mistral',
+  Other = 'Other',
 }
 export type ModelsRecord = {
   description: string;
@@ -147,7 +147,8 @@ export type ModelsResponse<Texpand = unknown> = Required<ModelsRecord> &
 export type UserKeyPairsResponse<Texpand = unknown> = Required<UserKeyPairsRecord> &
   BaseSystemFields<Texpand>;
 export type UserPreferencesResponse<Texpand = unknown> =
-  Required<UserPreferencesRecord> & BaseSystemFields<Texpand>;
+  Required<UserPreferencesRecord> &
+    BaseSystemFields<Texpand> & { require_review?: boolean };
 export type UsersResponse<Texpand = unknown> = Required<UsersRecord> &
   AuthSystemFields<Texpand>;
 

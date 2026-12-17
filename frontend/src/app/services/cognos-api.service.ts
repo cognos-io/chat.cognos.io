@@ -785,6 +785,7 @@ interface ApiUserPreferencesCreateRequest {
 }
 
 interface ApiUserPreferencesUpdateRequest {
+  sync_review?: boolean;
   require_review?: boolean;
   data: string;
 }

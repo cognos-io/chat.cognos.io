@@ -86,6 +86,7 @@ type createConversationSecretKeyRequest struct {
 }
 
 type userPreferencesRecordResponse struct {
+	RequireReview  bool   `json:"require_review"`
 	ID             string `json:"id"`
 	Created        string `json:"created"`
 	Updated        string `json:"updated"`
@@ -124,6 +125,7 @@ type createUserPreferencesRequest struct {
 }
 
 type updateUserPreferencesRequest struct {
+	SyncReview    bool   `json:"sync_review"`
 	RequireReview *bool  `json:"require_review"`
 	Data          string `json:"data"`
 }
@@ -425,29 +427,35 @@ func UserPreferencesCreate(app core.App) func(e *core.RequestEvent) error {
 
 func UserPreferencesUpdate(app core.App) func(e *core.RequestEvent) error {
 	return func(e *core.RequestEvent) error {
-		record, err := ownedUserPreferencesRecord(app, e, e.Request.PathValue("preferencesID"))
+		var req updateUserPreferencesRequest
+		var response userPreferencesRecordResponse
+		err := app.RunInTransaction(func(tx core.App) error {
+			record, err := ownedUserPreferencesRecord(tx, e, e.Request.PathValue("preferencesID"))
+			if err != nil {
+				return err
+			}
+			if err := e.BindBody(&req); err != nil || strings.TrimSpace(req.Data) == "" {
+				return apis.NewBadRequestError("data is required", nil)
+			}
+			// An unlocking tab must never overwrite a more recent encrypted preference.
+			if req.SyncReview && (req.RequireReview == nil || !*req.RequireReview || req.Data != record.GetString("data")) {
+				return apis.NewApiError(409, "Preferences changed", nil)
+			}
+			if req.RequireReview != nil {
+				record.Set("require_review", *req.RequireReview)
+			}
+			form := forms.NewRecordUpsert(tx, record)
+			form.Load(map[string]any{"data": req.Data})
+			if err := form.Submit(); err != nil {
+				return apis.NewBadRequestError("Failed to update user preferences", err)
+			}
+			response = userPreferencesRecordToResponse(record)
+			return nil
+		})
 		if err != nil {
 			return err
 		}
-
-		var req updateUserPreferencesRequest
-		if err := e.BindBody(&req); err != nil {
-			return apis.NewBadRequestError("Failed to read request data", err)
-		}
-		if strings.TrimSpace(req.Data) == "" {
-			return apis.NewBadRequestError("data is required", nil)
-		}
-
-		if req.RequireReview != nil {
-			record.Set("require_review", *req.RequireReview)
-		}
-		form := forms.NewRecordUpsert(app, record)
-		form.Load(map[string]any{"data": req.Data})
-		if err := form.Submit(); err != nil {
-			return apis.NewBadRequestError("Failed to update user preferences", err)
-		}
-
-		return e.JSON(http.StatusOK, userPreferencesRecordToResponse(record))
+		return e.JSON(http.StatusOK, response)
 	}
 }
 
@@ -877,6 +885,7 @@ func conversationSecretKeyRecordToResponse(record *core.Record) conversationSecr
 
 func userPreferencesRecordToResponse(record *core.Record) userPreferencesRecordResponse {
 	return userPreferencesRecordResponse{
+		RequireReview:  record.GetBool("require_review"),
 		ID:             record.Id,
 		Created:        record.GetString("created"),
 		Updated:        record.GetString("updated"),

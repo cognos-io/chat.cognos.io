@@ -622,11 +622,25 @@ export class UserPreferencesService {
         this._errorService.alert(this._transloco.translate('errors.fetchPreferences'));
         return EMPTY;
       }),
-      map((record) => {
-        return {
-          ...this.decryptUserPreferencesData(Base64.toUint8Array(record.data)),
+      switchMap((record) => {
+        const prefs = this.decryptUserPreferencesData(Base64.toUint8Array(record.data));
+        const state = {
+          ...prefs,
           recordId: record.id,
+          reviewEveryMessage: prefs.reviewEveryMessage || !!record.require_review,
         };
+        if (!prefs.reviewEveryMessage || record.require_review !== false)
+          return of(state);
+        return this._api
+          .updateUserPreferences(record.id, {
+            data: record.data,
+            require_review: true,
+            sync_review: true,
+          })
+          .pipe(
+            map(() => state),
+            catchError(() => of(state)),
+          );
       }),
     );
   }
