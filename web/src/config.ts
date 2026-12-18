@@ -21,9 +21,15 @@ export type CtaLocation =
   | 'blog'
   | 'footer';
 
-/** Signup URL carrying the CTA placement, so the app can attribute signups. */
-export function signUpUrl(location: CtaLocation): string {
-  return `${SIGN_UP_URL}?ref=${location}`;
+/** Sign-in URL optionally carrying the visitor's active locale. */
+export function signInUrl(lang?: string): string {
+  return lang && lang !== 'en' ? `${SIGN_IN_URL}?lang=${lang}` : SIGN_IN_URL;
+}
+
+/** Signup URL carrying the CTA placement (and optional locale) for attribution. */
+export function signUpUrl(location: CtaLocation, lang?: string): string {
+  const base = `${SIGN_UP_URL}?ref=${location}`;
+  return lang && lang !== 'en' ? `${base}&lang=${lang}` : base;
 }
 
 // Contact channels, in the order they appear on /contact. One shared inbox -

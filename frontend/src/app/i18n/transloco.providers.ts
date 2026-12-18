@@ -14,7 +14,9 @@ import { LanguageService } from '@app/services/language.service';
 
 import {
   DEFAULT_LANGUAGE,
+  LANGUAGE_STORAGE_KEY,
   SUPPORTED_LANGUAGE_CODES,
+  isSupportedLanguage,
   resolveInitialLanguage,
 } from './languages';
 import { TranslocoHttpLoader } from './transloco-loader';
@@ -45,8 +47,13 @@ export function provideAppI18n(): (Provider | EnvironmentProviders)[] {
       const transloco = inject(TranslocoService);
       const language = inject(LanguageService);
 
+      const queryLang = urlQueryLanguage();
+      if (queryLang) {
+        persistLanguage(queryLang);
+      }
+
       const initial = resolveInitialLanguage(
-        localStorageLanguage(),
+        queryLang ?? localStorageLanguage(),
         navigatorLanguages(),
       );
 
@@ -66,9 +73,25 @@ export function provideAppI18n(): (Provider | EnvironmentProviders)[] {
   ];
 }
 
+const urlQueryLanguage = (): string | null => {
+  if (typeof window === 'undefined') {
+    return null;
+  }
+  const candidate = new URLSearchParams(window.location.search).get('lang');
+  return isSupportedLanguage(candidate) ? candidate : null;
+};
+
+const persistLanguage = (code: string): void => {
+  try {
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, code);
+  } catch {
+    // Storage unavailable (private browsing / quota).
+  }
+};
+
 const localStorageLanguage = (): string | null => {
   try {
-    return localStorage.getItem('cognos:lang');
+    return localStorage.getItem(LANGUAGE_STORAGE_KEY);
   } catch {
     return null;
   }

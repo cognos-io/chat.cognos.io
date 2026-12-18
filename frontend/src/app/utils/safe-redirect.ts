@@ -17,3 +17,22 @@ export function safeInternalUrl(target: string | null | undefined): string | nul
   }
   return target;
 }
+
+/**
+ * Maps a marketing `?plan=` query param onto its post-auth app destination.
+ * Unknown values return null so callers fall back to '/'.
+ */
+export function planTargetUrl(
+  plan: string | null | undefined,
+  interval?: string | null,
+): string | null {
+  if (plan === 'business') {
+    return '/account/team';
+  }
+  if (plan === 'personal' || plan === 'pro') {
+    const suffix =
+      interval === 'monthly' || interval === 'yearly' ? `&interval=${interval}` : '';
+    return `/pricing?plan=${plan}${suffix}`;
+  }
+  return null;
+}

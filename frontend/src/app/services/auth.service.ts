@@ -303,17 +303,24 @@ export class AuthService implements OnDestroy {
    * is set to 'accountExists' so the caller can prompt the user to sign in
    * with their password instead.
    */
-  loginWithGoogle(): Observable<AuthUser> {
+  loginWithGoogle(signupSource?: string): Observable<AuthUser> {
     this._oauthError.set(null);
     this._googleBusy.set(true);
     return from(
       this._pb.collection(this._authCollection).authWithOAuth2({ provider: 'google' }),
     ).pipe(
-      // Google sign-in never requires a second factor. Saving into authStore
-      // (done internally by authWithOAuth2) fires the onChange listener below,
-      // which pushes into the same _user$ pipeline password login uses — no
-      // separate navigation wiring needed in the login/register components.
-      tap(() => this._analytics.track('login_completed', { mfa: false })),
+      // Saving into authStore (done internally by authWithOAuth2) fires the
+      // onChange listener below, which pushes into the same _user$ pipeline
+      // password login uses. Emit signup_completed when PocketBase marks the
+      // record newly created so OAuth signups aren't lost from attribution.
+      tap((response) => {
+        const isNew = (response as { meta?: { isNew?: boolean } }).meta?.isNew === true;
+        if (isNew && signupSource) {
+          this._analytics.track('signup_completed', { source: signupSource });
+        } else {
+          this._analytics.track('login_completed', { mfa: false });
+        }
+      }),
       map((response) => response.record as AuthUser),
       tap({
         next: () => this._googleBusy.set(false),

@@ -33,7 +33,7 @@ const tabs=comparison?Object.entries(comparisons).map(([id,label])=>({
   navLabel={eyebrow} tocLabel={t('pages.tocLabel')} tabs={tabs}
   updatedLabel={dated?t('trust.data.updated'):undefined} updatedValue={dated?'2026-12-16':undefined}
   asideItems={page.sections.map(({title,policy},i)=>({label:title,href:policy?'#'+policy:'#section-'+(i+1)}))}>
-  <Fragment slot="hero-action">{!notice && <EntryAction t={t} />}</Fragment>
+  <Fragment slot="hero-action">{!notice && <EntryAction t={t} lang={lang} />}</Fragment>
   {page.sections.map(({title,body,links,policy,levels},i)=>(
     <section id={policy || 'section-'+(i+1)}>
       <h2><span class="text-page__section-number">{i+1}</span>{title}</h2>
@@ -54,7 +54,7 @@ const tabs=comparison?Object.entries(comparisons).map(([id,label])=>({
     <a href={localizedPath(lang,'/subprocessors')}>{t('footer.company.subprocessors')}</a>
     <a href={localizedPath(lang,'/security')}>{t('footer.company.security')}</a>
   </div>
-  {!notice && <a class="btn btn-primary" href={signUpUrl('cta_individuals')} data-track="cta_click" data-track-location="cta_individuals" data-track-target="signup">{t('hero.ctaPrimary')} <Icon name="ArrowRight" size={16}/></a>}
+  {!notice && <a class="btn btn-primary" href={signUpUrl('cta_individuals', lang)} data-track="cta_click" data-track-location="cta_individuals" data-track-target="signup">{t('hero.ctaPrimary')} <Icon name="ArrowRight" size={16}/></a>}
 </TextPage>
 <style>
   section {scroll-margin-block-start:var(--cog-space-1000, 6rem)}

@@ -22,7 +22,7 @@ import { CognosAuthPageComponent, CognosButtonComponent } from '@cognos/ui-angul
 import { CognosLogoComponent } from '@app/components/cognos-logo/cognos-logo.component';
 import { GoogleIconComponent } from '@app/components/google-icon/google-icon.component';
 import { LoadingIndicatorComponent } from '@app/components/loading-indicator/loading-indicator.component';
-import { safeInternalUrl } from '@app/utils/safe-redirect';
+import { planTargetUrl, safeInternalUrl } from '@app/utils/safe-redirect';
 
 import { Analytics, signupSource } from '@services/analytics/analytics';
 import { AuthService } from '@services/auth.service';
@@ -276,8 +276,11 @@ export class RegisterComponent {
         // Registration signs the account straight in, so a guarded deep link
         // (?next=…, e.g. an org invite) survives the sign-up detour too.
         // Only app-internal targets are honoured — no open redirect.
+        const query = this._route.snapshot.queryParamMap;
         this._router.navigateByUrl(
-          safeInternalUrl(this._route.snapshot.queryParamMap.get('next')) ?? '/',
+          safeInternalUrl(query.get('next')) ??
+            planTargetUrl(query.get('plan'), query.get('interval')) ??
+            '/',
         );
       }
     });
@@ -319,7 +322,7 @@ export class RegisterComponent {
     }
 
     this.authService
-      .loginWithGoogle()
+      .loginWithGoogle(this._signupSource)
       .pipe(takeUntilDestroyed(this._destroyRef))
       .subscribe({
         // Success navigates via the user$ subscription above; failure is

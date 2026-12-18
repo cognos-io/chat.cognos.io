@@ -1,12 +1,13 @@
 ---
 import Icon from './Icon.astro';
 import { signUpUrl } from '../config';
-import type { Translator } from '../i18n/ui';
+import type { Lang, Translator } from '../i18n/ui';
 
 interface Props {
   t: Translator;
+  lang: Lang;
 }
-const { t } = Astro.props;
+const { t, lang } = Astro.props;
 
 // A letter is an ordered list of parts: plain prose (`text`, translatable) and
 // sensitive spans (`v` = the original value the owner sees, `tok` = the
@@ -108,7 +109,7 @@ const chWidth = (p: Part) => `${Math.max((p.v ?? '').length, (p.tok ?? '').lengt
 
       <a
         class="btn btn-primary mt-200"
-        href={signUpUrl('redaction')}
+        href={signUpUrl('redaction', lang)}
         data-track="cta_click"
         data-track-location="redaction"
         data-track-target="signup"

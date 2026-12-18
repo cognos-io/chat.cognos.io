@@ -49,7 +49,7 @@ const sizes = t.raw<string[]>(`${base}.form.sizes`);
           <h1 class="text-page__title">{t(`${base}.title`)}</h1>
           <p class="text-page__lead">{t(`${base}.lead`)}</p>
           <div class="business-actions">
-            <a href={signUpUrl('cta_business') + '&plan=business'} class="btn btn-primary">{pilot.setup}</a>
+            <a href={signUpUrl('cta_business', lang) + '&plan=business'} class="btn btn-primary">{pilot.setup}</a>
             <a href="#pilot" class="roadmap-link">{t('continuity.cta')} <Icon name="ArrowDown" size={16} /></a>
             <a href={localizedPath(lang, '/trust')} class="roadmap-link">{t('checks.routes')} <Icon name="ArrowRight" size={16} /></a>
           </div>

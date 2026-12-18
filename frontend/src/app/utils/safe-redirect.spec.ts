@@ -1,4 +1,4 @@
-import { safeInternalUrl } from './safe-redirect';
+import { planTargetUrl, safeInternalUrl } from './safe-redirect';
 
 // Security pin: `next` comes straight from the query string, so anything that
 // is not an app-internal path must be rejected — an accepted value is passed
@@ -37,5 +37,20 @@ describe('safeInternalUrl', () => {
 
   it.each(cases)('$name → $want', ({ target, want }) => {
     expect(safeInternalUrl(target)).toBe(want);
+  });
+});
+
+describe('planTargetUrl', () => {
+  it.each([
+    ['business', undefined, '/account/team'],
+    ['business', 'yearly', '/account/team'],
+    ['personal', undefined, '/pricing?plan=personal'],
+    ['pro', 'yearly', '/pricing?plan=pro&interval=yearly'],
+    ['pro', 'monthly', '/pricing?plan=pro&interval=monthly'],
+    ['pro', 'evil', '/pricing?plan=pro'],
+    ['unknown', undefined, null],
+    [null, undefined, null],
+  ])('maps (%s, %s) -> %s', (plan, interval, expected) => {
+    expect(planTargetUrl(plan, interval)).toBe(expected);
   });
 });

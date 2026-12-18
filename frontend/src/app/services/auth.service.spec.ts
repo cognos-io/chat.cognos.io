@@ -5,6 +5,7 @@ import PocketBase from 'pocketbase';
 
 import { lastValueFrom, of, throwError } from 'rxjs';
 
+import { Analytics } from './analytics/analytics';
 import { AuthService } from './auth.service';
 import { CognosApiService } from './cognos-api.service';
 import { ErrorService } from './error.service';
@@ -447,6 +448,22 @@ describe('AuthService', () => {
       expect(record).toEqual({ id: 'user-1', email: 'person@example.com' });
       expect(service.oauthError()).toBeNull();
       expect(service.googleBusy()).toBe(false);
+    });
+
+    it('tracks signup_completed when Google OAuth creates a new Account', async () => {
+      const analytics = TestBed.inject(Analytics);
+      const track = vi.spyOn(analytics, 'track');
+      authWithOAuth2.mockResolvedValueOnce({
+        token: 't',
+        record: { id: 'user-new', email: 'new@example.com' },
+        meta: { isNew: true },
+      });
+
+      await lastValueFrom(service.loginWithGoogle('pricing_business'));
+
+      expect(track).toHaveBeenCalledWith('signup_completed', {
+        source: 'pricing_business',
+      });
     });
 
     it('surfaces an accountExists error on ACCOUNT_EXISTS_USE_PASSWORD collision', async () => {

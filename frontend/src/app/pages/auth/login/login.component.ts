@@ -23,7 +23,7 @@ import { CognosLogoComponent } from '@app/components/cognos-logo/cognos-logo.com
 import { GoogleIconComponent } from '@app/components/google-icon/google-icon.component';
 import { LoadingIndicatorComponent } from '@app/components/loading-indicator/loading-indicator.component';
 import { ErrorService } from '@app/services/error.service';
-import { safeInternalUrl } from '@app/utils/safe-redirect';
+import { planTargetUrl, safeInternalUrl } from '@app/utils/safe-redirect';
 
 import { AuthService } from '@services/auth.service';
 
@@ -233,8 +233,7 @@ import { AuthService } from '@services/auth.service';
           {{ t('common.and') }}
           <a [href]="legalUrl('privacy')" rel="noopener noreferrer" target="_blank">{{
             t('common.privacyPolicy')
-          }}</a
-          >.
+          }}</a>.
         </p>
       </ng-container>
     </cog-auth-page>
@@ -301,8 +300,11 @@ export class LoginComponent {
           // authGuard as ?next=…, e.g. an /invite?token=… deep link). Only
           // app-internal targets are honoured — anything else falls back to
           // the home page so `next` can never redirect off-site.
+          const query = this._route.snapshot.queryParamMap;
           this._router.navigateByUrl(
-            safeInternalUrl(this._route.snapshot.queryParamMap.get('next')) ?? '/',
+            safeInternalUrl(query.get('next')) ??
+              planTargetUrl(query.get('plan'), query.get('interval')) ??
+              '/',
           );
         }
       });

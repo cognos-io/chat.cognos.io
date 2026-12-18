@@ -5,13 +5,14 @@ import Icon from './Icon.astro';
 
 interface Props {
   t: Translator;
+  lang?: string;
   location?: CtaLocation;
   pilot?: { href: string; short: string };
 }
-const { t, location = 'hero', pilot } = Astro.props;
+const { t, lang, location = 'hero', pilot } = Astro.props;
 ---
 <div class="entry-action">
-  <a class="btn btn-primary btn-lg" href={pilot?.href ?? signUpUrl(location)}
+  <a class="btn btn-primary btn-lg" href={pilot?.href ?? signUpUrl(location, lang)}
     data-track={pilot ? undefined : 'cta_click'}
     data-track-location={pilot ? undefined : location}
     data-track-target={pilot ? undefined : 'signup'}>

@@ -4,6 +4,7 @@ import {
   Injector,
   afterNextRender,
   computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
@@ -330,10 +331,29 @@ export class PricingComponent {
     );
   }
 
+  private readonly requestedPlan = this._route.snapshot.queryParamMap.get('plan');
+  private appliedRequestedPlan = false;
+
   constructor() {
+    const requestedInterval = this._route.snapshot.queryParamMap.get('interval');
+    if (requestedInterval === 'monthly' || requestedInterval === 'yearly') {
+      this.interval.set(requestedInterval);
+    }
+
     // On the redirect return from a hosted checkout, kick off the shared poll.
     if (this._route.snapshot.queryParamMap.get('status') === 'activating') {
       this.billing.pollActivation();
     }
+
+    effect(() => {
+      if (this.appliedRequestedPlan || !this.billing.checkoutEnabled()) {
+        return;
+      }
+      const plan = this.requestedPlan;
+      if ((plan === 'personal' || plan === 'pro') && this.canChoose(plan)) {
+        this.appliedRequestedPlan = true;
+        this.selected.set(plan);
+      }
+    });
   }
 }

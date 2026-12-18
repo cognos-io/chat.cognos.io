@@ -108,7 +108,7 @@ const euros = (cents: number) => formatter.format(cents / 100);
                 </a>
               )}
               <a class:list={['btn btn-lg price-cta', featured ? 'price-cta--featured' : 'btn-outline']}
-                href={signUpUrl(ref) + '&plan=' + plan}
+                href={signUpUrl(ref, lang) + '&plan=' + plan}
                 data-track="cta_click" data-track-location={ref} data-track-target="signup">
                 {plan === 'business' ? pilot.setup : t('audience.cta')}
               </a>

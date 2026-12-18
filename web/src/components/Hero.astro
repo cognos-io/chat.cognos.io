@@ -27,7 +27,7 @@ const [between, rate, after] = rest.split(/(15\s*%)/);
       <p>{t('hero.lead')}</p>
     </div>
     <div class="hero__actions">
-      <a class="btn btn-primary btn-lg" href={signUpUrl('hero')} data-track="cta_click"
+      <a class="btn btn-primary btn-lg" href={signUpUrl('hero', lang)} data-track="cta_click"
         data-track-location="hero" data-track-target="signup">
         {t('hero.ctaPrimary')} <Icon name="ArrowRight" size={18} />
       </a>

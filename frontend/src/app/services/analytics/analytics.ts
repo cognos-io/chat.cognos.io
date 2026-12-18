@@ -86,6 +86,7 @@ export const SIGNUP_SOURCES = [
   'cta_individuals',
   'cta_business',
   'contact',
+  'blog',
   'footer',
   'redaction',
   'about',

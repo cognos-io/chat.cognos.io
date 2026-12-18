@@ -40,7 +40,7 @@ const breadcrumbs = {
           <span class="eyebrow">{page.kicker}</span>
           <h1 class="text-page__title">{page.heading}</h1>
           <p class="text-page__lead">{page.lead}</p>
-          <EntryAction t={t} />
+          <EntryAction t={t} lang={lang} />
         </div>
 
         <figure class:list={['sample', 'sample--' + flow.key]}>
@@ -89,7 +89,7 @@ const breadcrumbs = {
         <summary>{t('workflows.cost')}</summary>
         <Audience t={t} lang={lang} workflow={flow.key} estimateTitle={page.estimate} />
       </details>
-      <EntryAction t={t} location="cta_business" />
+      <EntryAction t={t} lang={lang} location="cta_business" />
     </section>
   </main>
   <Footer t={t} lang={lang} path={path} compact />
