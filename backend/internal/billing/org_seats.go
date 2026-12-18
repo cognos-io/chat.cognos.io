@@ -119,3 +119,49 @@ func renewalTerms(app core.App, c contract, current Terms) (Terms, error) {
 	}
 	return current, nil
 }
+
+// SetPendingSeats lets an Organisation Owner reduce unused Seats for the next
+// renewal without offboarding members. Active members always remain covered,
+// and in-flight quotes are invalidated via revision bump.
+func (p *Payments) SetPendingSeats(subject string, seats int64) error {
+	if !isOrg(subject) || seats < MinOrgSeatQuantity {
+		return ErrInvalid
+	}
+	org := subjectID(subject)
+	return p.app.RunInTransaction(func(tx core.App) error {
+		var c contract
+		if err := tx.DB().NewQuery("SELECT * FROM billing_contracts WHERE subject={:s} AND mode={:m}").Bind(dbx.Params{"s": subject, "m": p.mode}).One(&c); err != nil {
+			return ErrConflict
+		}
+		if c.Due == 0 || c.Cancel != 0 {
+			return ErrConflict
+		}
+		var open int64
+		if err := tx.DB().NewQuery("SELECT COUNT(*) FROM billing_orders WHERE subject={:s} AND (state IN ('creating','open','review','debt') OR disputed>0)").Bind(dbx.Params{"s": subject}).Row(&open); err != nil {
+			return err
+		}
+		if open > 0 {
+			return ErrConflict
+		}
+		var current Terms
+		if json.Unmarshal([]byte(c.Terms), &current) != nil || current.Plan != PlanTypeBusiness {
+			return ErrConflict
+		}
+		active, err := activeMembers(tx, org)
+		if err != nil {
+			return err
+		}
+		if seats < BilledOrgSeatQuantity(active) || seats > current.Seats {
+			return ErrConflict
+		}
+		row, err := tx.FindFirstRecordByData("org_billing", "organisation", org)
+		if err != nil {
+			return err
+		}
+		row.Set("pending_seat_quantity", seats)
+		if err := tx.Save(row); err != nil {
+			return err
+		}
+		return exec(tx, "UPDATE billing_contracts SET revision=revision+1 WHERE subject={:s}", dbx.Params{"s": subject})
+	})
+}

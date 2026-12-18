@@ -185,6 +185,14 @@ const sizes = t.raw<string[]>(`${base}.form.sizes`);
             <button class="btn btn-primary btn-lg contact-form__submit" type="submit">
               <Icon name="Send" size={17} /> {t(`${base}.form.submit`)}
             </button>
+            <button
+              class="btn btn-outline contact-form__copy"
+              type="button"
+              data-copy-inquiry
+              hidden
+            >
+              <Icon name="Copy" size={16} /> {CONTACT_EMAILS.support}
+            </button>
             <p class="contact-form__footnote">
               <Icon name="Lock" size={13} /> {t(`${base}.form.footnote`)}
             </p>
@@ -224,6 +232,18 @@ const sizes = t.raw<string[]>(`${base}.form.sizes`);
   // email app — nothing passes through (or is stored on) this website. Same
   // pattern as the contact page, routed straight to the sales inbox.
   const form = document.querySelector<HTMLFormElement>('.business-form');
+  const copyBtn = form?.querySelector<HTMLButtonElement>('[data-copy-inquiry]');
+  if (copyBtn && navigator.clipboard) {
+    copyBtn.hidden = false;
+    copyBtn.addEventListener('click', () => {
+      const to = form?.dataset.email ?? '';
+      const data = new FormData(form!);
+      const text = `${to}\nSubject: [Business] ${data.get('name')} - ${data.get('company')}\n\n${data.get('message')}\n\n${data.get('name')} <${data.get('email')}>\n${data.get('company')} · ${data.get('teamSize')}`;
+      void navigator.clipboard.writeText(text).then(() => {
+        copyBtn.textContent = '✓ ' + to;
+      });
+    });
+  }
   form?.addEventListener('submit', (event) => {
     event.preventDefault();
     const to = form.dataset.email ?? '';

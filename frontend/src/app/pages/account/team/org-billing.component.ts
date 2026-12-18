@@ -104,15 +104,21 @@ import { OverageDisplay, overageDisplay } from './org-overage';
                 <dd>
                   {{ b.seat_quantity }}
                   <span class="org-billing__stat-hint">{{
-                    b.monthly_cents && b.monthly_cents < b.seat_quantity * standardCents
-                      ? t('pilot.rate', {
-                          price: eur(b.monthly_cents / b.seat_quantity),
-                          pool: eur(b.allowance_cents / b.seat_quantity),
+                    b.interval === 'annual' && b.annual_cents
+                      ? t('team.billing.annualHint', {
+                          total: eur(b.annual_cents),
+                          price: eur(b.annual_cents / b.seat_quantity),
                         })
-                      : t('team.billing.seatsHint', {
-                          price: seatPrice,
-                          minSeats: minSeats,
-                        })
+                      : b.monthly_cents &&
+                          b.monthly_cents < b.seat_quantity * standardCents
+                        ? t('pilot.rate', {
+                            price: eur(b.monthly_cents / b.seat_quantity),
+                            pool: eur(b.allowance_cents / b.seat_quantity),
+                          })
+                        : t('team.billing.seatsHint', {
+                            price: seatPrice,
+                            minSeats: minSeats,
+                          })
                   }}</span>
                   <span class="org-billing__stat-note">{{
                     t('team.billing.seatsMinimum', { minSeats: minSeats })
@@ -123,6 +129,27 @@ import { OverageDisplay, overageDisplay } from './org-overage';
                         count: b.pending_seat_quantity,
                       })
                     }}</span>
+                  }
+                  @if (isOwner() && b.seat_quantity > minSeats && !b.past_due) {
+                    <form
+                      class="org-billing__seats-form"
+                      (submit)="savePendingSeats($event, b.seat_quantity)"
+                    >
+                      <label class="org-billing__stat-note">
+                        {{ t('team.billing.reduceSeats') }}
+                        <input
+                          type="number"
+                          name="pendingSeats"
+                          [min]="minSeats"
+                          [max]="b.seat_quantity"
+                          [value]="b.pending_seat_quantity || b.seat_quantity"
+                          required
+                        />
+                      </label>
+                      <cog-button type="submit" [disabled]="seatsSaving()">
+                        {{ t('team.billing.reduceSeatsAction') }}
+                      </cog-button>
+                    </form>
                   }
                 </dd>
               </div>
@@ -403,6 +430,7 @@ export class OrgBillingComponent {
   protected readonly billing = signal<OrgBillingRecord | null>(null);
   protected readonly billingLoading = signal(true);
   protected readonly billingError = signal(false);
+  protected readonly seatsSaving = signal(false);
 
   protected readonly usage = signal<OrgUsageRecord | null>(null);
   protected readonly usageLoading = signal(true);
@@ -411,6 +439,32 @@ export class OrgBillingComponent {
   protected readonly standardCents = BUSINESS.monthly * 100;
   protected readonly seatPrice = euros(BUSINESS.monthly, 0);
   protected readonly minSeats = BUSINESS.minimum;
+
+  protected savePendingSeats(event: Event, maxSeats: number): void {
+    event.preventDefault();
+    if (this.seatsSaving()) {
+      return;
+    }
+    const form = event.target as HTMLFormElement;
+    const raw = Number(new FormData(form).get('pendingSeats'));
+    if (!Number.isInteger(raw) || raw < this.minSeats || raw > maxSeats) {
+      return;
+    }
+    this.seatsSaving.set(true);
+    this._api
+      .paymentAction(this.org().id, 'seats', { seats: raw })
+      .pipe(takeUntilDestroyed(this._destroyRef))
+      .subscribe({
+        next: () => {
+          this.seatsSaving.set(false);
+          this.afterPayment();
+        },
+        error: () => {
+          this.seatsSaving.set(false);
+          this.billingError.set(true);
+        },
+      });
+  }
 
   protected readonly isOwner = computed(() => this.org().role === 'owner');
 

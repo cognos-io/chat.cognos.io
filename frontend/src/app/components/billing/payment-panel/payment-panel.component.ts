@@ -84,6 +84,7 @@ export class PaymentPanelComponent implements OnChanges {
   protected readonly accepted = signal(false);
   protected readonly history = signal<PaymentHistory | null>(null);
   protected readonly sent = signal(false);
+  protected readonly copiedPilot = signal(false);
   protected readonly euros = euros;
   protected readonly billingDate = billingDate;
   protected readonly business = BUSINESS;
@@ -139,10 +140,20 @@ export class PaymentPanelComponent implements OnChanges {
         : [...s[group], id],
     }));
   }
-  protected change(action: 'cap' | 'downgrade' | 'pilot-renewal', data: object) {
+  protected change(
+    action: 'cap' | 'downgrade' | 'pilot-renewal' | 'seats',
+    data: object,
+  ) {
     this.run(this.api.paymentAction(this.orgId(), action, { ...data }), () =>
       this.refresh(),
     );
+  }
+  protected copyPilotDetails(orgId: string) {
+    const text = `support@cognos.io — Organisation ID: ${orgId}`;
+    void navigator.clipboard?.writeText(text).then(() => {
+      this.copiedPilot.set(true);
+      setTimeout(() => this.copiedPilot.set(false), 3000);
+    });
   }
   readonly historyRefreshed = output<void>();
   private readonly route = inject(ActivatedRoute);
@@ -254,7 +265,10 @@ export class PaymentPanelComponent implements OnChanges {
     );
   }
   protected act(
-    action: Exclude<PaymentAction, 'quote' | 'cap' | 'downgrade' | 'pilot-renewal'>,
+    action: Exclude<
+      PaymentAction,
+      'quote' | 'cap' | 'downgrade' | 'pilot-renewal' | 'seats'
+    >,
   ) {
     this.run(
       this.api.paymentAction<{ checkout_url?: string }>(this.orgId(), action, {

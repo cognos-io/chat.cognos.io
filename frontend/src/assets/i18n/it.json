@@ -2073,7 +2073,10 @@
       "colMember": "Membro",
       "colCost": "Costo",
       "colCompletions": "Completions",
-      "colModels": "Modelli"
+      "colModels": "Modelli",
+      "annualHint": "{{ total }} all’anno ({{ price }} per posto/anno)",
+      "reduceSeats": "Posti al prossimo rinnovo",
+      "reduceSeatsAction": "Salva posti"
     },
     "policies": {
       "heading": "Regole",
@@ -2321,7 +2324,9 @@
     "undo": "Revoca approvazione",
     "reminder": "Il progetto pilota termina entro {{ days }} giorni. Potrai ancora leggere ed esportare il lavoro.",
     "stop": "Il progetto pilota termina il {{ end }}. Il tuo team mantiene i diritti di lettura ed esportazione.",
-    "organisation": "Indica questo ID dell’organizzazione quando richiedi un invito"
+    "organisation": "Indica questo ID dell’organizzazione quando richiedi un invito",
+    "copyEmail": "Copia e-mail e ID",
+    "copied": "Copiato"
   },
   "business": {
     "allow": "Solo percorsi approvati",

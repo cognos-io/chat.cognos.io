@@ -2073,7 +2073,10 @@
       "colMember": "Membre",
       "colCost": "Coût",
       "colCompletions": "Completions",
-      "colModels": "Modèles"
+      "colModels": "Modèles",
+      "annualHint": "{{ total }} par an ({{ price }} par place/an)",
+      "reduceSeats": "Places au prochain renouvellement",
+      "reduceSeatsAction": "Enregistrer"
     },
     "policies": {
       "heading": "Politiques",
@@ -2321,7 +2324,9 @@
     "undo": "Retirer mon accord",
     "reminder": "Votre pilote se termine dans {{ days }} jours au plus. Vous pourrez toujours lire et exporter votre travail.",
     "stop": "Fin du pilote le {{ end }}. Votre équipe conserve les droits de lecture et d’export.",
-    "organisation": "Indiquez cet identifiant d’organisation dans votre demande"
+    "organisation": "Indiquez cet identifiant d’organisation dans votre demande",
+    "copyEmail": "Copier e-mail et ID",
+    "copied": "Copié"
   },
   "business": {
     "allow": "Uniquement les routes approuvées",

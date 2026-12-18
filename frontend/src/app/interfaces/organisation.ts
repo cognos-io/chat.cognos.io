@@ -93,6 +93,8 @@ export type OrgPlanState = 'business' | 'inactive';
 /** OrgBillingRecord is GET /api/v1/orgs/{id}/billing (Owner/Admin only). */
 export interface OrgBillingRecord {
   monthly_cents?: number;
+  annual_cents?: number;
+  interval?: 'monthly' | 'annual';
   checkout_enabled?: boolean;
   collection_paused?: boolean;
   plan_type: OrgPlanState;

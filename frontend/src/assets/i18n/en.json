@@ -2073,7 +2073,10 @@
       "colMember": "Member",
       "colCost": "Cost",
       "colCompletions": "Completions",
-      "colModels": "Models"
+      "colModels": "Models",
+      "annualHint": "{{ total }} per year ({{ price }} per seat/year)",
+      "reduceSeats": "Seats for next renewal",
+      "reduceSeatsAction": "Save seats"
     },
     "policies": {
       "heading": "Policies",
@@ -2321,7 +2324,9 @@
     "undo": "Withdraw approval",
     "reminder": "Your pilot ends within {{ days }} days. You can still read and export your work afterwards.",
     "stop": "The pilot ends on {{ end }}. Your team keeps read and export access.",
-    "organisation": "Use this Organisation ID when requesting an invitation"
+    "organisation": "Use this Organisation ID when requesting an invitation",
+    "copyEmail": "Copy email & ID",
+    "copied": "Copied"
   },
   "business": {
     "allow": "Only approved routes",

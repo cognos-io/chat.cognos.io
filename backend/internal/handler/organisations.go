@@ -219,6 +219,7 @@ type orgBillingResponse struct {
 	CycleEndAt             string           `json:"cycle_end_at,omitempty"`
 	Currency               string           `json:"currency"`
 	MonthlyCents           int64            `json:"monthly_cents"`
+	AnnualCents            int64            `json:"annual_cents,omitempty"`
 	AllowanceCents         int64            `json:"allowance_cents"`
 	Interval               string           `json:"interval"`
 	PooledUsageRappen      int64            `json:"pooled_usage_rappen"`
@@ -419,6 +420,10 @@ func OrganisationBillingGet(params OrganisationBillingGetParams) func(e *core.Re
 			}
 		}
 
+		var annualCents int64
+		if interval == "annual" {
+			annualCents = offer.AnnualCents * seatQty
+		}
 		return e.JSON(http.StatusOK, orgBillingResponse{CheckoutEnabled: params.Payments.CheckoutEnabled(), CollectionPaused: params.Payments.Paused(),
 			PlanType:               planType,
 			PastDue:                pastDue,
@@ -429,6 +434,7 @@ func OrganisationBillingGet(params OrganisationBillingGetParams) func(e *core.Re
 			Currency:               billing.Currency,
 			Interval:               interval,
 			MonthlyCents:           offer.MonthlyCents * seatQty,
+			AnnualCents:            annualCents,
 			AllowanceCents:         amounts.AllowanceCents,
 			PooledUsageRappen:      amounts.UsedCents,
 			ProjectedOverageRappen: amounts.ExcessCents,

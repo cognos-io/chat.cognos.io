@@ -356,7 +356,14 @@
         <p>
           {{ t('pilot.organisation') }} · <code>{{ orgId() }}</code>
         </p>
-        <a [href]="pilotLink(t('pilot.request'), orgId())">{{ t('pilot.request') }}</a>
+        <div class="payment-actions">
+          <a [href]="pilotLink(t('pilot.request'), orgId())">{{
+            t('pilot.request')
+          }}</a>
+          <cog-button type="button" (click)="copyPilotDetails(orgId())">
+            {{ t(copiedPilot() ? 'pilot.copied' : 'pilot.copyEmail') }}
+          </cog-button>
+        </div>
       </details>
     }
     <p class="payment-note">{{ t(key + 'preview') }}</p>

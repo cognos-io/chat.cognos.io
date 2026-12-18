@@ -12,7 +12,11 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 
-import { CognosIconComponent, CognosLozengeComponent } from '@cognos/ui-angular';
+import {
+  CognosButtonComponent,
+  CognosIconComponent,
+  CognosLozengeComponent,
+} from '@cognos/ui-angular';
 import { exampleCents, taskCount } from '@cognos/ui/usage-estimate';
 
 import { BUSINESS, OFFERS, euros, pilotLink } from '@app/billing/pricing';
@@ -29,6 +33,7 @@ type BillingInterval = 'monthly' | 'yearly';
   imports: [
     PaymentPanelComponent,
     RouterLink,
+    CognosButtonComponent,
     CognosIconComponent,
     CognosLozengeComponent,
     TranslocoModule,
@@ -201,9 +206,13 @@ type BillingInterval = 'monthly' | 'yearly';
                     t('pilot.request')
                   }}</a>
                 </p>
-                <a routerLink="/account/team" class="pricing__link">{{
-                  t('team.billing.heading')
-                }}</a>
+                <cog-button
+                  appearance="primary"
+                  [fullWidth]="true"
+                  routerLink="/account/team"
+                >
+                  {{ t('team.billing.heading') }}
+                </cog-button>
               } @else if (canChoose(offer.plan)) {
                 <button
                   type="button"

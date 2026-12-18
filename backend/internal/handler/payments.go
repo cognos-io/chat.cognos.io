@@ -71,6 +71,14 @@ func Payments(app core.App, p *billing.Payments, action string) func(*core.Reque
 				return apis.NewBadRequestError("Invalid renewal.", nil)
 			}
 			err = p.SetPilotRenewal(s, in)
+		case "seats":
+			var in struct {
+				Seats int64 `json:"seats"`
+			}
+			if !readPayment(e, &in) || in.Seats < billing.MinOrgSeatQuantity {
+				return apis.NewBadRequestError("Invalid seat count.", nil)
+			}
+			err = p.SetPendingSeats(s, in.Seats)
 		case "cap":
 			var in struct {
 				Cap json.RawMessage `json:"cap_cents"`

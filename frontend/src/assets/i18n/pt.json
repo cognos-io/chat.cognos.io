@@ -2073,7 +2073,10 @@
       "colMember": "Membro",
       "colCost": "Custo",
       "colCompletions": "Completions",
-      "colModels": "Modelos"
+      "colModels": "Modelos",
+      "annualHint": "{{ total }} por ano ({{ price }} por lugar/ano)",
+      "reduceSeats": "Lugares para a próxima renovação",
+      "reduceSeatsAction": "Guardar lugares"
     },
     "policies": {
       "heading": "Políticas",
@@ -2321,7 +2324,9 @@
     "undo": "Retirar aprovação",
     "reminder": "O teu piloto termina dentro de {{ days }} dias ou menos. Poderás continuar a ler e exportar o teu trabalho.",
     "stop": "O piloto termina a {{ end }}. A tua equipa mantém o acesso de leitura e exportação.",
-    "organisation": "Indica este identificador da organização ao pedir o convite"
+    "organisation": "Indica este identificador da organização ao pedir o convite",
+    "copyEmail": "Copiar e-mail e ID",
+    "copied": "Copiado"
   },
   "business": {
     "allow": "Apenas rotas aprovadas",

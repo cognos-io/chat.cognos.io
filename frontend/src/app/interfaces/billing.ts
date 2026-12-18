@@ -157,6 +157,7 @@ export type PaymentAction =
   | 'cap'
   | 'downgrade'
   | 'pilot-renewal'
+  | 'seats'
   | 'quote'
   | 'checkout'
   | 'retry'
