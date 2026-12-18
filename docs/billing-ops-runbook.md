@@ -5,6 +5,58 @@ Climacrux GmbH is the seller. Cognos owns the billing schedule and monthly Usage
 Mollie collects payments. GoodVat calculates tax and issues documents. Keep native imports
 and Mollie subscription schedules disabled. Use one writer for each sale.
 
+## Local provider checkout
+
+Use a dedicated test profile and synthetic billing details. This flow sends the purchase to
+[Mollie](https://docs.mollie.com/reference/create-payment) and
+[GoodVat](https://goodvat.com/api-reference/). For a completely simulated checkout, use the
+[local checks](#local-checks) instead.
+
+1. Enable cards and recurring mandates in the Mollie test profile. Check
+   [method availability](https://docs.mollie.com/reference/list-methods) for the exact EUR amount.
+   Configure the Swiss seller, service classification, registrations and invoice numbering
+   in GoodVat. Turn on document issuance. Give the test key access to calculate tax, record
+   sales, retrieve transactions and record refunds. Keep automatic imports and invoice
+   emails disabled. Check seller settings with the operator before changing them.
+2. In a clean terminal at the repository root, use the pinned Go, Node and pnpm versions.
+   Install `just` and `mkcert`. Run `mkcert -install` once if your browser does not trust
+   your development CA. Then run the following commands.
+
+   ```sh
+   pnpm install --frozen-lockfile
+   just billing-test
+   ```
+
+   Enter the Mollie `test_` key and then the GoodVat `gv_test_` key at the hidden prompts.
+   Alternatively, point `COGNOS_MOLLIE_API_KEY_FILE` and `COGNOS_GOODVAT_API_KEY_FILE`
+   at private files outside the repository. Never put key values in commands, tickets or chat.
+3. Open [registration](https://127.0.0.1:8098/auth/register) in a fresh browser profile.
+   Create a test Account, save the Account Key and complete the encrypted backup.
+   No admin login, email confirmation or public tunnel is needed for this path.
+4. Visit [pricing](https://127.0.0.1:8098/pricing). Choose Personal (€29 monthly) or Pro
+   (€390 annually). Enter a test address in a configured jurisdiction. For example, use
+   `DEU`, Berlin, 10115 and an invented street if the seller is set up for Germany.
+   Leave the tax ID blank for a consumer. Select **Calculate tax**. Compare net, tax and
+   gross EUR. An unsupported quote, warning or unavailable card method stops checkout.
+5. Read and accept the recurring payment terms. Select **Continue to Mollie** and use the
+   provider's test flow to mark the payment paid. Keep the terminal running. On return,
+   check [billing](https://127.0.0.1:8098/account/billing). The server checks payments
+   every five seconds on loopback. Refresh history if needed. Only a verified payment
+   should activate the Plan. Check the invoice number, PDF, service dates and totals against
+   both dashboards. A pending invoice never requires another payment.
+6. Stop and resume renewal. On a fresh Account, decline a test payment and retry. For Business,
+   create an Organisation and buy a Seat as Owner under Team billing. Verify the personal
+   Plan remains separate. Use fixtures below for annual closes and failures.
+7. Press Ctrl+C to stop. The script removes temporary provider key copies on exit. Each
+   run starts a new database. The printed private directory retains test data and the server
+   certificate. Remove that directory after review. Closing the server does not erase test
+   records held by providers. This stack has no outbound billing email or working AI service.
+
+If the quote fails, check the test key prefixes, permissions, seller registration dates,
+country code and card availability. A failed or unsupported tax calculation cannot grant
+a tax exemption. If Mollie reports success but the Plan or PDF is missing, keep the same
+database and follow [recovery](#recovery). Never submit a second purchase to resolve a delay.
+
 ## Local checks
 
 From the repository root, use the pinned toolchain, a disposable database and synthetic addresses.
@@ -27,10 +79,10 @@ The stack builds Angular and starts PocketBase and the mock provider. Mock billi
 `--dev` and local origins. PocketBase dev SQL traces can contain fixture records.
 Only use invented details. Do not upload logs or traces.
 
-- The browser buys Personal. Expect €29 plus €5.51 synthetic tax. A checkout return
-  does not grant access. The test waits for the pending screen, posts the payment ID
-  and checks the new plan and invoice without a page reload. It then stops renewal.
-  If confirmation takes longer than the polling window, refresh payment history.
+- The browser buys Personal. Expect €29 plus €5.51 synthetic tax. A checkout return does not grant
+  access. The test waits for the pending screen and checks the new plan and invoice without a page
+  reload. It then stops renewal. If confirmation takes longer than the polling window, refresh
+  payment history.
 - Annual Pro costs €390 before tax. The API test expects €464.10 at the fixture rate, one invoice
   after replay and two distinct €1 credits after two partial refunds. Another Account cannot open
   the invoice. Fixture links return text. Verify PDFs with provider test accounts.
@@ -87,7 +139,7 @@ alert acknowledgement and twelve successive monthly closes. Replay failures with
 Run from the repository root. The tests use isolated records and local HTTP fixtures.
 
 ```sh
-(cd backend && go test ./cmd/api -count=1 -run 'Test(AnnualCollectionRecovery|BusinessSeatRenewal|PaymentReviewHolds|SharedProjectMemoryCapability|PaymentOwnerOnly|CollectionPause|DocumentRecovery|MandateOutage|PaymentRetryWindow|ConcurrentCollections)$')
+(cd backend && go test ./cmd/api -count=1 -run 'Test(PaidYearAfterTwelveCloses|TaxFailureKeepsDuePeriod|PrepaidExcessRecovery|ExpiredPrepaidExcess|BillingSettlement|BillingNoticeDelivery|UsageNotifications|AnnualCollectionRecovery|BusinessSeatRenewal|PaymentReviewHolds|SharedProjectMemoryCapability|PaymentOwnerOnly|CollectionPause|DocumentRecovery|MandateOutage|PaymentRetryWindow|ConcurrentCollections)$')
 ```
 
 - A two-Seat Organisation using €47 keeps €40 of included Usage for the closing month.
@@ -127,13 +179,14 @@ Nobody receives the offer by default.
    Inspect amounts and timestamps without exporting buyer details. Retry an outstanding
    payment through Billing. Never reset an invitation to fix a payment.
 
-## Provider tests
+## Deployed provider tests
 
 Use a dedicated empty database and a non-development HTTPS deployment. The schema change
 is irreversible. Back up existing development data first. Never share mock and test databases.
 
 1. Set `COGNOS_BILLING_MODE=test` and `COGNOS_BILLING_PUBLIC_URL` to the HTTPS origin
-   serving both the app and API. Route `POST /webhooks/mollie` to the API. Omit
+   of the Angular app. For a separate API, set `COGNOS_BILLING_WEBHOOK_ORIGIN` to its
+   public HTTPS origin without a trailing slash. Route `POST /webhooks/mollie` to the API. Omit
    `COGNOS_BILLING_MOCK_URL`. Mount test keys via `COGNOS_MOLLIE_API_KEY_FILE`
    and `COGNOS_GOODVAT_API_KEY_FILE`. Test keys must start with `test_` and `gv_test_`.
 2. Enable card payments and recurring mandates on the test profile. Configure GoodVat
@@ -146,6 +199,54 @@ is irreversible. Back up existing development data first. Never share mock and t
    [callbacks](https://docs.mollie.com/reference/webhooks) with provider test data.
 4. Keep production off. Merchant acceptance, country and card coverage, invoice accuracy,
    EU and UK registration, managed filing contracts, legal review and remittance are open.
+
+## Notifications and alerts
+
+Cognos sends billing notices. Keep other invoice senders off. Only a deployed test instance
+with SMTP enabled delivers mail. Loopback and mock instances record the queue only.
+Verify the sender and a test inbox before enabling SMTP. Set `COGNOS_BILLING_ALERT_EMAIL`
+to the operator's address. The worker resolves the current verified Account holder or
+Organisation Owner at delivery. Messages link to the signed-in billing page. Keep document
+links private because anyone with a GoodVat PDF link can open it.
+
+- Expect one queue entry per subject and monthly boundary at each of 80% and 100% of
+  the included allowance. Check payment, decline, overdue and recovery notices separately.
+  Delivery retries after five minutes with exponential backoff up to 320 minutes. SMTP can
+  deliver twice if acknowledgement is lost. Stale Usage alerts expire at the next reset.
+  The worker retires unsent notices for deleted Accounts and dissolved Organisations
+  before checking the backlog. Temporary lookup and delivery failures remain retryable.
+- Inspect aggregate counts with restricted database access. Timestamps are Unix seconds.
+  Set an independent uptime check for a missing heartbeat or one older than 15 minutes.
+  An offline process cannot alert on itself.
+
+```sql
+SELECT mode, completed, unmatched FROM billing_monitor;
+SELECT kind, COUNT(*), MAX(attempts), MIN(next) FROM billing_notices WHERE sent=0 GROUP BY kind;
+SELECT COUNT(*) FROM billing_contracts WHERE frozen=1;
+```
+
+The worker queues at most one operator alert per UTC day for unresolved reviews, verified
+payment mismatches, delayed jobs, payments, documents or repeated mail failures. Check SMTP
+separately. Unknown callback IDs are ignored. The `unmatched` timestamp records the latest
+disagreement between a known order and a payment fetched from Mollie. It triggers alerts for
+24 hours after the last mismatch. Compare the provider and order privately before resuming
+collection.
+
+## Match an EUR payout
+
+Download one English [Mollie settlement CSV](https://docs.mollie.com/docs/settlement-report).
+Use a restricted copy of the matching database. Substitute the actual EUR deposit for 27.40.
+
+```sh
+cd backend
+go run ./cmd/api billing-settlement 27.40 --dev=false --dir=/private/path/to/data < /private/path/to/settlement.csv
+```
+
+Expect a match only for a single EUR settlement with known paid card payments, documented
+refunds and identifiable withheld fees. The command checks the sum against the bank deposit.
+It cannot confirm a fee schedule or detect a completely omitted settlement. Review the payout
+list, actual fees, conversions, disputes, unknown deductions and any mismatches manually.
+Keep CSVs and bank evidence outside source control. The command never initiates a payment.
 
 ## Pause new collection
 
@@ -181,6 +282,10 @@ SELECT COUNT(*) FROM billing_orders WHERE state='paid' AND kind!='repair' AND (d
   Check the provider status. An unavailable lookup alone cannot create a debt.
 - **Failed renewal** Paid requests pause. The payer can authorise a new hosted payment for
   the outstanding balance. A zero-value card check cannot settle debt.
+  Never retry a confirmed decline automatically. Let the payer approve a new hosted attempt.
+- **Unpaid annual excess** Keep monthly allowances until the paid term expires. Block extra
+  Usage and work without an upper cost bound. Stop renewal on request. Payment recovery
+  settles the original statement and catches up missed closes without shifting the reset.
 - **Missing document** Compare the [GoodVat sale](https://goodvat.com/api-reference/)
   and its credit notes with Mollie. The job reads a known sale by ID and only sends missing
   refund references. A higher `reported_refund` than `refunded` means Mollie has returned
@@ -188,12 +293,16 @@ SELECT COUNT(*) FROM billing_orders WHERE state='paid' AND kind!='repair' AND (d
   Do not create a replacement payment or post document links in tickets.
 - **Refund** A request queues operator review. Verify ownership, original charge, previous
   refunds and disputes. Issue an approved refund once in Mollie. Compare each settled refund
-  with its GoodVat credit note. Escalate access changes and chargebacks for manual review.
-- **Dispute** A verified chargeback marks the Account or Organisation past due and stops
-  further collection. A reversal alone does not lift the hold. Reconcile the original charge,
-  outstanding balances, other disputes and the paid term with Mollie before restoring access.
-  Preserve the evidence and escalate for manual review. There is no automatic release.
-  Keep references out of analytics. Check final excess and unresolved requests before deletion.
+  with its GoodVat credit note. A full refund of a current base fee or
+  upgrade freezes paid access and further collections pending operator review. Partial refunds,
+  earlier terms and standalone excess leave current paid access intact. Review any open
+  obligations before releasing a hold.
+- **Dispute** A verified chargeback marks the Account or Organisation past due and stops further
+  collection. A reversal alone does not lift the hold. Reconcile the original charge, outstanding
+  balances, other disputes and the paid term with Mollie before restoring access. Preserve the
+  evidence and escalate for manual review. There is no automatic release. Late disputes stay on the
+  original order even after deletion or dissolution. Never recreate a closed payer. Keep references
+  out of analytics. Check final excess and unresolved requests before deletion.
 
 If reconciliation fails repeatedly, pause new collection, preserve the database and check
 outstanding attempts in both provider dashboards.

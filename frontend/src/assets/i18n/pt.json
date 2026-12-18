@@ -312,6 +312,9 @@
   },
   "billing": {
     "payments": {
+      "failed": "O pagamento não foi concluído. Podes tentar novamente.",
+      "tryAgain": "Tentar pagar novamente",
+      "prepaidOnly": "Podes utilizar o saldo incluído. Paga o valor em dívida para voltares a utilizar extras.",
       "personalCap": "Limite de despesas pessoal",
       "poolCap": "Limite de despesas partilhado",
       "deferred": "Cobraremos {{amount}} sem impostos pela utilização adicional de meses anteriores quando o teu plano se renovar ou terminar.",

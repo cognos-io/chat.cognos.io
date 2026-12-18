@@ -29,9 +29,10 @@ type Address struct {
 }
 
 type Buyer struct {
-	Name   string   `json:"name,omitempty"`
-	Type   string   `json:"type"`
-	TaxIDs []string `json:"taxIds,omitempty"`
+	ExternalID string   `json:"externalId,omitempty"`
+	Name       string   `json:"name,omitempty"`
+	Type       string   `json:"type"`
+	TaxIDs     []string `json:"taxIds,omitempty"`
 }
 
 type Money struct {
@@ -48,6 +49,7 @@ func (m Money) Cents() (int64, error) {
 }
 
 type Line struct {
+	Name     string `json:"name,omitempty"`
 	ID       string `json:"id"`
 	Category string `json:"productCategory"`
 	Amount   Money  `json:"amount"`
@@ -55,9 +57,10 @@ type Line struct {
 }
 
 type Cart struct {
-	To       Address `json:"to"`
-	Customer Buyer   `json:"customer"`
-	Items    []Line  `json:"invoiceLineItems"`
+	BankCountry string  `json:"-"`
+	To          Address `json:"to"`
+	Customer    Buyer   `json:"customer"`
+	Items       []Line  `json:"invoiceLineItems"`
 }
 
 type RatedLine struct {
@@ -124,7 +127,13 @@ type Refund struct {
 	Amount     Money
 }
 
+type SaleLine struct {
+	ID                       string
+	Amount, TaxAmount, Total Money
+}
+
 type Sale struct {
+	LineItems                 []SaleLine
 	ID, ExternalID, Currency  string
 	TestMode                  bool
 	Subtotal, TotalTax, Total Money
@@ -136,17 +145,49 @@ var idPattern = regexp.MustCompile("^[A-Za-z0-9_-]+$")
 
 func (c Client) Record(ctx context.Context, ref, payment string, paid time.Time, cart Cart, q Quote) (Sale, error) {
 	var s Sale
-	body := map[string]any{"externalId": ref, "transactedAt": paid, "to": cart.To, "billingAddress": cart.To, "customer": cart.Customer, "lineItems": cart.Items,
+	// A contact per immutable invoice snapshot avoids inheriting an earlier
+	// buyer's tax IDs when the payer or tax treatment changes.
+	cart.Customer.ExternalID = "buyer-" + ref
+	lines := append([]Line(nil), cart.Items...)
+	for i := range lines {
+		if lines[i].Name == "" {
+			lines[i].Name = "Cognos " + strings.ReplaceAll(lines[i].ID, "_", " ")
+		}
+	}
+	body := map[string]any{"externalId": ref, "transactedAt": paid, "to": cart.To, "billingAddress": cart.To, "customer": cart.Customer, "lineItems": lines,
 		"payments": []any{map[string]any{"id": payment, "method": "CREDIT_CARD", "amount": q.GrandTotal, "paidAt": paid}}}
+	if cart.BankCountry != "" {
+		body["evidence"] = map[string]string{"bankCountry": cart.BankCountry}
+	}
 	if c.Call(ctx, "/transactions", ref, body, &s) != nil || !c.valid(s, ref) {
 		return Sale{}, w.ErrProvider
 	}
 	net, _ := q.InvoiceSubtotal.Cents()
 	tax, _ := q.TotalTax.Cents()
-	if len(s.Refunds) == 0 && (!matches(s.Subtotal, net) || !matches(s.TotalTax, tax) || !matches(s.Total, net+tax)) {
+	if len(s.Refunds) == 0 && (!c.Allocations(s, cart, q) || !matches(s.Subtotal, net) || !matches(s.TotalTax, tax) || !matches(s.Total, net+tax)) {
 		return Sale{}, w.ErrProvider
 	}
 	return s, nil
+}
+
+// Compare each line as well as totals. Older mock fixtures only return the
+// document totals. Provider sales must always include all the rated lines.
+func (c Client) Allocations(s Sale, cart Cart, q Quote) bool {
+	if c.MockURL != "" && len(s.LineItems) == 0 {
+		return true
+	}
+	if len(s.LineItems) != len(cart.Items) || len(q.LineItems) != len(cart.Items) {
+		return false
+	}
+	for i, l := range s.LineItems {
+		raw, rated := cart.Items[i], q.LineItems[i]
+		net, e1 := raw.Amount.Cents()
+		tax, e2 := rated.TaxAmount.Cents()
+		if e1 != nil || e2 != nil || l.ID != raw.ID || rated.ID != l.ID || !matches(l.Amount, net) || !matches(l.TaxAmount, tax) || !matches(l.Total, net+tax) {
+			return false
+		}
+	}
+	return true
 }
 
 // Lookup reads the current revision, including refunds accepted before a

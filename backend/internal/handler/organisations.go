@@ -277,6 +277,9 @@ func OrganisationDissolve(params OrganisationDissolveParams) func(e *core.Reques
 		}
 		dissolvedAt := time.Now().UTC()
 		if err := params.App.RunInTransaction(func(txApp core.App) error {
+			if billing.OpenObligations(txApp, "org:"+org.ID) {
+				return billing.ErrConflict
+			}
 			// Re-read inside the write transaction so every Project that belongs
 			// to the Organisation at commit time follows the same explicit
 			// confirmation rule. txApp.Delete uses the same PocketBase cascade
@@ -328,6 +331,9 @@ func OrganisationDissolve(params OrganisationDissolveParams) func(e *core.Reques
 			organisationRecord.Set("dissolved_at", dissolvedAt)
 			return txApp.Save(organisationRecord)
 		}); err != nil {
+			if errors.Is(err, billing.ErrConflict) {
+				return apis.NewApiError(http.StatusConflict, "Cancel billing and settle outstanding payments first.", nil)
+			}
 			if errors.Is(err, errOrgProjectDeletionConfirmationRequired) {
 				return apis.NewApiError(
 					http.StatusConflict,

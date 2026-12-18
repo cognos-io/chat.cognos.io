@@ -117,6 +117,8 @@ type APIConfig struct {
 	BillingWebSearchFloorMicroRappen int64  `koanf:"billing.web_search_floor_micro_rappen"`
 	BillingPaused                    bool   `koanf:"billing.paused"`
 	BillingRequestyReportsList       bool   `koanf:"billing.requesty_reports_list"`
+	BillingWebhookOrigin             string `koanf:"billing.webhook_origin"`
+	BillingAlertEmail                string `koanf:"billing.alert_email"`
 	BillingMode                      string `koanf:"billing.mode"`
 	BillingPublicURL                 string `koanf:"billing.public_url"`
 	BillingMockURL                   string `koanf:"billing.mock_url"`

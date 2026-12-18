@@ -456,24 +456,24 @@
           "heading": "Dati di fatturazione",
           "blocks": [
             {
-              "p": "<b>Paddle</b> gestisce i pagamenti."
+              "p": "La sottoscrizione di piani a pagamento non è ancora disponibile."
             },
             {
-              "p": "Cognos non conserva i dati completi delle carte di pagamento. Paddle gestisce le carte di pagamento, le imposte, la procedura di pagamento e le fatture."
+              "p": "Cognos non conserva i dati completi della carta. Mollie elabora i pagamenti con carta. GoodVat riceve il nome e l’indirizzo di fatturazione, l’eventuale identificativo fiscale e gli importi per calcolare le imposte ed emettere fatture e note di credito. Se disponibile, comunichiamo a GoodVat anche il Paese di emissione della tua carta come prova ai fini fiscali."
             },
             {
               "p": "Cognos può conservare i seguenti dati"
             },
             {
               "ul": [
-                "identificativi del cliente e dell’abbonamento presso Paddle",
+                "riferimenti del cliente e dei pagamenti",
                 "stato della fatturazione",
                 "metadati delle fatture",
                 "ragione sociale",
                 "numero IVA",
                 "Paese di fatturazione",
                 "dati del registro dei consumi",
-                "alcuni dati della carta da mostrare a schermo, come il circuito, le ultime quattro cifre o la scadenza, se forniti da Paddle"
+                "alcuni dati della carta da mostrare a schermo, come il circuito, le ultime quattro cifre o la scadenza, se forniti da Mollie"
               ]
             },
             {
@@ -707,7 +707,7 @@
                 "Bunny.net per la rete di distribuzione dei contenuti (CDN) e il sistema dei nomi di dominio (DNS)",
                 "BorgBase per i backup",
                 "Scaleway per le e-mail di servizio",
-                "Paddle per i pagamenti, gli abbonamenti, le imposte e le fatture",
+                "Mollie per i pagamenti e GoodVat per le imposte e le fatture",
                 "Infomaniak per l’infrastruttura di IA in Svizzera",
                 "Requesty per i servizi di accesso ai fornitori di IA",
                 "Ghost per l’infrastruttura del sito promozionale",
@@ -751,7 +751,7 @@
               ]
             },
             {
-              "p": "Durante la procedura di pagamento, Paddle può usare i propri cookie o sistemi di archiviazione."
+              "p": "Durante la procedura di pagamento, Mollie può usare i propri cookie o sistemi di archiviazione."
             },
             {
               "p": "Se attiviamo le analisi di Plausible, intendiamo usarle senza cookie."
@@ -3792,6 +3792,12 @@
             "blocks": [
               {
                 "p": "<a href=\"https://app.cognos.io/account/billing\">Gestire la fatturazione</a>. L’utilizzo mensile viene registrato per ogni spazio di lavoro."
+              },
+              {
+                "figure": {
+                  "src": "/docs-media/billing.png",
+                  "alt": "Piano Personal con prezzo mensile e data di rinnovo"
+                }
               }
             ]
           },
@@ -3799,7 +3805,7 @@
             "heading": "Cambia o annulla",
             "blocks": [
               {
-                "p": "<a href=\"https://app.cognos.io/pricing\">Confronta i piani</a>. Gli acquisti non sono ancora disponibili."
+                "p": "<a href=\"https://app.cognos.io/pricing\">Confronta i piani</a>. Gli acquisti non sono ancora disponibili. Controlla il totale in EUR, imposte incluse, prima di passare a Mollie. La banca può addebitare commissioni di cambio. Al ritorno, attendi la conferma. Puoi riprendere un pagamento interrotto dalla sezione di fatturazione."
               }
             ]
           },
@@ -3808,8 +3814,8 @@
             "blocks": [
               {
                 "ul": [
-                  "Un rapido controllo prima di ogni messaggio assicura che tu possa coprirne il costo, così non ti viene mai addebitato qualcosa che non puoi permetterti.",
-                  "Quel controllo usa una stima nel caso peggiore - l'addebito reale è di solito più piccolo, e la differenza resta a tuo favore."
+                  "Scarica qui le fatture e le note di credito di GoodVat. Se disattivi il rinnovo, mantieni l’accesso fino alla fine del periodo pagato. Gli eventuali extra restano dovuti.",
+                  "Se un pagamento mensile per gli extra non va a buon fine durante un anno prepagato, puoi ancora usare il credito incluso. Salda il dovuto per usare nuovamente gli extra."
                 ]
               },
               {
@@ -3934,7 +3940,7 @@
                 "ul": [
                   "Non esiste una prova gratuita per le Organizzazioni - la fatturazione inizia dal primo giorno.",
                   "Il proprietario occupa un posto. Il credito è condiviso dall’organizzazione.",
-                  "Se la fatturazione dell'Organizzazione scade, i suoi <a href=\"/docs/organisation-projects\">progetti</a> diventano di sola lettura per tutti finché non viene risolta."
+                  "Se la fatturazione dell'Organizzazione scade, i suoi <a href=\"/docs/organisation-projects\">progetti</a> diventano di sola lettura per tutti finché non viene risolta. Solo il proprietario può pagare o cambiare la carta. Il credito condiviso prepagato rimane disponibile se il pagamento degli extra non va a buon fine."
                 ]
               }
             ]

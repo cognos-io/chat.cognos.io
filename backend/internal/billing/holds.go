@@ -76,6 +76,9 @@ func Reserve(app core.App, subject Subject, bound int64) (*Hold, *AccessRestrict
 			return err
 		}
 		now := time.Now().UTC()
+		if _, err := prepaidWindow(tx, &c, now.Unix()); err != nil {
+			return err
+		}
 		if now.Unix() >= c.Due {
 			restriction = &AccessRestriction{Error: "PERIOD_CLOSING", Message: "Usage is being settled. Try again shortly.", NextStep: "retry"}
 			return nil

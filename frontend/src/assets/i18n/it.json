@@ -312,6 +312,9 @@
   },
   "billing": {
     "payments": {
+      "failed": "Il pagamento non è stato completato. Puoi riprovare.",
+      "tryAgain": "Riprova il pagamento",
+      "prepaidOnly": "Puoi usare il credito prepagato. Salda l’importo in sospeso per tornare a usare gli extra.",
       "personalCap": "Limite di spesa personale",
       "poolCap": "Limite di spesa condiviso",
       "deferred": "Al rinnovo o alla fine del piano addebiteremo {{amount}} al netto delle imposte per l’utilizzo extra dei mesi precedenti.",

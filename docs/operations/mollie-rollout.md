@@ -7,27 +7,28 @@ are no live customers. Break the billing API and replace test fixtures as needed
 customer transfer, subscription imports, dual billing and legacy checkout compatibility.
 Charge customers worldwide in EUR only. Keep the [six offers](../launch-pricing.md) intact.
 
-## Remaining delivery order
+## Test rollout
 
-1. Financial correctness. [Local checks](../billing-ops-runbook.md#financial-correctness)
-   cover the daily FX feed, supplier fees and small standalone balances. Verify provider
-   totals and deferred invoice timing before launch.
-2. Recovery. Reconcile failed overage on prepaid Plans, retries, refunds and access changes.
-3. Notifications. Deduplicate Usage warnings. Send payment and recovery emails and alert
-   operators about stalled jobs and unmatched transactions.
-4. Infrastructure. Replace legacy checkout and CHF settings, mount test credentials and
-   exercise Mollie and GoodVat with synthetic purchases on the deployed test stack.
-5. Launch decision. Reconcile invoices, credits and payouts. Verify merchant approval,
-   registrations, filing responsibilities and public wording before enabling live charges.
+**Start here.** Run [local provider checkout](../billing-ops-runbook.md#local-provider-checkout)
+with `just billing-test`. Use a fresh Account and test keys. Keep live collection off.
+
+- [x] Calculate EUR Usage with the daily FX feed, supplier fee setting and sub-€2 carry.
+  Reproduce the arithmetic with [local checks](../billing-ops-runbook.md#financial-correctness).
+- [x] Retain prepaid monthly allowances during excess recovery. Hold disputed payments
+  and fully refunded current terms for review.
+- [x] Queue Usage, payment and operator notices. Test delivery with a local mail fixture.
+- [x] Provide [a settlement check](../billing-ops-runbook.md#match-an-eur-payout) for
+  English EUR reports. Leave unknown movements for operator review.
+- [x] Prepare [test deployment and catalogue retirement](https://github.com/braw-dev/infra/pull/6)
+  with billing off by default. The infrastructure plan forgets 18 objects without destroying them.
+- [ ] Run the credentialled provider tests in sections 1 and 2. Check provider totals,
+  evidence, invoice dates and actual Requesty reporting. Record results outside the repository.
+- [ ] Release a compatible backend before the infrastructure change. Review the state plan,
+  apply it, retire the old credentials and aliases, then opt in only an isolated test inventory.
+  Verify public callbacks, SMTP, operator alerts and independent uptime monitoring.
+- [ ] Complete section 6 before opening public sales. Keep OP-005 open until then.
 
 ## Selected approach
-
-The [test implementation](../billing-ops-runbook.md) supports mock and provider test modes.
-Production stays off. Local fixtures cover hosted checkout, declines, invoice ownership,
-partial credits, chargeback holds and replay. The scheduler handles monthly close,
-final excess, scheduled Pro downgrades and Seat reductions at base renewal. Local tests
-cover cap enforcement and delayed payment recovery. Keep OP-005 open until we verify provider
-behaviour, paid access after refunds and operational alerts.
 
 | System  | Responsibility                                                                       |
 | ------- | ------------------------------------------------------------------------------------ |
@@ -106,7 +107,7 @@ merchant profile. Public support for a payment method does not guarantee account
 - [ ] Evaluate [SEPA Direct Debit](https://docs.mollie.com/docs/sepa-direct-debit) separately
   for eligible EUR payers. Test mandates, delayed settlement and returns before offering it.
   Keep international cards available.
-- [ ] Enforce [EUR with two decimals](https://docs.mollie.com/docs/multicurrency) on quotes,
+- [x] Enforce [EUR with two decimals](https://docs.mollie.com/docs/multicurrency) on quotes,
   checkout, renewals, overages, invoices, refunds and credits. Send integer euro cents as exact
   decimal strings such as `"390.00"`. Reject currency or amount mismatches. Language and
   billing country never select a currency. Explain possible issuer conversion and fees.
@@ -183,15 +184,15 @@ and FX.
    GoodVat. Keep Conversation content, Project names and Model activity private.
 2. Use the verified GoodVat quote flow to calculate tax before each
    purchase, renewal, Seat adjustment and overage. Validate business status independently of
-   Plan choice. Record line periods, tax treatment, evidence, rounding and the agreed EUR
+   Plan choice. Record line periods, tax treatment, rounding and the agreed EUR
    total. Show the total before checkout. Hold unsupported or failed calculations for review.
    Never infer zero tax from a timeout.
-3. Collect the exact gross amount with Mollie. Verify payment server-side. Match the
-   verified payment to one GoodVat invoice using the recording path selected above.
-   Use GoodVat's invoice number and PDF throughout Cognos. Reconcile net, tax and gross
-   to the statement in euro cents. Escalate mismatches without charging again.
-4. If collection is deferred and GoodVat already issued an unpaid invoice, apply the later
-   payment to that document. Allocate combined collections across outstanding invoices.
+3. Collect the exact gross amount with Mollie. Verify payment server-side. Match the verified
+   payment to one GoodVat invoice using the recording path selected above. Pass the issuer country
+   as location evidence when Mollie supplies it. Review missing or conflicting evidence with the tax
+   adviser before launch. Use GoodVat's invoice number and PDF throughout Cognos. Reconcile net, tax
+   and gross to the statement in euro cents. Escalate mismatches without charging again.
+4. Keep deferred excess on each closed statement. Issue a single combined invoice on settlement.
    Never invoice the same Usage again. Confirm issue dates and tax periods with the adviser.
 5. Link full and partial refunds to the original Mollie payment and GoodVat invoice. Match
    one credit note per confirmed refund using the original tax treatment. Preserve
@@ -223,7 +224,7 @@ never moves an allowance boundary. Examples below exclude tax and assume no prio
 - [x] Test a paid Pro to Personal renewal after a decline with mock Mollie and GoodVat.
   Charge the new fee and only the previous month's excess over the Pro allowance.
 - [x] Wait for active Usage reservations before quoting the closing period.
-- [ ] Close each period once. Zero due means no debit. At renewal combine prior excess
+- [x] Close each period once. Zero due means no debit. At renewal combine prior excess
   and the next base fee on one itemised invoice. Keep separate line periods and tax amounts.
   Twelve monthly allowances never become one annual pool. Bill only assigned Usage once.
 - [x] Defer each standalone monthly excess below €2 before tax until renewal or cancellation.
@@ -232,11 +233,11 @@ never moves an allowance boundary. Examples below exclude tax and assume no prio
   Quote and invoice deferred Usage at collection.
 - [ ] Verify invoice timing and tax treatment of deferred Usage with the adviser before
   live collection, including changes of address, registration and tax rate.
-- [ ] Preview and confirm changes. For an annual Seat added halfway through a term, charge
+- [x] Preview and confirm changes. For an annual Seat added halfway through a term, charge
   the remaining term fraction of EUR 550 and add only the remaining month fraction of EUR 20
   to that month's pool. Apply the same principle to Plan upgrades. Avoid charging a new full
   year or resetting consumed Usage. Test join, remove, reassign and downgrade at boundaries.
-- [ ] Stop renewal on cancellation. Preserve prepaid access until expiry and collect authorised
+- [x] Stop renewal on cancellation. Preserve prepaid access until expiry and collect authorised
   final excess even when no renewal follows. Explain monthly variable debits, changes, caps
   and final settlement before consent. If authority ends, use customer-approved recovery for
   unpaid amounts. Never debit a revoked mandate.
@@ -249,12 +250,14 @@ never moves an allowance boundary. Examples below exclude tax and assume no prio
   and partial refund.
 - [x] Exercise chargeback holds before and after activation, including duplicate callbacks
   and reversals, with local Account and Organisation fixtures.
+- [ ] Prove zero-amount card replacement on the actual merchant profile.
 - [ ] Verify dispute handling and document samples against provider test accounts.
 - [x] Test a delayed invoice, a lost credit response, repeated callbacks and two partial
   refunds against the same invoice. Restart between document retries.
 - [x] Test concurrent renewal workers, mandate outages, uncertain payment retries inside and outside
       the retry window and [pausing collection](../billing-ops-runbook.md#pause-new-collection).
-- [ ] Simulate quote failure and run a full year plus renewal with a fake clock.
+- [x] Simulate quote failure, twelve monthly closes and paid recovery of a €398 renewal
+  before tax with a backdated contract. Verify both dates after replay.
 - [x] Record the GoodVat sale and document IDs in private billing records. Persist a
   verified sale before waiting for its documents. Reconcile missing invoices and credits
   from the existing sale, leaving paid access in place. Reuse the original idempotency
@@ -265,18 +268,18 @@ never moves an allowance boundary. Examples below exclude tax and assume no prio
   `backend/cmd/api/main.go` and `routes.go`. Use one Mollie Customer per billing subject,
   separate for an Account and each Organisation. Store the selected mandate, consent,
   statement, payment attempts and external references. Use opaque references in metadata.
-  Keep credentials server-side and separate test and live modes.
-- [ ] In `backend/db/migrations/`, remove obsolete provider fields and collections
+  Keep credentials server-side and reject live mode.
+- [x] In `backend/db/migrations/`, remove obsolete provider fields and collections
   through a forward migration. Rebuild disposable fixtures. Test fresh install and upgrade
   from the current development schema. Preserve unrelated Accounts, Keys and Conversations.
-- [ ] Replace checkout and portal handlers. Create the Customer and first EUR base payment
+- [x] Replace checkout and portal handlers. Create the Customer and first EUR base payment
   with `sequenceType=first`, `customerId`, `method=creditcard`, return and webhook URLs.
   Redirect to Mollie's checkout link. Grant paid access only on verified payment. Confirm a
   valid mandate for subsequent charges. A paid initial fee with a missing mandate needs
-  payment method repair, never a second initial fee. For card replacement, verify a
-  zero-amount EUR first payment on this profile. Switch only once the new mandate is valid.
+  payment method repair, never a second initial fee. For card replacement, request a
+  zero-amount EUR first payment. Switch only once the new mandate is valid.
   Keep payment method repair separate from settling an unpaid invoice.
-- [ ] Implement a
+- [x] Implement a
       [payment webhook](https://docs.mollie.com/reference/webhooks). Treat the posted ID as a
       notification. Fetch the payment from Mollie and match mode, customer, local attempt, amount
       and EUR. Process state changes once. Reconcile delayed, duplicated, unknown and out-of-order
@@ -288,41 +291,43 @@ never moves an allowance boundary. Examples below exclude tax and assume no prio
   [idempotency key](https://docs.mollie.com/reference/api-idempotency) for uncertain retries
   within Mollie's one-hour window. After that, reconcile by payment ID or opaque reference.
   Hold ambiguous outcomes for review. Only a confirmed failure permits a fresh attempt.
-- [ ] Implement a durable due-work job in `backend/internal/billing/`.
-  Reconcile missed callbacks, pending attempts, partial refunds, disputes, fees and payouts.
+- [x] Implement a durable due-work job in `backend/internal/billing/`.
+  Reconcile missed callbacks, pending attempts, partial refunds and disputes.
+  Check fees and deposits separately with the settlement command.
   Track full and partial refunds against the original payment, issue each credit once and
   prevent refunding a disputed amount twice. Alert on overdue jobs and unmatched payments.
   Keep payment IDs and billing details out of analytics and application logs.
-- [ ] Own failed-payment recovery. Notify the payer, bound retries by decline reason, and
-  offer hosted reauthorisation. Never collect both a replacement checkout and a retry.
-  Distinguish unpaid renewal from unpaid excess on a prepaid year. Proposed policy for the
-  latter is to block further overage while retaining prepaid allowances and read access.
-  Test cancellation, Account deletion and Organisation dissolution with open obligations.
-  Never fall back to a member's personal payment method.
+- [x] Own failed-payment recovery. A verified decline requires hosted reauthorisation. Retry only
+      uncertain creations with their original key for up to 55 minutes. Never collect both a
+      replacement checkout and a retry. Distinguish unpaid renewal from unpaid excess on a prepaid
+      year. Block further overage while retaining prepaid allowances until expiry and preserving
+      read access. Test cancellation, Account deletion and Organisation dissolution with open
+      obligations. Never fall back to a member's personal payment method.
 
 ## 5. Replace the customer journey and retire the former integration
 
-- [ ] Replace the Angular overlay and portal with hosted checkout, pending status,
+- [x] Replace the Angular overlay and portal with hosted checkout, pending status,
   payment method update, cancellation, invoice history and refund requests in Account and
   Organisation billing. Require Owner approval for Organisation changes. Cover direct API
   denials and update [API permissions](../api-permissions.md). Show next renewal and next
   monthly close separately, with accrued excess and any outstanding balance.
-- [ ] Show tax and the gross EUR total in Angular. Serve GoodVat invoices and credit notes
+- [x] Show tax and the gross EUR total in Angular. Serve GoodVat invoices and credit notes
   through authorised backend routes. Test cross-Account and cross-Organisation denials.
   Show pending documents after payment without prompting another checkout. Choose a single
   invoice email sender and document GoodVat's data processing in the privacy notice.
 - [x] Remove the former browser SDK, logos, frontend tokens, analytics events and obsolete CSP
       rules.
-- [ ] Update the Astro pricing and business pages, Terms, privacy notice, guides, screenshots,
-  billing emails and Markdown versions in all six locales. Verify accessible focus and
+- [x] Update the Astro pricing and business pages, Terms, privacy notice, guides, screenshots,
+  billing emails and generated Markdown. Use six locales for customer guidance and privacy.
+  Keep the Terms in English pending legal review. Verify accessible focus and
   recovery after checkout, rejected cards and interrupted redirects.
-- [ ] Update `AGENTS.md`, `CONTEXT.md`, business processes, deployment configuration, mock
+- [x] Update `AGENTS.md`, `CONTEXT.md`, business processes, deployment configuration, mock
   servers, CI and operator runbooks at cutover. Replace the former validation and OP-013's
   provider-specific dissolution path with local obligation tracking and retryable cleanup.
-- [ ] Retire the former catalogue, aliases, inventory, outputs and CI in a separate infrastructure
-      change. Review the plan for shared resources. Configure Mollie callbacks and separate server
-      credentials for Mollie and GoodVat in each environment. Verify no old collector is running
-      before enabling any new one.
+- [ ] Apply the [infrastructure change](https://github.com/braw-dev/infra/pull/6). Keep the provider
+      pin and aliases until the shared state is detached. Review the plan for shared resources.
+      Configure Mollie callbacks and separate server credentials for Mollie and GoodVat in each
+      environment. Verify no old collector is running before enabling any new one.
 
 ## 6. Acceptance and launch
 

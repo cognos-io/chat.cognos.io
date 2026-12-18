@@ -172,11 +172,14 @@ func TestBusinessSeatRenewal(t *testing.T) {
 func TestPaymentReviewHolds(t *testing.T) {
 	for _, tc := range []struct {
 		name             string
+		closed           bool
 		organisation     bool
 		beforeActivation bool
 		undersized       bool
 	}{
 		{name: "account dispute"},
+		{name: "late dispute on deleted Account", closed: true},
+		{name: "late dispute on dissolved Organisation", organisation: true, closed: true},
 		{name: "organisation dispute", organisation: true},
 		{name: "account dispute before activation", beforeActivation: true},
 		{name: "organisation dispute before activation", organisation: true, beforeActivation: true},
@@ -207,6 +210,13 @@ func TestPaymentReviewHolds(t *testing.T) {
 				}
 			} else if !tc.beforeActivation {
 				updateUserBilling(t, app, testUserID, map[string]any{"plan_type": "pro"})
+			}
+			if tc.closed {
+				next = time.Unix(0, 0)
+				subject = "account:deleted"
+				if tc.organisation {
+					subject = "org:dissolved"
+				}
 			}
 			insertContract(t, app, subject, terms, now, next, next)
 			q, _ := json.Marshal(billing.StatementData{Terms: terms, Gross: 100})
@@ -247,6 +257,13 @@ func TestPaymentReviewHolds(t *testing.T) {
 				}
 				if err != nil {
 					t.Fatalf("chargeback reconciliation failed: %v", err)
+				}
+				if tc.closed {
+					var disputed int
+					if err := app.DB().NewQuery("SELECT disputed FROM billing_orders WHERE id='order1'").Row(&disputed); err != nil || disputed != 50 {
+						t.Fatal("dispute must survive closure")
+					}
+					continue
 				}
 				var current billing.State
 				if !tc.organisation {

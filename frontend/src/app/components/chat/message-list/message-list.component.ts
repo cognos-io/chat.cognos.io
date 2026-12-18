@@ -230,7 +230,7 @@ export class MessageListComponent implements AfterViewInit, OnDestroy {
   }
 
   followReply(): void {
-    if (!this.messages.length) return;
+    if (!this.messages.length || !this._atBottom()) return;
     const wrapper = this._wrapper()?.nativeElement as HTMLElement | undefined;
     const reply = wrapper?.querySelector(
       'app-message-list-item:last-of-type cog-assistant-message',
@@ -270,7 +270,17 @@ export class MessageListComponent implements AfterViewInit, OnDestroy {
    * rendered branch/page (paginated out, temporary chat, or still streaming).
    */
   scrollToMessage(recordId: string, smooth: boolean = true): boolean {
-    return scrollMessageIntoView(this._wrapper()?.nativeElement, recordId, smooth);
+    const wrapper = this._wrapper()?.nativeElement;
+    if (!scrollMessageIntoView(wrapper, recordId, smooth)) return false;
+    // Scroll events are queued. Stop a pending reply layout or resize from
+    // immediately pulling the reader back down after an explicit jump.
+    if (!smooth) {
+      this._followPosition = wrapper.scrollTop;
+      this._atBottom.set(
+        wrapper.scrollTop + wrapper.clientHeight >= wrapper.scrollHeight - 1,
+      );
+    }
+    return true;
   }
 
   onScrollUp(): void {

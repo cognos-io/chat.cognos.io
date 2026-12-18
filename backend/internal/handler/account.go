@@ -102,8 +102,7 @@ func AccountDelete(params AccountDeleteParams) func(e *core.RequestEvent) error 
 		if err != nil && !errors.Is(err, billing.ErrStateNotFound) {
 			return apis.NewApiError(http.StatusInternalServerError, "Failed to load billing state", err)
 		}
-		if err == nil &&
-			(state.PlanType.PersonalSubscription() || billing.OpenObligations(params.MFA.App, "account:"+user.ID)) {
+		if (err == nil && state.PlanType.PersonalSubscription()) || billing.OpenObligations(params.MFA.App, "account:"+user.ID) {
 			return apis.NewApiError(
 				http.StatusConflict,
 				"Cancel your plan before deleting your account",
@@ -152,6 +151,9 @@ func AccountDelete(params AccountDeleteParams) func(e *core.RequestEvent) error 
 		}
 
 		if err := params.MFA.App.RunInTransaction(func(txApp core.App) error {
+			if billing.OpenObligations(txApp, "account:"+user.ID) {
+				return billing.ErrConflict
+			}
 			for _, offboard := range offboards {
 				if err := applyOffboardInTx(
 					txApp,
@@ -210,6 +212,9 @@ func AccountDelete(params AccountDeleteParams) func(e *core.RequestEvent) error 
 
 			return txApp.Delete(userRecord)
 		}); err != nil {
+			if errors.Is(err, billing.ErrConflict) {
+				return apis.NewApiError(http.StatusConflict, "Settle outstanding payments first.", nil)
+			}
 			return apis.NewApiError(http.StatusInternalServerError, "Failed to delete account", err)
 		}
 

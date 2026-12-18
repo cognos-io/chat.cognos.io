@@ -28,8 +28,8 @@ var (
 )
 
 type PaymentConfig struct {
-	Mode, PublicURL, MockURL, MollieKey, GoodVatKey string
-	Paused                                          bool
+	Mode, PublicURL, WebhookOrigin, MockURL, MollieKey, GoodVatKey string
+	Paused                                                         bool
 }
 type Payments struct {
 	paused bool
@@ -59,20 +59,23 @@ func NewPayments(app core.App, c PaymentConfig) (*Payments, error) {
 	bad := errors.New("invalid billing mode, credentials or origin")
 	switch c.Mode {
 	case "mock":
-		if !app.IsDev() || !origin(c.MockURL, true) || !origin(c.PublicURL, true) {
+		if c.WebhookOrigin != "" || !app.IsDev() || !origin(c.MockURL, true) || !origin(c.PublicURL, true) {
 			return nil, bad
 		}
 		card, tax = c.MockURL+"/mollie", c.MockURL+"/goodvat"
 		c.MollieKey, c.GoodVatKey = "mock", "mock"
 	case "test":
-		if !origin(c.PublicURL, false) || c.MockURL != "" || !strings.HasPrefix(c.MollieKey, "test_") || !strings.HasPrefix(c.GoodVatKey, "gv_test_") {
+		if app != nil && app.IsDev() {
+			return nil, bad
+		}
+		if c.WebhookOrigin != "" && (!origin(c.WebhookOrigin, false) || origin(c.WebhookOrigin, true)) || !origin(c.PublicURL, false) || c.MockURL != "" || !strings.HasPrefix(c.MollieKey, "test_") || !strings.HasPrefix(c.GoodVatKey, "gv_test_") {
 			return nil, bad
 		}
 	default:
 		return nil, bad // no live collection before merchant and filing approval
 	}
 	return &Payments{app: app, paused: c.Paused, mode: c.Mode, now: func() time.Time { return time.Now().UTC() },
-		card: mollie.Client{Client: w.Client{Base: card, Key: c.MollieKey}, Mode: "test", PublicURL: c.PublicURL, MockURL: c.MockURL},
+		card: mollie.Client{Client: w.Client{Base: card, Key: c.MollieKey}, Mode: "test", PublicURL: c.PublicURL, WebhookOrigin: c.WebhookOrigin, MockURL: c.MockURL},
 		vat:  goodvat.Client{Client: w.Client{Base: tax, Key: c.GoodVatKey}, Test: true, MockURL: c.MockURL}}, nil
 }
 
@@ -127,6 +130,7 @@ type Preview struct {
 }
 
 type contract struct {
+	Frozen                                  int64
 	Cap                                     int64
 	Choice                                  string
 	Subject, Mode, Customer, Mandate, Terms string
@@ -177,7 +181,7 @@ func (p *Payments) order(id string) (order, error) {
 
 func OpenObligations(app core.App, s string) bool {
 	var n int
-	err := app.DB().NewQuery(`SELECT EXISTS(SELECT 1 FROM billing_contracts WHERE subject={:s} AND due>0)
+	err := app.DB().NewQuery(`SELECT EXISTS(SELECT 1 FROM billing_contracts WHERE subject={:s} AND (due>0 OR frozen=1))
  OR EXISTS(SELECT 1 FROM billing_orders WHERE subject={:s} AND (state IN ('creating','open','review','debt') OR refund_requested=1 OR disputed>0 OR reported_refund>refunded OR (state='paid' AND kind!='repair' AND documents='[]')))`).Bind(dbx.Params{"s": s}).Row(&n)
 	return err != nil || n != 0
 }
@@ -216,6 +220,13 @@ func (p *Payments) rate(ctx context.Context, d *StatementData) error {
 	d.Quote = q
 	d.Tax, _ = q.TotalTax.Cents()
 	d.Gross = d.Net + d.Tax
+	if p.mode == "test" {
+		sequence := "first"
+		if d.Mandate != "" {
+			sequence = "recurring"
+		}
+		return p.card.CheckCard(ctx, sequence, d.Gross)
+	}
 	return nil
 }
 
@@ -435,8 +446,14 @@ func (p *Payments) create(ctx context.Context, id string) (string, error) {
 	if err := exec(p.app, `UPDATE billing_orders SET payment={:pay},state='open',checkout={:url} WHERE id={:id} AND state='creating'`, dbx.Params{"pay": payment.ID, "id": id, "url": link}); err != nil {
 		return "", err
 	}
-	if payment.Status == "paid" {
-		return "", p.Reconcile(ctx, payment.ID)
+	if payment.Terminal() {
+		if err := p.Reconcile(ctx, payment.ID); err != nil {
+			return "", err
+		}
+		if payment.Status != "paid" {
+			return "", ErrConflict
+		}
+		return "", nil
 	}
 	return link, nil
 }

@@ -72,7 +72,7 @@ type State struct {
 	CycleStartAt          time.Time // current Mollie billing cycle start
 	CycleEndAt            time.Time // renewal / next-charge boundary
 	RefundEligibleUntilAt time.Time
-	PastDue               bool // a renewal payment failed; Mollie is dunning
+	PastDue               bool // renewal failed or payment needs operator review
 	// SoftAlertCycleStartAt is the cycle start the Account last acknowledged
 	// the PAYG soft warning for (OP-014). Empty means never acknowledged.
 	SoftAlertCycleStartAt time.Time

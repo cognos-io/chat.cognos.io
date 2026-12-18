@@ -324,6 +324,11 @@ An Account or Organisation's agreement to pay for a Plan monthly or annually.
 Cognos schedules renewal. Allowances reset monthly on both intervals.
 Mollie collects payments. GoodVat calculates tax and issues invoices and credit notes.
 
+### Prepaid allowance
+
+The monthly Usage included in an annual Plan already paid for. An unpaid excess blocks
+further extras while the remaining prepaid months keep their included Usage.
+
 ### Usage
 
 Metered cost in EUR recorded against an Account or Organisation. Usage draws down

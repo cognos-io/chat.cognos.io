@@ -236,15 +236,13 @@ describe('ModelService', () => {
       hosting_region: 'eu',
       processors: [{ policy: 'infomaniak', name: 'Infomaniak' }],
     };
-    httpController
-      .expectOne('http://localhost:8090/api/v1/models')
-      .flush({
-        privacy_tier: 'global',
-        models: [
-          makeModel('a', { ...destination, route_id: 'other' }),
-          makeModel('b', { ...destination, route_id: 'approved' }),
-        ],
-      });
+    httpController.expectOne('http://localhost:8090/api/v1/models').flush({
+      privacy_tier: 'global',
+      models: [
+        makeModel('a', { ...destination, route_id: 'other' }),
+        makeModel('b', { ...destination, route_id: 'approved' }),
+      ],
+    });
     service.selectModel('a');
     service.conversationProject.set('work');
     expect(service.selectedModel().id).toBe('a');

@@ -312,6 +312,9 @@
   },
   "billing": {
     "payments": {
+      "failed": "Le paiement n’a pas abouti. Vous pouvez réessayer.",
+      "tryAgain": "Réessayer le paiement",
+      "prepaidOnly": "Vous pouvez utiliser votre forfait prépayé. Réglez le solde dû pour pouvoir dépasser le forfait.",
       "personalCap": "Plafond de dépenses personnel",
       "poolCap": "Plafond de dépenses commun",
       "deferred": "Nous prélèverons {{amount}} hors taxes pour les dépassements précédents au renouvellement ou à la fin de votre abonnement.",

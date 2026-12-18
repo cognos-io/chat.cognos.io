@@ -378,6 +378,13 @@ test('hosted EUR checkout verifies payment, keeps ownership and records one invo
     const checkout = await a.api.post(path + 'checkout', { data: pay });
     expect(checkout.status()).toBe(200);
     const { checkout_url: url } = await checkout.json();
+    expect(
+      (
+        await a.api.delete('/api/v1/account', {
+          data: { password: a.account.password },
+        })
+      ).status(),
+    ).toBe(409);
     expect(new URL(url).origin).toBe(
       process.env.E2E_AI_MOCK_URL ?? 'http://127.0.0.1:18085',
     );

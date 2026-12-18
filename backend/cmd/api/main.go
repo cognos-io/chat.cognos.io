@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"crypto/tls"
+	"errors"
 	"fmt"
 	"github.com/go-co-op/gocron/v2"
 	"io"
@@ -20,6 +21,7 @@ import (
 	"github.com/cognos-io/chat.cognos.io/backend/internal/analytics"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/auth"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/billing"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/billingwire"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/catalogue"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/catalogue/requestysync"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/chat"
@@ -127,6 +129,23 @@ func NewServer() *pocketbase.PocketBase {
 	syncCmd.Flags().Bool("force-disable-absent", false,
 		"mark models missing from Requesty unavailable even if many are absent")
 	app.RootCmd.AddCommand(syncCmd)
+	app.RootCmd.AddCommand(&cobra.Command{
+		Use: "billing-settlement <bank-deposit-eur>", Short: "Verify an English EUR Mollie settlement CSV on stdin", Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if app.IsDev() {
+				return errors.New("disable SQL tracing with --dev=false before checking settlements")
+			}
+			deposit, err := billingwire.Cents(args[0])
+			if err != nil {
+				return billing.ErrInvalid
+			}
+			if err := billing.VerifySettlement(app, cmd.InOrStdin(), deposit); err != nil {
+				return err
+			}
+			cmd.Println("EUR settlement matches verified payments, credits and deposit")
+			return nil
+		},
+	})
 
 	app.OnServe().BindFunc(func(e *core.ServeEvent) error {
 		if err := configureE2EGoogleOAuth(
@@ -341,7 +360,7 @@ func bindAppHooks(
 		var payments *billing.Payments
 		if cfg := params.Config; cfg != nil {
 			var setupErr error
-			payments, setupErr = billing.NewPayments(app, billing.PaymentConfig{Mode: cfg.BillingMode, Paused: cfg.BillingPaused, PublicURL: cfg.BillingPublicURL, MockURL: cfg.BillingMockURL, MollieKey: cfg.MollieAPIKey, GoodVatKey: cfg.GoodVatAPIKey})
+			payments, setupErr = billing.NewPayments(app, billing.PaymentConfig{Mode: cfg.BillingMode, Paused: cfg.BillingPaused, PublicURL: cfg.BillingPublicURL, WebhookOrigin: cfg.BillingWebhookOrigin, MockURL: cfg.BillingMockURL, MollieKey: cfg.MollieAPIKey, GoodVatKey: cfg.GoodVatAPIKey})
 			if setupErr != nil {
 				return setupErr
 			}
@@ -427,10 +446,17 @@ func bindAppHooks(
 		if params.CronScheduler != nil {
 			if payments != nil {
 				if _, err := params.CronScheduler.NewJob(gocron.DurationJob(time.Minute), gocron.NewTask(func() {
+					if err := payments.Notify(params.Config.BillingAlertEmail); err != nil {
+						app.Logger().Error("Billing notifications require attention")
+					}
+				}), gocron.WithSingletonMode(gocron.LimitModeReschedule)); err != nil {
+					return err
+				}
+				if _, err := params.CronScheduler.NewJob(gocron.DurationJob(payments.Interval()), gocron.NewTask(func() {
 					if err := payments.Run(); err != nil {
 						app.Logger().Error("Billing reconciliation requires attention")
 					}
-				})); err != nil {
+				}), gocron.WithSingletonMode(gocron.LimitModeReschedule)); err != nil {
 					return err
 				}
 			}

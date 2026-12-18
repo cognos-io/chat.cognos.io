@@ -129,16 +129,23 @@ func (p *Payments) SetPilotRenewal(subject string, in PilotRenewal) error {
 		t.Pilot.ApprovedAt = now
 		t.Pilot.ApprovedSeats = t.Seats
 	}
-	return p.saveDecision(c, t)
+	return p.saveDecision(c, t, false)
 }
 
 // Save decisions with the same revision and outstanding-order guards as a
 // cancellation. Stale quotes cannot silently replace an approved renewal.
-func (p *Payments) saveDecision(c contract, t Terms) error {
+func (p *Payments) saveDecision(c contract, t Terms, allowPrepaid bool) error {
 	return p.app.RunInTransaction(func(tx core.App) error {
 		var count int
-		if err := tx.DB().NewQuery("SELECT count(*) FROM billing_orders WHERE subject={:s} AND state IN ('creating','open','review','debt')").Bind(dbx.Params{"s": c.Subject}).Row(&count); err != nil || count != 0 {
+		if err := tx.DB().NewQuery(`SELECT count(*) FROM billing_orders WHERE subject={:s} AND
+  (state IN ('creating','open','review') OR (state='debt' AND {:allow}=0))`).Bind(dbx.Params{"s": c.Subject, "allow": allowPrepaid}).Row(&count); err != nil || count != 0 {
 			return ErrConflict
+		}
+		if allowPrepaid {
+			check := c
+			if prepaid, err := prepaidWindow(tx, &check, p.now().Unix()); err != nil || !prepaid {
+				return ErrConflict
+			}
 		}
 		return advance(tx, c, t)
 	})

@@ -92,10 +92,17 @@ test.describe('bookmarks', () => {
     await page.goto('/account/bookmarks');
     await expect(page.getByText('Bookmark bravo sentence two')).toBeVisible();
 
+    // A slow history fetch can outlast the old 900 ms jump timeout.
+    await page.route('**/api/v1/conversations/*/messages?*', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1250));
+      await route.continue();
+    });
     // Jump navigates back and scrolls the bookmarked message into view.
     await page.getByRole('button', { name: /^jump$/i }).click();
     await expect(page).toHaveURL(/\/c\//);
     await expect(messageText(page, 'Bookmark bravo sentence two')).toBeInViewport();
+
+    await expect(page).not.toHaveURL(/[?&]m=/);
 
     // Remove it and confirm it's gone.
     await page.goto('/account/bookmarks');

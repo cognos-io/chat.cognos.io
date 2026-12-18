@@ -121,6 +121,8 @@ export interface BusinessPilot {
   renewal_seats: number;
 }
 export interface PaymentHistory {
+  failed?: boolean;
+  prepaid_only?: boolean;
   pilot?: BusinessPilot;
   plan?: string;
   cap_cents?: number | null;

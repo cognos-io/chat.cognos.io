@@ -2,6 +2,15 @@
   @let key = 'billing.payments.';
   @let h = history();
   @if (manage()) {
+    @if (h?.failed && !h?.review_required && !h?.pending) {
+      <p #outcome role="status" tabindex="-1">{{ t(key + 'failed') }}</p>
+      @if (!orgId() && !h?.collection_paused && !h?.outstanding) {
+        <a routerLink="/pricing">{{ t(key + 'tryAgain') }}</a>
+      }
+    }
+    @if (h?.prepaid_only) {
+      <p role="status">{{ t(key + 'prepaidOnly') }}</p>
+    }
     @if (h?.collection_paused) {
       <p role="status">{{ t(key + 'paused') }}</p>
     }
@@ -126,21 +135,21 @@
     ) {
       <p>
         {{ t(key + (h?.cancelled ? 'ends' : 'renew')) }}
-        {{ (h?.renewal ?? 0) * 1000 | date: 'mediumDate' }} · {{ t(key + 'reset') }}
-        {{ (h?.reset ?? 0) * 1000 | date: 'mediumDate' }}
+        {{ billingDate((h?.renewal ?? 0) * 1000) }} · {{ t(key + 'reset') }}
+        {{ billingDate((h?.reset ?? 0) * 1000) }}
       </p>
       <cog-button
         [disabled]="
           busy() ||
           !!h?.pending ||
-          !!h?.outstanding ||
+          (!!h?.outstanding && (!h?.prepaid_only || !!h?.cancelled)) ||
           (!!h?.cancelled && !!h?.collection_paused)
         "
         (click)="act(h?.cancelled ? 'resume' : 'cancel')"
         >{{ t(key + (h?.cancelled ? 'resume' : 'cancel')) }}</cog-button
       >
     }
-    @if (h && h.reset && h.plan) {
+    @if (h && h.reset && h.plan && !h.prepaid_only) {
       <form
         (submit)="
           $event.preventDefault();
@@ -186,7 +195,7 @@
         }
       </form>
       @if (!orgId() && h.plan === 'pro' && h.eligible && !h.cancelled) {
-        @let date = h.renewal * 1000 | date: 'mediumDate' : 'UTC';
+        @let date = billingDate(h.renewal * 1000);
         @let frozen = busy() || h.pending || !!h.outstanding || !!h.review_required;
         @if (h.downgrade) {
           <p role="status">{{ t(key + 'planned', { date }) }}</p>
