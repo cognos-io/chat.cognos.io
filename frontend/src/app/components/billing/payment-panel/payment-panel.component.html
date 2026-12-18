@@ -7,6 +7,15 @@
       @if (!orgId() && !h?.collection_paused && !h?.outstanding) {
         <a routerLink="/pricing">{{ t(key + 'tryAgain') }}</a>
       }
+    } @else if (
+      paymentReturned() && h && !h.pending && !h.review_required && !h.outstanding
+    ) {
+      <cog-callout tone="success" icon="circle-check">
+        <p #outcome role="status" tabindex="-1">{{ t(key + 'confirmed') }}</p>
+        <cog-button appearance="primary" routerLink="/">
+          {{ t(key + 'backToChat') }}
+        </cog-button>
+      </cog-callout>
     }
     @if (h?.prepaid_only) {
       <p role="status">{{ t(key + 'prepaidOnly') }}</p>

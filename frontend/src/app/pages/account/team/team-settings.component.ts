@@ -121,7 +121,12 @@ function parseAdminTab(value: string | null): AdminTab {
           "
         >
           @if (checkoutEnabled()) {
-            <app-payment-panel plan="business" [orgId]="created.id" [manage]="true" />
+            <app-payment-panel
+              plan="business"
+              [orgId]="created.id"
+              [manage]="true"
+              (historyRefreshed)="onCreatedOrgBillingRefreshed(created.id)"
+            />
           } @else {
             <cog-callout tone="info" icon="info">
               {{ t('team.create.checkoutNote') }}
@@ -392,6 +397,23 @@ export class TeamSettingsComponent {
     if (orgId && this.adminOrgs().some((org) => org.id === orgId)) {
       this._selectedOrgId.set(orgId);
     }
+  }
+
+  protected onCreatedOrgBillingRefreshed(orgId: string): void {
+    this._api
+      .getOrgBilling(orgId)
+      .pipe(takeUntilDestroyed(this._destroyRef))
+      .subscribe({
+        next: (b) => {
+          if (b.plan_type === 'business') {
+            this.createdOrg.set(null);
+            this._selectedOrgId.set(orgId);
+            this.tab.set('billing');
+            this.load();
+          }
+        },
+        error: () => undefined,
+      });
   }
 
   protected onRenamed(record: OrganisationRecord): void {

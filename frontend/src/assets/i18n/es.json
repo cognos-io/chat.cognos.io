@@ -358,6 +358,8 @@
       "tax": "Impuesto",
       "consent": "Autorizo los pagos periódicos con tarjeta por mi plan y el uso adicional mensual, incluidos los importes aplazados hasta la renovación o el fin del plan y los impuestos aplicables.",
       "pending": "Pendiente de confirmación del pago.",
+      "confirmed": "Pago confirmado. Tu plan está activo.",
+      "backToChat": "Volver al chat",
       "docs": "Estamos preparando tu factura o abono.",
       "retry": "Pagar saldo pendiente",
       "repair": "Cambiar tarjeta",

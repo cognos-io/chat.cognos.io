@@ -358,6 +358,8 @@
       "tax": "Imposto",
       "consent": "Autorizo pagamentos recorrentes por cartão pelo meu plano e pela utilização adicional mensal, incluindo os montantes adiados até à renovação ou ao fim do plano e os impostos aplicáveis.",
       "pending": "A aguardar confirmação de pagamento.",
+      "confirmed": "Pagamento confirmado. O teu plano está ativo.",
+      "backToChat": "Voltar ao chat",
       "docs": "A preparar a tua fatura ou nota de crédito.",
       "retry": "Pagar saldo em dívida",
       "repair": "Alterar cartão",

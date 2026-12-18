@@ -358,6 +358,8 @@
       "tax": "Imposta",
       "consent": "Autorizzo i pagamenti ricorrenti con carta per il piano e l’utilizzo extra mensile, inclusi gli importi rinviati al rinnovo o alla fine del piano e le imposte applicabili.",
       "pending": "In attesa di conferma del pagamento.",
+      "confirmed": "Pagamento confermato. Il tuo piano è attivo.",
+      "backToChat": "Torna alla chat",
       "docs": "Preparazione della fattura o della nota di credito.",
       "retry": "Paga il saldo dovuto",
       "repair": "Cambia carta",

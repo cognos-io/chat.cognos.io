@@ -12,14 +12,14 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { Observable, Subscription, timer } from 'rxjs';
 
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 
-import { CognosButtonComponent } from '@cognos/ui-angular';
+import { CognosButtonComponent, CognosCalloutComponent } from '@cognos/ui-angular';
 
 import { localisedCountries } from '@app/billing/countries';
 import {
@@ -40,7 +40,7 @@ import { PersonaService } from '@app/services/persona.service';
 import { ProjectService } from '@app/services/project.service';
 
 @Component({
-  imports: [TranslocoModule, CognosButtonComponent, RouterLink],
+  imports: [TranslocoModule, CognosButtonComponent, CognosCalloutComponent, RouterLink],
   selector: 'app-payment-panel',
   styleUrl: './payment-panel.component.scss',
   templateUrl: './payment-panel.component.html',
@@ -53,8 +53,12 @@ export class PaymentPanelComponent implements OnChanges {
   readonly interval = input('monthly');
   readonly orgId = input('');
   readonly manage = input(false);
-  protected readonly countries = computed(() =>
-    localisedCountries(this.transloco.getActiveLang()),
+  private readonly activeLang = toSignal(this.transloco.langChanges$, {
+    initialValue: this.transloco.getActiveLang(),
+  });
+  protected readonly countries = computed(() => localisedCountries(this.activeLang()));
+  protected readonly paymentReturned = computed(
+    () => this.route.snapshot.queryParamMap.get('payment') === 'pending',
   );
   protected readonly autocomplete: Record<string, string> = {
     name: 'billing name',

@@ -358,6 +358,8 @@
       "tax": "Taxe",
       "consent": "J’autorise les paiements récurrents par carte pour mon abonnement et les dépassements mensuels, y compris les montants reportés au renouvellement ou à la fin de l’abonnement et les taxes applicables.",
       "pending": "En attente de confirmation du paiement.",
+      "confirmed": "Paiement confirmé. Votre offre est active.",
+      "backToChat": "Retour au chat",
       "docs": "Préparation de votre facture ou de votre note de crédit.",
       "retry": "Payer le solde dû",
       "repair": "Modifier la carte",

@@ -51,17 +51,37 @@
           <p class="spm__plan-desc">
             {{ t(key + '.items.0') }} · {{ t(key + '.items.2') }}
           </p>
-          <span class="spm__price-amount">{{
-            euros((yearly ? offer.annual_cents : offer.monthly_cents) / 100, 0)
-          }}</span>
-          {{ t(key + (yearly ? '.annual' : '.period')) }}
+          <div class="spm__plan-foot">
+            <div>
+              <span class="spm__price-amount">{{
+                euros((yearly ? offer.annual_cents : offer.monthly_cents) / 100, 0)
+              }}</span>
+              <span class="spm__price-per">{{
+                t(key + (yearly ? '.annual' : '.period'))
+              }}</span>
+            </div>
+            @if (!current && (offer.plan === 'business' || checkoutEnabled())) {
+              <cog-button
+                appearance="primary"
+                type="button"
+                (click)="selectPlan(offer.plan)"
+              >
+                {{ t('billing.payments.choose', { plan: t(key + '.title') }) }}
+              </cog-button>
+            }
+          </div>
         </div>
       }
       <p>
         {{ t('billing.pricing.assurances.cap.title') }}
         {{ t('billing.pricing.assurances.cap.body') }}
       </p>
-      <p>{{ t('billing.pricing.rules') }} {{ t('billing.pricing.paused') }}</p>
+      <p>
+        {{ t('billing.pricing.rules') }}
+        @if (!checkoutEnabled()) {
+          {{ t('billing.pricing.paused') }}
+        }
+      </p>
     </div></cog-modal
   ></ng-container
 >

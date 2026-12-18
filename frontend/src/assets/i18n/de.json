@@ -358,6 +358,8 @@
       "tax": "Steuer",
       "consent": "Ich erlaube wiederkehrende Kartenzahlungen für mein Abo und den monatlichen Mehrverbrauch, einschliesslich aufgeschobener Beträge bei Verlängerung oder Vertragsende und anfallender Steuern.",
       "pending": "Zahlungsbestätigung ausstehend.",
+      "confirmed": "Zahlung bestätigt. Dein Tarif ist aktiv.",
+      "backToChat": "Zurück zum Chat",
       "docs": "Deine Rechnung oder Gutschrift wird erstellt.",
       "retry": "Offenen Betrag bezahlen",
       "repair": "Karte ändern",
