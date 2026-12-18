@@ -82,6 +82,11 @@ const euros = (cents: number) => formatter.format(cents / 100);
       </details>
     </div>
 
+    <div class="billing-toggle" role="group" aria-label={t('audience.titleLine1')} data-billing-toggle hidden>
+      <button type="button" data-interval="monthly" aria-pressed="true">{t('audience.offers.personal.period')}</button>
+      <button type="button" data-interval="annual" aria-pressed="false">{t('audience.offers.personal.annual')}</button>
+    </div>
+
     <div class="grid grid--3 section-grid price-grid">
       {offers.map(({ plan, monthly_cents, annual_cents }) => {
         const key = 'audience.offers.' + plan;
@@ -93,10 +98,11 @@ const euros = (cents: number) => formatter.format(cents / 100);
               <div class="price-head"><h3>{t(key + '.title')}</h3></div>
               <p class="price-tagline">{t(key + '.tagline')}</p>
               <div class="price-figure">
-                <span class="price-amt">{euros(monthly_cents)}</span>
-                <span class="price-per">{t(key + '.period')}</span>
+                <span class="price-amt" data-price-monthly={euros(monthly_cents)} data-price-annual={euros(annual_cents)}>{euros(monthly_cents)}</span>
+                <span class="price-per" data-period-monthly={t(key + '.period')} data-period-annual={t(key + '.annual')}>{t(key + '.period')}</span>
               </div>
-              <p class="price-sub"><b>{euros(annual_cents)}</b> {t(key + '.annual')}</p>
+              <p class="price-sub" data-when-interval="monthly"><b>{euros(annual_cents)}</b> {t(key + '.annual')}</p>
+              <p class="price-sub" data-when-interval="annual" hidden><b>{euros(monthly_cents)}</b> {t(key + '.period')}</p>
               <ul class="price-list">
                 {t.raw<string[]>(key + '.items').map((item) => (
                   <li><Icon name="Check" size={18} /><span>{item}</span></li>
@@ -109,6 +115,8 @@ const euros = (cents: number) => formatter.format(cents / 100);
               )}
               <a class:list={['btn btn-lg price-cta', featured ? 'price-cta--featured' : 'btn-outline']}
                 href={signUpUrl(ref, lang) + '&plan=' + plan}
+                data-plan-cta={plan}
+                data-base-href={signUpUrl(ref, lang) + '&plan=' + plan}
                 data-track="cta_click" data-track-location={ref} data-track-target="signup">
                 {plan === 'business' ? pilot.setup : t('audience.cta')}
               </a>
@@ -152,12 +160,66 @@ const euros = (cents: number) => formatter.format(cents / 100);
   .work-value legend { font-weight: var(--cog-fw-semibold); padding: 0; }
   .work-value .usage-estimate { width: 100%; }
   .work-value .roadmap-link { text-decoration: underline; }
+  .billing-toggle {
+    display: inline-flex;
+    gap: var(--cog-space-050);
+    padding: var(--cog-space-050);
+    margin: var(--cog-space-250) auto 0;
+    border-radius: var(--cog-radius-pill);
+    background: var(--cog-surface-sunken);
+    border: var(--cog-border-width) solid var(--line);
+  }
+  .billing-toggle[hidden] { display: none; }
+  .billing-toggle button {
+    border: 0;
+    background: transparent;
+    color: var(--ink-sub);
+    font: inherit;
+    font-size: var(--cog-fs-body-sm);
+    font-weight: var(--cog-fw-semibold);
+    padding: var(--cog-space-075) var(--cog-space-200);
+    border-radius: var(--cog-radius-pill);
+    cursor: pointer;
+  }
+  .billing-toggle button[aria-pressed='true'] {
+    background: var(--cog-surface);
+    color: var(--ink);
+    box-shadow: var(--cog-shadow-raised);
+  }
 </style>
 
 <script>
   import { taskCount } from '@cognos/ui/usage-estimate';
   import { sampleAverage, workExample } from '../lib/work-value';
   import type { Lang } from '../i18n/ui';
+  for (const toggle of document.querySelectorAll<HTMLElement>('[data-billing-toggle]')) {
+    const section = toggle.closest('section');
+    if (!section) continue;
+    toggle.hidden = false;
+    const buttons = toggle.querySelectorAll<HTMLButtonElement>('button[data-interval]');
+    const apply = (interval: 'monthly' | 'annual') => {
+      for (const btn of buttons) {
+        btn.setAttribute('aria-pressed', String(btn.dataset.interval === interval));
+      }
+      for (const el of section.querySelectorAll<HTMLElement>('[data-price-monthly]')) {
+        el.textContent = (interval === 'annual' ? el.dataset.priceAnnual : el.dataset.priceMonthly) ?? '';
+      }
+      for (const el of section.querySelectorAll<HTMLElement>('[data-period-monthly]')) {
+        el.textContent = (interval === 'annual' ? el.dataset.periodAnnual : el.dataset.periodMonthly) ?? '';
+      }
+      for (const el of section.querySelectorAll<HTMLElement>('[data-when-interval]')) {
+        el.hidden = el.dataset.whenInterval !== interval;
+      }
+      const queryInterval = interval === 'annual' ? 'yearly' : 'monthly';
+      for (const cta of section.querySelectorAll<HTMLAnchorElement>('a[data-base-href]')) {
+        cta.href = `${cta.dataset.baseHref}&interval=${queryInterval}`;
+      }
+    };
+    for (const btn of buttons) {
+      btn.addEventListener('click', () => apply(btn.dataset.interval === 'annual' ? 'annual' : 'monthly'));
+    }
+    apply('annual');
+  }
   for (const root of document.querySelectorAll<HTMLElement>('[data-work-value]')) {
     const fields = root.querySelector('fieldset')!;
     const output = root.querySelector<HTMLElement>('[role="status"]')!;

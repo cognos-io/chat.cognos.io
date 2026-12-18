@@ -34,6 +34,7 @@ test('return from hosted checkout waits for verified payment and shows the invoi
 }) => {
   await provisionUnlockedAccount(page);
   await page.goto('/pricing');
+  await page.getByRole('button', { name: 'Monthly', exact: true }).click();
   await page.getByRole('button', { name: 'Choose Personal' }).click();
   for (const [label, value] of Object.entries({
     'Billing name': 'Test buyer',
@@ -99,6 +100,7 @@ test('a declined checkout returns to an accessible retry without a webhook', asy
 }) => {
   await provisionUnlockedAccount(page);
   await page.goto('/pricing');
+  await page.getByRole('button', { name: 'Monthly', exact: true }).click();
   await page.getByRole('button', { name: 'Choose Personal' }).click();
   for (const [label, value] of Object.entries({
     'Billing name': 'Test buyer',
@@ -133,6 +135,7 @@ test('fresh signup reaches checkout without SMTP or an admin session', async ({
   await acknowledgeAccountKey(page);
   await createEncryptedBackup(page);
   await page.goto('/pricing');
+  await page.getByRole('button', { name: 'Monthly', exact: true }).click();
   await page.getByRole('button', { name: 'Choose Personal' }).click();
   await expect(page.getByLabel('Billing name')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Calculate tax' })).toBeVisible();

@@ -313,7 +313,7 @@ export class PricingComponent {
   });
 
   readonly selected = signal('');
-  readonly interval = signal<BillingInterval>('monthly');
+  readonly interval = signal<BillingInterval>('yearly');
   protected readonly offers = OFFERS;
   protected readonly pilotLink = pilotLink;
   protected readonly business = BUSINESS;
@@ -323,12 +323,18 @@ export class PricingComponent {
     if (!this.billing.checkoutEnabled()) return false;
     if (!this.billing.isMetered()) return true;
     const current = this.billing.state();
-    return (
-      current?.planType === 'personal' &&
-      plan === 'pro' &&
-      current.status === 'active' &&
-      current.interval === (this.interval() === 'yearly' ? 'annual' : 'monthly')
-    );
+    if (!current || current.status !== 'active') return false;
+    const targetInterval = this.interval() === 'yearly' ? 'annual' : 'monthly';
+    if (current.interval === targetInterval) {
+      return current.planType === 'personal' && plan === 'pro';
+    }
+    if (current.interval === 'monthly' && targetInterval === 'annual') {
+      return (
+        current.planType === 'personal' ||
+        (current.planType === 'pro' && plan === 'pro')
+      );
+    }
+    return false;
   }
 
   private readonly requestedPlan = this._route.snapshot.queryParamMap.get('plan');

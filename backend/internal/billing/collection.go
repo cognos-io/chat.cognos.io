@@ -274,6 +274,10 @@ func (p *Payments) Reconcile(ctx context.Context, id string) error {
 			if d.Terms.Interval == "annual" {
 				c.Renewal = boundary(c.Anchor, 12)
 			}
+		case "upgrade":
+			if d.Renewal > 0 {
+				c.Renewal = d.Renewal
+			}
 		case "cycle", "recovery":
 			c.Due = d.Next
 			c.Renewal = d.Renewal

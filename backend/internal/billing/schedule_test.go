@@ -103,3 +103,13 @@ func TestInvoicePeriods(t *testing.T) {
 		}
 	}
 }
+
+func TestMonthlyToAnnualAnchorPreservesMonthlyDue(t *testing.T) {
+	anchor := time.Date(2027, 1, 31, 9, 30, 0, 0, time.UTC).Unix()
+	due := boundary(anchor, 1)
+	newRenewal := previousBoundary(anchor, due, -11)
+	want := boundary(anchor, 12)
+	if newRenewal != want {
+		t.Fatalf("newRenewal = %d, want %d", newRenewal, want)
+	}
+}

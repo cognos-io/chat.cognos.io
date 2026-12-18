@@ -379,7 +379,7 @@
               @if (!h?.reset || h?.interval === 'monthly') {
                 <option value="monthly">{{ t('billing.pricing.monthly') }}</option>
               }
-              @if (!pilotSelected() && (!h?.reset || h?.interval === 'annual')) {
+              @if (!pilotSelected()) {
                 <option value="annual">{{ t('billing.pricing.yearly') }}</option>
               }
             </select></label

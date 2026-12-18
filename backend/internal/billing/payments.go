@@ -296,39 +296,56 @@ func (p *Payments) Quote(ctx context.Context, subject string, in Purchase) (Prev
 	d := StatementData{Terms: t}
 	if c.Due > 0 {
 		var prev Terms
-		if json.Unmarshal([]byte(c.Terms), &prev) != nil || c.Cancel != 0 || prev.Interval != t.Interval || c.Due <= p.now().Unix() {
+		now := p.now().Unix()
+		if json.Unmarshal([]byte(c.Terms), &prev) != nil || c.Cancel != 0 || c.Due <= now {
+			return Preview{}, ErrConflict
+		}
+		intervalSwitch := prev.Interval == "monthly" && t.Interval == "annual"
+		if prev.Interval != t.Interval && !intervalSwitch {
 			return Preview{}, ErrConflict
 		}
 		if prev.Pilot != nil {
-			if in.Seats > 3 || prev.Pilot.Renewal != nil {
+			if intervalSwitch || in.Seats > 3 || prev.Pilot.Renewal != nil {
 				return Preview{}, ErrConflict
 			}
 			t.Pilot = prev.Pilot
 			d.Terms = t
 		}
-		if prev.fee() >= t.fee() {
+		if intervalSwitch {
+			if (prev.Plan == PlanTypePro && t.Plan == PlanTypePersonal) || t.Seats < prev.Seats {
+				return Preview{}, ErrConflict
+			}
+		} else if prev.fee() >= t.fee() {
 			return Preview{}, ErrConflict
 		}
 		kind = "upgrade"
-		now := p.now().Unix()
 		d.From = now
 		start := previousBoundary(c.Anchor, c.Due, 1)
-		length := 1
-		if prev.Interval == "annual" {
-			length = 12
+		if intervalSwitch {
+			// Preserve the monthly usage anchor (c.Due) and credit the paid
+			// month against the new annual term starting at `start`.
+			newRenewal := previousBoundary(c.Anchor, c.Due, -11)
+			d.line("upgrade", t.fee()-prev.fee())
+			d.Next = c.Due
+			d.Renewal = newRenewal
+		} else {
+			length := 1
+			if prev.Interval == "annual" {
+				length = 12
+			}
+			termStart := previousBoundary(c.Anchor, c.Renewal, length)
+			d.line("upgrade", prorate(t.fee()-prev.fee(), c.Renewal-now, c.Renewal-termStart))
+			d.Next = c.Due
+			d.Renewal = c.Renewal
 		}
-		termStart := previousBoundary(c.Anchor, c.Renewal, length)
-		d.line("upgrade", prorate(t.fee()-prev.fee(), c.Renewal-now, c.Renewal-termStart))
 		allowance, err := p.monthAllowance(subject, c.Due, prev.allowance())
 		if err != nil {
 			return Preview{}, err
 		}
-		if d.Net == 0 {
+		if d.Net <= 0 {
 			return Preview{}, ErrConflict
 		}
 		d.Allowance = allowance + prorate(t.allowance()-prev.allowance(), c.Due-now, c.Due-start)
-		d.Next = c.Due
-		d.Renewal = c.Renewal
 	} else {
 		d.line(string(t.Plan)+"_"+t.Interval, t.fee())
 	}
