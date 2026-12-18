@@ -252,11 +252,25 @@ for (const locale of locales) {
   const catalogue = JSON.parse(
     await readFile(new URL(`${locale}.json`, localeDirectory), 'utf8'),
   );
-  for (const page of [catalogue.pages.privacy, catalogue.docs.pages['managing-your-subscription']]) {
+  for (const page of [
+    catalogue.pages.privacy,
+    catalogue.pages.subprocessors,
+    catalogue.docs.pages['managing-your-subscription'],
+  ]) {
     const text = JSON.stringify(page);
-    if (/paddle/i.test(text) || !text.includes('GoodVat') || !text.includes('Mollie')) {
+    if (/paddle|\bghost\b/i.test(text) || !text.includes('GoodVat') || !text.includes('Mollie')) {
       throw new Error(locale + ' billing providers missing or obsolete');
     }
+  }
+  const enVendors = englishCatalogue.pages.privacy.sections[15].blocks[2].ul.length;
+  const localVendors = catalogue.pages.privacy.sections[15].blocks[2].ul.length;
+  if (localVendors !== enVendors) {
+    throw new Error(`${locale}: privacy vendor list length ${localVendors} != en ${enVendors}`);
+  }
+  const enCookies = englishCatalogue.pages.privacy.sections[17].blocks.length;
+  const localCookies = catalogue.pages.privacy.sections[17].blocks.length;
+  if (localCookies !== enCookies) {
+    throw new Error(`${locale}: privacy cookie blocks length ${localCookies} != en ${enCookies}`);
   }
   for (const page of translatedLegalBodies) {
     for (const field of legalBodyFields) {

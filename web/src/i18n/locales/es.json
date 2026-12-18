@@ -308,7 +308,7 @@
       "title": "Política de privacidad",
       "lead": "Cómo tratamos tu información - en lenguaje claro y con la privacidad por delante.",
       "effectiveLabel": "Última actualización",
-      "effectiveDate": "10 de julio de 2026",
+      "effectiveDate": "18 de diciembre de 2026",
       "facts": [
         {
           "label": "Responsable del tratamiento",
@@ -456,7 +456,7 @@
           "heading": "Datos de facturación",
           "blocks": [
             {
-              "p": "La contratación de planes de pago aún no está disponible."
+              "p": "Los planes de pago se facturan en EUR. Climacrux GmbH es el vendedor."
             },
             {
               "p": "Cognos no guarda los datos completos de la tarjeta. Mollie procesa los pagos con tarjeta. GoodVat recibe tu nombre y dirección de facturación, tu identificación fiscal si la indicas y los importes para calcular impuestos y emitir facturas y abonos. Cuando está disponible, también comunicamos a GoodVat el país de emisión de tu tarjeta como justificante fiscal."
@@ -710,11 +710,10 @@
                 "Mollie para los pagos y GoodVat para los impuestos y las facturas",
                 "Infomaniak, para la infraestructura de IA en Suiza",
                 "Requesty, para los servicios de pasarela de IA",
-                "Ghost, para la infraestructura del sitio web comercial",
                 "GitHub, para la infraestructura de desarrollo",
                 "Google, para el inicio de sesión opcional con Google (solo para la autenticación)",
                 "Grafana Alloy o herramientas similares, para la supervisión de los servidores",
-                "Plausible, si se implanta, para el análisis de uso sin cookies"
+                "Plausible para analítica agregada sin cookies (respeta DNT y GPC)"
               ]
             },
             {
@@ -754,7 +753,7 @@
               "p": "Mollie puede usar sus propias cookies o mecanismos de almacenamiento durante el proceso de compra."
             },
             {
-              "p": "Si activamos el análisis de uso de Plausible, nuestra intención es que funcione sin cookies."
+              "p": "La analítica de Plausible funciona sin cookies y se omite si tu navegador envía Do Not Track (DNT) o Global Privacy Control (GPC)."
             },
             {
               "p": "Actualmente no usamos Google Analytics, PostHog, Meta Pixel, LinkedIn Ads, Sentry ni cookies publicitarias."
@@ -927,7 +926,8 @@
       "title": "Términos del servicio",
       "lead": "El acuerdo entre tú y Cognos cuando usas el servicio.",
       "effectiveLabel": "En vigor desde",
-      "effectiveDate": "2 de julio de 2026"
+      "effectiveDate": "2 de julio de 2026",
+      "englishOnly": "Estos Términos de uso se proporcionan en inglés."
     },
     "refund": {
       "metaTitle": "Política de reembolso - Cognos",
@@ -936,7 +936,7 @@
       "title": "Política de reembolso",
       "lead": "Cancela cuando quieras. Solicita un reembolso en los 14 días siguientes a un pago y te lo devolvemos íntegro.",
       "effectiveLabel": "En vigor desde",
-      "effectiveDate": "28 de julio de 2026",
+      "effectiveDate": "18 de diciembre de 2026",
       "facts": [
         {
           "label": "Proveedor",
@@ -956,7 +956,7 @@
           "p": "Cognos es una aplicación de chat con IA cifrada proporcionada por <b>Climacrux GmbH</b>, St. Niklausenstrasse 96, 6047 Kastanienbaum, Suiza."
         },
         {
-          "p": "Las compras aún no están disponibles."
+          "p": "Puedes cancelar en cualquier momento y solicitar un reembolso completo en un plazo de 14 días desde un pago."
         },
         {
           "p": "Esta política explica cómo cancelar y cómo solicitar un reembolso. Si algo no está claro, escríbenos a <a href=\"mailto:support@cognos.io\">support@cognos.io</a>."
@@ -1044,7 +1044,7 @@
       "title": "Subencargados",
       "lead": "La breve lista de proveedores de confianza detrás de Cognos - qué hace cada uno, qué puede tratar y dónde.",
       "effectiveLabel": "Última actualización",
-      "effectiveDate": "10 de julio de 2026",
+      "effectiveDate": "18 de diciembre de 2026",
       "facts": [
         {
           "label": "Responsable",
@@ -1125,6 +1125,20 @@
                     "Solo los correos que enviamos"
                   ],
                   [
+                    "Mollie",
+                    "Procesamiento de pagos",
+                    "Estado del pago, referencias de mandato y datos de facturación",
+                    "Países Bajos / UE",
+                    "No - solo datos de facturación"
+                  ],
+                  [
+                    "GoodVat",
+                    "Cálculo de impuestos y facturación",
+                    "Dirección de facturación, NIF, impuestos, facturas y notas de abono",
+                    "UE",
+                    "No - solo datos de facturación"
+                  ],
+                  [
                     "Infomaniak",
                     "Modelos de IA suizos",
                     "Tu mensaje y su respuesta, mientras la IA trabaja",
@@ -1147,7 +1161,7 @@
                   ],
                   [
                     "Plausible",
-                    "Analítica del sitio, si está activada",
+                    "Analítica web sin cookies (respeta DNT y GPC)",
                     "Uso agregado y anónimo",
                     "UE",
                     "No"
@@ -3731,7 +3745,7 @@
             "heading": "Elige un plan",
             "blocks": [
               {
-                "p": "<a href=\"https://app.cognos.io/pricing\">Comparar planes</a>. Las compras aún no están disponibles."
+                "p": "<a href=\"https://app.cognos.io/pricing\">Comparar planes</a>. El pago se realiza en EUR a través de Mollie, con cálculo de impuestos y facturación por GoodVat."
               },
               {
                 "note": {
@@ -3812,7 +3826,7 @@
             "heading": "Cambiar o cancelar",
             "blocks": [
               {
-                "p": "<a href=\"https://app.cognos.io/pricing\">Comparar planes</a>. Las compras aún no están disponibles. Comprueba el total en EUR con impuestos antes de continuar a Mollie. Tu banco puede cobrar por el cambio de moneda. Al volver, espera la confirmación. Puedes retomar un pago interrumpido desde la sección de facturación."
+                "p": "<a href=\"https://app.cognos.io/pricing\">Comparar planes</a>. El pago se realiza en EUR a través de Mollie, con cálculo de impuestos y facturación por GoodVat. Comprueba el total en EUR con impuestos antes de continuar a Mollie. Tu banco puede cobrar por el cambio de moneda. Al volver, espera la confirmación. Puedes retomar un pago interrumpido desde la sección de facturación."
               }
             ]
           },

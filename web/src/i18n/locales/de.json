@@ -308,7 +308,7 @@
       "title": "Datenschutzerklärung",
       "lead": "Wie wir mit deinen Daten umgehen - verständlich und mit Privatsphäre zuerst.",
       "effectiveLabel": "Zuletzt aktualisiert",
-      "effectiveDate": "10. Juli 2026",
+      "effectiveDate": "18. Dezember 2026",
       "facts": [
         {
           "label": "Verantwortliche",
@@ -456,7 +456,7 @@
           "heading": "Abrechnungsdaten",
           "blocks": [
             {
-              "p": "Der kostenpflichtige Kauf ist noch nicht möglich."
+              "p": "Bezahlte Tarife werden in EUR abgerechnet. Verkäuferin ist die Climacrux GmbH."
             },
             {
               "p": "Cognos speichert keine vollständigen Kartendaten. Mollie verarbeitet Kartenzahlungen. GoodVat erhält deinen Rechnungsnamen, deine Adresse, eine allfällige Steuernummer und die Beträge, um Steuern zu berechnen und Rechnungen und Gutschriften auszustellen. Wenn bekannt, übermitteln wir GoodVat auch das Ausgabeland deiner Karte als Steuernachweis."
@@ -710,11 +710,10 @@
                 "Mollie für Zahlungen und GoodVat für Steuern und Rechnungen",
                 "Infomaniak für die KI-Infrastruktur in der Schweiz",
                 "Requesty für die Vermittlung von KI-Anfragen",
-                "Ghost für die Infrastruktur der Marketing-Website",
                 "GitHub für die Entwicklungsinfrastruktur",
                 "Google für die optionale Anmeldung mit Google (nur zur Authentifizierung)",
                 "Grafana Alloy oder ähnliche Werkzeuge zur Serverüberwachung",
-                "Plausible für Analysen ohne Cookies, sofern wir den Dienst einführen"
+                "Plausible für aggregierte Analysen ohne Cookies (respektiert DNT und GPC)"
               ]
             },
             {
@@ -754,7 +753,7 @@
               "p": "Mollie kann beim Kauf eigene Cookies oder Speichertechnologien einsetzen."
             },
             {
-              "p": "Falls wir die Nutzungsanalyse mit Plausible aktivieren, soll sie ohne Cookies auskommen."
+              "p": "Die Analyse mit Plausible funktioniert ohne Cookies und wird übersprungen, wenn dein Browser Do Not Track (DNT) oder Global Privacy Control (GPC) sendet."
             },
             {
               "p": "Derzeit verwenden wir weder Google Analytics noch PostHog, Meta Pixel, LinkedIn Ads, Sentry oder Werbe-Cookies."
@@ -927,7 +926,8 @@
       "title": "Nutzungsbedingungen",
       "lead": "Die Vereinbarung zwischen dir und Cognos, wenn du den Dienst nutzt.",
       "effectiveLabel": "Gültig ab",
-      "effectiveDate": "2. Juli 2026"
+      "effectiveDate": "2. Juli 2026",
+      "englishOnly": "Diese Nutzungsbedingungen gelten auf Englisch."
     },
     "refund": {
       "metaTitle": "Rückerstattungsrichtlinie - Cognos",
@@ -936,7 +936,7 @@
       "title": "Rückerstattungsrichtlinie",
       "lead": "Kündige jederzeit. Beantrage innerhalb von 14 Tagen nach einer Zahlung eine Rückerstattung - wir erstatten sie vollständig.",
       "effectiveLabel": "Gültig ab",
-      "effectiveDate": "28. Juli 2026",
+      "effectiveDate": "18. Dezember 2026",
       "facts": [
         {
           "label": "Anbieter",
@@ -956,7 +956,7 @@
           "p": "Cognos ist eine verschlüsselte KI-Chat-App von <b>Climacrux GmbH</b>, St. Niklausenstrasse 96, 6047 Kastanienbaum, Schweiz."
         },
         {
-          "p": "Der kostenpflichtige Kauf ist noch nicht möglich."
+          "p": "Du kannst jederzeit kündigen und innerhalb von 14 Tagen nach einer Zahlung eine volle Rückerstattung anfragen."
         },
         {
           "p": "Diese Richtlinie erklärt, wie du kündigst und wie du eine Rückerstattung beantragst. Wenn etwas unklar ist, schreib an <a href=\"mailto:support@cognos.io\">support@cognos.io</a>."
@@ -1044,7 +1044,7 @@
       "title": "Unterauftragsverarbeiter",
       "lead": "Die kurze Liste vertrauenswürdiger Anbieter hinter Cognos - was jeder tut, was er verarbeiten kann und wo.",
       "effectiveLabel": "Zuletzt aktualisiert",
-      "effectiveDate": "10. Juli 2026",
+      "effectiveDate": "18. Dezember 2026",
       "facts": [
         {
           "label": "Verantwortlicher",
@@ -1119,6 +1119,20 @@
                     "Nur die E-Mails, die wir senden"
                   ],
                   [
+                    "Mollie",
+                    "Zahlungsabwicklung",
+                    "Zahlungsstatus, Mandatsreferenzen und Rechnungsdaten",
+                    "Niederlande / EU",
+                    "Nein - nur Abrechnungsdaten"
+                  ],
+                  [
+                    "GoodVat",
+                    "Steuerberechnung und Rechnungen",
+                    "Rechnungsadresse, MWST-Nummer, Steuerbetrag, Rechnungs- und Gutschriftsdaten",
+                    "EU",
+                    "Nein - nur Abrechnungsdaten"
+                  ],
+                  [
                     "Infomaniak",
                     "Schweizer KI-Modelle",
                     "Deine Nachricht und ihre Antwort, während die KI arbeitet",
@@ -1141,7 +1155,7 @@
                   ],
                   [
                     "Plausible",
-                    "Website-Analyse, falls aktiviert",
+                    "Website-Analyse ohne Cookies (respektiert DNT und GPC)",
                     "Aggregierte, anonyme Nutzung",
                     "EU",
                     "Nein"

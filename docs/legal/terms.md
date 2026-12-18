@@ -230,8 +230,8 @@ Prices, plan features, usage limits, fair-use thresholds, supported models, and 
 shown in the app, at checkout, or in an applicable order form. We avoid listing exact prices in
 these Terms because plans may change.
 
-Climacrux GmbH is the seller. We plan to use Mollie for card payments and GoodVat for tax and
-invoices.
+Climacrux GmbH is the seller. Mollie processes card payments and GoodVat handles tax calculation
+and invoicing.
 
 Paid subscriptions renew automatically unless cancelled before renewal. You can cancel anytime,
 usually effective at the end of the current billing period unless the checkout page or applicable

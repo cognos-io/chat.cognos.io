@@ -308,7 +308,7 @@
       "title": "Politique de confidentialité",
       "lead": "Comment nous traitons vos informations - en langage clair, la confidentialité d'abord.",
       "effectiveLabel": "Dernière mise à jour",
-      "effectiveDate": "10 juillet 2026",
+      "effectiveDate": "18 décembre 2026",
       "facts": [
         {
           "label": "Responsable du traitement",
@@ -456,7 +456,7 @@
           "heading": "Données de facturation",
           "blocks": [
             {
-              "p": "Le paiement des abonnements n’est pas encore ouvert."
+              "p": "Les offres payantes sont facturées en EUR. Climacrux GmbH est le vendeur."
             },
             {
               "p": "Cognos ne conserve pas les coordonnées complètes de votre carte. Mollie traite les paiements par carte. GoodVat reçoit votre nom et votre adresse de facturation, votre numéro fiscal éventuel et les montants facturés pour calculer les taxes et établir les factures et les avoirs. Si cette information est disponible, nous transmettons aussi à GoodVat le pays d’émission de votre carte comme justificatif fiscal."
@@ -710,11 +710,10 @@
                 "Mollie pour les paiements et GoodVat pour les taxes et les factures",
                 "Infomaniak pour l’infrastructure d’IA en Suisse",
                 "Requesty pour les services de passerelle vers les modèles d’IA",
-                "Ghost pour l’infrastructure du site de présentation de Cognos",
                 "GitHub pour l’infrastructure de développement",
                 "Google pour la connexion facultative avec Google (authentification uniquement)",
                 "Grafana Alloy ou des outils apparentés pour la surveillance des serveurs",
-                "Plausible, si nous le déployons, pour les analyses sans cookies"
+                "Plausible pour des statistiques agrégées sans cookies (respecte DNT et GPC)"
               ]
             },
             {
@@ -754,7 +753,7 @@
               "p": "Mollie peut utiliser ses propres cookies ou moyens de stockage lors du paiement."
             },
             {
-              "p": "Si nous activons les analyses de Plausible, nous prévoyons qu’elles fonctionnent sans cookies."
+              "p": "L’analyse Plausible fonctionne sans cookies et n’est pas chargée si votre navigateur envoie Do Not Track (DNT) ou Global Privacy Control (GPC)."
             },
             {
               "p": "Actuellement, nous n’utilisons ni Google Analytics, ni PostHog, ni Meta Pixel, ni LinkedIn Ads, ni Sentry, ni cookies publicitaires."
@@ -927,7 +926,8 @@
       "title": "Conditions d'utilisation",
       "lead": "L'accord entre vous et Cognos lorsque vous utilisez le service.",
       "effectiveLabel": "En vigueur depuis",
-      "effectiveDate": "2 juillet 2026"
+      "effectiveDate": "2 juillet 2026",
+      "englishOnly": "Ces conditions d’utilisation sont fournies en anglais."
     },
     "refund": {
       "metaTitle": "Politique de remboursement - Cognos",
@@ -936,7 +936,7 @@
       "title": "Politique de remboursement",
       "lead": "Résiliez à tout moment. Demandez un remboursement dans les 14 jours suivant un paiement et nous vous remboursons intégralement.",
       "effectiveLabel": "En vigueur depuis",
-      "effectiveDate": "28 juillet 2026",
+      "effectiveDate": "18 décembre 2026",
       "facts": [
         {
           "label": "Fournisseur",
@@ -956,7 +956,7 @@
           "p": "Cognos est une application de chat IA chiffrée fournie par <b>Climacrux GmbH</b>, St. Niklausenstrasse 96, 6047 Kastanienbaum, Suisse."
         },
         {
-          "p": "Les achats ne sont pas encore ouverts."
+          "p": "Vous pouvez résilier à tout moment et demander un remboursement intégral dans les 14 jours suivant un paiement."
         },
         {
           "p": "Cette politique explique comment résilier et comment demander un remboursement. Si quelque chose n'est pas clair, écrivez à <a href=\"mailto:support@cognos.io\">support@cognos.io</a>."
@@ -1044,7 +1044,7 @@
       "title": "Sous-traitants",
       "lead": "La courte liste des prestataires de confiance derrière Cognos - ce que fait chacun, ce qu’il peut traiter et où.",
       "effectiveLabel": "Dernière mise à jour",
-      "effectiveDate": "10 juillet 2026",
+      "effectiveDate": "18 décembre 2026",
       "facts": [
         {
           "label": "Responsable",
@@ -1119,6 +1119,20 @@
                     "Uniquement les e-mails que nous envoyons"
                   ],
                   [
+                    "Mollie",
+                    "Traitement des paiements",
+                    "Statut du paiement, références de mandat et coordonnées de facturation",
+                    "Pays-Bas / UE",
+                    "Non - données de facturation uniquement"
+                  ],
+                  [
+                    "GoodVat",
+                    "Calcul des taxes et facturation",
+                    "Adresse de facturation, numéro de TVA, montant de taxe, factures et avoirs",
+                    "UE",
+                    "Non - données de facturation uniquement"
+                  ],
+                  [
                     "Infomaniak",
                     "Modèles d’IA suisses",
                     "Votre message et sa réponse, pendant que l’IA travaille",
@@ -1141,7 +1155,7 @@
                   ],
                   [
                     "Plausible",
-                    "Analyse du site, si activée",
+                    "Analyse d’audience sans cookies (respecte DNT et GPC)",
                     "Usage agrégé et anonyme",
                     "UE",
                     "Non"

@@ -307,7 +307,7 @@
       "title": "Privacy Policy",
       "lead": "How we handle your information - in plain language, privacy first.",
       "effectiveLabel": "Last updated",
-      "effectiveDate": "10 July 2026",
+      "effectiveDate": "18 December 2026",
       "facts": [
         {
           "label": "Controller",
@@ -367,7 +367,7 @@
               "p": "Email: <a href=\"mailto:support@cognos.io\">support@cognos.io</a>"
             },
             {
-              "p": "We have not appointed a Data Protection Officer. We have not confirmed an EU or UK representative. This section may be updated after legal review."
+              "p": "We have not appointed a Data Protection Officer or an EU/UK representative. Contact support@cognos.io with privacy questions."
             }
           ]
         },
@@ -375,7 +375,7 @@
           "heading": "Who can use Cognos?",
           "blocks": [
             {
-              "p": "Cognos is intended for users aged <b>16 or older</b>, unless a different age applies under local law or after legal review."
+              "p": "Cognos is intended for users aged <b>16 or older</b>, unless a higher age applies under local law."
             },
             {
               "p": "Cognos is available worldwide, with a primary focus on Switzerland, the UK, Germany, France, Spain, Portugal, and Italy."
@@ -455,7 +455,7 @@
           "heading": "Billing data",
           "blocks": [
             {
-              "p": "Paid checkout is not open yet."
+              "p": "Paid plans are billed in EUR. Climacrux GmbH is the seller."
             },
             {
               "p": "Cognos does not store full card details. Mollie processes card payments. GoodVat receives your billing name, address, any tax ID and the amounts charged to calculate tax and issue invoices and credit notes. When available, we also send GoodVat the country where your card was issued as evidence for tax purposes."
@@ -706,13 +706,13 @@
                 "Bunny.net, for CDN/DNS",
                 "BorgBase, for backups",
                 "Scaleway, for transactional email",
+                "Mollie for payments and GoodVat for tax and invoices",
                 "Infomaniak, for Swiss AI infrastructure",
                 "Requesty, for AI gateway services",
-                "Ghost, for marketing site infrastructure",
                 "GitHub, for development infrastructure",
                 "Google, for optional Google sign-in (authentication only)",
                 "Grafana Alloy or related tooling, for server monitoring",
-                "Plausible, if launched, for cookieless analytics"
+                "Plausible, for cookieless aggregate analytics (respects DNT and GPC)"
               ]
             },
             {
@@ -749,7 +749,10 @@
               ]
             },
             {
-              "p": "If Plausible analytics is enabled, it is intended to be cookieless."
+              "p": "Mollie may use its own cookies or storage during checkout."
+            },
+            {
+              "p": "Plausible analytics runs without cookies and is skipped when your browser sends Do Not Track (DNT) or Global Privacy Control (GPC)."
             },
             {
               "p": "We do not currently use Google Analytics, PostHog, Meta Pixel, LinkedIn Ads, Sentry, or advertising cookies."
@@ -922,7 +925,7 @@
       "title": "Terms of Use",
       "lead": "The agreement between you and Cognos when you use the service.",
       "effectiveLabel": "Effective",
-      "effectiveDate": "2 July 2026",
+      "effectiveDate": "18 December 2026",
       "facts": [
         {
           "label": "Provider",
@@ -1210,7 +1213,7 @@
               "p": "Prices, plan features, usage limits, fair-use thresholds, supported models, and billing terms are shown in the app, at checkout, or in an applicable order form. We avoid listing exact prices in these Terms because plans may change."
             },
             {
-              "p": "Paid checkout is not open yet."
+              "p": "Climacrux GmbH is the seller. Mollie processes card payments and GoodVat handles tax calculation and invoicing."
             },
             {
               "p": "Paid subscriptions renew automatically unless cancelled before renewal. You can cancel anytime, usually effective at the end of the current billing period unless the checkout page or applicable plan terms say otherwise."
@@ -1453,7 +1456,8 @@
             }
           ]
         }
-      ]
+      ],
+      "englishOnly": "These Terms are provided in English."
     },
     "refund": {
       "metaTitle": "Refund Policy - Cognos",
@@ -1462,7 +1466,7 @@
       "title": "Refund Policy",
       "lead": "Cancel anytime. Ask for a refund within 14 days of a payment and we refund it in full.",
       "effectiveLabel": "Effective",
-      "effectiveDate": "28 July 2026",
+      "effectiveDate": "18 December 2026",
       "facts": [
         {
           "label": "Provider",
@@ -1482,7 +1486,7 @@
           "p": "Cognos is an encrypted AI chat application provided by <b>Climacrux GmbH</b>, St. Niklausenstrasse 96, 6047 Kastanienbaum, Switzerland."
         },
         {
-          "p": "Paid checkout is not open yet."
+          "p": "You can cancel at any time and request a full refund within 14 days of a payment."
         },
         {
           "p": "This policy explains how to cancel and how to ask for a refund. If anything is unclear, write to <a href=\"mailto:support@cognos.io\">support@cognos.io</a>."
@@ -1570,7 +1574,7 @@
       "title": "Subprocessors",
       "lead": "The short list of trusted providers behind Cognos - what each does, what it may handle, and where.",
       "effectiveLabel": "Last updated",
-      "effectiveDate": "2 July 2026",
+      "effectiveDate": "18 December 2026",
       "facts": [
         {
           "label": "Controller",
@@ -1645,6 +1649,20 @@
                     "Only the emails we send"
                   ],
                   [
+                    "Mollie",
+                    "Payment processing",
+                    "Payment status, mandate references and billing details",
+                    "Netherlands / EU",
+                    "No - billing data only"
+                  ],
+                  [
+                    "GoodVat",
+                    "Tax calculation and invoicing",
+                    "Billing address, VAT ID, tax amount, invoice and credit note metadata",
+                    "EU",
+                    "No - billing data only"
+                  ],
+                  [
                     "Infomaniak",
                     "Swiss AI models",
                     "Your message and its answer, while the AI works",
@@ -1667,7 +1685,7 @@
                   ],
                   [
                     "Plausible",
-                    "Website analytics, if enabled",
+                    "Cookieless website analytics (respects DNT and GPC)",
                     "Aggregate, anonymous usage",
                     "EU",
                     "No"
@@ -4247,7 +4265,7 @@
             "heading": "Choose a plan",
             "blocks": [
               {
-                "p": "<a href=\"https://app.cognos.io/pricing\">Compare plans</a>. Paid checkout is not open yet."
+                "p": "<a href=\"https://app.cognos.io/pricing\">Compare plans</a>. Paid checkout runs in EUR through Mollie, with tax calculation and invoicing by GoodVat."
               },
               {
                 "note": {
@@ -4328,7 +4346,7 @@
             "heading": "Change or cancel",
             "blocks": [
               {
-                "p": "<a href=\"https://app.cognos.io/pricing\">Compare plans</a>. Paid checkout is not open yet. Check the EUR total including tax before continuing to Mollie. Your bank may charge for currency conversion. When you return, wait for confirmation. If you left before paying, reopen billing to continue."
+                "p": "<a href=\"https://app.cognos.io/pricing\">Compare plans</a>. Paid checkout runs in EUR through Mollie, with tax calculation and invoicing by GoodVat. Check the EUR total including tax before continuing to Mollie. Your bank may charge for currency conversion. When you return, wait for confirmation. If you left before paying, reopen billing to continue."
               }
             ]
           },

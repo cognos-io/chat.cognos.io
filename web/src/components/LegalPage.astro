@@ -81,6 +81,13 @@ const tocLabel = t('pages.tocLabel');
       <a href="/privacy" hreflang="en">{t('pages.privacy.original')}</a>
     </p>
   )}
+  {page === 'terms' && lang !== 'en' && (
+    <p role="note" class="privacy-translation">
+      {t('pages.terms.englishOnly')}{' '}
+      <a href="/terms" hreflang="en">{t('pages.privacy.original')}</a>
+    </p>
+  )}
+  <div lang={page === 'terms' && lang !== 'en' ? 'en' : undefined}>
   {
     intro.length > 0 && (
       <div class="text-page__intro">
@@ -109,6 +116,7 @@ const tocLabel = t('pages.tocLabel');
       </section>
     ))
   }
+  </div>
 </TextPage>
 
 <style>
