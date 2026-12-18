@@ -1,13 +1,15 @@
 # Brand assets
 
-**This folder is the source of truth.** Copy out of here into apps — do not invent a second master.
+**This folder is the source of truth.** Copy out of here into apps - do not invent a second master.
 
 ## What's here
 
-| File                               | Use for                           |
-| ---------------------------------- | --------------------------------- |
-| `cognos-symbol__square--black.svg` | Master — prefer this              |
-| `cognos-symbol__square--black.png` | 512×512 raster (from the SVG)     |
+| File                               | Use for                                              |
+| ---------------------------------- | ---------------------------------------------------- |
+| `cognos-symbol__square--black.svg` | Master symbol - prefer this                          |
+| `cognos-symbol__square--black.png` | 512×512 raster (from the SVG)                        |
+| `cognos-bird.svg`                  | Brand bird mark (copied from `packages/ui/bird.svg`) |
+| `cognos-bird.png`                  | 512×512 raster (from `cognos-bird.svg`)              |
 
 Wordmark (horizontal) still lives at
 `frontend/src/app/components/cognos-logo/cognos_logo--horizontal.svg` until moved here.
@@ -22,7 +24,7 @@ Wordmark (horizontal) still lives at
 | shape  | `square`        | 1:1 canvas           |
 | colour | `black`         | Fill/stroke baked in |
 
-Need a green or currentColor variant? Add a new file — don't overwrite this one.
+Need a green or currentColor variant? Add a new file - don't overwrite this one.
 
 ## Using an asset (~2 min)
 

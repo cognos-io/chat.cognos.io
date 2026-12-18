@@ -180,7 +180,7 @@
         "body": "Deine Inhalte gehören dir. Du kannst Chats exportieren, automatisch löschen lassen oder selbst löschen. Rechte Dritter bleiben bestehen."
       },
       {
-        "title": "Inkognito-Modus",
+        "title": "Temporärer Chat",
         "body": "Der Chat erscheint nicht im Verlauf. Die KI verarbeitet deine Nachricht trotzdem."
       },
       {
@@ -191,8 +191,8 @@
   },
   "audience": {
     "eyebrow": "Einfache Preise",
-    "titleLine1": "Bezahl für die KI.",
-    "titleLine2": "Die Privatsphäre gibt's gratis.",
+    "titleLine1": "Klare Monatspreise.",
+    "titleLine2": "Privatsphäre inklusive.",
     "lead": "Gespeicherte Chats sind in jedem Abo verschlüsselt. Beim Jahresabo zahlst du für zehn Monate.",
     "vatNote": "Dein Guthaben gilt jeweils für einen Monat. Mehrverbrauch rechnen wir monatlich ab. Im Jahresabo ziehen wir Monatsbeträge unter 2 € erst bei Verlängerung oder Vertragsende ein. Preise ohne MwSt.",
     "roadmap": "Zwei Plätze teilen sich 40 €. Bei 47 € Nutzung beträgt die Monatsrechnung 117 € vor MwSt. ",
@@ -1439,11 +1439,11 @@
           },
           {
             "title": "Treuhand & Buchhaltung",
-            "body": "Um deine Preise zu prüfen, braucht der Anbieter die Zahlen. Lass sie für die Berechnung stehen oder entferne sie vor dem Senden. Die Schwärzung kann Angaben übersehen. Dein gespeicherter Verlauf bleibt in beiden Fällen verschlüsselt."
+            "body": "Prüfe Kundenzahlen und Kalkulationen mit verschlüsseltem Verlauf nur für dein Projektteam. Entferne Identifikatoren vor dem Senden oder lasse die Zahlen für die Berechnung stehen."
           },
           {
             "title": "Gesundheitswesen",
-            "body": "Teile nur die Angaben, die das Modell braucht. Bei aktiver Schwärzung prüft Cognos deinen Entwurf im Browser. Lies ihn vor dem Senden durch. Cognos kann Angaben übersehen."
+            "body": "Halte Entwürfe und Notizen verschlüsselt und ausserhalb öffentlicher Suche. Aktiviere die Schwärzung, um Angaben im Browser zu ersetzen, und lies jeden Entwurf vor dem Senden kurz gegen."
           },
           {
             "title": "Agenturen & Beratungen",

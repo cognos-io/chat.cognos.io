@@ -180,7 +180,7 @@
         "body": "Vos contenus vous appartiennent. Exportez vos conversations ou supprimez-les, manuellement ou automatiquement. Les droits des tiers restent applicables."
       },
       {
-        "title": "Mode incognito",
+        "title": "Discussion temporaire",
         "body": "Cette conversation reste hors de votre historique. L’IA traite les messages envoyés."
       },
       {
@@ -191,8 +191,8 @@
   },
   "audience": {
     "eyebrow": "Des tarifs simples",
-    "titleLine1": "Payez pour l'IA.",
-    "titleLine2": "La confidentialité est offerte.",
+    "titleLine1": "Des forfaits clairs.",
+    "titleLine2": "Confidentialité incluse.",
     "lead": "Vos conversations enregistrées sont chiffrées avec chaque offre. Payez douze mois au prix de dix avec la formule annuelle.",
     "vatNote": "Votre crédit est renouvelé chaque mois. Nous facturons les dépassements chaque mois. Pour les abonnements annuels, nous prélevons les dépassements mensuels inférieurs à 2 € au renouvellement ou à la fin de l’abonnement. Prix hors TVA.",
     "roadmap": "Deux places partagent 40 €. Pour 47 € d’utilisation, la facture mensuelle est de 117 € hors TVA. ",
@@ -1439,11 +1439,11 @@
           },
           {
             "title": "Fiduciaires & comptables",
-            "body": "Le fournisseur a besoin de vos chiffres pour vérifier vos tarifs. Laissez-les pour le calcul ou retirez-les avant l’envoi. Le masquage peut omettre des données. Votre historique reste chiffré dans les deux cas."
+            "body": "Analysez les chiffres clients et les tarifs avec un historique chiffré réservé à votre équipe projet. Retirez les identifiants avant l’envoi ou gardez les montants nécessaires au calcul."
           },
           {
             "title": "Santé",
-            "body": "Partagez uniquement ce dont le modèle a besoin. Si le masquage est activé, Cognos examine le brouillon dans votre navigateur. Relisez-le avant l’envoi. Certaines données peuvent passer inaperçues."
+            "body": "Gardez vos notes et brouillons dans un historique chiffré, hors de toute recherche publique. Activez le masquage dans votre navigateur avant l’envoi et relisez chaque brouillon."
           },
           {
             "title": "Agences & conseil",

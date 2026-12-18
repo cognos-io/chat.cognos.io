@@ -180,7 +180,7 @@
         "body": "Tu contenido te pertenece. Exporta tus chats, programa su eliminación o bórralos cuando quieras. Se respetan los derechos de terceros."
       },
       {
-        "title": "Modo de incógnito",
+        "title": "Chat temporal",
         "body": "El chat no aparece en el historial. La IA procesa lo que envías."
       },
       {
@@ -191,8 +191,8 @@
   },
   "audience": {
     "eyebrow": "Precios sencillos",
-    "titleLine1": "Paga por la IA.",
-    "titleLine2": "La privacidad es gratis.",
+    "titleLine1": "Planes mensuales claros.",
+    "titleLine2": "Privacidad incluida.",
     "lead": "Tus chats guardados se cifran con todos los planes. Paga el año al precio de diez meses.",
     "vatNote": "Tu saldo se renueva cada mes. Cobramos el uso adicional mensualmente. En los planes anuales, cobramos los importes mensuales inferiores a 2 € cuando el plan se renueva o termina. Precios sin IVA.",
     "roadmap": "Dos plazas comparten 40 €. Con 47 € de uso, la factura mensual es de 117 € antes del IVA. ",
@@ -1445,11 +1445,11 @@
           },
           {
             "title": "Asesorías y contables",
-            "body": "El proveedor necesita cifras para comprobar los precios. Déjalas para el cálculo o quítalas antes de enviar. Algunos datos pueden pasar inadvertidos. El historial sigue cifrado en ambos casos."
+            "body": "Revisa cifras de clientes y presupuestos con un historial cifrado solo para tu equipo de proyecto. Quita los identificadores antes de enviar o deja los números necesarios para el cálculo."
           },
           {
             "title": "Sanidad",
-            "body": "Comparte solo los datos que necesite el modelo. Si activas la ocultación, Cognos revisa tu borrador en el navegador. Compruébalo antes de enviarlo. Puede pasar por alto algún dato."
+            "body": "Mantén notas y borradores cifrados y fuera de buscadores públicos. Activa la ocultación en tu navegador antes de enviar y revisa cada borrador antes de enviarlo."
           },
           {
             "title": "Agencias y consultoras",

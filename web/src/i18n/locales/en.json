@@ -180,7 +180,7 @@
         "body": "Your content is yours. Export your chats, set them to expire or delete them. Rights in third-party material still apply."
       },
       {
-        "title": "Incognito mode",
+        "title": "Temporary chat",
         "body": "Your chat stays out of history. The AI still processes what you send."
       },
       {
@@ -191,8 +191,8 @@
   },
   "audience": {
     "eyebrow": "Simple pricing",
-    "titleLine1": "Pay for the AI.",
-    "titleLine2": "The privacy comes free.",
+    "titleLine1": "Simple monthly plans.",
+    "titleLine2": "Privacy included.",
     "lead": "Your saved chats are encrypted on every plan. Pay yearly for the price of ten months.",
     "vatNote": "Your allowance resets monthly. We bill extra usage each month. On annual plans, we collect monthly extras under €2 when the plan renews or ends. Prices exclude VAT.",
     "roadmap": "Two seats share €40. At €47 of usage the monthly bill is €117 before VAT. ",
@@ -1969,11 +1969,11 @@
           },
           {
             "title": "Accountants & fiduciaries",
-            "body": "The provider needs figures to check your pricing. Leave them in for the calculation, or remove them before sending. Redaction can miss details. Neither choice changes how your saved history is encrypted."
+            "body": "Review client figures and pricing with saved chats encrypted and shared only with your Project team. Remove identifiers before sending, or keep the numbers the model needs for calculations."
           },
           {
             "title": "Healthcare",
-            "body": "Only share the details the model needs. With redaction on, Cognos checks your draft in your browser. Review it before sending. It can miss details."
+            "body": "Keep clinical notes and drafts inside encrypted saved history and out of public search. Turn on redaction to replace identifiers in your browser before sending; review each draft before you send."
           },
           {
             "title": "Agencies & consultancies",
@@ -4235,15 +4235,15 @@
                     ],
                     [
                       "Personal",
-                      "29 € per month · 290 € per year · €10 of usage included each month · 3 personal Projects and 3 custom Personas · Personal memory, web search and image generation"
+                      "€29 per month · €290 per year · €10 of usage included each month · 3 personal Projects and 3 custom Personas · Personal memory, web search and image generation"
                     ],
                     [
                       "Pro",
-                      "39 € per month · 390 € per year · €15 of usage included each month · No limit on Projects or custom Personas · Project memory and Word, PDF and Excel generation"
+                      "€39 per month · €390 per year · €15 of usage included each month · No limit on Projects or custom Personas · Project memory and Word, PDF and Excel generation"
                     ],
                     [
                       "Business",
-                      "55 € per month · per seat · 550 € per year · per seat · €20 pooled per seat each month · Everything in Pro, plus shared Projects and central billing · From one seat. The Organisation owns its Projects."
+                      "€55 per month · per seat · €550 per year · per seat · €20 pooled per seat each month · Everything in Pro, plus shared Projects and central billing · From one seat. The Organisation owns its Projects."
                     ]
                   ]
                 }

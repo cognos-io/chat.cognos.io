@@ -1865,7 +1865,7 @@
     },
     "habit": {
       "title": "Votre première semaine avec Cognos",
-      "body": "Quelques suggestions discrètes. Le contenu de vos Messages ne sert jamais à mesurer votre progression.",
+      "body": "Quelques suggestions discrètes. Le contenu de vos messages ne sert jamais à mesurer votre progression.",
       "firstMessage": "Envoyer votre premier Message",
       "anotherConversation": "Essayer une autre Conversation",
       "returnRecent": "Revenir à une Conversation récente la semaine prochaine",
@@ -1915,9 +1915,9 @@
       },
       "preview": {
         "title": "Vérifier avant l'import",
-        "summary": "{{ conversations }} Conversations et {{ messages }} Messages sont prêts à être vérifiés.",
+        "summary": "{{ conversations }} conversations et {{ messages }} messages sont prêts à être vérifiés.",
         "unsupported": "Non importés : {{ attachments }} pièces jointes, {{ images }} images, {{ tools }} outils et {{ other }} autres éléments.",
-        "messageCount": "{{ count }} Messages",
+        "messageCount": "{{ count }} messages",
         "persistencePending": "Rien n'est envoyé avant votre confirmation. Cognos ne reçoit que des données chiffrées.",
         "importSelected": "Chiffrer et importer {{ count }}"
       }

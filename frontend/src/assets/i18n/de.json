@@ -1915,9 +1915,9 @@
       },
       "preview": {
         "title": "Vor dem Import prüfen",
-        "summary": "{{ conversations }} Conversations und {{ messages }} Messages können geprüft werden.",
+        "summary": "{{ conversations }} Unterhaltungen und {{ messages }} Nachrichten können geprüft werden.",
         "unsupported": "Nicht importiert: {{ attachments }} Anhänge, {{ images }} Bilder, {{ tools }} Tool-Datensätze und {{ other }} weitere Elemente.",
-        "messageCount": "{{ count }} Messages",
+        "messageCount": "{{ count }} Nachrichten",
         "persistencePending": "Bis zur Bestätigung wird nichts hochgeladen. Cognos erhält nur verschlüsselte Conversation-Daten.",
         "importSelected": "{{ count }} verschlüsseln und importieren"
       }

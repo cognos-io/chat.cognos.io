@@ -180,7 +180,7 @@
         "body": "I contenuti ti appartengono. Esporta le chat, imposta una scadenza o eliminale. Restano validi i diritti di terzi."
       },
       {
-        "title": "Modalità in incognito",
+        "title": "Chat temporanea",
         "body": "La chat non compare nella cronologia. L’IA elabora quello che invii."
       },
       {
@@ -191,8 +191,8 @@
   },
   "audience": {
     "eyebrow": "Prezzi semplici",
-    "titleLine1": "Paghi per l'IA.",
-    "titleLine2": "La privacy è inclusa.",
+    "titleLine1": "Piani mensili chiari.",
+    "titleLine2": "Privacy inclusa.",
     "lead": "Le chat salvate sono cifrate con ogni piano. Con il pagamento annuale hai un anno al prezzo di dieci mesi.",
     "vatNote": "Il credito si rinnova ogni mese. Addebitiamo l’utilizzo extra ogni mese. Per i piani annuali, addebitiamo gli importi mensili inferiori a 2 € al rinnovo o alla fine del piano. Prezzi IVA esclusa.",
     "roadmap": "Due posti condividono 40 €. Con 47 € di utilizzo, la fattura mensile è di 117 € prima dell’IVA. ",
@@ -1439,11 +1439,11 @@
           },
           {
             "title": "Commercialisti e fiduciarie",
-            "body": "Il fornitore ha bisogno delle cifre per verificare i prezzi. Lasciale per il calcolo o toglile prima dell’invio. Alcuni dati possono sfuggire al rilevamento. La cronologia resta cifrata in entrambi i casi."
+            "body": "Controlla i numeri dei clienti e i preventivi con una cronologia cifrata riservata al tuo team di progetto. Rimuovi gli identificativi prima dell’invio o lascia le cifre necessarie al calcolo."
           },
           {
             "title": "Sanità",
-            "body": "Condividi solo i dati necessari al modello. Se attivi l’oscuramento, Cognos controlla la bozza nel browser. Rileggila prima di inviarla. Qualche dato può sfuggire."
+            "body": "Tieni note e bozze in una cronologia cifrata, fuori dalla ricerca pubblica. Attiva l’oscuramento nel browser prima dell’invio e rileggi sempre la bozza."
           },
           {
             "title": "Agenzie e consulenza",

@@ -180,7 +180,7 @@
         "body": "O conteúdo pertence-te. Exporta as conversas, programa a sua eliminação ou apaga-as quando quiseres. Os direitos de terceiros continuam a aplicar-se."
       },
       {
-        "title": "Modo anónimo",
+        "title": "Conversa temporária",
         "body": "A conversa fica fora do histórico. A IA processa o que envias."
       },
       {
@@ -191,8 +191,8 @@
   },
   "audience": {
     "eyebrow": "Preços simples",
-    "titleLine1": "Paga pela IA.",
-    "titleLine2": "A privacidade é grátis.",
+    "titleLine1": "Planos mensais simples.",
+    "titleLine2": "Privacidade incluída.",
     "lead": "As conversas guardadas são cifradas em todos os planos. Paga um ano pelo preço de dez meses.",
     "vatNote": "O saldo renova-se todos os meses. Cobramos a utilização adicional todos os meses. Nos planos anuais, cobramos os valores mensais inferiores a 2 € quando o plano se renova ou termina. Preços sem IVA.",
     "roadmap": "Dois lugares partilham 40 €. Com 47 € de utilização, a fatura mensal é de 117 € antes de IVA. ",
@@ -1445,11 +1445,11 @@
           },
           {
             "title": "Contabilistas e fiduciárias",
-            "body": "O fornecedor precisa dos valores para verificar os preços. Mantém os valores para o cálculo ou retira-os antes de enviar. A ocultação pode falhar alguns dados. O histórico fica cifrado em ambos os casos."
+            "body": "Revê números de clientes e orçamentos com um histórico cifrado apenas para a equipa do projeto. Retira identificadores antes de enviar ou mantém os valores necessários ao cálculo."
           },
           {
             "title": "Saúde",
-            "body": "Partilha apenas o que o modelo precisa de saber. Com a ocultação ativa, o Cognos analisa o rascunho no teu navegador. Revê o texto antes do envio. Alguns dados podem passar despercebidos."
+            "body": "Guarda notas e rascunhos em histórico cifrado e fora da pesquisa pública. Ativa a ocultação no navegador antes do envio e revê cada rascunho antes de enviar."
           },
           {
             "title": "Agências e consultoras",
