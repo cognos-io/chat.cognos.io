@@ -66,7 +66,11 @@ const ogLocales = Object.fromEntries(
         .filter((code) => code !== lang)
         .map((code) => <meta property="og:locale:alternate" content={ogLocales[code]} />)
     }
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://cognos.io/og-cognos.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://cognos.io/og-cognos.png" />
 
     {
       /* Privacy-friendly analytics - production builds only. Site-specific
