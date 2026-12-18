@@ -36,6 +36,11 @@ check(
     indexHtml.includes('plausible.init()'),
   'dist/index.html contains the queue shim and init',
 );
+check(
+  indexHtml.includes("navigator.doNotTrack === '1'") &&
+    indexHtml.includes('navigator.globalPrivacyControl'),
+  'dist/index.html gates Plausible script loading on DNT and GPC',
+);
 
 // (b) data-track attributes on the key CTAs.
 check(

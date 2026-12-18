@@ -71,11 +71,14 @@ const ogLocales = Object.fromEntries(
     {
       /* Privacy-friendly analytics - production builds only. Site-specific
          script hash from Plausible; queue shim + init let track() calls fire
-         before the async script has loaded. */
+         before the async script has loaded. Respects DNT and GPC before
+         loading the vendor script so automatic pageviews never bypass opt-out. */
       import.meta.env.PROD && (
-        <>
-          <script async src="https://plausible.io/js/pa-FxSv3tmVTFctFy6HFBkoB.js" is:inline />
-          <script is:inline>
+        <script is:inline>
+          (function () {
+            if (navigator.doNotTrack === '1' || Boolean(navigator.globalPrivacyControl)) {
+              return;
+            }
             window.plausible =
               window.plausible ||
               function () {
@@ -85,8 +88,12 @@ const ogLocales = Object.fromEntries(
               plausible.o = i || {};
             };
             plausible.init();
-          </script>
-        </>
+            var script = document.createElement('script');
+            script.async = true;
+            script.src = 'https://plausible.io/js/pa-FxSv3tmVTFctFy6HFBkoB.js';
+            document.head.appendChild(script);
+          })();
+        </script>
       )
     }
 
