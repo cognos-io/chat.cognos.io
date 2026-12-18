@@ -35,6 +35,7 @@ import {
   PaymentQuote,
   PlanSelection,
 } from '@app/interfaces/billing';
+import { Analytics } from '@app/services/analytics/analytics';
 import { CognosApiService } from '@app/services/cognos-api.service';
 import { PersonaService } from '@app/services/persona.service';
 import { ProjectService } from '@app/services/project.service';
@@ -47,12 +48,15 @@ import { ProjectService } from '@app/services/project.service';
 })
 export class PaymentPanelComponent implements OnChanges {
   private readonly api = inject(CognosApiService);
+  private readonly analytics = inject(Analytics);
   private readonly destroyRef = inject(DestroyRef);
   private readonly transloco = inject(TranslocoService);
   readonly plan = input('');
   readonly interval = input('monthly');
   readonly orgId = input('');
   readonly manage = input(false);
+  readonly entry = input<'pricing' | 'billing' | 'team'>('billing');
+  private checkoutCompletedTracked = false;
   private readonly activeLang = toSignal(this.transloco.langChanges$, {
     initialValue: this.transloco.getActiveLang(),
   });
@@ -221,6 +225,18 @@ export class PaymentPanelComponent implements OnChanges {
         (notify || settled) &&
         this.route.snapshot.queryParamMap.get('payment') === 'pending'
       ) {
+        if (
+          !this.checkoutCompletedTracked &&
+          !h.failed &&
+          !h.review_required &&
+          !h.outstanding
+        ) {
+          this.checkoutCompletedTracked = true;
+          const settledPlan = h.plan || this.plan() || (this.orgId() ? 'business' : '');
+          if (settledPlan) {
+            this.analytics.track('checkout_completed', { plan: settledPlan });
+          }
+        }
         afterNextRender(() => this.outcome()?.nativeElement.focus(), {
           injector: this.injector,
         });
@@ -280,6 +296,13 @@ export class PaymentPanelComponent implements OnChanges {
       }),
       (r) => {
         if (r.checkout_url) {
+          if (action === 'checkout') {
+            const startedPlan = this.plan() || (this.orgId() ? 'business' : 'personal');
+            this.analytics.track('checkout_started', {
+              plan: startedPlan,
+              entry: this.entry(),
+            });
+          }
           window.location.assign(r.checkout_url);
           return;
         }

@@ -176,6 +176,12 @@ export class BillingService {
         });
         if (previous) {
           const changed = previous.planType !== res.plan_type;
+          if (changed) {
+            this._analytics.track('plan_changed', {
+              from: previous.planType,
+              to: res.plan_type,
+            });
+          }
           if (
             changed ||
             previous.entitlements?.persona_limit !== res.entitlements?.persona_limit

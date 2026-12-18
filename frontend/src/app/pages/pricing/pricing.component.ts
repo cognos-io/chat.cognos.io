@@ -234,6 +234,7 @@ type BillingInterval = 'monthly' | 'yearly';
           <app-payment-panel
             [plan]="plan"
             [interval]="interval() === 'yearly' ? 'annual' : 'monthly'"
+            entry="pricing"
           />
         }
         <section class="pricing__guarantee">

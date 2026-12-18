@@ -125,6 +125,7 @@ function parseAdminTab(value: string | null): AdminTab {
               plan="business"
               [orgId]="created.id"
               [manage]="true"
+              entry="team"
               (historyRefreshed)="onCreatedOrgBillingRefreshed(created.id)"
             />
           } @else {

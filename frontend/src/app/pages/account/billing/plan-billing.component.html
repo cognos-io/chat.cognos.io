@@ -12,7 +12,7 @@
 
   @if (billing(); as billing) {
     @if (billing.checkout_enabled || billing.collection_paused) {
-      <app-payment-panel [manage]="true" (historyRefreshed)="load()" />
+      <app-payment-panel [manage]="true" entry="billing" (historyRefreshed)="load()" />
     }
     <section class="pb__card pb__plan">
       <div class="pb__plan-main">

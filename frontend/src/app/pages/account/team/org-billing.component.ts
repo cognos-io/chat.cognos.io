@@ -243,6 +243,7 @@ import { OverageDisplay, overageDisplay } from './org-overage';
           plan="business"
           [orgId]="org().id"
           [manage]="true"
+          entry="team"
           (historyRefreshed)="afterPayment()"
         />
       }
