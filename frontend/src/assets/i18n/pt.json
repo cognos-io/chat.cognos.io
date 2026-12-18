@@ -1422,7 +1422,7 @@
         "higherRisk": "Risco mais elevado"
       },
       "title": "Partilhar conversa",
-      "subtitle": "Conversa encriptada ponta a ponta",
+      "subtitle": "Histórico de conversa encriptado",
       "body": "Qualquer pessoa com esta ligação pode abrir e ler esta conversa — todas as mensagens, passadas e futuras — até deixares de a partilhar.",
       "keyNote": "A chave de desencriptação está na própria ligação e <strong>nunca chega aos nossos servidores</strong>. Qualquer pessoa com a ligação pode lê-la, por isso partilha-a apenas com pessoas em quem confias.",
       "reasoningWarning": "As mensagens partilhadas também incluem o raciocínio do modelo (o seu «pensamento»), que pode repetir o pedido e revelar detalhes sensíveis que a resposta final omite.",

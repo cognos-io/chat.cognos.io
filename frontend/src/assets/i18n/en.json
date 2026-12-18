@@ -1422,7 +1422,7 @@
         "higherRisk": "Higher risk"
       },
       "title": "Share conversation",
-      "subtitle": "End-to-end encrypted chat",
+      "subtitle": "Encrypted chat history",
       "body": "Anyone with this link can open and read this conversation - every message, past and future - until you stop sharing.",
       "keyNote": "The decryption key lives inside the link itself and <strong>never reaches our servers</strong>. Anyone holding the link can read it - so share only with people you trust.",
       "reasoningWarning": "Shared messages also include the model's reasoning (its “thinking”), which can restate your prompt and reveal details the final answer leaves out.",

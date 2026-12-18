@@ -1422,7 +1422,7 @@
         "higherRisk": "Höheres Risiko"
       },
       "title": "Konversation teilen",
-      "subtitle": "Ende-zu-Ende-verschlüsselter Chat",
+      "subtitle": "Verschlüsselter Chatverlauf",
       "body": "Jeder mit diesem Link kann diese Konversation öffnen und lesen — jede Nachricht, vergangene und zukünftige — bis du die Freigabe beendest.",
       "keyNote": "Der Entschlüsselungsschlüssel steckt im Link selbst und <strong>erreicht niemals unsere Server</strong>. Jede Person, die den Link besitzt, kann sie lesen — teile ihn daher nur mit Personen, denen du vertraust.",
       "reasoningWarning": "Geteilte Nachrichten enthalten auch die Begründung des Modells (sein „Nachdenken“), die die Eingabe wiedergeben und sensible Details preisgeben kann, die in der finalen Antwort fehlen.",

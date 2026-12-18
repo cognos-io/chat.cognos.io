@@ -1422,7 +1422,7 @@
         "higherRisk": "Mayor riesgo"
       },
       "title": "Compartir conversación",
-      "subtitle": "Chat cifrado de extremo a extremo",
+      "subtitle": "Historial de chat cifrado",
       "body": "Cualquier persona con este enlace puede abrir y leer esta conversación —todos los mensajes, pasados y futuros— hasta que dejes de compartirla.",
       "keyNote": "La clave de descifrado vive en el propio enlace y <strong>nunca llega a nuestros servidores</strong>. Cualquier persona que tenga el enlace puede leerla, así que compártelo solo con personas de confianza.",
       "reasoningWarning": "Los mensajes compartidos también incluyen el razonamiento del modelo (su «pensamiento»), que puede repetir la consulta y revelar detalles sensibles que la respuesta final omite.",

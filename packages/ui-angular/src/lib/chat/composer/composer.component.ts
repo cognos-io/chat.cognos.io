@@ -131,7 +131,7 @@ export class CognosComposerComponent {
   readonly value = input('');
   readonly placeholder = input('Ask Cognos anything secure…');
   readonly modelLabel = input('This device');
-  readonly securityText = input('End-to-end encrypted · keys never leave this device');
+  readonly securityText = input('Saved chats are encrypted');
   readonly disabled = input(false);
   readonly sendDisabled = input(false);
   readonly valueChange = output<string>();

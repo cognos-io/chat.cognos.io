@@ -1422,7 +1422,7 @@
         "higherRisk": "Rischio maggiore"
       },
       "title": "Condividi conversazione",
-      "subtitle": "Chat crittografata end-to-end",
+      "subtitle": "Cronologia chat crittografata",
       "body": "Chiunque abbia questo link può aprire e leggere questa conversazione — ogni messaggio, passato e futuro — finché non interrompi la condivisione.",
       "keyNote": "La chiave di decifratura risiede nel link stesso e <strong>non raggiunge mai i nostri server</strong>. Chiunque abbia il link può leggerla, quindi condividilo solo con persone di cui ti fidi.",
       "reasoningWarning": "I messaggi condivisi includono anche il ragionamento del modello (il suo «pensiero»), che può ripetere la richiesta e rivelare dettagli sensibili che la risposta finale omette.",

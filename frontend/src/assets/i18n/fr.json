@@ -1422,7 +1422,7 @@
         "higherRisk": "Risque plus élevé"
       },
       "title": "Partager la conversation",
-      "subtitle": "Discussion chiffrée de bout en bout",
+      "subtitle": "Historique de discussion chiffré",
       "body": "Toute personne disposant de ce lien peut ouvrir et lire cette conversation — chaque message, passé et futur — jusqu'à ce que vous arrêtiez le partage.",
       "keyNote": "La clé de déchiffrement se trouve dans le lien lui-même et <strong>n'atteint jamais nos serveurs</strong>. Toute personne disposant du lien peut le lire — ne le partagez donc qu'avec des personnes de confiance.",
       "reasoningWarning": "Les messages partagés incluent aussi le raisonnement du modèle (sa « réflexion »), qui peut reprendre la requête et révéler des détails sensibles que la réponse finale omet.",
