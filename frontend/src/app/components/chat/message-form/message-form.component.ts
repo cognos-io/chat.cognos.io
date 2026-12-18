@@ -391,6 +391,7 @@ interface RedactionPreviewGroup {
               id="message-form"
               name="message-form"
               [placeholder]="starterHint() || t('chat.composer.placeholder')"
+              [attr.aria-label]="t('chat.composer.placeholder')"
               [attr.aria-describedby]="
                 auth.needsEmailVerification() ? 'email-confirmation' : null
               "
@@ -697,6 +698,7 @@ interface RedactionPreviewGroup {
                   reasoningEffortLabel(modelService.selectedReasoningEffort())
                 "
                 [attr.aria-expanded]="reasoningMenuOpen()"
+                aria-haspopup="menu"
                 (click)="toggleReasoningMenu()"
               >
                 <span class="message-form__reasoning-trigger">
@@ -782,6 +784,7 @@ interface RedactionPreviewGroup {
               type="button"
               [title]="t('chat.composer.tools.label')"
               [attr.aria-expanded]="toolsMenuOpen()"
+              aria-haspopup="menu"
               [attr.aria-pressed]="anyToolActive()"
               (click)="toggleToolsMenu()"
             >
@@ -918,6 +921,7 @@ interface RedactionPreviewGroup {
                 type="button"
                 data-testid="attach-button"
                 [attr.aria-expanded]="attachMenuOpen()"
+                aria-haspopup="menu"
                 (click)="attachMenuOpen.set(!attachMenuOpen())"
               />
 
@@ -1070,8 +1074,12 @@ interface RedactionPreviewGroup {
           ></div>
           <div
             class="redaction-warning__panel"
+            role="dialog"
+            aria-modal="true"
+            [attr.aria-label]="t('chat.composer.redactionWarning.title')"
             cdkTrapFocus
             [cdkTrapFocusAutoCapture]="true"
+            (keydown.escape)="cancelRedactionWarning()"
           >
             <cog-dialog-surface
               [title]="t('chat.composer.redactionWarning.title')"
@@ -1248,6 +1256,12 @@ interface RedactionPreviewGroup {
       background: transparent;
       color: var(--cog-text);
       outline: 0;
+    }
+
+    .message-form__textarea:focus-visible {
+      outline: var(--cog-border-width-strong) solid var(--cog-brand);
+      outline-offset: 2px;
+      border-radius: var(--cog-radius-xs);
     }
 
     .message-form__textarea::placeholder {

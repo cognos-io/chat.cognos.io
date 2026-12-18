@@ -28,7 +28,7 @@ import { CognosIconButtonComponent } from '../../primitives/icon-button/icon-but
 
         <section
           [class]="sheetClass()"
-          [attr.aria-labelledby]="titleId"
+          [attr.aria-labelledby]="title() || full() ? titleId : null"
           aria-modal="true"
           cdkTrapFocus
           [cdkTrapFocusAutoCapture]="true"

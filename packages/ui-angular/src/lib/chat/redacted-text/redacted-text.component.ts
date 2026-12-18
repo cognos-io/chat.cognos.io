@@ -30,6 +30,8 @@ export interface CognosRedactedTextLabels {
   copy: string;
   settings: string;
   done: string;
+  close: string;
+  comparisonLabel: string;
 }
 
 export const COGNOS_REDACTED_TEXT_DEFAULT_LABELS: CognosRedactedTextLabels = {
@@ -44,6 +46,8 @@ export const COGNOS_REDACTED_TEXT_DEFAULT_LABELS: CognosRedactedTextLabels = {
   copy: 'Copy',
   settings: 'Redaction settings',
   done: 'Done',
+  close: 'Close',
+  comparisonLabel: 'Redaction comparison',
 };
 
 @Component({
@@ -75,6 +79,7 @@ export const COGNOS_REDACTED_TEXT_DEFAULT_LABELS: CognosRedactedTextLabels = {
       [open]="detailsOpen()"
       [stickyFooter]="true"
       [title]="text().title"
+      [closeLabel]="text().close"
       [width]="560"
       (close)="closeDetails()"
     >
@@ -91,7 +96,7 @@ export const COGNOS_REDACTED_TEXT_DEFAULT_LABELS: CognosRedactedTextLabels = {
 
         <section
           class="cog-redacted-text__comparison"
-          aria-label="Redaction comparison"
+          [attr.aria-label]="text().comparisonLabel"
         >
           <div class="cog-redacted-text__comparison-row">
             <div class="cog-redacted-text__comparison-content">

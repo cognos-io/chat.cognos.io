@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  HostListener,
-  input,
-  output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
 import { CognosButtonComponent } from '../../button/button.component';
 import { CognosSectionMessageComponent } from '../../chat/section-message/section-message.component';
@@ -29,6 +23,7 @@ import type { CognosVaultFile } from '../vault.types';
     <cog-modal
       [open]="true"
       title="Shred this file?"
+      [closeLabel]="closeLabel()"
       titleIcon="shield-x"
       titleTone="danger"
       [width]="460"
@@ -37,9 +32,9 @@ import type { CognosVaultFile } from '../vault.types';
     >
       <div class="cog-confirm-shred__body">
         <p class="cog-confirm-shred__text">
-          Shredding destroys the encryption key for <strong>{{ file().name }}</strong
-          >. The ciphertext can never be opened again — not by you, not by anyone with
-          whom it was shared, not by Cognos.
+          Shredding destroys the encryption key for <strong>{{ file().name }}</strong>.
+          The ciphertext can never be opened again — not by you, not by anyone with whom
+          it was shared, not by Cognos.
         </p>
 
         <div class="cog-confirm-shred__preview">
@@ -110,13 +105,9 @@ export class CognosConfirmShredComponent {
   protected readonly isMobile = injectIsMobile();
 
   readonly file = input.required<CognosVaultFile>();
+  readonly closeLabel = input('Close');
   readonly close = output<void>();
   readonly confirm = output<CognosVaultFile>();
-
-  @HostListener('window:keydown.escape')
-  protected onEscape(): void {
-    this.close.emit();
-  }
 
   protected confirmShred(): void {
     this.confirm.emit(this.file());

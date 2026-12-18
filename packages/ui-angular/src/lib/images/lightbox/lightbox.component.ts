@@ -1,3 +1,4 @@
+import { A11yModule } from '@angular/cdk/a11y';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -16,11 +17,19 @@ import { CognosLozengeComponent } from '../../primitives/lozenge/lozenge.compone
 @Component({
   selector: 'cog-lightbox',
   standalone: true,
-  imports: [CognosIconComponent, CognosLozengeComponent],
+  imports: [A11yModule, CognosIconComponent, CognosLozengeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events,@angular-eslint/template/interactive-supports-focus -->
-    <div class="cog-lightbox" (click)="close.emit()">
+    <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events -->
+    <div
+      class="cog-lightbox"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="name()"
+      cdkTrapFocus
+      [cdkTrapFocusAutoCapture]="true"
+      (click)="close.emit()"
+    >
       <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events,@angular-eslint/template/interactive-supports-focus -->
       <div class="cog-lightbox__header" (click)="$event.stopPropagation()">
         <div class="cog-lightbox__title-wrap">

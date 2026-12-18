@@ -14,6 +14,7 @@ import { CognosIconButtonComponent } from '../../primitives/icon-button/icon-but
       <div class="cog-composer__panel">
         <textarea
           class="cog-composer__input"
+          [attr.aria-label]="inputAriaLabel()"
           [disabled]="disabled()"
           [placeholder]="placeholder()"
           [value]="value()"
@@ -30,13 +31,17 @@ import { CognosIconButtonComponent } from '../../primitives/icon-button/icon-but
 
             <cog-icon-button
               name="book-text"
-              title="Prompts"
+              [title]="promptsLabel()"
               (click)="onOpenPrompts()"
             />
-            <cog-icon-button name="sparkles" title="Skills" (click)="onOpenSkills()" />
+            <cog-icon-button
+              name="sparkles"
+              [title]="skillsLabel()"
+              (click)="onOpenSkills()"
+            />
             <cog-icon-button
               name="paperclip"
-              title="Attach file"
+              [title]="attachLabel()"
               (click)="onAttach()"
             />
           </div>
@@ -48,7 +53,7 @@ import { CognosIconButtonComponent } from '../../primitives/icon-button/icon-but
             (click)="onSend()"
           >
             <cog-icon name="send" [size]="16" tone="current" />
-            Send
+            {{ sendLabel() }}
           </cog-button>
         </div>
       </div>
@@ -130,6 +135,11 @@ import { CognosIconButtonComponent } from '../../primitives/icon-button/icon-but
 export class CognosComposerComponent {
   readonly value = input('');
   readonly placeholder = input('Ask Cognos anything secure…');
+  readonly inputAriaLabel = input('Message');
+  readonly promptsLabel = input('Prompts');
+  readonly skillsLabel = input('Skills');
+  readonly attachLabel = input('Attach file');
+  readonly sendLabel = input('Send');
   readonly modelLabel = input('This device');
   readonly securityText = input('Saved chats are encrypted');
   readonly disabled = input(false);

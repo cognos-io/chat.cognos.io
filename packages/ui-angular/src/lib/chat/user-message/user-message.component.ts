@@ -26,7 +26,7 @@ import { CognosIconComponent } from '../../icon/icon.component';
             @if (branchCount() > 1) {
               <span
                 class="cog-user-message__branch"
-                [title]="branchCount() + ' versions'"
+                [title]="branchCount() + ' ' + versionsTitle()"
               >
                 <cog-icon name="git-branch" [size]="12" tone="text-subtlest" />
                 {{ branchCount() }}
@@ -137,6 +137,13 @@ import { CognosIconComponent } from '../../icon/icon.component';
         animation-delay: 240ms;
       }
 
+      @media (prefers-reduced-motion: reduce) {
+        .cog-user-message__loader span {
+          animation: none;
+          opacity: 0.7;
+        }
+      }
+
       @keyframes cog-user-message-blink {
         0%,
         80%,
@@ -156,6 +163,7 @@ export class CognosUserMessageComponent {
   readonly meta = input('');
   readonly securing = input(false);
   readonly securingLabel = input('Securing…');
+  readonly versionsTitle = input('versions');
   // Number of direct replies/versions when this message is a branch point.
   // Renders a quiet `⑂ N` tick when greater than 1.
   readonly branchCount = input(0);

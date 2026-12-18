@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  HostListener,
   computed,
   effect,
   input,
@@ -32,6 +31,7 @@ import type { CognosVaultFile } from '../vault.types';
     <cog-modal
       [open]="true"
       title="Attach from your Vault"
+      [closeLabel]="closeLabel()"
       [width]="520"
       [stickyFooter]="true"
       (close)="close.emit()"
@@ -54,6 +54,7 @@ import type { CognosVaultFile } from '../vault.types';
             <button
               class="cog-vault-picker__row"
               [class.cog-vault-picker__row--selected]="isSelected(file.id)"
+              [attr.aria-pressed]="isSelected(file.id)"
               type="button"
               [style.border-top]="
                 index > 0 ? 'var(--cog-border-width) solid var(--cog-border)' : null
@@ -250,6 +251,7 @@ export class CognosVaultPickerComponent {
 
   readonly files = input<CognosVaultFile[]>([]);
   readonly initialSelected = input<string[]>([]);
+  readonly closeLabel = input('Close');
   readonly close = output<void>();
   readonly attach = output<string[]>();
 
@@ -268,11 +270,6 @@ export class CognosVaultPickerComponent {
     effect(() => {
       this.selectedIds.set(new Set(this.initialSelected()));
     });
-  }
-
-  @HostListener('window:keydown.escape')
-  protected onEscape(): void {
-    this.close.emit();
   }
 
   protected isSelected(id: string): boolean {

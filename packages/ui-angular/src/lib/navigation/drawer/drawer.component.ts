@@ -4,6 +4,7 @@ import {
   Component,
   HostListener,
   computed,
+  effect,
   input,
   output,
 } from '@angular/core';
@@ -20,6 +21,7 @@ import { CognosIconButtonComponent } from '../../primitives/icon-button/icon-but
       <div class="cog-drawer">
         <button
           aria-hidden="true"
+          tabindex="-1"
           class="cog-drawer__scrim"
           type="button"
           (click)="onClose()"
@@ -123,6 +125,12 @@ import { CognosIconButtonComponent } from '../../primitives/icon-button/icon-but
           calc(var(--cog-space-150) + env(safe-area-inset-bottom));
       }
 
+      @media (prefers-reduced-motion: reduce) {
+        .cog-drawer__panel {
+          animation: none;
+        }
+      }
+
       @keyframes cog-drawer-enter {
         from {
           transform: translateX(-20px);
@@ -146,7 +154,20 @@ export class CognosDrawerComponent {
   readonly hideTitle = input(false);
   readonly stickyFooter = input(false);
   readonly close = output<void>();
+  private previousFocus: HTMLElement | null = null;
   protected readonly titleId = `cog-drawer-title-${++CognosDrawerComponent.nextTitleId}`;
+
+  constructor() {
+    effect(() => {
+      if (this.open()) {
+        this.previousFocus = globalThis.document?.activeElement as HTMLElement | null;
+      } else if (this.previousFocus) {
+        const el = this.previousFocus;
+        this.previousFocus = null;
+        el.focus?.();
+      }
+    });
+  }
 
   protected readonly drawerClass = computed(() => {
     const classes = ['cog-drawer__panel'];

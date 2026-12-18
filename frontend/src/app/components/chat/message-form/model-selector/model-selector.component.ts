@@ -117,7 +117,7 @@ export type ModelSelectorLayout = 'dropdown' | 'sheet';
         [attr.aria-label]="t('chat.models.pickAria')"
       >
         @for (model of models(); track model.id) {
-          <div class="model-selector__row-wrap">
+          <div class="model-selector__row-wrap" role="none">
             <button
               type="button"
               role="option"
@@ -197,6 +197,11 @@ export type ModelSelectorLayout = 'dropdown' | 'sheet';
               [class.model-selector__pin-button--pinned]="isPinned(model.id)"
               [attr.title]="
                 isPinned(model.id) ? t('chat.models.unpin') : t('chat.models.pin')
+              "
+              [attr.aria-label]="
+                (isPinned(model.id) ? t('chat.models.unpin') : t('chat.models.pin')) +
+                ': ' +
+                model.name
               "
               [attr.aria-pressed]="isPinned(model.id)"
               (click)="onTogglePin($event, model)"
@@ -383,7 +388,8 @@ export type ModelSelectorLayout = 'dropdown' | 'sheet';
     .model-selector__row:hover,
     .model-selector__row:focus-visible {
       background: var(--cog-surface-hover);
-      outline: 0;
+      outline: var(--cog-border-width-strong) solid var(--cog-brand);
+      outline-offset: -2px;
     }
 
     .model-selector__row--active {
@@ -540,8 +546,9 @@ export type ModelSelectorLayout = 'dropdown' | 'sheet';
       min-height: calc(var(--cog-space-500) + var(--cog-space-050));
     }
 
-    .model-selector__search-input:focus {
-      outline: 0;
+    .model-selector__search-input:focus-visible {
+      outline: var(--cog-border-width-strong) solid var(--cog-brand);
+      outline-offset: -2px;
     }
 
     .model-selector__privacy {

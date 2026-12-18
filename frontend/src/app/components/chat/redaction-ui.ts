@@ -47,5 +47,7 @@ export function redactionModalLabels(
     copy: transloco.translate('chat.redaction.modal.copy'),
     settings: transloco.translate('chat.redaction.modal.settings'),
     done: transloco.translate('chat.redaction.modal.done'),
+    close: transloco.translate('common.close'),
+    comparisonLabel: transloco.translate('chat.redaction.modal.title'),
   };
 }

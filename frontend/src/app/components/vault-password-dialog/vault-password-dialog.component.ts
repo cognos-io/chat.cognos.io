@@ -195,6 +195,20 @@ const validateUnlockForm = (
                 class="vault-password-dialog__input vault-password-dialog__input--code"
                 formControlName="accountKey"
                 [type]="showAccountKey() ? 'text' : 'password'"
+                [attr.aria-invalid]="
+                  (vaultForm.hasError('accountKeyRequired') &&
+                    vaultForm.get('accountKey')?.touched) ||
+                  vaultService.unlockError()
+                    ? 'true'
+                    : null
+                "
+                [attr.aria-describedby]="
+                  (vaultForm.hasError('accountKeyRequired') &&
+                    vaultForm.get('accountKey')?.touched) ||
+                  vaultService.unlockError()
+                    ? 'account-key-error account-key-hint'
+                    : 'account-key-hint'
+                "
                 autocomplete="off"
                 readonly
                 spellcheck="false"
@@ -204,11 +218,14 @@ const validateUnlockForm = (
                 vaultForm.hasError('accountKeyRequired') &&
                 vaultForm.get('accountKey')?.touched
               ) {
-                <span class="vault-password-dialog__error">{{
-                  t('dialogs.vaultPassword.accountKeyRequired')
-                }}</span>
+                <span
+                  id="account-key-error"
+                  class="vault-password-dialog__error"
+                  role="alert"
+                  >{{ t('dialogs.vaultPassword.accountKeyRequired') }}</span
+                >
               }
-              <span class="vault-password-dialog__hint">{{
+              <span id="account-key-hint" class="vault-password-dialog__hint">{{
                 t('dialogs.vaultPassword.cantFindKey')
               }}</span>
             </div>
@@ -229,13 +246,22 @@ const validateUnlockForm = (
               class="vault-password-dialog__checkbox-row vault-password-dialog__checkbox-row--acknowledge"
               [class.vault-password-dialog__checkbox-row--disabled]="!savedActionDone()"
             >
-              <input formControlName="accountKeySaved" type="checkbox" />
+              <input
+                formControlName="accountKeySaved"
+                type="checkbox"
+                [attr.aria-describedby]="!savedActionDone() ? 'save-first-hint' : null"
+              />
               <span>{{ t('dialogs.vaultPassword.acknowledge') }}</span>
             </label>
+            @if (!savedActionDone()) {
+              <span id="save-first-hint" class="vault-password-dialog__hint">{{
+                t('dialogs.vaultPassword.saveFirstHint')
+              }}</span>
+            }
           }
 
           @if (vaultService.unlockError()) {
-            <span class="vault-password-dialog__error">{{
+            <span class="vault-password-dialog__error" role="alert">{{
               vaultService.unlockError()
             }}</span>
           }
@@ -364,6 +390,11 @@ const validateUnlockForm = (
     .vault-password-dialog__input:focus {
       border-color: var(--cog-brand);
       background: var(--cog-input-bg-focus);
+    }
+
+    .vault-password-dialog__input:focus-visible {
+      outline: var(--cog-border-width-strong) solid var(--cog-brand);
+      outline-offset: 2px;
     }
 
     .vault-password-dialog__checkbox-row {

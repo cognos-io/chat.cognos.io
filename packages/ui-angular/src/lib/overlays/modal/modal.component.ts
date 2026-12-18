@@ -4,6 +4,7 @@ import {
   Component,
   HostListener,
   computed,
+  effect,
   input,
   output,
 } from '@angular/core';
@@ -25,6 +26,7 @@ export type CognosModalTitleTone = 'default' | 'info' | 'success' | 'danger';
       <div class="cog-modal">
         <button
           aria-hidden="true"
+          tabindex="-1"
           class="cog-modal__scrim"
           type="button"
           (click)="onClose()"
@@ -234,7 +236,20 @@ export class CognosModalComponent {
   readonly width = input(540);
   readonly stickyFooter = input(false);
   readonly close = output<void>();
+  private previousFocus: HTMLElement | null = null;
   protected readonly titleId = `cog-modal-title-${++CognosModalComponent.nextTitleId}`;
+
+  constructor() {
+    effect(() => {
+      if (this.open()) {
+        this.previousFocus = globalThis.document?.activeElement as HTMLElement | null;
+      } else if (this.previousFocus) {
+        const el = this.previousFocus;
+        this.previousFocus = null;
+        el.focus?.();
+      }
+    });
+  }
 
   protected readonly modalClass = computed(() => {
     const classes = ['cog-modal__panel'];
