@@ -75,7 +75,7 @@ import { CognosLozengeComponent } from '../../primitives/lozenge/lozenge.compone
         display: flex;
         height: 100%;
         flex-direction: column;
-        background: rgba(9, 30, 66, 0.82);
+        background: color-mix(in srgb, var(--cog-shell-ink) 82%, transparent);
       }
 
       .cog-lightbox__header {
@@ -84,7 +84,7 @@ import { CognosLozengeComponent } from '../../primitives/lozenge/lozenge.compone
         justify-content: space-between;
         gap: var(--cog-space-150);
         padding: var(--cog-space-200) var(--cog-space-250);
-        color: #fff;
+        color: var(--cog-shell-white);
       }
 
       .cog-lightbox__title-wrap {
@@ -117,16 +117,16 @@ import { CognosLozengeComponent } from '../../primitives/lozenge/lozenge.compone
         justify-content: center;
         border: 0;
         border-radius: var(--cog-radius-sm);
-        background: rgba(255, 255, 255, 0.06);
-        color: #fff;
+        background: color-mix(in srgb, var(--cog-shell-white) 6%, transparent);
+        color: var(--cog-shell-white);
         cursor: pointer;
 
         &:hover {
-          background: rgba(255, 255, 255, 0.16);
+          background: color-mix(in srgb, var(--cog-shell-white) 16%, transparent);
         }
 
         &:focus-visible {
-          outline: var(--cog-border-width-strong) solid #fff;
+          outline: var(--cog-border-width-strong) solid var(--cog-shell-white);
           outline-offset: var(--cog-border-width-strong);
         }
       }
@@ -144,7 +144,7 @@ import { CognosLozengeComponent } from '../../primitives/lozenge/lozenge.compone
         max-width: 92%;
         max-height: 100%;
         border-radius: var(--cog-radius-md);
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+        box-shadow: var(--cog-shadow-overlay);
       }
     `,
   ],

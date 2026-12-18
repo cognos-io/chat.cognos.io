@@ -191,7 +191,7 @@
 @media (min-width: 900px) {
   .docs-shell {
     grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
-    gap: clamp(var(--cog-space-400), 4vw, var(--cog-space-700));
+    gap: clamp(var(--cog-space-400), 4vw, var(--cog-space-600));
   }
   .docs-sidebar-toggle {
     display: none;
@@ -200,7 +200,7 @@
     display: block;
     position: sticky;
     top: var(--cog-space-400);
-    max-height: calc(100vh - var(--cog-space-700));
+    max-height: calc(100vh - var(--cog-space-600));
     overflow-y: auto;
     padding-right: var(--cog-space-100);
   }

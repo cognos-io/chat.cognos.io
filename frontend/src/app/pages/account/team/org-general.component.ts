@@ -106,8 +106,8 @@ import {
     }
 
     .org-general__danger-hint {
-      color: var(--cog-text-muted);
-      font-size: var(--cog-fs-small);
+      color: var(--cog-text-subtle);
+      font-size: var(--cog-fs-body-sm);
     }
   `,
 })

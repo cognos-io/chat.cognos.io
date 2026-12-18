@@ -47,10 +47,10 @@
   box-sizing: border-box;
   min-height: var(--cog-space-400);
   padding: 0 var(--cog-space-150);
-  border: var(--cog-border-width) solid #f59e0b;
+  border: var(--cog-border-width) solid var(--cog-warning);
   border-radius: var(--cog-radius-sm);
-  background: #fffbeb;
-  color: #b45309;
+  background: var(--cog-warning-bg);
+  color: var(--cog-warning-text);
   font: inherit;
   font-size: var(--cog-fs-label);
   font-weight: var(--cog-fw-semibold);
@@ -60,7 +60,7 @@
 }
 
 .chat-header__shared:hover {
-  background: #fef3c7;
+  background: color-mix(in srgb, var(--cog-warning) 18%, var(--cog-warning-bg));
 }
 
 // Hoverable wrapper around the disabled Share button (the button itself has

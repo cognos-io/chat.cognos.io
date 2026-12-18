@@ -315,7 +315,7 @@ import { OverageDisplay, overageDisplay } from './org-overage';
 
     .org-billing__state {
       margin: 0;
-      color: var(--cog-text-muted);
+      color: var(--cog-text-subtle);
       font-size: var(--cog-fs-body);
     }
 
@@ -334,8 +334,8 @@ import { OverageDisplay, overageDisplay } from './org-overage';
 
     .org-billing__stat {
       dt {
-        color: var(--cog-text-muted);
-        font-size: var(--cog-fs-small);
+        color: var(--cog-text-subtle);
+        font-size: var(--cog-fs-body-sm);
       }
 
       dd {
@@ -350,14 +350,14 @@ import { OverageDisplay, overageDisplay } from './org-overage';
     }
 
     .org-billing__stat-hint {
-      color: var(--cog-text-muted);
-      font-size: var(--cog-fs-small);
+      color: var(--cog-text-subtle);
+      font-size: var(--cog-fs-body-sm);
       font-weight: 400;
     }
 
     .org-billing__stat-note {
-      color: var(--cog-text-muted);
-      font-size: var(--cog-fs-small);
+      color: var(--cog-text-subtle);
+      font-size: var(--cog-fs-body-sm);
       font-weight: 400;
     }
 
@@ -370,7 +370,7 @@ import { OverageDisplay, overageDisplay } from './org-overage';
 
     .org-billing__headroom {
       margin: 0;
-      color: var(--cog-text-muted);
+      color: var(--cog-text-subtle);
       font-size: var(--cog-fs-body);
     }
 
@@ -384,10 +384,10 @@ import { OverageDisplay, overageDisplay } from './org-overage';
       font-size: var(--cog-fs-body);
 
       th {
-        padding: var(--cog-space-50) var(--cog-space-100);
+        padding: var(--cog-space-050) var(--cog-space-100);
         border-bottom: 1px solid var(--cog-border);
-        color: var(--cog-text-muted);
-        font-size: var(--cog-fs-small);
+        color: var(--cog-text-subtle);
+        font-size: var(--cog-fs-body-sm);
         font-weight: 500;
         text-align: left;
       }

@@ -94,9 +94,9 @@ import { CognosImageThumbComponent } from '../image-thumb/image-thumb.component'
         gap: var(--cog-space-050);
         min-height: 22px;
         border-radius: var(--cog-radius-pill);
-        background: rgba(9, 30, 66, 0.62);
+        background: color-mix(in srgb, var(--cog-shell-ink) 62%, transparent);
         padding: 0 var(--cog-space-100);
-        color: #fff;
+        color: var(--cog-shell-white);
         font-size: var(--cog-fs-overline);
         font-weight: var(--cog-fw-semibold);
         line-height: 1.4;

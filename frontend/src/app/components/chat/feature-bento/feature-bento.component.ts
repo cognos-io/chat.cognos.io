@@ -93,7 +93,8 @@ const featureBentoItems: FeatureBentoItem[] = [
       align-items: center;
       justify-content: center;
       border-radius: var(--cog-radius-md);
-      box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.9);
+      box-shadow: inset 0 0 0 4px
+        color-mix(in srgb, var(--cog-surface) 90%, transparent);
     }
 
     .feature-bento__icon--blue {

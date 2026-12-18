@@ -101,9 +101,9 @@ import { CognosIconComponent } from '../../icon/icon.component';
         align-items: center;
         justify-content: center;
         border-radius: var(--cog-radius-pill);
-        background: rgba(9, 30, 66, 0.62);
+        background: color-mix(in srgb, var(--cog-shell-ink) 62%, transparent);
         backdrop-filter: blur(4px);
-        color: #fff;
+        color: var(--cog-shell-white);
       }
 
       .cog-image-thumb__more {
@@ -111,8 +111,8 @@ import { CognosIconComponent } from '../../icon/icon.component';
         inset: 0;
         display: grid;
         place-items: center;
-        background: rgba(9, 30, 66, 0.58);
-        color: #fff;
+        background: color-mix(in srgb, var(--cog-shell-ink) 58%, transparent);
+        color: var(--cog-shell-white);
         font-size: var(--cog-fs-h-lg);
         font-weight: var(--cog-fw-semibold);
         line-height: 1;

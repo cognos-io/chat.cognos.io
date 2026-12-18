@@ -160,7 +160,7 @@ const KNOWN_ACTIONS = new Set([
   styles: `
     .org-audit__state {
       margin: var(--cog-space-150) 0 0;
-      color: var(--cog-text-muted);
+      color: var(--cog-text-subtle);
       font-size: var(--cog-fs-body);
     }
 
@@ -175,10 +175,10 @@ const KNOWN_ACTIONS = new Set([
       font-size: var(--cog-fs-body-sm);
 
       th {
-        padding: var(--cog-space-50) var(--cog-space-100);
+        padding: var(--cog-space-050) var(--cog-space-100);
         border-bottom: 1px solid var(--cog-border);
-        color: var(--cog-text-muted);
-        font-size: var(--cog-fs-small);
+        color: var(--cog-text-subtle);
+        font-size: var(--cog-fs-body-sm);
         font-weight: var(--cog-fw-medium);
         text-align: start;
       }
@@ -195,9 +195,9 @@ const KNOWN_ACTIONS = new Set([
       }
 
       code {
-        color: var(--cog-text-muted);
+        color: var(--cog-text-subtle);
         font-family: var(--cog-font-mono);
-        font-size: var(--cog-fs-small);
+        font-size: var(--cog-fs-body-sm);
         overflow-wrap: anywhere;
       }
     }
@@ -226,8 +226,8 @@ const KNOWN_ACTIONS = new Set([
     }
 
     .org-audit__page {
-      color: var(--cog-text-muted);
-      font-size: var(--cog-fs-small);
+      color: var(--cog-text-subtle);
+      font-size: var(--cog-fs-body-sm);
     }
   `,
 })

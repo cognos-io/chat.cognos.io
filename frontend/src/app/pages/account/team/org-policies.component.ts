@@ -460,14 +460,14 @@ let nextMfaToggleId = 0;
     }
 
     .org-policies__summary-row dt {
-      color: var(--cog-text-muted);
-      font-size: var(--cog-fs-small);
+      color: var(--cog-text-subtle);
+      font-size: var(--cog-fs-body-sm);
     }
 
     .org-policies__summary-row dd {
       margin: 0;
       color: var(--cog-text);
-      font-size: var(--cog-fs-small);
+      font-size: var(--cog-fs-body-sm);
       text-align: end;
     }
   `,

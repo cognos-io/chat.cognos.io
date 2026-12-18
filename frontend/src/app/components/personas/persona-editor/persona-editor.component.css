@@ -26,8 +26,8 @@
   inline-size: 36px;
   block-size: 36px;
   border-radius: var(--cog-radius-sm);
-  background: var(--swatch-bg, #eef0f3);
-  color: var(--swatch-fg, #475569);
+  background: var(--swatch-bg, var(--cog-surface-sunken));
+  color: var(--swatch-fg, var(--cog-text-subtle));
 }
 
 .persona-editor__heading {
@@ -158,42 +158,42 @@
 
 /* Palette — shared by the preview avatar and the colour swatches. */
 .persona-editor__avatar--green {
-  --swatch-bg: #dcfce7;
-  --swatch-fg: #15803d;
+  --swatch-bg: color-mix(in srgb, #16a34a 18%, var(--cog-surface-raised));
+  --swatch-fg: color-mix(in srgb, #15803d 72%, var(--cog-text));
 }
 .persona-editor__avatar--blue {
-  --swatch-bg: #dbeafe;
-  --swatch-fg: #1d4ed8;
+  --swatch-bg: color-mix(in srgb, #2563eb 18%, var(--cog-surface-raised));
+  --swatch-fg: color-mix(in srgb, #1d4ed8 72%, var(--cog-text));
 }
 .persona-editor__avatar--indigo {
-  --swatch-bg: #e0e7ff;
-  --swatch-fg: #4338ca;
+  --swatch-bg: color-mix(in srgb, #4f46e5 18%, var(--cog-surface-raised));
+  --swatch-fg: color-mix(in srgb, #4338ca 72%, var(--cog-text));
 }
 .persona-editor__avatar--violet {
-  --swatch-bg: #ede9fe;
-  --swatch-fg: #6d28d9;
+  --swatch-bg: color-mix(in srgb, #7c3aed 18%, var(--cog-surface-raised));
+  --swatch-fg: color-mix(in srgb, #6d28d9 72%, var(--cog-text));
 }
 .persona-editor__avatar--teal {
-  --swatch-bg: #ccfbf1;
-  --swatch-fg: #0f766e;
+  --swatch-bg: color-mix(in srgb, #0d9488 18%, var(--cog-surface-raised));
+  --swatch-fg: color-mix(in srgb, #0f766e 72%, var(--cog-text));
 }
 .persona-editor__avatar--sky {
-  --swatch-bg: #e0f2fe;
-  --swatch-fg: #0369a1;
+  --swatch-bg: color-mix(in srgb, #0284c7 18%, var(--cog-surface-raised));
+  --swatch-fg: color-mix(in srgb, #0369a1 72%, var(--cog-text));
 }
 .persona-editor__avatar--amber {
-  --swatch-bg: #fef3c7;
-  --swatch-fg: #b45309;
+  --swatch-bg: color-mix(in srgb, #d97706 18%, var(--cog-surface-raised));
+  --swatch-fg: color-mix(in srgb, #b45309 72%, var(--cog-text));
 }
 .persona-editor__avatar--orange {
-  --swatch-bg: #ffedd5;
-  --swatch-fg: #c2410c;
+  --swatch-bg: color-mix(in srgb, #ea580c 18%, var(--cog-surface-raised));
+  --swatch-fg: color-mix(in srgb, #c2410c 72%, var(--cog-text));
 }
 .persona-editor__avatar--pink {
-  --swatch-bg: #fce7f3;
-  --swatch-fg: #be185d;
+  --swatch-bg: color-mix(in srgb, #db2777 18%, var(--cog-surface-raised));
+  --swatch-fg: color-mix(in srgb, #be185d 72%, var(--cog-text));
 }
 .persona-editor__avatar--slate {
-  --swatch-bg: #eef0f3;
-  --swatch-fg: #475569;
+  --swatch-bg: var(--cog-surface-sunken);
+  --swatch-fg: var(--cog-text-subtle);
 }

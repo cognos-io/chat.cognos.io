@@ -242,7 +242,7 @@ function parseAdminTab(value: string | null): AdminTab {
   styles: `
     .team-settings__state {
       margin: 0;
-      color: var(--cog-text-muted);
+      color: var(--cog-text-subtle);
       font-size: var(--cog-fs-body);
     }
 

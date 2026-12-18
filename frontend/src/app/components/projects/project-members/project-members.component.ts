@@ -229,19 +229,19 @@ type RotationStatus =
 
     .project-members__dot,
     .project-members__count {
-      color: var(--cog-text-muted);
+      color: var(--cog-text-subtle);
       font-weight: 400;
     }
 
     .project-members__state,
     .project-members__rotation {
       margin: 0;
-      color: var(--cog-text-muted);
+      color: var(--cog-text-subtle);
       font-size: var(--cog-fs-body);
     }
 
     .project-members__retry {
-      margin-top: var(--cog-space-50);
+      margin-top: var(--cog-space-050);
     }
 
     .project-members__list {
@@ -284,13 +284,13 @@ type RotationStatus =
     }
 
     .project-members__you {
-      color: var(--cog-text-muted);
+      color: var(--cog-text-subtle);
       font-weight: 400;
     }
 
     .project-members__email {
-      color: var(--cog-text-muted);
-      font-size: var(--cog-fs-small);
+      color: var(--cog-text-subtle);
+      font-size: var(--cog-fs-body-sm);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;

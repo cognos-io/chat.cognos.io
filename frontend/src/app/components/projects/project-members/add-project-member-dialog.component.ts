@@ -152,17 +152,17 @@ export interface AddProjectMemberSelection {
     }
 
     .add-member__legend {
-      padding: 0 0 var(--cog-space-50);
-      color: var(--cog-text-muted);
-      font-size: var(--cog-fs-small);
+      padding: 0 0 var(--cog-space-050);
+      color: var(--cog-text-subtle);
+      font-size: var(--cog-fs-body-sm);
     }
 
     .add-member__candidate {
       display: flex;
       align-items: center;
       gap: var(--cog-space-100);
-      padding: var(--cog-space-075) var(--cog-space-50);
-      border-radius: var(--cog-radius-100);
+      padding: var(--cog-space-075) var(--cog-space-050);
+      border-radius: var(--cog-radius-sm);
       cursor: pointer;
     }
 
@@ -186,25 +186,25 @@ export interface AddProjectMemberSelection {
     }
 
     .add-member__email {
-      color: var(--cog-text-muted);
-      font-size: var(--cog-fs-small);
+      color: var(--cog-text-subtle);
+      font-size: var(--cog-fs-body-sm);
     }
 
     .add-member__role {
       display: flex;
       flex-direction: column;
-      gap: var(--cog-space-50);
+      gap: var(--cog-space-050);
     }
 
     .add-member__role-label {
-      color: var(--cog-text-muted);
-      font-size: var(--cog-fs-small);
+      color: var(--cog-text-subtle);
+      font-size: var(--cog-fs-body-sm);
     }
 
     .add-member__role-hint {
       margin: 0;
-      color: var(--cog-text-muted);
-      font-size: var(--cog-fs-small);
+      color: var(--cog-text-subtle);
+      font-size: var(--cog-fs-body-sm);
       line-height: var(--cog-lh-body);
     }
   `,

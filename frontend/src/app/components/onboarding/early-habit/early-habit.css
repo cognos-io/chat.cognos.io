@@ -1,10 +1,10 @@
 .early-habit {
   display: grid;
-  gap: var(--cog-space-125);
+  gap: var(--cog-space-150);
   border-radius: var(--cog-radius-md);
   background: var(--cog-surface-raised);
   padding: var(--cog-space-150);
-  box-shadow: var(--cog-shadow-sm);
+  box-shadow: var(--cog-shadow-raised);
 }
 
 .early-habit__heading {

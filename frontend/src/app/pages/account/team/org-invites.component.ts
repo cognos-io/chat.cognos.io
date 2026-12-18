@@ -344,7 +344,7 @@ export const INVITE_DRAFTS = new InjectionToken('invite drafts', {
         border: var(--cog-border-width) solid var(--cog-border);
         border-radius: var(--cog-radius-sm);
         padding-inline-start: var(--cog-space-100);
-        font-size: var(--cog-fs-small);
+        font-size: var(--cog-fs-body-sm);
         overflow-wrap: anywhere;
         max-width: 100%;
       }
@@ -352,8 +352,8 @@ export const INVITE_DRAFTS = new InjectionToken('invite drafts', {
 
     .team-card__note {
       margin: 0;
-      color: var(--cog-text-muted);
-      font-size: var(--cog-fs-small);
+      color: var(--cog-text-subtle);
+      font-size: var(--cog-fs-body-sm);
       line-height: var(--cog-lh-body-sm);
       text-wrap: pretty;
     }
@@ -364,7 +364,7 @@ export const INVITE_DRAFTS = new InjectionToken('invite drafts', {
 
     .org-invites__state {
       margin: 0;
-      color: var(--cog-text-muted);
+      color: var(--cog-text-subtle);
       font-size: var(--cog-fs-body);
     }
 
@@ -378,10 +378,10 @@ export const INVITE_DRAFTS = new InjectionToken('invite drafts', {
       font-size: var(--cog-fs-body);
 
       th {
-        padding: var(--cog-space-50) var(--cog-space-100);
+        padding: var(--cog-space-050) var(--cog-space-100);
         border-bottom: 1px solid var(--cog-border);
-        color: var(--cog-text-muted);
-        font-size: var(--cog-fs-small);
+        color: var(--cog-text-subtle);
+        font-size: var(--cog-fs-body-sm);
         font-weight: 500;
         text-align: left;
       }

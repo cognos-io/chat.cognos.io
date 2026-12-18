@@ -126,4 +126,7 @@
 
   /* ----- Elevation ----- */
   --cog-scrim: rgba(9, 30, 66, 0.54);
+
+  /* ----- Opacity ----- */
+  --cog-opacity-disabled: 0.55;
 }
