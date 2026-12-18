@@ -36,8 +36,9 @@ several drills and monitoring show that the target is sustainable.
 4. Start the exact release image by immutable digest with outbound email, Provider and Mollie access
    disabled or directed to test doubles.
 5. Verify migrations complete once, the readiness endpoint succeeds, an operator can authenticate
-   with a synthetic Account, encrypted records can be read by that Account, another Account cannot
-   read them, and a synthetic Completion works through a mock Provider.
+   with a synthetic Account, encrypted records and restored `pb_data/storage/` Attachments/images
+   can be read by that Account, another Account cannot read them, and a synthetic Completion works
+   through a mock Provider.
 6. Confirm logs and the restored database contain no plaintext Message content introduced by the
    drill. Destroy the isolated restored data according to the deployment repository procedure.
 7. Calculate achieved RPO and RTO, attach sanitised command output or external evidence links, and
