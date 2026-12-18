@@ -775,6 +775,98 @@ func revokeProjectParticipant(t testing.TB, app *tests.TestApp, projectID, userI
 	}
 }
 
+func TestProjectKeyRotateCarriesForwardActiveRedactionKeysOnly(t *testing.T) {
+	t.Parallel()
+
+	const projectID = "projrotred00001"
+	app := setupTestApp(t)
+	defer app.Cleanup()
+
+	seedOwnedProject(t, app, projectID, "test1@example.com")
+	owner, err := app.FindAuthRecordByEmail("users", "test1@example.com")
+	if err != nil {
+		t.Fatal(err)
+	}
+	guest, err := app.FindAuthRecordByEmail("users", "test2@example.com")
+	if err != nil {
+		t.Fatal(err)
+	}
+	seedProjectParticipant(t, app, projectID, guest.Id, "Editor")
+	revokeProjectParticipant(t, app, projectID, guest.Id)
+
+	col, err := app.FindCollectionByNameOrId("project_redaction_keys")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, uid := range []string{owner.Id, guest.Id} {
+		rec := core.NewRecord(col)
+		rec.Set("project", projectID)
+		rec.Set("user", uid)
+		rec.Set("key_version", 1)
+		rec.Set("public_key", fixturePublicKey())
+		rec.Set("wrapped_secret_key", fixtureKeyWrap(2))
+		if err := app.Save(rec); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	rotate := tests.ApiScenario{
+		Name:   "rotate project key carries forward active member redaction key",
+		Method: http.MethodPost,
+		URL:    "/api/v1/projects/" + projectID + "/rotate",
+		Body: strings.NewReader(`{
+			"new_key_version": 2,
+			"wrapped_project_keys": [{"user_id":"` + owner.Id + `","wrapped_project_key":"` + fixtureKeyWrap(1) + `"}],
+			"rewrapped_conversation_keys": []
+		}`),
+		ExpectedStatus:        http.StatusOK,
+		ExpectedContent:       []string{`"key_version":2`},
+		DisableTestAppCleanup: true,
+		TestAppFactory:        func(testing.TB) *tests.TestApp { return app },
+		BeforeTestFunc:        withRecordAuth("users", "test1@example.com"),
+	}
+	rotate.Test(t)
+
+	ownerGet := tests.ApiScenario{
+		Name:                  "active owner keeps redaction key after rotation",
+		Method:                http.MethodGet,
+		URL:                   "/api/v1/projects/" + projectID + "/redaction-key",
+		ExpectedStatus:        http.StatusOK,
+		ExpectedContent:       []string{`"key_version":2`},
+		DisableTestAppCleanup: true,
+		TestAppFactory:        func(testing.TB) *tests.TestApp { return app },
+		BeforeTestFunc:        withRecordAuth("users", "test1@example.com"),
+	}
+	ownerGet.Test(t)
+
+	guestGet := tests.ApiScenario{
+		Name:                  "revoked member cannot fetch redaction key after rotation",
+		Method:                http.MethodGet,
+		URL:                   "/api/v1/projects/" + projectID + "/redaction-key",
+		ExpectedStatus:        http.StatusNotFound,
+		ExpectedContent:       []string{"Project not found"},
+		DisableTestAppCleanup: true,
+		TestAppFactory:        func(testing.TB) *tests.TestApp { return app },
+		BeforeTestFunc:        withRecordAuth("users", "test2@example.com"),
+	}
+	guestGet.Test(t)
+
+	v2Rows, err := app.FindRecordsByFilter(
+		"project_redaction_keys",
+		"project = {:project} && key_version = 2",
+		"",
+		0,
+		0,
+		dbx.Params{"project": projectID},
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(v2Rows) != 1 || v2Rows[0].GetString("user") != owner.Id {
+		t.Fatalf("expected only owner redaction key at v2, got %d rows", len(v2Rows))
+	}
+}
+
 // Org-owned Project creation via the projects API: only active org members
 // may set the organisation field; misses get the neutral organisation 404.
 func TestProjectsCreateWithOrganisation(t *testing.T) {

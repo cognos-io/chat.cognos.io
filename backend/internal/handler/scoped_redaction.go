@@ -1,12 +1,14 @@
 package handler
 
 import (
+	"errors"
 	"net/http"
 	"strings"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/apis"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/router"
 
 	"github.com/cognos-io/chat.cognos.io/backend/internal/auth"
 	"github.com/cognos-io/chat.cognos.io/backend/internal/projectparticipants"
@@ -151,11 +153,6 @@ func ProjectRedactionKeyCreate(app core.App) func(e *core.RequestEvent) error {
 		if err != nil {
 			return err
 		}
-		project, err := app.FindRecordById("projects", projectID)
-		if err != nil {
-			return apis.NewNotFoundError("Project not found", nil)
-		}
-
 		var req createRedactionKeyRequest
 		if err := e.BindBody(&req); err != nil {
 			return apis.NewBadRequestError("Failed to read request data", err)
@@ -171,46 +168,52 @@ func ProjectRedactionKeyCreate(app core.App) func(e *core.RequestEvent) error {
 			return apis.NewBadRequestError("at least one wrapped key is required", nil)
 		}
 
-		keyVersion := projectKeyVersion(project)
-		if existing, _ := app.FindFirstRecordByFilter(
-			projectRedactionKeysCollection,
-			"project = {:project} && key_version = {:version}",
-			dbx.Params{"project": projectID, "version": keyVersion},
-		); existing != nil {
-			return apis.NewApiError(http.StatusConflict, "Redaction key already exists for this generation", nil)
-		}
-
-		participants := projectparticipants.NewPocketBaseRepo(app)
-		callerIncluded := false
-		for i := range req.Keys {
-			req.Keys[i].UserID = strings.TrimSpace(req.Keys[i].UserID)
-			req.Keys[i].WrappedSecretKey = strings.TrimSpace(req.Keys[i].WrappedSecretKey)
-			if req.Keys[i].UserID == "" || req.Keys[i].WrappedSecretKey == "" {
-				return apis.NewBadRequestError("each key requires user_id and wrapped_secret_key", nil)
-			}
-			active, err := participants.IsActive(projectID, req.Keys[i].UserID)
-			if err != nil {
-				return apis.NewApiError(http.StatusInternalServerError, "Failed to verify member", err)
-			}
-			if !active {
-				return apis.NewBadRequestError("wrapped key targets a non-member", nil)
-			}
-			if !validHybridKeyWrap(req.Keys[i].WrappedSecretKey) {
-				return apis.NewBadRequestError("Invalid wrapped key", nil)
-			}
-			if req.Keys[i].UserID == callerID {
-				callerIncluded = true
-			}
-		}
-		if !callerIncluded {
-			return apis.NewBadRequestError("caller must be included in the wrapped keys", nil)
-		}
-
-		collection, err := app.FindCollectionByNameOrId(projectRedactionKeysCollection)
-		if err != nil {
-			return apis.NewApiError(http.StatusInternalServerError, "Failed to load redaction keys collection", err)
-		}
+		var keyVersion int
 		if err := app.RunInTransaction(func(txApp core.App) error {
+			project, err := txApp.FindRecordById("projects", projectID)
+			if err != nil {
+				return apis.NewNotFoundError("Project not found", nil)
+			}
+
+			keyVersion = projectKeyVersion(project)
+			if existing, _ := txApp.FindFirstRecordByFilter(
+				projectRedactionKeysCollection,
+				"project = {:project} && key_version = {:version}",
+				dbx.Params{"project": projectID, "version": keyVersion},
+			); existing != nil {
+				return apis.NewApiError(http.StatusConflict, "Redaction key already exists for this generation", nil)
+			}
+
+			participants := projectparticipants.NewPocketBaseRepo(txApp)
+			callerIncluded := false
+			for i := range req.Keys {
+				req.Keys[i].UserID = strings.TrimSpace(req.Keys[i].UserID)
+				req.Keys[i].WrappedSecretKey = strings.TrimSpace(req.Keys[i].WrappedSecretKey)
+				if req.Keys[i].UserID == "" || req.Keys[i].WrappedSecretKey == "" {
+					return apis.NewBadRequestError("each key requires user_id and wrapped_secret_key", nil)
+				}
+				active, err := participants.IsActive(projectID, req.Keys[i].UserID)
+				if err != nil {
+					return apis.NewApiError(http.StatusInternalServerError, "Failed to verify member", err)
+				}
+				if !active {
+					return apis.NewBadRequestError("wrapped key targets a non-member", nil)
+				}
+				if !validHybridKeyWrap(req.Keys[i].WrappedSecretKey) {
+					return apis.NewBadRequestError("Invalid wrapped key", nil)
+				}
+				if req.Keys[i].UserID == callerID {
+					callerIncluded = true
+				}
+			}
+			if !callerIncluded {
+				return apis.NewBadRequestError("caller must be included in the wrapped keys", nil)
+			}
+
+			collection, err := txApp.FindCollectionByNameOrId(projectRedactionKeysCollection)
+			if err != nil {
+				return apis.NewApiError(http.StatusInternalServerError, "Failed to load redaction keys collection", err)
+			}
 			for _, k := range req.Keys {
 				record := core.NewRecord(collection)
 				record.Set("project", projectID)
@@ -224,6 +227,10 @@ func ProjectRedactionKeyCreate(app core.App) func(e *core.RequestEvent) error {
 			}
 			return nil
 		}); err != nil {
+			var apiErr *router.ApiError
+			if errors.As(err, &apiErr) {
+				return apiErr
+			}
 			return apis.NewApiError(http.StatusInternalServerError, "Failed to store redaction key", err)
 		}
 		return e.JSON(http.StatusCreated, createRedactionKeyResponse{KeyVersion: keyVersion})
