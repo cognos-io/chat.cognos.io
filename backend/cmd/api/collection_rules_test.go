@@ -34,6 +34,9 @@ func TestChatCollectionRulesAreLocked(t *testing.T) {
 		{collection: "participants", ops: []string{"list", "view", "create", "update", "delete"}},
 		{collection: "conversation_redaction_keys", ops: []string{"list", "view", "create", "update", "delete"}},
 		{collection: "redaction_entries", ops: []string{"list", "view", "create", "update", "delete"}},
+		{collection: "personas", ops: []string{"list", "view", "create", "update", "delete"}},
+		{collection: "user_preferences", ops: []string{"list", "view", "create", "update", "delete"}},
+		{collection: "user_key_pairs", ops: []string{"list", "view", "create", "update", "delete"}},
 		{collection: "users", ops: []string{"delete"}},
 	}
 

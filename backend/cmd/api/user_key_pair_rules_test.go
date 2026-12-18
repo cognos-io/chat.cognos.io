@@ -47,7 +47,7 @@ func TestUserKeyPairRulesRequireIntegrityMetadata(t *testing.T) {
 
 	for _, scenario := range []tests.ApiScenario{
 		{
-			Name:   "create a hybrid key on the collection route",
+			Name:   "authenticated user cannot bypass /api/v1/user-key-pair via direct collection create",
 			Method: http.MethodPost,
 			URL:    collectionPath,
 			Body: strings.NewReader(fmt.Sprintf(`{
@@ -58,97 +58,35 @@ func TestUserKeyPairRulesRequireIntegrityMetadata(t *testing.T) {
 				"unlock_scheme": "account_key_v2",
 				"record_mac": %q
 			}`, userID, publicKey, secretKey, passwordSalt, recordMAC)),
-			ExpectedStatus:  http.StatusOK,
-			ExpectedContent: []string{publicKey},
+			ExpectedStatus:  http.StatusForbidden,
+			ExpectedContent: []string{`"status":403`},
 			TestAppFactory:  setupTestApp,
 			BeforeTestFunc:  withUserToken,
 		},
 		{
-			Name:   "create user key pair without password salt",
-			Method: http.MethodPost,
-			URL:    collectionPath,
-			Body: strings.NewReader(fmt.Sprintf(`{
-				"user": %q,
-				"public_key": %q,
-				"secret_key": %q,
-				"unlock_scheme": "account_key_v2",
-				"record_mac": %q
-			}`, userID, publicKey, secretKey, recordMAC)),
-			ExpectedStatus: http.StatusBadRequest,
-			ExpectedContent: []string{
-				`"data":{}`,
-			},
-			TestAppFactory: setupTestApp,
-			BeforeTestFunc: withUserToken,
-		},
-		{
-			Name:   "create user key pair without record mac",
-			Method: http.MethodPost,
-			URL:    collectionPath,
-			Body: strings.NewReader(fmt.Sprintf(`{
-				"user": %q,
-				"public_key": %q,
-				"secret_key": %q,
-				"password_salt": %q,
-				"unlock_scheme": "account_key_v2"
-			}`, userID, publicKey, secretKey, passwordSalt)),
-			ExpectedStatus: http.StatusBadRequest,
-			ExpectedContent: []string{
-				`"data":{}`,
-			},
-			TestAppFactory: setupTestApp,
-			BeforeTestFunc: withUserToken,
-		},
-		{
-			Name:   "create user key pair with invalid unlock scheme",
-			Method: http.MethodPost,
-			URL:    collectionPath,
-			Body: strings.NewReader(fmt.Sprintf(`{
-				"user": %q,
-				"public_key": %q,
-				"secret_key": %q,
-				"password_salt": %q,
-				"unlock_scheme": "legacy_email_v1",
-				"record_mac": %q
-			}`, userID, publicKey, secretKey, passwordSalt, recordMAC)),
-			ExpectedStatus: http.StatusBadRequest,
-			ExpectedContent: []string{
-				`"data":{}`,
-			},
-			TestAppFactory: setupTestApp,
-			BeforeTestFunc: withUserToken,
-		},
-		{
-			Name:   "reject a classical key on the collection route",
-			Method: http.MethodPost,
-			URL:    collectionPath,
-			Body: strings.NewReader(fmt.Sprintf(`{
-				"user": %q,
-				"public_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
-				"secret_key": %q,
-				"password_salt": %q,
-				"unlock_scheme": "account_key_v2",
-				"record_mac": %q
-			}`, userID, secretKey, passwordSalt, recordMAC)),
-			ExpectedStatus:  http.StatusBadRequest,
-			ExpectedContent: []string{"Invalid hybrid public key"},
+			Name:            "authenticated user cannot list user_key_pairs directly",
+			Method:          http.MethodGet,
+			URL:             collectionPath,
+			ExpectedStatus:  http.StatusForbidden,
+			ExpectedContent: []string{`"status":403`},
 			TestAppFactory:  setupTestApp,
 			BeforeTestFunc:  withUserToken,
 		},
 		{
-			Name:   "create user key pair with invalid public key",
-			Method: http.MethodPost,
-			URL:    collectionPath,
-			Body: strings.NewReader(fmt.Sprintf(`{
-				"user": %q,
-				"public_key": "im-not-a-valid-key",
-				"secret_key": %q,
-				"password_salt": %q,
-				"unlock_scheme": "account_key_v2",
-				"record_mac": %q
-			}`, userID, secretKey, passwordSalt, recordMAC)),
-			ExpectedStatus:  http.StatusBadRequest,
-			ExpectedContent: []string{"Invalid hybrid public key"},
+			Name:            "authenticated user cannot view user_key_pairs directly",
+			Method:          http.MethodGet,
+			URL:             collectionPath + "/3gtr36mn54ldo53",
+			ExpectedStatus:  http.StatusForbidden,
+			ExpectedContent: []string{`"status":403`},
+			TestAppFactory:  setupTestApp,
+			BeforeTestFunc:  withUserToken,
+		},
+		{
+			Name:            "authenticated user cannot delete user_key_pairs directly",
+			Method:          http.MethodDelete,
+			URL:             collectionPath + "/3gtr36mn54ldo53",
+			ExpectedStatus:  http.StatusForbidden,
+			ExpectedContent: []string{`"status":403`},
 			TestAppFactory:  setupTestApp,
 			BeforeTestFunc:  withUserToken,
 		},

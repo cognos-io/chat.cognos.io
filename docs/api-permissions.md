@@ -3,10 +3,10 @@
 How access control works on the custom `/api/v1/*` HTTP API, and where it is
 enforced by tests. Read this before adding or reviewing an endpoint.
 
-The chat data collections (`conversations`, `messages`, `participants`, keys,
-redaction, memory, attachments) are **locked** at the PocketBase collection
-level - the built-in `/api/collections/*` CRUD is denied for everyone. All access
-goes through the custom routes below, which apply their own checks.
+The chat and user-owned data collections (`conversations`, `messages`, `participants`, keys,
+redaction, memory, attachments, `personas`, `user_preferences`, `user_key_pairs`) are **locked** at
+the PocketBase collection level - the built-in `/api/collections/*` CRUD is denied for everyone. All
+access goes through the custom routes below, which apply their own checks.
 
 ## Three layers, three guardrails
 

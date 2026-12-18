@@ -130,7 +130,7 @@ func TestSoftDeleteCopiesDeletedRecord(t *testing.T) {
 
 	const recordID = "softdelpref0001"
 
-	withUserToken := withRecordAuth("users", "test1@example.com")
+	withSuperuser := withSuperuserAuth()
 
 	scenario := tests.ApiScenario{
 		Name:           "delete user preference keeps deleted copy",
@@ -139,7 +139,9 @@ func TestSoftDeleteCopiesDeletedRecord(t *testing.T) {
 		ExpectedStatus: http.StatusNoContent,
 		TestAppFactory: setupTestApp,
 		BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
-			withUserToken(t, app, e)
+			// user_preferences collection rules are locked; exercise the
+			// soft-delete hook via superuser delete.
+			withSuperuser(t, app, e)
 
 			collection, err := app.FindCollectionByNameOrId("user_preferences")
 			if err != nil {

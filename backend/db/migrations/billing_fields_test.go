@@ -122,8 +122,8 @@ func TestPersonasSchemaStoresEncryptedUserOwnedData(t *testing.T) {
 			t.Errorf("personas collection must not store plaintext field %q", field)
 		}
 	}
-	if c.ListRule == nil || c.ViewRule == nil || c.CreateRule == nil || c.UpdateRule == nil || c.DeleteRule == nil {
-		t.Fatal("personas collection must have owner-scoped API rules")
+	if c.ListRule != nil || c.ViewRule != nil || c.CreateRule != nil || c.UpdateRule != nil || c.DeleteRule != nil {
+		t.Fatal("personas collection must keep all API rules nil (locked)")
 	}
 }
 
