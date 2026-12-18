@@ -1,7 +1,10 @@
 package main
 
 import (
+	"net/http"
 	"testing"
+
+	"ganigeorgiev.com/pocketbase/pocketbase/tests"
 )
 
 // TestChatCollectionRulesAreLocked pins the migration-20 stance: the
@@ -31,6 +34,7 @@ func TestChatCollectionRulesAreLocked(t *testing.T) {
 		{collection: "participants", ops: []string{"list", "view", "create", "update", "delete"}},
 		{collection: "conversation_redaction_keys", ops: []string{"list", "view", "create", "update", "delete"}},
 		{collection: "redaction_entries", ops: []string{"list", "view", "create", "update", "delete"}},
+		{collection: "users", ops: []string{"delete"}},
 	}
 
 	for _, tc := range cases {
@@ -53,4 +57,25 @@ func TestChatCollectionRulesAreLocked(t *testing.T) {
 			}
 		}
 	}
+}
+
+func TestUsersDeleteRuleBlocksDirectCollectionDelete(t *testing.T) {
+	t.Parallel()
+
+	scenario := tests.ApiScenario{
+		Name:            "authenticated user cannot bypass /api/v1/account via collection delete",
+		Method:          http.MethodDelete,
+		URL:             "/api/collections/users/records/uvi8zmr78j9y5hz",
+		BeforeTestFunc:  withRecordAuth("users", "test1@example.com"),
+		ExpectedStatus:  http.StatusForbidden,
+		ExpectedContent: []string{`"status":403`},
+		TestAppFactory:  setupTestApp,
+		AfterTestFunc: func(t testing.TB, app *tests.TestApp, _ *http.Response) {
+			if _, err := app.FindRecordById("users", "uvi8zmr78j9y5hz"); err != nil {
+				t.Fatalf("user record should still exist after blocked collection delete: %v", err)
+			}
+		},
+	}
+
+	scenario.Test(t)
 }

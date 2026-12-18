@@ -34,6 +34,9 @@ var softDeleteExcludedCollections = []string{
 	"oauth_link_intents",
 	"oauth_step_up_challenges",
 	"oauth_step_up_sessions",
+	// Account deletion must erase the auth record immediately rather than
+	// copying password hashes, emails, and auth state into a 30-day snapshot.
+	"users",
 }
 
 func ShouldCopyDeletedRecord(collectionName string) bool {

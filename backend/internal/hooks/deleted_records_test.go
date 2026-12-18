@@ -17,6 +17,8 @@ func TestShouldCopyDeletedRecord(t *testing.T) {
 		// Library files hold per-file keys in their sealed manifest, so removal
 		// must erase immediately rather than linger in the retention snapshot.
 		{name: "user attachments", collectionName: "user_attachments", want: false},
+		// Auth records must erase immediately, never linger in a 30-day snapshot.
+		{name: "users auth collection", collectionName: "users", want: false},
 		// The usage join is plaintext routing only — still soft-deleted for audit.
 		{name: "attachment usages", collectionName: "attachment_usages", want: true},
 		{name: "ordinary collection", collectionName: "user_preferences", want: true},
