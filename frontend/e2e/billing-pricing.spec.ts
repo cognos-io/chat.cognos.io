@@ -86,12 +86,12 @@ test('review annual price and VAT before authorising a card', async ({ page }) =
   ).toBeFocused();
   for (const [label, v] of Object.entries({
     'Billing name': 'Test buyer',
-    'Country code': 'DEU',
     Street: 'Test 1',
     'Town or city': 'Berlin',
     Postcode: '10115',
   }))
     await page.getByLabel(label).fill(v);
+  await page.getByLabel('Country').selectOption('DEU');
   await page.getByRole('button', { name: 'Calculate tax' }).click();
   await expect(page.getByText(/€464.10/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Continue to Mollie' })).toBeDisabled();

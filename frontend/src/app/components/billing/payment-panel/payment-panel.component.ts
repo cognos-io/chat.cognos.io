@@ -17,10 +17,11 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { Observable, Subscription, timer } from 'rxjs';
 
-import { TranslocoModule } from '@jsverse/transloco';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 
 import { CognosButtonComponent } from '@cognos/ui-angular';
 
+import { localisedCountries } from '@app/billing/countries';
 import {
   BUSINESS,
   billingDate,
@@ -47,13 +48,17 @@ import { ProjectService } from '@app/services/project.service';
 export class PaymentPanelComponent implements OnChanges {
   private readonly api = inject(CognosApiService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly transloco = inject(TranslocoService);
   readonly plan = input('');
   readonly interval = input('monthly');
   readonly orgId = input('');
   readonly manage = input(false);
+  protected readonly countries = computed(() =>
+    localisedCountries(this.transloco.getActiveLang()),
+  );
   protected readonly autocomplete: Record<string, string> = {
     name: 'billing name',
-    country: 'off',
+    country: 'billing country',
     street: 'billing street-address',
     city: 'billing address-level2',
     postal_code: 'billing postal-code',

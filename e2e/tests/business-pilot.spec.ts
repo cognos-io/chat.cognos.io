@@ -23,12 +23,12 @@ test('Owner can review a paid Business pilot before using hosted checkout', asyn
     await page.locator('input[name=seats]').fill('3');
     for (const [field, value] of Object.entries({
       name: 'Test buyer',
-      country: 'DEU',
       street: 'Test 1',
       city: 'Berlin',
       postal_code: '10115',
     }))
       await page.locator('input[name=' + field + ']').fill(value);
+    await page.locator('select[name=country]').selectOption('DEU');
     await page.getByRole('button', { name: 'Calculate tax' }).click();
     await expect(page.getByText(/€115.50/).first()).toBeVisible();
     await expect(page.getByText(/€165/).first()).toBeVisible();

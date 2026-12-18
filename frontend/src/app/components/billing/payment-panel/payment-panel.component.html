@@ -174,10 +174,11 @@
             [value]="cap()"
             (input)="cap.set(amount.value)"
             [attr.aria-invalid]="cap() && capCents() === null ? 'true' : null"
+            [attr.aria-describedby]="cap() && capCents() === null ? 'cap-error' : null"
           />
         </label>
         @if (cap() && capCents() === null) {
-          <p role="alert">{{ t(key + 'capInvalid') }}</p>
+          <p id="cap-error" role="alert">{{ t(key + 'capInvalid') }}</p>
         }
         <button
           type="submit"
@@ -377,14 +378,24 @@
         }
         @for (field of fields; track field) {
           <label
-            >{{ t(key + field)
-            }}<input
-              [name]="field"
-              [attr.autocomplete]="autocomplete[field]"
-              [required]="field !== 'region' && field !== 'tax_id'"
-              [attr.pattern]="field === 'country' ? '[a-zA-Z]{3}' : null"
-              [attr.placeholder]="field === 'country' ? 'DEU, CHE, GBR' : null"
-          /></label>
+            >{{ t(key + field) }}
+            @if (field === 'country') {
+              <select name="country" [attr.autocomplete]="autocomplete[field]" required>
+                <option value="" disabled selected>
+                  {{ t(key + 'countryPlaceholder') }}
+                </option>
+                @for (country of countries(); track country.alpha3) {
+                  <option [value]="country.alpha3">{{ country.label }}</option>
+                }
+              </select>
+            } @else {
+              <input
+                [name]="field"
+                [attr.autocomplete]="autocomplete[field]"
+                [required]="field !== 'region' && field !== 'tax_id'"
+              />
+            }
+          </label>
         }
       </fieldset>
       <button type="submit" [disabled]="busy()">{{ t(key + 'calculate') }}</button>

@@ -37,12 +37,12 @@ test('return from hosted checkout waits for verified payment and shows the invoi
   await page.getByRole('button', { name: 'Choose Personal' }).click();
   for (const [label, value] of Object.entries({
     'Billing name': 'Test buyer',
-    'Country code': 'DEU',
     Street: 'Test 1',
     'Town or city': 'Berlin',
     Postcode: '10115',
   }))
     await page.getByLabel(label).fill(value);
+  await page.getByLabel('Country').selectOption('DEU');
   await page.getByRole('button', { name: 'Calculate tax' }).click();
   await expect(page.getByText(/€34.51/)).toBeVisible();
   await page.getByRole('checkbox', { name: /including any deferred usage/ }).check();
@@ -102,12 +102,12 @@ test('a declined checkout returns to an accessible retry without a webhook', asy
   await page.getByRole('button', { name: 'Choose Personal' }).click();
   for (const [label, value] of Object.entries({
     'Billing name': 'Test buyer',
-    'Country code': 'DEU',
     Street: 'Test 1',
     'Town or city': 'Berlin',
     Postcode: '10115',
   }))
     await page.getByLabel(label).fill(value);
+  await page.getByLabel('Country').selectOption('DEU');
   await page.getByRole('button', { name: 'Calculate tax' }).click();
   await page.getByRole('checkbox', { name: /including any deferred usage/ }).check();
   await page.getByRole('button', { name: 'Continue to Mollie' }).click();
