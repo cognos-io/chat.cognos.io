@@ -71,12 +71,23 @@ func NewPayments(app core.App, c PaymentConfig) (*Payments, error) {
 		if c.WebhookOrigin != "" && (!origin(c.WebhookOrigin, false) || origin(c.WebhookOrigin, true)) || !origin(c.PublicURL, false) || c.MockURL != "" || !strings.HasPrefix(c.MollieKey, "test_") || !strings.HasPrefix(c.GoodVatKey, "gv_test_") {
 			return nil, bad
 		}
+	case "live":
+		if app != nil && app.IsDev() {
+			return nil, bad
+		}
+		if c.WebhookOrigin != "" && (!origin(c.WebhookOrigin, false) || origin(c.WebhookOrigin, true)) || !origin(c.PublicURL, false) || origin(c.PublicURL, true) || c.MockURL != "" || !strings.HasPrefix(c.MollieKey, "live_") || !strings.HasPrefix(c.GoodVatKey, "gv_live_") {
+			return nil, bad
+		}
 	default:
-		return nil, bad // no live collection before merchant and filing approval
+		return nil, bad
+	}
+	mollieMode, goodvatTest := "test", true
+	if c.Mode == "live" {
+		mollieMode, goodvatTest = "live", false
 	}
 	return &Payments{app: app, paused: c.Paused, mode: c.Mode, now: func() time.Time { return time.Now().UTC() },
-		card: mollie.Client{Client: w.Client{Base: card, Key: c.MollieKey}, Mode: "test", PublicURL: c.PublicURL, WebhookOrigin: c.WebhookOrigin, MockURL: c.MockURL},
-		vat:  goodvat.Client{Client: w.Client{Base: tax, Key: c.GoodVatKey}, Test: true, MockURL: c.MockURL}}, nil
+		card: mollie.Client{Client: w.Client{Base: card, Key: c.MollieKey}, Mode: mollieMode, PublicURL: c.PublicURL, WebhookOrigin: c.WebhookOrigin, MockURL: c.MockURL},
+		vat:  goodvat.Client{Client: w.Client{Base: tax, Key: c.GoodVatKey}, Test: goodvatTest, MockURL: c.MockURL}}, nil
 }
 
 // Paused keeps existing payment notifications, history and documents available.
@@ -220,7 +231,7 @@ func (p *Payments) rate(ctx context.Context, d *StatementData) error {
 	d.Quote = q
 	d.Tax, _ = q.TotalTax.Cents()
 	d.Gross = d.Net + d.Tax
-	if p.mode == "test" {
+	if p.mode == "test" || p.mode == "live" {
 		sequence := "first"
 		if d.Mandate != "" {
 			sequence = "recurring"

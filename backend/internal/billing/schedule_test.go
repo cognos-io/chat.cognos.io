@@ -54,10 +54,34 @@ func TestDirectStatement(t *testing.T) {
 }
 
 func TestPaymentModes(t *testing.T) {
-	for _, c := range []PaymentConfig{{Mode: "live"}, {Mode: "test", PublicURL: "https://example.org", MollieKey: "test_fixture", GoodVatKey: "gv_live_fixture"}, {Mode: "test", PublicURL: "http://example.org", MollieKey: "test_fixture", GoodVatKey: "gv_test_fixture"}} {
+	unsafe := []PaymentConfig{
+		{Mode: "live"},
+		{Mode: "live", PublicURL: "https://localhost:8090", MollieKey: "live_fixture", GoodVatKey: "gv_live_fixture"},
+		{Mode: "live", PublicURL: "https://example.org", MollieKey: "test_fixture", GoodVatKey: "gv_live_fixture"},
+		{Mode: "live", PublicURL: "https://example.org", MollieKey: "live_fixture", GoodVatKey: "gv_test_fixture"},
+		{Mode: "live", PublicURL: "http://example.org", MollieKey: "live_fixture", GoodVatKey: "gv_live_fixture"},
+		{Mode: "live", PublicURL: "https://example.org", WebhookOrigin: "https://127.0.0.1:8090", MollieKey: "live_fixture", GoodVatKey: "gv_live_fixture"},
+		{Mode: "test", PublicURL: "https://example.org", MollieKey: "live_fixture", GoodVatKey: "gv_test_fixture"},
+		{Mode: "test", PublicURL: "https://example.org", MollieKey: "test_fixture", GoodVatKey: "gv_live_fixture"},
+		{Mode: "test", PublicURL: "http://example.org", MollieKey: "test_fixture", GoodVatKey: "gv_test_fixture"},
+	}
+	for _, c := range unsafe {
 		if _, err := NewPayments(nil, c); err == nil {
-			t.Error("accepted unsafe payment mode")
+			t.Errorf("accepted unsafe payment mode: %+v", c)
 		}
+	}
+	live, err := NewPayments(nil, PaymentConfig{
+		Mode:          "live",
+		PublicURL:     "https://app.cognos.io",
+		WebhookOrigin: "https://api.cognos.io",
+		MollieKey:     "live_fixture",
+		GoodVatKey:    "gv_live_fixture",
+	})
+	if err != nil || live == nil {
+		t.Fatalf("expected valid live config to succeed, got %v", err)
+	}
+	if live.card.Mode != "live" || live.vat.Test {
+		t.Fatalf("live mode leaked test client flags: mollie.Mode=%q goodvat.Test=%v", live.card.Mode, live.vat.Test)
 	}
 	if p, e := NewPayments(nil, PaymentConfig{}); p != nil || e != nil {
 		t.Error("billing must default to off")

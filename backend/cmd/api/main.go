@@ -333,7 +333,7 @@ func bindAppHooks(
 		fxRateProvider := params.FXRateProvider
 		if fxRateProvider == nil {
 			fxRateProvider = billing.NewFallbackFXRateProvider()
-			if cfg := params.Config; cfg != nil && cfg.BillingMode == "test" {
+			if cfg := params.Config; cfg != nil && (cfg.BillingMode == "test" || cfg.BillingMode == "live") {
 				fxRateProvider = billing.NewDailyFXRateProvider(app.Logger())
 			}
 		}

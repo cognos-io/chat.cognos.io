@@ -63,7 +63,9 @@ requesty:
 # or non-positive — it must never resolve to zero, or search would be free.
 # Env override: COGNOS_BILLING_WEB_SEARCH_FLOOR_MICRO_RAPPEN
 billing:
-  # Keep live collection off. For local provider testing run just billing-test.
+  # Supported modes: "off" (default), "test" (test_ / gv_test_), "live" (live_ / gv_live_).
+  # Keep mode: "off" until Mollie + GoodVat merchant and VAT filing approvals complete.
+  # For local provider testing run just billing-test.
   mode: "off"
   paused: false
   public_url: ""
@@ -74,8 +76,9 @@ billing:
   requesty_reports_list: false
   web_search_floor_micro_rappen: 1100000
 
-# Supply provider test keys through COGNOS_MOLLIE_API_KEY_FILE and
-# COGNOS_GOODVAT_API_KEY_FILE. Never put credentials in this file.
+# Supply provider keys through COGNOS_MOLLIE_API_KEY_FILE (test_* or live_*)
+# and COGNOS_GOODVAT_API_KEY_FILE (gv_test_* or gv_live_*).
+# Never put credentials in this file.
 
 # --- MFA (two-factor authentication) ------------------------------------------
 # Server-held key that encrypts authenticator-app (TOTP) seeds at rest. Base64
