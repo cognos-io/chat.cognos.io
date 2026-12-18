@@ -30,29 +30,6 @@ func TestUserKeyPairGetReturnsOwnedRecord(t *testing.T) {
 	scenario.Test(t)
 }
 
-func TestUserKeyPairUpdateUpdatesRecordMAC(t *testing.T) {
-	t.Parallel()
-
-	const recordMAC = "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB="
-
-	scenario := tests.ApiScenario{
-		Name:   "user key pair route updates record mac",
-		Method: http.MethodPatch,
-		URL:    "/api/v1/user-key-pair/3gtr36mn54ldo53",
-		Body: strings.NewReader(fmt.Sprintf(`{
-			"record_mac": %q
-		}`, recordMAC)),
-		ExpectedStatus: http.StatusOK,
-		ExpectedContent: []string{
-			`"record_mac":"` + recordMAC + `"`,
-		},
-		TestAppFactory: setupTestApp,
-		BeforeTestFunc: withRecordAuth("users", "test1@example.com"),
-	}
-
-	scenario.Test(t)
-}
-
 func TestUserKeyPairCreateCreatesOwnedRecord(t *testing.T) {
 	t.Parallel()
 
@@ -212,34 +189,6 @@ func TestConversationKeyRoutes(t *testing.T) {
 		},
 	}
 	getSecretKeyScenario.Test(t)
-}
-
-func TestConversationPublicKeyUpdateRequiresOwnership(t *testing.T) {
-	t.Parallel()
-
-	const conversationID = "convkeys0000002"
-	const publicKeyID = "convpubkey00001"
-
-	scenario := tests.ApiScenario{
-		Name:   "update other user conversation public key returns not found",
-		Method: http.MethodPatch,
-		URL:    "/api/v1/conversations/" + conversationID + "/public-key/" + publicKeyID,
-		Body: strings.NewReader(`{
-			"public_key_signature": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB="
-		}`),
-		ExpectedStatus: http.StatusNotFound,
-		ExpectedContent: []string{
-			`"message":"Conversation not found."`,
-		},
-		TestAppFactory: setupTestApp,
-		BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
-			seedOwnedConversation(t, app, conversationID, "test1@example.com")
-			seedConversationPublicKeyWithID(t, app, publicKeyID, conversationID)
-			withRecordAuth("users", "test2@example.com")(t, app, e)
-		},
-	}
-
-	scenario.Test(t)
 }
 
 func TestUserPreferencesRoutes(t *testing.T) {

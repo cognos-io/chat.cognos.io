@@ -181,37 +181,6 @@ test.describe('conversation public-key API', () => {
       await outsider.api.dispose();
     }
   });
-
-  test('PATCH /public-key/{id} can attach a signature retroactively', async () => {
-    // The PATCH path takes a specific public_keys row id (not the
-    // current generation) — used for attaching a signature to an
-    // existing key without rotating. Pin that contract here.
-    const user = await provisionApiUser();
-    try {
-      const conversationID = await createConversation(user);
-      const post = await user.api.post(
-        `/api/v1/conversations/${conversationID}/public-key`,
-        {
-          data: {
-            public_key: generateKeyPair().publicKey,
-            public_key_signature: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=',
-          },
-        },
-      );
-      const { id: publicKeyID } = (await post.json()) as ConversationPublicKeyResponse;
-
-      const newSignature = randomBase64(32);
-      const patch = await user.api.patch(
-        `/api/v1/conversations/${conversationID}/public-key/${publicKeyID}`,
-        { data: { public_key_signature: newSignature } },
-      );
-      expect(patch.ok(), `patch: ${patch.status()} ${await patch.text()}`).toBe(true);
-      const patched = (await patch.json()) as ConversationPublicKeyResponse;
-      expect(patched.public_key_signature).toBe(newSignature);
-    } finally {
-      await user.api.dispose();
-    }
-  });
 });
 
 test.describe('conversation secret-key API', () => {

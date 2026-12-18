@@ -36,10 +36,6 @@ type createUserKeyPairRequest struct {
 	UnlockScheme string `json:"unlock_scheme,omitempty"`
 }
 
-type updateUserKeyPairRequest struct {
-	RecordMAC string `json:"record_mac"`
-}
-
 type conversationPublicKeyRecordResponse struct {
 	ID                 string `json:"id"`
 	Created            string `json:"created"`
@@ -59,10 +55,6 @@ type conversationPublicKeyRecordResponse struct {
 type createConversationPublicKeyRequest struct {
 	PublicKey          string `json:"public_key"`
 	PublicKeySignature string `json:"public_key_signature,omitempty"`
-}
-
-type updateConversationPublicKeyRequest struct {
-	PublicKeySignature string `json:"public_key_signature"`
 }
 
 type conversationSecretKeyRecordResponse struct {
@@ -197,31 +189,6 @@ func UserKeyPairCreate(app core.App) func(e *core.RequestEvent) error {
 	}
 }
 
-func UserKeyPairUpdate(app core.App) func(e *core.RequestEvent) error {
-	return func(e *core.RequestEvent) error {
-		record, err := ownedUserKeyPairRecord(app, e, e.Request.PathValue("keyPairID"))
-		if err != nil {
-			return err
-		}
-
-		var req updateUserKeyPairRequest
-		if err := e.BindBody(&req); err != nil {
-			return apis.NewBadRequestError("Failed to read request data", err)
-		}
-		if strings.TrimSpace(req.RecordMAC) == "" {
-			return apis.NewBadRequestError("record_mac is required", nil)
-		}
-
-		form := forms.NewRecordUpsert(app, record)
-		form.Load(map[string]any{"record_mac": req.RecordMAC})
-		if err := form.Submit(); err != nil {
-			return apis.NewBadRequestError("Failed to update user key pair", err)
-		}
-
-		return e.JSON(http.StatusOK, userKeyPairRecordToResponse(record))
-	}
-}
-
 func ConversationPublicKeyGet(app core.App) func(e *core.RequestEvent) error {
 	return func(e *core.RequestEvent) error {
 		record, err := ownedConversationPublicKeyRecord(
@@ -280,36 +247,6 @@ func ConversationPublicKeyCreate(app core.App) func(e *core.RequestEvent) error 
 		}
 
 		return e.JSON(http.StatusCreated, conversationPublicKeyRecordToResponse(record))
-	}
-}
-
-func ConversationPublicKeyUpdate(app core.App) func(e *core.RequestEvent) error {
-	return func(e *core.RequestEvent) error {
-		record, err := ownedConversationPublicKeyRecord(
-			app,
-			e,
-			e.Request.PathValue("conversationID"),
-			e.Request.PathValue("publicKeyID"),
-		)
-		if err != nil {
-			return err
-		}
-
-		var req updateConversationPublicKeyRequest
-		if err := e.BindBody(&req); err != nil {
-			return apis.NewBadRequestError("Failed to read request data", err)
-		}
-		if strings.TrimSpace(req.PublicKeySignature) == "" {
-			return apis.NewBadRequestError("public_key_signature is required", nil)
-		}
-
-		form := forms.NewRecordUpsert(app, record)
-		form.Load(map[string]any{"public_key_signature": req.PublicKeySignature})
-		if err := form.Submit(); err != nil {
-			return apis.NewBadRequestError("Failed to update conversation public key", err)
-		}
-
-		return e.JSON(http.StatusOK, conversationPublicKeyRecordToResponse(record))
 	}
 }
 

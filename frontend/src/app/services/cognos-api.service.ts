@@ -584,17 +584,9 @@ interface ApiGenerateImageRequest {
   request_id?: string;
 }
 
-interface ApiUserKeyPairUpdateRequest {
-  record_mac: string;
-}
-
 interface ApiConversationPublicKeyCreateRequest {
   public_key: string;
   public_key_signature?: string;
-}
-
-interface ApiConversationPublicKeyUpdateRequest {
-  public_key_signature: string;
 }
 
 interface ApiConversationSecretKeyCreateRequest {
@@ -1984,19 +1976,6 @@ export class CognosApiService {
     );
   }
 
-  updateUserKeyPair(
-    keyPairId: string,
-    request: ApiUserKeyPairUpdateRequest,
-  ): Observable<UserKeyPairsResponse> {
-    return this._http.patch<UserKeyPairsResponse>(
-      `${this._baseUrl}/api/v1/user-key-pair/${keyPairId}`,
-      request,
-      {
-        headers: this.authHeaders(),
-      },
-    );
-  }
-
   getConversationPublicKey(
     conversationId: string,
   ): Observable<ConversationPublicKeysResponse> {
@@ -2014,20 +1993,6 @@ export class CognosApiService {
   ): Observable<ConversationPublicKeysResponse> {
     return this._http.post<ConversationPublicKeysResponse>(
       `${this._baseUrl}/api/v1/conversations/${conversationId}/public-key`,
-      request,
-      {
-        headers: this.authHeaders(),
-      },
-    );
-  }
-
-  updateConversationPublicKey(
-    conversationId: string,
-    publicKeyId: string,
-    request: ApiConversationPublicKeyUpdateRequest,
-  ): Observable<ConversationPublicKeysResponse> {
-    return this._http.patch<ConversationPublicKeysResponse>(
-      `${this._baseUrl}/api/v1/conversations/${conversationId}/public-key/${publicKeyId}`,
       request,
       {
         headers: this.authHeaders(),

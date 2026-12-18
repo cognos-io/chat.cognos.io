@@ -227,16 +227,27 @@ func addPocketBaseRoutes(
 	e.Router.POST("/api/v1/orgs/{orgID}/billing/pilot-renewal", handler.Payments(app, payments, "pilot-renewal")).Bind(apis.RequireAuth(), handler.RequireVerifiedEmail(), rateLimiterMiddleware(app))
 	e.Router.POST("/api/v1/orgs/{orgID}/billing/seats", handler.Payments(app, payments, "seats")).Bind(apis.RequireAuth(), rateLimiterMiddleware(app))
 	e.Router.POST("/api/v1/billing/downgrade", handler.Payments(app, payments, "downgrade")).Bind(apis.RequireAuth(), rateLimiterMiddleware(app))
-	for _, base := range []string{"/api/v1/billing", "/api/v1/orgs/{orgID}/billing"} {
-		for _, action := range []string{"quote", "checkout"} {
-			e.Router.POST(base+"/"+action, handler.Payments(app, payments, action)).Bind(apis.RequireAuth(), handler.RequireVerifiedEmail(), rateLimiterMiddleware(app))
-		}
-		for _, action := range []string{"cancel", "resume", "repair", "refund-request", "retry", "cap"} {
-			e.Router.POST(base+"/"+action, handler.Payments(app, payments, action)).Bind(apis.RequireAuth(), rateLimiterMiddleware(app))
-		}
-		e.Router.GET(base+"/invoices", handler.Payments(app, payments, "invoices")).Bind(apis.RequireAuth(), rateLimiterMiddleware(app))
-		e.Router.GET(base+"/invoices/{id}/pdf", handler.Payments(app, payments, "pdf")).Bind(apis.RequireAuth(), rateLimiterMiddleware(app))
-	}
+	e.Router.POST("/api/v1/billing/quote", handler.Payments(app, payments, "quote")).Bind(apis.RequireAuth(), handler.RequireVerifiedEmail(), rateLimiterMiddleware(app))
+	e.Router.POST("/api/v1/billing/checkout", handler.Payments(app, payments, "checkout")).Bind(apis.RequireAuth(), handler.RequireVerifiedEmail(), rateLimiterMiddleware(app))
+	e.Router.POST("/api/v1/billing/cancel", handler.Payments(app, payments, "cancel")).Bind(apis.RequireAuth(), rateLimiterMiddleware(app))
+	e.Router.POST("/api/v1/billing/resume", handler.Payments(app, payments, "resume")).Bind(apis.RequireAuth(), rateLimiterMiddleware(app))
+	e.Router.POST("/api/v1/billing/repair", handler.Payments(app, payments, "repair")).Bind(apis.RequireAuth(), rateLimiterMiddleware(app))
+	e.Router.POST("/api/v1/billing/refund-request", handler.Payments(app, payments, "refund-request")).Bind(apis.RequireAuth(), rateLimiterMiddleware(app))
+	e.Router.POST("/api/v1/billing/retry", handler.Payments(app, payments, "retry")).Bind(apis.RequireAuth(), rateLimiterMiddleware(app))
+	e.Router.POST("/api/v1/billing/cap", handler.Payments(app, payments, "cap")).Bind(apis.RequireAuth(), rateLimiterMiddleware(app))
+	e.Router.GET("/api/v1/billing/invoices", handler.Payments(app, payments, "invoices")).Bind(apis.RequireAuth(), rateLimiterMiddleware(app))
+	e.Router.GET("/api/v1/billing/invoices/{id}/pdf", handler.Payments(app, payments, "pdf")).Bind(apis.RequireAuth(), rateLimiterMiddleware(app))
+
+	e.Router.POST("/api/v1/orgs/{orgID}/billing/quote", handler.Payments(app, payments, "quote")).Bind(apis.RequireAuth(), handler.RequireVerifiedEmail(), rateLimiterMiddleware(app))
+	e.Router.POST("/api/v1/orgs/{orgID}/billing/checkout", handler.Payments(app, payments, "checkout")).Bind(apis.RequireAuth(), handler.RequireVerifiedEmail(), rateLimiterMiddleware(app))
+	e.Router.POST("/api/v1/orgs/{orgID}/billing/cancel", handler.Payments(app, payments, "cancel")).Bind(apis.RequireAuth(), rateLimiterMiddleware(app))
+	e.Router.POST("/api/v1/orgs/{orgID}/billing/resume", handler.Payments(app, payments, "resume")).Bind(apis.RequireAuth(), rateLimiterMiddleware(app))
+	e.Router.POST("/api/v1/orgs/{orgID}/billing/repair", handler.Payments(app, payments, "repair")).Bind(apis.RequireAuth(), rateLimiterMiddleware(app))
+	e.Router.POST("/api/v1/orgs/{orgID}/billing/refund-request", handler.Payments(app, payments, "refund-request")).Bind(apis.RequireAuth(), rateLimiterMiddleware(app))
+	e.Router.POST("/api/v1/orgs/{orgID}/billing/retry", handler.Payments(app, payments, "retry")).Bind(apis.RequireAuth(), rateLimiterMiddleware(app))
+	e.Router.POST("/api/v1/orgs/{orgID}/billing/cap", handler.Payments(app, payments, "cap")).Bind(apis.RequireAuth(), rateLimiterMiddleware(app))
+	e.Router.GET("/api/v1/orgs/{orgID}/billing/invoices", handler.Payments(app, payments, "invoices")).Bind(apis.RequireAuth(), rateLimiterMiddleware(app))
+	e.Router.GET("/api/v1/orgs/{orgID}/billing/invoices/{id}/pdf", handler.Payments(app, payments, "pdf")).Bind(apis.RequireAuth(), rateLimiterMiddleware(app))
 
 	// Shared MFA dependencies for the auth-completion and management endpoints.
 	mfaStore := mfa.NewStore(app)
@@ -944,14 +955,6 @@ func addPocketBaseRoutes(
 		rateLimiterMiddleware(app),
 	)
 
-	e.Router.PATCH(
-		"/api/v1/user-key-pair/{keyPairID}",
-		handler.UserKeyPairUpdate(app),
-	).Bind(
-		apis.RequireAuth(),
-		rateLimiterMiddleware(app),
-	)
-
 	e.Router.GET(
 		"/api/v1/conversations/{conversationID}/public-key",
 		handler.ConversationPublicKeyGet(app),
@@ -963,14 +966,6 @@ func addPocketBaseRoutes(
 	e.Router.POST(
 		"/api/v1/conversations/{conversationID}/public-key",
 		handler.ConversationPublicKeyCreate(app),
-	).Bind(
-		apis.RequireAuth(),
-		rateLimiterMiddleware(app),
-	)
-
-	e.Router.PATCH(
-		"/api/v1/conversations/{conversationID}/public-key/{publicKeyID}",
-		handler.ConversationPublicKeyUpdate(app),
 	).Bind(
 		apis.RequireAuth(),
 		rateLimiterMiddleware(app),

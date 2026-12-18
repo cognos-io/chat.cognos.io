@@ -54,6 +54,10 @@ var emailVerificationGatedRoutes = map[string]struct{}{
 	"POST /api/v1/conversations/{conversationID}/regenerate":  {},
 	"POST /api/v1/conversations/{conversationID}/image":       {},
 	"POST /api/v1/conversations/{conversationID}/compactions": {},
+	"POST /api/v1/billing/quote":                              {},
+	"POST /api/v1/billing/checkout":                           {},
+	"POST /api/v1/orgs/{orgID}/billing/quote":                 {},
+	"POST /api/v1/orgs/{orgID}/billing/checkout":              {},
 	"POST /api/v1/orgs/{orgID}/billing/pilot-renewal":         {},
 }
 
@@ -62,7 +66,7 @@ var emailVerificationGatedRoutes = map[string]struct{}{
 // helper it doesn't understand), the test must fail loudly rather than pass
 // vacuously. Raise it as the surface grows; never lower it to "fix" a failure
 // without understanding why the count dropped.
-const minExpectedAPIv1Routes = 91
+const minExpectedAPIv1Routes = 109
 
 var routerHTTPMethods = map[string]string{
 	"GET":     http.MethodGet,

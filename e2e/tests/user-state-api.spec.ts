@@ -108,56 +108,6 @@ test.describe('user key pair API', () => {
       await user.api.dispose();
     }
   });
-
-  test('PATCH /user-key-pair/{id} can update the record_mac for the owner', async () => {
-    const user = await provisionApiUser();
-    try {
-      const create = await user.api.post('/api/v1/user-key-pair', {
-        data: VALID_USER_KEY_PAIR_BODY(),
-      });
-      expect(create.ok()).toBe(true);
-      const { id, public_key } = (await create.json()) as UserKeyPairResponse;
-
-      const newMac = randomBase64(32);
-      const patch = await user.api.patch(`/api/v1/user-key-pair/${id}`, {
-        data: { record_mac: newMac },
-      });
-      expect(patch.ok(), `patch: ${patch.status()} ${await patch.text()}`).toBe(true);
-
-      const fetch = await user.api.get('/api/v1/user-key-pair');
-      const fetched = (await fetch.json()) as UserKeyPairResponse;
-      expect(fetched.record_mac).toBe(newMac);
-      // Public key must NOT have been mutated by a record_mac PATCH —
-      // confirms the update is scoped to the documented field.
-      expect(fetched.public_key).toBe(public_key);
-    } finally {
-      await user.api.dispose();
-    }
-  });
-
-  test("PATCH on another user's key pair id is rejected", async () => {
-    const owner = await provisionApiUser();
-    const outsider = await provisionApiUser();
-    try {
-      const create = await owner.api.post('/api/v1/user-key-pair', {
-        data: VALID_USER_KEY_PAIR_BODY(),
-      });
-      const { id } = (await create.json()) as UserKeyPairResponse;
-
-      const attack = await outsider.api.patch(`/api/v1/user-key-pair/${id}`, {
-        data: { record_mac: randomBase64(32) },
-      });
-      // Either 403 or 404 is fine; the contract is "outsider cannot
-      // mutate" so we require a non-2xx status. Locking only "not 2xx"
-      // keeps the test independent of whether the handler currently
-      // chooses to leak existence (it shouldn't).
-      expect(attack.ok()).toBe(false);
-      expect(attack.status()).toBeGreaterThanOrEqual(400);
-    } finally {
-      await owner.api.dispose();
-      await outsider.api.dispose();
-    }
-  });
 });
 
 test.describe('user preferences API', () => {
