@@ -1583,10 +1583,12 @@ export class CognosApiService {
   createOAuthLinkIntent(
     password: string,
     provider = 'google',
+    totpCode?: string,
   ): Observable<OAuthLinkIntentResponse> {
+    const body = totpCode ? { password, provider, totpCode } : { password, provider };
     return this._http.post<OAuthLinkIntentResponse>(
       `${this._baseUrl}/api/v1/account/oauth/link-intent`,
-      { password, provider },
+      body,
       { headers: this.authHeaders() },
     );
   }

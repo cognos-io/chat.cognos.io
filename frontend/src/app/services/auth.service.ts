@@ -303,11 +303,15 @@ export class AuthService implements OnDestroy {
    * is set to 'accountExists' so the caller can prompt the user to sign in
    * with their password instead.
    */
-  loginWithGoogle(signupSource?: string): Observable<AuthUser> {
+  loginWithGoogle(signupSource?: string, deviceEmail?: string): Observable<AuthUser> {
     this._oauthError.set(null);
     this._googleBusy.set(true);
+    const headers = this._mfaDeviceHeaders(deviceEmail);
     return from(
-      this._pb.collection(this._authCollection).authWithOAuth2({ provider: 'google' }),
+      this._pb.collection(this._authCollection).authWithOAuth2({
+        provider: 'google',
+        ...(headers ? { headers } : {}),
+      }),
     ).pipe(
       // Saving into authStore (done internally by authWithOAuth2) fires the
       // onChange listener below, which pushes into the same _user$ pipeline
@@ -327,6 +331,10 @@ export class AuthService implements OnDestroy {
         error: () => this._googleBusy.set(false),
       }),
       catchError((error) => {
+        if (this._handleMfaChallenge(error)) {
+          this._googleBusy.set(false);
+          return EMPTY;
+        }
         this._oauthError.set(this._oauthErrorKind(error));
         console.error('Google sign-in failed');
         return throwError(() => error);
@@ -350,10 +358,11 @@ export class AuthService implements OnDestroy {
   linkGoogle(
     password: string,
     popup: Window | null = null,
+    totpCode?: string,
   ): Observable<AccountAuthMethodsResponse> {
     this._oauthError.set(null);
     this._googleBusy.set(true);
-    return this._cognosApi.createOAuthLinkIntent(password, 'google').pipe(
+    return this._cognosApi.createOAuthLinkIntent(password, 'google', totpCode).pipe(
       switchMap(({ linkIntentId }) =>
         from(
           this._pb.collection(this._authCollection).authWithOAuth2({
@@ -443,13 +452,34 @@ export class AuthService implements OnDestroy {
     return code === 'ACCOUNT_EXISTS_USE_PASSWORD' ? 'accountExists' : 'generic';
   }
 
+  private _mfaDeviceHeaders(email?: string): Record<string, string> | undefined {
+    const trimmed = email?.trim();
+    if (!trimmed) {
+      return undefined;
+    }
+    const deviceToken = this._mfaService.deviceToken(trimmed);
+    return deviceToken ? { 'X-Cognos-MFA-Device': deviceToken } : undefined;
+  }
+
+  private _handleMfaChallenge(error: unknown): boolean {
+    const response = (error as { response?: { code?: string; mfaSessionId?: string } })
+      ?.response;
+    if (
+      (error as { status?: number })?.status === 401 &&
+      response?.code === 'mfa_required' &&
+      response?.mfaSessionId
+    ) {
+      this._mfaChallenge$.next({ sessionId: response.mfaSessionId });
+      return true;
+    }
+    return false;
+  }
+
   loginWithPassword(email: string, password: string) {
     // Present a remembered trusted-device token so an enrolled user on a known
     // device can skip the code step (the backend waives the second factor).
-    const deviceToken = this._mfaService.deviceToken(email);
-    const options = deviceToken
-      ? { headers: { 'X-Cognos-MFA-Device': deviceToken } }
-      : undefined;
+    const headers = this._mfaDeviceHeaders(email);
+    const options = headers ? { headers } : undefined;
 
     return from(
       this._pb
@@ -462,15 +492,7 @@ export class AuthService implements OnDestroy {
       catchError((error) => {
         // A correct password for an MFA-enrolled account is not an error — it's
         // a prompt for the second factor. Surface the session id instead.
-        const response = (
-          error as { response?: { code?: string; mfaSessionId?: string } }
-        )?.response;
-        if (
-          (error as { status?: number })?.status === 401 &&
-          response?.code === 'mfa_required' &&
-          response?.mfaSessionId
-        ) {
-          this._mfaChallenge$.next({ sessionId: response.mfaSessionId });
+        if (this._handleMfaChallenge(error)) {
           return EMPTY;
         }
 

@@ -62,10 +62,11 @@ export class MfaService {
     });
   }
 
-  enrol(password: string): Observable<MfaEnrolment> {
+  enrol(password: string, oauthStepUpId?: string): Observable<MfaEnrolment> {
+    const body = oauthStepUpId ? { oauthStepUpId } : { password };
     return this._http.post<MfaEnrolment>(
       `${this._baseUrl}/api/v1/mfa/totp/enrol`,
-      { password },
+      body,
       { headers: this.authHeaders() },
     );
   }
@@ -87,13 +88,12 @@ export class MfaService {
       );
   }
 
-  disable(password: string, code: string): Observable<void> {
+  disable(password: string, code: string, oauthStepUpId?: string): Observable<void> {
+    const body = oauthStepUpId ? { oauthStepUpId, code } : { password, code };
     return this._http
-      .post(
-        `${this._baseUrl}/api/v1/mfa/totp/disable`,
-        { password, code },
-        { headers: this.authHeaders() },
-      )
+      .post(`${this._baseUrl}/api/v1/mfa/totp/disable`, body, {
+        headers: this.authHeaders(),
+      })
       .pipe(map(() => undefined));
   }
 
@@ -210,8 +210,10 @@ export class MfaService {
           // Drive the rest of the app exactly like a normal sign-in.
           this._pb.authStore.save(res.token, res.record);
           const deviceToken = res.meta?.trustedDeviceToken;
-          if (rememberDevice && deviceToken) {
-            this.storeDeviceToken(email, deviceToken);
+          const recordEmail = (res.record as { email?: string } | null)?.email ?? '';
+          const storageEmail = email || recordEmail;
+          if (rememberDevice && deviceToken && storageEmail) {
+            this.storeDeviceToken(storageEmail, deviceToken);
           }
         }),
         map((res) => res.record),

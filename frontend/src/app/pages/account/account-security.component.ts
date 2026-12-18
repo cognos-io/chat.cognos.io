@@ -25,6 +25,7 @@ import {
 } from '@app/components/vault-password-dialog/vault-password-dialog.component';
 import { MfaSettingsComponent } from '@app/pages/account/mfa-settings.component';
 import { AuthService } from '@app/services/auth.service';
+import { MfaService } from '@app/services/mfa.service';
 import { VaultService } from '@app/services/vault.service';
 
 // AccountSecurityComponent is the home for Security & keys (/account/security):
@@ -150,6 +151,20 @@ import { VaultService } from '@app/services/vault.service';
                   (valueChange)="linkPassword.set($event)"
                 />
               </cog-field>
+              @if (mfaEnabled()) {
+                <cog-field
+                  [label]="t('account.danger.totpLabel')"
+                  [hint]="t('account.danger.stepUpHint')"
+                >
+                  <cog-text-field
+                    [ariaLabel]="t('account.danger.totpLabel')"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    [value]="linkTotpCode()"
+                    (valueChange)="linkTotpCode.set($event)"
+                  />
+                </cog-field>
+              }
             </div>
 
             @if (linkError()) {
@@ -208,12 +223,9 @@ import { VaultService } from '@app/services/vault.service';
           </cog-button>
         </cog-card>
 
-        <!-- Two-factor authentication (relocated from the Account home).
-             Password-gated (MFA enrol/disable confirm with a password), so
-             hidden for OAuth-only Accounts. -->
-        @if (hasPassword()) {
-          <app-mfa-settings />
-        }
+        <!-- Two-factor authentication (supports password re-auth and Google
+             step-up for OAuth-only Accounts). -->
+        <app-mfa-settings />
       </app-settings-page>
     </ng-container>
   `,
@@ -247,6 +259,7 @@ import { VaultService } from '@app/services/vault.service';
 export class AccountSecurityComponent {
   readonly vault = inject(VaultService);
   private readonly _auth = inject(AuthService);
+  private readonly _mfa = inject(MfaService);
   private readonly _toast = inject(CognosToastService);
   private readonly _transloco = inject(TranslocoService);
 
@@ -273,13 +286,22 @@ export class AccountSecurityComponent {
   protected readonly isGoogleLinked = this._auth.isGoogleLinked;
   protected readonly googleBusy = this._auth.googleBusy;
   protected readonly linkPassword = signal('');
+  protected readonly linkTotpCode = signal('');
+  protected readonly mfaEnabled = signal(false);
   protected readonly linkError = signal<string | null>(null);
   protected readonly canConnectGoogle = computed(
-    () => !this.googleBusy() && this.linkPassword().length > 0,
+    () =>
+      !this.googleBusy() &&
+      this.linkPassword().length > 0 &&
+      (!this.mfaEnabled() || this.linkTotpCode().trim().length > 0),
   );
 
   constructor() {
     this._auth.loadAuthMethods().subscribe();
+    this._mfa.status().subscribe({
+      next: (status) => this.mfaEnabled.set(status.enabled),
+      error: () => this.mfaEnabled.set(false),
+    });
   }
 
   downloadEmergencyKit(): void {
@@ -369,25 +391,28 @@ export class AccountSecurityComponent {
     const popup =
       typeof window !== 'undefined' ? window.open('about:blank', '_blank') : null;
 
-    this._auth.linkGoogle(this.linkPassword(), popup).subscribe({
-      next: () => {
-        this.linkPassword.set('');
-        this._toast.notify({
-          title: this._transloco.translate(
-            'settings.security.connectedAccounts.connectedToast',
-          ),
-          tone: 'success',
-          icon: 'check',
-        });
-      },
-      error: () => {
-        this.linkError.set(
-          this._auth.oauthError() === 'accountExists'
-            ? this._transloco.translate('auth.google.accountExists')
-            : this._transloco.translate('account.errors.googleLink'),
-        );
-      },
-    });
+    this._auth
+      .linkGoogle(this.linkPassword(), popup, this.linkTotpCode().trim() || undefined)
+      .subscribe({
+        next: () => {
+          this.linkPassword.set('');
+          this.linkTotpCode.set('');
+          this._toast.notify({
+            title: this._transloco.translate(
+              'settings.security.connectedAccounts.connectedToast',
+            ),
+            tone: 'success',
+            icon: 'check',
+          });
+        },
+        error: () => {
+          this.linkError.set(
+            this._auth.oauthError() === 'accountExists'
+              ? this._transloco.translate('auth.google.accountExists')
+              : this._transloco.translate('account.errors.googleLink'),
+          );
+        },
+      });
   }
 
   signOutOtherDevices(): void {

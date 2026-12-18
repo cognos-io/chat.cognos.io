@@ -42,7 +42,7 @@ hash only) that waives the code step for a bounded window (e.g. 30 days).
 
 A trusted-MFA-device token:
 
-- waives **only** the second factor — it never decrypts data; the Account Key (or
+- waives **only** the second factor - it never decrypts data; the Account Key (or
   trusted-device vault session) is still required to open encrypted content
 - is bound to one Account and expires
 - is revoked on logout, MFA disable, recovery-code regeneration, and password
@@ -53,15 +53,16 @@ MFA protects Account access. It does not decrypt Conversation data. The Account 
 (or trusted-device Vault session) is still required after login to open encrypted
 content.
 
-## Load-bearing constraint: password AuthMethod only
+## Load-bearing constraint: password and fresh OAuth2 sign-ins
 
-The MFA interceptor runs on `OnRecordAuthRequest` and only challenges when
-`AuthMethod == "password"`. OAuth2 (Google), OTP, and token refresh pass through
-without a Cognos MFA prompt. Linked Accounts that sign in with Google therefore
-skip Cognos MFA for now; password sign-in for the same Account still challenges.
-OAuth-only Accounts do not enrol Cognos MFA (no Cognos password for enrol
-step-up). See [Google OAuth sign-in](./oauth-google-sign-in.md). Enforcing Cognos
-MFA on OAuth is tracked as an open point.
+The MFA interceptor runs on `OnRecordAuthRequest` and challenges both
+`AuthMethod == "password"` and fresh (unauthenticated) `AuthMethod == "oauth2"`
+sign-ins. Already-authenticated OAuth2 flows (Google account linking and
+step-up re-authentication for the same account) skip the challenge so they do
+not loop. Token refresh passes an empty `AuthMethod`, and MFA completion issues
+its token under `mfa`, so neither is re-challenged. OAuth-only Accounts can
+enrol and disable TOTP using Google step-up re-authentication. See
+[Google OAuth sign-in](./oauth-google-sign-in.md).
 
 ## TOTP seed encryption key rotation
 

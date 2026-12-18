@@ -33,6 +33,43 @@ func TestAccountDeleteRequiresCurrentPassword(t *testing.T) {
 	scenario.Test(t)
 }
 
+func TestAccountDeleteOAuthOnlyRequiresTOTPWithoutBurningStepUp(t *testing.T) {
+	t.Parallel()
+
+	const secret = "JBSWY3DPEHPK3PXP"
+	app := setupTestApp(t)
+	defer app.Cleanup()
+	markUserOAuthOnly(t, app, testUserEmail)
+	userID := enrollVerifiedTOTPSecret(t, app, secret)
+	stepUpID := mintConfirmedStepUp(t, app, userID)
+
+	bad := tests.ApiScenario{
+		Name:                  "wrong totp does not delete or consume step-up",
+		Method:                http.MethodDelete,
+		URL:                   "/api/v1/account",
+		Body:                  strings.NewReader(`{"oauthStepUpId":"` + stepUpID + `","totpCode":"000000"}`),
+		ExpectedStatus:        http.StatusBadRequest,
+		ExpectedContent:       []string{"Incorrect code"},
+		DisableTestAppCleanup: true,
+		TestAppFactory:        func(testing.TB) *tests.TestApp { return app },
+		BeforeTestFunc:        withRecordAuth("users", testUserEmail),
+	}
+	bad.Test(t)
+
+	code := totpCodeNow(t, secret)
+	good := tests.ApiScenario{
+		Name:                  "valid totp with same step-up deletes account",
+		Method:                http.MethodDelete,
+		URL:                   "/api/v1/account",
+		Body:                  strings.NewReader(`{"oauthStepUpId":"` + stepUpID + `","totpCode":"` + code + `"}`),
+		ExpectedStatus:        http.StatusNoContent,
+		DisableTestAppCleanup: true,
+		TestAppFactory:        func(testing.TB) *tests.TestApp { return app },
+		BeforeTestFunc:        withRecordAuth("users", testUserEmail),
+	}
+	good.Test(t)
+}
+
 func TestAccountDeleteRequiresTOTPWhenMFAEnabled(t *testing.T) {
 	t.Parallel()
 

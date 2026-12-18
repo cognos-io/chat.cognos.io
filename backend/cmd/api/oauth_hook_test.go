@@ -259,6 +259,78 @@ func TestOAuthHookRejectsLinkAndStepUpProofTogether(t *testing.T) {
 	}
 }
 
+func TestOAuthHookChallengesMFALoginButAllowsStepUp(t *testing.T) {
+	const (
+		email            = "test1@example.com"
+		linkedProviderID = "google-linked-mfa-id"
+	)
+
+	t.Run("fresh Google sign-in challenged when MFA enabled", func(t *testing.T) {
+		app := setupOAuthHookTestApp(t, cognosoauth.ProviderGoogle, &auth.AuthUser{
+			Id:    linkedProviderID,
+			Email: email,
+		})
+		user := mustOAuthHookUser(t, app, email)
+		saveExternalAuth(t, app, user, cognosoauth.ProviderGoogle, linkedProviderID)
+		enableMFA(t, app)
+
+		scenario := tests.ApiScenario{
+			Name:   "fresh Google sign-in challenged by MFA",
+			Method: http.MethodPost,
+			URL:    "/api/collections/users/auth-with-oauth2",
+			Body: strings.NewReader(`{
+				"provider": "google",
+				"code": "test-code",
+				"redirectURL": "https://example.com/oauth/callback"
+			}`),
+			ExpectedStatus:     http.StatusUnauthorized,
+			ExpectedContent:    []string{"mfa_required", "mfaSessionId"},
+			NotExpectedContent: []string{`"token":"`},
+			TestAppFactory: func(testing.TB) *tests.TestApp {
+				return app
+			},
+			DisableTestAppCleanup: true,
+		}
+		scenario.Test(t)
+	})
+
+	t.Run("authenticated Google step-up skips MFA loop", func(t *testing.T) {
+		app := setupOAuthHookTestApp(t, cognosoauth.ProviderGoogle, &auth.AuthUser{
+			Id:    linkedProviderID,
+			Email: email,
+		})
+		user := mustOAuthHookUser(t, app, email)
+		saveExternalAuth(t, app, user, cognosoauth.ProviderGoogle, linkedProviderID)
+		enableMFA(t, app)
+
+		store := cognosoauth.NewStore(app)
+		challenge, err := store.CreateStepUpChallenge(user.Id, cognosoauth.ProviderGoogle)
+		if err != nil {
+			t.Fatalf("CreateStepUpChallenge error = %v", err)
+		}
+
+		scenario := tests.ApiScenario{
+			Name:   "authenticated step-up skips MFA loop",
+			Method: http.MethodPost,
+			URL:    "/api/collections/users/auth-with-oauth2",
+			Body: strings.NewReader(`{
+				"provider": "google",
+				"code": "test-code",
+				"redirectURL": "https://example.com/oauth/callback",
+				"createData": {"cognosStepUpChallenge": "` + challenge + `"}
+			}`),
+			ExpectedStatus:  http.StatusOK,
+			ExpectedContent: []string{`"token":"`, `"isNew":false`},
+			TestAppFactory: func(testing.TB) *tests.TestApp {
+				return app
+			},
+			DisableTestAppCleanup: true,
+			BeforeTestFunc:        withRecordAuth("users", email),
+		}
+		scenario.Test(t)
+	})
+}
+
 func setupOAuthHookTestApp(t *testing.T, provider string, authUser *auth.AuthUser) *tests.TestApp {
 	t.Helper()
 

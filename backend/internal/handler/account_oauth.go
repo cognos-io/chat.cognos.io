@@ -15,6 +15,7 @@ import (
 type OAuthParams struct {
 	App   core.App
 	Store *oauth.Store
+	MFA   MFAParams
 }
 
 func userHasGoogleProvider(app core.App, userRecord *core.Record) bool {
@@ -67,6 +68,7 @@ func AccountAuthMethods(params OAuthParams) func(e *core.RequestEvent) error {
 
 type oauthLinkIntentRequest struct {
 	Password string `json:"password"`
+	TOTPCode string `json:"totpCode"`
 	Provider string `json:"provider"`
 }
 
@@ -103,6 +105,9 @@ func AccountOAuthLinkIntent(params OAuthParams) func(e *core.RequestEvent) error
 		}
 		if !userRecord.ValidatePassword(req.Password) {
 			return apis.NewBadRequestError("Incorrect password", nil)
+		}
+		if err := verifyUserTOTP(params.MFA, userRecord, req.TOTPCode); err != nil {
+			return err
 		}
 
 		raw, err := params.Store.CreateLinkIntent(user.ID, provider)

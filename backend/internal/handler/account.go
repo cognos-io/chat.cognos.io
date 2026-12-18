@@ -75,6 +75,11 @@ func AccountDelete(params AccountDeleteParams) func(e *core.RequestEvent) error 
 			if req.OAuthStepUpId == "" {
 				return apis.NewBadRequestError("Google re-authentication required", nil)
 			}
+			// Verify TOTP before consuming the one-time step-up session so a
+			// mistyped code doesn't burn the re-authentication proof.
+			if err := verifyUserTOTP(params.MFA, userRecord, req.TOTPCode); err != nil {
+				return err
+			}
 			if err := params.OAuth.ConsumeStepUpSession(user.ID, req.OAuthStepUpId); err != nil {
 				return apis.NewBadRequestError("Invalid or expired Google re-authentication", nil)
 			}
@@ -82,18 +87,8 @@ func AccountDelete(params AccountDeleteParams) func(e *core.RequestEvent) error 
 			if !userRecord.ValidatePassword(req.Password) {
 				return apis.NewBadRequestError("Incorrect password", nil)
 			}
-			if userRecord.GetBool("mfa_enabled") {
-				totp, err := params.MFA.Store.GetTOTP(user.ID)
-				if err != nil || params.MFA.Keyring == nil {
-					return apis.NewApiError(http.StatusServiceUnavailable, "MFA is not configured", nil)
-				}
-				ok, _, err := verifyTOTPRecord(params.MFA, totp, req.TOTPCode)
-				if err != nil {
-					return apis.NewApiError(http.StatusInternalServerError, "Failed to verify code", err)
-				}
-				if !ok {
-					return apis.NewBadRequestError("Incorrect code", nil)
-				}
+			if err := verifyUserTOTP(params.MFA, userRecord, req.TOTPCode); err != nil {
+				return err
 			}
 		}
 

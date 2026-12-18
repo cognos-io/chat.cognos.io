@@ -327,7 +327,7 @@ export class LoginComponent {
     }
 
     this.authService
-      .loginWithGoogle()
+      .loginWithGoogle(undefined, this.loginForm.controls.email.value)
       .pipe(takeUntilDestroyed(this._destroyRef))
       .subscribe({
         // Success navigates via the user$ subscription above; failure is

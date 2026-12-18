@@ -46,7 +46,8 @@ func MFAStatus(params MFAParams) func(e *core.RequestEvent) error {
 }
 
 type enrolRequest struct {
-	Password string `json:"password"`
+	Password      string `json:"password"`
+	OAuthStepUpId string `json:"oauthStepUpId"`
 }
 
 type enrolResponse struct {
@@ -54,9 +55,10 @@ type enrolResponse struct {
 	OTPAuthURL string `json:"otpauthUrl"` // for the QR code
 }
 
-// MFAEnrolTOTP starts enrolment: it re-checks the password (so a borrowed,
-// already-unlocked session can't silently add a factor), then issues a fresh,
-// not-yet-active TOTP secret. MFA is not enabled until MFAConfirmTOTP.
+// MFAEnrolTOTP starts enrolment: it re-checks the password (or Google step-up
+// for OAuth-only accounts) so a borrowed, already-unlocked session can't
+// silently add a factor, then issues a fresh, not-yet-active TOTP secret. MFA
+// is not enabled until MFAConfirmTOTP.
 func MFAEnrolTOTP(params MFAParams) func(e *core.RequestEvent) error {
 	return func(e *core.RequestEvent) error {
 		user := e.Auth
@@ -71,11 +73,11 @@ func MFAEnrolTOTP(params MFAParams) func(e *core.RequestEvent) error {
 		if err := e.BindBody(&req); err != nil {
 			return apis.NewBadRequestError("Failed to read request data", err)
 		}
-		if !user.ValidatePassword(req.Password) {
-			return apis.NewBadRequestError("Incorrect password", nil)
-		}
 		if user.GetBool("mfa_enabled") {
 			return apis.NewApiError(http.StatusConflict, "MFA is already enabled", nil)
+		}
+		if err := verifyReauthFactor(params, user, req.Password, req.OAuthStepUpId); err != nil {
+			return err
 		}
 
 		key, err := mfa.GenerateSecret(params.Issuer, user.Email())
@@ -160,13 +162,14 @@ func MFAConfirmTOTP(params MFAParams) func(e *core.RequestEvent) error {
 }
 
 type disableRequest struct {
-	Password string `json:"password"`
-	Code     string `json:"code"`
+	Password      string `json:"password"`
+	OAuthStepUpId string `json:"oauthStepUpId"`
+	Code          string `json:"code"`
 }
 
-// MFADisableTOTP turns MFA off. It requires BOTH the current password and a
-// current code, then clears the credential, recovery codes, and every trusted
-// device.
+// MFADisableTOTP turns MFA off. It requires BOTH a current code and the
+// current password (or Google step-up for OAuth-only accounts), then clears the
+// credential, recovery codes, and every trusted device.
 func MFADisableTOTP(params MFAParams) func(e *core.RequestEvent) error {
 	return func(e *core.RequestEvent) error {
 		user := e.Auth
@@ -181,10 +184,9 @@ func MFADisableTOTP(params MFAParams) func(e *core.RequestEvent) error {
 		if err := e.BindBody(&req); err != nil {
 			return apis.NewBadRequestError("Failed to read request data", err)
 		}
-		if !user.ValidatePassword(req.Password) {
-			return apis.NewBadRequestError("Incorrect password", nil)
-		}
 
+		// Verify TOTP before consuming a one-time OAuth step-up session so a
+		// mistyped code doesn't burn the re-authentication proof.
 		totp, err := params.Store.GetTOTP(user.Id)
 		if err != nil || params.Keyring == nil {
 			return apis.NewApiError(http.StatusServiceUnavailable, "MFA is not configured", nil)
@@ -195,6 +197,10 @@ func MFADisableTOTP(params MFAParams) func(e *core.RequestEvent) error {
 		}
 		if !ok {
 			return apis.NewBadRequestError("Incorrect code", nil)
+		}
+
+		if err := verifyReauthFactor(params, user, req.Password, req.OAuthStepUpId); err != nil {
+			return err
 		}
 
 		if err := params.Store.DisableTOTP(totp); err != nil {
@@ -340,6 +346,50 @@ func openTOTPSeed(params MFAParams, totp *core.Record) ([]byte, error) {
 		}
 	}
 	return result.Seed, nil
+}
+
+// verifyUserTOTP verifies reqCode when the account has MFA enabled.
+func verifyUserTOTP(params MFAParams, user *core.Record, code string) error {
+	if !user.GetBool("mfa_enabled") {
+		return nil
+	}
+	totp, err := params.Store.GetTOTP(user.Id)
+	if err != nil || params.Keyring == nil {
+		return apis.NewApiError(http.StatusServiceUnavailable, "MFA is not configured", nil)
+	}
+	ok, _, err := verifyTOTPRecord(params, totp, code)
+	if err != nil {
+		return apis.NewApiError(http.StatusInternalServerError, "Failed to verify code", err)
+	}
+	if !ok {
+		return apis.NewBadRequestError("Incorrect code", nil)
+	}
+	return nil
+}
+
+// verifyReauthFactor checks the caller's primary factor: Cognos password for
+// password accounts, or a one-time Google step-up proof for OAuth-only
+// accounts.
+func verifyReauthFactor(params MFAParams, user *core.Record, password, oauthStepUpID string) error {
+	if user.GetBool("has_cognos_password") {
+		if !user.ValidatePassword(password) {
+			return apis.NewBadRequestError("Incorrect password", nil)
+		}
+		return nil
+	}
+	if params.OAuth == nil {
+		return apis.NewApiError(http.StatusServiceUnavailable, "OAuth step-up is not configured", nil)
+	}
+	if !userHasGoogleProvider(params.App, user) {
+		return apis.NewBadRequestError("Google is not connected to this account", nil)
+	}
+	if oauthStepUpID == "" {
+		return apis.NewBadRequestError("Google re-authentication required", nil)
+	}
+	if err := params.OAuth.ConsumeStepUpSession(user.Id, oauthStepUpID); err != nil {
+		return apis.NewBadRequestError("Invalid or expired Google re-authentication", nil)
+	}
+	return nil
 }
 
 // verifyTOTPRecord opens the sealed seed in a TOTP row and verifies a code

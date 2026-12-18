@@ -74,6 +74,46 @@ func TestAccountOAuthLinkIntentRequiresPassword(t *testing.T) {
 	}
 }
 
+func TestAccountOAuthLinkIntentRequiresTOTPWhenMFAEnabled(t *testing.T) {
+	t.Parallel()
+	const secret = "JBSWY3DPEHPK3PXP"
+
+	t.Run("rejects missing totpCode", func(t *testing.T) {
+		scenario := tests.ApiScenario{
+			Name:            "missing totp rejected on link intent",
+			Method:          http.MethodPost,
+			URL:             "/api/v1/account/oauth/link-intent",
+			Body:            strings.NewReader(`{"password":"` + testUserPassword + `","provider":"google"}`),
+			ExpectedStatus:  http.StatusBadRequest,
+			ExpectedContent: []string{"Incorrect code"},
+			TestAppFactory:  setupTestApp,
+			BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
+				enrollVerifiedTOTPSecret(t.(*testing.T), app, secret)
+				withRecordAuth("users", testUserEmail)(t, app, e)
+			},
+		}
+		scenario.Test(t)
+	})
+
+	t.Run("accepts valid totpCode", func(t *testing.T) {
+		code := totpCodeNow(t, secret)
+		scenario := tests.ApiScenario{
+			Name:            "valid totp accepted on link intent",
+			Method:          http.MethodPost,
+			URL:             "/api/v1/account/oauth/link-intent",
+			Body:            strings.NewReader(`{"password":"` + testUserPassword + `","provider":"google","totpCode":"` + code + `"}`),
+			ExpectedStatus:  http.StatusOK,
+			ExpectedContent: []string{`"linkIntentId":`},
+			TestAppFactory:  setupTestApp,
+			BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
+				enrollVerifiedTOTPSecret(t.(*testing.T), app, secret)
+				withRecordAuth("users", testUserEmail)(t, app, e)
+			},
+		}
+		scenario.Test(t)
+	})
+}
+
 func TestAccountOAuthStepUpBeginRejectsPasswordAccount(t *testing.T) {
 	t.Parallel()
 	scenario := tests.ApiScenario{

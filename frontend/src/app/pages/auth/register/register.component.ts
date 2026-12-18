@@ -271,6 +271,12 @@ export class RegisterComponent {
       setTimeout(() => this._oauthErrorAlert()?.nativeElement.focus());
     });
 
+    effect(() => {
+      if (this.authService.status?.() === 'mfa_required') {
+        this._router.navigate(['/auth/login'], { queryParamsHandling: 'preserve' });
+      }
+    });
+
     this.authService.user$.pipe(takeUntilDestroyed(), filterNil()).subscribe((user) => {
       if (user) {
         // Registration signs the account straight in, so a guarded deep link
@@ -322,7 +328,7 @@ export class RegisterComponent {
     }
 
     this.authService
-      .loginWithGoogle(this._signupSource)
+      .loginWithGoogle(this._signupSource, this.registerForm.controls.email.value)
       .pipe(takeUntilDestroyed(this._destroyRef))
       .subscribe({
         // Success navigates via the user$ subscription above; failure is

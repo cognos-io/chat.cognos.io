@@ -42,6 +42,7 @@ import { BuildIdentityService } from '@app/services/build-identity.service';
 import { CognosApiService } from '@app/services/cognos-api.service';
 import { ConversationService } from '@app/services/conversation.service';
 import { ExportService } from '@app/services/export.service';
+import { MfaService } from '@app/services/mfa.service';
 import { UserPreferencesService } from '@app/services/user-preferences.service';
 import { deriveProfileName } from '@app/utils/profile-identity';
 import {
@@ -372,10 +373,24 @@ import {
                     </cog-field>
                   } @else {
                     <!-- OAuth-only Account: Google re-authentication stands in
-                         for password + TOTP (docs/business_processes/account-delete.md). -->
+                         for password (plus TOTP when MFA is enabled). -->
                     <p class="account__hint">
                       {{ t('account.danger.oauthOnlyHint') }}
                     </p>
+                    @if (mfaEnabled()) {
+                      <cog-field
+                        [label]="t('account.danger.totpLabel')"
+                        [hint]="t('account.danger.stepUpHint')"
+                      >
+                        <cog-text-field
+                          [ariaLabel]="t('account.danger.totpLabel')"
+                          inputmode="numeric"
+                          autocomplete="one-time-code"
+                          [value]="deleteAccountTOTP()"
+                          (valueChange)="deleteAccountTOTP.set($event)"
+                        />
+                      </cog-field>
+                    }
                   }
 
                   @if (oauthError()) {
@@ -662,6 +677,7 @@ export class AccountComponent {
   private readonly _buildIdentity = inject(BuildIdentityService);
   private readonly _conversations = inject(ConversationService);
   private readonly _export = inject(ExportService);
+  private readonly _mfa = inject(MfaService);
   private readonly _router = inject(Router);
   private readonly _toast = inject(CognosToastService);
   private readonly _transloco = inject(TranslocoService);
@@ -671,9 +687,15 @@ export class AccountComponent {
   protected readonly apiCommit = this._buildIdentity.apiCommit;
   protected readonly commitsMismatch = this._buildIdentity.commitsMismatch;
 
+  protected readonly mfaEnabled = signal(false);
+
   constructor() {
     this._buildIdentity.refreshApiCommit();
     this._auth.loadAuthMethods().subscribe();
+    this._mfa.status().subscribe({
+      next: (status) => this.mfaEnabled.set(status.enabled),
+      error: () => this.mfaEnabled.set(false),
+    });
   }
 
   protected readonly hasPassword = this._auth.hasPassword;
@@ -793,7 +815,9 @@ export class AccountComponent {
   // OAuth-only Account: Google re-authentication replaces password + TOTP, so
   // typing DELETE is the only prerequisite before "Continue with Google".
   protected readonly canDeleteAccountOAuth = computed(
-    () => this.deleteAccountConfirmText().trim().toUpperCase() === 'DELETE',
+    () =>
+      this.deleteAccountConfirmText().trim().toUpperCase() === 'DELETE' &&
+      (!this.mfaEnabled() || this.deleteAccountTOTP().trim().length > 0),
   );
 
   protected readonly dirty = computed(
@@ -970,9 +994,16 @@ export class AccountComponent {
     const popup =
       typeof window !== 'undefined' ? window.open('about:blank', '_blank') : null;
 
+    const totpCode = this.deleteAccountTOTP().trim();
     this._auth
       .stepUpWithGoogle(popup)
-      .pipe(switchMap((oauthStepUpId) => this._api.deleteAccount({ oauthStepUpId })))
+      .pipe(
+        switchMap((oauthStepUpId) =>
+          this._api.deleteAccount(
+            totpCode ? { oauthStepUpId, totpCode } : { oauthStepUpId },
+          ),
+        ),
+      )
       .subscribe({
         next: () => this._onAccountDeleted(),
         error: (error: unknown) => this._onDeleteAccountError(error),

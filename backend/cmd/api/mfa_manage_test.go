@@ -9,6 +9,7 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/tests"
 
 	"github.com/cognos-io/chat.cognos.io/backend/internal/mfa"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/oauth"
 )
 
 const testUserPassword = "password-1234"
@@ -195,6 +196,67 @@ func TestMFAListAndRevokeTrustedDevice(t *testing.T) {
 		}
 	}
 	scenario.Test(t)
+}
+
+func TestMFAEnrolAndDisableOAuthOnlyWithStepUp(t *testing.T) {
+	t.Run("enrol rejects missing oauthStepUpId", func(t *testing.T) {
+		app := setupTestApp(t)
+		defer app.Cleanup()
+		markUserOAuthOnly(t, app, testUserEmail)
+
+		scenario := authedMFAScenario(app, http.MethodPost, "/api/v1/mfa/totp/enrol",
+			map[string]any{},
+			http.StatusBadRequest, "Google re-authentication required")
+		scenario.Test(t)
+	})
+
+	t.Run("enrol accepts valid oauthStepUpId", func(t *testing.T) {
+		app := setupTestApp(t)
+		defer app.Cleanup()
+		markUserOAuthOnly(t, app, testUserEmail)
+		userID := mustUserID(t, app, testUserEmail)
+		stepUpID := mintConfirmedStepUp(t, app, userID)
+
+		scenario := authedMFAScenario(app, http.MethodPost, "/api/v1/mfa/totp/enrol",
+			map[string]any{"oauthStepUpId": stepUpID},
+			http.StatusOK, `"secret":`, `"otpauthUrl":`)
+		scenario.Test(t)
+	})
+
+	t.Run("disable rejects bad TOTP without burning stepUpId then succeeds", func(t *testing.T) {
+		app := setupTestApp(t)
+		defer app.Cleanup()
+		markUserOAuthOnly(t, app, testUserEmail)
+		userID, secret := enrollVerifiedTOTP(t, app)
+		stepUpID := mintConfirmedStepUp(t, app, userID)
+
+		bad := authedMFAScenario(app, http.MethodPost, "/api/v1/mfa/totp/disable",
+			map[string]any{"oauthStepUpId": stepUpID, "code": "000000"},
+			http.StatusBadRequest, "Incorrect code")
+		bad.Test(t)
+
+		good := authedMFAScenario(app, http.MethodPost, "/api/v1/mfa/totp/disable",
+			map[string]any{"oauthStepUpId": stepUpID, "code": totpCodeNow(t, secret)},
+			http.StatusOK, `"enabled":false`)
+		good.Test(t)
+	})
+}
+
+func mintConfirmedStepUp(t *testing.T, app *tests.TestApp, userID string) string {
+	t.Helper()
+	store := oauth.NewStore(app)
+	challenge, err := store.CreateStepUpChallenge(userID, oauth.ProviderGoogle)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := store.ConfirmStepUpChallenge(userID, oauth.ProviderGoogle, challenge); err != nil {
+		t.Fatal(err)
+	}
+	stepUpID, err := store.CompleteStepUpChallenge(userID, oauth.ProviderGoogle, challenge)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return stepUpID
 }
 
 // A user cannot revoke another user's device.

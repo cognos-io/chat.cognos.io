@@ -1778,7 +1778,7 @@
         "connectedToast": "Google connecté",
         "signedInWithGoogle": "Vous vous connectez à ce compte avec Google.",
         "oauthOnlyTitle": "Vous vous connectez avec Google",
-        "oauthOnlyBody": "Ce compte n'a pas de mot de passe Cognos ; le changement de mot de passe et l'authentification à deux facteurs ne sont donc pas disponibles ici. Gérez la sécurité de votre compte Google directement auprès de Google."
+        "oauthOnlyBody": "Ce compte n'a pas de mot de passe Cognos ; le changement de mot de passe n'est donc pas disponible ici. Gérez votre mot de passe Google auprès de Google. Vous pouvez tout de même activer la double authentification Cognos ci-dessous."
       }
     },
     "bookmarks": {

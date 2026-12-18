@@ -1778,7 +1778,7 @@
         "connectedToast": "Google verbunden",
         "signedInWithGoogle": "Du meldest dich bei diesem Konto mit Google an.",
         "oauthOnlyTitle": "Du meldest dich mit Google an",
-        "oauthOnlyBody": "Dieses Konto hat kein Cognos-Passwort, daher sind Passwortänderung und Zwei-Faktor-Authentifizierung hier nicht verfügbar. Verwalte die Sicherheit deines Google-Kontos direkt bei Google."
+        "oauthOnlyBody": "Dieses Konto hat kein Cognos-Passwort, daher ist eine Passwortänderung hier nicht verfügbar. Verwalte dein Google-Passwort bei Google. Du kannst die Zwei-Faktor-Authentifizierung von Cognos unten trotzdem aktivieren."
       }
     },
     "bookmarks": {

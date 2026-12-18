@@ -10,6 +10,7 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 
 	"github.com/cognos-io/chat.cognos.io/backend/internal/mfa"
+	"github.com/cognos-io/chat.cognos.io/backend/internal/oauth"
 )
 
 // authMethodMFA is the auth-method label the MFA-completion endpoints issue
@@ -25,6 +26,7 @@ type MFAParams struct {
 	App     core.App
 	Store   *mfa.Store
 	Keyring *mfa.SeedKeyring // nil when no server key is configured (enrolment disabled)
+	OAuth   *oauth.Store     // nil disables OAuth-only step-up enrolment/disable
 	Issuer  string           // shown in the authenticator app (e.g. "Cognos")
 	Logger  *slog.Logger
 }

@@ -1778,7 +1778,7 @@
         "connectedToast": "Google ligado",
         "signedInWithGoogle": "Inicias sessão nesta conta com o Google.",
         "oauthOnlyTitle": "Inicias sessão com o Google",
-        "oauthOnlyBody": "Esta conta não tem palavra-passe Cognos, pelo que a alteração de palavra-passe e a autenticação de dois fatores não estão disponíveis aqui. Gere a segurança da tua conta Google diretamente com o Google."
+        "oauthOnlyBody": "Esta conta não tem palavra-passe Cognos, pelo que a alteração de palavra-passe não está disponível aqui. Gere a tua palavra-passe Google diretamente com o Google. Podes na mesma ativar a autenticação de dois fatores Cognos abaixo."
       }
     },
     "bookmarks": {

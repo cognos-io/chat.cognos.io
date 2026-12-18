@@ -185,19 +185,21 @@ func addPocketBaseRoutes(
 	if mfaIssuer == "" {
 		mfaIssuer = "Cognos"
 	}
+	if oauthStore == nil {
+		oauthStore = oauth.NewStore(app)
+	}
 	mfaParams := handler.MFAParams{
 		App:     app,
 		Store:   mfaStore,
 		Keyring: mfaKeyring,
+		OAuth:   oauthStore,
 		Issuer:  mfaIssuer,
 		Logger:  logger,
-	}
-	if oauthStore == nil {
-		oauthStore = oauth.NewStore(app)
 	}
 	oauthParams := handler.OAuthParams{
 		App:   app,
 		Store: oauthStore,
+		MFA:   mfaParams,
 	}
 
 	e.Router.GET(

@@ -10,6 +10,8 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
+import { switchMap } from 'rxjs';
+
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import QRCode from 'qrcode';
 
@@ -21,6 +23,7 @@ import {
   CognosToastService,
 } from '@cognos/ui-angular';
 
+import { AuthService } from '@services/auth.service';
 import { MfaService, MfaStatus, TrustedDevice } from '@services/mfa.service';
 
 type View =
@@ -220,17 +223,21 @@ type View =
               [formGroup]="disableForm"
               (ngSubmit)="submitDisable()"
             >
-              <label class="security__field">
-                <span class="security__label">{{
-                  t('settings.security.passwordLabel')
-                }}</span>
-                <input
-                  class="security__input"
-                  type="password"
-                  autocomplete="current-password"
-                  formControlName="password"
-                />
-              </label>
+              @if (hasPassword()) {
+                <label class="security__field">
+                  <span class="security__label">{{
+                    t('settings.security.passwordLabel')
+                  }}</span>
+                  <input
+                    class="security__input"
+                    type="password"
+                    autocomplete="current-password"
+                    formControlName="password"
+                  />
+                </label>
+              } @else {
+                <p class="security__muted">{{ t('account.danger.oauthOnlyHint') }}</p>
+              }
               <label class="security__field">
                 <span class="security__label">{{
                   t('settings.security.codeLabel')
@@ -250,7 +257,7 @@ type View =
                 <cog-button
                   appearance="danger"
                   type="submit"
-                  [disabled]="busy() || disableForm.invalid"
+                  [disabled]="busy() || !canSubmitDisable()"
                 >
                   {{ t('settings.security.confirmDisable') }}
                 </cog-button>
@@ -453,11 +460,13 @@ type View =
 })
 export class MfaSettingsComponent implements OnInit {
   private readonly _mfa = inject(MfaService);
+  private readonly _auth = inject(AuthService);
   private readonly _fb = inject(FormBuilder);
   private readonly _transloco = inject(TranslocoService);
   private readonly _toast = inject(CognosToastService);
   private readonly _destroyRef = inject(DestroyRef);
 
+  readonly hasPassword = this._auth.hasPassword;
   readonly view = signal<View>('loading');
   readonly status = signal<MfaStatus | null>(null);
   readonly devices = signal<TrustedDevice[]>([]);
@@ -486,10 +495,52 @@ export class MfaSettingsComponent implements OnInit {
     this.reload();
   }
 
+  canSubmitDisable(): boolean {
+    const { password, code } = this.disableForm.getRawValue();
+    return code.trim().length > 0 && (!this.hasPassword() || password.length > 0);
+  }
+
   startEnrol(): void {
     this.error.set('');
+    if (!this.hasPassword()) {
+      this.startEnrolWithGoogle();
+      return;
+    }
     this.passwordForm.reset({ password: '' });
     this.view.set('enrolPassword');
+  }
+
+  private startEnrolWithGoogle(): void {
+    if (this.busy()) return;
+    this.busy.set(true);
+    const popup =
+      typeof window !== 'undefined' ? window.open('about:blank', '_blank') : null;
+
+    this._auth
+      .stepUpWithGoogle(popup)
+      .pipe(
+        switchMap((oauthStepUpId) => this._mfa.enrol('', oauthStepUpId)),
+        takeUntilDestroyed(this._destroyRef),
+      )
+      .subscribe({
+        next: async (enrolment) => {
+          this.enrolSecret.set(enrolment.secret);
+          try {
+            this.qrDataUrl.set(
+              await QRCode.toDataURL(enrolment.otpauthUrl, { margin: 1 }),
+            );
+          } catch {
+            this.qrDataUrl.set('');
+          }
+          this.confirmForm.reset({ code: '' });
+          this.busy.set(false);
+          this.view.set('enrolScan');
+        },
+        error: () => {
+          this.busy.set(false);
+          this.error.set(this._transloco.translate('settings.security.genericError'));
+        },
+      });
   }
 
   submitEnrolPassword(): void {
@@ -590,35 +641,44 @@ export class MfaSettingsComponent implements OnInit {
   }
 
   submitDisable(): void {
-    if (this.disableForm.invalid || this.busy()) return;
+    if (!this.canSubmitDisable() || this.busy()) return;
     this.busy.set(true);
     this.error.set('');
     const { password, code } = this.disableForm.getRawValue();
 
-    this._mfa
-      .disable(password, code.trim())
-      .pipe(takeUntilDestroyed(this._destroyRef))
-      .subscribe({
-        next: () => {
-          this.busy.set(false);
-          this.disableForm.reset({ password: '', code: '' });
-          this._toast.notify({
-            title: this._transloco.translate('settings.security.title'),
-            msg: this._transloco.translate('settings.security.disabledToast'),
-            tone: 'success',
-            duration: 4000,
-          });
-          this.reload();
-        },
-        error: (err) => {
-          this.busy.set(false);
-          this.error.set(
-            err?.status === 400
-              ? this._transloco.translate('settings.security.wrongCode')
-              : this._transloco.translate('settings.security.genericError'),
+    const disable$ = this.hasPassword()
+      ? this._mfa.disable(password, code.trim())
+      : this._auth
+          .stepUpWithGoogle(
+            typeof window !== 'undefined' ? window.open('about:blank', '_blank') : null,
+          )
+          .pipe(
+            switchMap((oauthStepUpId) =>
+              this._mfa.disable('', code.trim(), oauthStepUpId),
+            ),
           );
-        },
-      });
+
+    disable$.pipe(takeUntilDestroyed(this._destroyRef)).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.disableForm.reset({ password: '', code: '' });
+        this._toast.notify({
+          title: this._transloco.translate('settings.security.title'),
+          msg: this._transloco.translate('settings.security.disabledToast'),
+          tone: 'success',
+          duration: 4000,
+        });
+        this.reload();
+      },
+      error: (err) => {
+        this.busy.set(false);
+        this.error.set(
+          err?.status === 400
+            ? this._transloco.translate('settings.security.wrongCode')
+            : this._transloco.translate('settings.security.genericError'),
+        );
+      },
+    });
   }
 
   revokeDevice(id: string): void {
