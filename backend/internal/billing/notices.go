@@ -123,7 +123,7 @@ func (p *Payments) Notify(operator string) error {
 
 func (p *Payments) deliver(row notice, operator string, now int64) bool {
 	settings := p.app.Settings()
-	recipient, body := operator, "Check billing reconciliation, outstanding reviews and mail delivery."
+	recipient, subject, body := operator, "Cognos billing attention required", "Check billing reconciliation, outstanding reviews and mail delivery."
 	if row.Kind != "attention" {
 		id := subjectID(row.Subject)
 		path := "/account/billing"
@@ -164,11 +164,17 @@ func (p *Payments) deliver(row notice, operator string, now int64) bool {
 		if errors.Is(err, sql.ErrNoRows) && !isOrg(row.Subject) {
 			return true
 		}
-		if err != nil || !user.Verified() {
+		if err != nil {
 			return false
 		}
+		if !user.Verified() {
+			p.app.Logger().Warn("skipping billing notice for unverified account", "kind", row.Kind)
+			return true
+		}
 		recipient = user.Email()
-		body = noticeText(user.GetString("preferred_language"), row.Kind) + "\n\n" + p.card.PublicURL + path
+		var text string
+		subject, text = noticeContent(user.GetString("preferred_language"), row.Kind)
+		body = text + "\n\n" + p.card.PublicURL + path
 	}
 	if !settings.SMTP.Enabled || recipient == "" {
 		return false
@@ -176,19 +182,61 @@ func (p *Payments) deliver(row notice, operator string, now int64) bool {
 	meta := settings.Meta
 	return p.app.NewMailClient().Send(&mailer.Message{
 		From: mail.Address{Name: meta.SenderName, Address: meta.SenderAddress},
-		To:   []mail.Address{{Address: recipient}}, Subject: "Cognos", Text: body,
+		To:   []mail.Address{{Address: recipient}}, Subject: subject, Text: body,
 	}) == nil
 }
 
 func noticeText(locale, kind string) string {
-	type copySet struct{ usage80, usage100, failed, paid, recovered string }
+	_, body := noticeContent(locale, kind)
+	return body
+}
+
+func noticeContent(locale, kind string) (subject, body string) {
+	type copyItem struct{ subject, body string }
+	type copySet struct{ usage80, usage100, failed, paid, recovered copyItem }
 	texts := map[string]copySet{
-		"en": {"You’ve used 80% of your monthly allowance.", "You’ve used your monthly allowance. Additional usage may cost extra.", "Payment was not completed. Check your billing page.", "Payment received. Your invoice will appear in billing.", "Payment received. Your outstanding balance has been settled."},
-		"de": {"Du hast 80 % deines monatlichen Guthabens genutzt.", "Dein monatliches Guthaben ist aufgebraucht. Weitere Nutzung kann kostenpflichtig sein.", "Die Zahlung wurde nicht abgeschlossen. Prüfe deine Abrechnung.", "Zahlung erhalten. Deine Rechnung erscheint in der Abrechnung.", "Zahlung erhalten. Der offene Betrag ist beglichen."},
-		"fr": {"Vous avez utilisé 80 % de votre forfait mensuel.", "Votre forfait mensuel est épuisé. Des frais supplémentaires peuvent s’appliquer.", "Le paiement n’a pas abouti. Consultez votre facturation.", "Paiement reçu. Votre facture apparaîtra dans la rubrique de facturation.", "Paiement reçu. Le solde dû est réglé."},
-		"es": {"Has usado el 80 % de tu saldo mensual.", "Has agotado tu saldo mensual. El uso adicional puede tener un coste.", "El pago no se ha completado. Consulta la facturación.", "Pago recibido. Verás tu factura en la sección de facturación.", "Pago recibido. Has liquidado el importe pendiente."},
-		"pt": {"Utilizaste 80 % do teu saldo mensal.", "Esgotaste o teu saldo mensal. A utilização adicional pode ter custos.", "O pagamento não foi concluído. Consulta a faturação.", "Pagamento recebido. A fatura ficará disponível na área de faturação.", "Pagamento recebido. O saldo em dívida foi liquidado."},
-		"it": {"Hai usato l’80% del credito mensile.", "Hai esaurito il credito mensile. L’uso aggiuntivo può comportare costi.", "Il pagamento non è stato completato. Controlla la fatturazione.", "Pagamento ricevuto. Troverai la fattura nella sezione di fatturazione.", "Pagamento ricevuto. Il saldo in sospeso è stato saldato."},
+		"en": {
+			usage80:   copyItem{"Cognos: 80% of your monthly allowance used", "You’ve used 80% of your monthly allowance."},
+			usage100:  copyItem{"Cognos: Monthly allowance used up", "You’ve used your monthly allowance. Additional usage may cost extra."},
+			failed:    copyItem{"Cognos: Action needed - payment not completed", "Payment was not completed. Check your billing page."},
+			paid:      copyItem{"Cognos: Payment received", "Payment received. Your invoice will appear in billing."},
+			recovered: copyItem{"Cognos: Outstanding balance settled", "Payment received. Your outstanding balance has been settled."},
+		},
+		"de": {
+			usage80:   copyItem{"Cognos: 80 % deines monatlichen Guthabens genutzt", "Du hast 80 % deines monatlichen Guthabens genutzt."},
+			usage100:  copyItem{"Cognos: Monatliches Guthaben aufgebraucht", "Dein monatliches Guthaben ist aufgebraucht. Weitere Nutzung kann kostenpflichtig sein."},
+			failed:    copyItem{"Cognos: Handlungsbedarf - Zahlung nicht abgeschlossen", "Die Zahlung wurde nicht abgeschlossen. Prüfe deine Abrechnung."},
+			paid:      copyItem{"Cognos: Zahlung erhalten", "Zahlung erhalten. Deine Rechnung erscheint in der Abrechnung."},
+			recovered: copyItem{"Cognos: Offener Betrag beglichen", "Zahlung erhalten. Der offene Betrag ist beglichen."},
+		},
+		"fr": {
+			usage80:   copyItem{"Cognos : 80 % de votre forfait mensuel utilisé", "Vous avez utilisé 80 % de votre forfait mensuel."},
+			usage100:  copyItem{"Cognos : Forfait mensuel épuisé", "Votre forfait mensuel est épuisé. Des frais supplémentaires peuvent s’appliquer."},
+			failed:    copyItem{"Cognos : Action requise - paiement non abouti", "Le paiement n’a pas abouti. Consultez votre facturation."},
+			paid:      copyItem{"Cognos : Paiement reçu", "Paiement reçu. Votre facture apparaîtra dans la rubrique de facturation."},
+			recovered: copyItem{"Cognos : Solde dû réglé", "Paiement reçu. Le solde dû est réglé."},
+		},
+		"es": {
+			usage80:   copyItem{"Cognos: 80 % de tu saldo mensual usado", "Has usado el 80 % de tu saldo mensual."},
+			usage100:  copyItem{"Cognos: Saldo mensual agotado", "Has agotado tu saldo mensual. El uso adicional puede tener un coste."},
+			failed:    copyItem{"Cognos: Acción necesaria - pago no completado", "El pago no se ha completado. Consulta la facturación."},
+			paid:      copyItem{"Cognos: Pago recibido", "Pago recibido. Verás tu factura en la sección de facturación."},
+			recovered: copyItem{"Cognos: Importe pendiente liquidado", "Pago recibido. Has liquidado el importe pendiente."},
+		},
+		"pt": {
+			usage80:   copyItem{"Cognos: 80 % do teu saldo mensal utilizado", "Utilizaste 80 % do teu saldo mensal."},
+			usage100:  copyItem{"Cognos: Saldo mensal esgotado", "Esgotaste o teu saldo mensal. A utilização adicional pode ter custos."},
+			failed:    copyItem{"Cognos: Ação necessária - pagamento não concluído", "O pagamento não foi concluído. Consulta a faturação."},
+			paid:      copyItem{"Cognos: Pagamento recebido", "Pagamento recebido. A fatura ficará disponível na área de faturação."},
+			recovered: copyItem{"Cognos: Saldo em dívida liquidado", "Pagamento recebido. O saldo em dívida foi liquidado."},
+		},
+		"it": {
+			usage80:   copyItem{"Cognos: 80% del credito mensile usato", "Hai usato l’80% del credito mensile."},
+			usage100:  copyItem{"Cognos: Credito mensile esaurito", "Hai esaurito il credito mensile. L’uso aggiuntivo può comportare costi."},
+			failed:    copyItem{"Cognos: Azione richiesta - pagamento non completato", "Il pagamento non è stato completato. Controlla la fatturazione."},
+			paid:      copyItem{"Cognos: Pagamento ricevuto", "Pagamento ricevuto. Troverai la fattura nella sezione di fatturazione."},
+			recovered: copyItem{"Cognos: Saldo in sospeso saldato", "Pagamento ricevuto. Il saldo in sospeso è stato saldato."},
+		},
 	}
 	v, ok := texts[locale]
 	if !ok {
@@ -196,14 +244,14 @@ func noticeText(locale, kind string) string {
 	}
 	switch kind {
 	case "usage80":
-		return v.usage80
+		return v.usage80.subject, v.usage80.body
 	case "usage100":
-		return v.usage100
+		return v.usage100.subject, v.usage100.body
 	case "paid":
-		return v.paid
+		return v.paid.subject, v.paid.body
 	case "recovered":
-		return v.recovered
+		return v.recovered.subject, v.recovered.body
 	default:
-		return v.failed
+		return v.failed.subject, v.failed.body
 	}
 }

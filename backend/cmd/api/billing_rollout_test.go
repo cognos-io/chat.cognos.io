@@ -122,8 +122,8 @@ func TestBillingNoticeDelivery(t *testing.T) {
 		}
 	}
 	msg := app.TestMailer.LastMessage()
-	if app.TestMailer.TotalSend() != 1 || len(msg.To) != 1 || msg.To[0].Address != user.Email() || !strings.Contains(msg.Text, "80 %") || !strings.Contains(msg.Text, "https://app.example.org/account/billing") {
-		t.Fatal("wrong billing notice, recipient, language or count")
+	if app.TestMailer.TotalSend() != 1 || len(msg.To) != 1 || msg.To[0].Address != user.Email() || !strings.Contains(msg.Subject, "80 %") || !strings.Contains(msg.Text, "80 %") || !strings.Contains(msg.Text, "https://app.example.org/account/billing") {
+		t.Fatal("wrong billing notice, recipient, language, subject or count")
 	}
 	for range 2 {
 		if err := p.Reconcile(t.Context(), "tr_unknown"); err != nil {

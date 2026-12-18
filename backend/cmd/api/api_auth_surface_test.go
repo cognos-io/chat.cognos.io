@@ -54,6 +54,7 @@ var emailVerificationGatedRoutes = map[string]struct{}{
 	"POST /api/v1/conversations/{conversationID}/regenerate":  {},
 	"POST /api/v1/conversations/{conversationID}/image":       {},
 	"POST /api/v1/conversations/{conversationID}/compactions": {},
+	"POST /api/v1/orgs/{orgID}/billing/pilot-renewal":         {},
 }
 
 // minExpectedAPIv1Routes guards the enumerator itself: if the parser ever
