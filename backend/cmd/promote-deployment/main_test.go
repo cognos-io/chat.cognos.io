@@ -130,6 +130,9 @@ func TestGitHubProviderUpdatesExistingPullRequest(t *testing.T) {
 		}
 		switch {
 		case request.Method == http.MethodGet && request.URL.Path == "/repos/cognos-io/infrastructure/pulls":
+			if got := request.URL.Query().Get("per_page"); got != "50" {
+				t.Errorf("GitHub pulls per_page = %q, want 50", got)
+			}
 			io.WriteString(response, `[{"number":7,"head":{"ref":"deploy/cognos-backend"}}]`)
 		case request.Method == http.MethodPatch && request.URL.Path == "/repos/cognos-io/infrastructure/pulls/7":
 			patched = true
@@ -256,6 +259,38 @@ func TestGitHubProviderRejectsMissingUsername(t *testing.T) {
 	}, http.DefaultClient)
 	if err == nil {
 		t.Error("newGitHubProvider() error = nil, want an error for a missing username")
+	}
+}
+
+func TestLoadConfigPrefersArtifactSHAAndValidatesLength(t *testing.T) {
+	t.Parallel()
+
+	base := map[string]string{
+		"GITHUB_INFRASTRUCTURE_REPOSITORY":     "cognos-io/infrastructure",
+		"GITHUB_INFRASTRUCTURE_REPOSITORY_URL": "https://github.com/cognos-io/infrastructure.git",
+		"GITHUB_INFRASTRUCTURE_TOKEN":          "token",
+		"GITHUB_INFRASTRUCTURE_USERNAME":       "deployment-bot",
+		"GITHUB_REPOSITORY":                    "cognos-io/chat.cognos.io",
+		"GITHUB_RUN_ID":                        "1234",
+		"GITHUB_SERVER_URL":                    "https://github.com",
+		"GITHUB_SHA":                           "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+		"ARTIFACT_SHA":                         "0123456789012345678901234567890123456789",
+		"IMAGE_DIGEST":                         "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+		"IMAGE_TAG":                            "sha-0123456789012345678901234567890123456789",
+		"INFRASTRUCTURE_BRANCH":                "deploy/cognos-backend",
+		"INFRASTRUCTURE_PROVIDER":              "github",
+	}
+	cfg, err := loadConfig(func(name string) string { return base[name] }, http.DefaultClient)
+	if err != nil {
+		t.Fatalf("loadConfig() error = %v", err)
+	}
+	if cfg.sourceSHA != base["ARTIFACT_SHA"] {
+		t.Fatalf("sourceSHA = %q, want %q", cfg.sourceSHA, base["ARTIFACT_SHA"])
+	}
+
+	base["ARTIFACT_SHA"] = "abc123"
+	if _, err := loadConfig(func(name string) string { return base[name] }, http.DefaultClient); err == nil {
+		t.Fatal("expected error for short ARTIFACT_SHA")
 	}
 }
 

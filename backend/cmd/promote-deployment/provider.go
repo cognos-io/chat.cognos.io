@@ -94,7 +94,11 @@ func (provider *apiRepositoryProvider) upsertPullRequest(ctx context.Context, br
 			Ref string `json:"ref"`
 		} `json:"head"`
 	}
-	if err := provider.request(ctx, http.MethodGet, endpoint+"?state=open&limit=50", nil, &existing); err != nil {
+	pageParam := "limit=50"
+	if provider.name == "github" {
+		pageParam = "per_page=50"
+	}
+	if err := provider.request(ctx, http.MethodGet, endpoint+"?state=open&"+pageParam, nil, &existing); err != nil {
 		return 0, err
 	}
 	for _, candidate := range existing {

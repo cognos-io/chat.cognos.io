@@ -500,6 +500,14 @@ func bindAppHooks(
 				return err
 			}
 
+			if _, err = costRiskReportJob(
+				params.CronScheduler,
+				app.Logger(),
+				billing.NewPocketBaseRepo(app),
+			); err != nil {
+				return err
+			}
+
 			// Mirror Requesty's available Models and keep metadata current.
 			if params.Config != nil && params.Config.RequestyAPIKey != "" {
 				if _, err = syncRequestyModelsJob(

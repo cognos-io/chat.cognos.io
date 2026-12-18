@@ -60,11 +60,10 @@ func cleanUpExpiredMessageJob(
 	)
 }
 
-func fairUseReportJob(
+func costRiskReportJob(
 	scheduler gocron.Scheduler,
 	logger *slog.Logger,
 	repo *billing.PocketBaseRepo,
-	thresholdRappen int64,
 ) (gocron.Job, error) {
 	return scheduler.NewJob(
 		gocron.DurationRandomJob(
@@ -98,34 +97,6 @@ func fairUseReportJob(
 					"payg_gross_margin_bps", model.PAYGGrossMarginBPS,
 					"account_p95_rappen", model.AccountProviderCost.P95Rappen,
 					"account_p99_rappen", model.AccountProviderCost.P99Rappen)
-			}
-
-			flags, err := repo.FlagFairUseOutliers(since, thresholdRappen)
-			if err != nil {
-				logger.Error("fair-use report failed", "err", err)
-				return
-			}
-			if len(flags) == 0 {
-				return
-			}
-			logger.Warn("fair-use: Unlimited accounts over threshold",
-				"count", len(flags), "threshold_rappen", thresholdRappen)
-			for _, flag := range flags {
-				risk := billing.ClassifyCostRisk(
-					flag.RollingCostRappen,
-					thresholdRappen,
-					billing.DefaultFairUseShutdownReviewRappen,
-				)
-				log := logger.Warn
-				if risk == billing.CostRiskShutdownReview {
-					log = logger.Error
-				}
-				log("fair-use outlier",
-					"user_id", flag.UserID,
-					"rolling_cost_rappen", flag.RollingCostRappen,
-					"request_count", flag.RequestCount,
-					"risk", risk,
-					"shutdown_review_rappen", billing.DefaultFairUseShutdownReviewRappen)
 			}
 		}),
 	)

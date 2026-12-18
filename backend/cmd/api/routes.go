@@ -41,6 +41,13 @@ var routeRateLimiters = struct {
 	entries: map[string]*rateLimiterEntry{},
 }
 
+var webhookRateLimiters = struct {
+	mu      sync.Mutex
+	entries map[string]*rateLimiterEntry
+}{
+	entries: map[string]*rateLimiterEntry{},
+}
+
 // resetRouteRateLimiters clears the in-process rate-limit state. Tests call
 // this from setupTestApp so the per-binary accumulator doesn't trip
 // previously-irrelevant tests once the suite grows past the burst budget.
@@ -50,6 +57,10 @@ func resetRouteRateLimiters() {
 	routeRateLimiters.mu.Lock()
 	routeRateLimiters.entries = map[string]*rateLimiterEntry{}
 	routeRateLimiters.mu.Unlock()
+
+	webhookRateLimiters.mu.Lock()
+	webhookRateLimiters.entries = map[string]*rateLimiterEntry{}
+	webhookRateLimiters.mu.Unlock()
 }
 
 // commitIdentityMiddleware sets X-Cognos-Commit on every response and exposes
@@ -137,6 +148,54 @@ func rateLimiterMiddleware(app core.App) *hook.Handler[*core.RequestEvent] {
 	}
 }
 
+func webhookRateLimiterMiddleware(app core.App) *hook.Handler[*core.RequestEvent] {
+	// Mollie retries and bursts webhooks from shared egress IPs; keep a
+	// dedicated higher-capacity bucket so payment callbacks never collide with
+	// user API traffic.
+	const (
+		requestsPerHour = 6000.0
+		burst           = 300
+		expiresIn       = 30 * time.Minute
+	)
+
+	devMode := app.IsDev()
+
+	return &hook.Handler[*core.RequestEvent]{
+		Func: func(e *core.RequestEvent) error {
+			if devMode {
+				return e.Next()
+			}
+
+			identifier := e.RealIP()
+			now := time.Now()
+
+			webhookRateLimiters.mu.Lock()
+			for key, entry := range webhookRateLimiters.entries {
+				if now.Sub(entry.lastSeen) > expiresIn {
+					delete(webhookRateLimiters.entries, key)
+				}
+			}
+
+			entry, ok := webhookRateLimiters.entries[identifier]
+			if !ok {
+				entry = &rateLimiterEntry{
+					limiter: rate.NewLimiter(rate.Limit(requestsPerHour/3600.0), burst),
+				}
+				webhookRateLimiters.entries[identifier] = entry
+			}
+			entry.lastSeen = now
+			allowed := entry.limiter.Allow()
+			webhookRateLimiters.mu.Unlock()
+
+			if !allowed {
+				return e.JSON(http.StatusTooManyRequests, nil)
+			}
+
+			return e.Next()
+		},
+	}
+}
+
 // addPocketBaseRoutes adds additional routes to the PocketBase app.
 func addPocketBaseRoutes(
 	e *core.ServeEvent,
@@ -164,7 +223,7 @@ func addPocketBaseRoutes(
 	// Bake the API commit into every response so operators (and the SPA) can
 	// tell which binary is serving traffic — FE and API deploys can diverge.
 	e.Router.Bind(commitIdentityMiddleware())
-	e.Router.POST("/webhooks/mollie", handler.MollieWebhook(payments)).Bind(rateLimiterMiddleware(app))
+	e.Router.POST("/webhooks/mollie", handler.MollieWebhook(payments)).Bind(webhookRateLimiterMiddleware(app))
 	e.Router.POST("/api/v1/orgs/{orgID}/billing/pilot-renewal", handler.Payments(app, payments, "pilot-renewal")).Bind(apis.RequireAuth(), handler.RequireVerifiedEmail(), rateLimiterMiddleware(app))
 	e.Router.POST("/api/v1/orgs/{orgID}/billing/seats", handler.Payments(app, payments, "seats")).Bind(apis.RequireAuth(), rateLimiterMiddleware(app))
 	e.Router.POST("/api/v1/billing/downgrade", handler.Payments(app, payments, "downgrade")).Bind(apis.RequireAuth(), rateLimiterMiddleware(app))
@@ -1270,7 +1329,7 @@ func addPocketBaseRoutes(
 
 			return re.JSON(status, resp)
 		},
-	).Bind(rateLimiterMiddleware(app))
+	)
 
 	registry := prometheus.NewRegistry()
 	registry.MustRegister(

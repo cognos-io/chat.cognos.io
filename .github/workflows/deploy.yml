@@ -106,6 +106,7 @@ jobs:
           go run ./cmd/promote-deployment
 
   static-sites:
+    needs: backend-image
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     environment: production
@@ -150,8 +151,14 @@ jobs:
           COGNOS_COMMIT_SHA: ${{ env.ARTIFACT_SHA }}
         run: pnpm --dir frontend build
 
+      - name: check marketing site
+        run: pnpm --filter @cognos/web check
+
       - name: build marketing site
         run: pnpm --filter @cognos/web build
+
+      - name: test marketing site contracts
+        run: pnpm --filter @cognos/web test
 
       - name: deploy frontend to Bunny
         working-directory: backend

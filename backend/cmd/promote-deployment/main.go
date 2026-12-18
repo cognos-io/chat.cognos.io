@@ -18,6 +18,7 @@ import (
 var (
 	imageTagPattern    = regexp.MustCompile(`^sha-[0-9a-f]{40}$`)
 	imageDigestPattern = regexp.MustCompile(`^sha256:[0-9a-f]{64}$`)
+	sourceSHAPattern   = regexp.MustCompile(`^[0-9a-f]{12,40}$`)
 )
 
 const (
@@ -135,7 +136,10 @@ func loadConfig(getenv func(string) string, client *http.Client) (config, error)
 	}
 	repository := getenv("GITHUB_REPOSITORY")
 	serverURL := strings.TrimRight(getenv("GITHUB_SERVER_URL"), "/")
-	sha := getenv("GITHUB_SHA")
+	sha := getenv("ARTIFACT_SHA")
+	if sha == "" {
+		sha = getenv("GITHUB_SHA")
+	}
 	runID := getenv("GITHUB_RUN_ID")
 	cfg := config{
 		provider:    provider,
@@ -153,7 +157,7 @@ func loadConfig(getenv func(string) string, client *http.Client) (config, error)
 		"GITHUB_REPOSITORY":       repository,
 		"GITHUB_RUN_ID":           runID,
 		"GITHUB_SERVER_URL":       serverURL,
-		"GITHUB_SHA":              sha,
+		"ARTIFACT_SHA/GITHUB_SHA": sha,
 		"IMAGE_DIGEST":            cfg.imageDigest,
 		"IMAGE_TAG":               cfg.imageTag,
 		"INFRASTRUCTURE_BRANCH":   cfg.branch,
@@ -161,6 +165,9 @@ func loadConfig(getenv func(string) string, client *http.Client) (config, error)
 		if value == "" {
 			return config{}, fmt.Errorf("%s must be set", name)
 		}
+	}
+	if !sourceSHAPattern.MatchString(cfg.sourceSHA) {
+		return config{}, errors.New("ARTIFACT_SHA/GITHUB_SHA must be 12 to 40 lowercase hexadecimal characters")
 	}
 	if !imageTagPattern.MatchString(cfg.imageTag) {
 		return config{}, errors.New("IMAGE_TAG must have the form sha-<40 lowercase hexadecimal characters>")
