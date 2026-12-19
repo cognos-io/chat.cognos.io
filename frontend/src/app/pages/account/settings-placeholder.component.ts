@@ -17,7 +17,7 @@ import { SettingsPageComponent } from '@app/components/settings/settings-page.co
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ng-container *transloco="let t">
-      <app-settings-page [heading]="title">
+      <app-settings-page [heading]="t(titleKey)">
         <cog-card>
           <p class="placeholder__text">{{ t('settings.placeholder.comingSoon') }}</p>
         </cog-card>
@@ -33,6 +33,7 @@ import { SettingsPageComponent } from '@app/components/settings/settings-page.co
 })
 export class SettingsPlaceholderComponent {
   private readonly _route = inject(ActivatedRoute);
-  protected readonly title =
-    (this._route.snapshot.data['title'] as string | undefined) ?? 'Settings';
+  protected readonly titleKey =
+    (this._route.snapshot.data['titleKey'] as string | undefined) ??
+    'account.breadcrumbs.settings';
 }

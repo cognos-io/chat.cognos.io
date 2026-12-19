@@ -2983,13 +2983,6 @@
             "blocks": [
               {
                 "p": "On models that support it, each answer has a <b>Show reasoning</b> toggle. The thinking streams live, then tucks away once the answer arrives. It's <a href=\"/docs/your-privacy\">encrypted</a> like the rest of your message and never logged."
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/reasoning-effort.png",
-                  "alt": "The reasoning effort control showing selectable levels.",
-                  "caption": "Dial how much effort a capable model spends thinking."
-                }
               }
             ]
           },
@@ -3697,13 +3690,6 @@
                 "note": {
                   "variant": "warning",
                   "body": "Include-sensitive means anyone with the link can see the real <a href=\"/docs/redaction\">redacted</a> values. Use redacted-only unless you truly mean to share them."
-                }
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/share-public.png",
-                  "alt": "A public, read-only view of a shared conversation with sensitive values hidden.",
-                  "caption": "A shared link in redacted-only mode - sensitive values stay hidden."
                 }
               }
             ]
@@ -4733,13 +4719,6 @@
             "blocks": [
               {
                 "p": "Tapping the icon opens Cognos in its own window, without the browser's address bar or tabs. It's the same Cognos as on your computer - your chats, projects and settings are all there, and you always get the latest version without updating anything."
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/mobile-home-screen.png",
-                  "alt": "The Cognos chat screen shown at phone size, with the sidebar collapsed and the message box at the bottom.",
-                  "caption": "Cognos adapts to your phone's screen."
-                }
               },
               {
                 "note": {

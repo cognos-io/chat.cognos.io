@@ -77,7 +77,7 @@ variable payment fee leaves €13.75, or 11% of overage revenue. The 8–12% tar
 planning range. Check actual fees, VAT on the fee base, FX and refunds after settlement.
 Never add Requesty's fee twice or use the target margin as the markup.
 
-Keep the **CHF 10,000 MRR goal** for internal reporting. Count recurring EUR fees before
-tax, divide annual fees by twelve and exclude overage. Translate the total at the recorded
-reporting rate. At monthly list prices, 25 Organisations with eight Seats each generate
-€11,000 MRR. At an illustrative CHF 0.93 per euro, that is CHF 10,230.
+Use a **EUR 10,000 MRR launch milestone** and **EUR 80,000 MRR goal** for internal reporting.
+Count recurring EUR fees before tax, divide annual fees by twelve and exclude overage. At monthly
+list prices, 25 Organisations with eight Seats each generate €11,000 MRR (200 × €55 = €11,000),
+clearing the launch milestone; 182 such Organisations (~1,456 Seats) reach €80,000 MRR.

@@ -1,12 +1,17 @@
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { ApplicationConfig } from '@angular/core';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import {
+  TitleStrategy,
+  provideRouter,
+  withComponentInputBinding,
+} from '@angular/router';
 
 import markedAlert from 'marked-alert';
 import markedFootnote from 'marked-footnote';
 import { MARKED_EXTENSIONS, SANITIZE, provideMarkdown } from 'ngx-markdown';
 
 import { routes } from './app.routes';
+import { AppTitleStrategy } from './i18n/app-title-strategy';
 import { provideAppI18n } from './i18n/transloco.providers';
 import { sanitizeMarkdown } from './markdown/sanitize-markdown';
 import { provideAnalytics } from './services/analytics/analytics.providers';
@@ -16,6 +21,7 @@ import { provideAppTheme } from './theme/theme.providers';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes, withComponentInputBinding()),
+    { provide: TitleStrategy, useClass: AppTitleStrategy },
     provideHttpClient(withXhr()),
     provideMarkdown({
       sanitize: { provide: SANITIZE, useValue: sanitizeMarkdown },

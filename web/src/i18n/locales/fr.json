@@ -2456,13 +2456,6 @@
             "blocks": [
               {
                 "p": "Sur les modèles qui le prennent en charge, chaque réponse dispose d'un interrupteur <b>Afficher le raisonnement</b>. La réflexion s'affiche en direct, puis se replie une fois la réponse arrivée. Elle est <a href=\"/docs/your-privacy\">chiffrée</a> comme le reste de votre message et jamais journalisée."
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/reasoning-effort.png",
-                  "alt": "Le contrôle de l'effort de raisonnement affichant les niveaux sélectionnables.",
-                  "caption": "Réglez l'effort qu'un modèle compatible consacre à la réflexion."
-                }
               }
             ]
           },
@@ -3174,13 +3167,6 @@
                 "note": {
                   "variant": "warning",
                   "body": "« Avec valeurs sensibles » signifie que toute personne disposant du lien peut voir les valeurs <a href=\"/docs/redaction\">masquées</a> réelles. Utilisez le mode masqué uniquement, sauf si vous souhaitez vraiment les partager."
-                }
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/share-public.png",
-                  "alt": "Une vue publique en lecture seule d'une conversation partagée avec les valeurs sensibles cachées.",
-                  "caption": "Un lien partagé en mode masqué uniquement - les valeurs sensibles restent cachées."
                 }
               }
             ]
@@ -4210,13 +4196,6 @@
             "blocks": [
               {
                 "p": "En appuyant sur l'icône, Cognos s'ouvre dans sa propre fenêtre, sans la barre d'adresse ni les onglets du navigateur. C'est le même Cognos que sur votre ordinateur - vos discussions, projets et paramètres sont tous là, et vous disposez toujours de la dernière version sans rien avoir à mettre à jour."
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/mobile-home-screen.png",
-                  "alt": "L'écran de discussion Cognos affiché à la taille d'un téléphone, avec la barre latérale repliée et la zone de message en bas.",
-                  "caption": "Cognos s'adapte à l'écran de votre téléphone."
-                }
               },
               {
                 "note": {

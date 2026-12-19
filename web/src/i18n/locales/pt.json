@@ -2459,13 +2459,6 @@
             "blocks": [
               {
                 "p": "Nos modelos que o suportam, cada resposta tem um interruptor <b>Mostrar raciocínio</b>. O raciocínio é transmitido ao vivo e recolhe-se assim que a resposta chega. É <a href=\"/docs/your-privacy\">encriptado</a> como o resto da tua mensagem e nunca fica registado."
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/reasoning-effort.png",
-                  "alt": "O controlo de esforço de raciocínio a mostrar os níveis selecionáveis.",
-                  "caption": "Ajusta quanto esforço um modelo capaz dedica a pensar."
-                }
               }
             ]
           },
@@ -3173,13 +3166,6 @@
                 "note": {
                   "variant": "warning",
                   "body": "Incluir dados sensíveis significa que qualquer pessoa com a ligação pode ver os valores <a href=\"/docs/redaction\">ocultados</a> reais. Usa apenas ocultada, a menos que queiras mesmo partilhá-los."
-                }
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/share-public.png",
-                  "alt": "Uma vista pública e só de leitura de uma conversa partilhada com os valores sensíveis escondidos.",
-                  "caption": "Uma ligação partilhada em modo apenas ocultada - os valores sensíveis permanecem escondidos."
                 }
               }
             ]
@@ -4209,13 +4195,6 @@
             "blocks": [
               {
                 "p": "Ao tocar no ícone, o Cognos abre na sua própria janela, sem a barra de endereço nem os separadores do navegador. É o mesmo Cognos que tens no computador - as tuas conversas, projetos e definições estão todos lá, e tens sempre a versão mais recente sem precisares de atualizar nada."
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/mobile-home-screen.png",
-                  "alt": "O ecrã de conversa do Cognos apresentado no tamanho de telemóvel, com a barra lateral fechada e a caixa de mensagens na parte inferior.",
-                  "caption": "O Cognos adapta-se ao ecrã do teu telemóvel."
-                }
               },
               {
                 "note": {

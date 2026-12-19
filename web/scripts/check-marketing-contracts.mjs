@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
 
 const locales = ['en', 'de', 'fr', 'es', 'pt', 'it'];
 const supportResponsePhrases = {
@@ -280,6 +280,37 @@ for (const locale of locales) {
           `${locale}: ${page}.${field} must be a non-empty array - ${page} ships translated in all six locales`,
         );
       }
+    }
+  }
+}
+
+const publicDirectory = new URL('../public/', import.meta.url);
+
+function collectDocsMediaRefs(value, out = new Set()) {
+  if (typeof value === 'string' && value.startsWith('/docs-media/')) {
+    out.add(value);
+  } else if (Array.isArray(value)) {
+    for (const item of value) {
+      collectDocsMediaRefs(item, out);
+    }
+  } else if (value !== null && typeof value === 'object') {
+    for (const child of Object.values(value)) {
+      collectDocsMediaRefs(child, out);
+    }
+  }
+  return out;
+}
+
+for (const locale of locales) {
+  const catalogue = JSON.parse(
+    await readFile(new URL(`${locale}.json`, localeDirectory), 'utf8'),
+  );
+  for (const mediaRef of collectDocsMediaRefs(catalogue.docs)) {
+    const fileUrl = new URL(mediaRef.replace(/^\//, ''), publicDirectory);
+    try {
+      await access(fileUrl);
+    } catch {
+      throw new Error(`${locale}: missing docs media file ${mediaRef}`);
     }
   }
 }

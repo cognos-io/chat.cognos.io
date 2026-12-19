@@ -80,7 +80,7 @@ export const routes: Routes = [
       {
         // /account is the Account home: profile, avatar, and the danger zone.
         path: '',
-        data: { title: 'Account' },
+        data: { titleKey: 'settings.nav.account' },
         loadComponent: () =>
           import('./pages/account/account.component').then((m) => m.AccountComponent),
       },
@@ -88,7 +88,7 @@ export const routes: Routes = [
         // Personal (user-scoped) memory: view and edit the facts injected into
         // every chat.
         path: 'memory',
-        data: { title: 'Memory' },
+        data: { titleKey: 'settings.nav.memory' },
         loadComponent: () =>
           import('./pages/account/account-memory.component').then(
             (m) => m.AccountMemoryComponent,
@@ -98,7 +98,7 @@ export const routes: Routes = [
         // Saved bookmarks: the highlighted spans pinned across the user's
         // chats. View the quote, jump back to the message, or remove it.
         path: 'bookmarks',
-        data: { title: 'Bookmarks' },
+        data: { titleKey: 'settings.nav.bookmarks' },
         loadComponent: () =>
           import('./pages/account/account-bookmarks.component').then(
             (m) => m.AccountBookmarksComponent,
@@ -108,7 +108,7 @@ export const routes: Routes = [
         // User-scoped attachment library: view, search, rename, download and
         // remove uploaded files, and see which chats use them.
         path: 'library',
-        data: { title: 'Library' },
+        data: { titleKey: 'settings.nav.library' },
         loadComponent: () =>
           import('./pages/account/account-library.component').then(
             (m) => m.AccountLibraryComponent,
@@ -116,6 +116,7 @@ export const routes: Routes = [
       },
       {
         path: 'billing',
+        data: { titleKey: 'settings.nav.billing' },
         loadComponent: () =>
           import('./pages/account/billing/plan-billing.component').then(
             (m) => m.PlanBillingComponent,
@@ -126,7 +127,7 @@ export const routes: Routes = [
         // sharing (phase 2) is pending.
         path: 'projects',
         canActivate: [featureFlagGuard],
-        data: { featureFlag: 'projects' },
+        data: { titleKey: 'settings.nav.projects', featureFlag: 'projects' },
         loadComponent: () =>
           import('./pages/projects/projects-page.component').then(
             (m) => m.ProjectsPageComponent,
@@ -144,7 +145,7 @@ export const routes: Routes = [
       {
         path: 'usage',
         canActivate: [featureFlagGuard],
-        data: { title: 'Usage', featureFlag: 'usage' },
+        data: { titleKey: 'settings.nav.usage', featureFlag: 'usage' },
         loadComponent: () =>
           import('./pages/account/settings-placeholder.component').then(
             (m) => m.SettingsPlaceholderComponent,
@@ -153,7 +154,7 @@ export const routes: Routes = [
       {
         path: 'security',
         canActivate: [featureFlagGuard],
-        data: { title: 'Security & keys', featureFlag: 'security' },
+        data: { titleKey: 'settings.nav.security', featureFlag: 'security' },
         loadComponent: () =>
           import('./pages/account/account-security.component').then(
             (m) => m.AccountSecurityComponent,
@@ -165,7 +166,7 @@ export const routes: Routes = [
         // Teams v1 ships end-to-end.
         path: 'team',
         canActivate: [featureFlagGuard],
-        data: { title: 'Team', featureFlag: 'team' },
+        data: { titleKey: 'settings.nav.team', featureFlag: 'team' },
         loadComponent: () =>
           import('./pages/account/team/team-settings.component').then(
             (m) => m.TeamSettingsComponent,
@@ -174,7 +175,7 @@ export const routes: Routes = [
       {
         path: 'notifications',
         canActivate: [featureFlagGuard],
-        data: { title: 'Notifications', featureFlag: 'notifications' },
+        data: { titleKey: 'settings.nav.notifications', featureFlag: 'notifications' },
         loadComponent: () =>
           import('./pages/account/settings-placeholder.component').then(
             (m) => m.SettingsPlaceholderComponent,

@@ -2456,13 +2456,6 @@
             "blocks": [
               {
                 "p": "Sui modelli che lo supportano, ogni risposta ha un interruttore <b>Mostra ragionamento</b>. Il ragionamento scorre in diretta, poi si nasconde una volta arrivata la risposta. È <a href=\"/docs/your-privacy\">crittografato</a> come il resto del tuo messaggio e non viene mai registrato."
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/reasoning-effort.png",
-                  "alt": "Il controllo dello sforzo di ragionamento che mostra i livelli selezionabili.",
-                  "caption": "Regola quanto impegno dedica al ragionamento un modello capace."
-                }
               }
             ]
           },
@@ -3170,13 +3163,6 @@
                 "note": {
                   "variant": "warning",
                   "body": "Con dati sensibili inclusi significa che chiunque abbia il link può vedere i valori reali <a href=\"/docs/redaction\">oscurati</a>. Usa solo oscurata a meno che tu non intenda davvero condividerli."
-                }
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/share-public.png",
-                  "alt": "Una vista pubblica di sola lettura di una conversazione condivisa con i valori sensibili nascosti.",
-                  "caption": "Un link condiviso in modalità solo oscurata - i valori sensibili restano nascosti."
                 }
               }
             ]
@@ -4206,13 +4192,6 @@
             "blocks": [
               {
                 "p": "Toccando l'icona, Cognos si apre in una finestra tutta sua, senza la barra degli indirizzi o le schede del browser. È lo stesso Cognos del tuo computer - le tue chat, i progetti e le impostazioni sono tutti lì, e hai sempre l'ultima versione senza dover aggiornare nulla."
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/mobile-home-screen.png",
-                  "alt": "La schermata di chat di Cognos mostrata in formato telefono, con la barra laterale ridotta e il campo messaggio in basso.",
-                  "caption": "Cognos si adatta allo schermo del tuo telefono."
-                }
               },
               {
                 "note": {

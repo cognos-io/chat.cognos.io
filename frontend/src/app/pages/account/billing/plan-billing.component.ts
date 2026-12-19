@@ -6,7 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
@@ -19,7 +19,7 @@ import {
   CognosProgressComponent,
 } from '@cognos/ui-angular';
 
-import { billingDate, euros, offerFor } from '@app/billing/pricing';
+import { billingDate, euros, formatBillingCount, offerFor } from '@app/billing/pricing';
 import { BillingPastDueBannerComponent } from '@app/components/billing/billing-past-due-banner/billing-past-due-banner.component';
 import { BillingPaygSoftAlertBannerComponent } from '@app/components/billing/billing-payg-soft-alert-banner/billing-payg-soft-alert-banner.component';
 import { PaymentPanelComponent } from '@app/components/billing/payment-panel/payment-panel.component';
@@ -62,6 +62,13 @@ export class PlanBillingComponent {
   private readonly _billing = inject(BillingService);
   private readonly _destroyRef = inject(DestroyRef);
   private readonly _transloco = inject(TranslocoService);
+  private readonly _activeLang = toSignal(this._transloco.langChanges$, {
+    initialValue: this._transloco.getActiveLang(),
+  });
+
+  protected formatCount(n: number): string {
+    return formatBillingCount(n, this._activeLang());
+  }
 
   protected readonly billing = signal<BillingApiResponse | null>(null);
   protected readonly usage = signal<UsageResponse | null>(null);
@@ -239,7 +246,7 @@ export class PlanBillingComponent {
         name: model?.name ?? row.model_id,
         sublabel: model?.hostingRegion ?? model?.hostingCountry ?? '',
         value,
-        display: payg ? euros(row.cost_eur) : row.count.toLocaleString('en-CH'),
+        display: payg ? euros(row.cost_eur) : this.formatCount(row.count),
       };
     });
     return bars;

@@ -39,6 +39,13 @@ const billingLocales: Record<string, string> = {
   it: 'it-CH',
 };
 
+export function formatBillingCount(
+  value: number,
+  lang = document.documentElement.lang,
+): string {
+  return new Intl.NumberFormat(billingLocales[lang] ?? 'en-GB').format(value);
+}
+
 // The scheduler closes periods in UTC, including on month-end and leap days.
 export function billingDate(
   value: string | number | undefined | null,

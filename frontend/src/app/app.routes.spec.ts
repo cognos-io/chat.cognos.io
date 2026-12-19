@@ -28,7 +28,7 @@ describe('app routes', () => {
     it('uses the page heading as the route (document) title', () => {
       const team = findRoute(routes, 'team');
       expect(team).toBeDefined();
-      expect(team?.data?.['title']).toBe(en.team.title);
+      expect(team?.data?.['titleKey']).toBe('settings.nav.team');
       expect(en.team.title).toBe('Team');
     });
 

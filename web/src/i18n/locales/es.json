@@ -2463,13 +2463,6 @@
             "blocks": [
               {
                 "p": "En los modelos que lo admiten, cada respuesta tiene un interruptor <b>Mostrar razonamiento</b>. El razonamiento se transmite en directo y luego se repliega en cuanto llega la respuesta. Está <a href=\"/docs/your-privacy\">cifrado</a> como el resto de tu mensaje y nunca se registra."
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/reasoning-effort.png",
-                  "alt": "El control de esfuerzo de razonamiento mostrando niveles seleccionables.",
-                  "caption": "Ajusta cuánto esfuerzo dedica a pensar un modelo capaz."
-                }
               }
             ]
           },
@@ -3177,13 +3170,6 @@
                 "note": {
                   "variant": "warning",
                   "body": "Incluir sensibles significa que cualquiera con el enlace puede ver los valores <a href=\"/docs/redaction\">redactados</a> reales. Usa solo redactado a menos que de verdad quieras compartirlos."
-                }
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/share-public.png",
-                  "alt": "Una vista pública de solo lectura de una conversación compartida con los valores sensibles ocultos.",
-                  "caption": "Un enlace compartido en modo solo redactado - los valores sensibles permanecen ocultos."
                 }
               }
             ]
@@ -4213,13 +4199,6 @@
             "blocks": [
               {
                 "p": "Al tocar el icono, Cognos se abre en su propia ventana, sin la barra de direcciones ni las pestañas del navegador. Es el mismo Cognos que en tu ordenador - tus chats, proyectos y ajustes están todos ahí, y siempre tienes la última versión sin necesidad de actualizar nada."
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/mobile-home-screen.png",
-                  "alt": "La pantalla de chat de Cognos mostrada a tamaño de móvil, con la barra lateral contraída y el cuadro de mensaje en la parte inferior.",
-                  "caption": "Cognos se adapta a la pantalla de tu móvil."
-                }
               },
               {
                 "note": {

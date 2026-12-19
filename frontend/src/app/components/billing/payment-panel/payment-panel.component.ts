@@ -313,7 +313,7 @@ export class PaymentPanelComponent implements OnChanges {
   }
   protected download(id: string) {
     this.run(this.api.invoiceLink(this.orgId(), id), (r) =>
-      window.location.assign(r.url),
+      window.open(r.url, '_blank', 'noopener,noreferrer'),
     );
   }
 }

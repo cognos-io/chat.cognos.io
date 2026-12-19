@@ -2453,13 +2453,6 @@
             "blocks": [
               {
                 "p": "Bei Modellen, die es unterstützen, hat jede Antwort einen Schalter <b>Begründung anzeigen</b>. Das Nachdenken läuft live mit und verschwindet, sobald die Antwort da ist. Es wird wie der Rest deiner Nachricht <a href=\"/docs/your-privacy\">verschlüsselt</a> und nie protokolliert."
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/reasoning-effort.png",
-                  "alt": "Die Steuerung für den Denkaufwand mit auswählbaren Stufen.",
-                  "caption": "Stelle ein, wie viel Aufwand ein fähiges Modell ins Nachdenken steckt."
-                }
               }
             ]
           },
@@ -3171,13 +3164,6 @@
                 "note": {
                   "variant": "warning",
                   "body": "„Sensible Werte einschliessen\" bedeutet, dass jeder mit dem Link die echten <a href=\"/docs/redaction\">geschwärzten</a> Werte sehen kann. Nutze „Nur geschwärzt\", ausser du willst sie wirklich teilen."
-                }
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/share-public.png",
-                  "alt": "Eine öffentliche, schreibgeschützte Ansicht einer geteilten Konversation mit verborgenen sensiblen Werten.",
-                  "caption": "Ein geteilter Link im Modus Nur geschwärzt - sensible Werte bleiben verborgen."
                 }
               }
             ]
@@ -4207,13 +4193,6 @@
             "blocks": [
               {
                 "p": "Wenn du auf das Symbol tippst, öffnet sich Cognos in einem eigenen Fenster, ohne Adressleiste oder Tabs des Browsers. Es ist dasselbe Cognos wie auf deinem Computer - deine Chats, Projekte und Einstellungen sind alle da, und du bekommst immer die neueste Version, ohne etwas zu aktualisieren."
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/mobile-home-screen.png",
-                  "alt": "Der Cognos-Chat-Bildschirm in Handygrösse, mit eingeklappter Seitenleiste und dem Nachrichtenfeld unten.",
-                  "caption": "Cognos passt sich an die Bildschirmgrösse deines Handys an."
-                }
               },
               {
                 "note": {

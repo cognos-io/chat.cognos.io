@@ -52,7 +52,7 @@ import { ProfilePictureComponent } from '../team/profile-picture/profile-picture
           <ul>
             <li>
               {{ t('dialogs.contactHelp.emailLabel') }}
-              <a href="mailto:ewan@cognos.io">ewan&#64;cognos.io</a>
+              <a href="mailto:support@cognos.io">support&#64;cognos.io</a>
             </li>
             <li>
               {{ t('dialogs.contactHelp.threemaLabel') }}
