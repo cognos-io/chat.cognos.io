@@ -57,13 +57,13 @@ overrides:
   '@oxc-parser/binding-wasm32-wasi@0.158.0>@emnapi/core': 2.0.0-beta.3
   '@oxc-parser/binding-wasm32-wasi@0.158.0>@emnapi/runtime': 2.0.0-beta.3
   # minimatch 5.x/9.x depend on brace-expansion ^2, which has no patched
-  # release for CVE-2026-14257; 10.2.3+ moves to the fixed 5.x line and also
-  # covers CVE-2026-26996/27903/27904.
-  minimatch@>=5.0.0 <10.2.3: '>=10.2.3'
+  # release for CVE-2026-14257; 11.0.8+ moves to the fixed 5.x line and also
+  # covers CVE-2026-26996/27903/27904, CVE-2026-118764, and CVE-2026-140006.
+  minimatch@>=5.0.0 <11.0.8: '>=11.0.8 <12'
   # Keep every brace-expansion resolution on the patched 5.x line.
   brace-expansion@<5.0.11: '>=5.0.11 <6'
-  # GHSA-r28c-9q8g-f849: .map disclosure via sourceMappingURL path traversal.
-  postcss@<8.5.18: '>=8.5.18'
+  # GHSA-r28c-9q8g-f849 / GHSA-fxqj-rqcc-2cmp: .map disclosure via sourceMappingURL.
+  postcss@<8.5.23: '>=8.5.23 <9'
   # GHSA-r292-9mhp-454m: stack-overflow DoS via crafted long-path tar.
   tar@>=7.0.0 <7.5.21: '>=7.5.21'
   axios@<1.18.0: '>=1.18.0'
@@ -73,8 +73,33 @@ overrides:
   zod@>=4.0.0 <4.6.6: '>=4.6.6 <5'
   sharp@<0.35.0: '>=0.35.0'
   svgo@>=4.0.0 <4.0.2: '>=4.0.2'
-  fast-uri@>=3.0.0 <3.1.4: '>=3.1.4 <4'
-  shell-quote@<1.9.0: '>=1.9.0'
+  fast-uri@>=3.0.0 <3.1.9: '>=3.1.9 <4'
+  shell-quote@<1.11.0: '>=1.11.0 <2'
   form-data@<4.0.6: '>=4.0.6'
+  baseline-browser-mapping@>=2.0.0 <2.11.0: '>=2.11.0 <3'
+  body-parser@>=2.0.0 <2.4.0: '>=2.4.0 <3'
+  browserslist@<4.28.7: '>=4.28.7 <5'
+  compression@<1.8.2: '>=1.8.2 <2'
+  cross-spawn@>=7.0.0 <7.1.1: '>=7.1.1 <8'
+  css-what@>=2.0.0 <8.1.0: '>=8.1.0 <9'
+  follow-redirects@>=1.16.0 <1.16.2: '>=1.16.2 <2'
+  http-proxy-middleware@>=4.0.0-beta.0 <4.2.2: '>=4.2.2 <5'
+  launch-editor@<2.14.2: '>=2.14.2 <3'
+  nanoid@<3.3.18: '>=3.3.18 <4'
+  postcss-selector-parser@>=7.0.0 <7.1.6: '>=7.1.6 <8'
+  proxy-addr@>=1.1.0 <2.0.8: '>=2.0.8 <3'
+  qs@>=2.2.5 <6.16.1: '>=6.16.1 <7'
+  semver@>=6.0.0 <6.3.2: '>=6.3.2 <7'
+  semver@>=7.0.0 <7.8.6: '>=7.8.6 <8'
+  serialize-javascript@<7.1.3: '>=7.1.3 <8'
+  terser@>=5.0.0 <5.51.3: '>=5.51.3 <6'
+  ws@>=8.0.0 <8.23.0: '>=8.23.0 <9'
+  # Unused optional peers (removed from frontend/package.json; tests use Vitest,
+  # UI uses @cognos/ui tokens, and markdown does not render Mermaid diagrams).
+  '@angular/build>karma': '-'
+  '@angular-devkit/build-angular>karma': '-'
+  '@angular/build>tailwindcss': '-'
+  '@angular-devkit/build-angular>tailwindcss': '-'
+  'ngx-markdown>mermaid': '-'
   node-gyp>undici: 6.27.0
   sockjs>uuid: 11.1.1
