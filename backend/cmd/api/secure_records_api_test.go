@@ -81,6 +81,48 @@ func TestUserKeyPairCreateCreatesOwnedRecord(t *testing.T) {
 	scenario.Test(t)
 }
 
+func TestUserKeyPairCreateRejectsInvalidIntegrityMetadata(t *testing.T) {
+	t.Parallel()
+
+	cases := []struct {
+		name string
+		body string
+		want string
+	}{
+		{
+			name: "wrong unlock scheme",
+			body: `{"password_salt":"AAAAAAAAAAAAAAAAAAAAAA==","public_key":"` + fixturePublicKey() + `","record_mac":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=","secret_key":"AAAA","unlock_scheme":"legacy_v1"}`,
+			want: "Unlock_scheme must be account_key_v2",
+		},
+		{
+			name: "short password salt",
+			body: `{"password_salt":"AAAA","public_key":"` + fixturePublicKey() + `","record_mac":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=","secret_key":"AAAA","unlock_scheme":"account_key_v2"}`,
+			want: "Invalid password_salt",
+		},
+		{
+			name: "wrong record mac length",
+			body: `{"password_salt":"AAAAAAAAAAAAAAAAAAAAAA==","public_key":"` + fixturePublicKey() + `","record_mac":"AAAA","secret_key":"AAAA","unlock_scheme":"account_key_v2"}`,
+			want: "Invalid record_mac",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			scenario := tests.ApiScenario{
+				Name:            tc.name,
+				Method:          http.MethodPost,
+				URL:             "/api/v1/user-key-pair",
+				Body:            strings.NewReader(tc.body),
+				ExpectedStatus:  http.StatusBadRequest,
+				ExpectedContent: []string{tc.want},
+				TestAppFactory:  setupTestApp,
+				BeforeTestFunc:  withRecordAuth("users", "test1@example.com"),
+			}
+			scenario.Test(t)
+		})
+	}
+}
+
 func TestConversationPublicKeyRejectsInvalidHybridKeys(t *testing.T) {
 	t.Parallel()
 
@@ -205,22 +247,36 @@ func TestUserPreferencesRoutes(t *testing.T) {
 	}
 	getMissingScenario.Test(t)
 
+	const initialPrefs = "Q0dTMQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"
+	const updatedPrefs = "Q0dTMQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
 	createScenario := tests.ApiScenario{
 		Name:   "create user preferences",
 		Method: http.MethodPost,
 		URL:    "/api/v1/user-preferences",
 		Body: strings.NewReader(`{
-			"data": "` + base64.StdEncoding.EncodeToString([]byte(`ciphertext`)) + `"
+			"data": "` + initialPrefs + `"
 		}`),
 		ExpectedStatus: http.StatusCreated,
 		ExpectedContent: []string{
 			`"user":"uvi8zmr78j9y5hz"`,
-			`"data":"Y2lwaGVydGV4dA=="`,
+			`"data":"` + initialPrefs + `"`,
 		},
 		TestAppFactory: setupTestApp,
 		BeforeTestFunc: withRecordAuth("users", "test1@example.com"),
 	}
 	createScenario.Test(t)
+
+	invalidScenario := tests.ApiScenario{
+		Name:            "create user preferences rejects non-CGS1 payload",
+		Method:          http.MethodPost,
+		URL:             "/api/v1/user-preferences",
+		Body:            strings.NewReader(`{"data":"Y2lwaGVydGV4dA=="}`),
+		ExpectedStatus:  http.StatusBadRequest,
+		ExpectedContent: []string{"Invalid encrypted preferences data"},
+		TestAppFactory:  setupTestApp,
+		BeforeTestFunc:  withRecordAuth("users", "test1@example.com"),
+	}
+	invalidScenario.Test(t)
 
 	const preferencesID = "prefroute000001"
 	updateScenario := tests.ApiScenario{
@@ -228,16 +284,16 @@ func TestUserPreferencesRoutes(t *testing.T) {
 		Method: http.MethodPatch,
 		URL:    "/api/v1/user-preferences/" + preferencesID,
 		Body: strings.NewReader(`{
-			"data": "dXBkYXRlZA=="
+			"data": "` + updatedPrefs + `"
 		}`),
 		ExpectedStatus: http.StatusOK,
 		ExpectedContent: []string{
 			`"id":"` + preferencesID + `"`,
-			`"data":"dXBkYXRlZA=="`,
+			`"data":"` + updatedPrefs + `"`,
 		},
 		TestAppFactory: setupTestApp,
 		BeforeTestFunc: func(t testing.TB, app *tests.TestApp, e *core.ServeEvent) {
-			seedUserPreferences(t, app, preferencesID, "uvi8zmr78j9y5hz", "Y2lwaGVydGV4dA==")
+			seedUserPreferences(t, app, preferencesID, "uvi8zmr78j9y5hz", initialPrefs)
 			withRecordAuth("users", "test1@example.com")(t, app, e)
 		},
 	}

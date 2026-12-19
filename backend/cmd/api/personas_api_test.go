@@ -11,7 +11,7 @@ import (
 
 // The persona payload is opaque, base64-encoded ciphertext. The collection's
 // `data` field enforces a base64 pattern, so tests use real base64 values.
-const personaCiphertext = "QUJDRA==" // base64("ABCD")
+const personaCiphertext = "Q0dTMQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB" // valid CGS1 envelope fixture
 
 func TestPersonasListReturnsEmptyForNewUser(t *testing.T) {
 	t.Parallel()

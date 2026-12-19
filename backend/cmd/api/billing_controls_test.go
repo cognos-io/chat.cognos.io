@@ -228,6 +228,24 @@ func TestDowngradeReadOnly(t *testing.T) {
 	}
 }
 
+func TestReadOnlyIDsLocksExcessItemsOnTrialToPersonal(t *testing.T) {
+	app := setupTestApp(t)
+	defer app.Cleanup()
+
+	seedUserBilling(t, app, "test1@example.com", "personal")
+	for i := 1; i <= 4; i++ {
+		seedOwnedProject(t, app, fmt.Sprintf("trialpers%06d", i), "test1@example.com")
+	}
+
+	locked, err := billing.ReadOnlyIDs(app, testUserID, false)
+	if err != nil {
+		t.Fatalf("ReadOnlyIDs() error = %v", err)
+	}
+	if len(locked) != 1 || !locked["trialpers000004"] {
+		t.Fatalf("ReadOnlyIDs() = %v, want only trialpers000004 locked", locked)
+	}
+}
+
 // A crash may leave a hold over the month boundary. Wait until it expires,
 // then open a fresh allowance without discarding the customer's cap.
 func TestSpendingCapReset(t *testing.T) {

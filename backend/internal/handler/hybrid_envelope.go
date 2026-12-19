@@ -31,14 +31,18 @@ func validHybridKeyWrap(encoded string) bool {
 		envelopePayloadSize(encoded, crypto.EnvelopePrefix, crypto.EnvelopeOverhead) == 32
 }
 
-func validateConversationData(encoded string) error {
+func validatePrivateData(encoded, label string) error {
 	const prefix = "CGS1"
 	const overhead = len(prefix) + 24 + secretbox.Overhead
 	if strings.TrimSpace(encoded) == "" {
-		return apis.NewBadRequestError("Conversation data is required", nil)
+		return apis.NewBadRequestError(label+" data is required", nil)
 	}
 	if envelopePayloadSize(encoded, prefix, overhead) <= 0 {
-		return apis.NewBadRequestError("Invalid encrypted conversation data", nil)
+		return apis.NewBadRequestError("Invalid encrypted "+strings.ToLower(label)+" data", nil)
 	}
 	return nil
+}
+
+func validateConversationData(encoded string) error {
+	return validatePrivateData(encoded, "Conversation")
 }

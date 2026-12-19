@@ -294,7 +294,11 @@ test('Personal quotas are atomic and Pro unlocks memory without losing existing 
       });
     const createPersona = () =>
       api.post('/api/v1/personas', {
-        data: { data: Buffer.from('synthetic fixture').toString('base64') },
+        data: {
+          data: Buffer.concat([Buffer.from('CGS1'), Buffer.alloc(44, 1)]).toString(
+            'base64',
+          ),
+        },
       });
     const first = await createProject();
     expect(first.status()).toBe(201);

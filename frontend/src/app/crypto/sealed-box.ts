@@ -53,11 +53,21 @@ function singleShotCipher(sharedSecret: Uint8Array, purpose: string) {
   return gcm(derive('key', 32), derive('base_nonce', 12));
 }
 
+const xwingPublicKeySize = 1216;
+const x25519KeyOffset = 1184;
+
 export function createSealedBox(
   message: Uint8Array,
   recipientPublicKey: Uint8Array,
   purpose: string,
 ): Uint8Array {
+  if (recipientPublicKey.length !== xwingPublicKeySize) {
+    throw new Error('Invalid recipient public key length');
+  }
+  const x25519Part = recipientPublicKey.subarray(x25519KeyOffset, xwingPublicKeySize);
+  if (x25519Part.every((byte) => byte === 0)) {
+    throw new Error('Invalid recipient X25519 public key');
+  }
   const { cipherText, sharedSecret } = xwing.encapsulate(recipientPublicKey);
   const encrypted = singleShotCipher(sharedSecret, purpose).encrypt(message);
   return concatBytes(hybridHeader, cipherText, encrypted);

@@ -147,7 +147,9 @@ test.describe('user preferences API', () => {
   test('POST + GET + PATCH round-trips encrypted preferences', async () => {
     const user = await provisionApiUser();
     try {
-      const initialBody = { data: randomBase64(24) };
+      const cgs1Envelope = (fill: number) =>
+        Buffer.concat([Buffer.from('CGS1'), Buffer.alloc(44, fill)]).toString('base64');
+      const initialBody = { data: cgs1Envelope(1) };
       const create = await user.api.post('/api/v1/user-preferences', {
         data: initialBody,
       });
@@ -162,7 +164,7 @@ test.describe('user preferences API', () => {
       expect(fetched.id).toBe(created.id);
       expect(fetched.data).toBe(initialBody.data);
 
-      const updatedBody = { data: randomBase64(24) };
+      const updatedBody = { data: cgs1Envelope(2) };
       const patch = await user.api.patch(`/api/v1/user-preferences/${created.id}`, {
         data: updatedBody,
       });
@@ -190,13 +192,17 @@ test.describe('user preferences API', () => {
     const owner = await provisionApiUser();
     const outsider = await provisionApiUser();
     try {
+      const validPref = Buffer.concat([
+        Buffer.from('CGS1'),
+        Buffer.alloc(44, 3),
+      ]).toString('base64');
       const create = await owner.api.post('/api/v1/user-preferences', {
-        data: { data: randomBase64(24) },
+        data: { data: validPref },
       });
       const { id } = (await create.json()) as UserPreferencesResponse;
 
       const attack = await outsider.api.patch(`/api/v1/user-preferences/${id}`, {
-        data: { data: randomBase64(24) },
+        data: { data: validPref },
       });
       expect(attack.ok()).toBe(false);
       expect(attack.status()).toBeGreaterThanOrEqual(400);

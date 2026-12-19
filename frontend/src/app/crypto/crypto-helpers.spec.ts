@@ -77,6 +77,19 @@ describe('crypto helpers (worker-shared)', () => {
       expect(() => openSealedBox(sealed, stranger, 'manifest')).toThrow();
     });
 
+    it('rejects wrong-length or all-zero X25519 recipient keys', () => {
+      const recipient = newKeyPair();
+      expect(() =>
+        createSealedBox(bytes('x'), recipient.publicKey.subarray(0, 32), 'manifest'),
+      ).toThrow('Invalid recipient public key length');
+
+      const zeroX25519 = new Uint8Array(recipient.publicKey);
+      zeroX25519.fill(0, 1184, 1216);
+      expect(() => createSealedBox(bytes('x'), zeroX25519, 'manifest')).toThrow(
+        'Invalid recipient X25519 public key',
+      );
+    });
+
     // Property: sealed boxes open only for the intended recipient key pair.
     it('round-trips arbitrary payloads to the intended recipient only', () => {
       fc.assert(

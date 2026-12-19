@@ -73,12 +73,22 @@ func (p *Payments) ScheduleDowngrade(subject string, selection Selection, undo b
 func ReadOnlyIDs(app core.App, user string, persona bool) (map[string]bool, error) {
 	var raw string
 	err := app.DB().NewQuery("SELECT COALESCE((SELECT choice FROM billing_contracts WHERE subject={:s} AND choice!='' AND json_extract(NULLIF(terms,''),'$.Plan')='personal'),'')").Bind(dbx.Params{"s": "account:" + user}).Row(&raw)
-	if err != nil || raw == "" {
+	if err != nil {
 		return nil, err
 	}
 	var chosen Selection
-	if err = json.Unmarshal([]byte(raw), &chosen); err != nil {
-		return nil, err
+	if raw != "" {
+		if err = json.Unmarshal([]byte(raw), &chosen); err != nil {
+			return nil, err
+		}
+	} else {
+		// Trial -> Personal upgrades have no Pro downgrade choice saved; still
+		// lock excess items deterministically past the Personal limit.
+		state, stateErr := NewPocketBaseRepo(app).StateForUser(user)
+		if stateErr != nil || state.PlanType != PlanTypePersonal {
+			return nil, nil
+		}
+		chosen = Selection{Projects: []string{}, Personas: []string{}}
 	}
 	limits := State{PlanType: PlanTypePersonal}.Entitlements()
 	query, ids, limit := personalProjects, chosen.Projects, limits.ProjectLimit

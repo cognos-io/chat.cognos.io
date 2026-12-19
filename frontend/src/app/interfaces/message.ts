@@ -179,7 +179,7 @@ export const assertMessageBindings = (
   if (!decrypted.message_id || decrypted.message_id !== record.id) {
     throw new Error('Message ID binding mismatch');
   }
-  if (decrypted.conversation_id && decrypted.conversation_id !== record.conversation) {
+  if (!decrypted.conversation_id || decrypted.conversation_id !== record.conversation) {
     throw new Error('Message conversation binding mismatch');
   }
   if (

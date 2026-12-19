@@ -1112,7 +1112,7 @@ describe('assertMessageBindings', () => {
   it('accepts a matching parent_message_id', () => {
     expect(() =>
       assertMessageBindings(
-        { message_id: 'm-2', parent_message_id: 'm-1' },
+        { message_id: 'm-2', conversation_id: 'c-1', parent_message_id: 'm-1' },
         { id: 'm-2', conversation: 'c-1', parent_message: 'm-1' },
       ),
     ).not.toThrow();
@@ -1121,7 +1121,11 @@ describe('assertMessageBindings', () => {
   it('rejects a mismatched parent_message_id', () => {
     expect(() =>
       assertMessageBindings(
-        { message_id: 'm-2', parent_message_id: 'attacker-parent' },
+        {
+          message_id: 'm-2',
+          conversation_id: 'c-1',
+          parent_message_id: 'attacker-parent',
+        },
         { id: 'm-2', conversation: 'c-1', parent_message: 'real-parent' },
       ),
     ).toThrow('Message parent binding mismatch');
@@ -1133,22 +1137,22 @@ describe('assertMessageBindings', () => {
     // participates in the equality check and fails against a real parent.
     expect(() =>
       assertMessageBindings(
-        { message_id: 'm-2', parent_message_id: '' },
+        { message_id: 'm-2', conversation_id: 'c-1', parent_message_id: '' },
         { id: 'm-2', conversation: 'c-1', parent_message: 'm-1' },
       ),
     ).toThrow('Message parent binding mismatch');
   });
 
-  it('ignores conversation_id when the decrypted value is the empty string', () => {
-    // Falsy conversation_id (empty string) means the payload makes no claim
-    // about which conversation it belongs to. The check is gated on a truthy
-    // decrypted value, so this is an accept path — pin it so the gate stays.
+  it('rejects payloads with a missing or empty conversation_id', () => {
     expect(() =>
       assertMessageBindings(
         { message_id: 'm-2', conversation_id: '' },
         { id: 'm-2', conversation: 'real-conv' },
       ),
-    ).not.toThrow();
+    ).toThrow('Message conversation binding mismatch');
+    expect(() =>
+      assertMessageBindings({ message_id: 'm-2' }, { id: 'm-2', conversation: 'c-1' }),
+    ).toThrow('Message conversation binding mismatch');
   });
 });
 

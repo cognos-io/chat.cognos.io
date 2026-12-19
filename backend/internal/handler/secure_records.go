@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"encoding/base64"
 	"net/http"
 	"strings"
 
@@ -164,6 +165,18 @@ func UserKeyPairCreate(app core.App) func(e *core.RequestEvent) error {
 		}
 		if err := validateHybridPublicKey(req.PublicKey); err != nil {
 			return err
+		}
+		if req.UnlockScheme != "account_key_v2" {
+			return apis.NewBadRequestError("unlock_scheme must be account_key_v2", nil)
+		}
+		if salt, err := base64.StdEncoding.Strict().DecodeString(req.PasswordSalt); err != nil || len(salt) < 16 {
+			return apis.NewBadRequestError("Invalid password_salt", nil)
+		}
+		if mac, err := base64.StdEncoding.Strict().DecodeString(req.RecordMAC); err != nil || len(mac) != 32 {
+			return apis.NewBadRequestError("Invalid record_mac", nil)
+		}
+		if sk, err := base64.StdEncoding.Strict().DecodeString(req.SecretKey); err != nil || len(sk) == 0 {
+			return apis.NewBadRequestError("Invalid secret_key", nil)
 		}
 
 		collection, err := app.FindCollectionByNameOrId("user_key_pairs")
@@ -336,8 +349,8 @@ func UserPreferencesCreate(app core.App) func(e *core.RequestEvent) error {
 		if err := e.BindBody(&req); err != nil {
 			return apis.NewBadRequestError("Failed to read request data", err)
 		}
-		if strings.TrimSpace(req.Data) == "" {
-			return apis.NewBadRequestError("data is required", nil)
+		if err := validatePrivateData(req.Data, "Preferences"); err != nil {
+			return err
 		}
 
 		collection, err := app.FindCollectionByNameOrId("user_preferences")
@@ -371,8 +384,11 @@ func UserPreferencesUpdate(app core.App) func(e *core.RequestEvent) error {
 			if err != nil {
 				return err
 			}
-			if err := e.BindBody(&req); err != nil || strings.TrimSpace(req.Data) == "" {
-				return apis.NewBadRequestError("data is required", nil)
+			if err := e.BindBody(&req); err != nil {
+				return apis.NewBadRequestError("Failed to read request data", err)
+			}
+			if err := validatePrivateData(req.Data, "Preferences"); err != nil {
+				return err
 			}
 			// An unlocking tab must never overwrite a more recent encrypted preference.
 			if req.SyncReview && (req.RequireReview == nil || !*req.RequireReview || req.Data != record.GetString("data")) {
@@ -441,8 +457,8 @@ func PersonasCreate(app core.App) func(e *core.RequestEvent) error {
 		if err := e.BindBody(&req); err != nil {
 			return apis.NewBadRequestError("Failed to read request data", err)
 		}
-		if strings.TrimSpace(req.Data) == "" {
-			return apis.NewBadRequestError("data is required", nil)
+		if err := validatePrivateData(req.Data, "Persona"); err != nil {
+			return err
 		}
 
 		collection, err := app.FindCollectionByNameOrId("personas")
@@ -480,8 +496,8 @@ func PersonasUpdate(app core.App) func(e *core.RequestEvent) error {
 		if err := e.BindBody(&req); err != nil {
 			return apis.NewBadRequestError("Failed to read request data", err)
 		}
-		if strings.TrimSpace(req.Data) == "" {
-			return apis.NewBadRequestError("data is required", nil)
+		if err := validatePrivateData(req.Data, "Persona"); err != nil {
+			return err
 		}
 
 		if err := app.RunInTransaction(func(tx core.App) error {
