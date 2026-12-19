@@ -337,9 +337,20 @@ func recoveryForLines(t *testing.T, app *tests.TestApp, today time.Time, lines [
 			_ = json.NewEncoder(w).Encode(payment)
 			return
 		case "/goodvat/transactions":
+			var req struct {
+				LineItems []goodvat.Line `json:"lineItems"`
+			}
+			if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+				w.WriteHeader(400)
+				return
+			}
+			saleLines := make([]goodvat.SaleLine, 0, len(req.LineItems))
+			for _, item := range req.LineItems {
+				saleLines = append(saleLines, goodvat.SaleLine{ID: item.ID, Amount: item.Amount, TaxAmount: goodvat.EUR(0), Total: item.Amount})
+			}
 			gross := goodvat.EUR(total)
 			doc := goodvat.Document{ID: "inv", Number: "1", Kind: "INVOICE", PDF: "http://" + r.Host + "/documents/inv", NetAmount: gross, TaxAmount: goodvat.EUR(0), TotalAmount: gross, TransactionID: "sale", TestMode: true}
-			_ = json.NewEncoder(w).Encode(goodvat.Sale{ID: "sale", ExternalID: payment.Metadata.Reference, TestMode: true, Currency: "EUR", Subtotal: gross, TotalTax: doc.TaxAmount, Total: gross, Documents: []goodvat.Document{doc}})
+			_ = json.NewEncoder(w).Encode(goodvat.Sale{ID: "sale", ExternalID: payment.Metadata.Reference, TestMode: true, Currency: "EUR", Subtotal: gross, TotalTax: doc.TaxAmount, Total: gross, LineItems: saleLines, Documents: []goodvat.Document{doc}})
 			return
 		}
 		if quotes != nil {

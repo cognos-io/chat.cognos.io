@@ -520,6 +520,7 @@ describe('AuthService', () => {
       expect(cognosApiService.createOAuthLinkIntent).toHaveBeenCalledWith(
         'correct-pw',
         'google',
+        undefined,
       );
       expect(authWithOAuth2).toHaveBeenCalledWith(
         expect.objectContaining({

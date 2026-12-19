@@ -10,7 +10,7 @@
     } @else if (
       paymentReturned() && h && !h.pending && !h.review_required && !h.outstanding
     ) {
-      <cog-callout tone="success" icon="circle-check">
+      <cog-callout tone="success" icon="check">
         <p #outcome role="status" tabindex="-1">{{ t(key + 'confirmed') }}</p>
         <cog-button appearance="primary" routerLink="/">
           {{ t(key + 'backToChat') }}
@@ -393,9 +393,9 @@
           >
         }
         @for (field of fields; track field) {
-          <label
-            >{{ t(key + field) }}
-            @if (field === 'country') {
+          @if (field === 'country') {
+            <label
+              >{{ t(key + field) }}
               <select name="country" [attr.autocomplete]="autocomplete[field]" required>
                 <option value="" disabled selected>
                   {{ t(key + 'countryPlaceholder') }}
@@ -404,14 +404,17 @@
                   <option [value]="country.alpha3">{{ country.label }}</option>
                 }
               </select>
-            } @else {
+            </label>
+          } @else {
+            <label
+              >{{ t(key + field) }}
               <input
                 [name]="field"
                 [attr.autocomplete]="autocomplete[field]"
                 [required]="field !== 'region' && field !== 'tax_id'"
               />
-            }
-          </label>
+            </label>
+          }
         }
       </fieldset>
       <button type="submit" [disabled]="busy()">{{ t(key + 'calculate') }}</button>

@@ -1,10 +1,11 @@
-import { TestBed } from "@angular/core/testing";
-import { describe, expect, it, vi } from "vitest";
+import { TestBed } from '@angular/core/testing';
 
-import { CognosComposerComponent } from "./composer.component";
+import { describe, expect, it, vi } from 'vitest';
 
-describe("CognosComposerComponent", () => {
-  it("emits the typed value", () => {
+import { CognosComposerComponent } from './composer.component';
+
+describe('CognosComposerComponent', () => {
+  it('emits the typed value', () => {
     const fixture = TestBed.createComponent(CognosComposerComponent);
     fixture.detectChanges();
 
@@ -12,27 +13,29 @@ describe("CognosComposerComponent", () => {
     fixture.componentInstance.valueChange.subscribe(listener);
 
     const textarea = fixture.nativeElement.querySelector(
-      "textarea",
+      'textarea',
     ) as HTMLTextAreaElement;
-    textarea.value = "hi";
-    textarea.dispatchEvent(new Event("input"));
+    textarea.value = 'hi';
+    textarea.dispatchEvent(new Event('input'));
 
-    expect(listener).toHaveBeenCalledWith("hi");
+    expect(listener).toHaveBeenCalledWith('hi');
   });
 
-  it("disables the send button when either disabled or sendDisabled is true", () => {
+  it('disables the send button when either disabled or sendDisabled is true', () => {
     const fixture = TestBed.createComponent(CognosComposerComponent);
-    fixture.componentRef.setInput("sendDisabled", true);
+    fixture.componentRef.setInput('sendDisabled', true);
     fixture.detectChanges();
 
-    const sendButton = [...fixture.nativeElement.querySelectorAll("cog-button button")].find(
-      (node) => (node as HTMLElement).textContent?.includes("Send"),
+    const sendButton = [
+      ...fixture.nativeElement.querySelectorAll('cog-button button'),
+    ].find((node) =>
+      (node as HTMLElement).textContent?.includes('Send'),
     ) as HTMLButtonElement;
 
     expect(sendButton.disabled).toBe(true);
   });
 
-  it("fires send / openModel / openPrompts / openSkills / attach from their respective controls", () => {
+  it('fires send / openModel / openPrompts / openSkills / attach from their respective controls', () => {
     const fixture = TestBed.createComponent(CognosComposerComponent);
     fixture.detectChanges();
 
@@ -49,27 +52,27 @@ describe("CognosComposerComponent", () => {
     fixture.componentInstance.attach.subscribe(attachListener);
 
     const allButtons = [
-      ...fixture.nativeElement.querySelectorAll("button"),
+      ...fixture.nativeElement.querySelectorAll('button'),
     ] as HTMLButtonElement[];
 
-    const sendButton = allButtons.find((b) => b.textContent?.includes("Send"))!;
-    const modelButton = allButtons.find((b) => b.textContent?.includes("This device"))!;
+    const sendButton = allButtons.find((b) => b.textContent?.includes('Send'))!;
+    const modelButton = allButtons.find((b) => b.textContent?.includes('This device'))!;
 
     sendButton.click();
     modelButton.click();
     (
       fixture.nativeElement.querySelector(
-        'cog-icon-button[title="Prompts"] button',
+        'cog-icon-button button[title="Prompts"]',
       ) as HTMLButtonElement
     ).click();
     (
       fixture.nativeElement.querySelector(
-        'cog-icon-button[title="Skills"] button',
+        'cog-icon-button button[title="Skills"]',
       ) as HTMLButtonElement
     ).click();
     (
       fixture.nativeElement.querySelector(
-        'cog-icon-button[title="Attach file"] button',
+        'cog-icon-button button[title="Attach file"]',
       ) as HTMLButtonElement
     ).click();
 
