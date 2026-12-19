@@ -3752,13 +3752,6 @@
             "blocks": [
               {
                 "p": "Ein kleines Startguthaben landet automatisch bei der <a href=\"/docs/create-account\">Registrierung</a> auf deinem Konto. Du kannst es ausgeben, sobald deine E-Mail-Adresse bestätigt ist, und der verbleibende Betrag wird in der Seitenleiste angezeigt."
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/trial-credit.png",
-                  "alt": "Die Karte für das Testguthaben in der Seitenleiste mit dem verbleibenden Betrag.",
-                  "caption": "Dein Testguthaben, angezeigt in der Seitenleiste."
-                }
               }
             ]
           },
@@ -3856,13 +3849,6 @@
                 "note": {
                   "variant": "info",
                   "body": "Business kostet 55 € pro Platz und Monat oder 550 € pro Jahr, ab einem Platz. Jeder Platz bringt monatlich 20 € gemeinsames Guthaben."
-                }
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/team.png",
-                  "alt": "Die Team-Einstellungsseite für eine Organisation.",
-                  "caption": "Die Team-Seite, auf der Organisationen Mitglieder verwalten."
                 }
               }
             ]

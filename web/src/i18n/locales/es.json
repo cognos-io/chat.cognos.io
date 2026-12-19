@@ -3758,13 +3758,6 @@
             "blocks": [
               {
                 "p": "Un pequeño saldo inicial llega a tu cuenta automáticamente al <a href=\"/docs/create-account\">registrarte</a>. Puedes gastarlo una vez que tu correo esté verificado, y el importe restante se muestra en la barra lateral."
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/trial-credit.png",
-                  "alt": "La tarjeta de crédito de prueba en la barra lateral mostrando el saldo restante.",
-                  "caption": "Tu saldo de prueba, mostrado en la barra lateral."
-                }
               }
             ]
           },
@@ -3862,13 +3855,6 @@
                 "note": {
                   "variant": "info",
                   "body": "Business cuesta 55 € por plaza al mes o 550 € al año, desde una plaza. Cada plaza añade 20 € al crédito mensual compartido."
-                }
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/team.png",
-                  "alt": "La página de configuración del Equipo de una Organización.",
-                  "caption": "La página Equipo, donde las Organizaciones gestionan a sus miembros."
                 }
               }
             ]

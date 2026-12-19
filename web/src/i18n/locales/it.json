@@ -3751,13 +3751,6 @@
             "blocks": [
               {
                 "p": "Un piccolo saldo iniziale arriva automaticamente sul tuo account alla <a href=\"/docs/create-account\">registrazione</a>. Puoi spenderlo una volta verificata la tua email, e l'importo rimanente è mostrato nella barra laterale."
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/trial-credit.png",
-                  "alt": "La scheda del credito di prova nella barra laterale che mostra il saldo rimanente.",
-                  "caption": "Il tuo saldo di prova, mostrato nella barra laterale."
-                }
               }
             ]
           },
@@ -3855,13 +3848,6 @@
                 "note": {
                   "variant": "info",
                   "body": "Business costa 55 € per posto al mese o 550 € all’anno, a partire da un posto. Ogni posto aggiunge 20 € al credito mensile condiviso."
-                }
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/team.png",
-                  "alt": "La pagina delle impostazioni Team per un'Organizzazione.",
-                  "caption": "La pagina Team, dove le Organizzazioni gestiscono i membri."
                 }
               }
             ]

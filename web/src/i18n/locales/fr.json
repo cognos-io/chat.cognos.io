@@ -3755,13 +3755,6 @@
             "blocks": [
               {
                 "p": "Un petit solde de départ arrive automatiquement sur votre compte lors de l'<a href=\"/docs/create-account\">inscription</a>. Vous pouvez le dépenser une fois votre e-mail vérifié, et le montant restant est affiché dans la barre latérale."
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/trial-credit.png",
-                  "alt": "La carte de crédit d'essai dans la barre latérale affichant le solde restant.",
-                  "caption": "Votre solde d'essai, affiché dans la barre latérale."
-                }
               }
             ]
           },
@@ -3859,13 +3852,6 @@
                 "note": {
                   "variant": "info",
                   "body": "Business coûte 55 € par place et par mois ou 550 € par an, dès une place. Chaque place ajoute 20 € au crédit mensuel partagé."
-                }
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/team.png",
-                  "alt": "La page de réglages Équipe d'une organisation.",
-                  "caption": "La page Équipe, où les organisations gèrent leurs membres."
                 }
               }
             ]

@@ -3754,13 +3754,6 @@
             "blocks": [
               {
                 "p": "Um pequeno saldo inicial é automaticamente atribuído à tua conta no <a href=\"/docs/create-account\">registo</a>. Podes gastá-lo assim que o teu e-mail estiver verificado, e o valor restante é mostrado na barra lateral."
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/trial-credit.png",
-                  "alt": "O cartão de crédito de teste na barra lateral a mostrar o saldo restante.",
-                  "caption": "O teu saldo de teste, mostrado na barra lateral."
-                }
               }
             ]
           },
@@ -3858,13 +3851,6 @@
                 "note": {
                   "variant": "info",
                   "body": "O Business custa 55 € por lugar por mês ou 550 € por ano, a partir de um lugar. Cada lugar acrescenta 20 € ao crédito mensal partilhado."
-                }
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/team.png",
-                  "alt": "A página de definições Equipa de uma Organização.",
-                  "caption": "A página Equipa, onde as Organizações gerem membros."
                 }
               }
             ]

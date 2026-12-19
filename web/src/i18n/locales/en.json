@@ -4278,13 +4278,6 @@
             "blocks": [
               {
                 "p": "A small starting balance lands on your account automatically at <a href=\"/docs/create-account\">signup</a>. You can spend it once your email is verified, and the amount left is shown in the sidebar."
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/trial-credit.png",
-                  "alt": "The trial credit card in the sidebar showing the remaining balance.",
-                  "caption": "Your trial balance, shown in the sidebar."
-                }
               }
             ]
           },
@@ -4382,13 +4375,6 @@
                 "note": {
                   "variant": "info",
                   "body": "Business costs €55 per seat per month or €550 per year, from one seat. Each seat adds €20 to the shared monthly allowance."
-                }
-              },
-              {
-                "figure": {
-                  "src": "/docs-media/team.png",
-                  "alt": "The Team settings page for an Organisation.",
-                  "caption": "The Team page, where Organisations manage members."
                 }
               }
             ]
