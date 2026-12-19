@@ -10,7 +10,7 @@ func TestEvaluatePAYGSoftAlert(t *testing.T) {
 
 	cycle := time.Date(2026, 6, 1, 0, 0, 0, 0, time.UTC)
 	prevCycle := time.Date(2026, 5, 1, 0, 0, 0, 0, time.UTC)
-	const commit = DefaultPAYGMinCommitRappen
+	const commit = 1500
 
 	tests := []struct {
 		name        string

@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"testing"
 	"time"
 
@@ -10,14 +9,6 @@ import (
 
 	"github.com/cognos-io/chat.cognos.io/backend/internal/billing"
 )
-
-// seedPlanUsage inserts a `usage` ledger row with an explicit plan_type +
-// occurred_at, for the fair-use rollup (which filters on both).
-func seedPlanUsage(
-	t testing.TB, app *tests.TestApp, id, userID, planType string, costRappen int64, occurredAt time.Time,
-) {
-	seedModelPlanUsage(t, app, id, userID, "m", planType, costRappen, costRappen, occurredAt)
-}
 
 func seedModelPlanUsage(
 	t testing.TB,
@@ -77,83 +68,5 @@ func TestCostRiskSince(t *testing.T) {
 	}
 	if got := report.Models[1].PAYGGrossMarginBPS; got != 1803 {
 		t.Errorf("model-fast PAYG gross margin = %d bps, want 1803", got)
-	}
-}
-
-func TestFlagFairUseOutliers(t *testing.T) {
-	app := setupTestApp(t)
-	repo := billing.NewPocketBaseRepo(app)
-
-	otherUser, err := app.FindFirstRecordByData("users", "email", "test2@example.com")
-	if err != nil {
-		t.Fatalf("find test2 user: %v", err)
-	}
-	now := time.Now().UTC()
-	recent := now.Add(-5 * 24 * time.Hour)
-	old := now.Add(-40 * 24 * time.Hour)
-
-	// Heavy Unlimited user: EUR 250 across two rows in-window → over EUR 200.
-	seedPlanUsage(t, app, "fairuse00000001", testUserID, "unlimited", 15000, recent)
-	seedPlanUsage(t, app, "fairuse00000002", testUserID, "unlimited", 10000, recent)
-	// PAYG usage for the same user must NOT count (plan filter).
-	seedPlanUsage(t, app, "fairuse00000003", testUserID, "payg", 99999, recent)
-	// Old Unlimited usage must NOT count (outside the 30-day window).
-	seedPlanUsage(t, app, "fairuse00000004", testUserID, "unlimited", 99999, old)
-	// A normal Unlimited user well under the threshold.
-	seedPlanUsage(t, app, "fairuse00000005", otherUser.Id, "unlimited", 5000, recent)
-
-	since := now.Add(-billing.DefaultFairUseWindow)
-	flags, err := repo.FlagFairUseOutliers(since, billing.DefaultFairUseAlertRappen)
-	if err != nil {
-		t.Fatalf("FlagFairUseOutliers: %v", err)
-	}
-
-	if len(flags) != 1 {
-		t.Fatalf("flags = %d (%v), want 1 (only the heavy user)", len(flags), flags)
-	}
-	if flags[0].UserID != testUserID {
-		t.Errorf("flagged user = %q, want %q", flags[0].UserID, testUserID)
-	}
-	// EUR 250 = 25000 rappen — PAYG + out-of-window rows excluded.
-	if flags[0].RollingCostRappen != 25000 {
-		t.Errorf("rolling cost = %d, want 25000", flags[0].RollingCostRappen)
-	}
-	if flags[0].RequestCount != 2 {
-		t.Errorf("request count = %d, want 2", flags[0].RequestCount)
-	}
-}
-
-// A threshold above everyone's usage flags nobody (the job never fires on
-// normal accounts).
-func TestFlagFairUseOutliersNoneUnderThreshold(t *testing.T) {
-	app := setupTestApp(t)
-	repo := billing.NewPocketBaseRepo(app)
-	now := time.Now().UTC()
-
-	for i := 0; i < 3; i++ {
-		seedPlanUsage(t, app, fmt.Sprintf("fairuselow%05d", i), testUserID, "unlimited", 3000, now.Add(-time.Hour))
-	}
-
-	flags, err := repo.FlagFairUseOutliers(now.Add(-billing.DefaultFairUseWindow), billing.DefaultFairUseAlertRappen)
-	if err != nil {
-		t.Fatalf("FlagFairUseOutliers: %v", err)
-	}
-	if len(flags) != 0 {
-		t.Errorf("flags = %d, want 0 (EUR 90 is under the EUR 200 threshold)", len(flags))
-	}
-}
-
-func TestFlagFairUseOutliersIncludesExactThreshold(t *testing.T) {
-	app := setupTestApp(t)
-	repo := billing.NewPocketBaseRepo(app)
-	now := time.Now().UTC()
-	seedPlanUsage(t, app, "fairuseexact001", testUserID, "unlimited", billing.DefaultFairUseAlertRappen, now.Add(-time.Hour))
-
-	flags, err := repo.FlagFairUseOutliers(now.Add(-billing.DefaultFairUseWindow), billing.DefaultFairUseAlertRappen)
-	if err != nil {
-		t.Fatalf("FlagFairUseOutliers: %v", err)
-	}
-	if len(flags) != 1 || flags[0].RollingCostRappen != billing.DefaultFairUseAlertRappen {
-		t.Fatalf("flags = %+v, want exact-threshold Account", flags)
 	}
 }

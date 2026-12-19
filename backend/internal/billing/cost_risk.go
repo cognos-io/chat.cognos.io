@@ -8,6 +8,9 @@ import (
 	"ganigeorgiev.com/pocketbase/dbx"
 )
 
+// DefaultFairUseWindow is the rolling window the cost-risk rollup sums over.
+const DefaultFairUseWindow = 30 * 24 * time.Hour
+
 // DefaultModelCostAlertRappen is the rolling-30-day Provider cost at which a
 // single Model is surfaced to operators. It is an alert, never an automatic
 // disable: disabling a Model is a deliberate incident or commercial decision.

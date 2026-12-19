@@ -104,9 +104,7 @@ type APIConfig struct {
 	// e2e overrides it to the mock provider's origin.
 	GatewayGroundingRedirectPrefix string `koanf:"gateway.grounding_redirect_prefix"`
 	// Billing
-	BillingTrialSeedRappen             int64 `koanf:"billing.trial_seed_rappen"`
-	BillingPaygMinCommitRappen         int64 `koanf:"billing.payg_min_commit_rappen"`
-	BillingUnlimitedFairUseAlertRappen int64 `koanf:"billing.unlimited_fair_use_alert_rappen"`
+	BillingTrialSeedRappen int64 `koanf:"billing.trial_seed_rappen"`
 	// BillingMarginBPS is the markup over list price in basis points
 	// (2500 = 25%). Defaults to billing.DefaultMarginBPS.
 	BillingMarginBPS int64 `koanf:"billing.margin_bps"`
@@ -182,14 +180,6 @@ func MustLoadAPIConfig(logger *slog.Logger) *APIConfig {
 
 	if c.BillingTrialSeedRappen <= 0 {
 		c.BillingTrialSeedRappen = 200
-	}
-
-	if c.BillingPaygMinCommitRappen <= 0 {
-		c.BillingPaygMinCommitRappen = billing.DefaultPAYGMinCommitRappen
-	}
-
-	if c.BillingUnlimitedFairUseAlertRappen <= 0 {
-		c.BillingUnlimitedFairUseAlertRappen = billing.DefaultFairUseAlertRappen
 	}
 
 	if c.BillingMarginBPS <= 0 {

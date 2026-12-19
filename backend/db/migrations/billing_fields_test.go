@@ -79,9 +79,10 @@ func TestPaymentBillingSchema(t *testing.T) {
 	t.Run("users carries billing + business fields", func(t *testing.T) {
 		c := mustCollection(t, app, "users")
 		assertHasFields(t, c,
-			"display_name", "refund_used",
+			"display_name",
 			"business_name", "business_vat_id", "business_country",
 		)
+		assertNoFields(t, c, "refund_used")
 	})
 
 	t.Run("users carries avatar icon + colour fields", func(t *testing.T) {

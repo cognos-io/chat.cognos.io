@@ -170,12 +170,8 @@ func (c Client) Record(ctx context.Context, ref, payment string, paid time.Time,
 	return s, nil
 }
 
-// Compare each line as well as totals. Older mock fixtures only return the
-// document totals. Provider sales must always include all the rated lines.
+// Compare each line as well as totals.
 func (c Client) Allocations(s Sale, cart Cart, q Quote) bool {
-	if c.MockURL != "" && len(s.LineItems) == 0 {
-		return true
-	}
 	if len(s.LineItems) != len(cart.Items) || len(q.LineItems) != len(cart.Items) {
 		return false
 	}
